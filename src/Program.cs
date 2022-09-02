@@ -247,10 +247,6 @@ internal class Program
 			Global.music?.stop();
 			Global.leaveMatchSignal = null;
 		}
-		if (false)
-		{
-			return;
-		}
 		Global.frameCount++;
 		Global.time += Global.spf;
 		Global.calledPerFrame = 0;
