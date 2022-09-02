@@ -189,7 +189,10 @@ public class Global
 		{ "flamem_fall", "flamem_enter" },
 		{ "flamem_jump", "flamem_exit" },
 		{ "velg_fall", "velg_enter" },
-		{ "velg_jump", "velg_exit" }
+		{ "velg_jump", "velg_exit" },
+		// Vile jump sprite
+		{ "vile_fall_shoot", "vile_jump_shoot" },
+		{ "vilemk2_fall_shoot", "vilemk2_jump_shoot" }
 	};
 
 	public static List<string> skins = new List<string>();
