@@ -624,9 +624,9 @@ public class Input
 
 	public bool checkQCF(Player player, string triggerBtn)
 	{
-		if (!checkQCFHelper("left", player, triggerBtn))
+		if (!checkHadokenHelper("left", player, triggerBtn))
 		{
-			return checkQCFHelper("right", player, triggerBtn);
+			return checkHadokenHelper("right", player, triggerBtn);
 		}
 		return true;
 	}
@@ -635,19 +635,95 @@ public class Input
 	{
 		if (xDir == -1)
 		{
-			return checkDragonPunchHelper("left", player, triggerBtn);
+			return checkShoryukenHelper("left", player, triggerBtn);
 		}
-		return checkDragonPunchHelper("right", player, triggerBtn);
+		return checkShoryukenHelper("right", player, triggerBtn);
 	}
 
-	private bool checkQCFHelper(string forwardDir, Player player, string triggerBtn)
+	private Dictionary<string, int[]> commandList = new(){
+		{"Shoryuken", new int[3]},
+		{"Hadoken", new int[3]}
+	};
+
+	// TODO: Un-hardcode the input check.
+	private bool checkHadokenHelper(string forwardDir, Player player, string triggerBtn)
 	{
-		return false;
+		int[] command = commandList["Hadoken"];
+		int time = 12;
+		bool completed = false;
+
+		if (command[2] > 0) {
+			if (isPressed(triggerBtn, player)) {
+				command[2] = 0;
+				completed = true;
+			}
+			else {
+				command[2]--;
+			}
+		}
+		if (command[1] > 0) {
+			if (!isHeld("down", player) && isHeld(forwardDir, player)) {
+				command[2] = command[1] + time;
+				command[1] = 0;
+			}
+			else {
+				command[1]--;
+			}
+		}
+		if (command[0] > 0) {
+			if (isHeld("down", player) && isHeld(forwardDir, player)) {
+				command[1] = command[0] + time;
+				command[0] = 0;
+			}
+			else {
+				command[0]--;
+			}
+		}
+		if (isHeld("down", player) && !isHeld(forwardDir, player)) {
+			command[0] = time;
+		}
+
+		return completed;
 	}
 
-	private bool checkDragonPunchHelper(string forwardDir, Player player, string triggerBtn)
+	private bool checkShoryukenHelper(string forwardDir, Player player, string triggerBtn)
 	{
-		return false;
+		int[] command = commandList["Shoryuken"];
+		int time = 12;
+		bool completed = false;
+
+		if (command[2] > 0)	{
+			if (isPressed(triggerBtn, player)) {
+				command[2] = 0;
+				completed = true;
+			}
+			else {
+				command[2]--;
+			}
+		}
+		if (command[1] > 0) {
+			if (isHeld("down", player) && isHeld(forwardDir, player)) {
+				command[2] = command[1] + time;
+				command[1] = 0;
+			}
+			else {
+				command[1]--;
+			}
+		}
+		if (command[0] > 0) {
+			if (isHeld("down", player) && !isHeld(forwardDir, player)) {
+				command[1] = command[0] + time;
+				command[0] = 0;
+			}
+			else {
+				command[0]--;
+			}
+		}
+		if (!isHeld("down", player) && isHeld(forwardDir, player)) {
+			command[0] = time;
+		}
+
+		return completed;
 	}
 
 	public bool isPressedMenu(string inputName)
