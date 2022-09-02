@@ -1,0 +1,69 @@
+namespace MMXOnline;
+
+public class RakuhouhaProj : Projectile
+{
+	private bool isCFlasher;
+
+	public RakuhouhaProj(Weapon weapon, Point pos, bool isCFlasher, float xVel, float yVel, Player player, ushort netProjId, int angle, bool rpc = false)
+		: base(weapon, pos, (xVel >= 0f) ? 1 : (-1), 300f, 4f, player, isCFlasher ? "cflasher" : "rakuhouha", 26, 1f, netProjId, player.ownedByLocalPlayer)
+	{
+		this.isCFlasher = isCFlasher;
+		switch (angle)
+		{
+		case 45:
+		{
+			string sprite3 = (isCFlasher ? "cflasher_diag" : "rakuhouha_diag");
+			changeSprite(sprite3, resetFrame: false);
+			break;
+		}
+		case 90:
+		{
+			string sprite2 = (isCFlasher ? "cflasher_up" : "rakuhouha_up");
+			changeSprite(sprite2, resetFrame: false);
+			break;
+		}
+		case 135:
+		{
+			xDir = -1;
+			string sprite = (isCFlasher ? "cflasher_diag" : "rakuhouha_diag");
+			changeSprite(sprite, resetFrame: false);
+			break;
+		}
+		case 180:
+			xDir = -1;
+			break;
+		}
+		if (!isCFlasher)
+		{
+			fadeSprite = "rakuhouha_fade";
+		}
+		else
+		{
+			damager.damage = 2f;
+			damager.hitCooldown = 0.5f;
+			damager.flinch = 0;
+			destroyOnHit = false;
+		}
+		reflectable = true;
+		projId = 106;
+		if (isCFlasher)
+		{
+			projId = 108;
+		}
+		vel.x = xVel * 300f;
+		vel.y = yVel * 300f;
+		if (rpc)
+		{
+			rpcCreate(pos, player, netProjId, xDir);
+		}
+	}
+
+	public override void update()
+	{
+		base.update();
+		if ((double)time > 0.5)
+		{
+			destroySelf(fadeSprite);
+		}
+	}
+}

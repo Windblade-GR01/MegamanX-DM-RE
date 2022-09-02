@@ -1,0 +1,90 @@
+using System;
+using Lidgren.Network;
+
+namespace MMXOnline;
+
+public class RPCCreateActor : RPC
+{
+	public RPCCreateActor()
+	{
+		netDeliveryMethod = NetDeliveryMethod.ReliableOrdered;
+	}
+
+	public override void invoke(params byte[] arguments)
+	{
+		int createId = arguments[0];
+		float xPos = BitConverter.ToSingle(new byte[4]
+		{
+			arguments[1],
+			arguments[2],
+			arguments[3],
+			arguments[4]
+		}, 0);
+		float yPos = BitConverter.ToSingle(new byte[4]
+		{
+			arguments[5],
+			arguments[6],
+			arguments[7],
+			arguments[8]
+		}, 0);
+		byte playerId = arguments[9];
+		ushort netProjByte = BitConverter.ToUInt16(new byte[2]
+		{
+			arguments[10],
+			arguments[11]
+		}, 0);
+		int xDir = arguments[12] - 128;
+		Player player = Global.level.getPlayerById(playerId);
+		if (player == null)
+		{
+			return;
+		}
+		Actor actor = Global.level.getActorByNetId(netProjByte);
+		if ((actor == null || actor.netActorCreateId != (NetActorCreateId)createId) && !Global.level.recentlyDestroyedNetActors.ContainsKey(netProjByte))
+		{
+			Point pos = new Point(xPos, yPos);
+			switch (createId)
+			{
+			case 2:
+				new RaySplasherTurret(pos, player, 1, netProjByte, ownedByLocalPlayer: false);
+				break;
+			case 1:
+				new RideArmor(player, pos, 0, 0, netProjByte, ownedByLocalPlayer: false);
+				break;
+			case 3:
+				new ChillPenguin(player, pos, pos, xDir, netProjByte, ownedByLocalPlayer: false);
+				break;
+			case 4:
+				new SparkMandrill(player, pos, pos, xDir, netProjByte, ownedByLocalPlayer: false);
+				break;
+			case 5:
+				new ArmoredArmadillo(player, pos, pos, xDir, netProjByte, ownedByLocalPlayer: false);
+				break;
+			case 6:
+				new LaunchOctopus(player, pos, pos, xDir, netProjByte, ownedByLocalPlayer: false);
+				break;
+			case 7:
+				new BoomerKuwanger(player, pos, pos, xDir, netProjByte, ownedByLocalPlayer: false);
+				break;
+			case 8:
+				new StingChameleon(player, pos, pos, xDir, netProjByte, ownedByLocalPlayer: false);
+				break;
+			case 9:
+				new StormEagle(player, pos, pos, xDir, netProjByte, ownedByLocalPlayer: false);
+				break;
+			case 10:
+				new FlameMammoth(player, pos, pos, xDir, netProjByte, ownedByLocalPlayer: false);
+				break;
+			case 11:
+				new Velguarder(player, pos, pos, xDir, netProjByte, ownedByLocalPlayer: false);
+				break;
+			case 12:
+				new WolfSigmaHead(pos, player, netProjByte, ownedByLocalPlayer: false);
+				break;
+			case 13:
+				new WolfSigmaHand(pos, player, isLeft: false, netProjByte, ownedByLocalPlayer: false);
+				break;
+			}
+		}
+	}
+}

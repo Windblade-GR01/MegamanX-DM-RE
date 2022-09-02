@@ -1,0 +1,40 @@
+using System.Collections.Generic;
+
+namespace MMXOnline;
+
+public class Boomerang : Weapon
+{
+	public Boomerang()
+	{
+		index = 7;
+		killFeedIndex = 7;
+		weaponBarBaseIndex = 7;
+		weaponBarIndex = weaponBarBaseIndex;
+		weaponSlotIndex = 7;
+		weaknessIndex = 1;
+		shootSounds = new List<string> { "boomerang", "boomerang", "boomerang", "buster3" };
+		rateOfFire = 0.5f;
+	}
+
+	public override void getProjectile(Point pos, int xDir, Player player, float chargeLevel, ushort netProjId)
+	{
+		if (chargeLevel != 3f)
+		{
+			new BoomerangProj(this, pos, xDir, player, netProjId);
+			return;
+		}
+		player.setNextActorNetId(netProjId);
+		BoomerangProjCharged twin1 = new BoomerangProjCharged(this, pos.addxy(0f, 5f), null, xDir, player, 90f, 1, player.getNextActorNetId(allowNonMainPlayer: true), null);
+		BoomerangProjCharged twin2 = new BoomerangProjCharged(this, pos.addxy(5f, 0f), null, xDir, player, 0f, 1, player.getNextActorNetId(allowNonMainPlayer: true), null);
+		BoomerangProjCharged twin3 = new BoomerangProjCharged(this, pos.addxy(0f, -5f), null, xDir, player, -90f, 1, player.getNextActorNetId(allowNonMainPlayer: true), null);
+		BoomerangProjCharged twin4 = new BoomerangProjCharged(this, pos.addxy(-5f, 0f), null, xDir, player, -180f, 1, player.getNextActorNetId(allowNonMainPlayer: true), null);
+		BoomerangProjCharged a = new BoomerangProjCharged(this, pos.addxy(0f, 5f), pos.addxy(0f, 35f), xDir, player, 90f, 0, player.getNextActorNetId(allowNonMainPlayer: true), twin1);
+		BoomerangProjCharged b = new BoomerangProjCharged(this, pos.addxy(5f, 0f), pos.addxy(35f, 0f), xDir, player, 0f, 0, player.getNextActorNetId(allowNonMainPlayer: true), twin2);
+		BoomerangProjCharged c = new BoomerangProjCharged(this, pos.addxy(0f, -5f), pos.addxy(0f, -35f), xDir, player, -90f, 0, player.getNextActorNetId(allowNonMainPlayer: true), twin3);
+		BoomerangProjCharged d = new BoomerangProjCharged(this, pos.addxy(-5f, 0f), pos.addxy(-35f, 0f), xDir, player, -180f, 0, player.getNextActorNetId(allowNonMainPlayer: true), twin4);
+		twin1.twin = a;
+		twin2.twin = b;
+		twin3.twin = c;
+		twin4.twin = d;
+	}
+}

@@ -1,0 +1,64 @@
+using System.Collections.Generic;
+
+namespace MMXOnline;
+
+public class GravityWell : Weapon
+{
+	public GravityWell()
+	{
+		shootSounds = new List<string> { "buster", "buster", "buster", "warpIn" };
+		rateOfFire = 0.5f;
+		index = 22;
+		weaponBarBaseIndex = 22;
+		weaponBarIndex = weaponBarBaseIndex;
+		weaponSlotIndex = 22;
+		killFeedIndex = 45;
+		weaknessIndex = 21;
+	}
+
+	public override float getAmmoUsage(int chargeLevel)
+	{
+		if (chargeLevel != 3)
+		{
+			return 2f;
+		}
+		return 8f;
+	}
+
+	public override void getProjectile(Point pos, int xDir, Player player, float chargeLevel, ushort netProjId)
+	{
+		if (chargeLevel != 3f)
+		{
+			GravityWellProj proj = new GravityWellProj(this, pos, xDir, player, netProjId);
+			if (player.character.ownedByLocalPlayer)
+			{
+				player.character.gravityWell = proj;
+			}
+		}
+		else if (player.character.ownedByLocalPlayer)
+		{
+			player.character.changeState(new GravityWellChargedState(), forceChange: true);
+		}
+	}
+
+	public override bool canShoot(int chargeLevel, Player player)
+	{
+		if (chargeLevel == 3 || (player != null && player.character?.stockedCharge == true))
+		{
+			if (base.canShoot(chargeLevel, player))
+			{
+				if (player?.character?.chargedGravityWell != null)
+				{
+					return player.character.chargedGravityWell.destroyed;
+				}
+				return true;
+			}
+			return false;
+		}
+		if (!base.canShoot(chargeLevel, player) || player?.character?.gravityWell != null)
+		{
+			return player.character.gravityWell.destroyed;
+		}
+		return true;
+	}
+}

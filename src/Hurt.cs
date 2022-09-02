@@ -1,0 +1,120 @@
+namespace MMXOnline;
+
+public class Hurt : CharState
+{
+	public int hurtDir;
+
+	public float hurtSpeed;
+
+	public float flinchTime;
+
+	public float miniFlinchTime;
+
+	public bool spiked;
+
+	public Hurt(int dir, int flinchFrames, float miniFlinchTime, bool spiked = false)
+		: base("hurt")
+	{
+		this.miniFlinchTime = miniFlinchTime;
+		if (miniFlinchTime == 0f)
+		{
+			hurtDir = dir;
+			hurtSpeed = dir * 100;
+			flinchTime = (float)flinchFrames * (1f / 60f);
+		}
+		else
+		{
+			flinchTime = miniFlinchTime;
+		}
+		this.spiked = spiked;
+	}
+
+	public bool isMiniFlinch()
+	{
+		return miniFlinchTime > 0f;
+	}
+
+	public override bool canEnter(Character character)
+	{
+		if (character.isCCImmuneHyperMode())
+		{
+			return false;
+		}
+		return base.canEnter(character);
+	}
+
+	public override void onEnter(CharState oldState)
+	{
+		base.onEnter(oldState);
+		if (miniFlinchTime == 0f && !spiked)
+		{
+			character.vel.y = -100f;
+		}
+		if (base.player.isX && base.player.hasBodyArmor(1))
+		{
+			flinchTime *= 0.75f;
+			sprite = "hurt2";
+			character.changeSpriteFromName("hurt2", resetFrame: true);
+		}
+	}
+
+	public override void update()
+	{
+		base.update();
+		if (hurtSpeed != 0f)
+		{
+			hurtSpeed = Helpers.toZero(hurtSpeed, 400f * Global.spf, hurtDir);
+			character.move(new Point(hurtSpeed, 0f));
+		}
+		if (miniFlinchTime > 0f)
+		{
+			character.frameSpeed = 0f;
+			if (Global.frameCount % 2 == 0)
+			{
+				if (base.player.charNum == 0)
+				{
+					character.frameIndex = 3;
+				}
+				if (base.player.charNum == 1)
+				{
+					character.frameIndex = 3;
+				}
+				if (base.player.charNum == 2)
+				{
+					character.frameIndex = 0;
+				}
+				if (base.player.charNum == 3)
+				{
+					character.frameIndex = 3;
+				}
+			}
+			else
+			{
+				if (base.player.charNum == 0)
+				{
+					character.frameIndex = 2;
+				}
+				if (base.player.charNum == 1)
+				{
+					character.frameIndex = 2;
+				}
+				if (base.player.charNum == 2)
+				{
+					character.frameIndex = 1;
+				}
+				if (base.player.charNum == 3)
+				{
+					character.frameIndex = 2;
+				}
+			}
+		}
+		if (base.player.character.canCharge() && base.player.input.isHeld("shoot", base.player))
+		{
+			base.player.character.increaseCharge();
+		}
+		if (stateTime >= flinchTime)
+		{
+			character.changeState(new Idle());
+		}
+	}
+}

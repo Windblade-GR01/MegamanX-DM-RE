@@ -1,0 +1,639 @@
+using SFML.Graphics;
+
+namespace MMXOnline;
+
+public class UpgradeArmorMenu : IMainMenu
+{
+	public int selectArrowPosY;
+
+	public IMainMenu prevMenu;
+
+	public Point optionPos1 = new Point(25f, 40f);
+
+	public Point optionPos2 = new Point(25f, 80f);
+
+	public Point optionPos3 = new Point(25f, 110f);
+
+	public Point optionPos4 = new Point(25f, 170f);
+
+	public static int xGame = 1;
+
+	public Level level => Global.level;
+
+	public Player mainPlayer => Global.level.mainPlayer;
+
+	public UpgradeArmorMenu(IMainMenu prevMenu)
+	{
+		this.prevMenu = prevMenu;
+	}
+
+	public void update()
+	{
+		if (Global.input.isPressedMenu("special1"))
+		{
+			if (mainPlayer.canUpgradeUltimateX())
+			{
+				mainPlayer.scrap -= 10;
+				mainPlayer.setUltimateArmor(addOrRemove: true);
+				Global.playSound("ching");
+			}
+			else if (mainPlayer.canUpgradeGoldenX())
+			{
+				mainPlayer.scrap -= 5;
+				mainPlayer.setGoldenArmor(addOrRemove: true);
+				Global.playSound("ching");
+			}
+		}
+		if (Global.input.isPressedMenu("menuup"))
+		{
+			selectArrowPosY--;
+			if (selectArrowPosY < 0)
+			{
+				selectArrowPosY = 3;
+			}
+		}
+		else if (Global.input.isPressedMenu("menudown"))
+		{
+			selectArrowPosY++;
+			if (selectArrowPosY > 3)
+			{
+				selectArrowPosY = 0;
+			}
+		}
+		if (Global.input.isPressedMenu("menuleft"))
+		{
+			xGame--;
+			if (xGame < 1)
+			{
+				xGame = 1;
+				UpgradeMenu.onUpgradeMenu = true;
+				Menu.change(new UpgradeMenu(prevMenu));
+				return;
+			}
+		}
+		else if (Global.input.isPressedMenu("menuright"))
+		{
+			xGame++;
+			if (xGame > 3)
+			{
+				xGame = 3;
+				UpgradeMenu.onUpgradeMenu = true;
+				Menu.change(new UpgradeMenu(prevMenu));
+				return;
+			}
+		}
+		if (Global.input.isPressedMenu("menuback"))
+		{
+			Menu.change(prevMenu);
+		}
+		else
+		{
+			if (mainPlayer.hasGoldenArmor() || mainPlayer.hasUltimateArmor())
+			{
+				return;
+			}
+			if (Global.input.isPressedMenu("menuselectprimary"))
+			{
+				if (selectArrowPosY == 0)
+				{
+					if (mainPlayer.helmetArmorNum != xGame)
+					{
+						if (!mainPlayer.isHeadArmorPurchased(xGame))
+						{
+							if (mainPlayer.scrap >= 1)
+							{
+								purchaseHelmetArmor(mainPlayer, xGame);
+								Global.playSound("ching");
+								if (mainPlayer.helmetArmorNum == 0)
+								{
+									upgradeHelmetArmor(mainPlayer, xGame);
+								}
+							}
+						}
+						else
+						{
+							upgradeHelmetArmor(mainPlayer, 0);
+							upgradeHelmetArmor(mainPlayer, xGame);
+							Global.playSound("ching");
+						}
+					}
+					else if (mainPlayer.hasAllX3Armor() && !mainPlayer.hasChip(2))
+					{
+						mainPlayer.setChipNum(2, remove: false);
+						Global.playSound("ching");
+					}
+				}
+				if (selectArrowPosY == 1)
+				{
+					if (mainPlayer.bodyArmorNum != xGame)
+					{
+						if (!mainPlayer.isBodyArmorPurchased(xGame))
+						{
+							if (mainPlayer.scrap >= 3)
+							{
+								purchaseBodyArmor(mainPlayer, xGame);
+								Global.playSound("ching");
+								if (mainPlayer.bodyArmorNum == 0)
+								{
+									upgradeBodyArmor(mainPlayer, xGame);
+								}
+							}
+						}
+						else
+						{
+							upgradeBodyArmor(mainPlayer, 0);
+							upgradeBodyArmor(mainPlayer, xGame);
+							Global.playSound("ching");
+						}
+					}
+					else if (mainPlayer.hasAllX3Armor() && !mainPlayer.hasChip(1))
+					{
+						mainPlayer.setChipNum(1, remove: false);
+						Global.playSound("ching");
+					}
+				}
+				if (selectArrowPosY == 2)
+				{
+					if (mainPlayer.armArmorNum != xGame)
+					{
+						if (!mainPlayer.isArmArmorPurchased(xGame))
+						{
+							if (mainPlayer.scrap >= 4)
+							{
+								purchaseArmArmor(mainPlayer, xGame);
+								Global.playSound("ching");
+								if (mainPlayer.armArmorNum == 0)
+								{
+									upgradeArmArmor(mainPlayer, xGame);
+								}
+							}
+						}
+						else
+						{
+							upgradeArmArmor(mainPlayer, 0);
+							upgradeArmArmor(mainPlayer, xGame);
+							Global.playSound("ching");
+						}
+					}
+					else if (mainPlayer.hasAllX3Armor() && !mainPlayer.hasChip(3))
+					{
+						mainPlayer.setChipNum(3, remove: false);
+						Global.playSound("ching");
+					}
+				}
+				if (selectArrowPosY != 3)
+				{
+					return;
+				}
+				if (mainPlayer.bootsArmorNum != xGame)
+				{
+					if (!mainPlayer.isBootsArmorPurchased(xGame))
+					{
+						if (mainPlayer.scrap >= 2)
+						{
+							purchaseBootsArmor(mainPlayer, xGame);
+							Global.playSound("ching");
+							if (mainPlayer.bootsArmorNum == 0)
+							{
+								upgradeBootsArmor(mainPlayer, xGame);
+							}
+						}
+					}
+					else
+					{
+						upgradeBootsArmor(mainPlayer, 0);
+						upgradeBootsArmor(mainPlayer, xGame);
+						Global.playSound("ching");
+					}
+				}
+				else if (mainPlayer.hasAllX3Armor() && !mainPlayer.hasChip(0))
+				{
+					mainPlayer.setChipNum(0, remove: false);
+					Global.playSound("ching");
+				}
+			}
+			else
+			{
+				if (!Global.input.isPressedMenu("menuselectsecondary"))
+				{
+					return;
+				}
+				if (selectArrowPosY == 0 && mainPlayer.helmetArmorNum == xGame)
+				{
+					if (mainPlayer.hasAllX3Armor() && mainPlayer.hasChip(2))
+					{
+						mainPlayer.setChipNum(2, remove: true);
+					}
+					else
+					{
+						upgradeHelmetArmor(mainPlayer, 0);
+					}
+				}
+				if (selectArrowPosY == 1 && mainPlayer.bodyArmorNum == xGame)
+				{
+					if (mainPlayer.hasAllX3Armor() && mainPlayer.hasChip(1))
+					{
+						mainPlayer.setChipNum(1, remove: true);
+					}
+					else
+					{
+						upgradeBodyArmor(mainPlayer, 0);
+					}
+				}
+				if (selectArrowPosY == 2 && mainPlayer.armArmorNum == xGame)
+				{
+					if (mainPlayer.hasAllX3Armor() && mainPlayer.hasChip(3))
+					{
+						mainPlayer.setChipNum(2, remove: true);
+					}
+					else
+					{
+						upgradeArmArmor(mainPlayer, 0);
+					}
+				}
+				if (selectArrowPosY == 3 && mainPlayer.bootsArmorNum == xGame)
+				{
+					if (mainPlayer.hasAllX3Armor() && mainPlayer.hasChip(0))
+					{
+						mainPlayer.setChipNum(0, remove: true);
+					}
+					else
+					{
+						upgradeBootsArmor(mainPlayer, 0);
+					}
+				}
+			}
+		}
+	}
+
+	public static void upgradeHelmetArmor(Player player, int type)
+	{
+		player.helmetArmorNum = type;
+	}
+
+	public static void purchaseHelmetArmor(Player player, int type)
+	{
+		if (!player.isHeadArmorPurchased(type))
+		{
+			player.scrap--;
+			player.setHeadArmorPurchased(type);
+		}
+	}
+
+	public static void upgradeBodyArmor(Player player, int type)
+	{
+		player.bodyArmorNum = type;
+		if (type == 2)
+		{
+			player.addGigaCrush();
+		}
+		if (type == 0)
+		{
+			player.removeGigaCrush();
+		}
+	}
+
+	public static void purchaseBodyArmor(Player player, int type)
+	{
+		if (!player.isBodyArmorPurchased(type))
+		{
+			player.scrap -= 3;
+			player.setBodyArmorPurchased(type);
+		}
+	}
+
+	public static void upgradeArmArmor(Player player, int type)
+	{
+		player.armArmorNum = type;
+		if (type == 3)
+		{
+			player.addHyperCharge();
+		}
+		if (type == 0)
+		{
+			player.removeHyperCharge();
+		}
+	}
+
+	public static void purchaseArmArmor(Player player, int type)
+	{
+		if (type != 0 && !player.isArmArmorPurchased(type))
+		{
+			player.scrap -= 4;
+			player.setArmArmorPurchased(type);
+		}
+	}
+
+	public static void upgradeBootsArmor(Player player, int type)
+	{
+		player.bootsArmorNum = type;
+	}
+
+	public static void purchaseBootsArmor(Player player, int type)
+	{
+		if (type != 0 && !player.isBootsArmorPurchased(type))
+		{
+			player.scrap -= 2;
+			player.setBootsArmorPurchased(type);
+		}
+	}
+
+	public void render()
+	{
+		_ = level.gameMode;
+		DrawWrappers.DrawRect(5f, 5f, 293f, 219f, filled: true, new Color(32, 32, 32, 224), 0f, 1000200L, isWorldPos: false);
+		Helpers.drawTextStd($"Upgrade Armor(MMX{xGame})", 149f, 8f, Alignment.Center, outline: true, 48u);
+		Helpers.drawTextStd("Scrap: " + mainPlayer.scrap, 149f, 25f, Alignment.Center, outline: true, 24u);
+		if (Global.frameCount % 60 < 30)
+		{
+			if (xGame == 1)
+			{
+				Helpers.drawTextStd(">", 279f, Global.halfScreenH, Alignment.Center, outline: true, 32u);
+				Helpers.drawTextStd("X2", 279f, Global.halfScreenH + 15, Alignment.Center, outline: true, 20u);
+				Helpers.drawTextStd("<", 12f, Global.halfScreenH, Alignment.Center, outline: true, 32u);
+				Helpers.drawTextStd("Items", 12f, Global.halfScreenH + 15, Alignment.Center, outline: true, 20u);
+			}
+			else if (xGame == 2)
+			{
+				Helpers.drawTextStd(">", 279f, Global.halfScreenH, Alignment.Center, outline: true, 32u);
+				Helpers.drawTextStd("X3", 279f, Global.halfScreenH + 15, Alignment.Center, outline: true, 20u);
+				Helpers.drawTextStd("<", 12f, Global.halfScreenH, Alignment.Center, outline: true, 32u);
+				Helpers.drawTextStd("X1", 12f, Global.halfScreenH + 15, Alignment.Center, outline: true, 20u);
+			}
+			else if (xGame == 3)
+			{
+				Helpers.drawTextStd("<", 12f, Global.halfScreenH, Alignment.Center, outline: true, 32u);
+				Helpers.drawTextStd("X2", 12f, Global.halfScreenH + 15, Alignment.Center, outline: true, 20u);
+				Helpers.drawTextStd(">", 279f, Global.halfScreenH, Alignment.Center, outline: true, 32u);
+				Helpers.drawTextStd("Items", 279f, Global.halfScreenH + 15, Alignment.Center, outline: true, 20u);
+			}
+		}
+		Global.sprites["menu_xdefault"].drawToHUD(0, 220f, 120f);
+		if (mainPlayer.hasUltimateArmor())
+		{
+			Global.sprites["menu_xultimate"].drawToHUD(0, 220f, 120f);
+		}
+		else if (mainPlayer.hasGoldenArmor())
+		{
+			Global.sprites["menu_xgolden"].drawToHUD(0, 220f, 120f);
+		}
+		else
+		{
+			if (mainPlayer.helmetArmorNum == 1)
+			{
+				Global.sprites["menu_xhelmet"].drawToHUD(0, 220f, 120f);
+			}
+			if (mainPlayer.bodyArmorNum == 1)
+			{
+				Global.sprites["menu_xbody"].drawToHUD(0, 220f, 120f);
+			}
+			if (mainPlayer.armArmorNum == 1)
+			{
+				Global.sprites["menu_xarm"].drawToHUD(0, 220f, 120f);
+			}
+			if (mainPlayer.bootsArmorNum == 1)
+			{
+				Global.sprites["menu_xboots"].drawToHUD(0, 220f, 120f);
+			}
+			if (mainPlayer.helmetArmorNum == 2)
+			{
+				Global.sprites["menu_xhelmet2"].drawToHUD(0, 220f, 120f);
+			}
+			if (mainPlayer.bodyArmorNum == 2)
+			{
+				Global.sprites["menu_xbody2"].drawToHUD(0, 220f, 120f);
+			}
+			if (mainPlayer.armArmorNum == 2)
+			{
+				Global.sprites["menu_xarm2"].drawToHUD(0, 220f, 120f);
+			}
+			if (mainPlayer.bootsArmorNum == 2)
+			{
+				Global.sprites["menu_xboots2"].drawToHUD(0, 220f, 120f);
+			}
+			if (mainPlayer.helmetArmorNum >= 3)
+			{
+				Global.sprites["menu_xhelmet3"].drawToHUD(0, 220f, 120f);
+			}
+			if (mainPlayer.bodyArmorNum >= 3)
+			{
+				Global.sprites["menu_xbody3"].drawToHUD(0, 220f, 120f);
+			}
+			if (mainPlayer.armArmorNum >= 3)
+			{
+				Global.sprites["menu_xarm3"].drawToHUD(0, 220f, 120f);
+			}
+			if (mainPlayer.bootsArmorNum >= 3)
+			{
+				Global.sprites["menu_xboots3"].drawToHUD(0, 220f, 120f);
+			}
+		}
+		Point optionPos = default(Point);
+		if (selectArrowPosY == 0)
+		{
+			optionPos = optionPos1;
+		}
+		if (selectArrowPosY == 1)
+		{
+			optionPos = optionPos2;
+		}
+		if (selectArrowPosY == 2)
+		{
+			optionPos = optionPos3;
+		}
+		if (selectArrowPosY == 3)
+		{
+			optionPos = optionPos4;
+		}
+		float yOff = ((xGame == 3 && mainPlayer.hasAllX3Armor()) ? 10 : 0);
+		Global.sprites["cursor"].drawToHUD(0, optionPos1.x - 8f, optionPos.y + 4f + yOff);
+		Color grayColor = new Color(128, 128, 128);
+		Color headPartColor = ((mainPlayer.helmetArmorNum == xGame) ? grayColor : Color.White);
+		Color headMessageColor = ((mainPlayer.helmetArmorNum == xGame) ? grayColor : ((!mainPlayer.isHeadArmorPurchased(xGame) && mainPlayer.scrap < 1) ? Color.Red : ((!mainPlayer.isHeadArmorPurchased(xGame)) ? Color.Green : Color.White)));
+		Helpers.drawTextStd("Head Parts", optionPos1.x, optionPos1.y, Alignment.Left, outline: true, 24u, headPartColor);
+		Helpers.drawTextStd(getHeadArmorMessage(), optionPos1.x + 57f, optionPos1.y, Alignment.Left, outline: true, 24u, headMessageColor);
+		Helpers.drawTextStd(" -----------", optionPos1.x + 114f, optionPos1.y, Alignment.Left, outline: true, 24u, headPartColor);
+		if (xGame == 1)
+		{
+			Helpers.drawTextStd("Grants a headbutt attack on jump.", optionPos1.x + 5f, optionPos1.y + 11f, Alignment.Left, outline: true, 18u, headPartColor);
+		}
+		if (xGame == 2)
+		{
+			Helpers.drawTextStd("Scan and tag enemies with SPECIAL.", optionPos1.x + 5f, optionPos1.y + 11f, Alignment.Left, outline: true, 18u, headPartColor);
+		}
+		if (xGame == 3)
+		{
+			if (mainPlayer.hasAllX3Armor())
+			{
+				Helpers.drawTextStd("ENHANCEMENT CHIP", optionPos1.x + 5f, optionPos1.y + 11f, Alignment.Left, outline: true, 18u, mainPlayer.hasChip(2) ? grayColor : Color.White);
+				Helpers.drawTextStd("Slowly regenerate health.", optionPos1.x + 5f, optionPos1.y + 19f, Alignment.Left, outline: true, 18u, mainPlayer.hasChip(2) ? grayColor : Color.White);
+			}
+			else
+			{
+				Helpers.drawTextStd("Gain a radar to detect enemies.", optionPos1.x + 5f, optionPos1.y + 11f, Alignment.Left, outline: true, 18u, (mainPlayer.helmetArmorNum == xGame) ? grayColor : Color.White);
+			}
+		}
+		Color bodyPartColor = ((mainPlayer.bodyArmorNum == xGame) ? grayColor : Color.White);
+		Color bodyMessageColor = ((mainPlayer.bodyArmorNum == xGame) ? grayColor : ((!mainPlayer.isBodyArmorPurchased(xGame) && mainPlayer.scrap < 3) ? Color.Red : ((!mainPlayer.isBodyArmorPurchased(xGame)) ? Color.Green : Color.White)));
+		Helpers.drawTextStd("Body Parts", optionPos2.x, optionPos2.y, Alignment.Left, outline: true, 24u, bodyPartColor);
+		Helpers.drawTextStd(getBodyArmorMessage(), optionPos2.x + 57f, optionPos2.y, Alignment.Left, outline: true, 24u, bodyMessageColor);
+		Helpers.drawTextStd(" -----------", optionPos2.x + 114f, optionPos2.y, Alignment.Left, outline: true, 24u, bodyPartColor);
+		if (xGame == 1)
+		{
+			Helpers.drawTextStd($"Reduces damage and flinch received.", optionPos2.x + 5f, optionPos2.y + 11f, Alignment.Left, outline: true, 18u, bodyPartColor);
+		}
+		if (xGame == 2)
+		{
+			Helpers.drawTextStd("Grants the Giga Crush attack", optionPos2.x + 5f, optionPos2.y + 11f, Alignment.Left, outline: true, 18u, bodyPartColor);
+			Helpers.drawTextStd("and reduces damage received.", optionPos2.x + 5f, optionPos2.y + 19f, Alignment.Left, outline: true, 18u, bodyPartColor);
+		}
+		if (xGame == 3)
+		{
+			if (mainPlayer.hasAllX3Armor())
+			{
+				Helpers.drawTextStd("ENHANCEMENT CHIP", optionPos2.x + 5f, optionPos2.y + 11f, Alignment.Left, outline: true, 18u, mainPlayer.hasChip(1) ? grayColor : Color.White);
+				Helpers.drawTextStd("Improves barrier defense.", optionPos2.x + 5f, optionPos2.y + 19f, Alignment.Left, outline: true, 18u, mainPlayer.hasChip(1) ? grayColor : Color.White);
+			}
+			else
+			{
+				Helpers.drawTextStd("Gain a barrier on taking damage.", optionPos2.x + 5f, optionPos2.y + 11f, Alignment.Left, outline: true, 18u, (mainPlayer.bodyArmorNum == xGame) ? grayColor : Color.White);
+			}
+		}
+		Color armPartColor = ((mainPlayer.armArmorNum == xGame) ? grayColor : Color.White);
+		Color armMessageColor = ((mainPlayer.armArmorNum == xGame) ? grayColor : ((!mainPlayer.isArmArmorPurchased(xGame) && mainPlayer.scrap < 4) ? Color.Red : ((!mainPlayer.isArmArmorPurchased(xGame)) ? Color.Green : Color.White)));
+		Helpers.drawTextStd("Arm Parts", optionPos3.x, optionPos3.y, Alignment.Left, outline: true, 24u, armPartColor);
+		Helpers.drawTextStd(getArmArmorMessage(), optionPos3.x + 57f, optionPos3.y, Alignment.Left, outline: true, 24u, armMessageColor);
+		Helpers.drawTextStd(" -------", optionPos3.x + 114f, optionPos3.y, Alignment.Left, outline: true, 24u, armPartColor);
+		if (xGame == 1)
+		{
+			Helpers.drawTextStd("Charge shots 50% faster.", optionPos3.x + 5f, optionPos3.y + 11f, Alignment.Left, outline: true, 18u, armPartColor);
+		}
+		if (xGame == 2)
+		{
+			Helpers.drawTextStd("Store an extra charge shot.", optionPos3.x + 5f, optionPos3.y + 11f, Alignment.Left, outline: true, 18u, armPartColor);
+		}
+		if (xGame == 3)
+		{
+			if (mainPlayer.hasAllX3Armor())
+			{
+				Helpers.drawTextStd("ENHANCEMENT CHIP", optionPos3.x + 5f, optionPos3.y + 11f, Alignment.Left, outline: true, 18u, mainPlayer.hasChip(3) ? grayColor : Color.White);
+				Helpers.drawTextStd("Reduce ammo usage by half.", optionPos3.x + 5f, optionPos3.y + 19f, Alignment.Left, outline: true, 18u, mainPlayer.hasChip(3) ? grayColor : Color.White);
+			}
+			else
+			{
+				Helpers.drawTextStd("Grants the Hyper Charge", optionPos3.x + 5f, optionPos3.y + 11f, Alignment.Left, outline: true, 18u, (mainPlayer.armArmorNum == xGame) ? grayColor : Color.White);
+				Helpers.drawTextStd("and Cross Shot abilities.", optionPos3.x + 5f, optionPos3.y + 19f, Alignment.Left, outline: true, 18u, (mainPlayer.armArmorNum == xGame) ? grayColor : Color.White);
+			}
+		}
+		Color bootsPartColor = ((mainPlayer.bootsArmorNum == xGame) ? grayColor : Color.White);
+		Color bootsMessageColor = ((mainPlayer.bootsArmorNum == xGame) ? grayColor : ((!mainPlayer.isBootsArmorPurchased(xGame) && mainPlayer.scrap < 2) ? Color.Red : ((!mainPlayer.isBootsArmorPurchased(xGame)) ? Color.Green : Color.White)));
+		Helpers.drawTextStd("Foot Parts", optionPos4.x, optionPos4.y, Alignment.Left, outline: true, 24u, bootsPartColor);
+		Helpers.drawTextStd(getBootsArmorMessage(), optionPos4.x + 57f, optionPos4.y, Alignment.Left, outline: true, 24u, bootsMessageColor);
+		Helpers.drawTextStd(" --------", optionPos4.x + 114f, optionPos4.y, Alignment.Left, outline: true, 24u, bootsPartColor);
+		if (xGame == 1)
+		{
+			Helpers.drawTextStd("Ground dash 15% faster.", optionPos4.x + 5f, optionPos4.y + 11f, Alignment.Left, outline: true, 18u, bootsPartColor);
+		}
+		if (xGame == 2)
+		{
+			Helpers.drawTextStd("Air dash 15% faster.", optionPos4.x + 5f, optionPos4.y + 11f, Alignment.Left, outline: true, 18u, bootsPartColor);
+		}
+		if (xGame == 3)
+		{
+			if (mainPlayer.hasAllX3Armor())
+			{
+				Helpers.drawTextStd("ENHANCEMENT CHIP", optionPos4.x + 5f, optionPos4.y + 11f, Alignment.Left, outline: true, 18u, mainPlayer.hasChip(0) ? grayColor : Color.White);
+				Helpers.drawTextStd("Dash twice in the air.", optionPos4.x + 5f, optionPos4.y + 19f, Alignment.Left, outline: true, 18u, mainPlayer.hasChip(0) ? grayColor : Color.White);
+			}
+			else
+			{
+				Helpers.drawTextStd("Gain a midair upward dash.", optionPos4.x + 5f, optionPos4.y + 11f, Alignment.Left, outline: true, 18u, (mainPlayer.bootsArmorNum == xGame) ? grayColor : Color.White);
+			}
+		}
+		if (mainPlayer.hasChip(2))
+		{
+			Global.sprites["menu_chip"].drawToHUD(0, 216f, optionPos1.y);
+		}
+		if (mainPlayer.hasChip(1))
+		{
+			Global.sprites["menu_chip"].drawToHUD(0, 216f, optionPos2.y);
+		}
+		if (mainPlayer.hasChip(3))
+		{
+			Global.sprites["menu_chip"].drawToHUD(0, 182f, optionPos3.y);
+		}
+		if (mainPlayer.hasChip(0))
+		{
+			Global.sprites["menu_chip"].drawToHUD(0, 192f, optionPos4.y);
+		}
+		string specialText = "";
+		if (mainPlayer.canUpgradeUltimateX() && mainPlayer.isX && !mainPlayer.isDisguisedAxl)
+		{
+			specialText = "[D]: Ultimate Armor (10 scrap)";
+		}
+		else if (mainPlayer.canUpgradeGoldenX() && mainPlayer.isX && !mainPlayer.isDisguisedAxl)
+		{
+			specialText = "[D]: Gold Armor (5 scrap)";
+		}
+		if (!string.IsNullOrEmpty(specialText))
+		{
+			float yPos = Global.halfScreenH + 25;
+			DrawWrappers.DrawRect(5f, yPos, 293f, yPos + 30f, filled: true, new Color(32, 32, 32, 224), 0f, 1000200L, isWorldPos: false);
+			Helpers.drawTextStd(Helpers.controlText(specialText), Global.halfScreenW, yPos + 11f, Alignment.Center, outline: true, 24u, null, null, Text.Styles.Regular, null, matchAlliance: true);
+		}
+		Helpers.drawTextStd(Helpers.controlText("Left/Right: Change Armor Set"), Global.halfScreenW, 208f, Alignment.Center, outline: true, 16u);
+		Helpers.drawTextStd(Helpers.controlText("[[X]: Upgrade, [C]: Unupgrade, [Z]: Back]"), Global.halfScreenW, 214f, Alignment.Center, outline: true, 16u);
+	}
+
+	public string getHeadArmorMessage()
+	{
+		if (mainPlayer.isHeadArmorPurchased(xGame))
+		{
+			if (mainPlayer.helmetArmorNum != xGame)
+			{
+				return " (Bought)";
+			}
+			return " (Active)";
+		}
+		return $" ({1} scrap)";
+	}
+
+	public string getBodyArmorMessage()
+	{
+		if (mainPlayer.isBodyArmorPurchased(xGame))
+		{
+			if (mainPlayer.bodyArmorNum != xGame)
+			{
+				return " (Bought)";
+			}
+			return " (Active)";
+		}
+		return $" ({3} scrap)";
+	}
+
+	public string getArmArmorMessage()
+	{
+		if (mainPlayer.isArmArmorPurchased(xGame))
+		{
+			if (mainPlayer.armArmorNum != xGame)
+			{
+				return " (Bought)";
+			}
+			return " (Active)";
+		}
+		return $" ({4} scrap)";
+	}
+
+	public string getBootsArmorMessage()
+	{
+		if (mainPlayer.isBootsArmorPurchased(xGame))
+		{
+			if (mainPlayer.bootsArmorNum != xGame)
+			{
+				return " (Bought)";
+			}
+			return " (Active)";
+		}
+		return $" ({2} scrap)";
+	}
+}

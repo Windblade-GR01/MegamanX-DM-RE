@@ -1,0 +1,56 @@
+using System.Collections.Generic;
+using System.Linq;
+
+namespace MMXOnline;
+
+public class CrystalHunter : Weapon
+{
+	public CrystalHunter()
+	{
+		shootSounds = new List<string> { "crystalHunter", "crystalHunter", "crystalHunter", "crystalHunterCharged" };
+		rateOfFire = 1.25f;
+		index = 9;
+		weaponBarBaseIndex = 9;
+		weaponBarIndex = weaponBarBaseIndex;
+		weaponSlotIndex = 9;
+		killFeedIndex = 20;
+		weaknessIndex = 15;
+		switchCooldown = 0.5f;
+	}
+
+	public override float getAmmoUsage(int chargeLevel)
+	{
+		if (chargeLevel != 3)
+		{
+			return 2f;
+		}
+		return 8f;
+	}
+
+	public override void getProjectile(Point pos, int xDir, Player player, float chargeLevel, ushort netProjId)
+	{
+		if (chargeLevel != 3f)
+		{
+			new CrystalHunterProj(this, pos, xDir, player, 0, netProjId);
+			return;
+		}
+		int amount = Global.level.chargedCrystalHunters.Count((CrystalHunterCharged c) => c.owner == player);
+		if (amount >= 1)
+		{
+			for (int i = Global.level.chargedCrystalHunters.Count - 1; i >= 0; i--)
+			{
+				CrystalHunterCharged cch = Global.level.chargedCrystalHunters[i];
+				if (cch.owner == player)
+				{
+					cch.destroySelf();
+					amount--;
+					if (amount < 2)
+					{
+						break;
+					}
+				}
+			}
+		}
+		new CrystalHunterCharged(pos, player, netProjId, player.ownedByLocalPlayer);
+	}
+}

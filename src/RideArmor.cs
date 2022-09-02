@@ -1,0 +1,957 @@
+using System.Collections.Generic;
+using System.Linq;
+using SFML.Graphics;
+
+namespace MMXOnline;
+
+public class RideArmor : Actor, IDamagable
+{
+	public float health = 32f;
+
+	public float maxHealth = 32f;
+
+	public float goliathHealth;
+
+	public float healAmount;
+
+	public float healTime;
+
+	public RideArmorState rideArmorState;
+
+	public Character character;
+
+	public Character grabbedCharacter;
+
+	public bool changedStateInFrame;
+
+	public bool isDashing;
+
+	public bool isExploding;
+
+	public float enterCooldown;
+
+	public float goliathTime;
+
+	public float selfDestructTime;
+
+	public const float maxSelfDestructTime = 10f;
+
+	public int raNum;
+
+	public bool isSwimming;
+
+	public int neutralId;
+
+	public bool claimed;
+
+	public float consecutiveJumpTimeout;
+
+	public int consecutiveJump;
+
+	private float soundTime;
+
+	private float punchCooldown;
+
+	private float missileCooldown;
+
+	public float chainSoundTime;
+
+	public float chainTotalSoundTime;
+
+	public Anim hawkElec;
+
+	private bool healedOnEnter;
+
+	private float lastCrashSoundTime;
+
+	public float flyTime;
+
+	public Player player => character?.player;
+
+	public bool isNeutral => neutralId != 0;
+
+	public RideArmor(Player owner, Point pos, int raNum, int neutralId, ushort? netId, bool ownedByLocalPlayer, bool sendRpc = false)
+		: base(null, pos, netId, ownedByLocalPlayer, dontAddToLevel: true)
+	{
+		netOwner = owner;
+		setRaNum(raNum);
+		health = maxHealth;
+		this.neutralId = neutralId;
+		changeState(new RADeactive(""));
+		useHitboxes = true;
+		splashable = true;
+		Global.level.addGameObject(this);
+		spriteToCollider["deact*"] = getLowCollider();
+		spriteToCollider["warp_beam"] = null;
+		netActorCreateId = NetActorCreateId.RideArmor;
+		if (sendRpc)
+		{
+			createActorRpc(owner.id);
+		}
+	}
+
+	public void setMaxHealth()
+	{
+		if (raNum == 2)
+		{
+			maxHealth = 24f + Helpers.clampMax(netOwner.heartTanks * netOwner.getHeartTankModifier(), 8f);
+		}
+		else if (raNum == 3)
+		{
+			maxHealth = 24f + Helpers.clampMax(netOwner.heartTanks * netOwner.getHeartTankModifier(), 8f);
+		}
+		else
+		{
+			maxHealth = 32f;
+		}
+		if (raNum == 4)
+		{
+			goliathHealth = 32f;
+		}
+		maxHealth *= netOwner.getHealthModifier();
+	}
+
+	public void setRaNum(int raNum)
+	{
+		this.raNum = raNum;
+		setMaxHealth();
+	}
+
+	public override void render(float x, float y)
+	{
+		base.render(x, y);
+		if (player == null || !player.isMainPlayer || !(flyTime > 0f))
+		{
+			return;
+		}
+		float healthBarInnerWidth = 30f;
+		Color color = default(Color);
+		float healthPct = Helpers.clamp01((6f - flyTime) / 6f);
+		float width = Helpers.clampMax(MathF.Ceiling(healthBarInnerWidth * healthPct), healthBarInnerWidth);
+		if ((double)healthPct > 0.66)
+		{
+			color = Color.Green;
+		}
+		else if ((double)healthPct <= 0.66 && (double)healthPct >= 0.33)
+		{
+			color = Color.Yellow;
+		}
+		else if ((double)healthPct < 0.33)
+		{
+			color = Color.Red;
+		}
+		float sy = -40f;
+		float sx = 0f;
+		if (xDir == -1)
+		{
+			sx = 90f;
+		}
+		if (raNum == 3)
+		{
+			sx = 10f;
+			if (xDir == -1)
+			{
+				sx = 80f;
+			}
+		}
+		DrawWrappers.DrawRect(pos.x - 47f + sx, pos.y - 16f + sy, pos.x - 42f + sx, pos.y + 16f + sy, filled: true, Color.Black, 0f, 999999L, isWorldPos: true, Color.White);
+		DrawWrappers.DrawRect(pos.x - 46f + sx, pos.y + 15f - width + sy, pos.x - 43f + sx, pos.y + 15f + sy, filled: true, color, 0f, 999999L);
+	}
+
+	public override void preUpdate()
+	{
+		base.preUpdate();
+		changedStateInFrame = false;
+	}
+
+	public override void update()
+	{
+		base.update();
+		if (raNum == 4 && character != null && musicSource == null)
+		{
+			addMusicSource("goliath", getCenterPos(), moveWithActor: true);
+		}
+		if (character == null && musicSource != null)
+		{
+			destroyMusicSource();
+		}
+	}
+
+	public override void postUpdate()
+	{
+		base.postUpdate();
+		updateProjectileCooldown();
+		if (grounded && flyTime > 0f)
+		{
+			flyTime -= Global.spf * 6f;
+			if (flyTime < 0f)
+			{
+				flyTime = 0f;
+			}
+		}
+		if (!isUnderwater())
+		{
+			isSwimming = false;
+		}
+		if (selfDestructTime > 0f)
+		{
+			int flashFrequency = 30;
+			if (selfDestructTime < 3f)
+			{
+				flashFrequency = 60;
+			}
+			else if (selfDestructTime >= 3f && selfDestructTime < 6f)
+			{
+				flashFrequency = 30;
+			}
+			else if (selfDestructTime >= 6f && selfDestructTime < 8f)
+			{
+				flashFrequency = 15;
+			}
+			else if (selfDestructTime >= 8f)
+			{
+				flashFrequency = 5;
+			}
+			if (Global.frameCount % flashFrequency == 0)
+			{
+				addRenderEffect(RenderEffectType.Hit);
+			}
+			else
+			{
+				removeRenderEffect(RenderEffectType.Hit);
+			}
+			selfDestructTime += Global.spf;
+			if (selfDestructTime >= 10f)
+			{
+				explode();
+				return;
+			}
+		}
+		if (raNum == 2 && isUnderwater() && selfDestructTime == 0f)
+		{
+			if (hawkElec == null)
+			{
+				hawkElec = new Anim(pos.addxy(0f, -20f), "hawk_elec", 1, null, destroyOnEnd: false);
+			}
+			selfDestructTime = Global.spf;
+		}
+		if (hawkElec != null)
+		{
+			hawkElec.changePos(pos.addxy(0f, -30f));
+		}
+		if (!ownedByLocalPlayer)
+		{
+			if (!sprite.name.Contains("_run"))
+			{
+				return;
+			}
+			soundTime += Global.spf;
+			if (soundTime > 0.45f)
+			{
+				soundTime = 0f;
+				if (Helpers.randomRange(0, 1) == 0)
+				{
+					playSound("rideArmorWalk");
+				}
+				else
+				{
+					playSound("rideArmorWalk2");
+				}
+			}
+			return;
+		}
+		if (!(rideArmorState is RADropIn) && character != null && Global.level.getAllCollideDatas(this, 0f, 0f).Any((CollideData c) => c.gameObject is Wall))
+		{
+			globalCollider = getLowCollider();
+		}
+		if (pos.y > Global.level.killY)
+		{
+			incPos(new Point(0f, 50f));
+			applyDamage(null, null, 2000f, null);
+		}
+		if (grabbedCharacter != null && !string.IsNullOrEmpty(rideArmorState.carrySprite) && !isAttacking())
+		{
+			changeSprite(rideArmorState.carrySprite, resetFrame: true);
+		}
+		else if (rideArmorState.inTransition() && isAnimOver() && !Global.level.gameMode.isOver)
+		{
+			rideArmorState.sprite = rideArmorState.defaultSprite;
+			changeSprite(rideArmorState.sprite, resetFrame: true);
+		}
+		if (grabbedCharacter != null && (!Global.level.gameObjects.Contains(grabbedCharacter) || !(grabbedCharacter.charState is Grabbed)))
+		{
+			grabbedCharacter = null;
+			rideArmorState.sprite = rideArmorState.defaultSprite;
+			changeSprite(rideArmorState.sprite, resetFrame: true);
+		}
+		if (punchCooldown > 0f)
+		{
+			punchCooldown -= Global.spf;
+			Character obj = character;
+			if (obj != null && obj.isHyperX)
+			{
+				punchCooldown -= Global.spf;
+			}
+			if (punchCooldown < 0f)
+			{
+				punchCooldown = 0f;
+			}
+		}
+		if (enterCooldown >= 0f)
+		{
+			enterCooldown -= Global.spf;
+			if (enterCooldown < 0f)
+			{
+				enterCooldown = 0f;
+			}
+		}
+		if (isExploding)
+		{
+			return;
+		}
+		if (character != null)
+		{
+			if (health >= maxHealth)
+			{
+				healAmount = 0f;
+			}
+			if (healAmount > 0f && health > 0f)
+			{
+				healTime += Global.spf;
+				if ((double)healTime > 0.05)
+				{
+					healTime = 0f;
+					healAmount -= 1f;
+					health = Helpers.clampMax(health + 1f, maxHealth);
+					if (player == Global.level.mainPlayer)
+					{
+						playSound("heal");
+					}
+				}
+			}
+		}
+		Helpers.decrementTime(ref missileCooldown);
+		Character obj2 = character;
+		if (obj2 != null && obj2.isHyperX)
+		{
+			Helpers.decrementTime(ref missileCooldown);
+		}
+		if (consecutiveJumpTimeout > 0f)
+		{
+			consecutiveJumpTimeout -= Global.spf;
+			if (consecutiveJumpTimeout <= 0f)
+			{
+				consecutiveJumpTimeout = 0f;
+				consecutiveJump = 0;
+			}
+		}
+		if (sprite.name.Contains("attack") && (raNum == 2 || raNum == 3) && sprite.frameIndex == 1 && missileCooldown == 0f)
+		{
+			bool isBombDrop = sprite.name.EndsWith("down2");
+			if (raNum == 2)
+			{
+				missileCooldown = 0.75f;
+				for (int j = 0; j < base.currentFrame.POIs.Count; j++)
+				{
+					Point poi2 = base.currentFrame.POIs[j];
+					if (!(base.currentFrame.POITags[j] == "b"))
+					{
+						continue;
+					}
+					Point shootPos2 = pos.addxy(poi2.x * (float)xDir, poi2.y);
+					if (!isBombDrop)
+					{
+						new MechMissileProj(new MechMissileWeapon(player), shootPos2, xDir, sprite.name.Contains("down"), player, player.getNextActorNetId(), rpc: true);
+						new Anim(shootPos2, "dust", 1, player.getNextActorNetId(), destroyOnEnd: true, sendRpc: true).vel = new Point(0f, -100f);
+						continue;
+					}
+					int xDirMod = -1;
+					if (j == 1)
+					{
+						xDirMod = 1;
+					}
+					Projectile grenade = ((player.vileNapalmWeapon.type == 2) ? new SplashHitGrenadeProj(player.vileNapalmWeapon, shootPos2, xDir * xDirMod, player, player.getNextActorNetId(), rpc: true) : ((player.vileNapalmWeapon.type != 1) ? ((Projectile)new NapalmGrenadeProj(player.vileNapalmWeapon, shootPos2, xDir * xDirMod, player, player.getNextActorNetId(), rpc: true)) : ((Projectile)new MK2NapalmGrenadeProj(player.vileNapalmWeapon, shootPos2, xDir * xDirMod, player, player.getNextActorNetId(), null, rpc: true))));
+					grenade.vel = default(Point);
+				}
+				if (!isBombDrop)
+				{
+					playSound("hawkShoot", forcePlay: false, sendRpc: true);
+				}
+			}
+			else if (raNum == 3 && !(rideArmorState is RAGroundPound) && !(rideArmorState is RAGroundPoundStart))
+			{
+				missileCooldown = 1f;
+				for (int i = 0; i < base.currentFrame.POIs.Count; i++)
+				{
+					Point poi = base.currentFrame.POIs[i];
+					if (base.currentFrame.POITags[i] == "b")
+					{
+						Point shootPos = pos.addxy(poi.x * (float)xDir, poi.y);
+						new TorpedoProj(new MechTorpedoWeapon(player), shootPos, xDir, player, 2, player.getNextActorNetId(), null, rpc: true);
+					}
+				}
+				playSound("frogShoot", forcePlay: false, sendRpc: true);
+			}
+		}
+		if (canAttack() && character.player.input.isPressed("shoot", character.player) && punchCooldown == 0f)
+		{
+			if (rideArmorState is RARun)
+			{
+				changeState(new RAIdle(), forceChange: true);
+			}
+			if (rideArmorState is RAJump)
+			{
+				changeState(new RAFall(), forceChange: true);
+			}
+			if (raNum == 1)
+			{
+				punchCooldown = 0.8f;
+			}
+			else
+			{
+				punchCooldown = 0.56f;
+			}
+			string attackSprite = rideArmorState.attackSprite;
+			if (raNum == 2 && character.player.input.isHeld("down", character.player) && !rideArmorState.inTransition())
+			{
+				attackSprite = "hawk_attack_air_down";
+			}
+			changeSprite(attackSprite, resetFrame: false);
+		}
+		else if (canAttack() && player.isVile && player.input.isPressed("special1", player) && punchCooldown == 0f && player.input.isHeld("down", player) && raNum == 2 && player.vileNapalmWeapon.shootTime == 0f && !rideArmorState.inTransition())
+		{
+			character.setVileShootTime(player.vileNapalmWeapon, 2f);
+			punchCooldown = 0.56f;
+			changeSprite("hawk_attack_air_down2", resetFrame: false);
+		}
+		if (isAttacking() && isAnimOver())
+		{
+			changeSprite(rideArmorState.defaultSprite, resetFrame: true);
+		}
+		if (character != null && (!Global.level.gameObjects.Contains(character) || !(character.charState is InRideArmor)))
+		{
+			enterCooldown = 0.5f;
+			character.rideArmor = null;
+			removeCharacter();
+			changeState(new RADeactive(), forceChange: true);
+		}
+		else
+		{
+			rideArmorState.update();
+		}
+	}
+
+	public void addCharacter(Character character)
+	{
+		this.character = character;
+	}
+
+	public void removeCharacter()
+	{
+		character = null;
+		claimed = false;
+	}
+
+	public void addHealth(float amount)
+	{
+		healAmount += amount;
+	}
+
+	private bool canGrab()
+	{
+		return false;
+	}
+
+	public bool canAttack()
+	{
+		if (character == null)
+		{
+			return false;
+		}
+		bool ignoreRideArmorHide = true;
+		if (raNum == 2 || raNum == 3)
+		{
+			ignoreRideArmorHide = false;
+		}
+		if (missileCooldown > 0f)
+		{
+			return false;
+		}
+		if (!string.IsNullOrEmpty(rideArmorState.attackSprite) && !character.isInvulnerable(ignoreRideArmorHide, factorHyperMode: true))
+		{
+			return !sprite.name.Contains("attack");
+		}
+		return false;
+	}
+
+	public bool isSpawning()
+	{
+		if (character != null && character.isSpawning())
+		{
+			return true;
+		}
+		if (rideArmorState is RADropIn)
+		{
+			return true;
+		}
+		return false;
+	}
+
+	public void changeState(RideArmorState newState, bool forceChange = false)
+	{
+		if ((rideArmorState == null || newState == null || !(rideArmorState.GetType() == newState.GetType())) && (!changedStateInFrame || forceChange))
+		{
+			changedStateInFrame = true;
+			newState.rideArmor = this;
+			changeSprite(newState.sprite, resetFrame: true);
+			RideArmorState oldState = rideArmorState;
+			oldState?.onExit(newState);
+			rideArmorState = newState;
+			newState.onEnter(oldState);
+		}
+	}
+
+	public bool canBeEntered()
+	{
+		if (rideArmorState is RADeactive && !rideArmorState.inTransition())
+		{
+			return character == null;
+		}
+		return false;
+	}
+
+	public override void onCollision(CollideData other)
+	{
+		base.onCollision(other);
+		if (isExploding || enterCooldown > 0f || !canBeEntered() || !(other.collider.actor is Character chr) || !(chr.charState is Fall fallState) || !(MathF.Abs(chr.pos.x - pos.x) < 10f) || !chr.canEnterRideArmor())
+		{
+			return;
+		}
+		if (Global.serverClient != null)
+		{
+			if (isNeutral)
+			{
+				if (claimed)
+				{
+					return;
+				}
+				if (!ownedByLocalPlayer && chr.ownedByLocalPlayer)
+				{
+					fallState.setLimboRACheck(this);
+					return;
+				}
+				if (!ownedByLocalPlayer || !chr.ownedByLocalPlayer)
+				{
+					return;
+				}
+			}
+			else if (chr?.vileStartRideArmor != this || selfDestructTime > 0f)
+			{
+				return;
+			}
+		}
+		putCharInRideArmor(chr);
+	}
+
+	public override void onHitboxHit(Collider attackHitbox, CollideData collideData)
+	{
+		if (player == null || !(collideData?.gameObject is IDamagable damagable) || !damagable.canBeDamaged(player.alliance, player.id, null))
+		{
+			return;
+		}
+		if (sprite.name.Contains("attack"))
+		{
+			if (raNum == 0)
+			{
+				player.mechPunchWeapon.applyDamage(damagable, weakness: false, this, 126);
+			}
+			else if (raNum == 1)
+			{
+				player.mechKPunchWeapon.applyDamage(damagable, weakness: false, this, 126);
+			}
+			else if (raNum == 4)
+			{
+				player.mechGPunchWeapon.applyDamage(damagable, weakness: false, this, 126);
+			}
+		}
+		else if (sprite.name.Contains("charge"))
+		{
+			new MechChainChargeWeapon(player).applyDamage(damagable, weakness: false, this, 133);
+		}
+		else if (attackHitbox.flag == 3 && (sprite.name.EndsWith("fall") || sprite.name.EndsWith("groundpound") || sprite.name.EndsWith("hover")) && deltaPos.y > 150f * Global.spf && character != null && !character.isInvulnBS.getValue())
+		{
+			float? overrideDamage = (sprite.name.EndsWith("groundpound") ? new float?(4f) : null);
+			int overrideProjId = (sprite.name.EndsWith("groundpound") ? 128 : 127);
+			if (raNum == 0)
+			{
+				player.mechStompWeapon.applyDamage(damagable, weakness: false, this, 127);
+			}
+			if (raNum == 1)
+			{
+				player.mechKStompWeapon.applyDamage(damagable, weakness: false, this, 127);
+			}
+			if (raNum == 2)
+			{
+				player.mechHStompWeapon.applyDamage(damagable, weakness: false, this, 127);
+			}
+			if (raNum == 3)
+			{
+				player.mechFStompWeapon.applyDamage(damagable, weakness: false, this, overrideProjId, overrideDamage);
+			}
+			if (raNum == 4)
+			{
+				player.mechGStompWeapon.applyDamage(damagable, weakness: false, this, 127);
+			}
+		}
+	}
+
+	public void putCharInRideArmor(Character chr)
+	{
+		addCharacter(chr);
+		chr.rideArmor = this;
+		chr.changeState(new InRideArmor(), forceChange: true);
+		changeState(new RAIdle("ridearmor_activating"), forceChange: true);
+		if (!healedOnEnter && raNum == 4 && character.ownedByLocalPlayer && character.vileStartRideArmor == this)
+		{
+			healedOnEnter = true;
+			character.addHealth(character.player.maxHealth);
+		}
+	}
+
+	public void addDamageText(string text)
+	{
+		if (character == null)
+		{
+			return;
+		}
+		int xOff = 0;
+		int yOff = 0;
+		for (int i = character.damageTexts.Count - 1; i >= 0; i--)
+		{
+			if (character.damageTexts[i].time < 0.1f)
+			{
+				yOff -= 8;
+			}
+		}
+		character.damageTexts.Add(new DamageText(text, 0f, pos, new Point(xOff, yOff), isHeal: false));
+	}
+
+	public void applyDamage(Player owner, int? weaponIndex, float damage, int? projId)
+	{
+		if (!ownedByLocalPlayer)
+		{
+			return;
+		}
+		if (damage > 0f && owner != null && owner.isMainPlayer)
+		{
+			MathF.Clamp(0f, damage, player.maxHealth);
+		}
+		if (goliathHealth > 0f)
+		{
+			goliathHealth -= damage;
+			if (goliathHealth < 0f)
+			{
+				goliathHealth = 0f;
+			}
+		}
+		else
+		{
+			health -= damage;
+		}
+		if (health <= 0f)
+		{
+			health = 0f;
+		}
+		if (health <= 0f)
+		{
+			if (character != null && character.vileStartRideArmor == this)
+			{
+				character.invulnTime = 1f;
+			}
+			explode();
+		}
+	}
+
+	public void explode(bool shrapnel = false)
+	{
+		if (ownedByLocalPlayer && !isExploding)
+		{
+			isExploding = true;
+			sprite.frameSpeed = 0f;
+			Point centerPos = pos.addxy(0f, -30f);
+			explodeAnim(centerPos, shrapnel);
+			rideArmorState.onExit(null);
+			destroySelf();
+		}
+	}
+
+	public void explodeAnim(Point centerPos, bool shrapnel = false)
+	{
+		if (!ownedByLocalPlayer)
+		{
+			return;
+		}
+		string raName = getRaTypeName();
+		Global.level.addEffect(new ExplodeDieEffect(netOwner, centerPos, pos, raName + "_idle", 1, zIndex, isExploderVisible: false, 15, 0.5f, isMaverick: false));
+		string piecesSpriteName = raName + "_pieces";
+		if (raNum == 4)
+		{
+			piecesSpriteName = "goliath_pieces";
+		}
+		int frameCount = Global.sprites[piecesSpriteName].frames.Count;
+		List<Point> shrapnelVels = getShrapnelVels(frameCount);
+		for (int i = 0; i < frameCount; i++)
+		{
+			Actor piece;
+			if (!shrapnel)
+			{
+				piece = new Anim(centerPos.addxy(Helpers.randomRange(-20, 20), Helpers.randomRange(-20, 20)), piecesSpriteName, 1, netOwner.getNextActorNetId(), destroyOnEnd: false, sendRpc: true);
+				piece.useGravity = true;
+				piece.vel = new Point(Helpers.randomRange(-300, 300), Helpers.randomRange(-300, 25));
+			}
+			else
+			{
+				piece = new RAShrapnelProj(new NecroBurst(), centerPos, piecesSpriteName, 1, netOwner, netOwner.getNextActorNetId(), rpc: true);
+				piece.vel = shrapnelVels[i];
+			}
+			piece.frameIndex = i;
+			piece.frameSpeed = 0f;
+		}
+	}
+
+	public List<Point> getShrapnelVels(int frameCount)
+	{
+		List<Point> shrapnelVels = new List<Point>();
+		float angle = 0f;
+		for (int i = 0; i < frameCount; i++)
+		{
+			shrapnelVels.Add(Point.createFromAngle(angle).times(450f));
+			angle -= (float)(360 / frameCount);
+		}
+		return shrapnelVels;
+	}
+
+	public bool canBeDamaged(int damagerAlliance, int? damagerPlayerId, int? projId)
+	{
+		if (character == null)
+		{
+			return false;
+		}
+		if (!character.isInvulnerable(ignoreRideArmorHide: true))
+		{
+			return character.player.alliance != damagerAlliance;
+		}
+		return false;
+	}
+
+	public bool isInvincible(Player attacker, int? projId)
+	{
+		return false;
+	}
+
+	public bool canBeHealed(int healerAlliance)
+	{
+		if (character == null)
+		{
+			return false;
+		}
+		if (character.player.alliance == healerAlliance && health > 0f)
+		{
+			return health < maxHealth;
+		}
+		return false;
+	}
+
+	public void heal(float healAmount, bool allowStacking = true)
+	{
+		if (allowStacking || !(this.healAmount > 0f))
+		{
+			this.healAmount = healAmount;
+		}
+	}
+
+	public override Collider getGlobalCollider()
+	{
+		int yHeight = 50;
+		return new Collider(new Rect(0f, 0f, 26f, yHeight).getPoints(), isTrigger: false, this, isClimbable: false, isStatic: false, 0, new Point(0f, 0f));
+	}
+
+	public Collider getLowCollider()
+	{
+		return new Collider(new Rect(0f, 0f, 26f, 40f).getPoints(), isTrigger: false, this, isClimbable: false, isStatic: false, 0, new Point(0f, 0f));
+	}
+
+	public bool isAttacking()
+	{
+		if (!sprite.name.Contains("attack") && !sprite.name.Contains("grab") && !sprite.name.Contains("grab_punch") && !sprite.name.Contains("chain"))
+		{
+			return sprite.name.Contains("charge");
+		}
+		return true;
+	}
+
+	public float getDashSpeed()
+	{
+		if (isDashing && (raNum != 3 || (!isUnderwater() && !isWading())))
+		{
+			if (raNum != 3)
+			{
+				return 2.5f;
+			}
+			return 1.5f;
+		}
+		return 1f;
+	}
+
+	public float getRunSpeed()
+	{
+		if (raNum == 3)
+		{
+			if (isSwimming)
+			{
+				return 150f;
+			}
+			return 120f;
+		}
+		if (raNum == 2)
+		{
+			return 80f;
+		}
+		if (raNum == 1)
+		{
+			return 70f;
+		}
+		return 80f;
+	}
+
+	public float getJumpPower()
+	{
+		if (raNum == 0 || raNum == 4)
+		{
+			return 316.25f;
+		}
+		return 275f;
+	}
+
+	public bool canDash()
+	{
+		if (!isAttacking() && character.flag == null)
+		{
+			return raNum != 3;
+		}
+		return false;
+	}
+
+	public Point? getCarryPos()
+	{
+		Frame cf = sprite.getCurrentFrame();
+		if (cf == null || cf.POIs.Count < 2)
+		{
+			return null;
+		}
+		Point offset = cf.POIs[1];
+		offset.x *= xDir;
+		return pos.add(offset);
+	}
+
+	public override void changeSprite(string spriteName, bool resetFrame)
+	{
+		spriteName = spriteName?.Replace("ridearmor_", getRaTypeName() + "_");
+		string oldSpriteName = sprite?.name ?? "";
+		base.changeSprite(spriteName, resetFrame: true);
+		if (!(oldSpriteName == spriteName) && !ownedByLocalPlayer)
+		{
+			spriteName = spriteName ?? "";
+			if (spriteName.Contains("dash") && !oldSpriteName.Contains("dash"))
+			{
+				new Anim(pos, "dash_sparks", xDir, null, destroyOnEnd: true);
+				playSound("rideArmorDash");
+			}
+			if (spriteName.Contains("jump") && !oldSpriteName.Contains("jump"))
+			{
+				playSound("rideArmorJump");
+			}
+			if (spriteName.Contains("land") && !oldSpriteName.Contains("land"))
+			{
+				playCrashSound();
+			}
+		}
+	}
+
+	public void playCrashSound()
+	{
+		if (Global.time - lastCrashSoundTime > 0.33f)
+		{
+			if (raNum == 3)
+			{
+				playSound("frogLand");
+			}
+			else
+			{
+				playSound("crash");
+			}
+		}
+		lastCrashSoundTime = Global.time;
+	}
+
+	public string getRaTypeName()
+	{
+		if (raNum == 1)
+		{
+			if (!isNeutral)
+			{
+				return "kangaroo";
+			}
+			return "kangaroo2";
+		}
+		if (raNum == 2)
+		{
+			return "hawk";
+		}
+		if (raNum == 3)
+		{
+			return "frog";
+		}
+		if (raNum == 4)
+		{
+			return "goliath";
+		}
+		if (!isNeutral)
+		{
+			return "ridearmor";
+		}
+		if (neutralId % 2 == 0)
+		{
+			return "neutralra";
+		}
+		return "neutralra2";
+	}
+
+	public override void destroySelf(string spriteName = null, string fadeSound = null, bool rpc = false, bool doRpcEvenIfNotOwned = false, bool favorDefenderProjDestroy = false)
+	{
+		if (rideArmorState is RAFall)
+		{
+			(rideArmorState as RAFall).hoverExhaust?.destroySelf();
+		}
+		if (hawkElec != null)
+		{
+			hawkElec.destroySelf();
+		}
+		if (character != null && !(character.charState is Die))
+		{
+			if (character.player.weapon is MechMenuWeapon)
+			{
+				player.changeWeaponSlot(0);
+			}
+			if (character.alreadySummonedNewMech)
+			{
+				player.weapons.RemoveAll((Weapon w) => w is MechMenuWeapon);
+			}
+			character.changeState(new Fall(), forceChange: true);
+			character.player.vileBallWeapon.shootTime = 1f;
+			character.changePos(pos.addxy(0f, -10f));
+			removeCharacter();
+		}
+		base.destroySelf(spriteName, fadeSound, rpc, doRpcEvenIfNotOwned);
+	}
+}

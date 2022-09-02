@@ -1,0 +1,92 @@
+namespace MMXOnline;
+
+public class Stunned : CharState
+{
+	public float stunTime = 2f;
+
+	public Anim stunAnim;
+
+	public Stunned()
+		: base("lose")
+	{
+	}
+
+	public override bool canEnter(Character character)
+	{
+		if (!base.canEnter(character))
+		{
+			return false;
+		}
+		if (character.stunInvulnTime > 0f)
+		{
+			return false;
+		}
+		if (character.isInvulnerable())
+		{
+			return false;
+		}
+		if (character.charState is SwordBlock)
+		{
+			return false;
+		}
+		if (character.grabInvulnTime > 0f)
+		{
+			return false;
+		}
+		if (!(character.charState is Frozen) && !(character.charState is Grabbed) && !character.isCCImmuneHyperMode() && character.chargedRollingShieldProj == null)
+		{
+			return !character.charState.invincible;
+		}
+		return false;
+	}
+
+	public override void onEnter(CharState oldState)
+	{
+		base.onEnter(oldState);
+		if (character.ownedByLocalPlayer)
+		{
+			stunAnim = new Anim(character.getCenterPos(), "vile_stun_static", 1, character.player.getNextActorNetId(), destroyOnEnd: false, sendRpc: true);
+			stunAnim.setzIndex(character.zIndex + 100);
+			if (character.vel.y < 0f)
+			{
+				character.vel.y = 0f;
+			}
+		}
+	}
+
+	public override void onExit(CharState newState)
+	{
+		base.onExit(newState);
+		if (character.ownedByLocalPlayer)
+		{
+			stunAnim?.destroySelf();
+			character.stunInvulnTime = 2f;
+		}
+	}
+
+	public override void update()
+	{
+		base.update();
+		if (base.player.isX && character.player.hasArmor(2))
+		{
+			character.changeSprite("mmx_lose_x2", resetFrame: true);
+		}
+		if (base.player.isX && character.player.hasArmor(3))
+		{
+			character.changeSprite("mmx_lose_x3", resetFrame: true);
+		}
+		if (character.ownedByLocalPlayer)
+		{
+			if (stunAnim != null)
+			{
+				stunAnim.pos = character.getCenterPos();
+			}
+			stunTime -= base.player.mashValue();
+			if (stunTime <= 0f)
+			{
+				stunTime = 0f;
+				character.changeState(new Idle(), forceChange: true);
+			}
+		}
+	}
+}

@@ -1,0 +1,3278 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Newtonsoft.Json;
+using SFML.Window;
+
+namespace MMXOnline;
+
+public class Player
+{
+	public Input input;
+
+	public Character character;
+
+	public Character lastCharacter;
+
+	public bool ownedByLocalPlayer;
+
+	public int? awakenedScrapEnd;
+
+	public Character preTransformedAxl;
+
+	public List<Weapon> savedDNACoreWeapons = new List<Weapon>();
+
+	public int lastDNACoreIndex;
+
+	public DNACore lastDNACore;
+
+	public Point axlCursorPos;
+
+	public Point? assassinCursorPos;
+
+	public Point axlScopeCursorWorldPos;
+
+	public Point axlScopeCursorWorldLerpPos;
+
+	public Point axlZoomOutCursorDestPos;
+
+	public Point axlLockOnCursorPos;
+
+	public Point? lastDeathPos;
+
+	public bool lastDeathWasVileMK2;
+
+	public bool lastDeathWasSigmaHyper;
+
+	public bool lastDeathWasXHyper;
+
+	public const int reviveVileScrapCost = 5;
+
+	public const int reviveSigmaScrapCost = 10;
+
+	public const int reviveXScrapCost = 10;
+
+	public bool lastDeathCanRevive;
+
+	public bool vileMK2Respawn;
+
+	public bool hyperSigmaRespawn;
+
+	public bool hyperXRespawn;
+
+	public float trainingDpsTotalDamage;
+
+	public float trainingDpsStartTime;
+
+	public bool aiTakeover;
+
+	public MaverickAIBehavior currentMaverickCommand;
+
+	public float health;
+
+	public float maxHealth;
+
+	public const float armorHealth = 16f;
+
+	public float respawnTime;
+
+	public bool lockWeapon;
+
+	public string[] randomTip;
+
+	public int aiArmorPath;
+
+	public int healTeammateAmount;
+
+	public float healTeammateTime;
+
+	public float teamHealAmount;
+
+	public List<CopyShotDamageEvent> copyShotDamageEvents = new List<CopyShotDamageEvent>();
+
+	public bool scanned;
+
+	public bool tagged;
+
+	public List<int> aiArmorUpgradeOrder;
+
+	public int aiArmorUpgradeIndex;
+
+	public bool isAI;
+
+	public bool warpedInOnce;
+
+	public bool spawnedOnce;
+
+	public bool isMuted;
+
+	public Dictionary<int, List<SubTank>> charSubTanks = new Dictionary<int, List<SubTank>>
+	{
+		{
+			0,
+			new List<SubTank>()
+		},
+		{
+			1,
+			new List<SubTank>()
+		},
+		{
+			2,
+			new List<SubTank>()
+		},
+		{
+			3,
+			new List<SubTank>()
+		},
+		{
+			4,
+			new List<SubTank>()
+		}
+	};
+
+	public Dictionary<int, int> charHeartTanks = new Dictionary<int, int>
+	{
+		{ 0, 0 },
+		{ 1, 0 },
+		{ 2, 0 },
+		{ 3, 0 },
+		{ 4, 0 }
+	};
+
+	public Dictionary<int, int> charScrap = new Dictionary<int, int>();
+
+	private bool isOfflineSpectator;
+
+	public bool is1v1Combatant;
+
+	public int selectedRAIndex = Global.quickStartMechNum.GetValueOrDefault();
+
+	public int selectedCommandIndex;
+
+	public int kills;
+
+	public int assists;
+
+	public int deaths;
+
+	public ushort curMaxNetId;
+
+	public bool warpedIn;
+
+	public float readyTime;
+
+	public const float maxReadyTime = 1.75f;
+
+	public bool readyTextOver;
+
+	public ServerPlayer serverPlayer;
+
+	public LoadoutData loadout;
+
+	public LoadoutData previousLoadout;
+
+	public LoadoutData oldAxlLoadout;
+
+	public ushort armorFlag;
+
+	public ushort oldArmorFlag;
+
+	public bool ultimateArmor;
+
+	public bool oldUltimateArmor;
+
+	public bool frozenCastle;
+
+	public bool oldFrozenCastle;
+
+	public bool speedDevil;
+
+	public bool oldSpeedDevil;
+
+	public Disguise disguise;
+
+	public int newAlliance;
+
+	public string name;
+
+	public int id;
+
+	public int alliance;
+
+	public int charNum;
+
+	public int newCharNum;
+
+	public int? ping;
+
+	public ushort? charNetId;
+
+	public ushort? charRollingShieldNetId;
+
+	public float charXPos;
+
+	public float charYPos;
+
+	public int charXDir;
+
+	public Dictionary<int, int> charNumToKills = new Dictionary<int, int>
+	{
+		{ 0, 0 },
+		{ 1, 0 },
+		{ 2, 0 },
+		{ 3, 0 },
+		{ 4, 0 }
+	};
+
+	public int hyperChargeSlot;
+
+	public int xArmor1v1;
+
+	public float vileAmmo = 32f;
+
+	public float vileMaxAmmo = 32f;
+
+	public int? maverick1v1;
+
+	public bool maverick1v1Spawned;
+
+	public const int netIdsPerPlayer = 5000;
+
+	public List<MagnetMineProj> magnetMines = new List<MagnetMineProj>();
+
+	public List<RaySplasherTurret> turrets = new List<RaySplasherTurret>();
+
+	public List<GrenadeProj> grenades = new List<GrenadeProj>();
+
+	public List<ChillPIceStatueProj> iceStatues = new List<ChillPIceStatueProj>();
+
+	private ExplodeDieEffect explodeDieEffect;
+
+	public Character limboChar;
+
+	public bool suicided;
+
+	private ushort savedArmorFlag;
+
+	public bool[] headArmorsPurchased = new bool[3];
+
+	public bool[] bodyArmorsPurchased = new bool[3];
+
+	public bool[] armArmorsPurchased = new bool[3];
+
+	public bool[] bootsArmorsPurchased = new bool[3];
+
+	public float lastMashAmount;
+
+	public int lastMashAmountSetFrame;
+
+	public List<Weapon> weapons;
+
+	public List<Weapon> oldWeapons;
+
+	public Weapon nonOwnerWeapon;
+
+	public int weaponSlot;
+
+	public ZSaber zSaberWeapon;
+
+	public ZeroBuster zeroBusterWeapon;
+
+	public ZSaberProjSwing zSaberProjSwingWeapon;
+
+	public ShippuugaWeapon shippuugaWeapon;
+
+	public RaijingekiWeapon raijingekiWeapon;
+
+	public Raijingeki2Weapon raijingeki2Weapon;
+
+	public ShinMessenkou zeroShinMessenkouWeapon;
+
+	public AwakenedAura awakenedAuraWeapon;
+
+	public Weapon zeroUppercutWeaponA;
+
+	public Weapon zeroUppercutWeaponS;
+
+	public Weapon zeroDownThrustWeaponA;
+
+	public Weapon zeroDownThrustWeaponS;
+
+	private Weapon _zeroGigaAttackWeapon;
+
+	public int zeroHyperMode;
+
+	public int axlHyperMode;
+
+	public HadoukenWeapon hadoukenWeapon;
+
+	public ShoryukenWeapon shoryukenWeapon;
+
+	public Headbutt headbuttWeapon;
+
+	public SigmaSlashWeapon sigmaSlashWeapon;
+
+	public SigmaBallWeapon sigmaBallWeapon;
+
+	public MechPunchWeapon mechPunchWeapon;
+
+	public MechKangarooPunchWeapon mechKPunchWeapon;
+
+	public MechGoliathPunchWeapon mechGPunchWeapon;
+
+	public MechStompWeapon mechStompWeapon;
+
+	public MechKangarooStompWeapon mechKStompWeapon;
+
+	public MechHawkStompWeapon mechHStompWeapon;
+
+	public MechFrogStompWeapon mechFStompWeapon;
+
+	public MechGoliathStompWeapon mechGStompWeapon;
+
+	public VileCannon vileCannonWeapon;
+
+	public Vulcan vileVulcanWeapon;
+
+	public VileMissile vileStunShotWeapon;
+
+	public VileMissile vileMissileWeapon;
+
+	public RocketPunch vileRocketPunchWeapon;
+
+	public Napalm vileNapalmWeapon;
+
+	public VileBall vileBallWeapon;
+
+	public bool gridModeHeld;
+
+	public Point gridModePos;
+
+	public bool isDefenderFavored
+	{
+		get
+		{
+			if (character != null && !character.ownedByLocalPlayer)
+			{
+				return character.isDefenderFavoredBS.getValue();
+			}
+			if (Global.level?.server == null)
+			{
+				return false;
+			}
+			if (Global.serverClient == null)
+			{
+				return false;
+			}
+			if (Global.level.server.netcodeModel == NetcodeModel.FavorAttacker)
+			{
+				return getPingOrStartPing() >= Global.level.server.netcodeModelPing;
+			}
+			return true;
+		}
+	}
+
+	public bool isDisguisedAxl => disguise != null;
+
+	public Point axlCursorWorldPos => axlCursorPos.addxy(Global.level.camX, Global.level.camY);
+
+	public Point axlGenericCursorWorldPos
+	{
+		get
+		{
+			if (character == null || !character.isZooming() || character.isZoomingIn || character.isZoomOutPhase1Done)
+			{
+				return axlCursorWorldPos;
+			}
+			return axlScopeCursorWorldPos;
+		}
+	}
+
+	public float zoomRange
+	{
+		get
+		{
+			if (character != null && (character.isWhiteAxl() || character.hyperAxlStillZoomed))
+			{
+				return 100000f;
+			}
+			return (float)Global.viewScreenW * 2.5f;
+		}
+	}
+
+	public float adjustedZoomRange => zoomRange - 40f;
+
+	public bool showTrainingDps
+	{
+		get
+		{
+			if (isAI && Global.serverClient == null)
+			{
+				return Global.level.isTraining();
+			}
+			return false;
+		}
+	}
+
+	public bool isX => charNum == 0;
+
+	public bool isZero => charNum == 1;
+
+	public bool isVile => charNum == 2;
+
+	public bool isAxl => charNum == 3;
+
+	public bool isSigma => charNum == 4;
+
+	public bool isDead
+	{
+		get
+		{
+			if (isSigma && currentMaverick != null)
+			{
+				return false;
+			}
+			if (character != null)
+			{
+				return character.charState is Die;
+			}
+			return true;
+		}
+	}
+
+	public bool isBot
+	{
+		get
+		{
+			if (serverPlayer == null)
+			{
+				return isAI;
+			}
+			return serverPlayer.isBot;
+		}
+	}
+
+	public bool isLocalAI
+	{
+		get
+		{
+			if (isAI)
+			{
+				return Global.serverClient == null;
+			}
+			return false;
+		}
+	}
+
+	public List<SubTank> subtanks
+	{
+		get
+		{
+			return charSubTanks[isDisguisedAxl ? 3 : charNum];
+		}
+		set
+		{
+			charSubTanks[isDisguisedAxl ? 3 : charNum] = value;
+		}
+	}
+
+	public int heartTanks
+	{
+		get
+		{
+			return charHeartTanks[isDisguisedAxl ? 3 : charNum];
+		}
+		set
+		{
+			charHeartTanks[isDisguisedAxl ? 3 : charNum] = value;
+		}
+	}
+
+	public int scrap
+	{
+		get
+		{
+			return charScrap[isDisguisedAxl ? 3 : charNum];
+		}
+		set
+		{
+			charScrap[isDisguisedAxl ? 3 : charNum] = value;
+		}
+	}
+
+	public bool isSpectator
+	{
+		get
+		{
+			if (Global.serverClient == null)
+			{
+				return isOfflineSpectator;
+			}
+			return serverPlayer.isSpectator;
+		}
+		set
+		{
+			if (Global.serverClient == null)
+			{
+				isOfflineSpectator = value;
+			}
+			else
+			{
+				serverPlayer.isSpectator = value;
+			}
+		}
+	}
+
+	public AxlLoadout axlLoadout => loadout.axlLoadout;
+
+	public int? teamAlliance
+	{
+		get
+		{
+			if (Global.level.gameMode.isTeamMode)
+			{
+				return alliance;
+			}
+			return null;
+		}
+	}
+
+	public bool isMainPlayer => Global.level.mainPlayer == this;
+
+	public bool isCamPlayer => this == Global.level.camPlayer;
+
+	public bool canControl
+	{
+		get
+		{
+			if (Global.level.gameMode.isOver)
+			{
+				return false;
+			}
+			if (!isAI && Menu.inChat)
+			{
+				return false;
+			}
+			if (!isAI && Menu.inMenu)
+			{
+				return false;
+			}
+			if (character != null && currentMaverick == null)
+			{
+				if (character?.charState is InRideArmor inRideArmor && (inRideArmor.frozenTime > 0f || inRideArmor.stunTime > 0f || inRideArmor.crystalizeTime > 0f))
+				{
+					return false;
+				}
+				if (character.shotgunIceChargeTime > 0f || character.charState is Frozen)
+				{
+					return false;
+				}
+				if (character.charState is Stunned || character.charState is Crystalized)
+				{
+					return false;
+				}
+				if (character.aiming)
+				{
+					return false;
+				}
+				if (character.rideArmor?.rideArmorState is RADropIn)
+				{
+					return false;
+				}
+			}
+			if (isSigma && currentMaverick != null && currentMaverick is StingChameleon sc && sc.isCloakTransition())
+			{
+				return false;
+			}
+			if (isSigma && character != null && character.tagTeamSwapProgress > 0f)
+			{
+				return false;
+			}
+			return true;
+		}
+	}
+
+	public int bootsArmorNum
+	{
+		get
+		{
+			return getArmorNum(armorFlag, 0, isChipCheck: false);
+		}
+		set
+		{
+			setArmorNum(0, value);
+		}
+	}
+
+	public int bodyArmorNum
+	{
+		get
+		{
+			return getArmorNum(armorFlag, 1, isChipCheck: false);
+		}
+		set
+		{
+			setArmorNum(1, value);
+		}
+	}
+
+	public int helmetArmorNum
+	{
+		get
+		{
+			return getArmorNum(armorFlag, 2, isChipCheck: false);
+		}
+		set
+		{
+			setArmorNum(2, value);
+		}
+	}
+
+	public int armArmorNum
+	{
+		get
+		{
+			return getArmorNum(armorFlag, 3, isChipCheck: false);
+		}
+		set
+		{
+			setArmorNum(3, value);
+		}
+	}
+
+	public Weapon weapon
+	{
+		get
+		{
+			if (ownedByLocalPlayer)
+			{
+				if (weapons.InRange(weaponSlot))
+				{
+					return weapons[weaponSlot];
+				}
+				return new Weapon();
+			}
+			return nonOwnerWeapon ?? new Weapon();
+		}
+	}
+
+	public AxlWeapon axlWeapon => weapon as AxlWeapon;
+
+	public MaverickWeapon maverickWeapon => weapon as MaverickWeapon;
+
+	public List<Maverick> mavericks
+	{
+		get
+		{
+			List<Maverick> mavericks = new List<Maverick>();
+			foreach (Weapon weapon in weapons)
+			{
+				if (weapon is MaverickWeapon mw && mw.maverick != null)
+				{
+					mavericks.Add(mw.maverick);
+				}
+			}
+			return mavericks;
+		}
+	}
+
+	public VileCannon cannonWeapon => (weapons.FirstOrDefault((Weapon w) => w is VileCannon) as VileCannon) ?? new VileCannon(VileCannonType.FrontRunner);
+
+	public Weapon zeroGigaAttackWeapon
+	{
+		get
+		{
+			Character obj = character;
+			if (obj != null && obj.isAwakenedZero())
+			{
+				return zeroShinMessenkouWeapon;
+			}
+			return _zeroGigaAttackWeapon;
+		}
+		set
+		{
+			_zeroGigaAttackWeapon = value;
+		}
+	}
+
+	public Maverick currentMaverick => (weapons.FirstOrDefault(delegate(Weapon w)
+	{
+		if (w is MaverickWeapon maverickWeapon)
+		{
+			Maverick maverick = maverickWeapon.maverick;
+			if (maverick == null)
+			{
+				return false;
+			}
+			return maverick.aiBehavior == MaverickAIBehavior.Control;
+		}
+		return false;
+	}) as MaverickWeapon)?.maverick;
+
+	public string getDisplayPing()
+	{
+		int? pingOrStartPing = getPingOrStartPing();
+		if (!pingOrStartPing.HasValue)
+		{
+			return "?";
+		}
+		return pingOrStartPing.Value.ToString();
+	}
+
+	public int? getPingOrStartPing()
+	{
+		if (!ping.HasValue)
+		{
+			return serverPlayer?.startPing;
+		}
+		return ping.Value;
+	}
+
+	public bool canUpgradeXArmor()
+	{
+		if (charNum == 0 && !isDisguisedAxl && loadout.xLoadout.melee == 0)
+		{
+			Character obj = character;
+			if ((obj == null || !obj.isHyperX) && !(character?.charState is XRevive))
+			{
+				return !(character?.charState is XReviveStart);
+			}
+		}
+		return false;
+	}
+
+	public int realCharNum()
+	{
+		if (isAxl || isDisguisedAxl)
+		{
+			return 3;
+		}
+		return charNum;
+	}
+
+	public void setSpectate(bool newSpectateValue)
+	{
+		if (Global.serverClient != null)
+		{
+			string msg = name + " now spectating.";
+			if (!newSpectateValue)
+			{
+				msg = name + " stopped spectating.";
+			}
+			Global.level.gameMode.chatMenu.addChatEntry(new ChatEntry(msg, null, null, alwaysShow: true), sendRpc: true);
+			RPC.makeSpectator.sendRpc(id, newSpectateValue);
+		}
+		else
+		{
+			isSpectator = newSpectateValue;
+		}
+	}
+
+	public bool isSelectingRA()
+	{
+		if (weapon is MechMenuWeapon mmw && mmw.isMenuOpened)
+		{
+			return true;
+		}
+		return false;
+	}
+
+	public bool isSelectingCommand()
+	{
+		if (weapon is MaverickWeapon mw && mw.isMenuOpened)
+		{
+			return true;
+		}
+		return false;
+	}
+
+	public string getDeathScore()
+	{
+		if (Global.level.gameMode is Elimination || Global.level.gameMode is TeamElimination)
+		{
+			return (Global.level.gameMode.playingTo - deaths).ToString();
+		}
+		return deaths.ToString();
+	}
+
+	public void syncFromServerPlayer(ServerPlayer serverPlayer)
+	{
+		if (!this.serverPlayer.isHost && serverPlayer.isHost)
+		{
+			promoteToHost();
+		}
+		this.serverPlayer = serverPlayer;
+		name = serverPlayer.name;
+		ping = serverPlayer.ping;
+		kills = serverPlayer.kills;
+		deaths = serverPlayer.deaths;
+		if (ownedByLocalPlayer && serverPlayer.autobalanceAlliance.HasValue && newAlliance != serverPlayer.autobalanceAlliance.Value)
+		{
+			Global.level.gameMode.chatMenu.addChatEntry(new ChatEntry(name + " was autobalanced to " + GameMode.getTeamName(serverPlayer.autobalanceAlliance.Value), null, null, alwaysShow: true), sendRpc: true);
+			forceKill();
+			Global.serverClient?.rpc(RPC.switchTeam, RPCSwitchTeam.getSendMessage(id, serverPlayer.autobalanceAlliance.Value));
+			newAlliance = serverPlayer.autobalanceAlliance.Value;
+		}
+	}
+
+	public bool isNon1v1MaverickSigma()
+	{
+		if (isSigma)
+		{
+			return !maverick1v1.HasValue;
+		}
+		return false;
+	}
+
+	public int getStartScrap()
+	{
+		if (Global.level.levelData.isTraining() || Global.anyQuickStart)
+		{
+			return 9999;
+		}
+		if (Global.level?.server?.customMatchSettings != null)
+		{
+			return Global.level.server.customMatchSettings.startScrap;
+		}
+		return 3;
+	}
+
+	public int getStartHeartTanks()
+	{
+		if (Global.level.isNon1v1Elimination() && Global.level.gameMode.playingTo < 3)
+		{
+			return 8;
+		}
+		if (Global.level.is1v1())
+		{
+			return 8;
+		}
+		if (Global.level?.server?.customMatchSettings != null)
+		{
+			return Global.level.server.customMatchSettings.startHeartTanks;
+		}
+		return 0;
+	}
+
+	public int getStartSubTanks()
+	{
+		if (Global.level?.server?.customMatchSettings != null)
+		{
+			return Global.level.server.customMatchSettings.startSubTanks;
+		}
+		return 0;
+	}
+
+	public int getSameCharNum()
+	{
+		if (Global.level?.server?.customMatchSettings != null)
+		{
+			if (Global.level.gameMode.isTeamMode && alliance == 1)
+			{
+				return Global.level.server.customMatchSettings.redSameCharNum;
+			}
+			return Global.level.server.customMatchSettings.sameCharNum;
+		}
+		return -1;
+	}
+
+	public Player(string name, int id, int charNum, PlayerCharData playerData, bool isAI, bool ownedByLocalPlayer, int alliance, Input input, ServerPlayer serverPlayer)
+	{
+		this.name = name;
+		this.id = id;
+		curMaxNetId = getFirstAvailableNetId();
+		this.alliance = alliance;
+		newAlliance = alliance;
+		this.isAI = isAI;
+		if (getSameCharNum() != -1)
+		{
+			charNum = getSameCharNum();
+		}
+		if (charNum > 4)
+		{
+			maverick1v1 = charNum - 5;
+			charNum = 4;
+		}
+		this.charNum = charNum;
+		newCharNum = charNum;
+		this.input = input;
+		this.ownedByLocalPlayer = ownedByLocalPlayer;
+		xArmor1v1 = playerData?.armorSet ?? 1;
+		if (Global.level.is1v1() && isX)
+		{
+			bootsArmorNum = xArmor1v1;
+			bodyArmorNum = xArmor1v1;
+			helmetArmorNum = xArmor1v1;
+			armArmorNum = xArmor1v1;
+		}
+		for (int j = 0; j < 5; j++)
+		{
+			charScrap[j] = getStartScrap();
+		}
+		foreach (int key2 in charHeartTanks.Keys)
+		{
+			charHeartTanks[key2] = getStartHeartTanks();
+		}
+		foreach (int key in charSubTanks.Keys)
+		{
+			for (int i = 0; i < getStartSubTanks(); i++)
+			{
+				charSubTanks[key].Add(new SubTank());
+			}
+		}
+		maxHealth = getMaxHealth();
+		health = maxHealth;
+		aiArmorPath = new List<int> { 1, 2, 3 }.GetRandomItem();
+		aiArmorUpgradeOrder = new List<int> { 0, 1, 2, 3 }.Shuffle();
+		this.serverPlayer = serverPlayer;
+		if (ownedByLocalPlayer && !isAI)
+		{
+			loadout = LoadoutData.createFromOptions(id);
+		}
+		else
+		{
+			loadout = LoadoutData.createRandom(id);
+		}
+		configureWeapons();
+		is1v1Combatant = !isSpectator;
+	}
+
+	public int getHeartTankModifier()
+	{
+		if (Global.level?.gameMode == null)
+		{
+			return 1;
+		}
+		if (Global.level.is1v1())
+		{
+			return 2;
+		}
+		if (Global.level.isElimination() && Global.level.gameMode.playingTo <= 2)
+		{
+			return 2;
+		}
+		return 1;
+	}
+
+	public float getMaverickMaxHp()
+	{
+		Level level = Global.level;
+		if (level != null && level.is1v1())
+		{
+			return 32f * getHealthModifier();
+		}
+		if (isTagTeam())
+		{
+			return 16 + heartTanks * getHeartTankModifier();
+		}
+		return 32f;
+	}
+
+	public bool hasAllItems()
+	{
+		if (subtanks.Count >= 4)
+		{
+			return heartTanks >= 8;
+		}
+		return false;
+	}
+
+	public float getHealthModifier()
+	{
+		Level level = Global.level;
+		float modifier = 1f;
+		if (level.is1v1())
+		{
+			if (Global.level.server.playTo == 1)
+			{
+				modifier = 4f;
+			}
+			if (Global.level.server.playTo == 2)
+			{
+				modifier = 2f;
+			}
+		}
+		if (level.server.customMatchSettings != null)
+		{
+			modifier = level.server.customMatchSettings.healthModifier;
+			if (level.gameMode.isTeamMode && alliance == 1)
+			{
+				modifier = level.server.customMatchSettings.redHealthModifier;
+			}
+		}
+		return modifier;
+	}
+
+	public float getDamageModifier()
+	{
+		if (Global.level.server.customMatchSettings != null)
+		{
+			if (Global.level.gameMode.isTeamMode && alliance == 1)
+			{
+				return Global.level.server.customMatchSettings.redDamageModifier;
+			}
+			return Global.level.server.customMatchSettings.damageModifier;
+		}
+		return 1f;
+	}
+
+	public float getMaxHealth()
+	{
+		return (float)(16 + heartTanks * getHeartTankModifier()) * getHealthModifier();
+	}
+
+	public void creditHealing(float healAmount)
+	{
+		teamHealAmount += healAmount;
+		if (teamHealAmount >= 32f)
+		{
+			teamHealAmount = 0f;
+			scrap++;
+		}
+	}
+
+	public void applyLoadoutChange()
+	{
+		loadout = LoadoutData.createFromOptions(id);
+		if (Global.level.is1v1() && isSigma)
+		{
+			if (maverick1v1.HasValue)
+			{
+				loadout.sigmaLoadout.commandMode = 3;
+			}
+			else
+			{
+				loadout.sigmaLoadout.commandMode = 2;
+			}
+		}
+		RPC.broadcastLoadout.sendRpc(this);
+	}
+
+	public int getHudLifeSpriteIndex()
+	{
+		return charNum + (maverick1v1 ?? (-1)) + 1;
+	}
+
+	public ushort getStartNetId()
+	{
+		return (ushort)(50 + (ushort)(id * 5000));
+	}
+
+	public ushort getCharActorNetId()
+	{
+		if (isLocalAI)
+		{
+			return Global.level.mainPlayer.getStartNetId();
+		}
+		return getStartNetId();
+	}
+
+	public static int? getPlayerIdFromCharNetId(ushort charNetId)
+	{
+		int netIdInt = charNetId;
+		int maxIdInt = 50;
+		int diff = netIdInt - maxIdInt;
+		if (diff < 0)
+		{
+			return null;
+		}
+		if (diff % 5000 != 0)
+		{
+			return null;
+		}
+		netIdInt -= maxIdInt;
+		return netIdInt / 5000;
+	}
+
+	public ushort getFirstAvailableNetId()
+	{
+		return (ushort)(getStartNetId() + 2);
+	}
+
+	public ushort getNextActorNetId(bool allowNonMainPlayer = false)
+	{
+		if (isLocalAI)
+		{
+			return Global.level.mainPlayer.getStartNetId();
+		}
+		ushort result = curMaxNetId;
+		curMaxNetId++;
+		if (curMaxNetId >= getStartNetId() + 5000)
+		{
+			curMaxNetId = getFirstAvailableNetId();
+		}
+		return result;
+	}
+
+	public void setNextActorNetId(ushort curMaxNetId)
+	{
+		this.curMaxNetId = curMaxNetId;
+	}
+
+	public bool isCrouchHeld()
+	{
+		if (isControllingPuppet())
+		{
+			return true;
+		}
+		if (character != null && !character.canCrouch())
+		{
+			return false;
+		}
+		if (!isAxl || Options.main.axlAimMode == 2)
+		{
+			return input.isHeld("down", this);
+		}
+		if (input.isHeld("axlcrouch2", this))
+		{
+			return true;
+		}
+		if (Options.main.axlSeparateAimDownAndCrouch)
+		{
+			return input.isHeld("down", this);
+		}
+		if (Options.main.axlAimMode == 1)
+		{
+			if (input.isHeld("down", this))
+			{
+				return !input.isHeld("aimangledown", this);
+			}
+			return false;
+		}
+		if (input.isHeld("down", this))
+		{
+			return !input.isHeld("aimdown", this);
+		}
+		return false;
+	}
+
+	public void update()
+	{
+		if (character != null)
+		{
+			character.fgMotion = false;
+		}
+		for (int j = copyShotDamageEvents.Count - 1; j >= 0; j--)
+		{
+			if (Global.time - copyShotDamageEvents[j].time > 2f)
+			{
+				copyShotDamageEvents.RemoveAt(j);
+			}
+		}
+		for (int i = grenades.Count - 1; i >= 0; i--)
+		{
+			if (grenades[i].destroyed || grenades[i] == null)
+			{
+				grenades.RemoveAt(i);
+			}
+		}
+		readyTime += Global.spf;
+		if (readyTime >= 1.75f)
+		{
+			readyTextOver = true;
+		}
+		if (Global.level.gameMode.isOver && aiTakeover)
+		{
+			aiTakeover = false;
+			isAI = false;
+			if (character != null)
+			{
+				character.ai = null;
+			}
+		}
+		if (!Global.level.gameMode.isOver)
+		{
+			respawnTime -= Global.spf;
+		}
+		if (character == null && respawnTime <= 0f && eliminated())
+		{
+			if (Global.serverClient != null && isMainPlayer)
+			{
+				RPC.makeSpectator.sendRpc(id, makeSpectator: true);
+			}
+			else
+			{
+				isSpectator = true;
+			}
+			return;
+		}
+		vileMK2Respawn = false;
+		hyperSigmaRespawn = false;
+		hyperXRespawn = false;
+		if (isVile)
+		{
+			int maxRAIndex = 4;
+			if (isSelectingRA())
+			{
+				if (input.isPressedMenu("menudown"))
+				{
+					selectedRAIndex--;
+					if (selectedRAIndex < 0)
+					{
+						selectedRAIndex = maxRAIndex;
+					}
+				}
+				else if (input.isPressedMenu("menuup"))
+				{
+					selectedRAIndex++;
+					if (selectedRAIndex > maxRAIndex)
+					{
+						selectedRAIndex = 0;
+					}
+				}
+			}
+			if (canReviveVile() && input.isPressed("special1", this))
+			{
+				reviveVile();
+			}
+		}
+		else if (isSigma)
+		{
+			if (isSelectingCommand())
+			{
+				if (maverickWeapon.selCommandIndexX == 1)
+				{
+					if (input.isPressedMenu("menudown"))
+					{
+						maverickWeapon.selCommandIndex--;
+						if (maverickWeapon.selCommandIndex < 1)
+						{
+							maverickWeapon.selCommandIndex = 4;
+						}
+					}
+					else if (input.isPressedMenu("menuup"))
+					{
+						maverickWeapon.selCommandIndex++;
+						if (maverickWeapon.selCommandIndex > 4)
+						{
+							maverickWeapon.selCommandIndex = 1;
+						}
+					}
+				}
+				else if (input.isPressedMenu("left") && maverickWeapon.selCommandIndexX == 2)
+				{
+					maverickWeapon.selCommandIndexX = 1;
+				}
+				else if (input.isPressedMenu("right") && maverickWeapon.selCommandIndexX == 0)
+				{
+					maverickWeapon.selCommandIndexX = 1;
+				}
+			}
+			if (canReviveSigma() && (input.isPressed("special1", this) || Global.level.isHyper1v1()))
+			{
+				reviveSigma();
+			}
+		}
+		else if (isX && canReviveX() && input.isPressed("special1", this))
+		{
+			reviveX();
+		}
+		if (character == null)
+		{
+			bool sendRpc = ownedByLocalPlayer;
+			ushort charNetId = getCharActorNetId();
+			if (shouldRespawn())
+			{
+				SpawnPoint spawnPoint = Global.level.getSpawnPoint(this, !warpedInOnce);
+				if (spawnPoint == null)
+				{
+					return;
+				}
+				int spawnPointIndex = Global.level.spawnPoints.IndexOf(spawnPoint);
+				spawnCharAtSpawnIndex(spawnPointIndex, charNetId, sendRpc);
+			}
+		}
+		if (healTeammateAmount > 0)
+		{
+			healTeammateTime += Global.spf;
+			if ((double)healTeammateTime > 0.05)
+			{
+				healTeammateTime = 0f;
+				healTeammateAmount--;
+				Global.playSound("heal");
+			}
+		}
+		updateWeapons();
+	}
+
+	public bool eliminated()
+	{
+		if ((Global.level.gameMode is Elimination || Global.level.gameMode is TeamElimination) && !isSpectator)
+		{
+			if (deaths >= Global.level.gameMode.playingTo)
+			{
+				goto IL_0061;
+			}
+			if (Global.level.isNon1v1Elimination())
+			{
+				ServerPlayer obj = serverPlayer;
+				if (obj != null && obj.joinedLate)
+				{
+					goto IL_0061;
+				}
+			}
+		}
+		return false;
+		IL_0061:
+		return true;
+	}
+
+	public bool shouldRespawn()
+	{
+		if (character != null)
+		{
+			return false;
+		}
+		if (respawnTime > 0f)
+		{
+			return false;
+		}
+		if (!ownedByLocalPlayer)
+		{
+			return false;
+		}
+		if (isSpectator)
+		{
+			return false;
+		}
+		if (eliminated())
+		{
+			return false;
+		}
+		if (isAI)
+		{
+			return true;
+		}
+		if (Global.level.is1v1())
+		{
+			return true;
+		}
+		if (!spawnedOnce)
+		{
+			spawnedOnce = true;
+			return true;
+		}
+		if (!Menu.inMenu && input.isPressedMenu("menuselectprimary"))
+		{
+			return true;
+		}
+		if (respawnTime < -10f)
+		{
+			return true;
+		}
+		return false;
+	}
+
+	public void spawnCharAtSpawnIndex(int spawnPointIndex, ushort charNetId, bool sendRpc)
+	{
+		if (Global.level.spawnPoints != null && spawnPointIndex < Global.level.spawnPoints.Count)
+		{
+			SpawnPoint spawnPoint = Global.level.spawnPoints[spawnPointIndex];
+			spawnCharAtPoint(new Point(spawnPoint.pos.x, spawnPoint.getGroundY()), spawnPoint.xDir, charNetId, sendRpc);
+		}
+	}
+
+	public void spawnCharAtPoint(Point pos, int xDir, ushort charNetId, bool sendRpc)
+	{
+		if (sendRpc)
+		{
+			RPC.spawnCharacter.sendRpc(pos, xDir, id, charNetId);
+		}
+		if (Global.level.gameMode.isTeamMode)
+		{
+			alliance = newAlliance;
+		}
+		charNum = newCharNum;
+		if (isMainPlayer)
+		{
+			previousLoadout = loadout;
+			applyLoadoutChange();
+			hyperChargeSlot = ((!Global.level.is1v1()) ? Options.main.hyperChargeSlot : 0);
+			currentMaverickCommand = (Options.main.maverickStartFollow ? MaverickAIBehavior.Follow : MaverickAIBehavior.Defend);
+		}
+		else if (isAI && Global.level.isTraining())
+		{
+			previousLoadout = loadout;
+			applyLoadoutChange();
+			hyperChargeSlot = ((!Global.level.is1v1()) ? Options.main.hyperChargeSlot : 0);
+			currentMaverickCommand = (Options.main.maverickStartFollow ? MaverickAIBehavior.Follow : MaverickAIBehavior.Defend);
+		}
+		configureWeapons();
+		maxHealth = getMaxHealth();
+		health = maxHealth;
+		if (character == null)
+		{
+			bool mk2VileOverride = false;
+			if (Global.level.isHyper1v1() && isVile)
+			{
+				mk2VileOverride = true;
+				scrap = 9999;
+			}
+			character = new Character(this, pos.x, pos.y, xDir, isVisible: false, charNetId, ownedByLocalPlayer, isWarpIn: true, mk2VileOverride);
+			if (Global.level.isHyper1v1())
+			{
+				if (isX)
+				{
+					setUltimateArmor(addOrRemove: true);
+				}
+				if (isZero)
+				{
+					if (loadout.zeroLoadout.hyperMode == 0)
+					{
+						character.blackZeroTime = 100000f;
+						character.hyperZeroUsed = true;
+					}
+					else
+					{
+						character.awakenedZeroTime = Global.spf;
+						character.hyperZeroUsed = true;
+						scrap = 9999;
+					}
+				}
+				if (isAxl)
+				{
+					if (loadout.axlLoadout.hyperMode == 0)
+					{
+						character.whiteAxlTime = 100000f;
+						character.hyperAxlUsed = true;
+						DoubleBullet db = new DoubleBullet();
+						weapons[0] = db;
+					}
+					else
+					{
+						character.stingChargeTime = 8f;
+						character.hyperAxlUsed = true;
+						scrap = 9999;
+					}
+				}
+			}
+			lastCharacter = character;
+		}
+		if (isAI)
+		{
+			character.addAI();
+		}
+		if (character.rideArmor != null)
+		{
+			character.rideArmor.xDir = xDir;
+		}
+		if (isCamPlayer)
+		{
+			Global.level.snapCamPos(character.getCamCenterPos());
+		}
+		warpedIn = true;
+	}
+
+	public void transformAxl(DNACore dnaCore)
+	{
+		disguise = new Disguise(dnaCore.name);
+		charNum = dnaCore.charNum;
+		oldArmorFlag = armorFlag;
+		oldFrozenCastle = frozenCastle;
+		oldSpeedDevil = speedDevil;
+		oldUltimateArmor = ultimateArmor;
+		armorFlag = dnaCore.armorFlag;
+		frozenCastle = dnaCore.frozenCastle;
+		speedDevil = dnaCore.speedDevil;
+		ultimateArmor = dnaCore.ultimateArmor;
+		if (ownedByLocalPlayer)
+		{
+			string json = JsonConvert.SerializeObject(new RPCAxlDisguiseJson(id, disguise.targetName));
+			Global.serverClient?.rpc(RPC.axlDisguise, json);
+		}
+		maxHealth = dnaCore.maxHealth + (float)(heartTanks * getHeartTankModifier());
+		oldAxlLoadout = loadout;
+		loadout = dnaCore.loadout;
+		oldWeapons = weapons;
+		weapons = new List<Weapon>(dnaCore.weapons);
+		configureStaticWeapons();
+		if (charNum == 1)
+		{
+			weapons.Add(new ZSaber(this));
+		}
+		if (charNum == 4)
+		{
+			weapons.Add(new SigmaMenuWeapon());
+		}
+		weapons.Add(new AssassinBullet());
+		weapons.Add(new UndisguiseWeapon());
+		weaponSlot = 0;
+		zeroGigaAttackWeapon.ammo = dnaCore.rakuhouhaAmmo;
+		bool isVileMK2 = charNum == 2 && dnaCore.hyperMode == DNACoreHyperMode.VileMK2;
+		Character retChar = new Character(this, character.pos.x, character.pos.y, character.xDir, isVisible: true, character.netId, ownedByLocalPlayer: true, isWarpIn: false, isVileMK2);
+		retChar.isVileMK2 = isVileMK2;
+		retChar.addTransformAnim();
+		if (isAI)
+		{
+			retChar.addAI();
+		}
+		retChar.xDir = character.xDir;
+		character.changeState(new Idle(), forceChange: true);
+		character = retChar;
+		if (charNum == 3)
+		{
+			character.axlSwapTime = 0.25f;
+		}
+		else
+		{
+			weapon.shootTime = 0.25f;
+		}
+		if (charNum == 1 && dnaCore.hyperMode == DNACoreHyperMode.BlackZero)
+		{
+			character.blackZeroTime = character.maxHyperZeroTime;
+			RPC.playerToggle.sendRpc(id, RPCToggleType.SetBlackZero);
+		}
+		else if (charNum == 3 && dnaCore.hyperMode == DNACoreHyperMode.WhiteAxl)
+		{
+			weapons[0] = new DoubleBullet();
+			character.whiteAxlTime = character.maxHyperAxlTime;
+			RPC.playerToggle.sendRpc(id, RPCToggleType.SetWhiteAxl);
+		}
+		else if (charNum == 1 && dnaCore.hyperMode == DNACoreHyperMode.AwakenedZero)
+		{
+			character.awakenedZeroTime = Global.spf;
+		}
+	}
+
+	public void revertToAxl()
+	{
+		disguise = null;
+		if (ownedByLocalPlayer)
+		{
+			string json = JsonConvert.SerializeObject(new RPCAxlDisguiseJson(id, ""));
+			Global.serverClient?.rpc(RPC.axlDisguise, json);
+		}
+		Point oldPos = character.pos;
+		int oldDir = character.xDir;
+		character.destroySelf();
+		Global.level.gameObjects.Add(preTransformedAxl);
+		character = preTransformedAxl;
+		character.addTransformAnim();
+		preTransformedAxl = null;
+		charNum = 3;
+		character.pos = oldPos;
+		character.xDir = oldDir;
+		maxHealth = getMaxHealth();
+		health = Math.Min(health, maxHealth);
+		loadout = oldAxlLoadout;
+		weapons = oldWeapons;
+		configureStaticWeapons();
+		weaponSlot = 0;
+		armorFlag = oldArmorFlag;
+		speedDevil = oldSpeedDevil;
+		frozenCastle = oldFrozenCastle;
+		ultimateArmor = oldUltimateArmor;
+		if (weapons != null)
+		{
+			foreach (Weapon weapon in weapons)
+			{
+				weapon.ammo = weapon.maxAmmo;
+			}
+		}
+		character.changeSpriteFromName("idle", resetFrame: true);
+	}
+
+	public void revertToAxlDeath()
+	{
+		disguise = null;
+		if (ownedByLocalPlayer)
+		{
+			string json = JsonConvert.SerializeObject(new RPCAxlDisguiseJson(id, ""));
+			Global.serverClient?.rpc(RPC.axlDisguise, json);
+		}
+		preTransformedAxl = null;
+		charNum = 3;
+		maxHealth = 16f;
+		health = Math.Min(health, maxHealth);
+		loadout = oldAxlLoadout;
+		configureWeapons();
+		weaponSlot = 0;
+		armorFlag = oldArmorFlag;
+		speedDevil = oldSpeedDevil;
+		frozenCastle = oldFrozenCastle;
+		ultimateArmor = oldUltimateArmor;
+		character.addTransformAnim();
+	}
+
+	public bool hasArmor()
+	{
+		if (bodyArmorNum <= 0 && bootsArmorNum <= 0 && armArmorNum <= 0)
+		{
+			return helmetArmorNum > 0;
+		}
+		return true;
+	}
+
+	public bool hasArmor(int version)
+	{
+		if (bodyArmorNum != version && bootsArmorNum != version && armArmorNum != version)
+		{
+			return helmetArmorNum == version;
+		}
+		return true;
+	}
+
+	public bool hasAllArmor()
+	{
+		if (bodyArmorNum > 0 && bootsArmorNum > 0 && armArmorNum > 0)
+		{
+			return helmetArmorNum > 0;
+		}
+		return false;
+	}
+
+	public bool hasAllX3Armor()
+	{
+		if (bodyArmorNum >= 3 && bootsArmorNum >= 3 && armArmorNum >= 3)
+		{
+			return helmetArmorNum >= 3;
+		}
+		return false;
+	}
+
+	public bool canUpgradeGoldenX()
+	{
+		if (character != null && isX && !isDisguisedAxl && !(character.charState is Die) && !Global.level.is1v1() && hasAllX3Armor() && !hasAnyChip() && !hasUltimateArmor() && !hasGoldenArmor())
+		{
+			return scrap >= 5;
+		}
+		return false;
+	}
+
+	public bool canUpgradeUltimateX()
+	{
+		if (character != null && isX && !isDisguisedAxl && !(character.charState is Die) && !Global.level.is1v1() && !hasUltimateArmor() && !canUpgradeGoldenX() && hasAllArmor())
+		{
+			return scrap >= 10;
+		}
+		return false;
+	}
+
+	public void destroy()
+	{
+		character?.destroySelf();
+		character = null;
+		removeOwnedActors();
+	}
+
+	public void removeOwnedActors()
+	{
+		foreach (GameObject gameObject in Global.level.gameObjects)
+		{
+			if (gameObject is Actor actor && actor.netOwner == this && actor.cleanUpOnPlayerLeave())
+			{
+				actor.destroySelf();
+			}
+		}
+	}
+
+	public void removeOwnedMines()
+	{
+		for (int i = magnetMines.Count - 1; i >= 0; i--)
+		{
+			magnetMines[i].destroySelf();
+		}
+	}
+
+	public void removeOwnedTurrets()
+	{
+		for (int i = turrets.Count - 1; i >= 0; i--)
+		{
+			turrets[i].destroySelf();
+		}
+	}
+
+	public void removeOwnedGrenades()
+	{
+		for (int i = grenades.Count - 1; i >= 0; i--)
+		{
+			grenades[i].destroySelf();
+		}
+		grenades.Clear();
+	}
+
+	public void removeOwnedIceStatues()
+	{
+		for (int i = iceStatues.Count - 1; i >= 0; i--)
+		{
+			iceStatues[i].destroySelf();
+		}
+		iceStatues.Clear();
+	}
+
+	public void awardScrap(int scrapModifier)
+	{
+		Character obj = character;
+		if ((obj != null && obj.isCCImmuneHyperMode()) || (character != null && character.rideArmor != null && character.charState is InRideArmor && character.rideArmor.raNum == 4) || (isX && hasUltimateArmor()) || (isX && hasAnyChip() && !hasGoldenArmor()) || Global.level.is1v1())
+		{
+			return;
+		}
+		if (isZero || isVile)
+		{
+			fillSubtank(2f);
+		}
+		if (isAxl)
+		{
+			fillSubtank(3f);
+		}
+		if (isX || isSigma)
+		{
+			fillSubtank(4f);
+		}
+		if (Global.level.isElimination())
+		{
+			int deathscore = Global.level.gameMode.playingTo - deaths;
+			if (deathscore >= 3)
+			{
+				scrap += scrapModifier;
+				return;
+			}
+			switch (deathscore)
+			{
+			case 2:
+				scrap += scrapModifier * 2;
+				break;
+			case 1:
+				scrap += scrapModifier * 3;
+				break;
+			}
+			return;
+		}
+		float percentBehind = 0f;
+		if (Global.level.gameMode is FFADeathMatch)
+		{
+			percentBehind = (float)(Global.level.players[0].kills - kills) / (float)Global.level.gameMode.playingTo;
+		}
+		else if (Global.level.gameMode is TeamDeathMatch || Global.level.gameMode is CTF)
+		{
+			percentBehind = (float)(((alliance != 1) ? 1 : (-1)) * (Global.level.gameMode.redPoints - Global.level.gameMode.bluePoints)) / (float)Global.level.gameMode.playingTo;
+		}
+		if (scrap < 14)
+		{
+			if (percentBehind > 0.5f)
+			{
+				scrap += scrapModifier * 3;
+			}
+			else if (percentBehind > 0.25f)
+			{
+				scrap += scrapModifier * 2;
+			}
+			else
+			{
+				scrap += scrapModifier;
+			}
+			if (scrap > 15)
+			{
+				scrap = 15;
+			}
+		}
+		else
+		{
+			scrap++;
+		}
+	}
+
+	public int getRespawnTime()
+	{
+		if (Global.level.isTraining())
+		{
+			return 2;
+		}
+		if (Global.level.gameMode is ControlPoints && alliance == 1)
+		{
+			return 8;
+		}
+		if (Global.level.gameMode is KingOfTheHill)
+		{
+			return 7;
+		}
+		return 5;
+	}
+
+	public bool canReviveVile()
+	{
+		if (!Global.level.isElimination() && limboChar != null && lastDeathCanRevive && isVile && newCharNum == 2 && scrap >= 5)
+		{
+			return !lastDeathWasVileMK2;
+		}
+		return false;
+	}
+
+	public bool canReviveSigma()
+	{
+		if (Global.level.isHyper1v1() && !lastDeathWasSigmaHyper && limboChar != null && isSigma && newCharNum == 4)
+		{
+			return true;
+		}
+		if (Global.level.isElimination() || limboChar == null || !lastDeathCanRevive || !isSigma || newCharNum != 4 || scrap < 10 || lastDeathWasSigmaHyper)
+		{
+			return false;
+		}
+		return true;
+	}
+
+	public bool canReviveX()
+	{
+		if (!Global.level.isElimination() && armorFlag == 0 && !hasAnyArmorPurchased() && character?.charState is Die && lastDeathCanRevive && isX && newCharNum == 0 && scrap >= 10)
+		{
+			return !lastDeathWasXHyper;
+		}
+		return false;
+	}
+
+	public void reviveVile()
+	{
+		scrap -= 5;
+		vileMK2Respawn = true;
+		respawnTime = 0f;
+		character = limboChar;
+		character.alreadySummonedNewMech = false;
+		character.visible = true;
+		if (explodeDieEffect != null)
+		{
+			explodeDieEffect.destroySelf();
+			explodeDieEffect = null;
+		}
+		limboChar = null;
+		if (!weapons.Any((Weapon w) => w is MechMenuWeapon))
+		{
+			weapons.Add(new MechMenuWeapon());
+		}
+		character.changeState(new VileRevive(), forceChange: true);
+		RPC.playerToggle.sendRpc(id, RPCToggleType.ReviveVile);
+	}
+
+	public void reviveVileNonOwner()
+	{
+		vileMK2Respawn = true;
+		respawnTime = 0f;
+		character.alreadySummonedNewMech = false;
+		character.visible = true;
+		if (explodeDieEffect != null)
+		{
+			explodeDieEffect.destroySelf();
+			explodeDieEffect = null;
+		}
+		character.changeState(new VileRevive(), forceChange: true);
+	}
+
+	public void reviveSigma()
+	{
+		scrap -= 10;
+		hyperSigmaRespawn = true;
+		respawnTime = 0f;
+		character = limboChar;
+		limboChar = null;
+		weapons.Clear();
+		maxHealth = 32f * getHealthModifier();
+		if (Global.level.is1v1())
+		{
+			character.changePos(new Point(Global.level.width / 2, character.pos.y));
+		}
+		character.changeState(new WolfSigmaRevive(explodeDieEffect), forceChange: true);
+	}
+
+	public void reviveSigmaNonOwner()
+	{
+		hyperSigmaRespawn = true;
+		respawnTime = 0f;
+		character.visible = true;
+		weapons.Clear();
+		character.changeState(new WolfSigmaRevive(explodeDieEffect), forceChange: true);
+	}
+
+	public void reviveX()
+	{
+		scrap -= 10;
+		hyperXRespawn = true;
+		respawnTime = 0f;
+		character.changeState(new XReviveStart(), forceChange: true);
+	}
+
+	public void reviveXNonOwner()
+	{
+	}
+
+	public void explodeDieStart()
+	{
+		respawnTime = getRespawnTime() * ((!suicided) ? 1 : 2);
+		suicided = false;
+		randomTip = Tips.getRandomTip(charNum);
+		explodeDieEffect = ExplodeDieEffect.createFromActor(character.player, character, 20, 1.5f, isMaverick: false);
+		Global.level.addEffect(explodeDieEffect);
+		limboChar = character;
+		character = null;
+	}
+
+	public void explodeDieEnd()
+	{
+		if (limboChar != null)
+		{
+			limboChar.destroySelf();
+			limboChar = null;
+		}
+		explodeDieEffect = null;
+		Global.serverClient?.rpc(RPC.destroyCharacter, (byte)id);
+	}
+
+	public void destroySigmaEffect()
+	{
+		ExplodeDieEffect.createFromActor(this, character, 25, 2f, isMaverick: false);
+	}
+
+	public void destroySigma()
+	{
+		respawnTime = getRespawnTime() * ((!suicided) ? 1 : 2);
+		suicided = false;
+		randomTip = Tips.getRandomTip(charNum);
+		if (character != null)
+		{
+			character.destroySelf();
+			character = null;
+			Global.serverClient?.rpc(RPC.destroyCharacter, (byte)id);
+		}
+	}
+
+	public void destroyCharacter()
+	{
+		respawnTime = getRespawnTime() * ((!suicided) ? 1 : 2);
+		suicided = false;
+		randomTip = Tips.getRandomTip(charNum);
+		if (character != null)
+		{
+			if (isZero && awakenedScrapEnd.HasValue && scrap >= awakenedScrapEnd)
+			{
+				scrap = awakenedScrapEnd.Value;
+				awakenedScrapEnd = null;
+			}
+			if (!character.player.isVile && !character.player.isSigma)
+			{
+				character.playSound("die");
+				new DieEffect(character.getCenterPos(), charNum);
+			}
+			character.destroySelf();
+			character = null;
+		}
+	}
+
+	public void maverick1v1Kill()
+	{
+		character?.applyDamage(null, null, 1000f, null);
+		character?.destroySelf();
+		character = null;
+		respawnTime = getRespawnTime() * ((!suicided) ? 1 : 2);
+		suicided = false;
+		randomTip = Tips.getRandomTip(charNum);
+		maverick1v1Spawned = false;
+	}
+
+	public void forceKill()
+	{
+		if (currentMaverick != null && isTagTeam())
+		{
+			destroyCharacter();
+		}
+		else
+		{
+			character?.applyDamage(null, null, 1000f, null);
+		}
+		foreach (Maverick maverick in mavericks)
+		{
+			maverick.applyDamage(null, null, 1000f, null);
+		}
+	}
+
+	public bool isGridModeEnabled()
+	{
+		if (isAxl || isDisguisedAxl)
+		{
+			if (Options.main.useMouseAim)
+			{
+				return false;
+			}
+			if (Global.level.is1v1())
+			{
+				return Options.main.gridModeAxl > 0;
+			}
+			return Options.main.gridModeAxl > 1;
+		}
+		if (isX)
+		{
+			if (Global.level.is1v1())
+			{
+				return Options.main.gridModeX > 0;
+			}
+			return Options.main.gridModeX > 1;
+		}
+		return false;
+	}
+
+	public Point[] gridModePoints()
+	{
+		if (weapons.Count < 2)
+		{
+			return null;
+		}
+		if (weapons.Count == 2)
+		{
+			return new Point[2]
+			{
+				new Point(0f, 0f),
+				new Point(-1f, 0f)
+			};
+		}
+		if (weapons.Count == 3)
+		{
+			return new Point[3]
+			{
+				new Point(0f, 0f),
+				new Point(-1f, 0f),
+				new Point(1f, 0f)
+			};
+		}
+		if (weapons.Count == 4)
+		{
+			return new Point[4]
+			{
+				new Point(0f, 0f),
+				new Point(-1f, 0f),
+				new Point(1f, 0f),
+				new Point(0f, -1f)
+			};
+		}
+		if (weapons.Count == 5)
+		{
+			return new Point[5]
+			{
+				new Point(0f, 0f),
+				new Point(-1f, 0f),
+				new Point(1f, 0f),
+				new Point(0f, -1f),
+				new Point(0f, 1f)
+			};
+		}
+		if (weapons.Count == 6)
+		{
+			return new Point[6]
+			{
+				new Point(0f, 0f),
+				new Point(-1f, 0f),
+				new Point(1f, 0f),
+				new Point(0f, -1f),
+				new Point(0f, 1f),
+				new Point(-1f, -1f)
+			};
+		}
+		if (weapons.Count == 7)
+		{
+			return new Point[7]
+			{
+				new Point(0f, 0f),
+				new Point(-1f, 0f),
+				new Point(1f, 0f),
+				new Point(0f, -1f),
+				new Point(0f, 1f),
+				new Point(-1f, -1f),
+				new Point(1f, -1f)
+			};
+		}
+		if (weapons.Count == 8)
+		{
+			return new Point[8]
+			{
+				new Point(0f, 0f),
+				new Point(-1f, 0f),
+				new Point(1f, 0f),
+				new Point(0f, -1f),
+				new Point(0f, 1f),
+				new Point(-1f, -1f),
+				new Point(1f, -1f),
+				new Point(-1f, 1f)
+			};
+		}
+		if (weapons.Count == 9)
+		{
+			return new Point[9]
+			{
+				new Point(0f, 0f),
+				new Point(-1f, -1f),
+				new Point(0f, -1f),
+				new Point(1f, -1f),
+				new Point(-1f, 0f),
+				new Point(1f, 0f),
+				new Point(-1f, 1f),
+				new Point(0f, 1f),
+				new Point(1f, 1f)
+			};
+		}
+		if (weapons.Count >= 10)
+		{
+			return new Point[10]
+			{
+				new Point(0f, 0f),
+				new Point(-1f, -1f),
+				new Point(0f, -1f),
+				new Point(1f, -1f),
+				new Point(-1f, 0f),
+				new Point(1f, 0f),
+				new Point(-1f, 1f),
+				new Point(0f, 1f),
+				new Point(1f, 1f),
+				new Point(2f, 1f)
+			};
+		}
+		return null;
+	}
+
+	public static int getArmorNum(int armorFlag, int armorIndex, bool isChipCheck)
+	{
+		List<string> bits = (from s in Convert.ToString(armorFlag, 2)
+			select s.ToString()).ToList();
+		while (bits.Count < 16)
+		{
+			bits.Insert(0, "0");
+		}
+		string bitStr = "";
+		if (armorIndex == 0)
+		{
+			bitStr = bits[0] + bits[1] + bits[2] + bits[3];
+		}
+		if (armorIndex == 1)
+		{
+			bitStr = bits[4] + bits[5] + bits[6] + bits[7];
+		}
+		if (armorIndex == 2)
+		{
+			bitStr = bits[8] + bits[9] + bits[10] + bits[11];
+		}
+		if (armorIndex == 3)
+		{
+			bitStr = bits[12] + bits[13] + bits[14] + bits[15];
+		}
+		int retVal = Convert.ToInt32(bitStr, 2);
+		if (retVal > 3 && !isChipCheck)
+		{
+			retVal = 3;
+		}
+		return retVal;
+	}
+
+	public void setArmorNum(int armorIndex, int val)
+	{
+		List<string> bits = (from s in Convert.ToString(armorFlag, 2)
+			select s.ToString()).ToList();
+		while (bits.Count < 16)
+		{
+			bits.Insert(0, "0");
+		}
+		List<string> valBits = (from s in Convert.ToString(val, 2)
+			select s.ToString()).ToList();
+		while (valBits.Count < 4)
+		{
+			valBits.Insert(0, "0");
+		}
+		int i = armorIndex * 4;
+		bits[i] = valBits[0];
+		bits[i + 1] = valBits[1];
+		bits[i + 2] = valBits[2];
+		bits[i + 3] = valBits[3];
+		armorFlag = Convert.ToUInt16(string.Join("", bits), 2);
+	}
+
+	public void removeArmorNum(int armorIndex)
+	{
+		setArmorNum(armorIndex, 0);
+	}
+
+	public bool hasAnyChip()
+	{
+		if (!hasChip(0) && !hasChip(1) && !hasChip(2))
+		{
+			return hasChip(3);
+		}
+		return true;
+	}
+
+	public bool hasChip(int armorIndex)
+	{
+		if (!hasAllX3Armor())
+		{
+			return false;
+		}
+		return getArmorNum(armorFlag, armorIndex, isChipCheck: true) == 15;
+	}
+
+	public void setChipNum(int armorIndex, bool remove)
+	{
+		setArmorNum(0, 3);
+		setArmorNum(1, 3);
+		setArmorNum(2, 3);
+		setArmorNum(3, 3);
+		setArmorNum(armorIndex, remove ? 3 : 15);
+	}
+
+	public void setGoldenArmor(bool addOrRemove)
+	{
+		if (addOrRemove)
+		{
+			savedArmorFlag = armorFlag;
+			armorFlag = ushort.MaxValue;
+		}
+		else
+		{
+			armorFlag = savedArmorFlag;
+		}
+	}
+
+	public bool hasGoldenArmor()
+	{
+		return armorFlag == ushort.MaxValue;
+	}
+
+	public void setUltimateArmor(bool addOrRemove)
+	{
+		if (addOrRemove)
+		{
+			ultimateArmor = true;
+			addNovaStrike();
+			weapons.FirstOrDefault((Weapon w) => w is Buster);
+		}
+		else
+		{
+			ultimateArmor = false;
+		}
+	}
+
+	public bool hasUltimateArmor()
+	{
+		return ultimateArmor;
+	}
+
+	public bool hasBootsArmor(int xGame)
+	{
+		return bootsArmorNum == xGame;
+	}
+
+	public bool hasBodyArmor(int xGame)
+	{
+		return bodyArmorNum == xGame;
+	}
+
+	public bool hasHelmetArmor(int xGame)
+	{
+		return helmetArmorNum == xGame;
+	}
+
+	public bool hasArmArmor(int xGame)
+	{
+		return armArmorNum == xGame;
+	}
+
+	public bool isHeadArmorPurchased(int xGame)
+	{
+		return headArmorsPurchased[xGame - 1];
+	}
+
+	public bool isBodyArmorPurchased(int xGame)
+	{
+		return bodyArmorsPurchased[xGame - 1];
+	}
+
+	public bool isArmArmorPurchased(int xGame)
+	{
+		return armArmorsPurchased[xGame - 1];
+	}
+
+	public bool isBootsArmorPurchased(int xGame)
+	{
+		return bootsArmorsPurchased[xGame - 1];
+	}
+
+	public void setHeadArmorPurchased(int xGame)
+	{
+		headArmorsPurchased[xGame - 1] = true;
+	}
+
+	public void setBodyArmorPurchased(int xGame)
+	{
+		bodyArmorsPurchased[xGame - 1] = true;
+	}
+
+	public void setArmArmorPurchased(int xGame)
+	{
+		armArmorsPurchased[xGame - 1] = true;
+	}
+
+	public void setBootsArmorPurchased(int xGame)
+	{
+		bootsArmorsPurchased[xGame - 1] = true;
+	}
+
+	public bool hasAllArmorsPurchased()
+	{
+		for (int i = 0; i < 3; i++)
+		{
+			if (!headArmorsPurchased[i])
+			{
+				return false;
+			}
+			if (!bodyArmorsPurchased[i])
+			{
+				return false;
+			}
+			if (!armArmorsPurchased[i])
+			{
+				return false;
+			}
+			if (!bootsArmorsPurchased[i])
+			{
+				return false;
+			}
+		}
+		return true;
+	}
+
+	public bool hasAnyArmorPurchased()
+	{
+		for (int i = 0; i < 3; i++)
+		{
+			if (headArmorsPurchased[i])
+			{
+				return true;
+			}
+			if (bodyArmorsPurchased[i])
+			{
+				return true;
+			}
+			if (armArmorsPurchased[i])
+			{
+				return true;
+			}
+			if (bootsArmorsPurchased[i])
+			{
+				return true;
+			}
+		}
+		return false;
+	}
+
+	public void press(string inputMapping)
+	{
+		string keyboard = "keyboard";
+		int? control = Control.controllerNameToMapping[keyboard].GetValueOrDefault(inputMapping);
+		if (control.HasValue)
+		{
+			Keyboard.Key key = (Keyboard.Key)control.Value;
+			input.keyPressed[key] = !input.keyHeld.ContainsKey(key) || !input.keyHeld[key];
+			input.keyHeld[key] = true;
+		}
+	}
+
+	public void release(string inputMapping)
+	{
+		string keyboard = "keyboard";
+		int? control = Control.controllerNameToMapping[keyboard].GetValueOrDefault(inputMapping);
+		if (control.HasValue)
+		{
+			Keyboard.Key key = (Keyboard.Key)control.Value;
+			input.keyHeld[key] = false;
+			input.keyPressed[key] = false;
+		}
+	}
+
+	public void clearAiInput()
+	{
+		input.keyHeld.Clear();
+		input.keyPressed.Clear();
+		if (character != null && character.ai.framesChargeHeld > 0)
+		{
+			press("shoot");
+		}
+		if (character != null)
+		{
+			if (character.ai.jumpTime > 0f)
+			{
+				press("jump");
+			}
+			else
+			{
+				release("jump");
+			}
+		}
+	}
+
+	public bool dashPressed(out string dashControl)
+	{
+		dashControl = "";
+		if (input.isPressed("dash", this))
+		{
+			dashControl = "dash";
+			return true;
+		}
+		if (!Options.main.disableDoubleDash)
+		{
+			if (input.isPressed("left", this) && input.checkDoubleTap("left"))
+			{
+				dashControl = "left";
+				return true;
+			}
+			if (input.isPressed("right", this) && input.checkDoubleTap("right"))
+			{
+				dashControl = "right";
+				return true;
+			}
+		}
+		return false;
+	}
+
+	public bool chargeButtonHeld()
+	{
+		if (isX || isZero)
+		{
+			return input.isHeld("shoot", this);
+		}
+		if (isAxl)
+		{
+			return input.isHeld("special1", this);
+		}
+		return false;
+	}
+
+	public void promoteToHost()
+	{
+		if (this == Global.level.mainPlayer)
+		{
+			Global.serverClient.isHost = true;
+			if (Global.level?.gameMode != null)
+			{
+				Global.level.gameMode.chatMenu.addChatEntry(new ChatEntry("You were promoted to host.", null, null, alwaysShow: true));
+			}
+			if (Global.level?.redFlag != null)
+			{
+				Global.level.redFlag.takeOwnership();
+				Global.level.redFlag.pedestal?.takeOwnership();
+			}
+			if (Global.level?.blueFlag != null)
+			{
+				Global.level.blueFlag.takeOwnership();
+				Global.level.blueFlag.pedestal?.takeOwnership();
+			}
+			foreach (ControlPoint controlPoint in Global.level.controlPoints)
+			{
+				controlPoint.takeOwnership();
+			}
+			Global.level?.hill?.takeOwnership();
+			{
+				foreach (Player player in Global.level.players)
+				{
+					if (player.serverPlayer.isBot)
+					{
+						player.ownedByLocalPlayer = true;
+						player.isAI = true;
+						player.character?.addAI();
+						player.character?.takeOwnership();
+					}
+				}
+				return;
+			}
+		}
+		Global.level.gameMode.chatMenu.addChatEntry(new ChatEntry(name + " promoted to host.", null, null, alwaysShow: true));
+	}
+
+	public void addKill()
+	{
+		if (Global.serverClient == null)
+		{
+			kills++;
+		}
+		else if (ownedByLocalPlayer)
+		{
+			charNumToKills[realCharNum()]++;
+			RPC.updatePlayer.sendRpc(id, kills + 1, deaths);
+		}
+	}
+
+	public void addAssist()
+	{
+		assists++;
+	}
+
+	public void addDeath(bool isSuicide)
+	{
+		if (isSigma && Global.level.isHyper1v1() && !lastDeathWasSigmaHyper)
+		{
+			return;
+		}
+		suicided = isSuicide;
+		if (Global.serverClient == null)
+		{
+			deaths++;
+			if (isSuicide)
+			{
+				kills = Helpers.clamp(kills - 1, 0, int.MaxValue);
+			}
+		}
+		else if (ownedByLocalPlayer)
+		{
+			int newKills = kills - (isSuicide ? 1 : 0);
+			RPC.updatePlayer.sendRpc(id, Helpers.clamp(newKills, 0, int.MaxValue), deaths + 1);
+		}
+	}
+
+	public float mashValue()
+	{
+		int mashCount = input.mashCount;
+		if (isAI)
+		{
+			mashCount = ((Helpers.randomRange(0, 3) == 0) ? 1 : 0);
+		}
+		float mashAmount = (0.3333f + health / maxHealth * 0.6666f) * (float)mashCount * 0.25f;
+		if (Global.frameCount - lastMashAmountSetFrame > 10)
+		{
+			lastMashAmount = 0f;
+		}
+		float prevLastMashAmount = lastMashAmount;
+		lastMashAmount += mashAmount;
+		if (mashAmount > 0f && prevLastMashAmount == 0f)
+		{
+			lastMashAmountSetFrame = Global.frameCount;
+		}
+		return Global.spf + mashAmount;
+	}
+
+	public bool showHyperBusterCharge()
+	{
+		if (character?.flag != null)
+		{
+			return false;
+		}
+		if (weapon is HyperBuster hb)
+		{
+			return hb.canShootIncludeCooldown(this);
+		}
+		return false;
+	}
+
+	public bool isSummoner()
+	{
+		if (loadout?.sigmaLoadout != null)
+		{
+			return loadout.sigmaLoadout.commandMode == 0;
+		}
+		return false;
+	}
+
+	public bool isPuppeteer()
+	{
+		if (loadout?.sigmaLoadout != null)
+		{
+			return loadout.sigmaLoadout.commandMode == 1;
+		}
+		return false;
+	}
+
+	public bool isStriker()
+	{
+		if (loadout?.sigmaLoadout != null)
+		{
+			return loadout.sigmaLoadout.commandMode == 2;
+		}
+		return false;
+	}
+
+	public bool isTagTeam()
+	{
+		if (loadout?.sigmaLoadout != null)
+		{
+			return loadout.sigmaLoadout.commandMode == 3;
+		}
+		return false;
+	}
+
+	public bool isRefundableMode()
+	{
+		if (!isSummoner() && !isPuppeteer())
+		{
+			return isTagTeam();
+		}
+		return true;
+	}
+
+	public bool isAlivePuppeteer()
+	{
+		if (isPuppeteer())
+		{
+			return health > 0f;
+		}
+		return false;
+	}
+
+	public bool isControllingPuppet()
+	{
+		if (isSigma && isPuppeteer() && currentMaverick != null)
+		{
+			return weapon is MaverickWeapon;
+		}
+		return false;
+	}
+
+	public bool hasSubtankCapacity()
+	{
+		List<SubTank> subtanks = this.subtanks;
+		for (int i = 0; i < subtanks.Count; i++)
+		{
+			if (subtanks[i].health < 12f)
+			{
+				return true;
+			}
+		}
+		return false;
+	}
+
+	public bool canUseSubtank(SubTank subtank)
+	{
+		if (isDead)
+		{
+			return false;
+		}
+		if (currentMaverick != null)
+		{
+			if (currentMaverick.health >= currentMaverick.maxHealth)
+			{
+				return false;
+			}
+			return true;
+		}
+		if (character.healAmount > 0f)
+		{
+			return false;
+		}
+		if (health <= 0f || health >= maxHealth)
+		{
+			return false;
+		}
+		if (subtank.health <= 0f)
+		{
+			return false;
+		}
+		if (character.charState is WarpOut || currentMaverick != null)
+		{
+			return false;
+		}
+		if (character.charState.invincible)
+		{
+			return false;
+		}
+		return true;
+	}
+
+	public void fillSubtank(float amount)
+	{
+		List<SubTank> subtanks = this.subtanks;
+		for (int i = 0; i < subtanks.Count; i++)
+		{
+			if (subtanks[i].health < 12f)
+			{
+				subtanks[i].health += amount;
+				if (subtanks[i].health >= 12f)
+				{
+					subtanks[i].health = 12f;
+					Global.playSound("subtankFull");
+				}
+				else
+				{
+					Global.playSound("subtankFill");
+				}
+				break;
+			}
+		}
+	}
+
+	public int getSpawnIndex(int spawnPointCount)
+	{
+		int index = (from p in Global.level.nonSpecPlayers()
+			orderby p.id
+			select p).ToList().IndexOf(this) % spawnPointCount;
+		if (index < 0)
+		{
+			index = 0;
+		}
+		return index;
+	}
+
+	public void changeWeaponControls()
+	{
+		if (character == null || !character.canChangeWeapons())
+		{
+			return;
+		}
+		if (isGridModeEnabled())
+		{
+			if (input.isHeldMenu("weaponright"))
+			{
+				gridModeHeld = true;
+				if (input.isPressedMenu("up"))
+				{
+					gridModePos.y -= 1f;
+				}
+				else if (input.isPressedMenu("down"))
+				{
+					gridModePos.y += 1f;
+				}
+				if (input.isPressedMenu("left"))
+				{
+					gridModePos.x -= 1f;
+				}
+				else if (input.isPressedMenu("right"))
+				{
+					gridModePos.x += 1f;
+				}
+				if (gridModePos.y < -1f)
+				{
+					gridModePos.y = -1f;
+				}
+				if (gridModePos.y > 1f)
+				{
+					gridModePos.y = 1f;
+				}
+				if (gridModePos.x < -1f)
+				{
+					gridModePos.y = -1f;
+				}
+				if (gridModePos.x > 1f)
+				{
+					gridModePos.x = 1f;
+				}
+				Point[] gridPoints = gridModePoints();
+				for (int i = 0; i < weapons.Count && i < gridPoints.Length; i++)
+				{
+					Point gridPoint = gridPoints[i];
+					if (gridModePos.x == gridPoint.x && gridModePos.y == gridPoint.y && weapons.Count >= i + 1)
+					{
+						changeWeaponSlot(i);
+					}
+				}
+			}
+			else
+			{
+				gridModeHeld = false;
+				gridModePos = default(Point);
+			}
+			return;
+		}
+		if ((isAxl || isDisguisedAxl) && isMainPlayer)
+		{
+			if (Input.mouseScrollUp)
+			{
+				weaponLeft();
+				return;
+			}
+			if (Input.mouseScrollDown)
+			{
+				weaponRight();
+				return;
+			}
+		}
+		if (input.isPressed("weaponleft", this))
+		{
+			if (!isDisguisedAxl || !isZero || !input.isHeld("down", this))
+			{
+				weaponLeft();
+			}
+		}
+		else if (input.isPressed("weaponright", this))
+		{
+			if (!isDisguisedAxl || !isZero || !input.isHeld("down", this))
+			{
+				weaponRight();
+			}
+		}
+		else
+		{
+			if (Control.isNumberBound(realCharNum(), Options.main.axlAimMode))
+			{
+				return;
+			}
+			if (isVile && weapon is MechMenuWeapon mmw && character?.vileStartRideArmor == null && Options.main.blockMechSlotScroll)
+			{
+				if (input.isPressed(Keyboard.Key.Num1, canControl))
+				{
+					selectedRAIndex = 0;
+					character.onMechSlotSelect(mmw);
+				}
+				else if (input.isPressed(Keyboard.Key.Num2, canControl))
+				{
+					selectedRAIndex = 1;
+					character.onMechSlotSelect(mmw);
+				}
+				else if (input.isPressed(Keyboard.Key.Num3, canControl))
+				{
+					selectedRAIndex = 2;
+					character.onMechSlotSelect(mmw);
+				}
+				else if (input.isPressed(Keyboard.Key.Num4, canControl))
+				{
+					selectedRAIndex = 3;
+					character.onMechSlotSelect(mmw);
+				}
+				else if (input.isPressed(Keyboard.Key.Num5, canControl))
+				{
+					selectedRAIndex = 4;
+					character.onMechSlotSelect(mmw);
+				}
+			}
+			else if (input.isPressed(Keyboard.Key.Num1, canControl) && weapons.Count >= 1)
+			{
+				changeWeaponSlot(0);
+			}
+			else if (input.isPressed(Keyboard.Key.Num2, canControl) && weapons.Count >= 2)
+			{
+				changeWeaponSlot(1);
+			}
+			else if (input.isPressed(Keyboard.Key.Num3, canControl) && weapons.Count >= 3)
+			{
+				changeWeaponSlot(2);
+				if (isVile && weapon is MechMenuWeapon mmw2 && Options.main.blockMechSlotScroll)
+				{
+					character.onMechSlotSelect(mmw2);
+				}
+			}
+			else if (input.isPressed(Keyboard.Key.Num4, canControl) && weapons.Count >= 4)
+			{
+				changeWeaponSlot(3);
+			}
+			else if (input.isPressed(Keyboard.Key.Num5, canControl) && weapons.Count >= 5)
+			{
+				changeWeaponSlot(4);
+			}
+			else if (input.isPressed(Keyboard.Key.Num6, canControl) && weapons.Count >= 6)
+			{
+				changeWeaponSlot(5);
+			}
+			else if (input.isPressed(Keyboard.Key.Num7, canControl) && weapons.Count >= 7)
+			{
+				changeWeaponSlot(6);
+			}
+			else if (input.isPressed(Keyboard.Key.Num8, canControl) && weapons.Count >= 8)
+			{
+				changeWeaponSlot(7);
+			}
+			else if (input.isPressed(Keyboard.Key.Num9, canControl) && weapons.Count >= 9)
+			{
+				changeWeaponSlot(8);
+			}
+			else if (input.isPressed(Keyboard.Key.Num0, canControl) && weapons.Count >= 10)
+			{
+				changeWeaponSlot(9);
+			}
+		}
+	}
+
+	public void changeWeaponFromWi(int weaponIndex)
+	{
+		nonOwnerWeapon = weapons.FirstOrDefault((Weapon w) => w.index == weaponIndex);
+	}
+
+	public void changeToSigmaSlot()
+	{
+		for (int i = 0; i < weapons.Count; i++)
+		{
+			if (weapons[i] is SigmaMenuWeapon)
+			{
+				changeWeaponSlot(i);
+				break;
+			}
+		}
+	}
+
+	public void removeWeaponSlot(int index)
+	{
+		if (index < 0 || index >= weapons.Count)
+		{
+			return;
+		}
+		if (index < weaponSlot && weaponSlot > 0)
+		{
+			weaponSlot--;
+		}
+		for (int i = weapons.Count - 1; i >= 0; i--)
+		{
+			if (i == index)
+			{
+				weapons.RemoveAt(i);
+				break;
+			}
+		}
+	}
+
+	public void changeWeaponSlot(int newWeaponSlot)
+	{
+		if (weaponSlot == newWeaponSlot || isDead || !weapons.InRange(newWeaponSlot))
+		{
+			return;
+		}
+		if (weapons[newWeaponSlot].index == 81)
+		{
+			selectedRAIndex = 0;
+		}
+		if (isX)
+		{
+			character.stingChargeTime = 0f;
+		}
+		Weapon oldWeapon = weapon;
+		if (oldWeapon is MechMenuWeapon mmw)
+		{
+			mmw.isMenuOpened = false;
+		}
+		weaponSlot = newWeaponSlot;
+		Weapon newWeapon = weapon;
+		if (newWeapon is MaverickWeapon mw)
+		{
+			mw.selCommandIndex = 1;
+			mw.selCommandIndexX = 1;
+			mw.isMenuOpened = false;
+		}
+		if (isX)
+		{
+			if (character.getChargeLevel() >= 2)
+			{
+				newWeapon.shootTime = 0f;
+			}
+			else if (oldWeapon.switchCooldown.HasValue && oldWeapon.shootTime > 0f)
+			{
+				newWeapon.shootTime = Math.Max(newWeapon.shootTime, oldWeapon.switchCooldown.Value);
+			}
+			else
+			{
+				newWeapon.shootTime = Math.Max(newWeapon.shootTime, oldWeapon.shootTime);
+			}
+		}
+		if (!isAxl)
+		{
+			return;
+		}
+		if (character.axlSwapTime == 0f)
+		{
+			float shootProgress = oldWeapon.shootTime / oldWeapon.rateOfFire;
+			float altShootProgress = 0f;
+			if (oldWeapon is AxlWeapon aw && aw.altFireCooldown > 0f)
+			{
+				altShootProgress = aw.altShootTime / aw.altFireCooldown;
+			}
+			if (axlWeapon != null)
+			{
+				character.axlSwapTime = 0.25f * Math.Max(shootProgress, altShootProgress);
+				character.axlAltSwapTime = Math.Max(0.25f * shootProgress, 0.5f * altShootProgress);
+			}
+		}
+		if (character.isZooming())
+		{
+			character.zoomOut();
+		}
+	}
+
+	public void weaponLeft()
+	{
+		int ws = weaponSlot - 1;
+		while (true)
+		{
+			if (ws < 0)
+			{
+				ws = ((!Options.main.blockMechSlotScroll || !isVile || weapons.Count != 3) ? (weapons.Count - 1) : (weapons.Count - 2));
+			}
+			if ((!(weapons.ElementAtOrDefault(ws) is GigaCrush) || !Options.main.gigaCrushSpecial) && (!(weapons.ElementAtOrDefault(ws) is NovaStrike) || !Options.main.novaStrikeSpecial))
+			{
+				break;
+			}
+			ws--;
+		}
+		changeWeaponSlot(ws);
+	}
+
+	public void weaponRight()
+	{
+		int ws = weaponSlot + 1;
+		while (true)
+		{
+			int max = weapons.Count;
+			if (Options.main.blockMechSlotScroll && isVile && weapons.Count == 3)
+			{
+				max--;
+			}
+			if (ws >= max)
+			{
+				ws = 0;
+			}
+			if ((!(weapons.ElementAtOrDefault(ws) is GigaCrush) || !Options.main.gigaCrushSpecial) && (!(weapons.ElementAtOrDefault(ws) is NovaStrike) || !Options.main.novaStrikeSpecial))
+			{
+				break;
+			}
+			ws++;
+		}
+		changeWeaponSlot(ws);
+	}
+
+	public void configureWeapons()
+	{
+		weapons?.Find((Weapon w) => w is GigaCrush);
+		weapons?.Find((Weapon w) => w is HyperBuster);
+		List<Weapon> oldWeapons = weapons;
+		weapons = new List<Weapon>();
+		if (ownedByLocalPlayer)
+		{
+			if (isX)
+			{
+				if (Global.level.isTraining() && !Global.level.server.useLoadout)
+				{
+					weapons = (from w in Weapon.getAllXWeapons()
+						select w.clone()).ToList();
+					if (hasArmArmor(3))
+					{
+						weapons.Add(new HyperBuster());
+					}
+					if (hasBodyArmor(2))
+					{
+						weapons.Add(new GigaCrush());
+					}
+					if (hasUltimateArmor())
+					{
+						weapons.Add(new NovaStrike(this));
+					}
+				}
+				else if (Global.level.is1v1())
+				{
+					if (xArmor1v1 == 1)
+					{
+						weapons.Add(new Buster());
+						weapons.Add(new Torpedo());
+						weapons.Add(new Sting());
+						weapons.Add(new RollingShield());
+						weapons.Add(new FireWave());
+						weapons.Add(new Tornado());
+						weapons.Add(new ElectricSpark());
+						weapons.Add(new Boomerang());
+						weapons.Add(new ShotgunIce());
+					}
+					else if (xArmor1v1 == 2)
+					{
+						weapons.Add(new Buster());
+						weapons.Add(new CrystalHunter());
+						weapons.Add(new BubbleSplash());
+						weapons.Add(new SilkShot());
+						weapons.Add(new SpinWheel());
+						weapons.Add(new SonicSlicer());
+						weapons.Add(new StrikeChain());
+						weapons.Add(new MagnetMine());
+						weapons.Add(new SpeedBurner(this));
+						weapons.Add(new GigaCrush());
+					}
+					else if (xArmor1v1 == 3)
+					{
+						weapons.Add(new Buster());
+						weapons.Add(new AcidBurst());
+						weapons.Add(new ParasiticBomb());
+						weapons.Add(new TriadThunder());
+						weapons.Add(new SpinningBlade());
+						weapons.Add(new RaySplasher());
+						weapons.Add(new GravityWell());
+						weapons.Add(new FrostShield());
+						weapons.Add(new TunnelFang());
+						weapons.Add(new HyperBuster());
+					}
+				}
+				else
+				{
+					weapons = loadout.xLoadout.getWeaponsFromLoadout(this);
+				}
+			}
+			else if (isAxl)
+			{
+				if (Global.level.isTraining() && !Global.level.server.useLoadout)
+				{
+					weapons = (from w in Weapon.getAllAxlWeapons(axlLoadout)
+						select w.clone()).ToList();
+				}
+				else if (Global.level.is1v1())
+				{
+					weapons.Add(new AxlBullet());
+					weapons.Add(new RayGun(axlLoadout.rayGunAlt));
+					weapons.Add(new GLauncher(axlLoadout.blastLauncherAlt));
+					weapons.Add(new BlackArrow(axlLoadout.blackArrowAlt));
+					weapons.Add(new SpiralMagnum(axlLoadout.spiralMagnumAlt));
+					weapons.Add(new BoundBlaster(axlLoadout.boundBlasterAlt));
+					weapons.Add(new PlasmaGun(axlLoadout.plasmaGunAlt));
+					weapons.Add(new IceGattling(axlLoadout.iceGattlingAlt));
+					weapons.Add(new FlameBurner(axlLoadout.flameBurnerAlt));
+				}
+				else
+				{
+					weapons = loadout.axlLoadout.getWeaponsFromLoadout();
+				}
+				foreach (Weapon dnaCore in savedDNACoreWeapons)
+				{
+					weapons.Add(dnaCore);
+				}
+			}
+			else if (isVile)
+			{
+				weapons = loadout.vileLoadout.getWeaponsFromLoadout(includeMech: true);
+			}
+			else if (isSigma)
+			{
+				if (Global.level.isTraining() && !Global.level.server.useLoadout)
+				{
+					weapons = (from w in Weapon.getAllSigmaWeapons(this)
+						select w.clone()).ToList();
+				}
+				else if (Global.level.is1v1())
+				{
+					if (maverick1v1.HasValue)
+					{
+						weapons = new List<Weapon> { (from w in Weapon.getAllSigmaWeapons(this)
+							select w.clone()).ToList()[maverick1v1.Value + 1] };
+					}
+					else if (!Global.level.isHyper1v1())
+					{
+						weapons = (from w in Weapon.getAllSigmaWeapons(this)
+							select w.clone()).ToList();
+					}
+				}
+				else
+				{
+					weapons = loadout.sigmaLoadout.getWeaponsFromLoadout(this, Options.main.sigmaWeaponSlot);
+				}
+				if (oldWeapons != null && isRefundableMode() && previousLoadout?.sigmaLoadout?.commandMode == loadout.sigmaLoadout.commandMode)
+				{
+					foreach (Weapon weapon2 in weapons)
+					{
+						if (weapon2 is MaverickWeapon mw && oldWeapons.FirstOrDefault((Weapon w) => w is MaverickWeapon && w.GetType() == weapon2.GetType()) is MaverickWeapon matchingOldWeapon && matchingOldWeapon.lastHealth > 0f && matchingOldWeapon.summonedOnce)
+						{
+							mw.summonedOnce = true;
+							mw.lastHealth = matchingOldWeapon.lastHealth;
+						}
+					}
+				}
+			}
+		}
+		else
+		{
+			foreach (Weapon weapon in Weapon.getAllSwitchableWeapons(loadout.axlLoadout))
+			{
+				weapons.Add(weapon);
+			}
+		}
+		weaponSlot = 0;
+		if (isSigma && weapons.Count == 3)
+		{
+			weaponSlot = Options.main.sigmaWeaponSlot;
+		}
+		configureStaticWeapons();
+	}
+
+	public void configureStaticWeapons()
+	{
+		headbuttWeapon = new Headbutt(this);
+		zSaberWeapon = new ZSaber(this);
+		shippuugaWeapon = new ShippuugaWeapon(this);
+		raijingekiWeapon = new RaijingekiWeapon(this);
+		raijingeki2Weapon = new Raijingeki2Weapon(this);
+		zeroShinMessenkouWeapon = new ShinMessenkou(this);
+		zeroBusterWeapon = new ZeroBuster();
+		zSaberProjSwingWeapon = new ZSaberProjSwing(this);
+		awakenedAuraWeapon = new AwakenedAura(this);
+		zeroUppercutWeaponA = RyuenjinWeapon.getWeaponFromIndex(this, loadout.zeroLoadout.uppercutA);
+		zeroUppercutWeaponS = RyuenjinWeapon.getWeaponFromIndex(this, loadout.zeroLoadout.uppercutS);
+		zeroDownThrustWeaponA = HyouretsuzanWeapon.getWeaponFromIndex(this, loadout.zeroLoadout.downThrustA);
+		zeroDownThrustWeaponS = HyouretsuzanWeapon.getWeaponFromIndex(this, loadout.zeroLoadout.downThrustS);
+		zeroGigaAttackWeapon = RakuhouhaWeapon.getWeaponFromIndex(this, loadout.zeroLoadout.gigaAttack);
+		zeroHyperMode = loadout.zeroLoadout.hyperMode;
+		hadoukenWeapon = new HadoukenWeapon(this);
+		shoryukenWeapon = new ShoryukenWeapon(this);
+		mechPunchWeapon = new MechPunchWeapon(this);
+		mechKPunchWeapon = new MechKangarooPunchWeapon(this);
+		mechGPunchWeapon = new MechGoliathPunchWeapon(this);
+		mechStompWeapon = new MechStompWeapon(this);
+		mechKStompWeapon = new MechKangarooStompWeapon(this);
+		mechHStompWeapon = new MechHawkStompWeapon(this);
+		mechFStompWeapon = new MechFrogStompWeapon(this);
+		mechGStompWeapon = new MechGoliathStompWeapon(this);
+		vileStunShotWeapon = new VileMissile(VileMissileType.StunShot);
+		vileCannonWeapon = new VileCannon((VileCannonType)loadout.vileLoadout.cannon);
+		vileVulcanWeapon = new Vulcan((VulcanType)loadout.vileLoadout.vulcan);
+		vileMissileWeapon = new VileMissile((VileMissileType)loadout.vileLoadout.missile);
+		vileRocketPunchWeapon = new RocketPunch((RocketPunchType)loadout.vileLoadout.rocketPunch);
+		vileNapalmWeapon = new Napalm((NapalmType)loadout.vileLoadout.napalm);
+		vileBallWeapon = new VileBall((VileBallType)loadout.vileLoadout.ball);
+		axlHyperMode = loadout.axlLoadout.hyperMode;
+		sigmaBallWeapon = new SigmaBallWeapon();
+		sigmaSlashWeapon = new SigmaSlashWeapon();
+	}
+
+	public int getLastWeaponIndex()
+	{
+		int miscSlots = 0;
+		if (weapons.Any((Weapon w) => w is GigaCrush))
+		{
+			miscSlots++;
+		}
+		if (weapons.Any((Weapon w) => w is HyperBuster))
+		{
+			miscSlots++;
+		}
+		if (weapons.Any((Weapon w) => w is NovaStrike))
+		{
+			miscSlots++;
+		}
+		return weapons.Count - miscSlots;
+	}
+
+	public void addGigaCrush()
+	{
+		if (!weapons.Any((Weapon w) => w is GigaCrush))
+		{
+			weapons.Add(new GigaCrush());
+		}
+	}
+
+	public void addHyperCharge()
+	{
+		if (!weapons.Any((Weapon w) => w is HyperBuster))
+		{
+			weapons.Insert(getLastWeaponIndex(), new HyperBuster());
+		}
+	}
+
+	public void addNovaStrike()
+	{
+		if (!weapons.Any((Weapon w) => w is NovaStrike))
+		{
+			weapons.Add(new NovaStrike(this));
+		}
+	}
+
+	public void removeHyperCharge()
+	{
+		if (weapon is HyperBuster)
+		{
+			weaponSlot = 0;
+		}
+		weapons.RemoveAll((Weapon w) => w is HyperBuster);
+	}
+
+	public void removeGigaCrush()
+	{
+		if (weapon is GigaCrush)
+		{
+			weaponSlot = 0;
+		}
+		weapons.RemoveAll((Weapon w) => w is GigaCrush);
+	}
+
+	public void updateWeapons()
+	{
+		foreach (Weapon weapon in weapons)
+		{
+			weapon.update();
+		}
+	}
+}

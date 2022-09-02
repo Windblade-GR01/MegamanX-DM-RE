@@ -1,0 +1,98 @@
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+using Lidgren.Network;
+using ProtoBuf;
+using SFML.Graphics;
+
+namespace MMXOnline;
+
+[ProtoContract]
+public class Region
+{
+	[ProtoMember(1)]
+	public string name;
+
+	[ProtoMember(2)]
+	public string ip;
+
+	[ProtoMember(3)]
+	public int? ping;
+
+	private NetClient pingClient;
+
+	public NetClient getPingClient()
+	{
+		return pingClient;
+	}
+
+	public Region()
+	{
+	}
+
+	public Region(string name, string ip)
+	{
+		this.name = name;
+		this.ip = ip;
+	}
+
+	public static async Task<Region> tryCreateWithPingClient(string name, string ip)
+	{
+		if (string.IsNullOrEmpty(ip))
+		{
+			return null;
+		}
+		NetClient pingClient = ServerClient.GetPingClient(ip);
+		await Task.Delay(1000);
+		if (pingClient.ServerConnection == null)
+		{
+			return null;
+		}
+		return new Region(name, ip)
+		{
+			pingClient = pingClient
+		};
+	}
+
+	public int? getPing()
+	{
+		if (!ping.HasValue)
+		{
+			return Global.regions.FirstOrDefault((Region r) => r.ip == ip)?.ping;
+		}
+		return ping;
+	}
+
+	public void computePing()
+	{
+		if (pingClient == null)
+		{
+			pingClient = ServerClient.GetPingClient(ip);
+		}
+		int attempts = 0;
+		while (pingClient.ServerConnection == null || pingClient.ServerConnection.AverageRoundtripTime == -1f)
+		{
+			attempts++;
+			if (attempts > 20)
+			{
+				return;
+			}
+			Thread.Sleep(100);
+		}
+		ping = (int)(pingClient.ServerConnection.AverageRoundtripTime * 1000f);
+	}
+
+	public string getDisplayPing()
+	{
+		if (!ping.HasValue)
+		{
+			return "?";
+		}
+		return ping.Value.ToString();
+	}
+
+	public Color getPingColor()
+	{
+		return Helpers.getPingColor(ping, Global.defaultThresholdPing);
+	}
+}

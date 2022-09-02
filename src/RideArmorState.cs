@@ -1,0 +1,184 @@
+namespace MMXOnline;
+
+public class RideArmorState
+{
+	public string sprite;
+
+	public string defaultSprite;
+
+	public string attackSprite;
+
+	public string carrySprite;
+
+	public string transitionSprite;
+
+	public Point busterOffset;
+
+	public RideArmor rideArmor;
+
+	public Collider lastLeftWall;
+
+	public Collider lastRightWall;
+
+	public float stateTime;
+
+	public string enterSound;
+
+	public float framesJumpNotHeld;
+
+	public float shootHeldTime;
+
+	public Character character => rideArmor.character;
+
+	public Player player => character?.player;
+
+	public RideArmorState(string sprite, string attackSprite = null, string carrySprite = null, string transitionSprite = null)
+	{
+		this.sprite = (string.IsNullOrEmpty(transitionSprite) ? sprite : transitionSprite);
+		this.transitionSprite = transitionSprite;
+		defaultSprite = sprite;
+		this.attackSprite = attackSprite;
+		this.carrySprite = carrySprite;
+		stateTime = 0f;
+	}
+
+	public bool canAttack()
+	{
+		if (!string.IsNullOrEmpty(attackSprite))
+		{
+			return !character.isInvulnerable(ignoreRideArmorHide: false, factorHyperMode: true);
+		}
+		return false;
+	}
+
+	public virtual void onExit(RideArmorState newState)
+	{
+		if (!(newState is RAJump) && !(newState is RAFall) && !(newState is RADash))
+		{
+			rideArmor.isDashing = false;
+		}
+	}
+
+	public virtual void onEnter(RideArmorState oldState)
+	{
+		if (!string.IsNullOrEmpty(enterSound))
+		{
+			rideArmor.playSound(enterSound);
+		}
+	}
+
+	public bool inTransition()
+	{
+		if (!string.IsNullOrEmpty(transitionSprite) && sprite == transitionSprite && rideArmor?.sprite?.name != null)
+		{
+			return rideArmor.sprite.name.Contains(transitionSprite);
+		}
+		return false;
+	}
+
+	public virtual void update()
+	{
+		stateTime += Global.spf;
+	}
+
+	public void airCode()
+	{
+		if (player == null || character == null)
+		{
+			return;
+		}
+		if (rideArmor.grounded)
+		{
+			rideArmor.playCrashSound();
+			if (rideArmor.raNum != 3)
+			{
+				rideArmor.shakeCamera(sendRpc: true);
+			}
+			string ts = "ridearmor_land".Replace("ridearmor", rideArmor.getRaTypeName());
+			rideArmor.changeState(new RAIdle(ts));
+			if (rideArmor.consecutiveJump < 2)
+			{
+				rideArmor.consecutiveJumpTimeout = 0.25f;
+			}
+			else
+			{
+				rideArmor.consecutiveJump = 0;
+			}
+			return;
+		}
+		RAJump raJump = rideArmor.rideArmorState as RAJump;
+		if (rideArmor.gravityWellModifier > 0f && (raJump == null || !raJump.isLeapFrog))
+		{
+			if (!player.input.isHeld("jump", player) && rideArmor.vel.y < 0f)
+			{
+				framesJumpNotHeld += 1f;
+				if (framesJumpNotHeld > 3f)
+				{
+					framesJumpNotHeld = 0f;
+					rideArmor.vel.y = 0f;
+				}
+			}
+			if (player.input.isHeld("jump", player))
+			{
+				framesJumpNotHeld = 0f;
+			}
+		}
+		if (Global.level.checkCollisionActor(rideArmor, 0f, -1f) != null && rideArmor.vel.y < 0f)
+		{
+			rideArmor.vel.y = 0f;
+		}
+		Point move = new Point(0f, 0f);
+		if (player.input.isHeld("left", player))
+		{
+			move.x = (0f - rideArmor.getRunSpeed()) * rideArmor.getDashSpeed();
+			rideArmor.xDir = -1;
+		}
+		else if (player.input.isHeld("right", player))
+		{
+			move.x = rideArmor.getRunSpeed() * rideArmor.getDashSpeed();
+			rideArmor.xDir = 1;
+		}
+		if (move.magnitude > 0f)
+		{
+			rideArmor.move(move);
+		}
+		if (rideArmor.raNum == 3 && player.input.isPressed("dash", player) && player.input.isHeld("down", player))
+		{
+			rideArmor.changeState(new RAGroundPoundStart(), forceChange: true);
+		}
+	}
+
+	public void commonGroundCode()
+	{
+		if (!rideArmor.grounded)
+		{
+			rideArmor.changeState(new RAFall());
+		}
+		else
+		{
+			rideArmor.isSwimming = false;
+		}
+	}
+
+	public void groundCode()
+	{
+		commonGroundCode();
+		if (rideArmor.isAttacking())
+		{
+			return;
+		}
+		if (player.input.isPressed("jump", player))
+		{
+			if (rideArmor.raNum != 3)
+			{
+				rideArmor.playSound("rideArmorJump");
+				rideArmor.vel.y = 0f - rideArmor.getJumpPower();
+				rideArmor.changeState(new RAJump());
+			}
+		}
+		else if ((!player.input.isHeld("down", player) || rideArmor.isDashing) && player.input.isPressed("taunt", player))
+		{
+			rideArmor.changeState(new RATaunt());
+		}
+	}
+}

@@ -1,0 +1,58 @@
+namespace MMXOnline;
+
+public class VulcanProj : Projectile
+{
+	public VulcanProj(Vulcan weapon, Point pos, int xDir, Player player, ushort netProjId, bool rpc = false)
+		: base(weapon, pos, xDir, (weapon.type == 1) ? 600 : 500, 1f, player, weapon.projSprite, 0, 0f, netProjId, player.ownedByLocalPlayer)
+	{
+		projId = 120;
+		maxTime = 0.25f;
+		destroyOnHit = true;
+		reflectable = true;
+		if (weapon.type == 1)
+		{
+			maxTime = 0.3f;
+			destroyOnHit = false;
+			damager.hitCooldown = 0.2f;
+			damager.damage = 2f;
+			projId = 121;
+		}
+		else if (weapon.type == 2)
+		{
+			int rand = 0;
+			if (player?.character != null)
+			{
+				rand = player.character.buckshotDanceNum % 3;
+				player.character.buckshotDanceNum++;
+			}
+			float angle = 0f;
+			if (rand == 0)
+			{
+				angle = 0f;
+			}
+			if (rand == 1)
+			{
+				angle = -20f;
+			}
+			if (rand == 2)
+			{
+				angle = 20f;
+			}
+			if (xDir == -1)
+			{
+				angle += 180f;
+			}
+			vel = Point.createFromAngle(angle).times(speed);
+			projId = 122;
+		}
+		if (rpc)
+		{
+			rpcCreate(pos, player, netProjId, xDir);
+		}
+	}
+
+	public override void update()
+	{
+		base.update();
+	}
+}

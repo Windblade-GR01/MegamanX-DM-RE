@@ -1,0 +1,805 @@
+using System;
+using System.Collections.Generic;
+using SFML.Graphics;
+using SFML.Window;
+
+namespace MMXOnline;
+
+public class Maverick : Actor, IDamagable
+{
+	public float health;
+
+	public float maxHealth;
+
+	public float width;
+
+	public float height;
+
+	public float time;
+
+	public const float maxWidth = 26f;
+
+	private float healAmount;
+
+	public float healTime;
+
+	public MaverickState state;
+
+	public Player player;
+
+	public bool changedStateInFrame;
+
+	public float dashSpeed = 1f;
+
+	public bool isHeavy;
+
+	public Dictionary<Type, MaverickStateCooldown> stateCooldowns = new Dictionary<Type, MaverickStateCooldown>();
+
+	public float globalStateCooldown;
+
+	public bool canFly;
+
+	public float flightMeter = 32f;
+
+	public bool canClimb;
+
+	public bool canClimbWall;
+
+	public Point? lastGroundedPos;
+
+	public bool autoExit;
+
+	public float autoExitTime;
+
+	public float strikerTime;
+
+	public int attackDir;
+
+	public SubTank usedSubtank;
+
+	public float netSubtankHealAmount;
+
+	public float invisibleTime;
+
+	public MaverickAIBehavior aiBehavior;
+
+	public Actor target;
+
+	public float aiCooldown;
+
+	public float maxAICooldown = 1.25f;
+
+	public string startMoveControl;
+
+	public WeaponIds awardWeaponId;
+
+	public WeaponIds weakWeaponId;
+
+	public WeaponIds weakMaverickWeaponId;
+
+	private Input _input;
+
+	public Input input
+	{
+		get
+		{
+			if (aiBehavior == MaverickAIBehavior.Control)
+			{
+				return player.input;
+			}
+			return _input;
+		}
+	}
+
+	public Maverick(Player player, Point pos, Point destPos, int xDir, ushort? netId, bool ownedByLocalPlayer)
+		: base(null, pos, netId, ownedByLocalPlayer, dontAddToLevel: true)
+	{
+		this.player = player;
+		base.xDir = xDir;
+		spriteToCollider.Add("enter", null);
+		spriteToCollider.Add("exit", null);
+		Rect idleRect = Global.sprites[getMaverickPrefix() + "_idle"].frames[0].rect;
+		width = Math.Min(idleRect.w() - 20f, 26f);
+		height = Math.Min(idleRect.h(), 50f);
+		int heightInt = (int)height;
+		if (ownedByLocalPlayer)
+		{
+			zIndex = -1000000L - (long)(heightInt - 50);
+			if (zIndex == -1000000)
+			{
+				zIndex = -2000100L;
+			}
+		}
+		else
+		{
+			zIndex = -2000000L - (long)(heightInt - 50);
+			if (zIndex == -2000000)
+			{
+				zIndex = -2000100L;
+			}
+		}
+		maxHealth = player.getMaverickMaxHp();
+		health = maxHealth;
+		splashable = true;
+		changeState(new MEnter(destPos));
+		_input = new Input(isAI: true);
+		if (Global.level.gameMode.isTeamMode)
+		{
+			if (player.alliance == 0)
+			{
+				addRenderEffect(RenderEffectType.BlueShadow);
+			}
+			else
+			{
+				addRenderEffect(RenderEffectType.RedShadow);
+			}
+		}
+		Global.level.addGameObject(this);
+		aiBehavior = player.currentMaverickCommand;
+	}
+
+	public void addHealth(float amount, bool fillSubtank)
+	{
+		if (health >= maxHealth && fillSubtank)
+		{
+			player.fillSubtank(amount);
+		}
+		healAmount += amount;
+	}
+
+	public virtual void setHealth(float lastHealth)
+	{
+		health = lastHealth;
+	}
+
+	public override void update()
+	{
+		base.update();
+		if (grounded)
+		{
+			lastGroundedPos = pos;
+			if (canFly)
+			{
+				flightMeter += Global.spf * 10f;
+				if (flightMeter > 32f)
+				{
+					flightMeter = 32f;
+				}
+			}
+		}
+		else if (canFly && !(state is MEnter) && !(state is MExit))
+		{
+			Helpers.decrementTime(ref flightMeter);
+		}
+		time += Global.spf;
+		if (health >= maxHealth)
+		{
+			healAmount = 0f;
+			usedSubtank = null;
+		}
+		if (healAmount > 0f && health > 0f)
+		{
+			healTime += Global.spf;
+			if ((double)healTime > 0.05)
+			{
+				healTime = 0f;
+				healAmount -= 1f;
+				if (usedSubtank != null)
+				{
+					usedSubtank.health -= 1f;
+				}
+				health = Helpers.clampMax(health + 1f, maxHealth);
+				if (player == Global.level.mainPlayer)
+				{
+					playSound("heal");
+				}
+			}
+		}
+		if (usedSubtank != null && usedSubtank.health <= 0f)
+		{
+			usedSubtank = null;
+		}
+		updateProjectileCooldown();
+		foreach (Type key in stateCooldowns.Keys)
+		{
+			Helpers.decrementTime(ref stateCooldowns[key].cooldown);
+		}
+		Helpers.decrementTime(ref globalStateCooldown);
+		if (!ownedByLocalPlayer)
+		{
+			return;
+		}
+		if (pos.y > Global.level.killY)
+		{
+			incPos(new Point(0f, 50f));
+			applyDamage(null, null, 2000f, null);
+		}
+		if (autoExit)
+		{
+			autoExitTime += Global.spf;
+			if (autoExitTime > 1f && !(state is MExit))
+			{
+				changeState(new MExit(pos, isRecall: true));
+			}
+		}
+		else if (aiBehavior != MaverickAIBehavior.Control)
+		{
+			aiUpdate();
+		}
+		if (player.isStriker())
+		{
+			strikerTime += Global.spf;
+			if (strikerTime > 3f && !(state is MExit))
+			{
+				changeState(new MExit(pos, isRecall: true));
+			}
+		}
+		state.update();
+	}
+
+	public override void onCollision(CollideData other)
+	{
+		base.onCollision(other);
+		if (other.gameObject is KillZone killZone && (killZone.killInvuln || !(this is StingChameleon sc) || !sc.isInvisible()) && !(state is MEnter) && !(state is MExit))
+		{
+			applyDamage(null, null, 2000f, null);
+		}
+	}
+
+	public override Point getCenterPos()
+	{
+		return pos.addxy(0f, (0f - height) / 2f);
+	}
+
+	public int getMaverickKillFeedIndex()
+	{
+		if (this is ChillPenguin)
+		{
+			return 93;
+		}
+		if (this is SparkMandrill)
+		{
+			return 94;
+		}
+		if (this is ArmoredArmadillo)
+		{
+			return 95;
+		}
+		if (this is LaunchOctopus)
+		{
+			return 96;
+		}
+		if (this is BoomerKuwanger)
+		{
+			return 97;
+		}
+		if (this is StingChameleon)
+		{
+			return 98;
+		}
+		if (this is StormEagle)
+		{
+			return 99;
+		}
+		if (this is FlameMammoth)
+		{
+			return 100;
+		}
+		if (this is Velguarder)
+		{
+			return 101;
+		}
+		return 0;
+	}
+
+	public virtual void aiUpdate()
+	{
+		input.keyPressed.Clear();
+		input.keyHeld.Clear();
+		Helpers.decrementTime(ref aiCooldown);
+		target = Global.level.getClosestTarget(base.colliderCenterPos, player.alliance, checkWalls: true, null, isRequesterAI: true);
+		bool isAIState = state is MIdle || state is MRun;
+		if (canFly)
+		{
+			isAIState = isAIState || state is MFall;
+		}
+		if (target != null && (isAIState || state is MShoot))
+		{
+			turnToPos(target.getCenterPos());
+		}
+		bool doStartMoveControlIfNoTarget = !string.IsNullOrEmpty(startMoveControl);
+		if (doStartMoveControlIfNoTarget && target == null && startMoveControl == "shoot")
+		{
+			doStartMoveControlIfNoTarget = false;
+		}
+		if ((target != null || doStartMoveControlIfNoTarget) && isAIState && !player.isPuppeteer())
+		{
+			if (!(aiCooldown == 0f && isAIState))
+			{
+				return;
+			}
+			MaverickState mState = getRandomAttackState();
+			if (!string.IsNullOrEmpty(startMoveControl))
+			{
+				MaverickState[] aiAttackStateArray = aiAttackStates();
+				int mIndex = 0;
+				if (startMoveControl == "shoot")
+				{
+					mIndex = 0;
+				}
+				else if (startMoveControl == "special1")
+				{
+					mIndex = 1;
+				}
+				else if (startMoveControl == "dash")
+				{
+					mIndex = 2;
+				}
+				if (mIndex < aiAttackStateArray.Length)
+				{
+					mState = aiAttackStateArray[mIndex];
+				}
+				startMoveControl = null;
+			}
+			if (mState != null)
+			{
+				changeState(mState);
+			}
+		}
+		else if (aiBehavior == MaverickAIBehavior.Follow && !player.isStriker())
+		{
+			Character chr = player.character;
+			if (chr == null)
+			{
+				return;
+			}
+			float dist = chr.pos.x - pos.x;
+			float assignedDist = 40f;
+			for (int i = 0; i < player.mavericks.Count; i++)
+			{
+				if (player.mavericks[i] == this)
+				{
+					assignedDist = 40 * (i + 1);
+				}
+			}
+			if (MathF.Abs(dist) > assignedDist)
+			{
+				if (dist < 0f)
+				{
+					press("left");
+				}
+				else
+				{
+					press("right");
+				}
+				if (Global.level.getTriggerList(this, 0f, 0f, null, typeof(JumpZone)).Count > 0)
+				{
+					press("jump");
+				}
+			}
+		}
+		else
+		{
+			if (aiBehavior != MaverickAIBehavior.Attack)
+			{
+				return;
+			}
+			float raycastDist = width / 2f + 5f;
+			if (Global.level.raycastAll(getCenterPos(), getCenterPos().addxy((float)attackDir * raycastDist, 0f), new List<Type> { typeof(Wall) }).Count == 0)
+			{
+				if (attackDir < 0)
+				{
+					press("left");
+				}
+				else
+				{
+					press("right");
+				}
+			}
+			if (Global.level.getTriggerList(this, 0f, 0f, null, typeof(JumpZone)).Count > 0)
+			{
+				press("jump");
+			}
+		}
+	}
+
+	public bool shootPressed()
+	{
+		if (input.isPressed("shoot", player) && player.weapon is MaverickWeapon mw)
+		{
+			return mw.maverick == this;
+		}
+		return false;
+	}
+
+	public bool specialPressed()
+	{
+		if (input.isPressed("special1", player) && player.weapon is MaverickWeapon mw)
+		{
+			return mw.maverick == this;
+		}
+		return false;
+	}
+
+	private void press(string inputMapping)
+	{
+		string keyboard = "keyboard";
+		int? control = Control.controllerNameToMapping[keyboard].GetValueOrDefault(inputMapping);
+		if (control.HasValue)
+		{
+			Keyboard.Key key = (Keyboard.Key)control.Value;
+			input.keyPressed[key] = !input.keyHeld.ContainsKey(key) || !input.keyHeld[key];
+			input.keyHeld[key] = true;
+		}
+	}
+
+	public virtual string getMaverickPrefix()
+	{
+		return "";
+	}
+
+	public virtual MaverickState getRandomAttackState()
+	{
+		return null;
+	}
+
+	public virtual MaverickState[] aiAttackStates()
+	{
+		return new MaverickState[0];
+	}
+
+	public override Collider getGlobalCollider()
+	{
+		return new Collider(new Rect(0f, 0f, width, height).getPoints(), isTrigger: false, this, isClimbable: false, isStatic: false, 0, new Point(0f, 0f));
+	}
+
+	public Collider getDashCollider()
+	{
+		return new Collider(new Rect(0f, 0f, width, height * 0.75f).getPoints(), isTrigger: false, this, isClimbable: false, isStatic: false, 0, new Point(0f, 0f));
+	}
+
+	public bool isAttacking()
+	{
+		return sprite.name.Contains("attack");
+	}
+
+	public void changeState(MaverickState newState, bool ignoreCooldown = false)
+	{
+		if ((state != null && newState != null && !newState.canEnterSelf && state.GetType() == newState.GetType()) || newState == null || state is MDie || !newState.canEnter(this))
+		{
+			return;
+		}
+		MaverickStateCooldown oldStateCooldown = ((state == null) ? null : stateCooldowns.GetValueOrDefault(state.GetType()));
+		MaverickStateCooldown newStateCooldown = stateCooldowns.GetValueOrDefault(newState.GetType());
+		if (newStateCooldown != null && !ignoreCooldown && ((newStateCooldown.isGlobal && globalStateCooldown > 0f) || (!newStateCooldown.isGlobal && newStateCooldown.cooldown > 0f)))
+		{
+			return;
+		}
+		changedStateInFrame = true;
+		newState.maverick = this;
+		changeSpriteFromName(newState.sprite, resetFrame: true);
+		MaverickState oldState = state;
+		if (oldState != null)
+		{
+			oldState.onExit(newState);
+			if (oldStateCooldown != null && !oldStateCooldown.startOnEnter)
+			{
+				if (!oldStateCooldown.isGlobal)
+				{
+					oldStateCooldown.cooldown = oldStateCooldown.maxCooldown;
+				}
+				else
+				{
+					globalStateCooldown = oldStateCooldown.maxCooldown;
+				}
+			}
+		}
+		state = newState;
+		newState.onEnter(oldState);
+		if (newStateCooldown != null && newStateCooldown.startOnEnter)
+		{
+			if (!newStateCooldown.isGlobal)
+			{
+				newStateCooldown.cooldown = newStateCooldown.maxCooldown;
+			}
+			else
+			{
+				globalStateCooldown = newStateCooldown.maxCooldown;
+			}
+		}
+	}
+
+	public void changeSpriteFromName(string spriteBaseName, bool resetFrame)
+	{
+		string spriteName = getMaverickPrefix() + "_" + spriteBaseName;
+		if (this is BoomerKuwanger bk && bk.bald)
+		{
+			string newSpriteName2 = getMaverickPrefix() + "_bald_" + spriteBaseName;
+			if (Global.sprites.ContainsKey(newSpriteName2))
+			{
+				spriteName = newSpriteName2;
+			}
+		}
+		if (this is ArmoredArmadillo aa && aa.noArmor)
+		{
+			string newSpriteName = getMaverickPrefix() + "_na_" + spriteBaseName;
+			if (Global.sprites.ContainsKey(newSpriteName))
+			{
+				spriteName = newSpriteName;
+			}
+		}
+		changeSprite(spriteName, resetFrame);
+	}
+
+	public void applyDamage(Player owner, int? weaponIndex, float damage, int? projId)
+	{
+		health -= damage;
+		if (owner != null && weaponIndex.HasValue)
+		{
+			damageHistory.Add(new DamageEvent(owner, weaponIndex.Value, projId, envKillOnly: false, Global.time));
+		}
+		if (health <= 0f && ownedByLocalPlayer)
+		{
+			health = 0f;
+			killMaverick(owner, null, damage, weaponIndex, projId);
+		}
+	}
+
+	public void killMaverick(Player killer, Player assister, float damage, int? weaponIndex, int? projId)
+	{
+		int? assisterProjId = null;
+		int? assisterWeaponId = null;
+		if (state is MDie)
+		{
+			return;
+		}
+		changeState(new MDie(damage == 2000f));
+		if (ownedByLocalPlayer)
+		{
+			getKillerAndAssister(ref killer, ref assister, ref weaponIndex, ref assisterProjId, ref assisterWeaponId);
+		}
+		if (killer != null && killer != player)
+		{
+			killer.addKill();
+			if (Global.level.gameMode is TeamDeathMatch && Global.isHost)
+			{
+				if (player.alliance == 1)
+				{
+					Global.level.gameMode.bluePoints++;
+				}
+				if (player.alliance == 0)
+				{
+					Global.level.gameMode.redPoints++;
+				}
+				Global.level.gameMode.syncTeamScores();
+			}
+			killer.awardScrap(2);
+		}
+		if (assister != null && assister != player)
+		{
+			assister.addAssist();
+			assister.addKill();
+			assister.awardScrap(2);
+		}
+		int maverickKillFeedIndex = getMaverickKillFeedIndex();
+		Global.level.gameMode.addKillFeedEntry(new KillFeedEntry(killer, assister, player, weaponIndex, maverickKillFeedIndex));
+		RPC.creditPlayerKillMaverick.sendRpc(killer, assister, player, maverickKillFeedIndex, (int)awardWeaponId, weaponIndex);
+	}
+
+	public bool checkWeakness(WeaponIds weaponId, ProjIds projId, out MaverickState newState)
+	{
+		newState = null;
+		if ((weaponId == WeaponIds.FireWave || projId == ProjIds.FlameMFireball || projId == ProjIds.FlameMOilFire) && this is ChillPenguin)
+		{
+			newState = new ChillPBurnState();
+			return true;
+		}
+		if ((weaponId == WeaponIds.ShotgunIce || projId == ProjIds.ChillPIceShot || projId == ProjIds.ChillPIceBlow || projId == ProjIds.ChillPIcePenguin) && this is SparkMandrill)
+		{
+			newState = new SparkMFrozenState();
+			return true;
+		}
+		if ((weaponId == WeaponIds.ElectricSpark || projId == ProjIds.SparkMSpark) && this is ArmoredArmadillo aa)
+		{
+			if (!aa.noArmor)
+			{
+				newState = new ArmoredAZappedState();
+			}
+			return true;
+		}
+		if ((weaponId == WeaponIds.RollingShield || projId == ProjIds.ArmoredARoll) && this is LaunchOctopus)
+		{
+			return true;
+		}
+		if ((weaponId == WeaponIds.Torpedo || projId == ProjIds.LaunchOMissle || projId == ProjIds.LaunchOTorpedo) && this is BoomerKuwanger)
+		{
+			return true;
+		}
+		if ((weaponId == WeaponIds.Boomerang || projId == ProjIds.BoomerKBoomerang) && this is StingChameleon sc)
+		{
+			if (sc.isInvisible())
+			{
+				sc.decloak();
+			}
+			return true;
+		}
+		if ((weaponId == WeaponIds.Sting || projId == ProjIds.StingCSting) && this is StormEagle)
+		{
+			return true;
+		}
+		if ((weaponId == WeaponIds.Tornado || projId == ProjIds.StormETornado) && this is FlameMammoth)
+		{
+			return true;
+		}
+		if ((weaponId == WeaponIds.ShotgunIce || projId == ProjIds.ChillPIceShot || projId == ProjIds.ChillPIceBlow || projId == ProjIds.ChillPIcePenguin) && this is Velguarder)
+		{
+			return true;
+		}
+		return false;
+	}
+
+	public bool canBeDamaged(int damagerAlliance, int? damagerPlayerId, int? projId)
+	{
+		if (this is BoomerKuwanger bk && bk.sprite.name.Contains("teleport"))
+		{
+			return false;
+		}
+		if (this is StingChameleon sc && sc.isInvisible() && !Damager.isBoomerang(projId))
+		{
+			return false;
+		}
+		if (sprite.name.EndsWith("enter") || sprite.name.EndsWith("exit"))
+		{
+			return false;
+		}
+		return damagerAlliance != player.alliance;
+	}
+
+	public bool isInvincible(Player attacker, int? projId)
+	{
+		return sprite.name == "armoreda_charge";
+	}
+
+	public bool canBeHealed(int healerAlliance)
+	{
+		return healerAlliance == player.alliance;
+	}
+
+	public void heal(float healAmount, bool allowStacking = true)
+	{
+	}
+
+	public virtual float getDashSpeed()
+	{
+		return dashSpeed;
+	}
+
+	public virtual float getRunSpeed()
+	{
+		return 100f;
+	}
+
+	public float getJumpPower()
+	{
+		return 275f;
+	}
+
+	public bool canDash()
+	{
+		return !isAttacking();
+	}
+
+	public void drawHealthBar()
+	{
+		float healthBarInnerWidth = 30f;
+		Color color = default(Color);
+		float healthPct = health / maxHealth;
+		float width = Helpers.clampMax(MathF.Ceiling(healthBarInnerWidth * healthPct), healthBarInnerWidth);
+		if ((double)healthPct > 0.66)
+		{
+			color = Color.Green;
+		}
+		else if ((double)healthPct <= 0.66 && (double)healthPct >= 0.33)
+		{
+			color = Color.Yellow;
+		}
+		else if ((double)healthPct < 0.33)
+		{
+			color = Color.Red;
+		}
+		float yOff = height + 5f;
+		DrawWrappers.DrawRect(pos.x - 16f, pos.y - 5f - yOff, pos.x + 16f, pos.y - yOff, filled: true, Color.Black, 0f, 999999L, isWorldPos: true, Color.White);
+		DrawWrappers.DrawRect(pos.x - 15f, pos.y - 4f - yOff, pos.x - 15f + width, pos.y - 1f - yOff, filled: true, color, 0f, 999999L);
+	}
+
+	public void drawName(string overrideName = "", Color? overrideColor = null, Color? overrideTextColor = null)
+	{
+		string playerName = player.name;
+		Color playerColor = Helpers.DarkBlue;
+		if (Global.level.gameMode.isTeamMode)
+		{
+			playerColor = ((player.alliance == 0) ? Helpers.DarkBlue : Helpers.DarkRed);
+		}
+		if (!string.IsNullOrEmpty(overrideName))
+		{
+			playerName = overrideName;
+		}
+		if (overrideColor.HasValue)
+		{
+			playerColor = overrideColor.Value;
+		}
+		float yOff = height + 20f;
+		float textPosX = pos.x;
+		float textPosY = pos.y - yOff;
+		DrawWrappers.DrawText(playerName, textPosX, textPosY, Alignment.Center, outline: true, 6u, overrideTextColor ?? Color.White, playerColor, overrideTextColor.HasValue ? Text.Styles.Italic : Text.Styles.Regular, 1f, isWorldPos: true, 1000000L);
+	}
+
+	public void changeToIdleOrFall()
+	{
+		if (grounded)
+		{
+			if (!(state is MIdle))
+			{
+				changeState(new MIdle());
+			}
+		}
+		else if (!(state is MFall))
+		{
+			changeState(new MFall());
+		}
+	}
+
+	public override void render(float x, float y)
+	{
+		base.render(x, y);
+		if (player == Global.level.mainPlayer && player.currentMaverick != this && health > 0f)
+		{
+			drawHealthBar();
+		}
+		if (player != Global.level.mainPlayer && player.alliance == Global.level.mainPlayer.alliance)
+		{
+			drawHealthBar();
+			drawName();
+		}
+		drawSubtankHealing();
+		if (player.currentMaverick == this)
+		{
+			Global.sprites["cursorchar"].draw(0, pos.x + x, pos.y + y - height - 10f, 1, 1, null, 1f, 1f, 1f, zIndex + 1);
+		}
+	}
+
+	public bool drawSubtankHealing()
+	{
+		if (ownedByLocalPlayer)
+		{
+			if (usedSubtank != null)
+			{
+				drawSubtankHealingInner(usedSubtank.health);
+				return true;
+			}
+		}
+		else if (netSubtankHealAmount > 0f)
+		{
+			drawSubtankHealingInner(netSubtankHealAmount);
+			netSubtankHealAmount -= Global.spf * 20f;
+			if (netSubtankHealAmount <= 0f)
+			{
+				netSubtankHealAmount = 0f;
+			}
+			return true;
+		}
+		return false;
+	}
+
+	public void drawSubtankHealingInner(float health)
+	{
+		float offY = 0f - height - 23f;
+		Point topLeft = new Point(pos.x - 8f, pos.y + offY);
+		Point topLeftBar = new Point(pos.x - 2f, topLeft.y + 1f);
+		Point botRightBar = new Point(pos.x + 2f, topLeft.y + 15f);
+		Global.sprites["menu_subtank"].draw(1, topLeft.x, topLeft.y, 1, 1, null, 1f, 1f, 1f, 1000000L);
+		Global.sprites["menu_subtank_bar"].draw(0, topLeftBar.x, topLeftBar.y, 1, 1, null, 1f, 1f, 1f, 1000000L);
+		float yPos = 14f * (health / 12f);
+		DrawWrappers.DrawRect(topLeftBar.x, topLeftBar.y, botRightBar.x, botRightBar.y - yPos, filled: true, Color.Black, 1f, 1000000L);
+	}
+}

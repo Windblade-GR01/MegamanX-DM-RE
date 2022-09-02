@@ -1,0 +1,73 @@
+using System.Collections.Generic;
+
+namespace MMXOnline;
+
+public class BoundBlaster : AxlWeapon
+{
+	public BoundBlaster(int altFire)
+		: base(altFire)
+	{
+		shootSounds = new List<string> { "boundBlaster", "boundBlaster", "boundBlaster", "movingWheel" };
+		rateOfFire = 0.15f;
+		index = 112;
+		weaponBarBaseIndex = 35;
+		weaponSlotIndex = 55;
+		killFeedIndex = 70;
+		sprite = "axl_arm_boundblaster";
+		flashSprite = "axl_pistol_flash";
+		chargedFlashSprite = "axl_pistol_flash_charged";
+		altFireCooldown = 2f;
+		if (altFire == 1)
+		{
+			shootSounds[3] = "boundBlaster";
+		}
+	}
+
+	public override float getAmmoUsage(int chargeLevel)
+	{
+		if (chargeLevel == 0)
+		{
+			return 0.5f;
+		}
+		if (altFire == 0)
+		{
+			return 8f;
+		}
+		return 4f;
+	}
+
+	public override void axlGetProjectile(Weapon weapon, Point bulletPos, int xDir, Player player, float angle, IDamagable target, Character headshotTarget, Point cursorPos, int chargeLevel, ushort netId)
+	{
+		if (!player.ownedByLocalPlayer)
+		{
+			return;
+		}
+		Point bulletDir = Point.createFromAngle(angle);
+		if (Global.level.checkCollisionPoint(bulletPos, new List<GameObject>())?.gameObject is Wall wall && player.character != null)
+		{
+			float distToCenter = bulletPos.distanceTo(player.character.getCenterPos());
+			Point rayOrigin = bulletPos.add(bulletDir.times(0f - distToCenter));
+			Point rayDir = bulletDir.times(distToCenter + 3f);
+			Point? intersectPoint = wall.collider.shape.getIntersectPoint(rayOrigin, rayDir);
+			if (intersectPoint.HasValue)
+			{
+				bulletPos = intersectPoint.Value.add(bulletDir.times(-3f));
+			}
+		}
+		if (chargeLevel < 3)
+		{
+			new BoundBlasterProj(weapon, bulletPos, xDir, player, bulletDir, netId, rpc: true);
+			RPC.playSound.sendRpc(shootSounds[0], player.character?.netId);
+		}
+		else if (altFire == 0)
+		{
+			new MovingWheelProj(weapon, bulletPos, (bulletDir.x > 0f) ? 1 : (-1), player, netId, rpc: true);
+			RPC.playSound.sendRpc(shootSounds[3], player.character?.netId);
+		}
+		else
+		{
+			new BoundBlasterAltProj(weapon, bulletPos, xDir, player, bulletDir, netId, rpc: true);
+			RPC.playSound.sendRpc(shootSounds[3], player.character?.netId);
+		}
+	}
+}

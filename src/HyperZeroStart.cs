@@ -1,0 +1,87 @@
+using SFML.Graphics;
+
+namespace MMXOnline;
+
+public class HyperZeroStart : CharState
+{
+	public float radius = 200f;
+
+	public float time;
+
+	public HyperZeroStart()
+		: base("hyper_start", "", "", "")
+	{
+		invincible = true;
+	}
+
+	public override void update()
+	{
+		base.update();
+		if (time == 0f)
+		{
+			if (radius >= 0f)
+			{
+				radius -= Global.spf * 200f;
+				return;
+			}
+			time = Global.spf;
+			radius = 0f;
+			if (base.player.zeroHyperMode == 0)
+			{
+				character.blackZeroTime = character.maxHyperZeroTime + 1f;
+				RPC.setHyperZeroTime.sendRpc(character.player.id, character.blackZeroTime, 0);
+			}
+			else
+			{
+				character.awakenedZeroTime = Global.spf;
+				RPC.setHyperZeroTime.sendRpc(character.player.id, character.awakenedZeroTime, 2);
+			}
+			character.playSound("ching");
+			character.addHealth(character.player.maxHealth);
+		}
+		else
+		{
+			time += Global.spf;
+			if (time > 1f)
+			{
+				character.changeState(new Idle(), forceChange: true);
+			}
+		}
+	}
+
+	public override void onEnter(CharState oldState)
+	{
+		base.onEnter(oldState);
+		if (!character.hyperZeroUsed)
+		{
+			if (base.player.zeroHyperMode == 0)
+			{
+				character.player.scrap -= 10;
+			}
+			else
+			{
+				character.player.awakenedScrapEnd = character.player.scrap - 10;
+			}
+			character.hyperZeroUsed = true;
+		}
+		character.useGravity = false;
+		character.vel = default(Point);
+	}
+
+	public override void onExit(CharState newState)
+	{
+		base.onExit(newState);
+		character.useGravity = true;
+		if (character != null)
+		{
+			character.invulnTime = 0.5f;
+		}
+	}
+
+	public override void render(float x, float y)
+	{
+		base.render(x, y);
+		Point pos = character.getCenterPos();
+		DrawWrappers.DrawCircle(pos.x + x, pos.y + y, radius, filled: false, Color.White, 5f, character.zIndex + 1, isWorldPos: true, Color.White);
+	}
+}

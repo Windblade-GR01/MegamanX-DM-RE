@@ -1,0 +1,95 @@
+namespace MMXOnline;
+
+public class Vulcan : Weapon
+{
+	public float vileAmmoUsage;
+
+	public string muzzleSprite;
+
+	public string projSprite;
+
+	public Vulcan(VulcanType vulcanType)
+	{
+		index = 96;
+		weaponBarBaseIndex = 26;
+		weaponBarIndex = weaponBarBaseIndex;
+		killFeedIndex = 62;
+		weaponSlotIndex = 44;
+		type = (int)vulcanType;
+		switch (vulcanType)
+		{
+		case VulcanType.CherryBlast:
+			rateOfFire = 0.1f;
+			displayName = "Cherry Blast";
+			vileAmmoUsage = 0.25f;
+			muzzleSprite = "vulcan_muzzle";
+			projSprite = "vulcan_proj";
+			description = new string[2] { "With a range of approximately 20 feet,", "this vulcan is easy to use." };
+			break;
+		case VulcanType.DistanceNeedler:
+			rateOfFire = 0.25f;
+			displayName = "Distance Needler";
+			vileAmmoUsage = 6f;
+			muzzleSprite = "vulcan_dn_muzzle";
+			projSprite = "vulcan_dn_proj";
+			killFeedIndex = 88;
+			weaponSlotIndex = 59;
+			description = new string[2] { "This vulcan has good range and speed,", "but cannot fire rapidly." };
+			break;
+		case VulcanType.BuckshotDance:
+			rateOfFire = 0.1f;
+			displayName = "Buckshot Dance";
+			vileAmmoUsage = 0.3f;
+			muzzleSprite = "vulcan_bd_muzzle";
+			projSprite = "vulcan_bd_proj";
+			killFeedIndex = 89;
+			weaponSlotIndex = 60;
+			description = new string[2] { "The scattering power of this vulcan", "results in less than perfect aiming." };
+			break;
+		}
+	}
+
+	public override void vileShoot(Character character)
+	{
+		if ((type == 1 && shootTime > 0f) || string.IsNullOrEmpty(character.charState.shootSprite))
+		{
+			return;
+		}
+		Player player = character.player;
+		if (!character.tryUseVileAmmo(vileAmmoUsage))
+		{
+			return;
+		}
+		if (character.charState is LadderClimb)
+		{
+			if (player.input.isHeld("left", player))
+			{
+				character.xDir = -1;
+			}
+			if (player.input.isHeld("right", player))
+			{
+				character.xDir = 1;
+			}
+		}
+		character.changeSpriteFromName(character.charState.shootSprite, resetFrame: false);
+		shootVulcan(character);
+	}
+
+	public void shootVulcan(Character character)
+	{
+		Player player = character.player;
+		if (shootTime <= 0f)
+		{
+			character.vulcanLingerTime = 0f;
+			new VulcanMuzzleAnim(this, character.getShootPos(), character.getShootXDir(), character, player.getNextActorNetId(), sendRpc: true);
+			new VulcanProj(this, character.getShootPos(), character.getShootXDir(), player, player.getNextActorNetId(), rpc: true);
+			if (type == 2 && Global.isOnFrame(3))
+			{
+				new VulcanProj(this, character.getShootPos(), character.getShootXDir(), player, player.getNextActorNetId(), rpc: true);
+			}
+			character.playSound("vulcan", forcePlay: false, sendRpc: true);
+			character.vileLadderShootCooldown = rateOfFire;
+			shootTime = rateOfFire;
+		}
+	}
+}

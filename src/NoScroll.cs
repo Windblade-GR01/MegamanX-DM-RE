@@ -1,0 +1,20 @@
+namespace MMXOnline;
+
+public class NoScroll
+{
+	public Shape shape;
+
+	public ScrollFreeDir freeDir;
+
+	public bool snap;
+
+	public string name;
+
+	public NoScroll(string name, Shape shape, ScrollFreeDir dir, bool snap)
+	{
+		this.name = name;
+		this.shape = shape;
+		freeDir = dir;
+		this.snap = snap;
+	}
+}

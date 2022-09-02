@@ -1,0 +1,41 @@
+namespace MMXOnline;
+
+public class StunShotProj : Projectile
+{
+	public StunShotProj(Weapon weapon, Point pos, int xDir, int type, Player player, ushort netProjId, Point? vel = null, bool rpc = false)
+		: base(weapon, pos, xDir, 150f, 0f, player, (type == 0) ? "vile_stun_shot" : "vile_ebomb_start", 0, 0.15f, netProjId, player.ownedByLocalPlayer)
+	{
+		fadeSprite = "vile_stun_shot_fade";
+		projId = 115;
+		maxTime = 0.75f;
+		destroyOnHit = true;
+		if (vel.HasValue)
+		{
+			if (type == 0)
+			{
+				Point norm = vel.Value.normalize();
+				base.vel.x = norm.x * speed * (float)player.character.getShootXDir();
+				base.vel.y = norm.y * speed;
+				base.vel.x *= 1.5f;
+				base.vel.y *= 2f;
+			}
+			else
+			{
+				base.vel = vel.Value;
+			}
+		}
+		if (type == 1)
+		{
+			damager.damage = 1f;
+		}
+		if (rpc)
+		{
+			rpcCreate(pos, player, netProjId, xDir);
+		}
+	}
+
+	public override void update()
+	{
+		base.update();
+	}
+}

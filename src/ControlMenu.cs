@@ -1,0 +1,285 @@
+using System;
+using System.Collections.Generic;
+using SFML.Graphics;
+
+namespace MMXOnline;
+
+public class ControlMenu : IMainMenu
+{
+	public int selectArrowPosY;
+
+	public IMainMenu previous;
+
+	public bool listenForKey;
+
+	public int bindFrames;
+
+	public string error;
+
+	public bool inGame;
+
+	private Dictionary<string, int?> mappingClone;
+
+	public bool startedAsJoystick;
+
+	public bool isController;
+
+	public List<string[]> bindableControls;
+
+	private const float ySpace = 6f;
+
+	private const uint fontSize = 15u;
+
+	public int charNum;
+
+	public int axlAimMode;
+
+	public ControlMenu(IMainMenu mainMenu, bool inGame, bool isController, int charNum, int axlAimMode)
+	{
+		previous = mainMenu;
+		this.inGame = inGame;
+		this.isController = isController;
+		this.charNum = charNum;
+		this.axlAimMode = axlAimMode;
+		if (isController)
+		{
+			mappingClone = new Dictionary<string, int?>(Control.getControllerMapping(charNum, axlAimMode, inControlMenu: true));
+			startedAsJoystick = true;
+		}
+		else
+		{
+			mappingClone = new Dictionary<string, int?>(Control.getKeyboardMapping(charNum, axlAimMode, inControlMenu: true));
+		}
+		bindableControls = new List<string[]>
+		{
+			new string[2] { "up", "Up" },
+			new string[2] { "down", "Down" },
+			new string[2] { "left", "Left" },
+			new string[2] { "right", "Right" },
+			new string[2] { "jump", "Jump" },
+			new string[2] { "shoot", "Shoot" },
+			new string[2] { "dash", "Dash" },
+			new string[2] { "special1", "Special" },
+			new string[2] { "weaponleft", "WeaponL" },
+			new string[2] { "weaponright", "WeaponR" }
+		};
+		if (charNum == -1)
+		{
+			bindableControls.Add(new string[2] { "scoreboard", "Scoreboard" });
+			bindableControls.Add(new string[2] { "menuselectprimary", "Menu Select" });
+			bindableControls.Add(new string[2] { "menuselectsecondary", "Menu Secondary" });
+			bindableControls.Add(new string[2] { "menuback", "Menu Back" });
+			bindableControls.Add(new string[2] { "menuup", "Menu Up" });
+			bindableControls.Add(new string[2] { "menudown", "Menu Down" });
+			bindableControls.Add(new string[2] { "menuleft", "Menu Left" });
+			bindableControls.Add(new string[2] { "menuright", "Menu Right" });
+			bindableControls.Add(new string[2] { "menuenter", "In-Game Menu" });
+			bindableControls.Add(new string[2] { "menuallchat", "All Chat" });
+			bindableControls.Add(new string[2] { "menuteamchat", "Team Chat" });
+			bindableControls.Add(new string[2] { "taunt", "Taunt" });
+		}
+		if (charNum == 3)
+		{
+			switch (axlAimMode)
+			{
+			case 0:
+				bindableControls.Add(new string[2] { "aimup", "Aim Up" });
+				bindableControls.Add(new string[2] { "aimdown", "Aim Down" });
+				bindableControls.Add(new string[2] { "aimleft", "Aim Left" });
+				bindableControls.Add(new string[2] { "aimright", "Aim Right" });
+				bindableControls.Add(new string[2] { "axlaimbackwards", "Aim Key" });
+				bindableControls.Add(new string[2] { "axlcrouch2", "Crouch" });
+				break;
+			case 1:
+				bindableControls.Add(new string[2] { "aimangleup", "Aim Angle Up" });
+				bindableControls.Add(new string[2] { "aimangledown", "Aim Angle Down" });
+				bindableControls.Add(new string[2] { "aimanglereset", "Aim Angle Reset" });
+				bindableControls.Add(new string[2] { "axlaimbackwards", "Aim Backwards" });
+				bindableControls.Add(new string[2] { "axlcrouch2", "Crouch" });
+				break;
+			case 2:
+				bindableControls.Add(new string[2] { "aimup", "Aim Up" });
+				bindableControls.Add(new string[2] { "aimdown", "Aim Down" });
+				bindableControls.Add(new string[2] { "aimleft", "Aim Left" });
+				bindableControls.Add(new string[2] { "aimright", "Aim Right" });
+				break;
+			}
+		}
+	}
+
+	public void update()
+	{
+		if (isController && !Control.isJoystick())
+		{
+			Menu.change(previous);
+		}
+		else if (!listenForKey && !string.IsNullOrEmpty(error))
+		{
+			if (Global.input.isPressedMenu("menuselectprimary"))
+			{
+				error = null;
+			}
+		}
+		else if (listenForKey)
+		{
+			if (bindFrames > 0)
+			{
+				bindFrames--;
+				if (bindFrames <= 0)
+				{
+					bindFrames = 0;
+					listenForKey = false;
+				}
+			}
+		}
+		else if (Global.input.isPressedMenu("menuup"))
+		{
+			selectArrowPosY--;
+			if (selectArrowPosY < 0)
+			{
+				selectArrowPosY = bindableControls.Count - 1;
+			}
+		}
+		else if (Global.input.isPressedMenu("menudown"))
+		{
+			selectArrowPosY++;
+			if (selectArrowPosY > bindableControls.Count - 1)
+			{
+				selectArrowPosY = 0;
+			}
+		}
+		else if (Global.input.isPressedMenu("menuback"))
+		{
+			if (isController)
+			{
+				Control.setControllerMapping(mappingClone, charNum, axlAimMode);
+			}
+			else
+			{
+				Control.setKeyboardMapping(mappingClone, charNum, axlAimMode);
+			}
+			Control.saveToFile();
+			Menu.change(previous);
+		}
+		else if (Global.input.isPressedMenu("menuselectprimary"))
+		{
+			listenForKey = true;
+		}
+		else if (Global.input.isPressedMenu("menuselectsecondary"))
+		{
+			string inputName = bindableControls[selectArrowPosY][0];
+			if (mappingClone.ContainsKey(inputName))
+			{
+				mappingClone[inputName] = null;
+			}
+		}
+	}
+
+	public void bind(int key)
+	{
+		string inputName = bindableControls[selectArrowPosY][0];
+		if (!mappingClone.ContainsKey(inputName) || mappingClone[inputName] != key)
+		{
+			List<string> keysToClear = new List<string>();
+			foreach (KeyValuePair<string, int?> kvp in mappingClone)
+			{
+				if (!kvp.Key.StartsWith("menu", StringComparison.OrdinalIgnoreCase) && !inputName.StartsWith("menu", StringComparison.OrdinalIgnoreCase) && !kvp.Key.StartsWith("aim", StringComparison.OrdinalIgnoreCase) && !inputName.StartsWith("aim", StringComparison.OrdinalIgnoreCase) && (!(kvp.Key == "jump") || !(inputName == "up")) && (!(kvp.Key == "up") || !(inputName == "jump")) && kvp.Value == key)
+				{
+					keysToClear.Add(kvp.Key);
+				}
+			}
+			foreach (string keyToClear in keysToClear)
+			{
+				mappingClone[keyToClear] = null;
+			}
+			mappingClone[inputName] = key;
+		}
+		bindFrames = 3;
+	}
+
+	public void render()
+	{
+		Point topLeft = new Point(40f, 30f);
+		int startYOff = 10;
+		if (!inGame)
+		{
+			DrawWrappers.DrawTextureHUD(Global.textures["menubackground"], 0f, 0f);
+			DrawWrappers.DrawTextureHUD(Global.textures["cursor"], 30f, topLeft.y + (float)startYOff + (float)selectArrowPosY * 6f + 3f);
+		}
+		else
+		{
+			DrawWrappers.DrawRect(5f, 5f, 293f, 219f, filled: true, new Color(32, 32, 32, 224), 0f, 1000200L, isWorldPos: false);
+			Global.sprites["cursor"].drawToHUD(0, 30f, topLeft.y + (float)startYOff + (float)selectArrowPosY * 6f + 8f);
+		}
+		string subtitle = "General Controls";
+		if (charNum == 0)
+		{
+			subtitle = "X Controls";
+		}
+		if (charNum == 1)
+		{
+			subtitle = "Zero Controls";
+		}
+		if (charNum == 2)
+		{
+			subtitle = "Vile Controls";
+		}
+		if (charNum == 3)
+		{
+			if (axlAimMode == 0)
+			{
+				subtitle = "Axl Controls (Directional)";
+			}
+			if (axlAimMode == 1)
+			{
+				subtitle = "Axl Controls (Angular)";
+			}
+			if (axlAimMode == 2)
+			{
+				subtitle = "Axl Controls (Cursor)";
+			}
+		}
+		if (charNum == 4)
+		{
+			subtitle = "Sigma Controls";
+		}
+		Helpers.drawTextStd(subtitle, Global.halfScreenW, 15f, Alignment.Center);
+		if (isController)
+		{
+			Helpers.drawTextStd("Setting controls for controller \"" + Control.getControllerName() + "\"", Global.halfScreenW, 32f, Alignment.Center, outline: true, 16u, Color.Yellow, null, Text.Styles.Italic);
+		}
+		else
+		{
+			Helpers.drawTextStd("Setting controls for keyboard", Global.halfScreenW, 32f, Alignment.Center, outline: true, 16u, Color.Yellow, null, Text.Styles.Italic);
+		}
+		for (int i = 0; i < bindableControls.Count; i++)
+		{
+			string[] array = bindableControls[i];
+			string boundKeyDisplay = Control.getKeyOrButtonName(array[0], mappingClone, isController);
+			if (string.IsNullOrEmpty(boundKeyDisplay) && charNum > -1)
+			{
+				boundKeyDisplay = "(Inherit)";
+			}
+			Helpers.drawTextStd(array[1] + ": " + boundKeyDisplay, topLeft.x, topLeft.y + (float)startYOff + 6f * (float)(i + 1), Alignment.Left, outline: true, 15u);
+		}
+		if (!listenForKey)
+		{
+			Helpers.drawTextStd(Helpers.controlText("[X] = Bind, [C] = Unbind, [Z] = Save/Back"), Global.halfScreenW, 210f, Alignment.Center, outline: true, 24u);
+		}
+		else if (isController)
+		{
+			Helpers.drawTextStd("Press desired controller button to bind", Global.halfScreenW, 205f, Alignment.Center, outline: true, 24u);
+		}
+		else
+		{
+			Helpers.drawTextStd("Press desired key to bind", Global.halfScreenW, 205f, Alignment.Center, outline: true, 24u);
+		}
+		if (!string.IsNullOrEmpty(error))
+		{
+			float top = 89.6f;
+			DrawWrappers.DrawRect(5f, 5f, 293f, 219f, filled: true, new Color(0, 0, 0, 224), 0f, 1000000L, isWorldPos: false);
+			Helpers.drawTextStd(error, 149f, top, Alignment.Center);
+			Helpers.drawTextStd(Helpers.controlText("Press [X] to continue"), 149f, 20f + top, Alignment.Center);
+		}
+	}
+}

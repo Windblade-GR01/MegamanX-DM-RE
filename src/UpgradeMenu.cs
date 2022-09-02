@@ -1,0 +1,300 @@
+using System.Collections.Generic;
+using System.Linq;
+using SFML.Graphics;
+
+namespace MMXOnline;
+
+public class UpgradeMenu : IMainMenu
+{
+	public static int selectArrowPosY;
+
+	public IMainMenu prevMenu;
+
+	public static bool onUpgradeMenu = true;
+
+	public int subtankScrapCost = 4;
+
+	public List<Weapon> subtankTargets = new List<Weapon>();
+
+	public static int subtankTargetIndex;
+
+	public List<Point> optionPositions = new List<Point>();
+
+	public Player mainPlayer => Global.level.mainPlayer;
+
+	public UpgradeMenu(IMainMenu prevMenu)
+	{
+		this.prevMenu = prevMenu;
+		optionPositions.Add(new Point(25f, 60f));
+		optionPositions.Add(new Point(25f, 80f));
+		optionPositions.Add(new Point(25f, 100f));
+		optionPositions.Add(new Point(25f, 120f));
+		optionPositions.Add(new Point(25f, 140f));
+		if (selectArrowPosY >= Global.level.mainPlayer.subtanks.Count + 1)
+		{
+			selectArrowPosY = Global.level.mainPlayer.subtanks.Count;
+		}
+	}
+
+	public int getMaxIndex()
+	{
+		Player mainPlayer = Global.level.mainPlayer;
+		if (mainPlayer.subtanks.Count == 0)
+		{
+			return 2;
+		}
+		if (mainPlayer.subtanks.Count == 1)
+		{
+			return 3;
+		}
+		if (mainPlayer.subtanks.Count == 2)
+		{
+			return 4;
+		}
+		return 5;
+	}
+
+	public int getHeartTankCost()
+	{
+		return Global.level.mainPlayer.heartTanks switch
+		{
+			0 => 2, 
+			1 => 2, 
+			2 => 2, 
+			3 => 2, 
+			4 => 2, 
+			5 => 2, 
+			6 => 2, 
+			7 => 2, 
+			_ => 2, 
+		};
+	}
+
+	public void update()
+	{
+		subtankTargets.Clear();
+		if (mainPlayer.isSigma)
+		{
+			if (mainPlayer.isTagTeam())
+			{
+				if (mainPlayer.currentMaverick != null)
+				{
+					Weapon currentMaverickWeapon = mainPlayer.weapons.FirstOrDefault((Weapon w) => w is MaverickWeapon maverickWeapon2 && maverickWeapon2.maverick == mainPlayer.currentMaverick);
+					if (currentMaverickWeapon != null)
+					{
+						subtankTargets.Add(currentMaverickWeapon);
+					}
+				}
+			}
+			else if (!mainPlayer.isStriker())
+			{
+				subtankTargets = mainPlayer.weapons.FindAll((Weapon w) => (w is MaverickWeapon maverickWeapon && maverickWeapon.maverick != null) || w is SigmaMenuWeapon).ToList();
+			}
+		}
+		if (subtankTargets.Count > 0 && selectArrowPosY >= 1)
+		{
+			if (Global.input.isPressedMenu("menuleft"))
+			{
+				subtankTargetIndex--;
+				if (subtankTargetIndex < 0)
+				{
+					subtankTargetIndex = subtankTargets.Count - 1;
+				}
+			}
+			if (Global.input.isPressedMenu("menuright"))
+			{
+				subtankTargetIndex++;
+				if (subtankTargetIndex > subtankTargets.Count - 1)
+				{
+					subtankTargetIndex = 0;
+				}
+			}
+		}
+		subtankTargetIndex = Helpers.clamp(subtankTargetIndex, 0, subtankTargets.Count - 1);
+		if (Global.input.isPressedMenu("menuleft") && mainPlayer.newCharNum == 0 && mainPlayer.canUpgradeXArmor())
+		{
+			UpgradeArmorMenu.xGame = 3;
+			Menu.change(new UpgradeArmorMenu(prevMenu));
+			onUpgradeMenu = false;
+			return;
+		}
+		if (Global.input.isPressedMenu("menuright"))
+		{
+			if (mainPlayer.newCharNum == 0)
+			{
+				if (mainPlayer.canUpgradeXArmor())
+				{
+					UpgradeArmorMenu.xGame = 1;
+					Menu.change(new UpgradeArmorMenu(prevMenu));
+					onUpgradeMenu = false;
+					return;
+				}
+			}
+			else if (mainPlayer.newCharNum == 2)
+			{
+				Menu.change(new SelectVileArmorMenu(prevMenu));
+				onUpgradeMenu = false;
+				return;
+			}
+		}
+		if (Global.input.isPressedMenu("menuup"))
+		{
+			selectArrowPosY--;
+			if (selectArrowPosY < 0)
+			{
+				selectArrowPosY = 0;
+			}
+		}
+		else if (Global.input.isPressedMenu("menudown"))
+		{
+			selectArrowPosY++;
+			if (selectArrowPosY >= getMaxIndex())
+			{
+				selectArrowPosY = getMaxIndex() - 1;
+			}
+		}
+		if (Global.input.isPressedMenu("menuselectprimary"))
+		{
+			if (selectArrowPosY == 0)
+			{
+				if (mainPlayer.heartTanks < 8 && mainPlayer.scrap >= getHeartTankCost())
+				{
+					mainPlayer.scrap -= getHeartTankCost();
+					mainPlayer.heartTanks++;
+					Global.playSound("upgrade");
+					mainPlayer.maxHealth += mainPlayer.getHeartTankModifier();
+					mainPlayer.character?.addHealth(mainPlayer.getHeartTankModifier());
+					if (mainPlayer.isVile && mainPlayer.character?.vileStartRideArmor != null)
+					{
+						mainPlayer.character.vileStartRideArmor.addHealth(mainPlayer.getHeartTankModifier());
+					}
+					else if (mainPlayer.isSigma && mainPlayer.currentMaverick != null)
+					{
+						mainPlayer.currentMaverick.addHealth(mainPlayer.getHeartTankModifier(), fillSubtank: false);
+						mainPlayer.currentMaverick.maxHealth += mainPlayer.getHeartTankModifier();
+					}
+				}
+			}
+			else
+			{
+				if (selectArrowPosY < 1)
+				{
+					return;
+				}
+				if (mainPlayer.subtanks.Count < selectArrowPosY && mainPlayer.scrap >= subtankScrapCost)
+				{
+					mainPlayer.scrap -= subtankScrapCost;
+					mainPlayer.subtanks.Add(new SubTank());
+					Global.playSound("upgrade");
+				}
+				else if (mainPlayer.subtanks.InRange(selectArrowPosY - 1))
+				{
+					bool maverickUsed = false;
+					if (subtankTargets.Count > 0 && subtankTargets[subtankTargetIndex] is MaverickWeapon mw && mw.canUseSubtank(mainPlayer.subtanks[selectArrowPosY - 1]))
+					{
+						mainPlayer.subtanks[selectArrowPosY - 1].use(mw.maverick);
+						maverickUsed = true;
+					}
+					if (!maverickUsed && mainPlayer.canUseSubtank(mainPlayer.subtanks[selectArrowPosY - 1]))
+					{
+						mainPlayer.subtanks[selectArrowPosY - 1].use(mainPlayer.character);
+					}
+				}
+			}
+		}
+		else if (Global.input.isPressedMenu("menuback"))
+		{
+			Menu.change(prevMenu);
+		}
+	}
+
+	public void render()
+	{
+		Player mainPlayer = Global.level.mainPlayer;
+		_ = Global.level.gameMode;
+		DrawWrappers.DrawRect(5f, 5f, 293f, 219f, filled: true, new Color(32, 32, 32, 224), 0f, 1000200L, isWorldPos: false);
+		Global.sprites["cursor"].drawToHUD(0, optionPositions[0].x - 8f, optionPositions[selectArrowPosY].y + 4f);
+		Helpers.drawTextStd("Upgrade Menu", 149f, 8f, Alignment.Center, outline: true, 48u);
+		Helpers.drawTextStd("Scrap: " + mainPlayer.scrap, 149f, 25f, Alignment.Center, outline: true, 24u);
+		for (int i = 0; i < 8; i++)
+		{
+			bool isBought = mainPlayer.heartTanks > i;
+			Global.sprites["menu_hearttank"].drawToHUD((!isBought) ? 2 : 0, optionPositions[0].x + 46f + (float)(i * 20), 37f);
+		}
+		if (Global.frameCount % 60 < 30 && mainPlayer.newCharNum == 2)
+		{
+			Helpers.drawTextStd(">", 273f, Global.halfScreenH, Alignment.Center, outline: true, 32u);
+			Helpers.drawTextStd("Armor", 273f, Global.halfScreenH + 15, Alignment.Center, outline: true, 20u);
+		}
+		else if (Global.frameCount % 60 < 30 && mainPlayer.canUpgradeXArmor())
+		{
+			Helpers.drawTextStd("<", 12f, Global.halfScreenH, Alignment.Center, outline: true, 32u);
+			Helpers.drawTextStd("X3", 12f, Global.halfScreenH + 15, Alignment.Center, outline: true, 20u);
+			Helpers.drawTextStd(">", 279f, Global.halfScreenH, Alignment.Center, outline: true, 32u);
+			Helpers.drawTextStd("X1", 279f, Global.halfScreenH + 15, Alignment.Center, outline: true, 20u);
+		}
+		bool soldOut = false;
+		if (mainPlayer.heartTanks + 1 == 9)
+		{
+			soldOut = true;
+		}
+		string heartTanksStr = (soldOut ? "SOLD OUT" : "Buy Heart Tank");
+		Global.sprites["menu_hearttank"].drawToHUD((heartTanksStr == "SOLD OUT") ? 1 : 0, optionPositions[0].x, optionPositions[0].y - 4f);
+		Point size = Helpers.measureTextStd(heartTanksStr, outline: true, 24u);
+		Helpers.drawTextStd(heartTanksStr, optionPositions[0].x + 20f, optionPositions[0].y, Alignment.Left, outline: true, 24u, soldOut ? Helpers.Gray : Color.White);
+		if (!soldOut)
+		{
+			Helpers.drawTextStd($" ({getHeartTankCost()} scrap)", optionPositions[0].x + 20f + size.x, optionPositions[0].y, Alignment.Left, outline: true, 24u, soldOut ? Helpers.Gray : ((mainPlayer.scrap < getHeartTankCost()) ? Color.Red : Color.Green));
+		}
+		for (int j = 0; j < 4; j++)
+		{
+			if (j > mainPlayer.subtanks.Count)
+			{
+				continue;
+			}
+			bool canUseSubtank = true;
+			bool buyOrUse = mainPlayer.subtanks.Count < j + 1;
+			string textStr = (buyOrUse ? "Buy Sub Tank" : "Use Sub Tank");
+			Point optionPos = optionPositions[j + 1];
+			Global.sprites["menu_subtank"].drawToHUD((!buyOrUse) ? 1 : 0, optionPos.x - 1f, optionPos.y - 4f);
+			if (!buyOrUse)
+			{
+				SubTank subtank = mainPlayer.subtanks[j];
+				Global.sprites["menu_subtank_bar"].drawToHUD(0, optionPos.x + 5f, optionPos.y - 3f);
+				float yPos = 14f * (subtank.health / 12f);
+				DrawWrappers.DrawRect(optionPos.x + 5f, optionPos.y - 3f, optionPos.x + 9f, optionPos.y + 11f - yPos, filled: true, Color.Black, 1f, 1000000L, isWorldPos: false);
+				canUseSubtank = mainPlayer.canUseSubtank(subtank);
+				if (selectArrowPosY == j + 1 && subtankTargets.Count > 0)
+				{
+					Weapon currentTarget = subtankTargets[subtankTargetIndex];
+					if (currentTarget is MaverickWeapon mw)
+					{
+						canUseSubtank = mw.canUseSubtank(subtank);
+					}
+					float targetXPos = 113f;
+					if (subtankTargets.Count > 1)
+					{
+						Global.sprites["hud_weapon_icon"].drawToHUD(currentTarget.weaponSlotIndex, optionPos.x + targetXPos, optionPos.y + 4f);
+						if (Global.frameCount % 60 < 30)
+						{
+							Helpers.drawTextStd("<", optionPos.x + targetXPos - 12f, optionPos.y - 2f, Alignment.Center, outline: true, 32u);
+							Helpers.drawTextStd(">", optionPos.x + targetXPos + 12f, optionPos.y - 2f, Alignment.Center, outline: true, 32u);
+						}
+					}
+				}
+			}
+			Point size2 = Helpers.measureTextStd(textStr, outline: true, 24u);
+			Helpers.drawTextStd(textStr, optionPos.x + 20f, optionPos.y, Alignment.Left, outline: true, 24u, canUseSubtank ? Color.White : Helpers.Gray);
+			if (buyOrUse)
+			{
+				Helpers.drawTextStd($" ({subtankScrapCost} scrap)", optionPos.x + 20f + size2.x, optionPos.y, Alignment.Left, outline: true, 24u, (mainPlayer.scrap < subtankScrapCost) ? Color.Red : Color.Green);
+			}
+		}
+		if (subtankTargets.Count > 1 && selectArrowPosY > 0)
+		{
+			Helpers.drawTextStd(Helpers.controlText("Left/Right: Change Heal Target"), Global.halfScreenW, 202f, Alignment.Center, outline: true, 16u);
+		}
+		Helpers.drawTextStd(Helpers.controlText("Up/Down: Select Item"), Global.halfScreenW, 208f, Alignment.Center, outline: true, 16u);
+		Helpers.drawTextStd(Helpers.controlText("[[X]: Buy/Use, [Z]: Back]"), Global.halfScreenW, 214f, Alignment.Center, outline: true, 16u);
+	}
+}

@@ -1,0 +1,78 @@
+using System;
+
+namespace MMXOnline;
+
+public class MShoot : MaverickState
+{
+	private bool shotOnce;
+
+	private string shootSound;
+
+	private float consecutiveWaitTime;
+
+	public Action<Point, int> getProjectile;
+
+	public MShoot(Action<Point, int> getProjectile, string shootSound)
+		: base("shoot", "")
+	{
+		this.getProjectile = getProjectile;
+		this.shootSound = shootSound;
+	}
+
+	public override void update()
+	{
+		base.update();
+		if (base.player == null)
+		{
+			return;
+		}
+		Point? shootPos = maverick.getFirstPOI();
+		if (!shotOnce && shootPos.HasValue)
+		{
+			shotOnce = true;
+			if (!string.IsNullOrEmpty(shootSound))
+			{
+				maverick.playSound(shootSound, forcePlay: false, sendRpc: true);
+			}
+			getProjectile(shootPos.Value, maverick.xDir);
+		}
+		if (consecutiveWaitTime > 0f)
+		{
+			consecutiveWaitTime += Global.spf;
+			if (consecutiveWaitTime >= consecutiveData.consecutiveDelay)
+			{
+				consecutiveData.consecutiveCount++;
+				MShoot newState = new MShoot(getProjectile, shootSound);
+				newState.consecutiveData = consecutiveData;
+				maverick.changeState(newState, ignoreCooldown: true);
+			}
+		}
+		if (!maverick.isAnimOver())
+		{
+			return;
+		}
+		MaverickStateConsecutiveData maverickStateConsecutiveData = consecutiveData;
+		if (maverickStateConsecutiveData != null && !maverickStateConsecutiveData.isOver())
+		{
+			if (consecutiveWaitTime == 0f)
+			{
+				maverick.changeSpriteFromName("idle", resetFrame: true);
+				consecutiveWaitTime = Global.spf;
+			}
+		}
+		else
+		{
+			maverick.changeState(new MIdle());
+		}
+	}
+
+	public override void onEnter(MaverickState oldState)
+	{
+		base.onEnter(oldState);
+	}
+
+	public override void onExit(MaverickState newState)
+	{
+		base.onExit(newState);
+	}
+}

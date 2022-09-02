@@ -1,0 +1,41 @@
+namespace MMXOnline;
+
+public class NovaStrike : Weapon
+{
+	public const float ammoUsage = 8f;
+
+	public NovaStrike(Player player)
+	{
+		damager = new Damager(player, 4f, 26, 0.5f);
+		rateOfFire = 1.5f;
+		index = 33;
+		weaponBarBaseIndex = 42;
+		weaponBarIndex = 36;
+		weaponSlotIndex = 95;
+		killFeedIndex = 104;
+		ammo = 32f;
+	}
+
+	public override void getProjectile(Point pos, int xDir, Player player, float chargeLevel, ushort netProjId)
+	{
+		if (player.character.ownedByLocalPlayer)
+		{
+			player.character.changeState(new NovaStrikeState(), forceChange: true);
+		}
+	}
+
+	public override float getAmmoUsage(int chargeLevel)
+	{
+		Level level = Global.level;
+		if (level != null && level.isHyper1v1())
+		{
+			return 0f;
+		}
+		return 8f;
+	}
+
+	public override bool canShoot(int chargeLevel, Player player)
+	{
+		return ammo >= (player.hasChip(3) ? 4f : 8f);
+	}
+}

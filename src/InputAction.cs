@@ -1,0 +1,35 @@
+namespace MMXOnline;
+
+public enum InputAction
+{
+	MenuUp,
+	MenuDown,
+	MenuLeft,
+	MenuRight,
+	MenuSelectPrimary,
+	MenuSelectSecondary,
+	MenuBack,
+	MenuSlideLeft,
+	MenuSlideRight,
+	Up,
+	Down,
+	Left,
+	Right,
+	Action,
+	Sword,
+	Map,
+	Item1,
+	Item2,
+	Item3,
+	Item4,
+	Item5,
+	DropItem1,
+	DropItem2,
+	DropItem3,
+	DropItem4,
+	DropItem5,
+	CycleItemLeft,
+	CycleItemRight,
+	UseItem,
+	DropItem
+}

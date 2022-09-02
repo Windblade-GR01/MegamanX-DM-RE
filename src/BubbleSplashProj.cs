@@ -1,0 +1,43 @@
+namespace MMXOnline;
+
+public class BubbleSplashProj : Projectile
+{
+	public BubbleSplashProj(Weapon weapon, Point pos, int xDir, Player player, ushort netProjId, bool rpc = false)
+		: base(weapon, pos, xDir, 75f, 1f, player, "bubblesplash_proj_start", 0, 0f, netProjId, player.ownedByLocalPlayer)
+	{
+		maxTime = 1.2f;
+		useGravity = false;
+		vel.y = -20f * Helpers.randomRange(0.75f, 1.25f);
+		vel.x *= Helpers.randomRange(0.75f, 1.25f);
+		fadeSprite = "bubblesplash_pop";
+		fadeSound = "bubbleSplashPop";
+		fadeOnAutoDestroy = true;
+		projId = 28;
+		if (rpc)
+		{
+			rpcCreate(pos, player, netProjId, xDir);
+		}
+	}
+
+	public override void update()
+	{
+		base.update();
+		if (sprite.name == "bubblesplash_proj_start" && isAnimOver())
+		{
+			int num = Helpers.randomRange(0, 2);
+			if (num == 0)
+			{
+				changeSprite("bubblesplash_proj", resetFrame: true);
+			}
+			if (num == 1)
+			{
+				changeSprite("bubblesplash_proj2", resetFrame: true);
+			}
+			if (num == 2)
+			{
+				changeSprite("bubblesplash_proj3", resetFrame: true);
+			}
+		}
+		vel.y -= Global.spf * 100f;
+	}
+}

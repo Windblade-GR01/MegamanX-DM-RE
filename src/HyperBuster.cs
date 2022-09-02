@@ -1,0 +1,79 @@
+using System.Collections.Generic;
+
+namespace MMXOnline;
+
+public class HyperBuster : Weapon
+{
+	public const float ammoUsage = 8f;
+
+	public const float weaponAmmoUsage = 8f;
+
+	public HyperBuster()
+	{
+		index = 28;
+		killFeedIndex = 48;
+		weaponBarBaseIndex = 32;
+		weaponBarIndex = 31;
+		weaponSlotIndex = 36;
+		shootSounds = new List<string> { "buster4", "buster4", "buster4", "buster4" };
+		rateOfFire = 2f;
+		switchCooldown = 0.25f;
+		ammo = 0f;
+	}
+
+	public override void update()
+	{
+		base.update();
+	}
+
+	public override float getAmmoUsage(int chargeLevel)
+	{
+		return 8f;
+	}
+
+	public float getChipFactoredAmmoUsage(Player player)
+	{
+		if (!player.hasChip(3))
+		{
+			return 8f;
+		}
+		return 4f;
+	}
+
+	public static float getRateofFireMod(Player player)
+	{
+		if (player.weapons[player.hyperChargeSlot] is Buster && !player.hasUltimateArmor())
+		{
+			return 0.5f;
+		}
+		return 1f;
+	}
+
+	public float getRateOfFire(Player player)
+	{
+		return rateOfFire * getRateofFireMod(player);
+	}
+
+	public override bool canShoot(int chargeLevel, Player player)
+	{
+		if (ammo >= getChipFactoredAmmoUsage(player) && player.weapons[player.hyperChargeSlot].ammo > 0f && shootTime == 0f)
+		{
+			return player.character?.flag == null;
+		}
+		return false;
+	}
+
+	public bool canShootIncludeCooldown(Player player)
+	{
+		if (ammo >= getChipFactoredAmmoUsage(player) && player.weapons.InRange(player.hyperChargeSlot))
+		{
+			return player.weapons[player.hyperChargeSlot].ammo > 0f;
+		}
+		return false;
+	}
+
+	public override void getProjectile(Point pos, int xDir, Player player, float chargeLevel, ushort netProjId)
+	{
+		player.character.changeState(new X3ChargeShot(this), forceChange: true);
+	}
+}

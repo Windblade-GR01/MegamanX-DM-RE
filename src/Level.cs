@@ -1,0 +1,2945 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Newtonsoft.Json;
+using SFML.Graphics;
+using SFML.System;
+
+namespace MMXOnline;
+
+public class Level
+{
+	public HashSet<GameObject> gameObjects = new HashSet<GameObject>();
+
+	public HashSet<Effect> effects = new HashSet<Effect>();
+
+	public List<SpawnPoint> spawnPoints = new List<SpawnPoint>();
+
+	public List<NoScroll> noScrolls = new List<NoScroll>();
+
+	public List<Rect> waterRects = new List<Rect>();
+
+	public List<NavMeshNode> navMeshNodes = new List<NavMeshNode>();
+
+	public List<ItemSpawner> itemSpawners = new List<ItemSpawner>();
+
+	public Flag blueFlag;
+
+	public Flag redFlag;
+
+	public NavMeshNode redFlagNode;
+
+	public NavMeshNode blueFlagNode;
+
+	public ControlPoint hill;
+
+	public List<ControlPoint> controlPoints = new List<ControlPoint>();
+
+	public List<Sigma1Platform> movingPlatforms = new List<Sigma1Platform>();
+
+	public float gravity;
+
+	public float camX;
+
+	public float camY;
+
+	public float zoomScale;
+
+	public int frameCount;
+
+	public float twoFrameCycle;
+
+	public string debugString;
+
+	public string debugString2;
+
+	public float lerpCamTime;
+
+	public GameMode gameMode;
+
+	public List<List<HashSet<GameObject>>> grid = new List<List<HashSet<GameObject>>>();
+
+	public HashSet<HashSet<GameObject>> occupiedGridSets = new HashSet<HashSet<GameObject>>();
+
+	public float cellWidth;
+
+	public LevelData levelData;
+
+	public int mirrorX;
+
+	public long autoIncActorZIndex = -500000L;
+
+	public long autoIncCharZIndex = -2000000L;
+
+	public Texture[,] backgroundSprites;
+
+	public Texture[,] backwallSprites;
+
+	public Texture[,] foregroundSprites;
+
+	public Dictionary<string, List<float>> recentClipCount = new Dictionary<string, List<float>>();
+
+	public const int gridSize = 50;
+
+	public bool started;
+
+	public bool joinedLate;
+
+	public List<LoopingSound> loopingSounds = new List<LoopingSound>();
+
+	public List<MusicWrapper> musicSources = new List<MusicWrapper>();
+
+	public int width;
+
+	public int height;
+
+	public List<BoundBlasterAltProj> boundBlasterAltProjs = new List<BoundBlasterAltProj>();
+
+	public List<CrystalHunterCharged> chargedCrystalHunters = new List<CrystalHunterCharged>();
+
+	public List<GravityWellProj> unchargedGravityWells = new List<GravityWellProj>();
+
+	public List<BackloggedSpawns> backloggedSpawns = new List<BackloggedSpawns>();
+
+	public List<DelayedAction> delayedActions = new List<DelayedAction>();
+
+	public Dictionary<ushort, float> recentlyDestroyedNetActors = new Dictionary<ushort, float>();
+
+	public bool equalCharDistribution;
+
+	public int syncValue;
+
+	public int? hostSyncValue;
+
+	public byte crackedWallAutoIncId;
+
+	public List<Action> debugDrawCalls = new List<Action>();
+
+	public List<Parallax> parallaxes = new List<Parallax>();
+
+	public List<Point> parallaxOffsets = new List<Point>();
+
+	public List<Texture[,]> parallaxTextures = new List<Texture[,]>();
+
+	public List<List<ParallaxSprite>> parallaxSprites = new List<List<ParallaxSprite>>();
+
+	public float afkWarnTime = 60f;
+
+	public float afkKickTime = 90f;
+
+	public int startGoCount;
+
+	public int flaggerCount;
+
+	public const ushort maxReservedNetId = 50;
+
+	public const ushort maxReservedCharNetId = 50;
+
+	public const ushort redFlagNetId = 0;
+
+	public const ushort blueFlagNetId = 1;
+
+	public const ushort redFlagPedNetId = 2;
+
+	public const ushort blueFlagPedNetId = 3;
+
+	public const ushort cp1NetId = 4;
+
+	public const ushort cp2NetId = 5;
+
+	public List<Player> players = new List<Player>();
+
+	public Player mainPlayer;
+
+	private Player _specPlayer;
+
+	public float time;
+
+	public List<int> initSelWepIndices;
+
+	public List<int> initAxlSelWepIndices;
+
+	public PlayerCharData playerData;
+
+	public List<PlayerCharData> cpuDatas;
+
+	public float scaleW;
+
+	public float scaleH;
+
+	public float scaledW;
+
+	public float scaledH;
+
+	private long objectZIndex = -2000005L;
+
+	public List<BufferedDestroyActor> bufferedDestroyActors = new List<BufferedDestroyActor>();
+
+	public Server server;
+
+	public int equalCharDistributer;
+
+	public int equalCharDistributerRed;
+
+	public int equalCharDistributerBlue;
+
+	public SelectCharacterMenu nextMatchScm;
+
+	public Dictionary<int, FailedSpawn> failedSpawns = new Dictionary<int, FailedSpawn>();
+
+	private float powerplant2DarkTime = -1f;
+
+	private int powerplant2State;
+
+	public float blackJoinTime;
+
+	private int virusColorState;
+
+	private float virusColorTime;
+
+	private Color virusColor1 = new Color(99, 20, 99, 128);
+
+	private Color virusColor2 = new Color(66, 20, 99, 128);
+
+	public float shakeX;
+
+	public float shakeY;
+
+	public Player otherPlayer => players.FirstOrDefault((Player p) => !p.isMainPlayer);
+
+	public Player specPlayer
+	{
+		get
+		{
+			return _specPlayer;
+		}
+		set
+		{
+			if (_specPlayer != value)
+			{
+				_specPlayer = value;
+				if (_specPlayer?.character != null)
+				{
+					snapCamPos(_specPlayer.character.getCamCenterPos());
+				}
+			}
+		}
+	}
+
+	public Player camPlayer
+	{
+		get
+		{
+			if (mainPlayer.isSpectator)
+			{
+				if (!Global.level.players.Contains(specPlayer))
+				{
+					specPlayer = getNextSpecPlayer(1);
+					if (specPlayer == null)
+					{
+						return mainPlayer;
+					}
+					return specPlayer;
+				}
+				return specPlayer;
+			}
+			return mainPlayer;
+		}
+	}
+
+	public bool isHost
+	{
+		get
+		{
+			if (Global.serverClient == null)
+			{
+				return true;
+			}
+			return Global.serverClient.isHost;
+		}
+	}
+
+	public float camCenterX => camX + (float)(Global.halfScreenW * Global.viewSize);
+
+	public float camCenterY => camY + (float)(Global.halfScreenH * Global.viewSize);
+
+	public float killY
+	{
+		get
+		{
+			if (levelData.killY.HasValue)
+			{
+				return levelData.killY.Value;
+			}
+			return height + 60;
+		}
+	}
+
+	public Player getNextSpecPlayer(int inc)
+	{
+		List<Player> otherPlayers = spectatablePlayers();
+		if (otherPlayers.Count == 0)
+		{
+			return null;
+		}
+		int index = otherPlayers.IndexOf(specPlayer);
+		if (index == -1)
+		{
+			index = 0;
+		}
+		index += inc;
+		if (index < 0)
+		{
+			index = otherPlayers.Count - 1;
+		}
+		if (index >= otherPlayers.Count)
+		{
+			index = 0;
+		}
+		return otherPlayers[index];
+	}
+
+	public List<Player> spectatablePlayers()
+	{
+		return (from p in players
+			where p != mainPlayer && !p.isSpectator
+			orderby p.name
+			select p).ToList();
+	}
+
+	public List<Player> nonSpecPlayers()
+	{
+		return players.Where((Player p) => !p.isSpectator).ToList();
+	}
+
+	public Level(LevelData levelData, PlayerCharData playerData, ExtraCpuCharData extraCpuCharData, bool joinedLate)
+	{
+		this.levelData = levelData;
+		zoomScale = 3f;
+		gravity = 800f;
+		frameCount = 0;
+		this.joinedLate = joinedLate;
+		this.playerData = playerData;
+		cpuDatas = extraCpuCharData?.cpuDatas;
+		float maxDim = 50f;
+		if (levelData.width > levelData.height * 3)
+		{
+			maxDim = 80f;
+		}
+		scaleW = maxDim / (float)Math.Max(levelData.width, levelData.height);
+		scaleH = scaleW;
+		scaledW = (float)levelData.width * scaleW;
+		scaledH = (float)levelData.height * scaleH;
+		Global.radarRenderTexture = new RenderTexture((uint)(scaledW * 4f), (uint)(scaledH * 4f));
+		Global.input.lastUpdateTime = 0f;
+	}
+
+	public void startLevel(Server server, bool joinedLate)
+	{
+		started = true;
+		if (Global.isOffline)
+		{
+			SavedMatchSettings.mainOffline.saveToFile();
+		}
+		else
+		{
+			SavedMatchSettings.mainOnline.saveToFile();
+		}
+		InGameMainMenu.selectArrowPos = Point.zero;
+		UpgradeMenu.onUpgradeMenu = true;
+		UpgradeArmorMenu.xGame = 1;
+		Menu.exit();
+		this.server = server;
+		if (Global.quickStart && Global.quickStartFixedCam)
+		{
+			server.fixedCamera = true;
+		}
+		if (server.gameMode == "deathmatch")
+		{
+			gameMode = new FFADeathMatch(this, server.playTo, server.timeLimit);
+		}
+		else if (server.gameMode == "team deathmatch")
+		{
+			gameMode = new TeamDeathMatch(this, server.playTo, server.timeLimit);
+		}
+		else if (server.gameMode == "ctf")
+		{
+			gameMode = new CTF(this, server.playTo, server.timeLimit);
+		}
+		else if (server.gameMode == "control point")
+		{
+			gameMode = new ControlPoints(this, server.timeLimit);
+		}
+		else if (server.gameMode == "elimination")
+		{
+			gameMode = new Elimination(this, server.playTo, server.timeLimit);
+		}
+		else if (server.gameMode == "team elimination")
+		{
+			gameMode = new TeamElimination(this, server.playTo, server.timeLimit);
+		}
+		else if (server.gameMode == "king of the hill")
+		{
+			gameMode = new KingOfTheHill(this, server.timeLimit);
+		}
+		foreach (ServerPlayer serverPlayer in server.players)
+		{
+			addPlayer(serverPlayer, joinedLate);
+		}
+		if (levelData.isTraining())
+		{
+			AI.trainingBehavior = AITrainingBehavior.Idle;
+		}
+		else
+		{
+			AI.trainingBehavior = AITrainingBehavior.Default;
+		}
+		if (Global.anyQuickStart)
+		{
+			Global.level.mainPlayer.readyTime = 10f;
+		}
+		if (levelData.isMirrored)
+		{
+			mirrorX = levelData.mirrorX;
+		}
+		width = levelData.width;
+		height = levelData.height;
+		if (server.fixedCamera)
+		{
+			Global.viewSize = 2;
+			Global.view.Size = new Vector2f(Global.viewScreenW, Global.viewScreenH);
+			Global.screenRenderTexture = Global.screenRenderTextureL;
+			Global.srtBuffer1 = Global.srtBuffer1L;
+			Global.srtBuffer2 = Global.srtBuffer2L;
+		}
+		else
+		{
+			Global.screenRenderTexture = Global.screenRenderTextureS;
+			Global.srtBuffer1 = Global.srtBuffer1S;
+			Global.srtBuffer2 = Global.srtBuffer2S;
+		}
+		levelData.loadLevelImages();
+		backgroundSprites = levelData.getBackgroundTextures();
+		backwallSprites = levelData.getBackwallTextures();
+		foregroundSprites = levelData.getForegroundTextures();
+		parallaxes = (server.fixedCamera ? levelData.getLargeCamParallaxes() : levelData.getParallaxes());
+		for (int j = 0; j < parallaxes.Count; j++)
+		{
+			parallaxTextures.Add(levelData.getParallaxTextures(parallaxes[j].path));
+			parallaxOffsets.Add(default(Point));
+			parallaxSprites.Add(new List<ParallaxSprite>());
+		}
+		setupGrid(50f);
+		foreach (dynamic instance in levelData.levelJson.instances)
+		{
+			if ((instance.mirrorEnabled == 1 && levelData.isMirrored) || ((instance.mirrorEnabled == 2 && !levelData.isMirrored) ? true : false))
+			{
+				continue;
+			}
+			string instanceName = instance.name;
+			string objectName = instance.objectName;
+			List<Point> points = new List<Point>();
+			int xDir = ((!(bool)(instance.properties?.flipX ?? ((object)false))) ? 1 : (-1));
+			if (instance.points != null)
+			{
+				foreach (dynamic point in instance.points)
+				{
+					points.Add(new Point((float)point.x, (float)point.y));
+				}
+			}
+			Point pos = new Point((float)(instance.pos?.x ?? ((object)0)), (float)(instance.pos?.y ?? ((object)0)));
+			switch (objectName)
+			{
+			case "Collision Shape":
+			{
+				Wall wall = new Wall(instanceName, points);
+				if (instance?.properties?.slippery != null && instance.properties.slippery == true)
+				{
+					wall.slippery = true;
+				}
+				bool isPitWall = false;
+				if (instance?.properties?.pitWall != null && instance.properties.pitWall == true)
+				{
+					isPitWall = true;
+					Rect rect2 = wall.collider.shape.getRect();
+					Wall pitWall = new Wall(points: new Rect(rect2.x1, rect2.y2, rect2.x2, rect2.y2 + 1000f).getPoints(), name: wall.name + "Pit");
+					pitWall.collider.isClimbable = false;
+					addGameObject(pitWall);
+				}
+				if (instance?.properties?.unclimbable != null && instance.properties.unclimbable == true)
+				{
+					wall.collider.isClimbable = false;
+				}
+				else
+				{
+					wall.collider.isClimbable = true;
+				}
+				if (instance?.properties?.boundary == true && !isPitWall)
+				{
+					wall.collider.isClimbable = false;
+					Rect rect = wall.collider.shape.getRect();
+					Wall unclimbableWall = new Wall(points: new Rect(rect.x1, rect.y1 - 1000f, rect.x2, rect.y1).getPoints(), name: wall.name + "Unclimbable");
+					unclimbableWall.collider.isClimbable = false;
+					addGameObject(unclimbableWall);
+				}
+				addGameObject(wall);
+				continue;
+			}
+			case "Water Zone":
+			{
+				Rect waterRect = new Rect(points[0], points[2]);
+				waterRects.Add(waterRect);
+				continue;
+			}
+			case "Ladder":
+				if (!Global.level.isTraining() || Global.debug)
+				{
+					addGameObject(new Ladder(instanceName, points));
+				}
+				continue;
+			case "Backwall Zone":
+				addGameObject(new BackwallZone(instanceName, points, ((bool?)instance.properties.isExclusion).GetValueOrDefault()));
+				continue;
+			case "No Scroll":
+			{
+				if (server.fixedCamera)
+				{
+					continue;
+				}
+				Shape shape = new Shape(points);
+				ScrollFreeDir dir = ScrollFreeDir.None;
+				bool snap = false;
+				if (instance.properties != null)
+				{
+					if (instance.properties.snap != null)
+					{
+						snap = true;
+					}
+					if ((string)instance.properties.freeDir == "up")
+					{
+						dir = ScrollFreeDir.Up;
+					}
+					if ((string)instance.properties.freeDir == "down")
+					{
+						dir = ScrollFreeDir.Down;
+					}
+					if ((string)instance.properties.freeDir == "left")
+					{
+						dir = ScrollFreeDir.Left;
+					}
+					if ((string)instance.properties.freeDir == "right")
+					{
+						dir = ScrollFreeDir.Right;
+					}
+				}
+				noScrolls.Add(new NoScroll(instanceName, shape, dir, snap));
+				continue;
+			}
+			case "Kill Zone":
+			{
+				KillZone killZone = new KillZone(instanceName, points, ((bool?)instance.properties.killInvuln).GetValueOrDefault());
+				addGameObject(killZone);
+				continue;
+			}
+			case "Move Zone":
+				if (enableGiantDamPropellers())
+				{
+					MoveZone killZone2 = new MoveZone(instanceName, points, (float)instance.properties.moveX, (float)instance.properties.moveY);
+					addGameObject(killZone2);
+				}
+				continue;
+			case "Jump Zone":
+			{
+				JumpZone jumpZone = new JumpZone(instanceName, points, (string)instance.properties.targetNode, Helpers.convertDynamicToDir(instance.properties.forceDir));
+				addGameObject(jumpZone);
+				continue;
+			}
+			case "Spawn Point":
+				_ = instance.properties;
+				spawnPoints.Add(new SpawnPoint(instanceName, pos, xDir, -1));
+				continue;
+			case "Red Spawn":
+			{
+				_ = instance.properties;
+				float xOff = 0f;
+				if (levelData.name == "centralcomputer" && gameMode is ControlPoints)
+				{
+					xOff = -500f;
+				}
+				spawnPoints.Add(new SpawnPoint(instanceName, pos.addxy(xOff, 0f), xDir, 1));
+				continue;
+			}
+			case "Blue Spawn":
+				_ = instance.properties;
+				spawnPoints.Add(new SpawnPoint(instanceName, pos, xDir, 0));
+				continue;
+			case "Red Flag":
+				if (gameMode is CTF)
+				{
+					redFlag = new Flag(1, pos, 0, isHost);
+				}
+				continue;
+			case "Blue Flag":
+				if (gameMode is CTF)
+				{
+					blueFlag = new Flag(0, pos, 1, isHost);
+				}
+				continue;
+			case "Control Point":
+				if (gameMode is ControlPoints)
+				{
+					int num = (int)instance.properties.num;
+					float offsetY2 = 0f;
+					ushort netId2 = (ushort)((num != 1) ? 5 : 4);
+					int captureTime2 = ((instance.properties.captureTime != null) ? ((int)instance.properties.captureTime) : 30);
+					controlPoints.Add(new ControlPoint(1, pos, num, isHill: false, captureTime2, netId2, isHost)
+					{
+						yOff = offsetY2
+					});
+				}
+				else if (gameMode is KingOfTheHill && ((bool?)instance.properties.hill).GetValueOrDefault())
+				{
+					ushort netId = 4;
+					int captureTime = 30;
+					float offsetY = 0f;
+					hill = new ControlPoint(2, pos, 1, isHill: true, captureTime, netId, isHost)
+					{
+						yOff = offsetY
+					};
+				}
+				continue;
+			case "Node":
+			{
+				NavMeshNode node2 = new NavMeshNode(instanceName, pos, instance.properties);
+				navMeshNodes.Add(node2);
+				continue;
+			}
+			case "Large Health":
+				if ((!pickupRestricted(instance)))
+				{
+					itemSpawners.Add(new ItemSpawner(pos, typeof(LargeHealthPickup), 0, 15f, xDir));
+				}
+				continue;
+			case "Small Health":
+				if ((!pickupRestricted(instance)))
+				{
+					itemSpawners.Add(new ItemSpawner(pos, typeof(SmallHealthPickup), 0, 15f, xDir));
+				}
+				continue;
+			case "Large Ammo":
+				if ((!pickupRestricted(instance)))
+				{
+					itemSpawners.Add(new ItemSpawner(pos, typeof(LargeAmmoPickup), 0, 15f, xDir));
+				}
+				continue;
+			case "Small Ammo":
+				if ((!pickupRestricted(instance)))
+				{
+					itemSpawners.Add(new ItemSpawner(pos, typeof(SmallAmmoPickup), 0, 15f, xDir));
+				}
+				continue;
+			case "Ride Armor":
+				if ((!Global.level.isTraining() || (Global.debug && Global.spawnTrainingRideArmor)) && ((!pickupRestricted(instance)) ? true : false))
+				{
+					int rideArmorType = 0;
+					if (instance.properties?.raType == "k")
+					{
+						rideArmorType = 1;
+					}
+					if (instance.properties?.raType == "h")
+					{
+						rideArmorType = 2;
+					}
+					if (instance.properties?.raType == "f")
+					{
+						rideArmorType = 3;
+					}
+					itemSpawners.Add(new ItemSpawner(pos, typeof(RideArmor), rideArmorType, 60f, xDir));
+				}
+				continue;
+			}
+			if (objectName.StartsWith("Map Sprite"))
+			{
+				int destructableFlag = instance.properties?.destructableFlag ?? ((object)0);
+				int repeatX = instance.properties.repeatX ?? ((object)1);
+				int repeatY = instance.properties.repeatY ?? ((object)1);
+				string spriteName = instance.properties.spriteName;
+				string gibSpriteName = instance.properties.gibSpriteName;
+				int repeatXPadding = instance.properties.repeatXPadding ?? ((object)0);
+				int repeatYPadding = instance.properties.repeatYPadding ?? ((object)0);
+				long zIndex = (string)instance.properties.zIndex switch
+				{
+					"aboveForeground" => 2000100L, 
+					"aboveInstances" => -5L, 
+					"aboveBackground" => -2999995L, 
+					"aboveBackwall" => -3999995L, 
+					"aboveParallax" => -4999995L, 
+					_ => -2999995L, 
+				};
+				int? rawParallaxIndex = instance.properties.parallaxIndex;
+				if (rawParallaxIndex.HasValue)
+				{
+					zIndex = -5000005L;
+				}
+				int health = instance.properties.destructableHealth ?? ((object)12);
+				string destroyInstanceName = instance.properties.destroyInstanceName ?? "";
+				_ = spriteName == "ms_ppelec";
+				float spriteWidth = Global.sprites[spriteName].frames[0].rect.w();
+				float spriteHeight = Global.sprites[spriteName].frames[0].rect.h();
+				if (rawParallaxIndex.HasValue)
+				{
+					int parallaxIndex = rawParallaxIndex.Value - 1;
+					if (!parallaxSprites.InRange(parallaxIndex))
+					{
+						continue;
+					}
+					for (int m = 0; m < repeatY; m++)
+					{
+						for (int j3 = 0; j3 < repeatX; j3++)
+						{
+							Point mapSpritePos = new Point(pos.x + (float)(j3 * xDir) * ((float)repeatXPadding + spriteWidth), pos.y + (float)m * ((float)repeatYPadding + spriteHeight));
+							ParallaxSprite parallaxSprite = new ParallaxSprite(spriteName, mapSpritePos, xDir);
+							parallaxSprites[parallaxIndex].Add(parallaxSprite);
+						}
+					}
+					continue;
+				}
+				if (destructableFlag > 0)
+				{
+					for (int l = 0; l < repeatY; l++)
+					{
+						for (int j2 = 0; j2 < repeatX; j2++)
+						{
+							new CrackedWall(new Point(pos.x + (float)(j2 * xDir) * ((float)repeatXPadding + spriteWidth), pos.y + (float)l * ((float)repeatYPadding + spriteHeight)), spriteName, gibSpriteName, xDir, destructableFlag, health, destroyInstanceName, ownedByLocalPlayer: true).setzIndex(zIndex);
+						}
+					}
+					continue;
+				}
+				for (int k = 0; k < repeatY; k++)
+				{
+					for (int n = 0; n < repeatX; n++)
+					{
+						Anim anim = new Anim(new Point(pos.x + (float)(n * xDir) * ((float)repeatXPadding + spriteWidth), pos.y + (float)k * ((float)repeatYPadding + spriteHeight)), spriteName, xDir, null, destroyOnEnd: false);
+						anim.setzIndex(zIndex);
+						if (spriteName == "ms_dam_propeller" && !enableGiantDamPropellers())
+						{
+							anim.frameSpeed = 0f;
+						}
+					}
+				}
+			}
+			else if (objectName.StartsWith("Jape Memorial"))
+			{
+				new Anim(pos, "jape_memorial", 1, null, destroyOnEnd: false).zIndex = -2999900L;
+			}
+			else
+			{
+				Actor actor = new Actor(instance.spriteName, pos, Global.level.mainPlayer.getNextActorNetId(), isHost, false);
+				actor.name = instanceName;
+				addGameObject(actor);
+			}
+		}
+		if (Global.isHost && isNon1v1Elimination())
+		{
+			SpawnPoint randomSpawn = spawnPoints.Where((SpawnPoint spawnPoint) => spawnPoint.alliance == -1).ToList().GetRandomItem();
+			int indexOf = spawnPoints.IndexOf(randomSpawn);
+			if (indexOf == -1)
+			{
+				indexOf = 0;
+			}
+			gameMode.safeZoneSpawnIndex = (byte)indexOf;
+		}
+		if (levelData.name == "sigma1" && !levelData.isMirrored)
+		{
+			Sigma1Platform platform2 = new Sigma1Platform(new Point(1328f, 900f), new Point(372f, 0f), 0f, "Node16");
+			movingPlatforms.Add(platform2);
+			addGameObject(platform2);
+			platform2 = new Sigma1Platform(new Point(1382f, 825f), new Point(175f, 0f), 1f, "Node17");
+			movingPlatforms.Add(platform2);
+			addGameObject(platform2);
+			platform2 = new Sigma1Platform(new Point(1350f, 750f), new Point(325f, 0f), 0f, "Node18");
+			movingPlatforms.Add(platform2);
+			addGameObject(platform2);
+		}
+		else if (levelData.name == "sigma1" && levelData.isMirrored)
+		{
+			Sigma1Platform platform = new Sigma1Platform(new Point(1040f, 900f), new Point(-372f, 0f), 0f, "Node16");
+			movingPlatforms.Add(platform);
+			addGameObject(platform);
+			platform = new Sigma1Platform(new Point(986f, 825f), new Point(-175f, 0f), 1f, "Node17");
+			movingPlatforms.Add(platform);
+			addGameObject(platform);
+			platform = new Sigma1Platform(new Point(1018f, 750f), new Point(-325f, 0f), 0f, "Node18");
+			movingPlatforms.Add(platform);
+			addGameObject(platform);
+			platform = new Sigma1Platform(new Point(2416f, 900f), new Point(372f, 0f), 0f, "Node Mirrored16");
+			movingPlatforms.Add(platform);
+			addGameObject(platform);
+			platform = new Sigma1Platform(new Point(2470f, 825f), new Point(175f, 0f), 1f, "Node Mirrored17");
+			movingPlatforms.Add(platform);
+			addGameObject(platform);
+			platform = new Sigma1Platform(new Point(2438f, 750f), new Point(325f, 0f), 0f, "Node Mirrored18");
+			movingPlatforms.Add(platform);
+			addGameObject(platform);
+		}
+		else if (levelData.name == "sigma1_1v1")
+		{
+			new Anim(new Point(191f, 259f), "platform2", 1, null, destroyOnEnd: false).setzIndex(objectZIndex);
+			new Anim(new Point(352f, 259f), "platform2", 1, null, destroyOnEnd: false).setzIndex(objectZIndex);
+			new Anim(new Point(275f, 192f), "platform2", 1, null, destroyOnEnd: false).setzIndex(objectZIndex);
+		}
+		controlPoints.Sort((ControlPoint cp1, ControlPoint cp2) => cp1.num - cp2.num);
+		foreach (NavMeshNode navMeshNode in navMeshNodes)
+		{
+			navMeshNode.setNeighbors(navMeshNodes, getGameObjectArray());
+		}
+		if (controlPoints.Count > 0)
+		{
+			controlPoints[0].navMeshNode = navMeshNodes.OrderBy((NavMeshNode node) => node.pos.distanceTo(controlPoints[0].pos)).First();
+		}
+		if (controlPoints.Count > 1)
+		{
+			controlPoints[1].navMeshNode = navMeshNodes.OrderBy((NavMeshNode node) => node.pos.distanceTo(controlPoints[1].pos)).First();
+		}
+		if (hill != null)
+		{
+			hill.navMeshNode = navMeshNodes.OrderBy((NavMeshNode node) => node.pos.distanceTo(hill.pos)).First();
+		}
+		if (redFlag != null)
+		{
+			redFlagNode = navMeshNodes.OrderBy((NavMeshNode node) => node.pos.distanceTo(redFlag.pos)).First();
+		}
+		if (blueFlag != null)
+		{
+			blueFlagNode = navMeshNodes.OrderBy((NavMeshNode node) => node.pos.distanceTo(blueFlag.pos)).First();
+		}
+		if (navMeshNodes.Count == 0)
+		{
+			foreach (SpawnPoint spawnPoint2 in spawnPoints)
+			{
+				navMeshNodes.Add(new NavMeshNode("Node" + spawnPoint2.name, spawnPoint2.pos, null));
+			}
+		}
+		twoFrameCycle = 0f;
+		if (Global.serverClient == null)
+		{
+			for (int i = 0; i < server.botCount; i++)
+			{
+				int id = mainPlayer.id + i + 1;
+				int alliance = (gameMode.isTeamMode ? ((i + mainPlayer.serverPlayer.alliance + 1) % 2) : id);
+				int charNum;
+				if (equalCharDistribution)
+				{
+					if (!Global.level.gameMode.isTeamMode)
+					{
+						charNum = equalCharDistributer % 5;
+						equalCharDistributer++;
+					}
+					else if (alliance == 1)
+					{
+						charNum = equalCharDistributerRed % 5;
+						equalCharDistributerRed++;
+					}
+					else
+					{
+						charNum = equalCharDistributerBlue % 5;
+						equalCharDistributerBlue++;
+					}
+				}
+				else
+				{
+					charNum = Helpers.randomRange(0, 4);
+				}
+				PlayerCharData playerData = null;
+				if (i < cpuDatas.Count)
+				{
+					if (!cpuDatas[i].isRandom)
+					{
+						charNum = cpuDatas[i].charNum;
+					}
+					if (gameMode.isTeamMode && cpuDatas[i].alliance >= 0)
+					{
+						alliance = cpuDatas[i].alliance;
+					}
+				}
+				playerData = (cpuDatas.InRange(i) ? cpuDatas[i] : null);
+				if (Global.anyQuickStart)
+				{
+					charNum = Global.quickStartBotCharNum;
+					Global.quickStartBotCharNum++;
+					Global.quickStartBotCharNum %= 5;
+				}
+				if (Global.quickStartSameChar.HasValue)
+				{
+					charNum = Global.quickStartSameChar.Value;
+				}
+				Player cpu = new Player("CPU" + (i + 1), id, charNum, playerData, isAI: true, ownedByLocalPlayer: true, alliance, new Input(isAI: true), null);
+				players.Add(cpu);
+			}
+		}
+		Global.changeMusic(levelData.getMusicKey(players));
+		if (isHost)
+		{
+			Global.serverClient?.rpc(RPC.updateStarted);
+		}
+		if (joinedLate)
+		{
+			Global.serverClient?.rpc(RPC.joinLateRequest, Helpers.serialize(Global.serverClient.serverPlayer));
+		}
+		startGoCount = gameObjects.Count;
+	}
+
+	public Point getGroundPos(Point pos, float depth = 60f)
+	{
+		return Global.level.raycast(pos, pos.addxy(0f, depth), new List<Type> { typeof(Wall) })?.hitData.hitPoint.Value.addxy(0f, -1f) ?? pos;
+	}
+
+	public Point? getGroundPosWithNull(Point pos, float depth = 60f)
+	{
+		return Global.level.raycast(pos, pos.addxy(0f, depth), new List<Type> { typeof(Wall) })?.hitData.hitPoint.Value.addxy(0f, -1f);
+	}
+
+	public float getTopScreenY(float charY)
+	{
+		float topScreenY = Global.level.camY;
+		if (Global.level.server.fixedCamera)
+		{
+			float incAmount = Math.Min(Helpers.clampMin0(charY - (Global.level.camY + 112f)), 112f);
+			topScreenY += incAmount;
+		}
+		return topScreenY;
+	}
+
+	public CrackedWall getCrackedWallById(byte crackedWallId)
+	{
+		foreach (GameObject gameObject in gameObjects)
+		{
+			if (gameObject is CrackedWall cw && cw.id == crackedWallId)
+			{
+				return cw;
+			}
+		}
+		return null;
+	}
+
+	private bool enableGiantDamPropellers()
+	{
+		if (levelData.name == "giantdam" && !levelData.isMirrored)
+		{
+			return gameMode is CTF;
+		}
+		return false;
+	}
+
+	public void addFailedSpawn(int playerId, Point point, int xDir, ushort netId)
+	{
+		if (!failedSpawns.ContainsKey(playerId))
+		{
+			failedSpawns[playerId] = new FailedSpawn(point, xDir, netId);
+		}
+		else
+		{
+			failedSpawns[playerId].time += Global.spf;
+		}
+	}
+
+	public bool pickupRestricted(dynamic instance)
+	{
+		if (isNon1v1Elimination())
+		{
+			return true;
+		}
+		if (instance.properties.nonDmOnly == true && Global.level.server.gameMode.Contains("deathmatch"))
+		{
+			return true;
+		}
+		if (instance.properties.nonCpOnly == true && Global.level.server.gameMode.Contains("control point"))
+		{
+			return true;
+		}
+		if (instance.properties.nonCtfOnly == true && Global.level.server.gameMode.Contains("ctf"))
+		{
+			return true;
+		}
+		if (instance.properties.nonKothOnly == true && Global.level.server.gameMode.Contains("king of the hill"))
+		{
+			return true;
+		}
+		if (instance.properties.dmOnly == true && !Global.level.server.gameMode.Contains("deathmatch"))
+		{
+			return true;
+		}
+		return false;
+	}
+
+	public void joinedLateSyncPlayers(List<PlayerPB> hostPlayers)
+	{
+		if (hostPlayers == null)
+		{
+			return;
+		}
+		foreach (PlayerPB hostPlayer in hostPlayers)
+		{
+			if (hostPlayer.serverPlayer.id == mainPlayer.id)
+			{
+				continue;
+			}
+			Player player = players.Find((Player p) => p.id == hostPlayer.serverPlayer.id);
+			if (player == null)
+			{
+				continue;
+			}
+			player.alliance = hostPlayer.serverPlayer.alliance;
+			player.newAlliance = hostPlayer.newAlliance;
+			player.kills = hostPlayer.serverPlayer.kills;
+			player.deaths = hostPlayer.serverPlayer.deaths;
+			player.charNum = hostPlayer.serverPlayer.charNum;
+			player.newCharNum = hostPlayer.newCharNum;
+			player.curMaxNetId = hostPlayer.curMaxNetId;
+			player.warpedIn = hostPlayer.warpedIn;
+			player.readyTime = hostPlayer.readyTime;
+			player.readyTextOver = hostPlayer.spawnChar;
+			player.armorFlag = hostPlayer.armorFlag;
+			player.loadout = hostPlayer.loadoutData;
+			player.disguise = hostPlayer.disguise;
+			if (hostPlayer.charNetId.HasValue && player.character == null)
+			{
+				player.spawnCharAtPoint(new Point(hostPlayer.charXPos, hostPlayer.charYPos), hostPlayer.charXDir, hostPlayer.charNetId.Value, sendRpc: false);
+				player.changeWeaponFromWi(hostPlayer.weaponIndex);
+				if (hostPlayer.charRollingShieldNetId.HasValue)
+				{
+					new RollingShieldProjCharged(player.weapon, player.character.pos, player.character.xDir, player, hostPlayer.charRollingShieldNetId.Value);
+				}
+			}
+		}
+	}
+
+	public void joinedLateSyncControlPoints(List<ControlPointResponseModel> controlPointResponseModels)
+	{
+		if (controlPointResponseModels == null)
+		{
+			return;
+		}
+		foreach (ControlPointResponseModel controlPointResponseModel in controlPointResponseModels)
+		{
+			ControlPoint? controlPoint = controlPoints.Where((ControlPoint c) => c.num == controlPointResponseModel.num).FirstOrDefault();
+			controlPoint.alliance = controlPointResponseModel.alliance;
+			controlPoint.num = controlPointResponseModel.num;
+			controlPoint.locked = controlPointResponseModel.locked;
+			controlPoint.captured = controlPointResponseModel.captured;
+			controlPoint.captureTime = controlPointResponseModel.captureTime;
+		}
+	}
+
+	public void joinedLateSyncMagnetMines(List<MagnetMineResponseModel> magnetMines)
+	{
+		if (magnetMines == null)
+		{
+			return;
+		}
+		foreach (MagnetMineResponseModel magnetMine in magnetMines)
+		{
+			Player player = getPlayerById(magnetMine.playerId);
+			if (player != null)
+			{
+				new MagnetMineProj(new MagnetMine(), new Point(magnetMine.x, magnetMine.y), 1, 1, player, magnetMine.netId);
+			}
+		}
+	}
+
+	public void joinedLateSyncTurrets(List<TurretResponseModel> turrets)
+	{
+		if (turrets == null)
+		{
+			return;
+		}
+		foreach (TurretResponseModel turret in turrets)
+		{
+			Player player = getPlayerById(turret.playerId);
+			if (player != null)
+			{
+				new RaySplasherTurret(new Point(turret.x, turret.y), player, 1, turret.netId, ownedByLocalPlayer: false);
+			}
+		}
+	}
+
+	public Actor getActorByNetId(ushort netId)
+	{
+		foreach (GameObject gameObject in gameObjects)
+		{
+			Actor actor = gameObject as Actor;
+			if (actor?.netId == netId)
+			{
+				return actor;
+			}
+		}
+		return null;
+	}
+
+	public string getNetIdDump()
+	{
+		string dump = "";
+		foreach (GameObject gameObject in gameObjects)
+		{
+			if (gameObject is Actor actor && actor.netId.HasValue)
+			{
+				string[] obj = new string[7]
+				{
+					dump,
+					actor.name,
+					":",
+					actor.sprite?.name,
+					":",
+					null,
+					null
+				};
+				ushort? netId = actor.netId;
+				obj[5] = netId.ToString();
+				obj[6] = "\n";
+				dump = string.Concat(obj);
+			}
+		}
+		return dump;
+	}
+
+	public Player getPlayerById(int id)
+	{
+		return players.Find((Player p) => p.id == id);
+	}
+
+	public Player getPlayerByName(string name)
+	{
+		return players.Find((Player p) => p.name == name);
+	}
+
+	public void addPlayer(ServerPlayer serverPlayer, bool joinedLate)
+	{
+		bool isPlayerIdMainPlayer = ((Global.serverClient == null) ? (serverPlayer.id == 0) : (serverPlayer.id == Global.serverClient.serverPlayer.id));
+		if (players.Any((Player p) => p.id == serverPlayer.id))
+		{
+			return;
+		}
+		Input input = (isPlayerIdMainPlayer ? Global.input : new Input(isAI: false));
+		bool ownedByLocalPlayer = (serverPlayer.isBot ? Global.isHost : isPlayerIdMainPlayer);
+		bool isBot = Global.isHost && serverPlayer.isBot;
+		Player player = new Player(serverPlayer.name, serverPlayer.id, serverPlayer.charNum, playerData, isBot, ownedByLocalPlayer, serverPlayer.alliance, input, serverPlayer);
+		if (joinedLate)
+		{
+			player.warpedIn = true;
+			player.readyTime = 10f;
+		}
+		players.Add(player);
+		if (isPlayerIdMainPlayer)
+		{
+			mainPlayer = player;
+			equalCharDistribution = ((Helpers.randomRange(0, 1) == 0) ? true : false);
+			if (equalCharDistribution)
+			{
+				equalCharDistributer = mainPlayer.charNum + 1;
+				equalCharDistributerRed = equalCharDistributer;
+				equalCharDistributerBlue = equalCharDistributer;
+			}
+		}
+		if (joinedLate && gameMode != null && player.ownedByLocalPlayer)
+		{
+			string joinMsg = serverPlayer.name + " joined";
+			if (player.isBot)
+			{
+				joinMsg = serverPlayer.name + " added to match.";
+			}
+			gameMode.chatMenu.addChatEntry(new ChatEntry(joinMsg, null, null, alwaysShow: true), sendRpc: true);
+		}
+	}
+
+	public void removePlayer(Player player)
+	{
+		if (Global.level.players.Contains(player))
+		{
+			string leaveMsg = player.name + " left match.";
+			if (player.isBot)
+			{
+				leaveMsg = player.name + " removed from match.";
+			}
+			gameMode.chatMenu.addChatEntry(new ChatEntry(leaveMsg, null, null, alwaysShow: true));
+			player.destroy();
+			players.Remove(player);
+			List<Player> nsps = nonSpecPlayers();
+			if (nsps.Count == 1 && is1v1())
+			{
+				nsps[0].kills = server.playTo;
+			}
+		}
+	}
+
+	public List<GameObject> getGameObjectArray()
+	{
+		return new List<GameObject>(gameObjects);
+	}
+
+	public string removeGameObject()
+	{
+		List<GameObject> list = gameObjects.ToList();
+		GameObject goToRemove = list[list.Count - 1];
+		gameObjects.Remove(goToRemove);
+		if (goToRemove is Actor)
+		{
+			string spriteName = (goToRemove as Actor).sprite?.name;
+			if (!string.IsNullOrEmpty(spriteName))
+			{
+				return spriteName;
+			}
+		}
+		return goToRemove.GetType().Name;
+	}
+
+	public bool isSendMessageFrame()
+	{
+		return Global.level.frameCount % Global.normalizeFrames(2) == 0;
+	}
+
+	public bool isAfkWarn()
+	{
+		if (!Global.isOffline)
+		{
+			Server obj = server;
+			if ((obj == null || !obj.hidden) && !Global.debug)
+			{
+				if (gameMode.isOver && !Global.isHost)
+				{
+					return false;
+				}
+				if (Global.level.mainPlayer.isSpectator)
+				{
+					return false;
+				}
+				return time - Global.input.lastUpdateTime > afkWarnTime;
+			}
+		}
+		return false;
+	}
+
+	public string afkWarnTimeAmount()
+	{
+		return ((int)(afkKickTime - (time - Global.input.lastUpdateTime))).ToString();
+	}
+
+	public bool isAfk()
+	{
+		if (!Global.isOffline)
+		{
+			Server obj = server;
+			if ((obj == null || !obj.hidden) && !Global.debug)
+			{
+				if (gameMode.isOver && !Global.isHost)
+				{
+					return false;
+				}
+				if (Global.level.mainPlayer.isSpectator)
+				{
+					return false;
+				}
+				return time - Global.input.lastUpdateTime > afkKickTime;
+			}
+		}
+		return false;
+	}
+
+	public void checkAfk()
+	{
+		if (isAfk() && !Global.level.mainPlayer.isSpectator)
+		{
+			Global.leaveMatchSignal = new LeaveMatchSignal(LeaveMatchScenario.Kicked, null, "Automatic AFK Kick", null);
+		}
+	}
+
+	public void setMainPlayerSpectate()
+	{
+		Global.level.mainPlayer.setSpectate(!Global.level.mainPlayer.isSpectator);
+		Global.level.mainPlayer.forceKill();
+		Global.level.specPlayer = Global.level.getNextSpecPlayer(1);
+	}
+
+	public void update()
+	{
+		time += Global.spf;
+		checkAfk();
+		Global.input.updateAimToggle(mainPlayer);
+		Global.input.updateFrameToPressedControls(mainPlayer);
+		syncValue++;
+		if (!Global.isHost && hostSyncValue.HasValue)
+		{
+			syncValue = (int)Helpers.lerp(syncValue, hostSyncValue.Value, Global.spf * 5f);
+		}
+		foreach (Sigma1Platform movingPlatform in movingPlatforms)
+		{
+			movingPlatform.update(syncValue);
+		}
+		for (int l = 0; l < parallaxOffsets.Count; l++)
+		{
+			float speedX = parallaxes[l].scrollSpeedX;
+			float speedY = parallaxes[l].scrollSpeedY;
+			if (speedX == 0f && speedY == 0f)
+			{
+				continue;
+			}
+			parallaxOffsets[l] = parallaxOffsets[l].add(new Point(Global.spf * speedX, Global.spf * speedY));
+			Texture[,] parallaxTextures = levelData.getParallaxTextures(parallaxes[l].path);
+			if (parallaxTextures != null)
+			{
+				Point size = Helpers.getTextureArraySize(parallaxTextures);
+				if (MathF.Abs(parallaxOffsets[l].x) > size.x)
+				{
+					parallaxOffsets[l] = new Point(0f, parallaxOffsets[l].y);
+				}
+				if (MathF.Abs(parallaxOffsets[l].y) > size.y)
+				{
+					parallaxOffsets[l] = new Point(parallaxOffsets[l].x, 0f);
+				}
+			}
+		}
+		if (enableGiantDamPropellers())
+		{
+			if (Global.frameCount % 30 == 0)
+			{
+				new Anim(new Point(1728f, 596f), "bubbles", 1, null, destroyOnEnd: false)
+				{
+					vel = new Point(-100f, 0f),
+					ttl = 4f
+				};
+			}
+			else if (Global.frameCount % 20 == 0)
+			{
+				new Anim(new Point(1728f, 620f), "bubbles", 1, null, destroyOnEnd: false)
+				{
+					vel = new Point(-100f, 0f),
+					ttl = 4f
+				};
+			}
+			else if (Global.frameCount % 40 == 0)
+			{
+				new Anim(new Point(1728f, 645f), "bubbles", 1, null, destroyOnEnd: false)
+				{
+					vel = new Point(-100f, 0f),
+					ttl = 4f
+				};
+			}
+			else if (Global.frameCount % 30 == 15)
+			{
+				new Anim(new Point(1728f, 660f), "bubbles", 1, null, destroyOnEnd: false)
+				{
+					vel = new Point(-100f, 0f),
+					ttl = 4f
+				};
+			}
+			else if (Global.frameCount % 20 == 10)
+			{
+				new Anim(new Point(1728f, 685f), "bubbles", 1, null, destroyOnEnd: false)
+				{
+					vel = new Point(-100f, 0f),
+					ttl = 4f
+				};
+			}
+			else if (Global.frameCount % 40 == 20)
+			{
+				new Anim(new Point(1728f, 700f), "bubbles", 1, null, destroyOnEnd: false)
+				{
+					vel = new Point(-100f, 0f),
+					ttl = 4f
+				};
+			}
+		}
+		foreach (string key3 in recentClipCount.Keys.ToList())
+		{
+			List<float> val = recentClipCount[key3];
+			for (int m = val.Count - 1; m >= 0; m--)
+			{
+				val[m] += Global.spf;
+				if ((double)val[m] >= 0.05)
+				{
+					val.RemoveAt(m);
+				}
+			}
+			recentClipCount[key3] = val;
+		}
+		players.Sort(delegate(Player a, Player b)
+		{
+			if (a.kills > b.kills)
+			{
+				return -1;
+			}
+			if (a.kills == b.kills)
+			{
+				if (a.deaths < b.deaths)
+				{
+					return -1;
+				}
+				if (a.deaths == b.deaths)
+				{
+					return 0;
+				}
+				return 1;
+			}
+			return 1;
+		});
+		for (int k = delayedActions.Count - 1; k >= 0; k--)
+		{
+			delayedActions[k].time -= Global.spf;
+			if (delayedActions[k].time <= 0f)
+			{
+				delayedActions[k].action();
+				delayedActions.RemoveAt(k);
+			}
+		}
+		float playerX = 0f;
+		float playerY = 0f;
+		if (camPlayer.character != null)
+		{
+			camPlayer.character.stopCamUpdate = false;
+			playerX = camPlayer.character.getCamCenterPos().x;
+			playerY = camPlayer.character.getCamCenterPos().y;
+		}
+		bool isNon1v1Elimination = Global.level.isNon1v1Elimination();
+		List<GameObject> gos = gameObjects.ToList();
+		try
+		{
+			foreach (GameObject go3 in gos)
+			{
+				if (isTimeSlowed(go3))
+				{
+					Global.crystalSlow = true;
+				}
+				go3.preUpdate();
+				Global.crystalSlow = false;
+			}
+			foreach (GameObject go2 in gos)
+			{
+				if (isTimeSlowed(go2))
+				{
+					Global.crystalSlow = true;
+				}
+				go2.update();
+				if (isNon1v1Elimination && gameMode.virusStarted > 0 && go2 is Actor actor2 && actor2.ownedByLocalPlayer && go2 is IDamagable damagable)
+				{
+					Rect szRect = gameMode.safeZoneRect;
+					if (actor2.collider != null)
+					{
+						Rect colRect = actor2.collider.shape.getRect();
+						float w4 = colRect.w() / 4f;
+						float h4 = colRect.h() / 4f;
+						colRect.x1 += w4;
+						colRect.y1 += h4;
+						colRect.x2 -= w4;
+						colRect.y2 -= h4;
+						if (!szRect.overlaps(colRect))
+						{
+							if (!damagable.projectileCooldown.ContainsKey("sigmavirus"))
+							{
+								damagable.projectileCooldown["sigmavirus"] = 0f;
+							}
+							if (damagable.projectileCooldown["sigmavirus"] == 0f)
+							{
+								actor2.playSound("hit");
+								actor2.addRenderEffect(RenderEffectType.Hit, 0.05f, 0.1f);
+								damagable.applyDamage(null, null, 2f, null);
+								damagable.projectileCooldown["sigmavirus"] = 1f;
+							}
+						}
+					}
+				}
+				Global.crystalSlow = false;
+			}
+			foreach (GameObject go in gos)
+			{
+				if (isTimeSlowed(go))
+				{
+					Global.crystalSlow = true;
+				}
+				go.postUpdate();
+				Global.crystalSlow = false;
+				go.netUpdate();
+			}
+		}
+		finally
+		{
+			Global.crystalSlow = false;
+		}
+		if (camPlayer.character != null)
+		{
+			if (!camPlayer.character.stopCamUpdate)
+			{
+				Point camPos = camPlayer.character.getCamCenterPos();
+				Point point = computeCamPos(camPos, new Point(playerX, playerY));
+				float moveDeltaX = camPos.x - playerX;
+				float moveDeltaY = camPos.y - playerY;
+				float fullDeltaX = point.x - camX;
+				float fullDeltaY = point.y - camY;
+				float deltaX = moveDeltaX;
+				float deltaY = moveDeltaY;
+				if (MathF.Abs(moveDeltaX) > 0f)
+				{
+					deltaX = Helpers.lerp(deltaX, fullDeltaX, Global.spf * 3f);
+				}
+				if (MathF.Abs(moveDeltaY) > 0f)
+				{
+					deltaY = Helpers.lerp(deltaY, fullDeltaY, Global.spf * 3f);
+				}
+				updateCamPos(deltaX, deltaY);
+			}
+			if (camPlayer.character.isZooming())
+			{
+				Player p = camPlayer.character.player;
+				p.axlScopeCursorWorldPos.x = Helpers.clamp(p.axlScopeCursorWorldPos.x, camCenterX - (float)Global.halfViewScreenW, camCenterX + (float)Global.halfViewScreenW);
+				p.axlScopeCursorWorldPos.y = Helpers.clamp(p.axlScopeCursorWorldPos.y, camCenterY - (float)Global.halfViewScreenH, camCenterY + (float)Global.halfViewScreenH);
+			}
+		}
+		foreach (Effect item in effects.ToList())
+		{
+			item.update();
+		}
+		foreach (Player player3 in players.ToList())
+		{
+			if (player3.isAI && AI.trainingBehavior != AITrainingBehavior.Idle)
+			{
+				player3.clearAiInput();
+			}
+			player3.input.clearMashCount();
+		}
+		foreach (Player item2 in players.ToList())
+		{
+			item2.update();
+		}
+		foreach (ItemSpawner itemSpawner in itemSpawners)
+		{
+			itemSpawner.update();
+		}
+		frameCount++;
+		twoFrameCycle += 1f;
+		if (twoFrameCycle > 2f)
+		{
+			twoFrameCycle = -2f;
+		}
+		gameMode.update();
+		if (Global.serverClient != null)
+		{
+			if (isSendMessageFrame())
+			{
+				Global.serverClient.flush();
+			}
+			Global.serverClient.getMessages(out var messages, invokeRpcs: true);
+			foreach (string message in messages)
+			{
+				if (message.StartsWith("hostdisconnect:"))
+				{
+					if (message.Split(':')[1] != "Recreate")
+					{
+						Global.leaveMatchSignal = new LeaveMatchSignal(LeaveMatchScenario.ServerShutdown, null, null, null);
+						continue;
+					}
+					if (nextMatchScm == null)
+					{
+						nextMatchScm = new SelectCharacterMenu(playerData);
+					}
+					Global.leaveMatchSignal = new LeaveMatchSignal(LeaveMatchScenario.Rejoin, server, null, nextMatchScm);
+				}
+				else
+				{
+					if (!message.StartsWith("clientdisconnect:"))
+					{
+						continue;
+					}
+					ServerPlayer playerLeft = JsonConvert.DeserializeObject<ServerPlayer>(message.RemovePrefix("clientdisconnect:"));
+					if (playerLeft != null)
+					{
+						Player player2 = Global.level.getPlayerById(playerLeft.id);
+						if (player2 != null)
+						{
+							removePlayer(player2);
+						}
+					}
+				}
+			}
+			for (int j = bufferedDestroyActors.Count - 1; j >= 0; j--)
+			{
+				BufferedDestroyActor bufferedDestroyedActor = bufferedDestroyActors[j];
+				Actor actor = getActorByNetId(bufferedDestroyedActor.netId);
+				if (actor != null)
+				{
+					actor.destroySelf(bufferedDestroyedActor.destroySprite, bufferedDestroyedActor.destroySound, rpc: true);
+					bufferedDestroyActors.RemoveAt(j);
+				}
+			}
+			for (int i = backloggedSpawns.Count - 1; i >= 0; i--)
+			{
+				backloggedSpawns[i].time += Global.spf;
+				if (backloggedSpawns[i].time >= 5f || backloggedSpawns[i].trySpawnPlayer())
+				{
+					backloggedSpawns.RemoveAt(i);
+				}
+			}
+			List<int> keysToRemove = new List<int>();
+			foreach (KeyValuePair<int, FailedSpawn> kvp in failedSpawns)
+			{
+				Player player = getPlayerById(kvp.Key);
+				if (player == null || player.character != null)
+				{
+					keysToRemove.Add(kvp.Key);
+				}
+				else if (kvp.Value.time >= 2.5f)
+				{
+					keysToRemove.Add(kvp.Key);
+					if (player.character == null)
+					{
+						player?.spawnCharAtPoint(kvp.Value.spawnPos, kvp.Value.xDir, kvp.Value.netId, sendRpc: false);
+					}
+				}
+			}
+			foreach (int key2 in keysToRemove)
+			{
+				failedSpawns.Remove(key2);
+			}
+			foreach (ushort key in recentlyDestroyedNetActors.Keys.ToList())
+			{
+				recentlyDestroyedNetActors[key] += Global.spf;
+				if (recentlyDestroyedNetActors[key] > 5f)
+				{
+					recentlyDestroyedNetActors.Remove(key);
+				}
+			}
+		}
+		updateMusicSources();
+	}
+
+	private void updateMusicSources()
+	{
+		Point listenerPos = new Point(camCenterX, camCenterY);
+		if ((is1v1() || isTraining()) && mainPlayer.character != null)
+		{
+			listenerPos = mainPlayer.character.getCenterPos();
+		}
+		bool found = false;
+		float foundVolume = 0f;
+		for (int i = musicSources.Count - 1; i >= 0; i--)
+		{
+			MusicWrapper musicWrapper = musicSources[i];
+			musicWrapper.update();
+			musicWrapper.updateMusicSource();
+			if (found)
+			{
+				musicWrapper.volume = 0f;
+			}
+			else
+			{
+				musicWrapper.updateMusicSourceVolume(listenerPos);
+				if (musicWrapper.volume > 0f)
+				{
+					found = true;
+					foundVolume = musicWrapper.volume;
+				}
+			}
+		}
+		if (found)
+		{
+			Global.music.volume = 100f - foundVolume;
+			return;
+		}
+		Global.music.volume = 100f;
+		Global.music.updateVolume();
+	}
+
+	public bool isTimeSlowed(GameObject go)
+	{
+		if (!(go is Actor actor))
+		{
+			return false;
+		}
+		if (actor is Projectile || actor is Character || actor is Anim || actor is RideArmor)
+		{
+			foreach (CrystalHunterCharged cch in chargedCrystalHunters)
+			{
+				Character chr = go as Character;
+				if ((chr != null && chr.player.alliance == cch.owner.alliance) || (chr != null && chr.isCCImmuneHyperMode()))
+				{
+					continue;
+				}
+				Projectile proj = go as Projectile;
+				if (proj != null && proj.damager.owner.alliance == cch.owner.alliance)
+				{
+					continue;
+				}
+				if (proj != null)
+				{
+					Damager damager = proj.damager;
+					if (damager != null && damager.owner?.character?.isCCImmuneHyperMode() == true)
+					{
+						continue;
+					}
+				}
+				if ((!(go is RideArmor mech) || mech.player == null || mech.player.alliance != cch.owner.alliance) && cch.pos.distanceTo(actor.colliderCenterPos) < 120f)
+				{
+					return true;
+				}
+			}
+		}
+		return false;
+	}
+
+	public void render()
+	{
+		if (Global.level.mainPlayer == null)
+		{
+			return;
+		}
+		if (Global.level.joinedLate && !Global.level.mainPlayer.warpedIn && Global.level.mainPlayer.character == null && blackJoinTime < 3f)
+		{
+			blackJoinTime += Global.spf;
+			return;
+		}
+		RenderTexture srt = null;
+		if (Options.main.enablePostProcessing)
+		{
+			srt = Global.screenRenderTexture;
+			Color? bgColor = Global.level?.levelData?.bgColor;
+			if (!bgColor.HasValue)
+			{
+				bgColor = new Color(0, 0, 0, 0);
+			}
+			srt.Clear(bgColor.Value);
+			srt.Display();
+		}
+		for (int i = 0; i < parallaxes.Count; i++)
+		{
+			Parallax parallax = parallaxes[i];
+			Texture[,] parallaxTextures = levelData.getParallaxTextures(parallaxes[i].path);
+			if (parallaxTextures == null)
+			{
+				continue;
+			}
+			Point parallaxOffset = parallaxOffsets[i];
+			float px = parallax.startX + parallax.speedX * camX;
+			float py = parallax.startY + parallax.speedY * camY;
+			DrawWrappers.DrawMapTiles(parallaxTextures, parallaxOffset.x + px, parallaxOffset.y + py, srt);
+			Point size = Helpers.getTextureArraySize(parallaxTextures);
+			int signX = MathF.Sign(parallax.scrollSpeedX);
+			int signY = MathF.Sign(parallax.scrollSpeedY);
+			if (parallax.scrollSpeedX != 0f)
+			{
+				DrawWrappers.DrawMapTiles(parallaxTextures, parallaxOffset.x + px - size.x * (float)signX, parallaxOffset.y + py, srt);
+			}
+			if (parallax.scrollSpeedY != 0f)
+			{
+				DrawWrappers.DrawMapTiles(parallaxTextures, parallaxOffset.x + px, parallaxOffset.y + py - size.y * (float)signY, srt);
+				DrawWrappers.DrawMapTiles(parallaxTextures, parallaxOffset.x + px - size.x * (float)signX, parallaxOffset.y + py - size.y * (float)signY, srt);
+			}
+			foreach (ParallaxSprite item in parallaxSprites[i])
+			{
+				float ppx = parallax.speedX * camX;
+				float ppy = parallax.speedY * camY;
+				item.render(ppx, ppy);
+			}
+		}
+		if (levelData.name == "powerplant2")
+		{
+			drawPowerplant2();
+		}
+		if (isNon1v1Elimination() && gameMode.virusStarted > 0)
+		{
+			drawSigmaVirus();
+		}
+		foreach (GameObject gameObject in gameObjects)
+		{
+			gameObject.render(0f, 0f);
+		}
+		foreach (Effect effect in effects)
+		{
+			effect.render(0f, 0f);
+		}
+		foreach (Action debugDrawCall in debugDrawCalls)
+		{
+			debugDrawCall();
+		}
+		if (debugDrawCalls.Count > 100)
+		{
+			debugDrawCalls.RemoveAt(0);
+		}
+		List<long> keys = DrawWrappers.walDrawObjects.Keys.ToList();
+		keys.Sort();
+		drawKeyRange(keys, long.MinValue, -4000000L, srt);
+		if (backwallSprites != null)
+		{
+			DrawWrappers.DrawMapTiles(backwallSprites, 0f, 0f, srt);
+		}
+		else
+		{
+			DrawWrappers.DrawMapTiles(backgroundSprites, 0f, 0f, srt);
+		}
+		drawKeyRange(keys, -4000000L, -3000000L, srt);
+		if (backwallSprites != null)
+		{
+			DrawWrappers.DrawMapTiles(backgroundSprites, 0f, 0f, srt);
+		}
+		drawKeyRange(keys, -3000000L, long.MaxValue, srt);
+		DrawWrappers.walDrawObjects.Clear();
+		DrawWrappers.DrawMapTiles(foregroundSprites, 0f, 0f, srt);
+		if (srt != null)
+		{
+			SFML.Graphics.Sprite screenSprite = new SFML.Graphics.Sprite(srt.Texture);
+			screenSprite.Position = new Vector2f(camX, camY);
+			Global.window.SetView(Global.view);
+			if (Global.shaders.ContainsKey("timeslow"))
+			{
+				if (chargedCrystalHunters.Count == 1)
+				{
+					Global.window.Draw(screenSprite, new RenderStates(chargedCrystalHunters[0].timeSlowShader));
+				}
+				else if (chargedCrystalHunters.Count > 1)
+				{
+					RenderTexture prevRT = Global.srtBuffer2;
+					RenderTexture currentRT = Global.srtBuffer1;
+					List<Shader> shaders = chargedCrystalHunters.Select((CrystalHunterCharged c) => c.timeSlowShader).ToList();
+					for (int j = 0; j < shaders.Count; j++)
+					{
+						prevRT = ((j % 2 == 1) ? Global.srtBuffer1 : Global.srtBuffer2);
+						currentRT = ((j % 2 == 0) ? Global.srtBuffer1 : Global.srtBuffer2);
+						SFML.Graphics.Sprite bufferSprite = ((j == 0) ? new SFML.Graphics.Sprite(srt.Texture) : new SFML.Graphics.Sprite(prevRT.Texture));
+						currentRT.Clear(new Color(0, 0, 0, 0));
+						currentRT.Display();
+						RenderStates renderStates = new RenderStates(shaders[j]);
+						currentRT.Draw(bufferSprite, renderStates);
+					}
+					SFML.Graphics.Sprite sprite2 = new SFML.Graphics.Sprite(currentRT.Texture);
+					sprite2.Position = new Vector2f(camX, camY);
+					Global.window.Draw(sprite2);
+				}
+				else
+				{
+					Global.window.Draw(screenSprite);
+				}
+			}
+			else
+			{
+				Global.window.Draw(screenSprite);
+			}
+		}
+		foreach (Action deferredTextDraw in DrawWrappers.deferredTextDraws)
+		{
+			deferredTextDraw();
+		}
+		DrawWrappers.deferredTextDraws.Clear();
+		gameMode.render();
+		if (mainPlayer.readyTime > 0f)
+		{
+			if ((double)mainPlayer.readyTime < 0.4)
+			{
+				int frameIndex = (int)Math.Round((double)mainPlayer.readyTime / 0.4 * 9.0);
+				Global.sprites["ready"].drawToHUD(frameIndex, 128f, 112f);
+			}
+			else if ((double)mainPlayer.readyTime < 1.75 && (int)Math.Round((double)mainPlayer.readyTime * 7.5) % 2 == 0)
+			{
+				Global.sprites["ready"].drawToHUD(9, 128f, 112f);
+			}
+		}
+		if (Global.showGridHitboxes)
+		{
+			int gridItemCount = 0;
+			for (int k = 0; k < grid.Count; k++)
+			{
+				for (int l = 0; l < grid[k].Count; l++)
+				{
+					if (grid[k][l].Count > 0)
+					{
+						gridItemCount += grid[k][l].Count;
+						DrawWrappers.DrawRect(l * 50, k * 50, 50 + l * 50, 50 + k * 50, filled: true, new Color(0, byte.MaxValue, 0, 128), 1f, 1000100L, isWorldPos: true, Color.Magenta);
+						Helpers.drawTextStd("i:" + k + ",j:" + l, (float)(l * 50) - Global.level.camX / (float)Global.viewSize, (float)(10 + k * 50) - Global.level.camY / (float)Global.viewSize, Alignment.Left, outline: true, 18u);
+						Helpers.drawTextStd("count:" + grid[k][l].Count, (float)(l * 50) - Global.level.camX / (float)Global.viewSize, (float)(k * 50) - Global.level.camY / (float)Global.viewSize, Alignment.Left, outline: true, 18u);
+					}
+				}
+			}
+			Global.debugString2 = "Grid item count: " + gridItemCount;
+		}
+		if (!Global.showAIDebug)
+		{
+			return;
+		}
+		foreach (NavMeshNode navMeshNode in navMeshNodes)
+		{
+			float textPosX = navMeshNode.pos.x - Global.level.camX / (float)Global.viewSize;
+			float textPosY = (navMeshNode.pos.y - 20f - Global.level.camY) / (float)Global.viewSize;
+			DrawWrappers.DrawRect(navMeshNode.pos.x - 10f, navMeshNode.pos.y - 10f, navMeshNode.pos.x + 10f, navMeshNode.pos.y + 10f, filled: true, new Color(0, byte.MaxValue, 0, 128), 1f, 1000100L);
+			Helpers.drawTextStd(navMeshNode.name, textPosX, textPosY, Alignment.Center, outline: true, 24u);
+		}
+	}
+
+	public void drawKeyRange(List<long> keys, long minVal, long maxVal, RenderTexture srt)
+	{
+		foreach (long key in keys)
+		{
+			if (key >= minVal && key < maxVal)
+			{
+				DrawLayer drawLayer = DrawWrappers.walDrawObjects[key];
+				if (srt != null)
+				{
+					srt.Draw(drawLayer);
+				}
+				else
+				{
+					Global.window.Draw(drawLayer);
+				}
+			}
+		}
+	}
+
+	private void drawSigmaVirus()
+	{
+		Rect rect = gameMode.safeZoneRect;
+		if (virusColorState == 0)
+		{
+			virusColorTime += Global.spf;
+			if (virusColorTime >= 1f)
+			{
+				virusColorState = 1;
+			}
+		}
+		else if (virusColorState == 1)
+		{
+			virusColorTime -= Global.spf;
+			if (virusColorTime <= 0f)
+			{
+				virusColorState = 0;
+			}
+		}
+		Color color = new Color((byte)Helpers.lerp((int)virusColor1.R, (int)virusColor2.R, virusColorTime), (byte)Helpers.lerp((int)virusColor1.G, (int)virusColor2.G, virusColorTime), (byte)Helpers.lerp((int)virusColor1.B, (int)virusColor2.B, virusColorTime), 128);
+		DrawWrappers.DrawRect(0f, 0f, rect.x1, height, filled: true, color, 1f, 1000000L);
+		DrawWrappers.DrawRect(rect.x2, 0f, width, height, filled: true, color, 1f, 1000000L);
+		DrawWrappers.DrawRect(rect.x1, 0f, rect.x2, rect.y1, filled: true, color, 1f, 1000000L);
+		DrawWrappers.DrawRect(rect.x1, rect.y2, rect.x2, height, filled: true, color, 1f, 1000000L);
+	}
+
+	private void drawPowerplant2()
+	{
+		byte alpha = 0;
+		if (powerplant2State == 0)
+		{
+			powerplant2DarkTime += Global.spf * 0.5f;
+			if (powerplant2DarkTime >= 1f)
+			{
+				powerplant2State = 1;
+				powerplant2DarkTime = 0f;
+			}
+		}
+		else if (powerplant2State == 1)
+		{
+			alpha = (byte)(powerplant2DarkTime * 255f);
+			powerplant2DarkTime += Global.spf * 2f;
+			if (powerplant2DarkTime >= 1f)
+			{
+				powerplant2State = 2;
+				powerplant2DarkTime = 0f;
+			}
+		}
+		else if (powerplant2State == 2)
+		{
+			alpha = byte.MaxValue;
+			powerplant2DarkTime += Global.spf * 0.5f;
+			if (powerplant2DarkTime >= 1f)
+			{
+				powerplant2State = 3;
+				powerplant2DarkTime = 0f;
+			}
+		}
+		else if (powerplant2State == 3)
+		{
+			alpha = (byte)((1f - powerplant2DarkTime) * 255f);
+			powerplant2DarkTime += Global.spf * 2f;
+			if (powerplant2DarkTime >= 1f)
+			{
+				powerplant2State = 0;
+				powerplant2DarkTime = 0f;
+			}
+		}
+		DrawWrappers.DrawRect(0f, 0f, width, height, filled: true, new Color(0, 0, 0, alpha), 1f, Global.level.mainPlayer?.character?.zIndex ?? 1000000);
+	}
+
+	public bool ignoreNoScrolls()
+	{
+		if (!(mainPlayer.weapon is WolfSigmaHandWeapon))
+		{
+			return mainPlayer.character?.isAnyZoom() ?? false;
+		}
+		return true;
+	}
+
+	public void updateCamPos(float deltaX, float deltaY)
+	{
+		float x = camPlayer.character.getCamCenterPos().x;
+		float playerY = camPlayer.character.getCamCenterPos().y;
+		bool dontMoveX = false;
+		bool dontMoveY = false;
+		uint scaledCanvasW = Global.viewScreenW;
+		uint scaledCanvasH = Global.viewScreenH;
+		long halfScaledCanvasW = Global.halfScreenW * Global.viewSize;
+		long halfScaledCanvasH = Global.halfScreenH * Global.viewSize;
+		long maxX = width - halfScaledCanvasW;
+		long maxY = height - halfScaledCanvasH;
+		if (x < (float)halfScaledCanvasW && camX <= 0f)
+		{
+			dontMoveX = true;
+		}
+		if (playerY < (float)halfScaledCanvasH && camY <= 0f)
+		{
+			dontMoveY = true;
+		}
+		if (x > (float)maxX && camX >= (float)(width - scaledCanvasW))
+		{
+			dontMoveX = true;
+		}
+		if (playerY > (float)maxY && camY >= (float)(height - scaledCanvasH))
+		{
+			dontMoveY = true;
+		}
+		if (x > camX + (float)halfScaledCanvasW && deltaX < 0f)
+		{
+			dontMoveX = true;
+		}
+		if (x < camX + (float)halfScaledCanvasW && deltaX > 0f)
+		{
+			dontMoveX = true;
+		}
+		if (playerY > camY + (float)halfScaledCanvasH && deltaY < 0f)
+		{
+			dontMoveY = true;
+		}
+		if (playerY < camY + (float)halfScaledCanvasH && deltaY > 0f)
+		{
+			dontMoveY = true;
+		}
+		float prevCamX = camX;
+		float prevCamY = camY;
+		if (!dontMoveX)
+		{
+			camX += deltaX;
+		}
+		if (!dontMoveY)
+		{
+			camY += deltaY;
+		}
+		Shape camRectShape = new Rect(camX, camY, camX + (float)scaledCanvasW, camY + (float)scaledCanvasH).getShape();
+		if (!ignoreNoScrolls())
+		{
+			foreach (NoScroll noScroll in noScrolls)
+			{
+				if (!noScroll.snap)
+				{
+					if (camRectShape.maxY > noScroll.shape.minY && camRectShape.minY < noScroll.shape.maxY)
+					{
+						if ((noScroll.freeDir == ScrollFreeDir.Left || noScroll.freeDir == ScrollFreeDir.None) && prevCamX + 298f <= noScroll.shape.minX && camX + 298f > noScroll.shape.minX)
+						{
+							camX = noScroll.shape.minX - 298f;
+						}
+						if ((noScroll.freeDir == ScrollFreeDir.Right || noScroll.freeDir == ScrollFreeDir.None) && prevCamX >= noScroll.shape.maxX && camX < noScroll.shape.maxX)
+						{
+							camX = noScroll.shape.maxX;
+						}
+					}
+					if (camRectShape.maxX > noScroll.shape.minX && camRectShape.minX < noScroll.shape.maxX)
+					{
+						if ((noScroll.freeDir == ScrollFreeDir.Up || noScroll.freeDir == ScrollFreeDir.None) && prevCamY + 224f <= noScroll.shape.minY && camY + 224f > noScroll.shape.minY)
+						{
+							camY = noScroll.shape.minY - 224f;
+						}
+						if ((noScroll.freeDir == ScrollFreeDir.Down || noScroll.freeDir == ScrollFreeDir.None) && prevCamY >= noScroll.shape.maxY && camY < noScroll.shape.maxY)
+						{
+							camY = noScroll.shape.maxY;
+						}
+					}
+				}
+				else
+				{
+					if (noScroll.shape.intersectsShape(camRectShape) == null)
+					{
+						continue;
+					}
+					if (noScroll.freeDir == ScrollFreeDir.Left)
+					{
+						Point? mtv4 = camRectShape.getMinTransVectorDir(noScroll.shape, new Point(-1f, 0f));
+						if (mtv4.HasValue)
+						{
+							camX += mtv4.Value.x;
+						}
+					}
+					else if (noScroll.freeDir == ScrollFreeDir.Right)
+					{
+						Point? mtv3 = camRectShape.getMinTransVectorDir(noScroll.shape, new Point(1f, 0f));
+						if (mtv3.HasValue)
+						{
+							camX += mtv3.Value.x;
+						}
+					}
+					if (noScroll.freeDir == ScrollFreeDir.Up)
+					{
+						Point? mtv2 = camRectShape.getMinTransVectorDir(noScroll.shape, new Point(0f, -1f));
+						if (mtv2.HasValue)
+						{
+							camY += mtv2.Value.y;
+						}
+					}
+					else if (noScroll.freeDir == ScrollFreeDir.Down)
+					{
+						Point? mtv = camRectShape.getMinTransVectorDir(noScroll.shape, new Point(0f, 1f));
+						if (mtv.HasValue)
+						{
+							camY += mtv.Value.y;
+						}
+					}
+				}
+			}
+		}
+		camX = Helpers.clamp(camX, 0f, width - scaledCanvasW);
+		camY = Helpers.clamp(camY, 0f, height - scaledCanvasH);
+		float offsetX = 0f;
+		float offsetY = 0f;
+		if (shakeX > 0f || shakeY > 0f)
+		{
+			offsetX = 3f * (float)Math.Sin(shakeX * 100f);
+			offsetY = 3f * (float)Math.Sin(shakeY * 100f);
+			shakeX = Helpers.clampMin(shakeX - Global.spf, 0f);
+			shakeY = Helpers.clampMin(shakeY - Global.spf, 0f);
+		}
+		Global.view.Center = new Vector2f(camCenterX + offsetX, camCenterY + offsetY);
+		Global.window.SetView(Global.view);
+	}
+
+	public HashSet<byte> getCrackedWallBytes()
+	{
+		HashSet<byte> retBytes = new HashSet<byte>();
+		foreach (GameObject gameObject in gameObjects)
+		{
+			if (gameObject is CrackedWall cw)
+			{
+				retBytes.Add(cw.id);
+			}
+		}
+		return retBytes;
+	}
+
+	public void syncCrackedWalls(HashSet<byte> crackedWallBytes)
+	{
+		foreach (GameObject item in gameObjects.ToList())
+		{
+			if (item is CrackedWall cw && !crackedWallBytes.Contains(cw.id))
+			{
+				cw.destroySilently = true;
+				cw.destroySelf();
+			}
+		}
+	}
+
+	public void snapCamPos(Point point)
+	{
+		Point camPos = computeCamPos(point, null);
+		camX = camPos.x;
+		camY = camPos.y;
+	}
+
+	public Point computeCamPos(Point point, Point? prevCamPos)
+	{
+		float camX = point.x - (float)(Global.halfScreenW * Global.viewSize);
+		float camY = point.y - (float)(Global.halfScreenH * Global.viewSize);
+		Shape camRectShape = new Rect(camX, camY, camX + (float)Global.viewScreenW, camY + (float)Global.viewScreenH).getShape();
+		if (!ignoreNoScrolls())
+		{
+			foreach (NoScroll noScroll in noScrolls)
+			{
+				if ((!noScroll.snap && prevCamPos.HasValue) || noScroll.shape.intersectsShape(camRectShape) == null)
+				{
+					continue;
+				}
+				if (noScroll.freeDir == ScrollFreeDir.Left)
+				{
+					Point? mtv4 = camRectShape.getMinTransVectorDir(noScroll.shape, new Point(-1f, 0f));
+					if (mtv4.HasValue)
+					{
+						camX += mtv4.Value.x;
+					}
+				}
+				else if (noScroll.freeDir == ScrollFreeDir.Right)
+				{
+					Point? mtv3 = camRectShape.getMinTransVectorDir(noScroll.shape, new Point(1f, 0f));
+					if (mtv3.HasValue)
+					{
+						camX += mtv3.Value.x;
+					}
+				}
+				else if (noScroll.freeDir == ScrollFreeDir.Up)
+				{
+					Point? mtv2 = camRectShape.getMinTransVectorDir(noScroll.shape, new Point(0f, -1f));
+					if (mtv2.HasValue)
+					{
+						camY += mtv2.Value.y;
+					}
+				}
+				else if (noScroll.freeDir == ScrollFreeDir.Down)
+				{
+					Point? mtv = camRectShape.getMinTransVectorDir(noScroll.shape, new Point(0f, 1f));
+					if (mtv.HasValue)
+					{
+						camY += mtv.Value.y;
+					}
+				}
+			}
+		}
+		if (camX < 0f)
+		{
+			camX = 0f;
+		}
+		if (camY < 0f)
+		{
+			camY = 0f;
+		}
+		long maxX = width - Global.viewScreenW;
+		long maxY = height - Global.viewScreenH;
+		if (camX > (float)maxX)
+		{
+			camX = maxX;
+		}
+		if (camY > (float)maxY)
+		{
+			camY = maxY;
+		}
+		return new Point(camX, camY);
+	}
+
+	public void getTotalCountInGrid()
+	{
+		int count = 0;
+		int orphanedCount = 0;
+		int num = width;
+		int height = this.height;
+		double hCellCount = Math.Ceiling((float)num / cellWidth);
+		double vCellCount = Math.Ceiling((float)height / cellWidth);
+		for (int i = 0; (double)i < vCellCount; i++)
+		{
+			for (int j = 0; (double)j < hCellCount; j++)
+			{
+				count += grid[i][j].Count;
+				foreach (GameObject go in grid[i][j])
+				{
+					if (!gameObjects.Contains(go))
+					{
+						orphanedCount++;
+					}
+				}
+			}
+		}
+		debugString = count.ToString();
+		debugString2 = orphanedCount.ToString();
+	}
+
+	public void setupGrid(float cellWidth)
+	{
+		this.cellWidth = cellWidth;
+		int num = width;
+		int height = this.height;
+		double hCellCount = Math.Ceiling((float)num / cellWidth);
+		double vCellCount = Math.Ceiling((float)height / cellWidth);
+		for (int i = 0; (double)i < vCellCount; i++)
+		{
+			List<HashSet<GameObject>> curRow = new List<HashSet<GameObject>>();
+			grid.Add(curRow);
+			for (int j = 0; (double)j < hCellCount; j++)
+			{
+				curRow.Add(new HashSet<GameObject>());
+			}
+		}
+	}
+
+	public List<Cell> getGridCells(Shape shape)
+	{
+		List<Cell> cells = new List<Cell>();
+		if (shape.points.Count == 2)
+		{
+			Point point1 = shape.points[0];
+			Point point2 = shape.points[1];
+			Point dir = point1.directionToNorm(point2);
+			float curX = point1.x;
+			float curY = point1.y;
+			float dist = 0f;
+			float maxDist = point1.distanceTo(point2);
+			float mag = cellWidth / 2f;
+			HashSet<int> usedCoords = new HashSet<int>();
+			while (dist < maxDist)
+			{
+				int j = MathF.Floor(curY / (float)height * (float)grid.Count);
+				int l = MathF.Floor(curX / (float)width * (float)grid[0].Count);
+				curX += dir.x * mag;
+				curY += dir.y * mag;
+				dist += mag;
+				if (j >= 0 && l >= 0 && j < grid.Count && l < grid[0].Count)
+				{
+					int gridCoordKey = Helpers.getGridCoordKey((ushort)j, (ushort)l);
+					if (!usedCoords.Contains(gridCoordKey))
+					{
+						usedCoords.Add(gridCoordKey);
+						cells.Add(new Cell(j, l, grid[j][l]));
+					}
+				}
+			}
+			return cells;
+		}
+		int num = Helpers.clamp(MathF.Floor(shape.minY / (float)height * (float)grid.Count), 0, grid.Count - 1);
+		int minJ = Helpers.clamp(MathF.Floor(shape.minX / (float)width * (float)grid[0].Count), 0, grid[0].Count - 1);
+		int maxI = Helpers.clamp(MathF.Floor(shape.maxY / (float)height * (float)grid.Count), 0, grid.Count - 1);
+		int maxJ = Helpers.clamp(MathF.Floor(shape.maxX / (float)width * (float)grid[0].Count), 0, grid[0].Count - 1);
+		for (int i = num; i <= maxI; i++)
+		{
+			for (int k = minJ; k <= maxJ; k++)
+			{
+				if (i >= 0 && k >= 0 && i < grid.Count && k < grid[0].Count)
+				{
+					cells.Add(new Cell(i, k, grid[i][k]));
+				}
+			}
+		}
+		return cells;
+	}
+
+	public List<GameObject> getGameObjectsInSameCell(Shape shape)
+	{
+		List<Cell> gridCells = getGridCells(shape);
+		HashSet<GameObject> retGameobjects = new HashSet<GameObject>();
+		foreach (Cell cell in gridCells)
+		{
+			if (cell.gameobjects == null)
+			{
+				continue;
+			}
+			foreach (GameObject cell2 in cell.gameobjects)
+			{
+				if (gameObjects.Contains(cell2))
+				{
+					retGameobjects.Add(cell2);
+				}
+				else
+				{
+					gameObjects.Remove(cell2);
+				}
+			}
+		}
+		List<GameObject> arr = new List<GameObject>();
+		foreach (GameObject go in retGameobjects)
+		{
+			arr.Add(go);
+		}
+		return arr;
+	}
+
+	public void addGameObject(GameObject go)
+	{
+		gameObjects.Add(go);
+		addGameObjectToGrid(go);
+	}
+
+	public void removeGameObject(GameObject go)
+	{
+		removeFromGrid(go);
+		gameObjects.Remove(go);
+	}
+
+	public void removeFromGrid(GameObject go)
+	{
+		foreach (HashSet<GameObject> gridSet in occupiedGridSets)
+		{
+			if (gridSet.Contains(go))
+			{
+				gridSet.Remove(go);
+			}
+			if (gridSet.Count == 0)
+			{
+				occupiedGridSets.Remove(gridSet);
+			}
+		}
+	}
+
+	public void removeFromGridFast(GameObject go)
+	{
+		if (go.collider == null)
+		{
+			return;
+		}
+		foreach (Cell cell in getGridCells(go.collider.shape))
+		{
+			if (cell.gameobjects.Contains(go))
+			{
+				cell.gameobjects.Remove(go);
+			}
+		}
+	}
+
+	public void addGameObjectToGrid(GameObject go)
+	{
+		if (go.collider == null || !gameObjects.Contains(go))
+		{
+			return;
+		}
+		foreach (Cell cell in getGridCells(go.collider.shape))
+		{
+			if (!grid[cell.i][cell.j].Contains(go))
+			{
+				grid[cell.i][cell.j].Add(go);
+				occupiedGridSets.Add(grid[cell.i][cell.j]);
+			}
+		}
+	}
+
+	public bool hasGameObject(GameObject go)
+	{
+		return gameObjects.Contains(go);
+	}
+
+	public void addEffect(Effect effect)
+	{
+		effects.Add(effect);
+	}
+
+	public bool shouldTrigger(Actor actor, GameObject gameObject, Point intersection, bool otherway = false)
+	{
+		if (actor is Character && gameObject is Character)
+		{
+			Character obj = actor as Character;
+			Character goChar = gameObject as Character;
+			if (obj.isCrystalized || goChar.isCrystalized)
+			{
+				return false;
+			}
+			return true;
+		}
+		if (!actor.collider.isTrigger && gameObject is Ladder && actor.pos.y < gameObject.collider.shape.getRect().y1 && intersection.y > 0f && !actor.checkLadderDown)
+		{
+			return false;
+		}
+		if (actor.collider.disabled || gameObject.collider.disabled)
+		{
+			return false;
+		}
+		if (actor.collider.isTrigger || gameObject.collider.isTrigger)
+		{
+			return true;
+		}
+		if (actor is ShotgunIceProjSled sled && gameObject is Character chr && sled.damager.owner == chr.player)
+		{
+			return false;
+		}
+		if (actor is Character chr2 && gameObject is ShotgunIceProjSled sled2 && sled2.damager.owner == chr2.player)
+		{
+			return false;
+		}
+		if (actor.collider.wallOnly && !(gameObject is Wall))
+		{
+			return true;
+		}
+		if (gameObject is Actor && gameObject.collider.wallOnly)
+		{
+			return true;
+		}
+		if (actor is Character && gameObject is RideArmor)
+		{
+			return true;
+		}
+		if (actor is RideArmor && gameObject is Character)
+		{
+			return true;
+		}
+		if (actor is RideArmor && gameObject is RideArmor)
+		{
+			return true;
+		}
+		RideArmor ra = gameObject as RideArmor;
+		if (actor is ShotgunIceProjSled && ra != null && (ra.character == null || ra.character.player.alliance == (actor as ShotgunIceProjSled).damager.owner.alliance))
+		{
+			return true;
+		}
+		if (actor is ShotgunIceProjSled && gameObject is Projectile)
+		{
+			return true;
+		}
+		if (gameObject is Actor && !otherway)
+		{
+			return shouldTrigger((Actor)gameObject, actor, intersection.times(-1f), otherway: true);
+		}
+		return false;
+	}
+
+	public List<CollideData> getAllCollideDatas(Actor actor, float inX, float inY, Point? vel = null)
+	{
+		Shape actorShape = actor.collider.shape.clone(inX, inY);
+		List<CollideData> collideDatas = new List<CollideData>();
+		foreach (GameObject go in getGameObjectsInSameCell(actor.collider.shape))
+		{
+			if (go.collider != null && go != actor && !shouldTrigger(actor, go, new Point(inX, inY)))
+			{
+				HitData hitData = actorShape.intersectsShape(go.collider.shape, vel);
+				if (hitData != null)
+				{
+					CollideData collideData = new CollideData(go.collider, vel, isTrigger: false, go, hitData);
+					collideDatas.Add(collideData);
+				}
+			}
+		}
+		return collideDatas;
+	}
+
+	public Point? getMtvDir(Actor actor, float inX, float inY, Point? vel, bool pushIncline, List<CollideData> overrideCollideDatas = null)
+	{
+		List<CollideData> collideDatas = overrideCollideDatas;
+		if (collideDatas == null)
+		{
+			collideDatas = Global.level.getAllCollideDatas(actor, inX, inY, vel);
+		}
+		bool onlyWalls = collideDatas.Where((CollideData cd) => !(cd.gameObject is Wall)).Count() == 0;
+		collideDatas.RemoveAll((CollideData cd) => cd.gameObject is WolfSigmaHandWall);
+		Shape actorShape = actor.collider.shape.clone(inX, inY);
+		Point? pushDir = null;
+		if (vel.HasValue)
+		{
+			pushDir = vel?.times(-1f).normalize();
+			if (collideDatas.Count > 0)
+			{
+				foreach (CollideData collideData2 in collideDatas)
+				{
+					if (collideData2.hitData != null && collideData2.hitData.normal.HasValue && collideData2.hitData.normal.Value.isAngled() && pushIncline && onlyWalls)
+					{
+						pushDir = new Point(0f, -1f);
+					}
+				}
+			}
+		}
+		if (collideDatas.Count > 0)
+		{
+			float maxMag = 0f;
+			Point? maxMtv = null;
+			{
+				foreach (CollideData collideData in collideDatas)
+				{
+					actor.registerCollision(collideData);
+					Point? mtv = ((!pushDir.HasValue) ? actorShape.getMinTransVector(collideData.collider.shape) : actorShape.getMinTransVectorDir(collideData.collider.shape, pushDir.Value));
+					if (mtv.HasValue && mtv.Value.magnitude >= maxMag)
+					{
+						maxMag = mtv.Value.magnitude;
+						maxMtv = mtv.Value;
+					}
+				}
+				return maxMtv;
+			}
+		}
+		return null;
+	}
+
+	public List<CollideData> checkCollisionsPoint(Point point, List<GameObject> exclusions)
+	{
+		List<Point> points = new List<Point>();
+		points.Add(point);
+		points.Add(point.addxy(1f, 0f));
+		points.Add(point.addxy(1f, 1f));
+		points.Add(point.addxy(0f, 1f));
+		Shape shape = new Shape(points);
+		return checkCollisionsShape(shape, exclusions);
+	}
+
+	public CollideData checkCollisionPoint(Point point, List<GameObject> exclusions)
+	{
+		List<Point> points = new List<Point>();
+		points.Add(point);
+		points.Add(point.addxy(1f, 0f));
+		points.Add(point.addxy(1f, 1f));
+		points.Add(point.addxy(0f, 1f));
+		Shape shape = new Shape(points);
+		return checkCollisionShape(shape, exclusions);
+	}
+
+	public CollideData checkCollisionShape(Shape shape, List<GameObject> exclusions)
+	{
+		foreach (GameObject go in getGameObjectsInSameCell(shape))
+		{
+			if (go.collider != null && (go is Actor || !go.collider.isTrigger) && (!(go is Actor) || (!go.collider.isTrigger && !go.collider.wallOnly)) && (exclusions == null || !exclusions.Contains(go)))
+			{
+				HitData hitData = shape.intersectsShape(go.collider.shape);
+				if (hitData != null)
+				{
+					return new CollideData(go.collider, null, isTrigger: false, go, hitData);
+				}
+			}
+		}
+		return null;
+	}
+
+	public List<CollideData> checkCollisionsShape(Shape shape, List<GameObject> exclusions)
+	{
+		List<CollideData> hitDatas = new List<CollideData>();
+		foreach (GameObject go in getGameObjectsInSameCell(shape))
+		{
+			if (go.collider != null && (exclusions == null || !exclusions.Contains(go)))
+			{
+				HitData hitData = shape.intersectsShape(go.collider.shape);
+				if (hitData != null)
+				{
+					hitDatas.Add(new CollideData(go.collider, null, isTrigger: false, go, hitData));
+				}
+			}
+		}
+		return hitDatas;
+	}
+
+	public CollideData checkCollisionActor(Actor actor, float incX, float incY, Point? vel = null)
+	{
+		if (actor.collider == null || actor.collider.isTrigger)
+		{
+			return null;
+		}
+		Shape actorShape = actor.collider.shape.clone(incX, incY);
+		foreach (GameObject go in getGameObjectsInSameCell(actorShape))
+		{
+			if (go == actor || go.collider == null)
+			{
+				continue;
+			}
+			bool isTrigger = shouldTrigger(actor, go, new Point(incX, incY));
+			if (!isTrigger)
+			{
+				HitData hitData = actorShape.intersectsShape(go.collider.shape, vel);
+				if (hitData != null)
+				{
+					return new CollideData(go.collider, vel, isTrigger, go, hitData);
+				}
+			}
+		}
+		return null;
+	}
+
+	public List<CollideData> getTriggerList(Actor actor, float incX, float incY, Point? vel = null, params Type[] classTypes)
+	{
+		List<CollideData> triggers = new List<CollideData>();
+		if (actor.collider == null)
+		{
+			return triggers;
+		}
+		Shape actorShape = actor.collider.shape.clone(incX, incY);
+		foreach (GameObject go in getGameObjectsInSameCell(actor.collider.shape))
+		{
+			if (go == actor || go.collider == null || (classTypes.Length != 0 && !classTypes.Contains(go.GetType())))
+			{
+				continue;
+			}
+			bool isTrigger = shouldTrigger(actor, go, new Point(incX, incY));
+			if (isTrigger)
+			{
+				HitData hitData = actorShape.intersectsShape(go.collider.shape, vel);
+				if (hitData != null)
+				{
+					triggers.Add(new CollideData(go.collider, vel, isTrigger, go, hitData));
+				}
+			}
+		}
+		return triggers;
+	}
+
+	public List<CollideData> getTriggerList(Shape shape, params Type[] classTypes)
+	{
+		List<CollideData> triggers = new List<CollideData>();
+		foreach (GameObject go in getGameObjectsInSameCell(shape))
+		{
+			if (go.collider == null || (classTypes.Length != 0 && !isOfClass(go, classTypes.ToList())))
+			{
+				continue;
+			}
+			bool isTrigger = go.collider.isTrigger;
+			if (isTrigger)
+			{
+				HitData hitData = shape.intersectsShape(go.collider.shape);
+				if (hitData != null)
+				{
+					triggers.Add(new CollideData(go.collider, null, isTrigger, go, hitData));
+				}
+			}
+		}
+		return triggers;
+	}
+
+	public bool isOfClass(object go, List<Type> classNames)
+	{
+		return Helpers.isOfClass(go, classNames);
+	}
+
+	public List<CollideData> raycastAll(Point pos1, Point pos2, List<Type> classNames)
+	{
+		List<CollideData> hits = new List<CollideData>();
+		Shape shape = new Shape(new List<Point> { pos1, pos2 });
+		foreach (GameObject go in getGameObjectsInSameCell(shape))
+		{
+			if (go.collider == null || !isOfClass(go, classNames))
+			{
+				continue;
+			}
+			List<CollideData> lineIntersectCollisions = go.collider.shape.getLineIntersectCollisions(new Line(pos1, pos2));
+			CollideData closestCollideData = null;
+			float minDist = float.MaxValue;
+			foreach (CollideData collideData in lineIntersectCollisions)
+			{
+				float? dist = collideData.hitData.hitPoint?.distanceTo(pos1);
+				if (dist.HasValue && dist.Value < minDist)
+				{
+					minDist = dist.Value;
+					closestCollideData = collideData;
+				}
+			}
+			if (closestCollideData != null)
+			{
+				closestCollideData.collider = go.collider;
+				closestCollideData.gameObject = go;
+				hits.Add(closestCollideData);
+			}
+		}
+		return hits;
+	}
+
+	public List<CollideData> raycastAllSorted(Point pos1, Point pos2, List<Type> classNames)
+	{
+		List<CollideData> list = raycastAll(pos1, pos2, classNames);
+		list.Sort(delegate(CollideData cd1, CollideData cd2)
+		{
+			float num = pos1.distanceTo(cd1.getHitPointSafe());
+			float num2 = pos1.distanceTo(cd2.getHitPointSafe());
+			if (num < num2)
+			{
+				return -1;
+			}
+			return (num > num2) ? 1 : 0;
+		});
+		return list;
+	}
+
+	public CollideData raycast(Point pos1, Point pos2, List<Type> classNames)
+	{
+		List<CollideData> list = raycastAll(pos1, pos2, classNames);
+		float minDist = float.MaxValue;
+		CollideData best = null;
+		foreach (CollideData collideData in list)
+		{
+			float? dist = collideData.hitData.hitPoint?.distanceTo(pos1);
+			if (dist.HasValue && dist.Value < minDist)
+			{
+				minDist = dist.Value;
+				best = collideData;
+			}
+		}
+		return best;
+	}
+
+	public List<Actor> getTargets(Point pos, int alliance, bool checkWalls, float? aMaxDist = null, bool isRequesterAI = false)
+	{
+		float maxDist = aMaxDist ?? 223.5f;
+		List<Actor> targets = new List<Actor>();
+		Shape shape = Rect.createFromWH(pos.x - (float)Global.halfScreenW, pos.y - (float)Global.halfScreenH, 298f, 224f).getShape();
+		foreach (CollideData hit in Global.level.checkCollisionsShape(shape, null))
+		{
+			IDamagable damagable = hit.gameObject as IDamagable;
+			Actor actor2 = damagable?.actor();
+			if (actor2 != null && !(actor2.pos.distanceTo(pos) > maxDist) && (!checkWalls || noWallsInBetween(pos, actor2.pos)) && (!(hit.gameObject is Character character) || (!(character.charState is Die) && character.player.alliance != alliance && (character.player.alliance == alliance || !character.player.isDisguisedAxl || !gameMode.isTeamMode || (isRequesterAI && character.disguiseCoverBlown)) && !character.isInvisibleBS.getValue())) && damagable.canBeDamaged(alliance, null, null))
+			{
+				targets.Add(actor2);
+			}
+		}
+		return targets.OrderBy((Actor actor) => actor.pos.distanceTo(pos)).ToList();
+	}
+
+	public Actor getClosestTarget(Point pos, int alliance, bool checkWalls, float? aMaxDist = null, bool isRequesterAI = false)
+	{
+		List<Type> filters = new List<Type>
+		{
+			typeof(Character),
+			typeof(Maverick)
+		};
+		List<Actor> targets = getTargets(pos, alliance, checkWalls, aMaxDist, isRequesterAI);
+		for (int i = 0; i < targets.Count; i++)
+		{
+			if (isOfClass(targets[i], filters))
+			{
+				return targets[i];
+			}
+		}
+		return null;
+	}
+
+	public bool noWallsInBetween(Point pos1, Point pos2)
+	{
+		if (raycastAll(pos1, pos2, new List<Type> { typeof(Wall) }).Count == 0)
+		{
+			return true;
+		}
+		return false;
+	}
+
+	public NavMeshNode getClosestNodeInSight(Point pos)
+	{
+		NavMeshNode minNode = null;
+		float minDist = float.MaxValue;
+		foreach (NavMeshNode node2 in navMeshNodes)
+		{
+			if (noWallsInBetween(pos, node2.pos))
+			{
+				float dist2 = pos.distanceTo(node2.pos);
+				if (dist2 < minDist)
+				{
+					minDist = dist2;
+					minNode = node2;
+				}
+			}
+		}
+		if (minNode != null)
+		{
+			return minNode;
+		}
+		minDist = float.MaxValue;
+		foreach (NavMeshNode node in navMeshNodes)
+		{
+			float dist = pos.distanceTo(node.pos);
+			if (dist < minDist)
+			{
+				minDist = dist;
+				minNode = node;
+			}
+		}
+		return minNode;
+	}
+
+	public NavMeshNode getRandomNode()
+	{
+		return navMeshNodes.GetRandomItem();
+	}
+
+	public SpawnPoint getClosestSpawnPoint(Point pos)
+	{
+		return spawnPoints.OrderBy((SpawnPoint s) => s.pos.distanceTo(pos)).FirstOrDefault();
+	}
+
+	public SpawnPoint getSpawnPoint(Player player, bool isFirstTime)
+	{
+		if (isNon1v1Elimination() && gameMode.virusStarted > 0)
+		{
+			return spawnPoints[gameMode.safeZoneSpawnIndex];
+		}
+		if (is1v1())
+		{
+			return spawnPoints[player.getSpawnIndex(spawnPoints.Count)];
+		}
+		if (Global.quickStart && Global.quickStartSpawn.HasValue)
+		{
+			return spawnPoints[Global.quickStartSpawn.Value];
+		}
+		List<SpawnPoint> availableSpawns = spawnPoints.Where((SpawnPoint spawnPoint) => (!gameMode.useTeamSpawns() && spawnPoint.alliance == -1) || (gameMode.useTeamSpawns() && spawnPoint.alliance == player.newAlliance)).ToList();
+		if (isFirstTime)
+		{
+			return availableSpawns[player.getSpawnIndex(availableSpawns.Count)];
+		}
+		return availableSpawns.Where((SpawnPoint spawnPoint) => !spawnPoint.occupied()).ToList().GetRandomItem();
+	}
+
+	public ControlPoint getCurrentControlPoint()
+	{
+		foreach (ControlPoint controlPoint in controlPoints)
+		{
+			if (!controlPoint.locked && !controlPoint.captured)
+			{
+				return controlPoint;
+			}
+		}
+		return null;
+	}
+
+	public bool is1v1()
+	{
+		return levelData.is1v1();
+	}
+
+	public bool isHyper1v1()
+	{
+		if (is1v1())
+		{
+			Server obj = server;
+			if (obj == null)
+			{
+				return false;
+			}
+			return obj.customMatchSettings?.hyperModeMatch == true;
+		}
+		return false;
+	}
+
+	public bool isTraining()
+	{
+		return levelData.isTraining();
+	}
+
+	public bool isElimination()
+	{
+		if (!(gameMode is Elimination))
+		{
+			return gameMode is TeamElimination;
+		}
+		return true;
+	}
+
+	public bool isNon1v1Elimination()
+	{
+		if (isElimination())
+		{
+			return !is1v1();
+		}
+		return false;
+	}
+
+	public Point getSoundListenerOrigin()
+	{
+		if (Global.level == null)
+		{
+			return default(Point);
+		}
+		Point originPoint = new Point(Global.level.camCenterX, Global.level.camCenterY);
+		Character mainChar = Global.level.mainPlayer?.character;
+		Maverick mainMaverick = Global.level.mainPlayer?.currentMaverick;
+		if (mainChar != null && mainChar.isSoundCentered())
+		{
+			return mainChar.pos;
+		}
+		if (mainMaverick != null)
+		{
+			return mainMaverick.pos;
+		}
+		if (mainChar == null && Global.level.mainPlayer != null && Global.level.mainPlayer.lastDeathPos.HasValue && !Global.level.mainPlayer.isSpectator)
+		{
+			return Global.level.mainPlayer.lastDeathPos.Value;
+		}
+		return originPoint;
+	}
+
+	public void destroy()
+	{
+		for (int j = loopingSounds.Count - 1; j >= 0; j--)
+		{
+			loopingSounds[j].destroy();
+		}
+		for (int i = musicSources.Count - 1; i >= 0; i--)
+		{
+			musicSources[i].destroy();
+		}
+		Global.level.levelData.unloadLevelImages();
+		Global.level = null;
+		Global.serverClient = null;
+		Global.viewSize = 1;
+		Global.view.Size = new Vector2f(Global.viewScreenW, Global.viewScreenH);
+		Global.radarRenderTexture.Dispose();
+		Global.radarRenderTexture = null;
+		foreach (MusicWrapper musicSource in musicSources)
+		{
+			musicSource.destroy();
+		}
+	}
+}

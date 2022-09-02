@@ -1,0 +1,260 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Lidgren.Network;
+
+namespace MMXOnline;
+
+public class RPCUpdateActor : RPC
+{
+	public RPCUpdateActor()
+	{
+		netDeliveryMethod = NetDeliveryMethod.Unreliable;
+	}
+
+	public override void invoke(params byte[] arguments)
+	{
+		int i = 0;
+		ushort netId = BitConverter.ToUInt16(new byte[2]
+		{
+			arguments[i],
+			arguments[i + 1]
+		}, 0);
+		byte num = arguments[i + 2];
+		i += 3;
+		List<bool> maskBools = (from s in Convert.ToString(num, 2)
+			select s.Equals('1')).ToList();
+		while (maskBools.Count < 8)
+		{
+			maskBools.Insert(0, item: false);
+		}
+		float? xPos = null;
+		float? yPos = null;
+		int? spriteIndex = null;
+		int? frameIndex = null;
+		bool visible = maskBools[5];
+		int? xDir = (maskBools[6] ? 1 : (-1));
+		int? yDir = (maskBools[7] ? 1 : (-1));
+		float? angle = null;
+		if (maskBools[0])
+		{
+			xPos = BitConverter.ToSingle(new byte[4]
+			{
+				arguments[i],
+				arguments[i + 1],
+				arguments[i + 2],
+				arguments[i + 3]
+			}, 0);
+			i += 4;
+		}
+		if (maskBools[1])
+		{
+			yPos = BitConverter.ToSingle(new byte[4]
+			{
+				arguments[i],
+				arguments[i + 1],
+				arguments[i + 2],
+				arguments[i + 3]
+			}, 0);
+			i += 4;
+		}
+		if (maskBools[2])
+		{
+			spriteIndex = BitConverter.ToUInt16(new byte[2]
+			{
+				arguments[i],
+				arguments[i + 1]
+			}, 0);
+			i += 2;
+		}
+		if (maskBools[3])
+		{
+			frameIndex = arguments[i];
+			i++;
+		}
+		if (maskBools[4])
+		{
+			angle = BitConverter.ToSingle(new byte[4]
+			{
+				arguments[i],
+				arguments[i + 1],
+				arguments[i + 2],
+				arguments[i + 3]
+			}, 0);
+			i += 4;
+		}
+		Actor actor = Global.level.getActorByNetId(netId);
+		if (actor != null && !actor.ownedByLocalPlayer)
+		{
+			if (spriteIndex.HasValue)
+			{
+				actor.netSpriteIndex = spriteIndex.Value;
+			}
+			if (xPos.HasValue)
+			{
+				actor.netXPos = xPos.Value;
+			}
+			if (yPos.HasValue)
+			{
+				actor.netYPos = yPos.Value;
+			}
+			if (frameIndex.HasValue)
+			{
+				actor.netFrameIndex = frameIndex.Value;
+			}
+			if (xDir.HasValue)
+			{
+				actor.netXDir = xDir.Value;
+			}
+			if (yDir.HasValue)
+			{
+				actor.netYDir = yDir.Value;
+			}
+			if (angle.HasValue)
+			{
+				actor.netAngle = angle.Value;
+			}
+			actor.visible = visible;
+			if (actor is Character character)
+			{
+				List<bool> charMaskBools = (from s in Convert.ToString(arguments[i++], 2)
+					select s.Equals('1')).ToList();
+				while (charMaskBools.Count < 8)
+				{
+					charMaskBools.Insert(0, item: false);
+				}
+				int weaponIndex = arguments[i++];
+				int health3 = arguments[i++];
+				int maxHealth = arguments[i++];
+				int ammo = arguments[i++];
+				int charIndex = arguments[i++];
+				int alliance = arguments[i++];
+				int netCharState1 = arguments[i++];
+				int netCharState2 = arguments[i++];
+				character.player.changeWeaponFromWi(weaponIndex);
+				character.player.health = health3;
+				character.player.maxHealth = maxHealth;
+				if (character.player.isZero)
+				{
+					character.player.zeroGigaAttackWeapon.ammo = ammo;
+				}
+				else if (character.player.isX)
+				{
+					character.player.weapon.ammo = ammo;
+				}
+				else if (character.player.isVile)
+				{
+					character.player.vileAmmo = ammo;
+				}
+				character.player.charNum = charIndex;
+				character.player.alliance = alliance;
+				character.netCharState1 = (byte)netCharState1;
+				character.netCharState2 = (byte)netCharState2;
+				if (charMaskBools[0])
+				{
+					byte armorByte = arguments[i++];
+					byte armorByte2 = arguments[i++];
+					character.player.armorFlag = BitConverter.ToUInt16(new byte[2] { armorByte, armorByte2 });
+				}
+				if (charMaskBools[1])
+				{
+					byte raNetIdByte = arguments[i++];
+					byte raNetIdByte2 = arguments[i++];
+					ushort raNetId = BitConverter.ToUInt16(new byte[2] { raNetIdByte, raNetIdByte2 });
+					RideArmor rideArmor = Global.level.getActorByNetId(raNetId) as RideArmor;
+					character.rideArmor = rideArmor;
+					if (character.rideArmor != null)
+					{
+						character.rideArmor.health = ammo;
+					}
+				}
+				if (charMaskBools[2])
+				{
+					int axlArmAngle = arguments[i++];
+					character.netArmAngle = axlArmAngle * 2;
+				}
+				if (charMaskBools[3])
+				{
+					byte acidTime = arguments[i++];
+					character.acidTime = (float)(int)acidTime / 20f;
+				}
+				else
+				{
+					character.acidTime = 0f;
+				}
+				if (charMaskBools[4])
+				{
+					byte burnTime = arguments[i++];
+					character.burnTime = (float)(int)burnTime / 20f;
+				}
+				else
+				{
+					character.burnTime = 0f;
+				}
+				if (charMaskBools[5])
+				{
+					byte chargeTime = arguments[i++];
+					character.chargeTime = (float)(int)chargeTime / 20f;
+				}
+				else
+				{
+					character.chargeTime = 0f;
+				}
+				if (charMaskBools[6])
+				{
+					byte igFreezeProgress = arguments[i++];
+					character.igFreezeProgress = (float)(int)igFreezeProgress / 20f;
+				}
+				else
+				{
+					character.igFreezeProgress = 0f;
+				}
+				if (charMaskBools[7])
+				{
+					byte oilTime = arguments[i++];
+					character.oilTime = (float)(int)oilTime / 20f;
+				}
+				else
+				{
+					character.oilTime = 0f;
+				}
+			}
+			else if (actor is Maverick maverick)
+			{
+				byte alpha = arguments[i++];
+				byte invisibleTime = arguments[i++];
+				byte health2 = arguments[i++];
+				maverick.alpha = (float)(int)alpha / 100f;
+				maverick.invisibleTime = (float)(int)invisibleTime / 20f;
+				maverick.health = (int)health2;
+			}
+			else if (actor is RideArmor ra)
+			{
+				int raNum = arguments[i++];
+				ra.setRaNum(raNum);
+				switch (arguments[i++])
+				{
+				case 0:
+					ra.character = null;
+					break;
+				case 1:
+					ra.character = ra.netOwner?.character;
+					break;
+				}
+				int neutralId = arguments[i++];
+				ra.neutralId = neutralId;
+				int health = arguments[i++];
+				ra.health = health;
+			}
+			actor.lastNetUpdate = Global.time;
+		}
+		if (actor == null)
+		{
+			int? playerId = Player.getPlayerIdFromCharNetId(netId);
+			if (playerId.HasValue && Global.level.getPlayerById(playerId.Value) != null)
+			{
+				Global.level.addFailedSpawn(playerId.Value, new Point(xPos.GetValueOrDefault(), yPos.GetValueOrDefault()), xDir ?? 1, netId);
+			}
+		}
+	}
+}

@@ -1,0 +1,757 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using System.Security.Cryptography;
+using System.Text;
+using System.Threading.Tasks;
+using DeviceId;
+using DeviceId.Encoders;
+using DeviceId.Formatters;
+using Newtonsoft.Json;
+using SFML.Graphics;
+using SFML.System;
+using SFML.Window;
+
+namespace MMXOnline;
+
+public class Global
+{
+	public static int quickStartCharNum = 4;
+
+	public static int quickStartBotCharNum = 0;
+
+	public static bool _quickStart = true;
+
+	public static string quickStartMap = "training";
+
+	public static bool quickStartMirrored = false;
+
+	public static int quickStartTrainingBotCount = 1;
+
+	public static string quickStartTrainingGameMode = "deathmatch";
+
+	public static bool spawnTrainingHealth = true;
+
+	public static bool underwaterTraining = false;
+
+	public static bool spawnTrainingRideArmor = true;
+
+	public static string quickStartGameMode = "deathmatch";
+
+	public static int quickStartBotCount = 0;
+
+	public static int quickStartPlayTo = 40;
+
+	public static int quickStartTeam = 0;
+
+	public static bool quickStartFixedCam = false;
+
+	public static int? quickStartSpawn = null;
+
+	public static int? quickStartSameChar = null;
+
+	public static int? quickStartMechNum = 0;
+
+	public static bool? quickStartVileMK2 = false;
+
+	public static bool quickStartOnline = false;
+
+	public static string quickStartOnlineMap = "training";
+
+	public static string quickStartOnlineGameMode = "deathmatch";
+
+	public static NetcodeModel quickStartNetcodeModel = NetcodeModel.FavorAttacker;
+
+	public static int quickStartNetcodePing = 500;
+
+	public static int quickStartOnlineHostCharNum = 4;
+
+	public static int quickStartOnlineClientCharNum = 0;
+
+	public static int quickStartOnlineHostSound = 1;
+
+	public static int quickStartOnlineHostMusic = 1;
+
+	public static int quickStartOnlineClientSound = 1;
+
+	public static int quickStartOnlineClientMusic = 1;
+
+	public static int quickStartOnlineBotCount = 0;
+
+	public static float simulatedLatency = 0.1f;
+
+	public static float simulatedPacketLoss = 0f;
+
+	public static float simulatedDuplicates = 0f;
+
+	public static bool? overrideFullscreen = null;
+
+	public static int? overrideAimMode = null;
+
+	public static bool? autoFire = false;
+
+	public static bool debug = false;
+
+	public static bool showHitboxes = false;
+
+	public static bool showGridHitboxes = false;
+
+	public static bool showAIDebug = false;
+
+	public static bool debugDrop = false;
+
+	public static bool debugCharMovement = false;
+
+	public static int calledPerFrame = 0;
+
+	public static int collisionCalls = 0;
+
+	public static string debugString1 = "";
+
+	public static string debugString2 = "";
+
+	public static string debugString3 = "";
+
+	public static bool skipCharWepSel = false;
+
+	public static bool showDiagnostics = false;
+
+	public static bool debugDNACores = false;
+
+	public static bool breakpoint = false;
+
+	public static int? overrideFPS = 60;
+
+	public static bool disableShaderOverride = false;
+
+	public static bool? useOptimizedAssetsOverride = false;
+
+	public static bool useLocalIp = true;
+
+	public static bool testDocumentsInDebug;
+
+	public static decimal version = 16.6m;
+
+	public static bool hideMouse = false;
+
+	public static int randomTipIndex = 0;
+
+	public const int maxUnconnectedMTUSize = 8191;
+
+	public static HashSet<string> shadersFailed = new HashSet<string>();
+
+	public static bool shadersNotSupported;
+
+	public static Dictionary<string, LevelData> levelDatas = new Dictionary<string, LevelData>();
+
+	public static Dictionary<string, Texture> textures = new Dictionary<string, Texture>();
+
+	public static Dictionary<string, Texture[,]> mapTextures = new Dictionary<string, Texture[,]>();
+
+	public static Dictionary<string, Sprite> sprites = new Dictionary<string, Sprite>();
+
+	public static Dictionary<string, SoundBufferWrapper> soundBuffers = new Dictionary<string, SoundBufferWrapper>();
+
+	public static Dictionary<string, SoundBufferWrapper> voiceBuffers = new Dictionary<string, SoundBufferWrapper>();
+
+	public static Dictionary<string, SoundBufferWrapper> charSoundBuffers = new Dictionary<string, SoundBufferWrapper>();
+
+	public static Dictionary<string, MusicWrapper> musics = new Dictionary<string, MusicWrapper>();
+
+	public static Dictionary<string, Shader> shaders = new Dictionary<string, Shader>();
+
+	public static Dictionary<string, string> shaderCodes = new Dictionary<string, string>();
+
+	public static Dictionary<string, string> shaderFallbackCodes = new Dictionary<string, string>();
+
+	private static List<string> _spriteNames;
+
+	private static List<string> _soundNames;
+
+	public static Dictionary<string, string> spriteAliases = new Dictionary<string, string>
+	{
+		{ "chillp_fall", "chillp_enter" },
+		{ "chillp_jump", "chillp_exit" },
+		{ "sparkm_fall", "sparkm_enter" },
+		{ "sparkm_jump", "sparkm_exit" },
+		{ "armoreda_roll", "armoreda_na_roll" },
+		{ "armoreda_fall", "armoreda_enter" },
+		{ "armoreda_jump", "armoreda_exit" },
+		{ "launcho_fall", "launcho_enter" },
+		{ "launcho_jump", "launcho_exit" },
+		{ "boomerk_fall", "boomerk_enter" },
+		{ "boomerk_jump", "boomerk_exit" },
+		{ "stingc_fall", "stingc_enter" },
+		{ "stingc_jump", "stingc_exit" },
+		{ "storme_fall", "storme_enter" },
+		{ "storme_jump", "storme_exit" },
+		{ "flamem_fall", "flamem_enter" },
+		{ "flamem_jump", "flamem_exit" },
+		{ "velg_fall", "velg_enter" },
+		{ "velg_jump", "velg_exit" }
+	};
+
+	public static List<string> skins = new List<string>();
+
+	private static MatchmakingQuerier _matchmakingQuerier;
+
+	public static string fileChecksumBlob = "";
+
+	public static string checksum = "";
+
+	public static string prodChecksum = "7F239A0A4A4A3D96CA9667B7EC91D3E5";
+
+	public static string assetPath = "./";
+
+	public static string writePath = "";
+
+	public static float lastFrameProcessTime;
+
+	public static List<float> lastFrameProcessTimes = new List<float>(120);
+
+	public static List<long> lastFramePacketIncreases = new List<long>(120);
+
+	public const int fpsCap = 60;
+
+	public static float currentFPS = 60f;
+
+	public static bool crystalSlow;
+
+	private static float _spf = 1f / 60f;
+
+	public static float spf2 = 1f / 60f;
+
+	public static float time;
+
+	public static int frameCount = 0;
+
+	public static bool paused = false;
+
+	public const int maxPlayerNameLength = 7;
+
+	public static Point startPos;
+
+	public static Input input;
+
+	public static bool once = false;
+
+	public static int defaultMusicVolume = 50;
+
+	public static List<SoundWrapper> sounds = new List<SoundWrapper>();
+
+	public static MusicWrapper music = null;
+
+	public static int defaultThresholdPing = 200;
+
+	public static Level level;
+
+	public static ServerClient serverClient;
+
+	public static LeaveMatchSignal leaveMatchSignal;
+
+	public const int basePort = 14242;
+
+	public static bool firstTimeVersionCheck = false;
+
+	public static string encryptionKey;
+
+	public static List<BanEntry> banList = new List<BanEntry>();
+
+	public static bool checkBan;
+
+	public static BanEntry banEntry;
+
+	private static string _deviceId;
+
+	private static List<Region> _regions;
+
+	public static List<Region> lanRegions = new List<Region>();
+
+	public static Task regionPingTask;
+
+	public const int maxServers = 5;
+
+	public const int tickRate = 2;
+
+	public const int defFlinch = 26;
+
+	public const int halfFlinch = 13;
+
+	public static decimal serverVersion = decimal.MaxValue;
+
+	public static bool isMouseLocked;
+
+	public static RenderWindow window;
+
+	public static bool fullscreen;
+
+	public static RenderTexture renderTexture;
+
+	public static RenderTexture screenRenderTexture;
+
+	public static RenderTexture srtBuffer1;
+
+	public static RenderTexture srtBuffer2;
+
+	public static RenderTexture radarRenderTexture;
+
+	public static RenderTexture screenRenderTextureS;
+
+	public static RenderTexture srtBuffer1S;
+
+	public static RenderTexture srtBuffer2S;
+
+	public static RenderTexture screenRenderTextureL;
+
+	public static RenderTexture srtBuffer1L;
+
+	public static RenderTexture srtBuffer2L;
+
+	public static View view;
+
+	public static View backgroundView;
+
+	public const uint screenW = 298u;
+
+	public const uint screenH = 224u;
+
+	public static uint halfScreenW = 149u;
+
+	public static uint halfScreenH = 112u;
+
+	private static uint windowW;
+
+	private static uint windowH;
+
+	public static int viewSize = 1;
+
+	public static bool quickStart
+	{
+		get
+		{
+			if (_quickStart)
+			{
+				return !quickStartOnline;
+			}
+			return false;
+		}
+	}
+
+	public static bool anyQuickStart
+	{
+		get
+		{
+			if (!_quickStart)
+			{
+				return quickStartOnline;
+			}
+			return true;
+		}
+	}
+
+	public static List<string> spriteNames
+	{
+		get
+		{
+			if (_spriteNames == null)
+			{
+				_spriteNames = new List<string>();
+				foreach (KeyValuePair<string, Sprite> kvp in sprites)
+				{
+					if (string.IsNullOrEmpty(kvp.Value.customMapName))
+					{
+						_spriteNames.Add(kvp.Key);
+					}
+				}
+				_spriteNames.Sort(Helpers.invariantStringCompare);
+			}
+			return _spriteNames;
+		}
+	}
+
+	public static List<string> soundNames
+	{
+		get
+		{
+			if (_soundNames == null)
+			{
+				_soundNames = soundBuffers.Keys.ToList();
+				_soundNames.Sort(Helpers.invariantStringCompare);
+			}
+			return _soundNames;
+		}
+	}
+
+	public static MatchmakingQuerier matchmakingQuerier
+	{
+		get
+		{
+			if (_matchmakingQuerier == null)
+			{
+				_matchmakingQuerier = new MatchmakingQuerier();
+			}
+			return _matchmakingQuerier;
+		}
+	}
+
+	public static float spf
+	{
+		get
+		{
+			if (!crystalSlow)
+			{
+				return _spf;
+			}
+			return _spf * 0.75f;
+		}
+		set
+		{
+			_spf = value;
+		}
+	}
+
+	public static bool isOffline => serverClient == null;
+
+	public static bool isHost
+	{
+		get
+		{
+			if (level != null)
+			{
+				return level.isHost;
+			}
+			return false;
+		}
+	}
+
+	public static bool isChatBanned
+	{
+		get
+		{
+			if (banEntry != null)
+			{
+				return banEntry.banType == 1;
+			}
+			return false;
+		}
+	}
+
+	public static string deviceId
+	{
+		get
+		{
+			if (_deviceId == null)
+			{
+				try
+				{
+					_deviceId = new DeviceIdBuilder().AddMachineName().AddMacAddress().UseFormatter(new HashDeviceIdFormatter(() => SHA256.Create(), new Base64UrlByteArrayEncoder()))
+						.ToString();
+				}
+				catch (Exception ex3)
+				{
+					Logger.logException(ex3, isServer: false, "DeviceIdAttempt1", forceLog: true);
+					try
+					{
+						_deviceId = new DeviceIdBuilder().AddMachineName().AddUserName().AddOsVersion()
+							.UseFormatter(new HashDeviceIdFormatter(() => SHA256.Create(), new Base64UrlByteArrayEncoder()))
+							.ToString();
+					}
+					catch (Exception ex2)
+					{
+						_deviceId = "";
+						Logger.logException(ex2, isServer: false, "DeviceIdAttempt2", forceLog: true);
+						if (Options.main.isDeveloperConsoleEnabled())
+						{
+							Logger.LogFatalException(ex2);
+						}
+					}
+				}
+			}
+			return _deviceId;
+		}
+	}
+
+	public static List<Region> regions
+	{
+		get
+		{
+			if (_regions == null)
+			{
+				if (debug && useLocalIp)
+				{
+					_regions = new List<Region>
+					{
+						new Region("LAN", LANIPHelper.GetLocalIPAddress())
+					};
+				}
+				else
+				{
+					string text = Helpers.ReadFromFile("region.txt");
+					if (!string.IsNullOrEmpty(text))
+					{
+						Region region = JsonConvert.DeserializeObject<Region>(text);
+						if (string.IsNullOrEmpty(region.name) || string.IsNullOrEmpty(region.ip))
+						{
+							throw new Exception("region.txt has missing fields.");
+						}
+						if (!region.ip.IsValidIpAddress())
+						{
+							throw new Exception("region.txt has invalid ip.");
+						}
+						_regions = new List<Region> { region };
+					}
+					else
+					{
+						_regions = new List<Region>
+						{
+							new Region("East US", "52.242.124.168"),
+							new Region("West US", "104.210.60.214"),
+							new Region("Brazil", "191.232.51.156")
+						};
+					}
+				}
+			}
+			return _regions;
+		}
+	}
+
+	public static uint viewScreenW => (uint)(298 * viewSize);
+
+	public static uint viewScreenH => (uint)(224 * viewSize);
+
+	public static uint halfViewScreenW => viewScreenW / 2u;
+
+	public static uint halfViewScreenH => viewScreenH / 2u;
+
+	public static void promptDebugSettings()
+	{
+	}
+
+	public static void Init()
+	{
+		spf = 1f / 60f;
+		if (!debug)
+		{
+			showDiagnostics = false;
+			_quickStart = false;
+			quickStartOnline = false;
+			quickStartSpawn = null;
+			showHitboxes = false;
+			showGridHitboxes = false;
+			debugDrop = false;
+			debugCharMovement = false;
+			skipCharWepSel = false;
+			simulatedLatency = 0f;
+			simulatedPacketLoss = 0f;
+			simulatedDuplicates = 0f;
+			overrideFullscreen = null;
+			overrideAimMode = null;
+			autoFire = null;
+			overrideFPS = null;
+			quickStartMechNum = null;
+			quickStartVileMK2 = null;
+			spawnTrainingHealth = true;
+			quickStartFixedCam = false;
+			quickStartSameChar = null;
+			breakpoint = false;
+			disableShaderOverride = false;
+			useOptimizedAssetsOverride = null;
+			useLocalIp = false;
+		}
+	}
+
+	public static void computeChecksum()
+	{
+		byte[] checksumBytes = Encoding.UTF8.GetBytes(fileChecksumBlob);
+		using (MD5 md5 = MD5.Create())
+		{
+			checksum = BitConverter.ToString(md5.ComputeHash(checksumBytes)).Replace("-", string.Empty);
+		}
+		fileChecksumBlob = "";
+	}
+
+	public static int normalizeFrames(int frames)
+	{
+		float fpsRatio = currentFPS / 60f;
+		frames = MathF.Round((float)frames * fpsRatio);
+		if (frames <= 0)
+		{
+			frames = 1;
+		}
+		return frames;
+	}
+
+	public static bool isOnFrame(int frame)
+	{
+		return frameCount % normalizeFrames(frame) == 0;
+	}
+
+	public static bool isOnFrameCycle(int cycle)
+	{
+		int frames = normalizeFrames(cycle);
+		return frameCount % frames * 2 < frames;
+	}
+
+	public static void updateRegionPings()
+	{
+		Task.Run(delegate
+		{
+			lock (regions)
+			{
+				foreach (Region region in regions)
+				{
+					region.computePing();
+				}
+			}
+		});
+	}
+
+	public static void updateLANRegionPings()
+	{
+		Task.Run(delegate
+		{
+			lock (lanRegions)
+			{
+				foreach (Region lanRegion in lanRegions)
+				{
+					lanRegion.computePing();
+				}
+			}
+		});
+	}
+
+	public static bool levelStarted()
+	{
+		if (level != null)
+		{
+			return level.started;
+		}
+		return false;
+	}
+
+	public static void playSound(string soundKey, bool playIfExists = true)
+	{
+		if (playIfExists || !sounds.Any((SoundWrapper s) => s.soundBuffer.soundKey == soundKey))
+		{
+			SoundWrapper sound = new SoundWrapper(soundBuffers[soundKey], null);
+			sounds.Add(sound);
+			sound.sound.Play();
+		}
+	}
+
+	public static void changeMusic(string newMusic)
+	{
+		if (music != null)
+		{
+			music.stop();
+		}
+		if (level?.mainPlayer != null)
+		{
+			if (level.mainPlayer.charNum == 0 && musics.ContainsKey(newMusic + ".mmx"))
+			{
+				newMusic += ".mmx";
+			}
+			if (level.mainPlayer.charNum == 1 && musics.ContainsKey(newMusic + ".zero"))
+			{
+				newMusic += ".zero";
+			}
+			if (level.mainPlayer.charNum == 2 && musics.ContainsKey(newMusic + ".vile"))
+			{
+				newMusic += ".vile";
+			}
+			if (level.mainPlayer.charNum == 3 && musics.ContainsKey(newMusic + ".axl"))
+			{
+				newMusic += ".axl";
+			}
+			if (level.mainPlayer.charNum == 4 && musics.ContainsKey(newMusic + ".sigma"))
+			{
+				newMusic += ".sigma";
+			}
+		}
+		if (musics.ContainsKey(newMusic))
+		{
+			music = musics[newMusic];
+		}
+		else
+		{
+			music = new MusicWrapper();
+		}
+		music.updateVolume();
+		music.play();
+	}
+
+	public static void fetchServerVersion()
+	{
+		int timeoutMs = (debug ? 500 : 5000);
+		string response = matchmakingQuerier.send(Options.main.getRegion().ip, "GetVersion", "GetVersion", timeoutMs);
+		if (response != null)
+		{
+			serverVersion = decimal.Parse(response, CultureInfo.InvariantCulture);
+		}
+	}
+
+	public static void changeWindowSize(uint windowScale)
+	{
+		windowW = 298 * windowScale;
+		windowH = 224 * windowScale;
+		if (window != null)
+		{
+			window.Size = new Vector2u(windowW, windowH);
+		}
+	}
+
+	public static void initMainWindow(Options options)
+	{
+		fullscreen = options.fullScreen;
+		changeWindowSize(options.windowScale);
+		renderTexture = new RenderTexture(298u, 224u);
+		screenRenderTextureS = new RenderTexture(298u, 224u);
+		srtBuffer1S = new RenderTexture(298u, 224u);
+		srtBuffer2S = new RenderTexture(298u, 224u);
+		screenRenderTextureL = new RenderTexture(596u, 448u);
+		srtBuffer1L = new RenderTexture(596u, 448u);
+		srtBuffer2L = new RenderTexture(596u, 448u);
+		FloatRect viewPort = new FloatRect(0f, 0f, 1f, 1f);
+		if (!fullscreen)
+		{
+			window = new RenderWindow(new VideoMode(windowW, windowH), "MMX Online: Deathmatch");
+			if (hideMouse)
+			{
+				window.SetMouseCursorVisible(visible: false);
+			}
+		}
+		else
+		{
+			uint width = VideoMode.DesktopMode.Width;
+			uint desktopHeight = VideoMode.DesktopMode.Height;
+			window = new RenderWindow(new VideoMode(width, desktopHeight), "MMX Online: Deathmatch", Styles.Fullscreen);
+			window.SetMouseCursorVisible(visible: false);
+			viewPort = getFullScreenViewPort();
+		}
+		Image image = new Image(assetPath + "assets/menu/icon.png");
+		window.SetIcon(image.Size.X, image.Size.Y, image.Pixels);
+		view = new View(new Vector2f(0f, 0f), new Vector2f(298f, 224f));
+		view.Viewport = viewPort;
+		DrawWrappers.initHUD();
+		DrawWrappers.hudView.Viewport = viewPort;
+		window.SetView(view);
+		if (overrideFPS.HasValue)
+		{
+			window.SetFramerateLimit((uint)overrideFPS.Value);
+		}
+		else
+		{
+			window.SetFramerateLimit((uint)options.maxFPS);
+		}
+		window.SetActive();
+	}
+
+	public static FloatRect getFullScreenViewPort()
+	{
+		float desktopWidth = VideoMode.DesktopMode.Width;
+		float heightMultiple = (float)VideoMode.DesktopMode.Height / 224f;
+		float extraWidthPercent = (desktopWidth - 298f * heightMultiple) / desktopWidth;
+		return new FloatRect(extraWidthPercent / 2f, 0f, 1f - extraWidthPercent, 1f);
+	}
+}

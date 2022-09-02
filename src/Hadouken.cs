@@ -1,0 +1,41 @@
+namespace MMXOnline;
+
+public class Hadouken : CharState
+{
+	private bool fired;
+
+	public Hadouken()
+		: base("hadouken", "", "", "")
+	{
+		superArmor = true;
+	}
+
+	public override void update()
+	{
+		base.update();
+		if (character.frameIndex >= 2 && !fired)
+		{
+			fired = true;
+			HadoukenWeapon weapon = new HadoukenWeapon(base.player);
+			float x = character.pos.x;
+			new HadoukenProj(weapon, new Point(y: character.pos.y - 20f, x: x + (float)(20 * character.xDir)), character.xDir, base.player, base.player.getNextActorNetId(), rpc: true);
+			character.playSound("hadouken", forcePlay: false, sendRpc: true);
+		}
+		if (character.isAnimOver())
+		{
+			character.changeState(new Idle());
+		}
+	}
+
+	public override void onEnter(CharState oldState)
+	{
+		base.onEnter(oldState);
+		character.stopCharge();
+	}
+
+	public override void onExit(CharState newState)
+	{
+		character.hadoukenCooldownTime = character.maxHadoukenCooldownTime;
+		base.onExit(newState);
+	}
+}

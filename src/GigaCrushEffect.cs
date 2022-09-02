@@ -1,0 +1,70 @@
+using SFML.Graphics;
+
+namespace MMXOnline;
+
+public class GigaCrushEffect : Effect
+{
+	public Character character;
+
+	private float frame1Time;
+
+	private float frame2Time;
+
+	private float time;
+
+	public GigaCrushEffect(Character character)
+		: base(character.pos)
+	{
+		this.character = character;
+	}
+
+	public override void update()
+	{
+		base.update();
+		pos = character.pos;
+		time += Global.spf;
+		if (time > 3f)
+		{
+			destroySelf();
+		}
+		else if (!(character.sprite.name != "mmx_gigacrush") && character.frameIndex <= 2)
+		{
+			if (character.frameIndex < 2)
+			{
+				frame1Time += Global.spf;
+			}
+			if (character.frameIndex == 2)
+			{
+				frame2Time += Global.spf;
+			}
+		}
+	}
+
+	public override void render(float offsetX, float offsetY)
+	{
+		base.render(offsetX, offsetY);
+		if (character.sprite.name != "mmx_gigacrush" || character.frameIndex > 2)
+		{
+			return;
+		}
+		Point pos = character.getCenterPos();
+		if (character.frameIndex < 2)
+		{
+			for (int i = 0; i < 8; i++)
+			{
+				float angle = i * 45;
+				float ox = (float)Helpers.randomRange(10, 30) * Helpers.cosd(angle) * (float)(MathF.Round(25f * frame1Time / 1.5f) % 5);
+				float oy = (float)Helpers.randomRange(10, 30) * Helpers.sind(angle) * (float)(MathF.Round(25f * frame1Time / 1.5f) % 5);
+				DrawWrappers.DrawLine(pos.x + ox, pos.y + oy, pos.x + ox * 2f, pos.y + oy * 2f, Color.White, 1f, character.zIndex);
+			}
+		}
+		else if (character.frameIndex == 2)
+		{
+			float radius = 150f - frame2Time * 150f / 0.5f;
+			if (radius > 0f)
+			{
+				DrawWrappers.DrawCircle(pos.x, pos.y, radius, filled: true, Color.White, 0f, -2000001L);
+			}
+		}
+	}
+}

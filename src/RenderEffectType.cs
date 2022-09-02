@@ -1,0 +1,17 @@
+namespace MMXOnline;
+
+public enum RenderEffectType
+{
+	Hit,
+	Flash,
+	StockedCharge,
+	Invisible,
+	InvisibleFlash,
+	BlueShadow,
+	RedShadow,
+	Trail,
+	GreenShadow,
+	StockedSaber,
+	BoomerKTrail,
+	SpeedDevilTrail
+}

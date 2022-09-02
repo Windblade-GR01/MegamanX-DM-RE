@@ -1,0 +1,115 @@
+namespace MMXOnline;
+
+public class VileCannon : Weapon
+{
+	public string projSprite;
+
+	public string fadeSprite;
+
+	public float vileAmmoUsage;
+
+	public VileCannon(VileCannonType vileCannonType)
+	{
+		index = 98;
+		weaponBarBaseIndex = 56;
+		weaponBarIndex = 56;
+		killFeedIndex = 56;
+		weaponSlotIndex = 43;
+		type = (int)vileCannonType;
+		switch (vileCannonType)
+		{
+		case VileCannonType.FrontRunner:
+			rateOfFire = 0.75f;
+			vileAmmoUsage = 8f;
+			displayName = "Front Runner";
+			projSprite = "vile_mk2_proj";
+			fadeSprite = "vile_mk2_proj_fade";
+			description = new string[2] { "This cannon not only offers power,", "but can be aimed up and down." };
+			break;
+		case VileCannonType.FatBoy:
+			rateOfFire = 0.75f;
+			vileAmmoUsage = 24f;
+			displayName = "Fat Boy";
+			projSprite = "vile_mk2_fb_proj";
+			fadeSprite = "vile_mk2_fb_proj_fade";
+			killFeedIndex = 90;
+			weaponSlotIndex = 61;
+			description = new string[2] { "The most powerful cannon around,", "it consumes a lot of energy." };
+			break;
+		}
+		if (vileCannonType == VileCannonType.LongshotGizmo)
+		{
+			rateOfFire = 0.15f;
+			vileAmmoUsage = 7f;
+			displayName = "Longshot Gizmo";
+			projSprite = "vile_mk2_lg_proj";
+			fadeSprite = "vile_mk2_lg_proj_fade";
+			killFeedIndex = 91;
+			weaponSlotIndex = 62;
+			description = new string[2] { "This cannon fires 5 shots at once,", "but leaves you open to attack." };
+		}
+	}
+
+	public override void vileShoot(Character character)
+	{
+		bool isLongshotGizmo = type == 2;
+		Player player = character.player;
+		if (shootTime > 0f || !player.vileMissileWeapon.isCooldownPercentDone(0.5f) || character.charState is MissileAttack || character.charState is RocketPunchAttack)
+		{
+			return;
+		}
+		float overrideAmmoUsage = ((isLongshotGizmo && character.isVileMK2) ? 6f : vileAmmoUsage);
+		if (isLongshotGizmo && character.longshotGizmoCount > 0)
+		{
+			character.usedAmmoLastFrame = true;
+			if (character.weaponHealAmount == 0f)
+			{
+				player.vileAmmo -= vileAmmoUsage;
+				if (player.vileAmmo < 0f)
+				{
+					player.vileAmmo = 0f;
+				}
+			}
+		}
+		else if (!character.tryUseVileAmmo(overrideAmmoUsage))
+		{
+			return;
+		}
+		if (isLongshotGizmo)
+		{
+			character.isShootingLongshotGizmo = true;
+		}
+		if ((isLongshotGizmo && !(character.charState is CannonAttack)) || character.charState is Idle || character.charState is Run || character.charState is Dash)
+		{
+			character.setVileShootTime(this);
+			character.changeState(new CannonAttack(), forceChange: true);
+		}
+		else
+		{
+			if (character.charState is LadderClimb)
+			{
+				if (player.input.isHeld("left", player))
+				{
+					character.xDir = -1;
+				}
+				if (player.input.isHeld("right", player))
+				{
+					character.xDir = 1;
+				}
+				character.changeSpriteFromName("ladder_shoot2", resetFrame: true);
+				character.vileLadderShootCooldown = 0.35f;
+			}
+			character.setVileShootTime(this);
+			CannonAttack.shootLogic(character);
+		}
+		if (isLongshotGizmo)
+		{
+			character.longshotGizmoCount++;
+			if (character.longshotGizmoCount >= 5 || player.vileAmmo <= 3f)
+			{
+				character.longshotGizmoCount = 0;
+				character.isShootingLongshotGizmo = false;
+			}
+		}
+	}
+}

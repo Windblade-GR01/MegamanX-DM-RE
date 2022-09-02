@@ -1,0 +1,768 @@
+using System;
+using System.Collections.Generic;
+
+namespace MMXOnline;
+
+public class Damager
+{
+	public Player owner;
+
+	public float damage;
+
+	public float hitCooldown;
+
+	public int flinch;
+
+	public float knockback;
+
+	public const float envKillDamage = 2000f;
+
+	public const float switchKillDamage = 1000f;
+
+	public const float headshotModifier = 2f;
+
+	public static readonly Dictionary<int, float> weaponFlinchCooldowns = new Dictionary<int, float>
+	{
+		{ 18, 1f },
+		{ 57, 1f },
+		{ 49, 1f },
+		{ 47, 1f },
+		{ 51, 1f },
+		{ 59, 1f },
+		{ 64, 1f },
+		{ 77, 1f },
+		{ 43, 1f },
+		{ 85, 1f },
+		{ 26, 1f }
+	};
+
+	public static readonly Dictionary<int, float> projectileFlinchCooldowns = new Dictionary<int, float>
+	{
+		{ 19, 1f },
+		{ 54, 2.25f },
+		{ 55, 2.25f },
+		{ 56, 2.25f },
+		{ 175, 1f },
+		{ 177, 1f },
+		{ 18, 1f }
+	};
+
+	public Damager(Player owner, float damage, int flinch, float hitCooldown, float knockback = 0f)
+	{
+		this.owner = owner;
+		this.damage = damage;
+		this.flinch = flinch;
+		this.hitCooldown = hitCooldown;
+		this.knockback = knockback;
+	}
+
+	public bool applyDamage(IDamagable victim, bool weakness, Weapon weapon, Actor actor, int projId, float? overrideDamage = null, int? overrideFlinch = null, bool sendRpc = true)
+	{
+		if (weapon == null)
+		{
+			return false;
+		}
+		if (weapon is ItemTracer)
+		{
+			return false;
+		}
+		if (projId == 65)
+		{
+			return false;
+		}
+		float newDamage = (overrideDamage.HasValue ? overrideDamage.Value : damage);
+		int newFlinch = (overrideFlinch.HasValue ? overrideFlinch.Value : flinch);
+		if (owner.character != null && owner.character.isBlackZero())
+		{
+			newFlinch = 26;
+			newDamage = MathF.Ceiling(newDamage * 1.5f);
+		}
+		if (victim is Character chr && chr.isCCImmuneHyperMode())
+		{
+			newFlinch = 0;
+			weakness = false;
+		}
+		return applyDamage(owner, newDamage, hitCooldown, newFlinch, victim as Actor, weakness, weapon.index, weapon.killFeedIndex, actor, projId, sendRpc);
+	}
+
+	public static bool applyDamage(Player owner, float damage, float hitCooldown, int flinch, Actor victim, bool weakness, int weaponIndex, int weaponKillFeedIndex, Actor damagingActor, int projId, bool sendRpc = true)
+	{
+		if (victim is Character chr && chr.isInvulnBS.getValue())
+		{
+			return false;
+		}
+		if (projId == 58 && victim.ownedByLocalPlayer && isVictimImmuneToQuake(victim))
+		{
+			return false;
+		}
+		string key = projId + "_" + owner.id;
+		if (projId == 100)
+		{
+			key = 99 + "_" + owner.id;
+		}
+		if (projId == 158)
+		{
+			key = key + "_" + damagingActor?.netId;
+		}
+		IDamagable damagable = victim as IDamagable;
+		Character character = victim as Character;
+		RideArmor rideArmor = victim as RideArmor;
+		Maverick maverick = victim as Maverick;
+		if (damagable == null)
+		{
+			return false;
+		}
+		if (!damagable.projectileCooldown.ContainsKey(key))
+		{
+			damagable.projectileCooldown[key] = 0f;
+		}
+		if (damagable.projectileCooldown[key] != 0f)
+		{
+			return false;
+		}
+		damagable.projectileCooldown[key] = hitCooldown;
+		if (sendRpc && victim.netId.HasValue)
+		{
+			ServerClient serverClient = Global.serverClient;
+			if (serverClient != null && !serverClient.isLagging())
+			{
+				byte[] damageBytes = BitConverter.GetBytes(damage);
+				byte[] hitCooldownBytes = BitConverter.GetBytes(hitCooldown);
+				byte[] victimNetIdBytes = BitConverter.GetBytes(victim.netId.Value);
+				byte[] actorNetIdBytes = BitConverter.GetBytes((damagingActor?.netId).GetValueOrDefault());
+				byte projIdByte = (byte)projId;
+				List<byte> byteParams = new List<byte>
+				{
+					(byte)owner.id,
+					damageBytes[0],
+					damageBytes[1],
+					damageBytes[2],
+					damageBytes[3],
+					hitCooldownBytes[0],
+					hitCooldownBytes[1],
+					hitCooldownBytes[2],
+					hitCooldownBytes[3],
+					(byte)flinch,
+					victimNetIdBytes[0],
+					victimNetIdBytes[1],
+					(byte)(weakness ? 1 : 0),
+					(byte)weaponIndex,
+					(byte)weaponKillFeedIndex,
+					actorNetIdBytes[0],
+					actorNetIdBytes[1],
+					projIdByte
+				};
+				RPC.applyDamage.sendRpc(byteParams.ToArray());
+			}
+		}
+		if (owner.isDisguisedAxl && owner.character != null)
+		{
+			owner.character.disguiseCoverBlown = true;
+		}
+		if (damagable.isInvincible(owner, projId))
+		{
+			victim.playSound("ding");
+			return true;
+		}
+		if (!damagable.canBeDamaged(owner.alliance, owner.id, projId))
+		{
+			return true;
+		}
+		if (damagable is CrackedWall cw)
+		{
+			float? overrideDamage = CrackedWall.canDamageCrackedWall(projId, cw);
+			if (overrideDamage.HasValue && overrideDamage == 0f)
+			{
+				cw.playSound("ding");
+				return true;
+			}
+			damage = overrideDamage ?? damage;
+		}
+		if (damagable != null && owner != null)
+		{
+			DamagerMessage damagerMessage = null;
+			if (damagingActor is Projectile proj2)
+			{
+				damagerMessage = proj2.onDamage(damagable, owner);
+				if (damagerMessage != null && damagerMessage.flinch.HasValue)
+				{
+					flinch = damagerMessage.flinch.Value;
+				}
+				if (damagerMessage != null && damagerMessage.damage.HasValue)
+				{
+					damage = damagerMessage.damage.Value;
+				}
+			}
+			switch (projId)
+			{
+			case 26:
+				damagerMessage = onCrystalDamage(damagable, owner);
+				break;
+			case 47:
+				damagerMessage = onAcidDamage(damagable, owner, 2f);
+				break;
+			case 48:
+				damagerMessage = onAcidDamage(damagable, owner, 1f);
+				break;
+			case 49:
+				damagerMessage = onAcidDamage(damagable, owner, 3f);
+				break;
+			case 51:
+				damagerMessage = onParasiticBombDamage(damagable, owner);
+				break;
+			case 115:
+			case 116:
+				damagerMessage = onStunShotDamage(damagable, owner);
+				break;
+			}
+			if (damagerMessage != null && damagerMessage.flinch.HasValue)
+			{
+				flinch = damagerMessage.flinch.Value;
+			}
+			if (damagerMessage != null && damagerMessage.damage.HasValue)
+			{
+				damage = damagerMessage.damage.Value;
+			}
+			if (projId == 26 && weakness)
+			{
+				damage = 4f;
+				weakness = false;
+				flinch = 0;
+				victim?.playSound("hurt");
+			}
+			if (projId == 39 && weakness)
+			{
+				damage *= 2f;
+				weakness = false;
+				flinch = 0;
+				victim?.playSound("hurt");
+			}
+			if (projId == 17 && weakness)
+			{
+				damage = 1f;
+				weakness = true;
+				flinch = 26;
+			}
+			if (projId == 47 && weakness)
+			{
+				damage = 1f;
+				weakness = true;
+				flinch = 26;
+			}
+			if (projId == 64 && weakness)
+			{
+				damage = 2f;
+				weakness = true;
+				flinch = 26;
+			}
+		}
+		bool spiked = false;
+		if (character != null)
+		{
+			bool isStompWeapon = (weaponKillFeedIndex == 19 || weaponKillFeedIndex == 58 || weaponKillFeedIndex == 51 || weaponKillFeedIndex == 59 || weaponKillFeedIndex == 60) && projId != 129;
+			if (projId == 220 && damage > 2f)
+			{
+				isStompWeapon = true;
+			}
+			if (isStompWeapon)
+			{
+				character.flattenedTime = 0.5f;
+			}
+			if (character.charState is SwordBlock)
+			{
+				weakness = false;
+			}
+			if (character.ownedByLocalPlayer && character.charState.superArmor && projId != 174)
+			{
+				flinch = 0;
+			}
+			switch (projId)
+			{
+			case 14:
+				character.addBurnTime(owner, new FireWave(), 0.5f);
+				break;
+			case 16:
+				character.addBurnTime(owner, new FireWave(), 2f);
+				break;
+			case 42:
+				character.addBurnTime(owner, new SpeedBurner(null), 1f);
+				break;
+			case 45:
+				if (character != owner.character)
+				{
+					character.addBurnTime(owner, new SpeedBurner(null), 2f);
+				}
+				break;
+			case 147:
+			case 148:
+				character.addBurnTime(owner, new Napalm(NapalmType.FireGrenade), 1f);
+				break;
+			case 149:
+				character.addBurnTime(owner, new Napalm(NapalmType.FireGrenade), 0.5f);
+				break;
+			case 94:
+				character.addBurnTime(owner, new RyuenjinWeapon(owner), 2f);
+				break;
+			case 182:
+				character.addBurnTime(owner, new FlameBurner(0), 0.5f);
+				break;
+			case 184:
+				character.addBurnTime(owner, new FlameBurner(0), 2f);
+				break;
+			case 186:
+				character.addBurnTime(owner, new FlameBurner(0), 2f);
+				break;
+			case 102:
+				character.addBurnTime(owner, new QuakeBlazerWeapon(null), 2f);
+				break;
+			case 103:
+				character.addBurnTime(owner, new QuakeBlazerWeapon(null), 2f);
+				break;
+			case 219:
+				character.addBurnTime(owner, new FlameMFireballWeapon(), 1f);
+				break;
+			case 224:
+				character.addBurnTime(owner, new FlameMOilFireWeapon(), 8f);
+				break;
+			case 225:
+				character.addBurnTime(owner, new VelGFireWeapon(), 0.5f);
+				break;
+			case 190:
+				character.addBurnTime(owner, new WolfSigmaHeadWeapon(), 3f);
+				break;
+			}
+			switch (projId)
+			{
+			case 179:
+				character.addIgFreezeProgress(1f, 2);
+				break;
+			case 180:
+				character.addIgFreezeProgress(4f, 2);
+				break;
+			case 99:
+				character.addIgFreezeProgress(3f, 2);
+				break;
+			case 100:
+				character.freeze(2);
+				flinch = 0;
+				break;
+			case 226:
+				character.addIgFreezeProgress(2f, 2);
+				break;
+			case 174:
+				character.barrierCooldown = 3f;
+				character.barrierTime = 0f;
+				break;
+			case 25:
+				character.addIgFreezeProgress(4f, 5);
+				break;
+			case 195:
+				character.addIgFreezeProgress(4f, 5);
+				break;
+			case 163:
+				if (damagingActor != null)
+				{
+					character.splashLaserKnockback(damagingActor.deltaPos);
+				}
+				break;
+			case 129:
+			case 221:
+				if (character.grounded)
+				{
+					character.changeState(new KnockedDown((!(character.pos.x < damagingActor?.pos.x)) ? 1 : (-1)), forceChange: true);
+				}
+				break;
+			case 128:
+				if (!character.grounded)
+				{
+					character.vel.y += 300f;
+					spiked = true;
+				}
+				break;
+			default:
+				if (weaponIndex == 7 || weaponIndex == 137)
+				{
+					if (character.player.isX)
+					{
+						character.stingChargeTime = 0f;
+					}
+				}
+				else if (projId == 222)
+				{
+					character.addOilTime(owner, 8f);
+					character.playSound("flamemOil");
+				}
+				break;
+			}
+			if (character.player.isX && character.checkMaverickWeakness((ProjIds)projId))
+			{
+				weakness = true;
+				flinch = 26;
+			}
+			if (weaponFlinchCooldowns.ContainsKey(weaponKillFeedIndex))
+			{
+				if (!character.flinchCooldown.ContainsKey(weaponKillFeedIndex))
+				{
+					character.flinchCooldown[weaponKillFeedIndex] = 0f;
+				}
+				if (character.flinchCooldown[weaponKillFeedIndex] > 0f)
+				{
+					flinch = 0;
+				}
+				else
+				{
+					character.flinchCooldown[weaponKillFeedIndex] = weaponFlinchCooldowns[weaponKillFeedIndex];
+				}
+			}
+			if (projectileFlinchCooldowns.ContainsKey(projId))
+			{
+				int flinchKey = getFlinchKeyFromProjId(projId);
+				if (!character.flinchCooldown.ContainsKey(flinchKey))
+				{
+					character.flinchCooldown[flinchKey] = 0f;
+				}
+				if (character.flinchCooldown[flinchKey] > 0f)
+				{
+					flinch = 0;
+				}
+				else
+				{
+					character.flinchCooldown[flinchKey] = projectileFlinchCooldowns[projId];
+				}
+			}
+			if (character.isVileMK2 && damage > 0f && !isArmorPiercing(projId) && hitFromBehind(character, damagingActor, owner))
+			{
+				damage -= 1f;
+				if (damage < 1f)
+				{
+					damage = 0f;
+					character.playSound("ding");
+				}
+			}
+			if (damage > 0f)
+			{
+				bool isShotgunIceAndFrozen = character.sprite.name.Contains("frozen") && weaponKillFeedIndex == 8;
+				if ((flinch > 0 || weakness) && !isShotgunIceAndFrozen)
+				{
+					float miniFlinchTime = 0f;
+					if (projId == 19 || projId == 55 || projId == 56 || projId == 54 || projId == 141 || projId == 161 || projId == 162 || projId == 175 || projId == 176 || projId == 177 || projId == 178)
+					{
+						miniFlinchTime = 0.1f;
+						victim?.playSound("hit");
+					}
+					else
+					{
+						victim?.playSound("hurt");
+					}
+					if (flinch == 0)
+					{
+						flinch = 26;
+					}
+					int hurtDir2 = -character.xDir;
+					if (damagingActor != null)
+					{
+						hurtDir2 = ((!(damagingActor.pos.x > character.pos.x)) ? 1 : (-1));
+					}
+					if (projId == 65)
+					{
+						hurtDir2 = 0;
+					}
+					character.setHurt(hurtDir2, flinch, miniFlinchTime, spiked);
+					if (weaponKillFeedIndex != 18)
+					{
+					}
+				}
+				else if (weaponKillFeedIndex == 18 || (projId == 165 && damage > 1f) || ((projId == 167 || projId == 168) && damage > 2f) || ((projId == 155 || projId == 156) && damage > 8f))
+				{
+					victim?.playSound("hurt");
+				}
+				else
+				{
+					victim?.playSound("hit");
+				}
+			}
+		}
+		else if (rideArmor != null)
+		{
+			if (weaponKillFeedIndex == 18 && owner.character != null)
+			{
+				rideArmor.xPushVel = owner.character.xDir * 200;
+			}
+			if (damage > 0f)
+			{
+				victim.playSound("hurt");
+			}
+		}
+		else if (maverick != null)
+		{
+			flinch = 0;
+			bool isOnFlinchCooldown = false;
+			if (!maverick.flinchCooldown.ContainsKey(weaponIndex) || maverick.flinchCooldown[weaponIndex] == 0f)
+			{
+				maverick.flinchCooldown[weaponIndex] = 1f;
+			}
+			else
+			{
+				isOnFlinchCooldown = true;
+			}
+			weakness = maverick.checkWeakness((WeaponIds)weaponIndex, (ProjIds)projId, out var newState);
+			if (newState != null && !isOnFlinchCooldown)
+			{
+				maverick.changeState(newState, ignoreCooldown: true);
+			}
+			if (weakness)
+			{
+				flinch = 26;
+			}
+			else
+			{
+				if (maverick is ArmoredArmadillo aa && (hitFromBehind(maverick, damagingActor, owner) || maverick.sprite.name == "armoreda_roll") && !aa.hasNoArmor() && !isArmorPiercingOrElectric(projId))
+				{
+					damage = MathF.Floor(damage * 0.5f);
+					if (damage == 0f)
+					{
+						maverick.playSound("ding");
+					}
+				}
+				if (maverick.sprite.name == "armoreda_block" && damage > 0f && !isArmorPiercingOrElectric(projId) && isArmoredAGuardBlocking(maverick, damagingActor, owner))
+				{
+					if (maverick.ownedByLocalPlayer && damage > 2f && damagingActor is Projectile proj && proj.shouldVortexSuck && proj.destroyOnHit)
+					{
+						maverick.changeState(new ArmoredAGuardChargeState(damage * 2f));
+					}
+					flinch = 0;
+					damage = 0f;
+					maverick.playSound("ding");
+					if (owner.isZero && owner.character != null && owner.ownedByLocalPlayer && !owner.character.isHyperZero() && (projId == 83 || projId == 84 || projId == 85 || projId == 86))
+					{
+						owner.character.changeState(new ZeroClang(-owner.character.xDir));
+					}
+				}
+			}
+			if (damage > 0f)
+			{
+				if (flinch > 0 && !isOnFlinchCooldown)
+				{
+					victim.playSound("weakness");
+					if (newState == null)
+					{
+						int hurtDir = -maverick.xDir;
+						if (damagingActor != null)
+						{
+							hurtDir = ((!(damagingActor.pos.x > maverick.pos.x)) ? 1 : (-1));
+						}
+						maverick.changeState(new MHurt(hurtDir, flinch), ignoreCooldown: true);
+					}
+				}
+				else
+				{
+					victim.playSound("hit");
+				}
+			}
+		}
+		else if (damage > 0f)
+		{
+			victim?.playSound("hit");
+		}
+		if (damage > 0f)
+		{
+			victim.addRenderEffect(RenderEffectType.Hit, 0.05f, 0.1f);
+		}
+		float finalDamage = damage * (float)((!weakness) ? 1 : 2) * owner.getDamageModifier();
+		damagable.applyDamage(owner, weaponKillFeedIndex, finalDamage, projId);
+		return true;
+	}
+
+	public static bool isArmorPiercingOrElectric(int? projId)
+	{
+		if (!isArmorPiercing(projId))
+		{
+			return isElectric(projId);
+		}
+		return true;
+	}
+
+	public static bool isArmorPiercing(int? projId)
+	{
+		if (!projId.HasValue)
+		{
+			return false;
+		}
+		if (projId != 167 && projId != 155 && projId != 156 && projId != 150 && projId != 79 && projId != 208 && projId != 121 && projId != 97 && projId != 98 && projId != 108)
+		{
+			return projId == 50;
+		}
+		return true;
+	}
+
+	public static bool isElectric(int? projId)
+	{
+		if (projId != 19 && projId != 20 && projId != 54 && projId != 55 && projId != 56 && projId != 57 && projId != 97 && projId != 98 && projId != 95 && projId != 141 && projId != 174 && projId != 175 && projId != 176 && projId != 177 && projId != 178 && projId != 201)
+		{
+			return projId == 193;
+		}
+		return true;
+	}
+
+	private static int getFlinchKeyFromProjId(int projId)
+	{
+		if (projId == 54 || projId == 55 || projId == 56)
+		{
+			projId = 54;
+		}
+		return 1000 + projId;
+	}
+
+	private static bool hitFromBehind(Actor actor, Actor proj, Player projOwner)
+	{
+		if (proj != null && proj is Projectile && proj.deltaPos.x != 0f)
+		{
+			if (actor.xDir == -1 && proj.deltaPos.x < 0f)
+			{
+				return true;
+			}
+			if (actor.xDir == 1 && proj.deltaPos.x > 0f)
+			{
+				return true;
+			}
+			return false;
+		}
+		if (projOwner.character == null)
+		{
+			return false;
+		}
+		Point damagePos = projOwner.character.pos;
+		if (!(actor.pos.x < damagePos.x) || actor.xDir != -1)
+		{
+			if (actor.pos.x > damagePos.x)
+			{
+				return actor.xDir == 1;
+			}
+			return false;
+		}
+		return true;
+	}
+
+	private static bool isArmoredAGuardBlocking(Maverick aa, Actor proj, Player projOwner)
+	{
+		if (proj != null && proj is Projectile && proj.deltaPos.x != 0f)
+		{
+			if (aa.xDir == 1 && proj.deltaPos.x < 0f)
+			{
+				return true;
+			}
+			if (aa.xDir == -1 && proj.deltaPos.x > 0f)
+			{
+				return true;
+			}
+			return false;
+		}
+		if (projOwner?.character == null)
+		{
+			return false;
+		}
+		Point damagePos = projOwner.character.pos;
+		if (!(aa.pos.x < damagePos.x) || aa.xDir != 1)
+		{
+			if (aa.pos.x > damagePos.x)
+			{
+				return aa.xDir == -1;
+			}
+			return false;
+		}
+		return true;
+	}
+
+	private static bool isVictimImmuneToQuake(Actor victim)
+	{
+		if (victim is CrackedWall)
+		{
+			return false;
+		}
+		if (!victim.grounded)
+		{
+			return true;
+		}
+		if (victim is Character chr && chr.charState is WallSlide)
+		{
+			return true;
+		}
+		return false;
+	}
+
+	public static DamagerMessage onCrystalDamage(IDamagable damagable, Player attacker)
+	{
+		if (damagable is Character character && character.ownedByLocalPlayer && character.canCrystalize())
+		{
+			character.vel.y = 0f;
+			character.changeState(new Crystalized(), forceChange: true);
+		}
+		return null;
+	}
+
+	public static DamagerMessage onAcidDamage(IDamagable damagable, Player attacker, float acidTime)
+	{
+		(damagable as Character)?.addAcidTime(attacker, acidTime);
+		return null;
+	}
+
+	public static DamagerMessage onParasiticBombDamage(IDamagable damagable, Player attacker)
+	{
+		if (damagable is Character chr && chr.ownedByLocalPlayer && !chr.hasParasite)
+		{
+			chr.addParasite(attacker);
+			chr.playSound("parasiteBombLatch", forcePlay: false, sendRpc: true);
+		}
+		return null;
+	}
+
+	public static DamagerMessage onStunShotDamage(IDamagable damagable, Player attacker)
+	{
+		if (damagable is Character character && !character.isInvulnerable() && !(character.charState is Hurt) && !(character.charState is Die) && character.player.alliance != attacker.alliance && !(character.charState is Stunned))
+		{
+			character.changeState(new Stunned(), forceChange: true);
+		}
+		return null;
+	}
+
+	public static bool canDamageFrostShield(int projId)
+	{
+		if (CrackedWall.canDamageCrackedWall(projId, null) != 0f)
+		{
+			return true;
+		}
+		return projId switch
+		{
+			14 => true, 
+			16 => true, 
+			42 => true, 
+			45 => true, 
+			147 => true, 
+			149 => true, 
+			94 => true, 
+			182 => true, 
+			184 => true, 
+			186 => true, 
+			102 => true, 
+			103 => true, 
+			219 => true, 
+			224 => true, 
+			225 => true, 
+			190 => true, 
+			_ => false, 
+		};
+	}
+
+	public static bool isBoomerang(int? projId)
+	{
+		if (!projId.HasValue)
+		{
+			return false;
+		}
+		if (projId != 21 && projId != 22)
+		{
+			return projId == 209;
+		}
+		return true;
+	}
+}

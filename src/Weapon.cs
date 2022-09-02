@@ -1,0 +1,370 @@
+using System.Collections.Generic;
+
+namespace MMXOnline;
+
+public class Weapon
+{
+	public List<string> shootSounds = new List<string>();
+
+	public float ammo;
+
+	public float maxAmmo;
+
+	public float rateOfFire;
+
+	public float? switchCooldown;
+
+	public float soundTime;
+
+	public bool isStream;
+
+	public float shootTime;
+
+	public float altShootTime;
+
+	public float streamTime;
+
+	public string displayName;
+
+	public string[] description;
+
+	public Damager damager;
+
+	public int type;
+
+	public int streams;
+
+	public int maxStreams;
+
+	public float streamCooldown;
+
+	public int index;
+
+	public int killFeedIndex;
+
+	public int weaponBarBaseIndex;
+
+	public int weaponBarIndex;
+
+	public int weaponSlotIndex;
+
+	public int weaknessIndex;
+
+	public float rechargeTime;
+
+	public float rechargeCooldown;
+
+	public float? timeSinceLastShoot;
+
+	public int spriteIndex => index;
+
+	public Weapon clone()
+	{
+		return MemberwiseClone() as Weapon;
+	}
+
+	public Weapon()
+	{
+		ammo = 32f;
+		maxAmmo = 32f;
+		rateOfFire = 0.15f;
+		shootSounds = new List<string> { "", "", "", "" };
+	}
+
+	public static List<Weapon> getAllSwitchableWeapons(AxlLoadout axlLoadout)
+	{
+		List<Weapon> list = new List<Weapon>();
+		list.Add(new GigaCrush());
+		list.Add(new HyperBuster());
+		list.Add(new NovaStrike(null));
+		list.Add(new DoubleBullet());
+		list.Add(new DNACore(null));
+		list.Add(new VileMissile(VileMissileType.StunShot));
+		list.Add(new VileCannon(VileCannonType.FrontRunner));
+		list.Add(new Vulcan(VulcanType.CherryBlast));
+		list.AddRange(getAllXWeapons());
+		list.AddRange(getAllAxlWeapons(axlLoadout));
+		list.AddRange(getAllSigmaWeapons(null));
+		return list;
+	}
+
+	public static List<Weapon> getAllSigmaWeapons(Player player)
+	{
+		return new List<Weapon>
+		{
+			new SigmaMenuWeapon(),
+			new ChillPenguinWeapon(player),
+			new SparkMandrillWeapon(player),
+			new ArmoredArmadilloWeapon(player),
+			new LaunchOctopusWeapon(player),
+			new BoomerKuwangerWeapon(player),
+			new StingChameleonWeapon(player),
+			new StormEagleWeapon(player),
+			new FlameMammothWeapon(player),
+			new VelguarderWeapon(player)
+		};
+	}
+
+	public static List<Weapon> getAllXWeapons()
+	{
+		return new List<Weapon>
+		{
+			new Buster(),
+			new Torpedo(),
+			new Sting(),
+			new RollingShield(),
+			new FireWave(),
+			new Tornado(),
+			new ElectricSpark(),
+			new Boomerang(),
+			new ShotgunIce(),
+			new CrystalHunter(),
+			new BubbleSplash(),
+			new SilkShot(),
+			new SpinWheel(),
+			new SonicSlicer(),
+			new StrikeChain(),
+			new MagnetMine(),
+			new SpeedBurner(null),
+			new AcidBurst(),
+			new ParasiticBomb(),
+			new TriadThunder(),
+			new SpinningBlade(),
+			new RaySplasher(),
+			new GravityWell(),
+			new FrostShield(),
+			new TunnelFang()
+		};
+	}
+
+	public static List<Weapon> getAllAxlWeapons(AxlLoadout axlLoadout)
+	{
+		return new List<Weapon>
+		{
+			new AxlBullet(),
+			new RayGun(axlLoadout.rayGunAlt),
+			new GLauncher(axlLoadout.blastLauncherAlt),
+			new BlackArrow(axlLoadout.blackArrowAlt),
+			new SpiralMagnum(axlLoadout.spiralMagnumAlt),
+			new BoundBlaster(axlLoadout.boundBlasterAlt),
+			new PlasmaGun(axlLoadout.plasmaGunAlt),
+			new IceGattling(axlLoadout.iceGattlingAlt),
+			new FlameBurner(axlLoadout.flameBurnerAlt)
+		};
+	}
+
+	public static Weapon fiToAxlWep(int friendlyIndex)
+	{
+		return friendlyIndex switch
+		{
+			0 => new AxlBullet(), 
+			1 => new RayGun(0), 
+			2 => new GLauncher(0), 
+			3 => new BlackArrow(0), 
+			4 => new SpiralMagnum(0), 
+			5 => new BoundBlaster(0), 
+			6 => new PlasmaGun(0), 
+			7 => new IceGattling(0), 
+			8 => new FlameBurner(0), 
+			_ => null, 
+		};
+	}
+
+	public static int wiToFi(int weaponIndex)
+	{
+		return weaponIndex switch
+		{
+			104 => 0, 
+			106 => 1, 
+			105 => 2, 
+			110 => 3, 
+			111 => 4, 
+			112 => 5, 
+			113 => 6, 
+			114 => 7, 
+			115 => 8, 
+			_ => 0, 
+		};
+	}
+
+	public static List<int> getWeaponPool(bool includeBuster)
+	{
+		List<int> weaponPool = new List<int>
+		{
+			1, 2, 3, 4, 5, 6, 7, 8, 9, 10,
+			11, 12, 13, 14, 15, 16, 17, 18, 19, 20,
+			21, 22, 23, 24
+		};
+		if (includeBuster)
+		{
+			weaponPool.Insert(0, 0);
+		}
+		return weaponPool;
+	}
+
+	public static List<int> getRandomXWeapons()
+	{
+		return Helpers.getRandomSubarray(getWeaponPool(includeBuster: true), 3);
+	}
+
+	public static List<int> getRandomAxlWeapons()
+	{
+		List<int> selWepIndices = Helpers.getRandomSubarray(new List<int> { 1, 2, 3, 4, 5, 6, 7, 8 }, 2);
+		return new List<int>
+		{
+			0,
+			selWepIndices[0],
+			selWepIndices[1]
+		};
+	}
+
+	public virtual void getProjectile(Point pos, int xDir, Player player, float chargeLevel, ushort netProjId)
+	{
+	}
+
+	public virtual float getAmmoUsage(int chargeLevel)
+	{
+		if (chargeLevel == 3)
+		{
+			return 8f;
+		}
+		return 1f;
+	}
+
+	public virtual void rechargeAmmo()
+	{
+		rechargeCooldown -= Global.spf;
+		if (rechargeCooldown < 0f)
+		{
+			rechargeCooldown = 0f;
+		}
+		if (rechargeCooldown != 0f)
+		{
+			return;
+		}
+		rechargeTime += Global.spf;
+		if (rechargeTime > 0.1f)
+		{
+			rechargeTime = 0f;
+			ammo += 1f;
+			if (ammo > maxAmmo)
+			{
+				ammo = maxAmmo;
+			}
+		}
+	}
+
+	public virtual void update()
+	{
+		if (soundTime > 0f)
+		{
+			soundTime = Helpers.clampMin(soundTime - Global.spf, 0f);
+		}
+		Helpers.decrementTime(ref shootTime);
+		Helpers.decrementTime(ref altShootTime);
+		if (timeSinceLastShoot.HasValue)
+		{
+			timeSinceLastShoot += Global.spf;
+		}
+	}
+
+	public float getDamage(float currentDamage)
+	{
+		if (currentDamage == 1f)
+		{
+			return 1f;
+		}
+		if (ammo <= 0f)
+		{
+			if (currentDamage == 7f)
+			{
+				return 3f;
+			}
+			if (currentDamage == 5f)
+			{
+				return 2f;
+			}
+			if (currentDamage == 3f)
+			{
+				return 1f;
+			}
+		}
+		return currentDamage;
+	}
+
+	public void createBuster4Line(float x, float y, int xDir, Player player, float offsetTime)
+	{
+		new Buster4Proj(this, new Point(x + (float)xDir, y), xDir, player, 3, 4f, offsetTime, player.getNextActorNetId(allowNonMainPlayer: true));
+		new Buster4Proj(this, new Point(x + (float)(xDir * 8), y), xDir, player, 2, 3f, offsetTime, player.getNextActorNetId(allowNonMainPlayer: true));
+		new Buster4Proj(this, new Point(x + (float)(xDir * 18), y), xDir, player, 2, 2f, offsetTime, player.getNextActorNetId(allowNonMainPlayer: true));
+		new Buster4Proj(this, new Point(x + (float)(xDir * 32), y), xDir, player, 1, 1f, offsetTime, player.getNextActorNetId(allowNonMainPlayer: true));
+		new Buster4Proj(this, new Point(x + (float)(xDir * 46), y), xDir, player, 0, 0f, offsetTime, player.getNextActorNetId(allowNonMainPlayer: true));
+	}
+
+	public bool isCooldownPercentDone(float percent)
+	{
+		if (rateOfFire == 0f)
+		{
+			return true;
+		}
+		return shootTime / rateOfFire < 1f - percent;
+	}
+
+	public virtual void vileShoot(Character character)
+	{
+	}
+
+	public void shoot(Point pos, int xDir, Player player, int chargeLevel, ushort netProjId)
+	{
+		if (player.character == null)
+		{
+			return;
+		}
+		if (player.character.stockedCharge)
+		{
+			chargeLevel = 3;
+		}
+		getProjectile(pos, xDir, player, chargeLevel, netProjId);
+		if (soundTime == 0f)
+		{
+			if (shootSounds != null && shootSounds.Count > 0)
+			{
+				player.character.playSound(shootSounds[chargeLevel]);
+			}
+			if (this is FireWave)
+			{
+				soundTime = 0.25f;
+			}
+		}
+		if (player.character.ownedByLocalPlayer)
+		{
+			float ammoUsage = ((player.character.isInvisibleBS.getValue() && chargeLevel != 3) ? 8f : ((this is FireWave) ? ((chargeLevel == 3) ? 8f : ((!(player.character.chargeTime < 1f)) ? (Global.spf * 20f) : (Global.spf * 10f))) : ((!(this is BubbleSplash)) ? getAmmoUsage(chargeLevel) : ((chargeLevel == 3) ? 8f : ((!(player.character.chargeTime < 0.75f)) ? (Global.spf * 30f) : (Global.spf * 15f))))));
+			addAmmo(0f - ammoUsage, player);
+		}
+	}
+
+	public void addAmmo(float amount, Player player)
+	{
+		if (player.isX && player.hasChip(3) && amount < 0f)
+		{
+			amount *= 0.5f;
+		}
+		ammo += amount;
+		ammo = Helpers.clamp(ammo, 0f, maxAmmo);
+	}
+
+	public virtual bool noAmmo()
+	{
+		return ammo <= 0f;
+	}
+
+	public virtual bool canShoot(int chargeLevel, Player player)
+	{
+		return ammo > 0f;
+	}
+
+	public virtual bool applyDamage(IDamagable victim, bool weakness, Actor actor, int projId, float? overrideDamage = null, int? overrideFlinch = null, bool sendRpc = true)
+	{
+		return damager?.applyDamage(victim, weakness, this, actor, projId, overrideDamage, overrideFlinch, sendRpc) ?? false;
+	}
+}

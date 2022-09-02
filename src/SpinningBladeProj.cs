@@ -1,0 +1,65 @@
+using SFML.Audio;
+
+namespace MMXOnline;
+
+public class SpinningBladeProj : Projectile
+{
+	private Sound spinSound;
+
+	private bool once;
+
+	public SpinningBladeProj(Weapon weapon, Point pos, int xDir, int type, Player player, ushort netProjId, bool rpc = false)
+		: base(weapon, pos, xDir, 250f, 2f, player, "spinningblade_proj", 0, 0f, netProjId, player.ownedByLocalPlayer)
+	{
+		maxTime = 2f;
+		projId = 59;
+		fadeSprite = "explosion";
+		fadeSound = "crush";
+		spinSound = new Sound(Global.soundBuffers["spinningBlade"].soundBuffer);
+		spinSound.Volume = 50f;
+		vel.y = ((type == 0) ? (-37) : 37);
+		if (rpc)
+		{
+			rpcCreate(pos, player, netProjId, xDir);
+		}
+	}
+
+	public override void update()
+	{
+		base.update();
+		if (!once && time > 0.1f && spinSound != null)
+		{
+			spinSound.Play();
+			once = true;
+		}
+		if (spinSound != null)
+		{
+			spinSound.Volume = getSoundVolume() * 0.5f;
+		}
+		if (ownedByLocalPlayer && MathF.Abs(vel.x) < 400f)
+		{
+			vel.x -= Global.spf * 450f * (float)xDir;
+		}
+	}
+
+	public override void onDestroy()
+	{
+		base.onDestroy();
+		spinSound.Stop();
+		spinSound.Dispose();
+		spinSound = null;
+		float randFlipX = Helpers.randomRange(0.75f, 1.5f);
+		new Anim(pos, "spinningblade_piece1", xDir, null, destroyOnEnd: false)
+		{
+			useGravity = true,
+			vel = new Point((float)(-100 * xDir) * randFlipX, Helpers.randomRange(-100, -50)),
+			ttl = 2f
+		};
+		new Anim(pos, "spinningblade_piece2", xDir, null, destroyOnEnd: false)
+		{
+			useGravity = true,
+			vel = new Point((float)(100 * xDir) * randFlipX, Helpers.randomRange(-100, -50)),
+			ttl = 2f
+		};
+	}
+}

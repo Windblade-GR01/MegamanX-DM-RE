@@ -1,0 +1,120 @@
+using System.Collections.Generic;
+
+namespace MMXOnline;
+
+public class Buster : Weapon
+{
+	public List<BusterProj> lemonsOnField = new List<BusterProj>();
+
+	public Buster()
+	{
+		index = 0;
+		killFeedIndex = 0;
+		weaponBarBaseIndex = 0;
+		weaponBarIndex = weaponBarBaseIndex;
+		weaponSlotIndex = 0;
+		shootSounds = new List<string> { "", "", "", "" };
+		rateOfFire = 0.15f;
+	}
+
+	public override float getAmmoUsage(int chargeLevel)
+	{
+		return 0f;
+	}
+
+	public override bool canShoot(int chargeLevel, Player player)
+	{
+		if (!base.canShoot(chargeLevel, player))
+		{
+			return false;
+		}
+		if (chargeLevel > 1)
+		{
+			return true;
+		}
+		for (int i = lemonsOnField.Count - 1; i >= 0; i--)
+		{
+			if (lemonsOnField[i].destroyed)
+			{
+				lemonsOnField.RemoveAt(i);
+			}
+		}
+		Character character = player.character;
+		if (character != null && character.isHyperX)
+		{
+			return true;
+		}
+		return lemonsOnField.Count < 3;
+	}
+
+	public override void getProjectile(Point pos, int xDir, Player player, float chargeLevel, ushort netProjId)
+	{
+		string shootSound = "buster";
+		if (chargeLevel >= 1f)
+		{
+			shootSound = "buster2";
+		}
+		if (chargeLevel >= 2f)
+		{
+			shootSound = "buster3";
+		}
+		if (chargeLevel >= 3f)
+		{
+			shootSound = "buster4";
+		}
+		bool hasUltArmor = player.character.hasUltimateArmorBS.getValue();
+		if (player.character.stockedCharge)
+		{
+			player.character.changeState(new X2ChargeShot(1), forceChange: true);
+		}
+		else if (chargeLevel == 0f)
+		{
+			lemonsOnField.Add(new BusterProj(this, pos, xDir, player, netProjId));
+		}
+		else if (chargeLevel == 1f)
+		{
+			new Buster2Proj(this, pos, xDir, player, netProjId);
+		}
+		else if (chargeLevel == 2f)
+		{
+			new Buster3Proj(this, pos, xDir, 0, player, netProjId);
+		}
+		else if (chargeLevel == 3f)
+		{
+			if (hasUltArmor)
+			{
+				if (player.hasArmArmor(2))
+				{
+					player.character.changeState(new X2ChargeShot(2), forceChange: true);
+				}
+				else
+				{
+					new Anim(pos.clone(), "buster4_muzzle_flash", xDir, null, destroyOnEnd: true);
+					new BusterPlasmaProj(this, pos, xDir, player, netProjId);
+				}
+				shootSound = "plasmaShot";
+			}
+			else if (player.hasArmArmor(0) || player.hasArmArmor(1))
+			{
+				new Anim(pos.clone(), "buster4_muzzle_flash", xDir, null, destroyOnEnd: true);
+				int xOff = -50 * xDir;
+				player.setNextActorNetId(netProjId);
+				createBuster4Line(pos.x + (float)xOff, pos.y, xDir, player, 0f);
+				createBuster4Line(pos.x + (float)xOff + (float)(15 * xDir), pos.y, xDir, player, 1f);
+				createBuster4Line(pos.x + (float)xOff + (float)(30 * xDir), pos.y, xDir, player, 2f);
+			}
+			else if (player.hasArmArmor(2))
+			{
+				player.character.changeState(new X2ChargeShot(0), forceChange: true);
+			}
+			else if (player.hasArmArmor(3))
+			{
+				player.character.changeState(new X3ChargeShot(null), forceChange: true);
+			}
+		}
+		if (player != null && player.character?.ownedByLocalPlayer == true)
+		{
+			player.character.playSound(shootSound, forcePlay: false, sendRpc: true);
+		}
+	}
+}

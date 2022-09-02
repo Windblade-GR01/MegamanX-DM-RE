@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<AssemblyName>MMX</AssemblyName>
+		<OutputType>WinExe</OutputType>
+		<UseWindowsForms>True</UseWindowsForms>
+		<TargetFramework>net6.0-windows</TargetFramework>
+		<ImplicitUsings>false</ImplicitUsings>
+		<ApplicationIcon>app.ico</ApplicationIcon>
+		<Version>16.6</Version>
+		<AssemblyVersion>16.6</AssemblyVersion>
+	</PropertyGroup>
+	<ItemGroup>
+		<PackageReference Include="protobuf-net" Version="3.1.17" />
+		<PackageReference Include="protobuf-net.Core" Version="3.1.17" />
+		<PackageReference Include="SFML.Graphics" Version="2.5.0" />
+		<PackageReference Include="SFML.Window" Version="2.5.0" />
+		<PackageReference Include="SFML.System" Version="2.5.0" />
+		<PackageReference Include="SFML.Audio" Version="2.5.0" />
+		<PackageReference Include="Newtonsoft.Json" Version="13.0.1" />
+		<PackageReference Include="GoogleAnalyticsTracker.Simple" Version="7.0.1" />
+		<PackageReference Include="GoogleAnalyticsTracker.Core" Version="7.0.1" />
+		<PackageReference Include="DeviceId" Version="6.2.0" />
+		<PackageReference Include="Profanity.Detector" Version="0.1.8" />
+		<PackageReference Include="SpaceWizards.Lidgren.Network" Version="0.1.0" />
+	</ItemGroup>
+</Project>

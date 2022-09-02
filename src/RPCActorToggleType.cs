@@ -1,0 +1,16 @@
+namespace MMXOnline;
+
+public enum RPCActorToggleType
+{
+	SonicSlicerBounce,
+	StartGravityWell,
+	CrackedWallDamage,
+	CrackedWallDestroy,
+	AddWolfSigmaMusicSource,
+	AddDrLightMusicSource,
+	AddDrDopplerMusicSource,
+	AddGoliathMusicSource,
+	StartMechSelfDestruct,
+	ShakeCamera,
+	ReverseRocketPunch
+}

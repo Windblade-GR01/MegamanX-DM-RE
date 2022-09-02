@@ -1,0 +1,429 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace MMXOnline;
+
+public class AI
+{
+	public Character character;
+
+	public AIState aiState;
+
+	public Actor target;
+
+	public float shootTime;
+
+	public float dashTime;
+
+	public float jumpTime;
+
+	public float weaponTime;
+
+	public float maxChargeTime;
+
+	public int framesChargeHeld;
+
+	public float jumpZoneTime;
+
+	public bool flagger;
+
+	public static AITrainingBehavior trainingBehavior;
+
+	public int axlAccuracy;
+
+	public Player player => character.player;
+
+	public AI(Character character)
+	{
+		this.character = character;
+		aiState = new AimAtPlayer(this.character);
+		if (Global.level.flaggerCount < 2)
+		{
+			flagger = true;
+			Global.level.flaggerCount++;
+		}
+		axlAccuracy = Helpers.randomRange(10, 30);
+	}
+
+	public void doJump(float jumpTime = 0.75f)
+	{
+		if (this.jumpTime == 0f)
+		{
+			player.press("jump");
+			this.jumpTime = jumpTime;
+		}
+	}
+
+	public virtual void update()
+	{
+		if (Global.debug || Global.level.isTraining())
+		{
+			if (trainingBehavior == AITrainingBehavior.Idle)
+			{
+				player.release("shoot");
+				player.release("jump");
+				return;
+			}
+			if (trainingBehavior == AITrainingBehavior.Attack)
+			{
+				player.release("jump");
+				player.press("shoot");
+				return;
+			}
+			if (trainingBehavior == AITrainingBehavior.Jump)
+			{
+				player.release("shoot");
+				player.press("jump");
+				return;
+			}
+			if (trainingBehavior == AITrainingBehavior.Guard)
+			{
+				player.press("weaponleft");
+				return;
+			}
+		}
+		if (Global.level.gameMode.isOver)
+		{
+			return;
+		}
+		_ = Global.level.gameMode;
+		if (!player.isMainPlayer && player.isX && player.aiArmorUpgradeIndex < player.aiArmorUpgradeOrder.Count && !Global.level.is1v1())
+		{
+			int upgradeNumber = player.aiArmorUpgradeOrder[player.aiArmorUpgradeIndex];
+			if (upgradeNumber == 0 && player.scrap >= 2)
+			{
+				UpgradeArmorMenu.upgradeBootsArmor(player, player.aiArmorPath);
+				player.aiArmorUpgradeIndex++;
+			}
+			else if (upgradeNumber == 1 && player.scrap >= 3)
+			{
+				UpgradeArmorMenu.upgradeBodyArmor(player, player.aiArmorPath);
+				player.aiArmorUpgradeIndex++;
+			}
+			else if (upgradeNumber == 2 && player.scrap >= 1)
+			{
+				UpgradeArmorMenu.upgradeHelmetArmor(player, player.aiArmorPath);
+				player.aiArmorUpgradeIndex++;
+			}
+			else if (upgradeNumber == 3 && player.scrap >= 4)
+			{
+				UpgradeArmorMenu.upgradeArmArmor(player, player.aiArmorPath);
+				player.aiArmorUpgradeIndex++;
+			}
+		}
+		if (framesChargeHeld > 0 && character.chargeTime < maxChargeTime)
+		{
+			player.press("shoot");
+		}
+		if (!Global.level.gameObjects.Contains(target))
+		{
+			target = null;
+		}
+		target = Global.level.getClosestTarget(character.pos, player.alliance, checkWalls: true, null, isRequesterAI: true);
+		if (character.isHyperSigma)
+		{
+			switch (Helpers.randomRange(0, 1))
+			{
+			case 0:
+				player.release("special1");
+				player.press("special1");
+				break;
+			case 1:
+				player.release("shoot");
+				player.press("shoot");
+				break;
+			}
+			if (Helpers.randomRange(0, 60) < 5)
+			{
+				player.changeWeaponSlot(Helpers.randomRange(0, 2));
+			}
+			return;
+		}
+		if (!(aiState is InJumpZone))
+		{
+			List<CollideData> jumpZones = Global.level.getTriggerList(character.abstractedActor(), 0f, 0f, null, typeof(JumpZone));
+			NavMeshNeighbor neighbor = (aiState as FindPlayer)?.neighbor;
+			if (neighbor != null)
+			{
+				jumpZones = jumpZones.FindAll((CollideData j) => !neighbor.isJumpZoneExcluded(j.gameObject.name));
+			}
+			if (jumpZones.Count > 0)
+			{
+				JumpZone jumpZone = jumpZones[0].gameObject as JumpZone;
+				int jumpZoneDir = ((jumpZone.forceDir != 0) ? jumpZone.forceDir : character.xDir);
+				if (jumpZoneDir == 0)
+				{
+					jumpZoneDir = -1;
+				}
+				if (jumpZone.targetNode == null || jumpZone.targetNode == aiState.getNextNodeName())
+				{
+					if (!(aiState is FindPlayer))
+					{
+						changeState(new InJumpZone(character, jumpZone, jumpZoneDir));
+					}
+					else
+					{
+						if (jumpZone.forceDir == -1)
+						{
+							player.press("left");
+						}
+						else if (jumpZone.forceDir == 1)
+						{
+							player.press("right");
+						}
+						if (!(character.charState is LadderClimb))
+						{
+							doJump();
+							jumpZoneTime += Global.spf;
+							if (jumpZoneTime > 2f && character.player.isVile)
+							{
+								jumpZoneTime = 0f;
+								player.press("up");
+							}
+						}
+					}
+				}
+			}
+			else
+			{
+				jumpZoneTime = 0f;
+			}
+		}
+		if (character.flag != null)
+		{
+			target = null;
+		}
+		else
+		{
+			_ = Global.level.gameMode is CTF;
+		}
+		float stuckTime = (aiState as FindPlayer)?.stuckTime ?? 0f;
+		bool inNodeTransition = (aiState as FindPlayer)?.nodeTransition != null;
+		if (!(aiState is InJumpZone))
+		{
+			if (target == null)
+			{
+				if (!(aiState is FindPlayer))
+				{
+					changeState(new FindPlayer(character));
+				}
+			}
+			else if (aiState is FindPlayer)
+			{
+				changeState(new AimAtPlayer(character));
+			}
+			if (target != null)
+			{
+				if (character.charState is LadderClimb)
+				{
+					doJump();
+				}
+				if (Math.Abs(target.pos.x - character.pos.x) > getMaxDist())
+				{
+					changeState(new MoveTowardsTarget(character));
+				}
+			}
+		}
+		if (aiState.facePlayer && target != null)
+		{
+			if (character.pos.x > target.pos.x)
+			{
+				if (character.xDir != -1)
+				{
+					player.press("left");
+				}
+			}
+			else if (character.xDir != 1)
+			{
+				player.press("right");
+			}
+			if (player.isAxl)
+			{
+				player.axlCursorPos = target.pos.addxy(0f - Global.level.camX, 0f - Global.level.camY).addxy(Helpers.randomRange(-axlAccuracy, axlAccuracy), Helpers.randomRange(-axlAccuracy, axlAccuracy));
+			}
+		}
+		if (aiState.shouldAttack && target != null)
+		{
+			if (shootTime == 0f && character.isFacing(target))
+			{
+				if (framesChargeHeld > 0)
+				{
+					if (character.chargeTime >= maxChargeTime)
+					{
+						player.release("shoot");
+						framesChargeHeld = 0;
+					}
+				}
+				else
+				{
+					if (player.isZero && !(character.charState is LadderClimb))
+					{
+						switch (Helpers.randomRange(0, 10))
+						{
+						case 0:
+							player.press("special1");
+							break;
+						case 1:
+							player.press("special1");
+							player.press("up");
+							break;
+						case 2:
+							if (!character.grounded || player.zeroGigaAttackWeapon.ammo >= 16f)
+							{
+								player.press("special1");
+								player.press("down");
+							}
+							else
+							{
+								player.press("shoot");
+							}
+							break;
+						default:
+							player.press("shoot");
+							break;
+						}
+					}
+					if (player.isSigma && player.currentMaverick != null)
+					{
+						switch (Helpers.randomRange(0, 1))
+						{
+						case 0:
+							player.press("special1");
+							break;
+						case 1:
+							player.press("shoot");
+							break;
+						}
+					}
+					else
+					{
+						player.press("shoot");
+					}
+				}
+			}
+			shootTime += Global.spf;
+			if ((double)shootTime > 0.1)
+			{
+				shootTime = 0f;
+			}
+		}
+		if (aiState.shouldDodge)
+		{
+			foreach (GameObject proj in Global.level.gameObjects)
+			{
+				if (proj is Projectile && !(proj is BusterProj))
+				{
+					Projectile projProj = proj as Projectile;
+					if (projProj.isFacing(character) && character.withinX(projProj, 100f) && character.withinY(projProj, 30f) && projProj.damager.owner.alliance != player.alliance)
+					{
+						doJump();
+					}
+				}
+			}
+		}
+		if (aiState.randomlyChargeWeapon && player.isX && framesChargeHeld == 0 && player.character.canCharge() && Helpers.randomRange(0, 300) < 1)
+		{
+			if (player.weapon is Buster)
+			{
+				maxChargeTime = Helpers.randomRange(0.75f, 3f);
+			}
+			else
+			{
+				maxChargeTime = 3.5f;
+			}
+			framesChargeHeld = 1;
+			player.press("shoot");
+		}
+		if (aiState.randomlyChangeState && Helpers.randomRange(0, 60) < 5)
+		{
+			int randAmount = Helpers.randomRange(-100, 100);
+			changeState(new MoveToPos(character, character.pos.addxy(randAmount, 0f)));
+			return;
+		}
+		if (aiState.randomlyDash && !(character.charState is WallKick) && !inNodeTransition && stuckTime == 0f)
+		{
+			if (Helpers.randomRange(0, 150) < 5)
+			{
+				dashTime = Helpers.randomRange(0.2f, 0.5f);
+			}
+			if (dashTime > 0f)
+			{
+				player.press("dash");
+				dashTime -= Global.spf;
+				if (dashTime < 0f)
+				{
+					dashTime = 0f;
+				}
+			}
+		}
+		if (aiState.randomlyJump && !inNodeTransition && stuckTime == 0f)
+		{
+			int max = (player.isX ? 150 : 600);
+			if (Helpers.randomRange(0, max) < 5)
+			{
+				jumpTime = Helpers.randomRange(0.25f, 0.75f);
+			}
+		}
+		if (aiState.randomlyChangeWeapon && (player.isX || player.isAxl || player.isVile) && !player.lockWeapon && !character.isInvisibleBS.getValue() && character.chargedRollingShieldProj == null)
+		{
+			weaponTime += Global.spf;
+			if (weaponTime > 5f)
+			{
+				weaponTime = 0f;
+				bool num = player.weapon is Buster;
+				player.changeWeaponSlot(getRandomWeaponIndex());
+				if (num && maxChargeTime > 0f)
+				{
+					maxChargeTime = 3.5f;
+				}
+			}
+		}
+		if (player.weapon != null && player.weapon.ammo <= 0f && !(player.weapon is Buster))
+		{
+			player.changeWeaponSlot(getRandomWeaponIndex());
+		}
+		aiState.update();
+		if (jumpTime > 0f)
+		{
+			jumpTime -= Global.spf;
+			if (jumpTime < 0f)
+			{
+				jumpTime = 0f;
+			}
+		}
+	}
+
+	public int getRandomWeaponIndex()
+	{
+		if (player.weapons.Count == 0)
+		{
+			return 0;
+		}
+		List<Weapon> list = player.weapons.FindAll((Weapon w) => !(w is DoubleBullet) && !(w is DNACore)).ToList();
+		return list.IndexOf(list.GetRandomItem());
+	}
+
+	public void changeState(AIState newState, bool forceChange = false)
+	{
+		if ((!(aiState is FindPlayer) || newState is FindPlayer || character.flag == null) && (!flagger || !(aiState is FindPlayer) || newState is FindPlayer || !(Global.level.gameMode is CTF)) && (forceChange || newState.canChangeTo()))
+		{
+			aiState = newState;
+		}
+	}
+
+	public float getMaxDist()
+	{
+		uint maxDist = 149u;
+		if (player.isZero || player.isSigma)
+		{
+			return 70f;
+		}
+		int? raNum = player.character?.rideArmor?.raNum;
+		if (raNum.HasValue && raNum != 2)
+		{
+			maxDist = 35u;
+		}
+		return maxDist;
+	}
+}

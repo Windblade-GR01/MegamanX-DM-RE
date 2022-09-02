@@ -1,0 +1,107 @@
+using System;
+using Lidgren.Network;
+
+namespace MMXOnline;
+
+public class RPCActorToggle : RPC
+{
+	public RPCActorToggle()
+	{
+		netDeliveryMethod = NetDeliveryMethod.ReliableOrdered;
+	}
+
+	public override void invoke(params byte[] arguments)
+	{
+		RPCActorToggleType toggleId = (RPCActorToggleType)arguments[2];
+		switch (toggleId)
+		{
+		case RPCActorToggleType.CrackedWallDamage:
+			if (Global.isHost)
+			{
+				byte crackedWallId = arguments[0];
+				byte damage = arguments[1];
+				Global.level.getCrackedWallById(crackedWallId)?.applyDamage(null, null, (int)damage, null);
+			}
+			return;
+		case RPCActorToggleType.CrackedWallDestroy:
+		{
+			byte crackedWallId2 = arguments[0];
+			Global.level.getCrackedWallById(crackedWallId2)?.destroySelf();
+			return;
+		}
+		}
+		ushort netId = BitConverter.ToUInt16(arguments, 0);
+		Actor actor = Global.level.getActorByNetId(netId);
+		if (actor == null)
+		{
+			return;
+		}
+		switch (toggleId)
+		{
+		case RPCActorToggleType.SonicSlicerBounce:
+			actor.playSound("dingX2");
+			new Anim(actor.pos, "sonicslicer_sparks", actor.xDir, null, destroyOnEnd: true);
+			return;
+		case RPCActorToggleType.StartGravityWell:
+			if (actor is GravityWellProjCharged gw)
+			{
+				gw.started = true;
+				return;
+			}
+			break;
+		}
+		switch (toggleId)
+		{
+		case RPCActorToggleType.AddWolfSigmaMusicSource:
+			actor.addMusicSource("wolfsigma", actor.pos.addxy(0f, -75f), moveWithActor: false);
+			return;
+		case RPCActorToggleType.AddDrLightMusicSource:
+			actor.addMusicSource("drlight", actor.getCenterPos(), moveWithActor: false);
+			return;
+		case RPCActorToggleType.AddDrDopplerMusicSource:
+			actor.addMusicSource("drdoppler", actor.getCenterPos(), moveWithActor: false);
+			return;
+		case RPCActorToggleType.AddGoliathMusicSource:
+			actor.addMusicSource("goliath", actor.getCenterPos(), moveWithActor: true);
+			return;
+		case RPCActorToggleType.StartMechSelfDestruct:
+			if (actor is RideArmor ra)
+			{
+				ra.selfDestructTime = Global.spf;
+				return;
+			}
+			break;
+		}
+		switch (toggleId)
+		{
+		case RPCActorToggleType.ShakeCamera:
+			actor.shakeCamera();
+			break;
+		case RPCActorToggleType.ReverseRocketPunch:
+			if (actor is RocketPunchProj rpp)
+			{
+				rpp.reversed = true;
+			}
+			break;
+		}
+	}
+
+	public void sendRpc(ushort? netId, RPCActorToggleType toggleType)
+	{
+		if (netId.HasValue)
+		{
+			byte[] netIdBytes = BitConverter.GetBytes(netId.Value);
+			Global.serverClient?.rpc(this, netIdBytes[0], netIdBytes[1], (byte)toggleType);
+		}
+	}
+
+	public void sendRpcDamageCw(byte crackedWallId, byte damage)
+	{
+		Global.serverClient?.rpc(this, crackedWallId, damage, 2);
+	}
+
+	public void sendRpcDestroyCw(byte crackedWallId)
+	{
+		Global.serverClient?.rpc(this, crackedWallId, 0, 3);
+	}
+}

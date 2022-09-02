@@ -1,0 +1,64 @@
+namespace MMXOnline;
+
+public class FrostShieldProjGround : Projectile, IDamagable
+{
+	private float health = 4f;
+
+	public FrostShieldProjGround(Weapon weapon, Point pos, int xDir, Player player, ushort netProjId, bool rpc = false)
+		: base(weapon, pos, xDir, 0f, 2f, player, "frostshield_ground_start", 0, 0.5f, netProjId, player.ownedByLocalPlayer)
+	{
+		maxTime = 5f;
+		projId = 68;
+		destroyOnHit = true;
+		iceShield = true;
+		playSound("frostShield");
+		if (rpc)
+		{
+			rpcCreate(pos, player, netProjId, xDir);
+		}
+	}
+
+	public override void update()
+	{
+		base.update();
+		updateProjectileCooldown();
+	}
+
+	public void applyDamage(Player owner, int? weaponIndex, float damage, int? projId)
+	{
+		health -= damage;
+		if (health <= 0f)
+		{
+			destroySelf();
+		}
+	}
+
+	public bool canBeDamaged(int damagerAlliance, int? damagerPlayerId, int? projId)
+	{
+		return damagerAlliance != base.owner.alliance;
+	}
+
+	public bool canBeHealed(int healerAlliance)
+	{
+		return false;
+	}
+
+	public void heal(float healAmount, bool allowStacking = true)
+	{
+	}
+
+	public bool isInvincible(Player attacker, int? projId)
+	{
+		if (!projId.HasValue)
+		{
+			return true;
+		}
+		return !Damager.canDamageFrostShield(projId.Value);
+	}
+
+	public override void onDestroy()
+	{
+		base.onDestroy();
+		breakFreeze(base.owner);
+	}
+}

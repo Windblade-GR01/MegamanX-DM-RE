@@ -1,0 +1,72 @@
+namespace MMXOnline;
+
+public class NovaStrikeState : CharState
+{
+	private int leftOrRight;
+
+	private int upOrDown;
+
+	public NovaStrikeState()
+		: base("nova_strike_start", "", "", "")
+	{
+		superArmor = true;
+		immuneToWind = true;
+		invincible = true;
+	}
+
+	public override void update()
+	{
+		base.update();
+		CollideData hit;
+		if (sprite == "nova_strike_start")
+		{
+			if (character.isAnimOver())
+			{
+				if (base.player.input.isHeld("up", base.player))
+				{
+					upOrDown = -1;
+					sprite = "nova_strike_up";
+				}
+				else if (base.player.input.isHeld("down", base.player))
+				{
+					upOrDown = 1;
+					sprite = "nova_strike_down";
+				}
+				else
+				{
+					leftOrRight = 1;
+					sprite = "nova_strike";
+				}
+				character.playSound("speedBurnerCharged", forcePlay: false, sendRpc: true);
+				character.changeSpriteFromName(sprite, resetFrame: true);
+			}
+		}
+		else if (!character.tryMove(new Point(character.xDir * 350 * leftOrRight, 350 * upOrDown), out hit))
+		{
+			base.player.character.changeState(new Idle(), forceChange: true);
+		}
+		else if (character.flag != null)
+		{
+			base.player.character.changeState(new Idle(), forceChange: true);
+		}
+		else if (stateTime > 0.6f)
+		{
+			base.player.character.changeState(new Idle(), forceChange: true);
+		}
+	}
+
+	public override void onEnter(CharState oldState)
+	{
+		base.onEnter(oldState);
+		base.player.character.useGravity = false;
+		base.player.character.vel.y = 0f;
+		base.player.character.stopCharge();
+	}
+
+	public override void onExit(CharState newState)
+	{
+		base.onExit(newState);
+		base.player.character.yDir = 1;
+		base.player.character.useGravity = true;
+	}
+}

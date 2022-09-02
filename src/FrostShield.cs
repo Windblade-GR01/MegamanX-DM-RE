@@ -1,0 +1,41 @@
+using System.Collections.Generic;
+
+namespace MMXOnline;
+
+public class FrostShield : Weapon
+{
+	public FrostShield()
+	{
+		shootSounds = new List<string> { "frostShield", "frostShield", "frostShield", "frostShieldCharged" };
+		rateOfFire = 1f;
+		index = 23;
+		weaponBarBaseIndex = 23;
+		weaponBarIndex = weaponBarBaseIndex;
+		weaponSlotIndex = 23;
+		killFeedIndex = 46;
+		weaknessIndex = 18;
+	}
+
+	public override float getAmmoUsage(int chargeLevel)
+	{
+		if (chargeLevel != 3)
+		{
+			return 2f;
+		}
+		return 8f;
+	}
+
+	public override void getProjectile(Point pos, int xDir, Player player, float chargeLevel, ushort netProjId)
+	{
+		if (chargeLevel != 3f)
+		{
+			new FrostShieldProj(this, pos, xDir, player, netProjId);
+			return;
+		}
+		FrostShieldProjCharged cfs = new FrostShieldProjCharged(this, pos, xDir, player, netProjId);
+		if (player.character.ownedByLocalPlayer)
+		{
+			player.character.chargedFrostShield = cfs;
+		}
+	}
+}

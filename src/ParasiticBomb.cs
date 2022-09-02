@@ -1,0 +1,44 @@
+using System.Collections.Generic;
+
+namespace MMXOnline;
+
+public class ParasiticBomb : Weapon
+{
+	public static float carryRange = 120f;
+
+	public static float beeRange = 120f;
+
+	public ParasiticBomb()
+	{
+		shootSounds = new List<string> { "", "", "", "" };
+		rateOfFire = 1f;
+		index = 18;
+		weaponBarBaseIndex = 18;
+		weaponBarIndex = weaponBarBaseIndex;
+		weaponSlotIndex = 18;
+		killFeedIndex = 41;
+		weaknessIndex = 22;
+	}
+
+	public override void getProjectile(Point pos, int xDir, Player player, float chargeLevel, ushort netProjId)
+	{
+		if (chargeLevel != 3f)
+		{
+			player.character.playSound("buster");
+			new ParasiticBombProj(this, pos, xDir, player, netProjId);
+		}
+		else if (player.character.ownedByLocalPlayer && player.character.beeSwarm == null)
+		{
+			player.character.beeSwarm = new BeeSwarm(player.character);
+		}
+	}
+
+	public override float getAmmoUsage(int chargeLevel)
+	{
+		if (chargeLevel != 3)
+		{
+			return 1f;
+		}
+		return 2f;
+	}
+}

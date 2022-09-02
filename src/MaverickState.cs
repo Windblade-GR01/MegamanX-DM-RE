@@ -1,0 +1,391 @@
+using System.Collections.Generic;
+using System.Linq;
+
+namespace MMXOnline;
+
+public class MaverickState
+{
+	public string sprite;
+
+	public string defaultSprite;
+
+	public string transitionSprite;
+
+	public float stateTime;
+
+	public float framesJumpNotHeld;
+
+	public float flySoundTime;
+
+	public string enterSound;
+
+	public bool stopMoving;
+
+	public bool canEnterSelf = true;
+
+	public bool useGravity = true;
+
+	public Collider lastLeftWallCollider;
+
+	public Collider lastRightWallCollider;
+
+	public Wall lastLeftWall;
+
+	public Wall lastRightWall;
+
+	public Maverick maverick;
+
+	public MaverickStateConsecutiveData consecutiveData;
+
+	public bool hitLadder;
+
+	public float shootHeldTime;
+
+	public Player player => maverick?.player;
+
+	public Input input => maverick?.input;
+
+	public bool isAI => maverick.aiBehavior != MaverickAIBehavior.Control;
+
+	public MaverickState(string sprite, string transitionSprite = null)
+	{
+		this.sprite = (string.IsNullOrEmpty(transitionSprite) ? sprite : transitionSprite);
+		this.transitionSprite = transitionSprite;
+		defaultSprite = sprite;
+		stateTime = 0f;
+	}
+
+	public virtual bool canEnter(Maverick maverick)
+	{
+		if (!canEnterSelf && maverick.state.GetType() == GetType())
+		{
+			return false;
+		}
+		return true;
+	}
+
+	public virtual void onEnter(MaverickState oldState)
+	{
+		if (stopMoving)
+		{
+			maverick.stopMoving();
+		}
+		if (!string.IsNullOrEmpty(enterSound))
+		{
+			maverick.playSound(enterSound, forcePlay: false, sendRpc: true);
+		}
+		if (!useGravity)
+		{
+			maverick.useGravity = false;
+		}
+	}
+
+	public virtual void onExit(MaverickState newState)
+	{
+		if (!(this is MLand) && !(this is MEnter) && (newState is MIdle || newState is MFall))
+		{
+			maverick.aiCooldown = maverick.maxAICooldown;
+			if (player.isStriker())
+			{
+				maverick.autoExit = true;
+			}
+		}
+		if (!useGravity)
+		{
+			maverick.useGravity = true;
+		}
+	}
+
+	public bool inTransition()
+	{
+		if (!string.IsNullOrEmpty(transitionSprite) && sprite == transitionSprite && maverick?.sprite?.name != null)
+		{
+			return maverick.sprite.name.Contains(transitionSprite);
+		}
+		return false;
+	}
+
+	public virtual void update()
+	{
+		if (inTransition())
+		{
+			maverick.frameSpeed = 1f;
+			if (maverick.isAnimOver() && !Global.level.gameMode.isOver)
+			{
+				sprite = defaultSprite;
+				maverick.changeSpriteFromName(sprite, resetFrame: true);
+			}
+		}
+		stateTime += Global.spf;
+		if (!maverick.canClimbWall)
+		{
+			return;
+		}
+		CollideData lastLeftWallData = Global.level.checkCollisionActor(maverick, (0f - Global.spf) * 60f, 0f);
+		lastLeftWallCollider = lastLeftWallData?.collider;
+		if (lastLeftWallCollider != null && !lastLeftWallCollider.isClimbable)
+		{
+			lastLeftWallCollider = null;
+		}
+		lastLeftWall = lastLeftWallData?.gameObject as Wall;
+		CollideData lastRightWallData = Global.level.checkCollisionActor(maverick, Global.spf * 60f, 0f);
+		lastRightWallCollider = lastRightWallData?.collider;
+		if (lastRightWallCollider != null && !lastRightWallCollider.isClimbable)
+		{
+			lastRightWallCollider = null;
+		}
+		lastRightWall = lastRightWallData?.gameObject as Wall;
+		if (Global.level.movingPlatforms.Count <= 0)
+		{
+			return;
+		}
+		CollideData leftWallPlat = Global.level.checkCollisionActor(maverick, (0f - Global.spf) * 300f, 0f);
+		if (leftWallPlat?.gameObject is Wall)
+		{
+			Wall wall2 = leftWallPlat.gameObject as Wall;
+			if (wall2.isMoving)
+			{
+				maverick.move(wall2.deltaMove);
+				lastLeftWallCollider = wall2.collider;
+			}
+		}
+		CollideData rightWallPlat = Global.level.checkCollisionActor(maverick, Global.spf * 300f, 0f);
+		if (rightWallPlat?.gameObject is Wall)
+		{
+			Wall wall = rightWallPlat.gameObject as Wall;
+			if (wall.isMoving)
+			{
+				maverick.move(wall.deltaMove);
+				lastRightWallCollider = wall.collider;
+			}
+		}
+	}
+
+	public void landingCode()
+	{
+		if (maverick.isHeavy)
+		{
+			maverick.shakeCamera(sendRpc: true);
+			maverick.playSound("crash", forcePlay: false, sendRpc: true);
+		}
+		if (maverick is FlameMammoth fm)
+		{
+			new FlameMStompShockwave(fm.stompWeapon, fm.pos, fm.xDir, player, player.getNextActorNetId(), rpc: true);
+		}
+		maverick.dashSpeed = 1f;
+		maverick.changeState(new MLand(maverick.landingVelY));
+	}
+
+	public void airCode()
+	{
+		if (player == null || maverick == null)
+		{
+			return;
+		}
+		if (maverick.grounded)
+		{
+			landingCode();
+			return;
+		}
+		if (Global.level.checkCollisionActor(maverick, 0f, -1f) != null && maverick.vel.y < 0f)
+		{
+			maverick.vel.y = 0f;
+		}
+		Point move = new Point(0f, 0f);
+		MWallKick wallKick = this as MWallKick;
+		if (input.isHeld("left", player))
+		{
+			if (wallKick == null || wallKick.kickSpeed <= 0f)
+			{
+				move.x = (0f - maverick.getRunSpeed()) * maverick.getDashSpeed();
+				maverick.xDir = -1;
+			}
+		}
+		else if (input.isHeld("right", player) && (wallKick == null || wallKick.kickSpeed >= 0f))
+		{
+			move.x = maverick.getRunSpeed() * maverick.getDashSpeed();
+			maverick.xDir = 1;
+		}
+		flySoundCode();
+		if (maverick.canFly)
+		{
+			if (maverick.flightMeter > 0f)
+			{
+				if (input.isHeld("up", player))
+				{
+					if (maverick.pos.y > -5f)
+					{
+						move.y = (0f - maverick.getRunSpeed()) * maverick.getDashSpeed();
+					}
+				}
+				else if (input.isHeld("down", player))
+				{
+					move.y = maverick.getRunSpeed() * maverick.getDashSpeed();
+				}
+			}
+			else
+			{
+				move.y = maverick.getRunSpeed() * maverick.getDashSpeed();
+			}
+			if (!maverick.isUnderwater())
+			{
+				move.x *= 1.25f;
+			}
+			else
+			{
+				move.x *= 0.75f;
+				move.y *= 0.75f;
+				maverick.frameSpeed = 0.75f;
+			}
+			if (move.y != 0f)
+			{
+				if (sprite != "fall2")
+				{
+					sprite = "fall2";
+					maverick.changeSpriteFromName(sprite, resetFrame: false);
+				}
+			}
+			else if (sprite != "fall")
+			{
+				sprite = "fall";
+				maverick.changeSpriteFromName(sprite, resetFrame: false);
+			}
+		}
+		if (maverick.canClimb)
+		{
+			climbIfCheckClimbTrue();
+		}
+		if (move.magnitude > 0f)
+		{
+			maverick.move(move);
+		}
+		wallClimbCode();
+	}
+
+	public void climbIfCheckClimbTrue()
+	{
+		if (input.isHeld("up", player) && !(this is StingCClimb) && checkClimb())
+		{
+			if (maverick.grounded)
+			{
+				maverick.incPos(new Point(0f, -7.5f));
+			}
+			maverick.changeState(new StingCClimb());
+		}
+	}
+
+	public bool checkClimb()
+	{
+		Rect rect = maverick.collider.shape.getRect();
+		rect.x1 += 10f;
+		rect.x2 -= 10f;
+		rect.y1 += 15f;
+		rect.y2 -= 15f;
+		Shape shape = rect.getShape();
+		List<CollideData> ladders = Global.level.getTriggerList(maverick, 0f, 0f, null, typeof(Ladder));
+		List<CollideData> backwallZones = Global.level.getTriggerList(shape, typeof(BackwallZone));
+		if (ladders.Count > 0 || (backwallZones.Count > 0 && !backwallZones.Any((CollideData bw) => (bw.gameObject as BackwallZone).isExclusion)))
+		{
+			if (ladders.Count > 0)
+			{
+				hitLadder = true;
+			}
+			return true;
+		}
+		return false;
+	}
+
+	public void flySoundCode()
+	{
+		if (!maverick.canFly)
+		{
+			return;
+		}
+		flySoundTime -= Global.spf;
+		if (flySoundTime < 0f)
+		{
+			flySoundTime = 0.5f;
+			if (!maverick.isUnderwater())
+			{
+				maverick.playSound("stormeFlap", forcePlay: false, sendRpc: true);
+			}
+		}
+	}
+
+	public void wallClimbCode()
+	{
+		if (!maverick.canClimbWall)
+		{
+			return;
+		}
+		if ((input.isPressed("left", player) && !player.isAI) || (input.isHeld("left", player) && (maverick.vel.y > -150f || lastLeftWallCollider == null)))
+		{
+			if (lastLeftWallCollider != null)
+			{
+				maverick.changeState(new MWallSlide(-1, lastLeftWall));
+			}
+		}
+		else if (((input.isPressed("right", player) && !player.isAI) || (input.isHeld("right", player) && (maverick.vel.y > -150f || lastRightWallCollider == null))) && lastRightWallCollider != null)
+		{
+			maverick.changeState(new MWallSlide(1, lastRightWall));
+		}
+	}
+
+	public void commonGroundCode()
+	{
+		if (!maverick.grounded)
+		{
+			maverick.changeState(new MFall());
+		}
+	}
+
+	public void groundCode()
+	{
+		commonGroundCode();
+		if (maverick.isAttacking())
+		{
+			return;
+		}
+		if (input.isPressed("jump", player) && !maverick.canFly)
+		{
+			maverick.changeState(new MJumpStart());
+		}
+		else if (input.isPressed("up", player) && maverick.canFly)
+		{
+			maverick.stopMoving();
+			maverick.incPos(new Point(0f, -10f));
+			maverick.changeState(new MFall());
+		}
+		else if (input.isPressed("taunt", player))
+		{
+			maverick.changeState(new MTaunt());
+		}
+		else if (player.input.isPressed("down", player) && maverick.canClimb)
+		{
+			maverick.checkLadderDown = true;
+			List<CollideData> ladders = Global.level.getTriggerList(maverick, 0f, 1f, null, typeof(Ladder));
+			if (ladders.Count > 0)
+			{
+				Rect rect = ladders[0].collider.shape.getRect();
+				float snapX = (rect.x1 + rect.x2) / 2f;
+				float xDist = snapX - maverick.pos.x;
+				if (MathF.Abs(xDist) < 10f && Global.level.checkCollisionActor(maverick, xDist, 30f) == null)
+				{
+					maverick.changeState(new StingCClimb());
+					maverick.move(new Point(0f, 30f), useDeltaTime: false);
+					player.character.stopCamUpdate = true;
+					maverick.changePos(new Point(snapX, maverick.pos.y));
+					if (maverick.player == Global.level.mainPlayer)
+					{
+						Global.level.lerpCamTime = 0.25f;
+					}
+				}
+			}
+			maverick.checkLadderDown = false;
+		}
+		else if (maverick.canClimb)
+		{
+			climbIfCheckClimbTrue();
+		}
+	}
+}

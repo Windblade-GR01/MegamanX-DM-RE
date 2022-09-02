@@ -1,0 +1,2500 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Newtonsoft.Json;
+using SFML.Graphics;
+using SFML.System;
+
+namespace MMXOnline;
+
+public class GameMode
+{
+	public const string Deathmatch = "deathmatch";
+
+	public const string TeamDeathmatch = "team deathmatch";
+
+	public const string CTF = "ctf";
+
+	public const string ControlPoint = "control point";
+
+	public const string Elimination = "elimination";
+
+	public const string TeamElimination = "team elimination";
+
+	public const string KingOfTheHill = "king of the hill";
+
+	public static List<string> allGameModes = new List<string> { "deathmatch", "team deathmatch", "ctf", "king of the hill", "control point", "elimination", "team elimination" };
+
+	public const int blueAlliance = 0;
+
+	public const int redAlliance = 1;
+
+	public const int neutralAlliance = 2;
+
+	public bool isTeamMode;
+
+	public float overTime;
+
+	public float secondsBeforeLeave = 7f;
+
+	public float? remainingTime;
+
+	public float? startTimeLimit;
+
+	public int playingTo;
+
+	public bool drawingScoreboard;
+
+	public bool noContest;
+
+	public int redPoints;
+
+	public int bluePoints;
+
+	public VoteKick currentVoteKick;
+
+	public float voteKickCooldown;
+
+	public string dpsString;
+
+	public Level level;
+
+	public float eliminationTime;
+
+	public float localElimTimeInc;
+
+	public byte virusStarted;
+
+	public byte safeZoneSpawnIndex;
+
+	public RPCMatchOverResponse matchOverResponse;
+
+	public int lastTimeInt;
+
+	public float periodicHostSyncTime;
+
+	public float syncValueTime;
+
+	private bool changedEndMenuOnce;
+
+	private bool changedEndMenuOnceHost;
+
+	public ChatMenu chatMenu;
+
+	public List<KillFeedEntry> killFeed = new List<KillFeedEntry>();
+
+	public List<string> killFeedHistory = new List<string>();
+
+	private float flashTime;
+
+	private float flashCooldown;
+
+	public float hudErrorMsgTime;
+
+	private string hudErrorMsg;
+
+	public Player hudTopLeftPlayer;
+
+	public Player hudTopRightPlayer;
+
+	public Player hudLeftPlayer;
+
+	public Player hudRightPlayer;
+
+	public Player hudBotLeftPlayer;
+
+	public Player hudBotRightPlayer;
+
+	private bool hudPositionsAssigned;
+
+	private bool loggedStatsOnce;
+
+	public Point safeZonePoint => level.spawnPoints[safeZoneSpawnIndex].pos;
+
+	public Rect safeZoneRect
+	{
+		get
+		{
+			if (virusStarted == 0)
+			{
+				return new Rect(0f, 0f, level.width, level.height);
+			}
+			if (virusStarted == 1)
+			{
+				float t2 = eliminationTime - startTimeLimit.Value;
+				if (t2 < 0f)
+				{
+					t2 = 0f;
+				}
+				float timePct2 = t2 / 60f;
+				return new Rect(timePct2 * (safeZonePoint.x - 150f), timePct2 * (safeZonePoint.y - 112f), (float)level.width - timePct2 * ((float)level.width - (safeZonePoint.x + 150f)), (float)level.height - timePct2 * ((float)level.height - (safeZonePoint.y + 112f)));
+			}
+			if (virusStarted == 2)
+			{
+				float t = eliminationTime - startTimeLimit.Value - 60f;
+				if (t < 0f)
+				{
+					t = 0f;
+				}
+				float timePct = t / 300f;
+				return new Rect(safeZonePoint.x - 150f + timePct * 150f, safeZonePoint.y - 112f + timePct * 112f, safeZonePoint.x + 150f - timePct * 150f, safeZonePoint.y + 112f - timePct * 112f);
+			}
+			return new Rect(safeZonePoint.x, safeZonePoint.y, safeZonePoint.x, safeZonePoint.y);
+		}
+	}
+
+	public bool isOver => matchOverResponse != null;
+
+	public Player mainPlayer => level?.mainPlayer;
+
+	public static bool isStringTeamMode(string selectedGameMode)
+	{
+		switch (selectedGameMode)
+		{
+		case "ctf":
+		case "team deathmatch":
+		case "control point":
+		case "team elimination":
+		case "king of the hill":
+			return true;
+		default:
+			return false;
+		}
+	}
+
+	public static string abbreviatedMode(string mode)
+	{
+		return mode switch
+		{
+			"team deathmatch" => "tdm", 
+			"ctf" => "ctf", 
+			"control point" => "cp", 
+			"elimination" => "elim", 
+			"team elimination" => "t.elim", 
+			"king of the hill" => "koth", 
+			_ => "dm", 
+		};
+	}
+
+	public bool useTeamSpawns()
+	{
+		if (!(this is CTF) && !(this is ControlPoints))
+		{
+			return this is KingOfTheHill;
+		}
+		return true;
+	}
+
+	public float getAmmoModifier()
+	{
+		return 1f;
+	}
+
+	public static void getAllianceCounts(List<Player> players, out int redCount, out int blueCount)
+	{
+		redCount = players.Count((Player p) => p.alliance == 1 && !p.isSpectator);
+		blueCount = players.Count((Player p) => p.alliance == 0 && !p.isSpectator);
+	}
+
+	public static void getAllianceCounts(List<ServerPlayer> players, out int redCount, out int blueCount)
+	{
+		redCount = players.Count((ServerPlayer p) => p.alliance == 1 && !p.isSpectator);
+		blueCount = players.Count((ServerPlayer p) => p.alliance == 0 && !p.isSpectator);
+	}
+
+	public GameMode(Level level, int? timeLimit)
+	{
+		this.level = level;
+		if (timeLimit.HasValue)
+		{
+			remainingTime = timeLimit.Value * 60;
+			startTimeLimit = remainingTime;
+		}
+		chatMenu = new ChatMenu();
+	}
+
+	private static List<ChatEntry> getTestChatHistory()
+	{
+		List<ChatEntry> test = new List<ChatEntry>();
+		for (int i = 0; i < 30; i++)
+		{
+			test.Add(new ChatEntry("chat entry " + i, "gm19", null, alwaysShow: false));
+		}
+		return test;
+	}
+
+	public virtual void update()
+	{
+		Helpers.decrementTime(ref hudErrorMsgTime);
+		if (Global.isHost)
+		{
+			if (level.isNon1v1Elimination() && remainingTime.Value <= 0f && virusStarted < 3)
+			{
+				virusStarted++;
+				if (virusStarted == 1)
+				{
+					remainingTime = 60f;
+				}
+				else if (virusStarted == 2)
+				{
+					remainingTime = 300f;
+				}
+			}
+		}
+		else if (level.isNon1v1Elimination())
+		{
+			if (localElimTimeInc < 1f)
+			{
+				eliminationTime += Global.spf;
+				localElimTimeInc += Global.spf;
+			}
+			float phase1Time = startTimeLimit.Value;
+			float phase2Time = startTimeLimit.Value + 60f;
+			if (eliminationTime <= phase1Time)
+			{
+				virusStarted = 0;
+			}
+			else if (eliminationTime >= phase1Time && eliminationTime < phase2Time)
+			{
+				virusStarted = 1;
+			}
+			else if (eliminationTime >= phase2Time)
+			{
+				virusStarted = 2;
+			}
+		}
+		if (currentVoteKick != null)
+		{
+			currentVoteKick.update();
+		}
+		if (voteKickCooldown > 0f)
+		{
+			voteKickCooldown -= Global.spf;
+			if (voteKickCooldown < 0f)
+			{
+				voteKickCooldown = 0f;
+			}
+		}
+		if (level.mainPlayer.isSpectator && !Menu.inMenu)
+		{
+			if (Global.input.isPressedMenu("left"))
+			{
+				level.specPlayer = level.getNextSpecPlayer(-1);
+			}
+			else if (Global.input.isPressedMenu("right"))
+			{
+				level.specPlayer = level.getNextSpecPlayer(1);
+			}
+		}
+		for (int i = this.killFeed.Count - 1; i >= 0; i--)
+		{
+			KillFeedEntry killFeed = this.killFeed[i];
+			killFeed.time += Global.spf;
+			if (killFeed.time > 8f)
+			{
+				this.killFeed.Remove(killFeed);
+			}
+		}
+		checkIfWin();
+		if (Global.isHost && Global.serverClient != null)
+		{
+			periodicHostSyncTime += Global.spf;
+			if (periodicHostSyncTime >= 0.5f)
+			{
+				periodicHostSyncTime = 0f;
+				RPC.periodicHostSync.sendRpc();
+			}
+			if (Global.level.movingPlatforms.Count > 0)
+			{
+				syncValueTime += Global.spf;
+				if (syncValueTime > 0.06f)
+				{
+					syncValueTime = 0f;
+					RPC.syncValue.sendRpc(Global.level.syncValue);
+				}
+			}
+		}
+		if ((Global.level.mainPlayer.isAxl || Global.level.mainPlayer.isDisguisedAxl) && Options.main.useMouseAim && overTime < secondsBeforeLeave && !Menu.inMenu && !Global.level.mainPlayer.isSpectator)
+		{
+			Global.window.SetMouseCursorVisible(visible: false);
+			Global.window.SetMouseCursorGrabbed(grabbed: true);
+			Global.isMouseLocked = true;
+		}
+		else
+		{
+			Global.window.SetMouseCursorVisible(visible: true);
+			Global.window.SetMouseCursorGrabbed(grabbed: false);
+			Global.isMouseLocked = false;
+		}
+		if (!isOver)
+		{
+			if (remainingTime.HasValue && Global.isHost)
+			{
+				byte[] timeBytes = BitConverter.GetBytes((ushort)MathF.Round(remainingTime.Value));
+				int elimTime = MathF.Round(eliminationTime);
+				byte[] elimTimeBytes = BitConverter.GetBytes((ushort)elimTime);
+				if (remainingTime > 0f)
+				{
+					remainingTime -= Global.spf;
+					eliminationTime += Global.spf;
+					if (remainingTime <= 0f)
+					{
+						remainingTime = 0f;
+						if (elimTime > 0)
+						{
+							Global.serverClient?.rpc(RPC.syncGameTime, 0, 0, elimTimeBytes[0], elimTimeBytes[1]);
+						}
+						else
+						{
+							Global.serverClient?.rpc(RPC.syncGameTime, default(byte), default(byte));
+						}
+					}
+				}
+				if (remainingTime.Value < (float)lastTimeInt)
+				{
+					if (remainingTime.Value <= 10f)
+					{
+						Global.playSound("tick");
+					}
+					if (elimTime > 0)
+					{
+						Global.serverClient?.rpc(RPC.syncGameTime, timeBytes[0], timeBytes[1], elimTimeBytes[0], elimTimeBytes[1]);
+					}
+					else
+					{
+						Global.serverClient?.rpc(RPC.syncGameTime, timeBytes[0], timeBytes[1]);
+					}
+				}
+				lastTimeInt = MathF.Floor(remainingTime.Value);
+			}
+			else if (level.isNon1v1Elimination() && !Global.isHost)
+			{
+				remainingTime -= Global.spf;
+			}
+		}
+		bool isWarpIn = level.mainPlayer.character != null && level.mainPlayer.character.isWarpIn();
+		if (!Menu.inMenu && !isOver && ((level.mainPlayer.warpedIn && !isWarpIn) || Global.level.mainPlayer.isSpectator) && Global.input.isPressedMenu("menuenter") && !chatMenu.recentlyExited)
+		{
+			level.mainPlayer.character?.resetToggle();
+			Menu.change(new InGameMainMenu());
+		}
+		else if (Menu.inMenu && !isOver && Global.input.isPressedMenu("menuenter"))
+		{
+			Menu.exit();
+		}
+	}
+
+	public void checkIfWin()
+	{
+		if (!isOver)
+		{
+			if (Global.isHost)
+			{
+				checkIfWinLogic();
+				if (noContest)
+				{
+					matchOverResponse = new RPCMatchOverResponse
+					{
+						winningAlliances = new HashSet<int>(),
+						winMessage = "No contest!",
+						loseMessage = "No contest!",
+						loseMessage2 = "Host ended match."
+					};
+				}
+				if (isOver)
+				{
+					onMatchOver();
+					Global.serverClient?.rpc(RPC.matchOver, JsonConvert.SerializeObject(matchOverResponse));
+				}
+			}
+			return;
+		}
+		overTime += Global.spf;
+		if (!(overTime > secondsBeforeLeave))
+		{
+			return;
+		}
+		if (Global.serverClient != null)
+		{
+			if (Global.isHost)
+			{
+				if (!changedEndMenuOnceHost)
+				{
+					changedEndMenuOnceHost = true;
+					Menu.change(new HostMenu(null, level.server, isOffline: false, level.server.isLAN));
+				}
+			}
+			else if (!changedEndMenuOnce)
+			{
+				changedEndMenuOnce = true;
+				level.nextMatchScm = new SelectCharacterMenu(null, level.is1v1(), isOffline: false, isInGame: true, isInGameEndSelect: true, level.gameMode.isTeamMode, Global.isHost, delegate
+				{
+				});
+				Menu.change(level.nextMatchScm);
+			}
+		}
+		else if (Global.input.isPressedMenu("menuenter"))
+		{
+			Global.leaveMatchSignal = new LeaveMatchSignal(LeaveMatchScenario.MatchOver, null, null, null);
+		}
+	}
+
+	public virtual void checkIfWinLogic()
+	{
+	}
+
+	public void checkIfWinLogicTeams()
+	{
+		bool redWins = false;
+		bool blueWins = false;
+		bool stalemate = false;
+		if (remainingTime <= 0f)
+		{
+			if (this is CTF && (level.redFlag.pickedUpOnce || level.blueFlag.pickedUpOnce))
+			{
+				return;
+			}
+			if (redPoints > bluePoints)
+			{
+				redWins = true;
+			}
+			else if (redPoints < bluePoints)
+			{
+				blueWins = true;
+			}
+			else
+			{
+				stalemate = true;
+			}
+		}
+		if (redPoints >= playingTo)
+		{
+			redWins = true;
+		}
+		else if (bluePoints >= playingTo)
+		{
+			blueWins = true;
+		}
+		if (redWins)
+		{
+			matchOverResponse = new RPCMatchOverResponse
+			{
+				winningAlliances = new HashSet<int> { 1 },
+				winMessage = "Victory! Red wins",
+				loseMessage = "You lost!",
+				loseMessage2 = "Red team wins"
+			};
+		}
+		else if (blueWins)
+		{
+			matchOverResponse = new RPCMatchOverResponse
+			{
+				winningAlliances = new HashSet<int> { 0 },
+				winMessage = "Victory! Blue wins",
+				loseMessage = "You lost!",
+				loseMessage2 = "Blue team wins"
+			};
+		}
+		else if (stalemate)
+		{
+			matchOverResponse = new RPCMatchOverResponse
+			{
+				winningAlliances = new HashSet<int>(),
+				winMessage = "Stalemate!",
+				loseMessage = "Stalemate!"
+			};
+		}
+	}
+
+	public virtual void render()
+	{
+		if (level.mainPlayer == null)
+		{
+			return;
+		}
+		Character c = level.mainPlayer.character;
+		if (c != null)
+		{
+			Player p = c.player;
+			if (c.isZooming() && !c.isZoomOutPhase1Done)
+			{
+				Point charPos = c.getCenterPos();
+				float xOff = p.axlScopeCursorWorldPos.x - level.camCenterX;
+				float yOff = p.axlScopeCursorWorldPos.y - level.camCenterY;
+				c.getAxlBulletPos();
+				Point scopePos = c.getAxlScopePos();
+				Point hitPos = c.getCorrectedCursorPos();
+				Point hitPos2 = c.getFirstHitPos(p.adjustedZoomRange, 0f, ignoreDamagables: true).hitPos;
+				if (hitPos2.distanceTo(charPos) < hitPos.distanceTo(charPos))
+				{
+					hitPos = hitPos2;
+				}
+				if (!c.isZoomingOut && !c.isZoomingIn)
+				{
+					Color laserColor = new Color(byte.MaxValue, 0, 0, 160);
+					DrawWrappers.DrawLine(scopePos.x, scopePos.y, hitPos.x, hitPos.y, laserColor, 2f, 1000000L);
+					DrawWrappers.DrawCircle(hitPos.x, hitPos.y, 2f, filled: true, laserColor, 1f, 1000000L);
+					if (c.ownedByLocalPlayer && Global.level.isSendMessageFrame())
+					{
+						RPC.syncAxlScopePos.sendRpc(p.id, isZooming: true, scopePos, hitPos);
+					}
+				}
+				Point cursorPos = new Point((float)Global.halfScreenW + xOff / (float)Global.viewSize, (float)Global.halfScreenH + yOff / (float)Global.viewSize);
+				string scopeSprite = "scope";
+				if (c.hasScopedTarget())
+				{
+					scopeSprite = "scope2";
+				}
+				Global.sprites[scopeSprite].drawToHUD(0, cursorPos.x, cursorPos.y);
+				DrawWrappers.DrawRect(cursorPos.x - 298f, cursorPos.y - 224f, cursorPos.x + 298f, cursorPos.y - 112f, filled: true, Color.Black, 1f, 1000000L, isWorldPos: false);
+				DrawWrappers.DrawRect(cursorPos.x - 298f, cursorPos.y + 112f, cursorPos.x + 298f, cursorPos.y + 224f, filled: true, Color.Black, 1f, 1000000L, isWorldPos: false);
+				DrawWrappers.DrawRect(cursorPos.x - 298f, cursorPos.y - 112f, cursorPos.x - 149f, cursorPos.y + 112f, filled: true, Color.Black, 1f, 1000000L, isWorldPos: false);
+				DrawWrappers.DrawRect(cursorPos.x + 149f, cursorPos.y - 112f, cursorPos.x + 298f, cursorPos.y + 112f, filled: true, Color.Black, 1f, 1000000L, isWorldPos: false);
+				DrawWrappers.DrawCircle(charPos.x, charPos.y, p.zoomRange, filled: false, Color.Red, 1f, 1000000L, isWorldPos: true, Color.Red, 250u);
+				if (!c.isZoomingIn && !c.isZoomingOut)
+				{
+					int zoomChargePercent = MathF.Round(c.zoomCharge * 100f);
+					if (Options.main.textQuality == 0)
+					{
+						zoomChargePercent -= zoomChargePercent % 10;
+					}
+					DrawWrappers.DrawText(zoomChargePercent + "%", cursorPos.x + 5f, cursorPos.y + 5f, Alignment.Left, outline: true, 6u, Color.White, Color.Black, Text.Styles.Regular, 1f, isWorldPos: false, 1000000L);
+				}
+				Helpers.decrementTime(ref flashCooldown);
+				if (c.renderEffects.ContainsKey(RenderEffectType.Hit) && flashTime == 0f && flashCooldown == 0f)
+				{
+					flashTime = 0.075f;
+				}
+				if (flashTime > 0f)
+				{
+					float th = 2f;
+					DrawWrappers.DrawRect(th, th, 298f - th, 224f - th, filled: false, Color.Red, th, 1000000L, isWorldPos: false, Color.Red);
+					flashTime -= Global.spf;
+					if (flashTime < 0f)
+					{
+						flashTime = 0f;
+						flashCooldown = 0.15f;
+					}
+				}
+			}
+			else if (c.isAnyZoom() && Global.level.isSendMessageFrame())
+			{
+				RPC.syncAxlScopePos.sendRpc(p.id, isZooming: false, default(Point), default(Point));
+			}
+		}
+		if (!Global.level.mainPlayer.isSpectator)
+		{
+			renderHealthAndWeapons();
+			if (!Global.level.is1v1())
+			{
+				Global.sprites["hud_scrap"].drawToHUD(0, 4f, 138f);
+				Helpers.drawTextStd("x" + Global.level.mainPlayer.scrap, 17f, 140f, Alignment.Left, outline: true, 24u, null, null, Text.Styles.Regular, null, matchAlliance: true);
+			}
+			if (level.mainPlayer.weapons.Count > 1)
+			{
+				drawWeaponSwitchHUD();
+			}
+		}
+		if (!Global.level.is1v1())
+		{
+			drawKillFeed();
+		}
+		drawTopHUD();
+		if (Global.level.isTraining())
+		{
+			drawDpsIfSet(40);
+		}
+		if (isOver)
+		{
+			drawWinScreen();
+		}
+		else
+		{
+			int startY = (Options.main.showFPS ? 201 : 208);
+			if (!Menu.inMenu && !Global.hideMouse && Options.main.showInGameMenuHUD && !shouldDrawRadar())
+			{
+				Helpers.drawTextStd(Helpers.controlText("[ESC]: Menu"), 293f, startY, Alignment.Right, outline: true, 18u, null, null, Text.Styles.Regular, null, matchAlliance: true);
+				Helpers.drawTextStd(Helpers.controlText("[TAB]: Score"), 293f, startY + 7, Alignment.Right, outline: true, 18u, null, null, Text.Styles.Regular, null, matchAlliance: true);
+			}
+			drawRespawnHUD();
+		}
+		drawingScoreboard = false;
+		if (!Menu.inControlMenu && level.mainPlayer.input.isHeldMenu("scoreboard"))
+		{
+			drawingScoreboard = true;
+			drawScoreboard();
+		}
+		if (level.isAfkWarn())
+		{
+			Helpers.drawTextStd("Warning: Time before AFK Kick: " + Global.level.afkWarnTimeAmount(), Global.halfScreenW - 2, 50f, Alignment.Center, outline: true, 24u, null, null, Text.Styles.Regular, null, matchAlliance: true);
+		}
+		else if (Global.serverClient != null && Global.serverClient.isLagging() && hudErrorMsgTime == 0f)
+		{
+			Helpers.drawTextStd(Helpers.controlText("Connectivity issues detected."), Global.halfScreenW - 2, 50f, Alignment.Center, outline: true, 24u, null, null, Text.Styles.Regular, null, matchAlliance: true);
+		}
+		else if (hudErrorMsgTime > 0f)
+		{
+			Helpers.drawTextStd(hudErrorMsg, Global.halfScreenW - 2, 50f, Alignment.Center, outline: true, 24u, null, null, Text.Styles.Regular, null, matchAlliance: true);
+		}
+		if (currentVoteKick != null)
+		{
+			currentVoteKick.render();
+		}
+		else if (level.mainPlayer.isSpectator && !Menu.inMenu)
+		{
+			if (level.specPlayer == null)
+			{
+				Helpers.drawTextStd("Now spectating: (No player to spectate)", Global.halfScreenW, 190f, Alignment.Center, outline: true, 24u, null, null, Text.Styles.Regular, null, matchAlliance: true);
+			}
+			else
+			{
+				string deadMsg = ((level.specPlayer.character == null) ? " (dead)" : "");
+				Helpers.drawTextStd("Now spectating: " + level.specPlayer.name + deadMsg, Global.halfScreenW, 180f, Alignment.Center, outline: true, 24u, null, null, Text.Styles.Regular, null, matchAlliance: true);
+				Helpers.drawTextStd("Left/Right: Change Spectated Player", Global.halfScreenW, 190f, Alignment.Center, outline: true, 24u, null, null, Text.Styles.Regular, null, matchAlliance: true);
+			}
+		}
+		else if (level.mainPlayer.aiTakeover)
+		{
+			Helpers.drawTextStd("AI Takeover active. Press F12 to stop.", Global.halfScreenW, 190f, Alignment.Center, outline: true, 24u, null, null, Text.Styles.Regular, null, matchAlliance: true);
+		}
+		else if (level.mainPlayer.isDisguisedAxl)
+		{
+			Helpers.drawTextStd("Disguised as " + level.mainPlayer.disguise.targetName, Global.halfScreenW, 190f, Alignment.Center, outline: true, 24u, null, null, Text.Styles.Regular, null, matchAlliance: true);
+		}
+		else if (level.mainPlayer.isPuppeteer() && level.mainPlayer.currentMaverick != null && level.mainPlayer.weapon is MaverickWeapon mw)
+		{
+			Helpers.drawTextStd(Helpers.controlText("Controlling " + mw.displayName), Global.halfScreenW, 190f, Alignment.Center, outline: true, 24u, null, null, Text.Styles.Regular, null, matchAlliance: true);
+		}
+		drawDiagnostics();
+		if (Global.level.mainPlayer.isAxl)
+		{
+			_ = Global.level.mainPlayer.character;
+		}
+		if (level.mainPlayer.isX && level.mainPlayer.hasHelmetArmor(2))
+		{
+			Player mostRecentlyScanned = null;
+			foreach (Player player in level.players)
+			{
+				if (player.tagged && player.character != null)
+				{
+					mostRecentlyScanned = player;
+					break;
+				}
+			}
+			if (mostRecentlyScanned != null)
+			{
+				drawObjectiveNavpoint(mostRecentlyScanned.name, mostRecentlyScanned.character.getCenterPos());
+			}
+		}
+		if (level.isNon1v1Elimination() && virusStarted > 0)
+		{
+			drawObjectiveNavpoint("Safe Zone", safeZonePoint);
+		}
+		if (shouldDrawRadar() && !Menu.inMenu)
+		{
+			drawRadar();
+		}
+		if (!level.mainPlayer.isX || !(level.mainPlayer.character?.charState is XReviveStart xrs))
+		{
+			return;
+		}
+		Character character = level.mainPlayer.character;
+		float boxHeight = xrs.boxHeight;
+		float boxEndY = 219f;
+		float boxStartY = boxEndY - boxHeight;
+		if (character.pos.y - level.camCenterY > 0f)
+		{
+			boxStartY = 5f;
+			boxEndY = 5f + boxHeight;
+			boxStartY += xrs.boxOffset;
+			boxEndY += xrs.boxOffset;
+		}
+		else
+		{
+			boxStartY -= xrs.boxOffset;
+			boxEndY -= xrs.boxOffset;
+		}
+		DrawWrappers.DrawRect(5f, boxStartY, 293f, boxEndY, filled: true, new Color(0, 0, 0, 224), 0f, 1000000L, isWorldPos: false);
+		Helpers.drawTextStd(xrs.dialogLine1, 55f, boxStartY + boxHeight * 0.3f, Alignment.Left, outline: true, 22u);
+		Helpers.drawTextStd(xrs.dialogLine2, 55f, boxStartY + boxHeight * 0.55f, Alignment.Left, outline: true, 22u);
+		if (xrs.dialogLine1.Length > 0)
+		{
+			int index = 0;
+			if (xrs.state == 1 || xrs.state == 3)
+			{
+				index = (Global.isOnFrameCycle(15) ? 1 : 0);
+			}
+			Global.sprites["drlight_portrait"].drawToHUD(index, 15f, boxStartY + boxHeight * 0.5f);
+		}
+	}
+
+	public void setHUDErrorMessage(Player player, string message, bool playSound = true)
+	{
+		if (player == level.mainPlayer && hudErrorMsgTime == 0f)
+		{
+			hudErrorMsg = message;
+			hudErrorMsgTime = 2f;
+			if (playSound)
+			{
+				Global.playSound("error");
+			}
+		}
+	}
+
+	public bool shouldDrawRadar()
+	{
+		if (level.is1v1())
+		{
+			return false;
+		}
+		if (level.mainPlayer == null)
+		{
+			return false;
+		}
+		if (level.mainPlayer.isX && level.mainPlayer.hasHelmetArmor(3))
+		{
+			return true;
+		}
+		if (level.mainPlayer.isAxl && level.boundBlasterAltProjs.Any((BoundBlasterAltProj b) => b.state == 1))
+		{
+			return true;
+		}
+		if (level.mainPlayer.isSigma && level.mainPlayer.currentMaverick == null && (level.mainPlayer.isPuppeteer() || level.mainPlayer.isSummoner()))
+		{
+			return level.mainPlayer.mavericks.Count > 0;
+		}
+		if (level.mainPlayer.isSigma && level.mainPlayer.currentMaverick != null)
+		{
+			if (level.mainPlayer.isPuppeteer())
+			{
+				return level.mainPlayer.health > 0f;
+			}
+			if (level.mainPlayer.isSummoner())
+			{
+				return level.mainPlayer.mavericks.Count > 1;
+			}
+		}
+		return false;
+	}
+
+	private void drawRadar()
+	{
+		List<Point> revealedSpots = new List<Point>();
+		float revealedRadius;
+		if (level.mainPlayer.isX)
+		{
+			revealedSpots.Add(new Point(level.camX + (float)(Global.viewScreenW / 2u), level.camY + (float)(Global.viewScreenH / 2u)));
+			revealedRadius = (float)Global.viewScreenW * 1.5f;
+		}
+		else if (level.mainPlayer.isSigma)
+		{
+			foreach (Maverick maverick in level.mainPlayer.mavericks)
+			{
+				if (maverick != level.mainPlayer.currentMaverick || level.mainPlayer.isAlivePuppeteer())
+				{
+					revealedSpots.Add(maverick.pos);
+				}
+			}
+			revealedRadius = (float)Global.viewScreenW * 0.5f;
+		}
+		else
+		{
+			foreach (BoundBlasterAltProj bbAltProj in level.boundBlasterAltProjs)
+			{
+				revealedSpots.Add(bbAltProj.pos);
+			}
+			revealedRadius = Global.viewScreenW;
+		}
+		Global.radarRenderTexture.Clear(Color.Transparent);
+		RenderStates states = new RenderStates(Global.radarRenderTexture.Texture);
+		states.BlendMode = new BlendMode(BlendMode.Factor.SrcColor, BlendMode.Factor.Zero, BlendMode.Equation.Add);
+		float scaleW = level.scaleW;
+		float scaleH = level.scaleH;
+		float scaledW = level.scaledW;
+		float scaledH = level.scaledH;
+		float radarX = 292f - scaledW;
+		float radarY = 218f - scaledH;
+		RectangleShape rect = new RectangleShape(new Vector2f(scaledW * 4f, scaledH * 4f));
+		rect.Position = new Vector2f(0f, 0f);
+		rect.FillColor = new Color(0, 0, 0, 224);
+		Global.radarRenderTexture.Draw(rect, states);
+		float camStartX = level.camX * scaleW;
+		float camStartY = level.camY * scaleH;
+		float camEndX = (level.camX + (float)Global.viewScreenW) * scaleW;
+		float camEndY = (level.camY + (float)Global.viewScreenH) * scaleH;
+		foreach (Point item in revealedSpots)
+		{
+			float pxPos = item.x * scaleW * 4f;
+			float pyPos = item.y * scaleH * 4f;
+			float radius = revealedRadius * scaleW * 4f;
+			CircleShape circle1 = new CircleShape(radius);
+			circle1.FillColor = new Color(128, 128, 128, 192);
+			circle1.Position = new Vector2f(pxPos - radius, pyPos - radius);
+			Global.radarRenderTexture.Draw(circle1, states);
+		}
+		Global.radarRenderTexture.Display();
+		SFML.Graphics.Sprite sprite = new SFML.Graphics.Sprite(Global.radarRenderTexture.Texture);
+		sprite.Position = new Vector2f(radarX, radarY);
+		sprite.Scale = new Vector2f(0.25f, 0.25f);
+		Global.window.SetView(DrawWrappers.hudView);
+		Global.window.Draw(sprite);
+		if (level.mainPlayer.isSigma)
+		{
+			foreach (Maverick maverick2 in level.mainPlayer.mavericks)
+			{
+				if (maverick2 != level.mainPlayer.currentMaverick || level.mainPlayer.isAlivePuppeteer())
+				{
+					float xPos2 = maverick2.pos.x * scaleW;
+					float yPos2 = maverick2.pos.y * scaleH;
+					DrawWrappers.DrawCircle(radarX + xPos2, radarY + yPos2, 0.75f, filled: true, new Color(byte.MaxValue, 128, 0), 0f, 1000000L, isWorldPos: false);
+				}
+			}
+		}
+		foreach (Player player in level.nonSpecPlayers())
+		{
+			if (player.character == null || player.character.isStealthy(level.mainPlayer.alliance) || (player.isMainPlayer && player.isDead))
+			{
+				continue;
+			}
+			float xPos = player.character.pos.x * scaleW;
+			float yPos = player.character.pos.y * scaleH;
+			Color color = (player.isMainPlayer ? Color.Green : ((player.alliance != level.mainPlayer.alliance) ? Color.Red : Color.Yellow));
+			if (xPos < 0f || xPos > scaledW || yPos < 0f || yPos > scaledH)
+			{
+				continue;
+			}
+			foreach (Point spot in revealedSpots)
+			{
+				if (player.isMainPlayer || new Point(xPos, yPos).distanceTo(new Point(spot.x * scaleW, spot.y * scaleH)) < revealedRadius * scaleW)
+				{
+					DrawWrappers.DrawCircle(radarX + xPos, radarY + yPos, 0.75f, filled: true, color, 0f, 1000000L, isWorldPos: false);
+					break;
+				}
+			}
+		}
+		DrawWrappers.DrawRect(radarX, radarY, 292f, 218f, filled: true, Color.Transparent, 1f, 1000000L, isWorldPos: false, Color.White);
+		DrawWrappers.DrawRect(radarX + camStartX, radarY + camStartY, radarX + camEndX, radarY + camEndY, filled: true, new Color(0, 0, 0, 0), 0.5f, 1000000L, isWorldPos: false, new Color(byte.MaxValue, byte.MaxValue, byte.MaxValue));
+	}
+
+	public void draw1v1PlayerTopHUD(Player player, HUDHealthPosition position)
+	{
+		if (player != null)
+		{
+			Color outlineColor = (isTeamMode ? Helpers.getAllianceColor(player) : Helpers.DarkBlue);
+			bool isLeft = position == HUDHealthPosition.Left || position == HUDHealthPosition.TopLeft || position == HUDHealthPosition.BotLeft;
+			bool num = position != HUDHealthPosition.BotLeft && position != HUDHealthPosition.BotRight;
+			float lifeX = (isLeft ? 10u : 288u);
+			float lifeY = (num ? 10u : 214u);
+			float nameX = (isLeft ? 20u : 278u);
+			float nameY = (num ? 5u : 209u);
+			float deathX = (isLeft ? 11u : 289u);
+			float deathY = (num ? 18u : 198u);
+			Global.sprites["hud_life"].drawToHUD(player.getHudLifeSpriteIndex(), lifeX, lifeY);
+			string name = player.name;
+			int alignment = ((!isLeft) ? 2 : 0);
+			Color? outlineColor2 = outlineColor;
+			Helpers.drawTextStd(name, nameX, nameY, (Alignment)alignment, outline: true, 24u, null, outlineColor2);
+			string deathScore = player.getDeathScore();
+			outlineColor2 = outlineColor;
+			Helpers.drawTextStd(deathScore, deathX, deathY, Alignment.Center, outline: true, 24u, null, outlineColor2);
+		}
+	}
+
+	public void draw1v1TopHUD()
+	{
+		draw1v1PlayerTopHUD(hudTopLeftPlayer, HUDHealthPosition.TopLeft);
+		draw1v1PlayerTopHUD(hudTopRightPlayer, HUDHealthPosition.TopRight);
+		draw1v1PlayerTopHUD(hudLeftPlayer, HUDHealthPosition.Left);
+		draw1v1PlayerTopHUD(hudRightPlayer, HUDHealthPosition.Right);
+		draw1v1PlayerTopHUD(hudBotLeftPlayer, HUDHealthPosition.BotLeft);
+		draw1v1PlayerTopHUD(hudBotRightPlayer, HUDHealthPosition.BotRight);
+		if (remainingTime.HasValue)
+		{
+			Helpers.drawTextStd(new TimeSpan(0, 0, MathF.Ceiling(remainingTime.Value)).ToString("m\\:ss"), Global.halfScreenW, 5f, Alignment.Center, outline: true, 32u, getTimeColor(), null, Text.Styles.Regular, null, matchAlliance: true);
+		}
+	}
+
+	public void assignPlayerHUDPositions()
+	{
+		List<Player> nonSpecPlayers = level.players.FindAll((Player p) => p.is1v1Combatant && p != mainPlayer);
+		if (mainPlayer != null)
+		{
+			nonSpecPlayers.Insert(0, mainPlayer);
+		}
+		if (nonSpecPlayers.Count <= 2)
+		{
+			hudLeftPlayer = nonSpecPlayers.ElementAtOrDefault(0);
+			hudRightPlayer = nonSpecPlayers.ElementAtOrDefault(1);
+			return;
+		}
+		if (nonSpecPlayers.Count == 3 && mainPlayer != null)
+		{
+			if (!isTeamMode)
+			{
+				hudLeftPlayer = nonSpecPlayers[0];
+				hudTopRightPlayer = nonSpecPlayers[1];
+				hudBotRightPlayer = nonSpecPlayers[2];
+				return;
+			}
+			_ = mainPlayer.alliance;
+			List<Player> mainPlayerAllies = nonSpecPlayers.FindAll((Player p) => p != mainPlayer && p.alliance == mainPlayer.alliance);
+			if (mainPlayerAllies.Count == 0)
+			{
+				hudLeftPlayer = nonSpecPlayers[0];
+				hudTopRightPlayer = nonSpecPlayers[1];
+				hudBotRightPlayer = nonSpecPlayers[2];
+				return;
+			}
+			hudTopLeftPlayer = nonSpecPlayers[0];
+			hudBotLeftPlayer = mainPlayerAllies[0];
+			hudRightPlayer = nonSpecPlayers.FirstOrDefault((Player p) => p != nonSpecPlayers[0] && p != mainPlayerAllies[0]);
+			return;
+		}
+		if (nonSpecPlayers.Count == 4 && mainPlayer != null && isTeamMode)
+		{
+			int allyIndex = nonSpecPlayers.FindIndex((Player p) => p != mainPlayer && p.alliance == mainPlayer.alliance);
+			if (allyIndex != -1)
+			{
+				Player temp = nonSpecPlayers[2];
+				nonSpecPlayers[2] = nonSpecPlayers[allyIndex];
+				nonSpecPlayers[allyIndex] = temp;
+			}
+		}
+		hudTopLeftPlayer = nonSpecPlayers.ElementAtOrDefault(0);
+		hudTopRightPlayer = nonSpecPlayers.ElementAtOrDefault(1);
+		hudBotLeftPlayer = nonSpecPlayers.ElementAtOrDefault(2);
+		hudBotRightPlayer = nonSpecPlayers.ElementAtOrDefault(3);
+	}
+
+	public void renderHealthAndWeapons()
+	{
+		if (!level.is1v1() && !level.levelData.isTraining())
+		{
+			renderHealthAndWeapon(level.mainPlayer, HUDHealthPosition.Left);
+			return;
+		}
+		if (!hudPositionsAssigned)
+		{
+			assignPlayerHUDPositions();
+			hudPositionsAssigned = true;
+		}
+		renderHealthAndWeapon(hudTopLeftPlayer, HUDHealthPosition.TopLeft);
+		renderHealthAndWeapon(hudTopRightPlayer, HUDHealthPosition.TopRight);
+		renderHealthAndWeapon(hudLeftPlayer, HUDHealthPosition.Left);
+		renderHealthAndWeapon(hudRightPlayer, HUDHealthPosition.Right);
+		renderHealthAndWeapon(hudBotLeftPlayer, HUDHealthPosition.BotLeft);
+		renderHealthAndWeapon(hudBotRightPlayer, HUDHealthPosition.BotRight);
+	}
+
+	public void renderHealthAndWeapon(Player player, HUDHealthPosition position)
+	{
+		if (player != null && (!level.is1v1() || player.deaths < playingTo))
+		{
+			renderHealth(player, position, isMech: false);
+			if (!renderHealth(player, position, isMech: true))
+			{
+				renderWeapon(player, position);
+			}
+		}
+	}
+
+	public Point getHUDHealthPosition(HUDHealthPosition position, bool isHealth)
+	{
+		float x = 0f;
+		x = ((position != 0 && position != HUDHealthPosition.TopLeft && position != HUDHealthPosition.BotLeft) ? ((float)(isHealth ? 288 : 273)) : ((float)(isHealth ? 10 : 25)));
+		float y = 112f;
+		switch (position)
+		{
+		case HUDHealthPosition.TopLeft:
+		case HUDHealthPosition.TopRight:
+			y -= 27f;
+			break;
+		case HUDHealthPosition.BotLeft:
+		case HUDHealthPosition.BotRight:
+			y += 61f;
+			break;
+		}
+		return new Point(x, y);
+	}
+
+	public bool renderHealth(Player player, HUDHealthPosition position, bool isMech)
+	{
+		bool mechBarExists = false;
+		string spriteName = "hud_health_base";
+		float health = player.health;
+		float maxHealth = player.maxHealth;
+		if (player.currentMaverick != null)
+		{
+			health = player.currentMaverick.health;
+			maxHealth = player.currentMaverick.maxHealth;
+		}
+		int frameIndex = player.charNum;
+		if (player.isDisguisedAxl)
+		{
+			frameIndex = 3;
+		}
+		Point hUDHealthPosition = getHUDHealthPosition(position, isHealth: true);
+		float baseX = hUDHealthPosition.x;
+		float baseY = hUDHealthPosition.y;
+		float twoLayerHealth = 0f;
+		if (isMech && player.character?.rideArmor != null)
+		{
+			spriteName = "hud_health_base_mech";
+			health = player.character.rideArmor.health;
+			maxHealth = player.character.rideArmor.maxHealth;
+			twoLayerHealth = player.character.rideArmor.goliathHealth;
+			frameIndex = player.character.rideArmor.raNum;
+			baseX = getHUDHealthPosition(position, isHealth: false).x;
+			mechBarExists = true;
+		}
+		maxHealth /= player.getHealthModifier();
+		health /= player.getHealthModifier();
+		baseY += 25f;
+		string healthBaseSprite = spriteName;
+		Global.sprites[healthBaseSprite].drawToHUD(frameIndex, baseX, baseY);
+		baseY -= 16f;
+		for (int i = 0; i < MathF.Ceiling(maxHealth); i++)
+		{
+			if (i < MathF.Ceiling(health))
+			{
+				Character character = player.character;
+				bool isHyperX = (character != null && character.isHyperX) || player.character?.charState is XRevive;
+				Global.sprites["hud_health_full"].drawToHUD(isHyperX ? 1 : 0, baseX, baseY);
+			}
+			else
+			{
+				Global.sprites["hud_health_empty"].drawToHUD(0, baseX, baseY);
+			}
+			if (twoLayerHealth > 0f && i < MathF.Ceiling(twoLayerHealth))
+			{
+				Global.sprites["hud_health_full"].drawToHUD(2, baseX, baseY);
+			}
+			baseY -= 2f;
+		}
+		Global.sprites["hud_health_top"].drawToHUD(0, baseX, baseY);
+		return mechBarExists;
+	}
+
+	public void renderWeapon(Player player, HUDHealthPosition position)
+	{
+		Point hUDHealthPosition = getHUDHealthPosition(position, isHealth: false);
+		float baseX = hUDHealthPosition.x;
+		float baseY = hUDHealthPosition.y;
+		if (player.isSigma)
+		{
+			if (!player.isMainPlayer || !(player.currentMaverick is StormEagle se) || !(se.flightMeter < 32f))
+			{
+				return;
+			}
+			baseY += 25f;
+			Global.sprites["hud_weapon_base"].drawToHUD(44, baseX, baseY);
+			baseY -= 16f;
+			for (int k = 0; k < MathF.Ceiling(32f); k++)
+			{
+				if ((double)k < Math.Ceiling(se.flightMeter))
+				{
+					Global.sprites["hud_weapon_full"].drawToHUD(38, baseX, baseY);
+				}
+				else
+				{
+					Global.sprites["hud_health_empty"].drawToHUD(0, baseX, baseY);
+				}
+				baseY -= 2f;
+			}
+			Global.sprites["hud_health_top"].drawToHUD(0, baseX, baseY);
+			return;
+		}
+		if (player.isVile)
+		{
+			baseY += 25f;
+			Global.sprites["hud_weapon_base"].drawToHUD(39, baseX, baseY);
+			baseY -= 16f;
+			for (int j = 0; j < MathF.Ceiling(player.vileMaxAmmo); j++)
+			{
+				if ((double)j < Math.Ceiling(player.vileAmmo))
+				{
+					Global.sprites["hud_weapon_full"].drawToHUD(32, baseX, baseY);
+				}
+				else
+				{
+					Global.sprites["hud_health_empty"].drawToHUD(0, baseX, baseY);
+				}
+				baseY -= 2f;
+			}
+			Global.sprites["hud_health_top"].drawToHUD(0, baseX, baseY);
+			return;
+		}
+		Weapon weapon = player.weapon;
+		if (player.isZero)
+		{
+			weapon = player.zeroGigaAttackWeapon;
+		}
+		if (weapon == null)
+		{
+			return;
+		}
+		bool doubleBulletLogic = !(weapon is DoubleBullet) || level.isHyper1v1();
+		bool novaStrikeLogic = !(weapon is NovaStrike) || !level.isHyper1v1();
+		if (!(!(weapon is DNACore) && !(weapon is Buster) && !(weapon is AssassinBullet) && !(weapon is UndisguiseWeapon) && doubleBulletLogic && novaStrikeLogic))
+		{
+			return;
+		}
+		baseY += 25f;
+		Global.sprites["hud_weapon_base"].drawToHUD(weapon.weaponBarBaseIndex, baseX, baseY);
+		baseY -= 16f;
+		for (int i = 0; i < MathF.Ceiling(weapon.maxAmmo); i++)
+		{
+			if ((double)i < Math.Ceiling(weapon.ammo))
+			{
+				int spriteIndex = weapon.weaponBarIndex;
+				if ((weapon is RakuhouhaWeapon && weapon.ammo < 16f) || (weapon is RekkohaWeapon && weapon.ammo < 32f) || (weapon is CFlasher && weapon.ammo < 8f) || (weapon is ShinMessenkou && weapon.ammo < 16f) || (weapon is GigaCrush && !weapon.canShoot(0, player)) || (weapon is NovaStrike && !weapon.canShoot(0, player)) || (weapon is HyperBuster hb && !hb.canShootIncludeCooldown(level.mainPlayer)))
+				{
+					spriteIndex = 30;
+				}
+				if (spriteIndex >= Global.sprites["hud_weapon_full"].frames.Count)
+				{
+					spriteIndex = 0;
+				}
+				Global.sprites["hud_weapon_full"].drawToHUD(spriteIndex, baseX, baseY);
+			}
+			else
+			{
+				Global.sprites["hud_health_empty"].drawToHUD(0, baseX, baseY);
+			}
+			baseY -= 2f;
+		}
+		Global.sprites["hud_health_top"].drawToHUD(0, baseX, baseY);
+	}
+
+	public void addKillFeedEntry(KillFeedEntry killFeed, bool sendRpc = false)
+	{
+		killFeedHistory.Add(killFeed.rawString());
+		this.killFeed.Insert(0, killFeed);
+		if (this.killFeed.Count > 4)
+		{
+			this.killFeed.Pop();
+		}
+		if (sendRpc)
+		{
+			killFeed.sendRpc();
+		}
+	}
+
+	public void drawKillFeed()
+	{
+		uint fromRight = 288u;
+		int fromTop = 10;
+		int yDist = 12;
+		for (int i = 0; i < this.killFeed.Count; i++)
+		{
+			KillFeedEntry killFeed = this.killFeed[i];
+			string victimName = killFeed.victim?.name ?? "";
+			if (killFeed.maverickKillFeedIndex.HasValue)
+			{
+				victimName = " (" + killFeed.victim.name + ")";
+			}
+			string msg = "";
+			string killersMsg = "";
+			if (killFeed.killer == null)
+			{
+				msg = ((killFeed.victim == null || killFeed.customMessage != null) ? killFeed.customMessage : ((!killFeed.maverickKillFeedIndex.HasValue) ? (victimName + " died") : (killFeed.victim.name + "'s Maverick died")));
+			}
+			else
+			{
+				string killerMessage = "";
+				if (killFeed.killer != killFeed.victim)
+				{
+					killerMessage = killFeed.killer.name;
+				}
+				string assisterMsg = "";
+				if (killFeed.assister != null && killFeed.assister != killFeed.victim)
+				{
+					assisterMsg = killFeed.assister.name;
+				}
+				List<string> killerAndAssister = new List<string>();
+				if (!string.IsNullOrEmpty(killerMessage))
+				{
+					killerAndAssister.Add(killerMessage);
+				}
+				if (!string.IsNullOrEmpty(assisterMsg))
+				{
+					killerAndAssister.Add(assisterMsg);
+				}
+				killersMsg = string.Join(" & ", killerAndAssister) + "    ";
+				msg = killersMsg + victimName;
+			}
+			if (killFeed.killer == level.mainPlayer || killFeed.victim == level.mainPlayer || killFeed.assister == level.mainPlayer)
+			{
+				float msgLen = Helpers.measureTextStd(msg, outline: true, 24u).x;
+				int msgHeight = 10;
+				DrawWrappers.DrawRect((float)fromRight - msgLen - 2f, fromTop - 2 + i * yDist - msgHeight / 2, fromRight + 2, fromTop - 1 + msgHeight / 2 + i * yDist, filled: true, new Color(0, 0, 0, 128), 1f, 1000000L, isWorldPos: false, Color.White);
+			}
+			bool isKillerRed = killFeed.killer != null && killFeed.killer.alliance == 1 && isTeamMode;
+			bool isVictimRed = killFeed.victim != null && killFeed.victim.alliance == 1 && isTeamMode;
+			if (killFeed.victim == null)
+			{
+				isVictimRed = ((killFeed.customMessageAlliance != 0) ? true : false);
+			}
+			Color? outlineColor;
+			if (killFeed.killer != null)
+			{
+				float nameLen = Helpers.measureTextStd(victimName, outline: true, 24u).x;
+				string textStr = victimName;
+				float x = fromRight;
+				float y = fromTop + i * yDist - 5;
+				outlineColor = (isVictimRed ? Helpers.DarkRed : Helpers.DarkBlue);
+				Helpers.drawTextStd(textStr, x, y, Alignment.Right, outline: true, 24u, null, outlineColor);
+				float victimNameWidth = Helpers.measureTextStd(victimName, outline: true, 24u).x;
+				string textStr2 = killersMsg;
+				float x2 = (float)fromRight - victimNameWidth;
+				float y2 = fromTop + i * yDist - 5;
+				outlineColor = (isKillerRed ? Helpers.DarkRed : Helpers.DarkBlue);
+				Helpers.drawTextStd(textStr2, x2, y2, Alignment.Right, outline: true, 24u, null, outlineColor);
+				int weaponIndex = killFeed.weaponIndex.Value;
+				weaponIndex = ((weaponIndex < Global.sprites["hud_killfeed_weapon"].frames.Count) ? weaponIndex : 0);
+				Global.sprites["hud_killfeed_weapon"].drawToHUD(weaponIndex, (float)fromRight - nameLen - 13f, fromTop + i * yDist - 2);
+				if (killFeed.maverickKillFeedIndex.HasValue)
+				{
+					Global.sprites["hud_killfeed_weapon"].drawToHUD(killFeed.maverickKillFeedIndex.Value, (float)fromRight - nameLen + 3f, fromTop + i * yDist - 2);
+				}
+			}
+			else
+			{
+				string textStr3 = msg;
+				float x3 = fromRight;
+				float y3 = fromTop + i * yDist - 5;
+				outlineColor = ((killFeed.customMessageAlliance == 0) ? Helpers.DarkBlue : Helpers.DarkRed);
+				Helpers.drawTextStd(textStr3, x3, y3, Alignment.Right, outline: true, 24u, null, outlineColor);
+			}
+		}
+	}
+
+	public void drawSpectators()
+	{
+		IEnumerable<string> spectatorNames = level.players.Where((Player p) => p.isSpectator).Select(delegate(Player p)
+		{
+			bool flag = p.serverPlayer?.isHost ?? false;
+			return p.name + (flag ? " (Host)" : "");
+		});
+		string spectatorStr = string.Join(",", spectatorNames);
+		if (!string.IsNullOrEmpty(spectatorStr))
+		{
+			Helpers.drawTextStd("Spectators: " + spectatorStr, 15f, 200f, Alignment.Left, outline: true, 20u);
+		}
+	}
+
+	public void drawDiagnostics()
+	{
+		if (Global.showDiagnostics)
+		{
+			double? downloadedBytes = 0.0;
+			double? uploadedBytes = 0.0;
+			if (Global.serverClient?.client?.ServerConnection?.Statistics != null)
+			{
+				downloadedBytes = Global.serverClient.client.ServerConnection.Statistics.ReceivedBytes;
+				uploadedBytes = Global.serverClient.client.ServerConnection.Statistics.SentBytes;
+			}
+			int topLeftX = 10;
+			int topLeftY = 35;
+			int w = 120;
+			int h = 40;
+			int currentLineH = -6;
+			int lineHeight = 4;
+			uint fontSize = 12u;
+			DrawWrappers.DrawRect(topLeftX - 5, topLeftY - 5, topLeftX + w, topLeftY + h, filled: true, new Color(0, 0, 0, 192), 1f, 1000000L, isWorldPos: false);
+			Color? outlineColor;
+			if (downloadedBytes.HasValue)
+			{
+				string downloadMb = (downloadedBytes.Value / 1000000.0).ToString("0.00");
+				string downloadKb = (downloadedBytes.Value / 1000.0).ToString("0.00");
+				string textStr = "Bytes received: " + downloadMb + " mb (" + downloadKb + " kb)";
+				float x = topLeftX;
+				float y = topLeftY + (currentLineH += lineHeight);
+				outlineColor = Color.Black;
+				Helpers.drawTextStd(textStr, x, y, Alignment.Left, outline: true, fontSize, null, outlineColor);
+			}
+			if (uploadedBytes.HasValue)
+			{
+				string uploadMb = (uploadedBytes.Value / 1000000.0).ToString("0.00");
+				string uploadKb = (uploadedBytes.Value / 1000.0).ToString("0.00");
+				string textStr2 = "Bytes sent: " + uploadMb + " mb (" + uploadKb + " kb)";
+				float x2 = topLeftX;
+				float y2 = topLeftY + (currentLineH += lineHeight);
+				outlineColor = Color.Black;
+				Helpers.drawTextStd(textStr2, x2, y2, Alignment.Left, outline: true, fontSize, null, outlineColor);
+			}
+			double avgPacketIncrease = ((Global.lastFramePacketIncreases.Count == 0) ? 0.0 : Global.lastFramePacketIncreases.Average());
+			string textStr3 = "Packet rate: " + (avgPacketIncrease * 60.0).ToString("0") + " bytes/second";
+			float x3 = topLeftX;
+			float y3 = topLeftY + (currentLineH += lineHeight);
+			outlineColor = Color.Black;
+			Helpers.drawTextStd(textStr3, x3, y3, Alignment.Left, outline: true, fontSize, null, outlineColor);
+			string textStr4 = "Packet rate: " + avgPacketIncrease.ToString("0") + " bytes/frame";
+			float x4 = topLeftX;
+			float y4 = topLeftY + (currentLineH += lineHeight);
+			outlineColor = Color.Black;
+			Helpers.drawTextStd(textStr4, x4, y4, Alignment.Left, outline: true, fontSize, null, outlineColor);
+			string textStr5 = "Start GameObject Count: " + level.startGoCount;
+			float x5 = topLeftX;
+			float y5 = topLeftY + (currentLineH += lineHeight);
+			outlineColor = Color.Black;
+			Helpers.drawTextStd(textStr5, x5, y5, Alignment.Left, outline: true, fontSize, null, outlineColor);
+			string textStr6 = "Current GameObject Count: " + level.gameObjects.Count;
+			float x6 = topLeftX;
+			float y6 = topLeftY + (currentLineH += lineHeight);
+			outlineColor = Color.Black;
+			Helpers.drawTextStd(textStr6, x6, y6, Alignment.Left, outline: true, fontSize, null, outlineColor);
+			string textStr7 = "Sound Count: " + Global.sounds.Count;
+			float x7 = topLeftX;
+			float y7 = topLeftY + (currentLineH += lineHeight);
+			outlineColor = Color.Black;
+			Helpers.drawTextStd(textStr7, x7, y7, Alignment.Left, outline: true, fontSize, null, outlineColor);
+			string textStr8 = "Avg frame process time: " + ((Global.lastFrameProcessTimes.Count == 0) ? 0f : Global.lastFrameProcessTimes.Average()).ToString("0.00") + " ms";
+			float x8 = topLeftX;
+			float y8 = topLeftY + (currentLineH += lineHeight);
+			outlineColor = Color.Black;
+			Helpers.drawTextStd(textStr8, x8, y8, Alignment.Left, outline: true, fontSize, null, outlineColor);
+		}
+	}
+
+	public void drawDiagnosticsGraph(List<float> values, float startX, float startY, float yScale)
+	{
+		for (int i = 1; i < values.Count; i++)
+		{
+			DrawWrappers.DrawLine(startX + (float)i - 1f, startY + values[i - 1] * yScale, startX + (float)i, startY + values[i] * yScale, Color.Green, 0.5f, 1000000L, isWorldPos: false);
+		}
+	}
+
+	public void drawWeaponSwitchHUD()
+	{
+		if (level.mainPlayer.isZero && !level.mainPlayer.isDisguisedAxl)
+		{
+			return;
+		}
+		if (level.mainPlayer.isSelectingRA())
+		{
+			drawRideArmorIcons();
+		}
+		if (level.mainPlayer.character?.rideArmor != null)
+		{
+			return;
+		}
+		int iconW = 8;
+		int iconH = 8;
+		int width = 20;
+		float startX = getWeaponSlotStartX(ref iconW, ref iconH, ref width);
+		uint startY = 212u;
+		if (level.mainPlayer.isGridModeEnabled())
+		{
+			if (level.mainPlayer.gridModeHeld)
+			{
+				Point[] gridPoints = level.mainPlayer.gridModePoints();
+				for (int k = 0; k < level.mainPlayer.weapons.Count && k < 9; k++)
+				{
+					Point pos = gridPoints[k];
+					Weapon weapon2 = level.mainPlayer.weapons[k];
+					float x3 = (float)Global.halfScreenW + pos.x * 20f;
+					float y3 = 194f + pos.y * 20f;
+					drawWeaponSlot(weapon2, x3, y3);
+				}
+			}
+			return;
+		}
+		for (int j = 0; j < level.mainPlayer.weapons.Count; j++)
+		{
+			Weapon weapon3 = level.mainPlayer.weapons[j];
+			float x2 = startX + (float)(j * width);
+			uint y2 = startY;
+			if (weapon3 is HyperBuster hb)
+			{
+				Color lineColor = (hb.canShootIncludeCooldown(level.mainPlayer) ? Color.White : Helpers.Gray);
+				float slotPosX = startX + (float)(level.mainPlayer.hyperChargeSlot * width);
+				int yOff = -1;
+				DrawWrappers.DrawRect(slotPosX, y2 - 9 + yOff, x2, y2 - 12 + yOff, filled: true, Color.Black, 1f, 1000000L, isWorldPos: false);
+				DrawWrappers.DrawRect(x2 - 1f, y2 - 7, x2 + 2f, y2 - 12 + yOff, filled: true, Color.Black, 1f, 1000000L, isWorldPos: false);
+				DrawWrappers.DrawRect(x2, y2 - 8, x2 + 1f, y2 - 11 + yOff, filled: true, lineColor, 1f, 1000000L, isWorldPos: false);
+				DrawWrappers.DrawRect(slotPosX - 1f, y2 - 7, slotPosX + 2f, y2 - 12 + yOff, filled: true, Color.Black, 1f, 1000000L, isWorldPos: false);
+				DrawWrappers.DrawRect(slotPosX, y2 - 8, slotPosX + 1f, y2 - 11 + yOff, filled: true, lineColor, 1f, 1000000L, isWorldPos: false);
+				DrawWrappers.DrawRect(slotPosX, y2 - 10 + yOff, x2, y2 - 11 + yOff, filled: true, lineColor, 1f, 1000000L, isWorldPos: false);
+				break;
+			}
+		}
+		for (int i = 0; i < level.mainPlayer.weapons.Count; i++)
+		{
+			Weapon weapon = level.mainPlayer.weapons[i];
+			float x = startX + (float)(i * width);
+			uint y = startY;
+			drawWeaponSlot(weapon, x, y);
+		}
+		if (level.mainPlayer.isSelectingCommand())
+		{
+			drawMaverickCommandIcons();
+		}
+	}
+
+	public void drawWeaponSlot(Weapon weapon, float x, float y)
+	{
+		if (weapon is MechMenuWeapon && level.mainPlayer.character?.vileStartRideArmor != null)
+		{
+			Global.sprites["hud_weapon_icon"].drawToHUD(37 + level.mainPlayer.character.vileStartRideArmor.raNum, x, y);
+		}
+		else
+		{
+			if (weapon is MechMenuWeapon && level.mainPlayer.isSelectingRA())
+			{
+				return;
+			}
+			Global.sprites["hud_weapon_icon"].drawToHUD(weapon.weaponSlotIndex, x, y);
+		}
+		if (weapon.ammo < weapon.maxAmmo && !(weapon is UndisguiseWeapon) && !(weapon is MechMenuWeapon))
+		{
+			drawWeaponSlotAmmo(x, y, weapon.ammo / weapon.maxAmmo);
+		}
+		if (weapon is MagnetMine && level.mainPlayer.magnetMines.Count > 0)
+		{
+			drawWeaponText(x, y, level.mainPlayer.magnetMines.Count.ToString());
+		}
+		if (weapon is RaySplasher)
+		{
+			_ = level.mainPlayer.turrets.Count;
+			_ = 0;
+		}
+		if (weapon is GLauncher && level.mainPlayer.axlLoadout.blastLauncherAlt == 1 && level.mainPlayer.grenades.Count > 0)
+		{
+			drawWeaponText(x, y, level.mainPlayer.grenades.Count.ToString());
+		}
+		if (weapon is DNACore dnaCore && level.mainPlayer.weapon == weapon && level.mainPlayer.input.isHeld("special1", level.mainPlayer))
+		{
+			drawTransformPreviewInfo(dnaCore, x, y);
+		}
+		if (weapon is HyperBuster && level.mainPlayer.weapons[level.mainPlayer.hyperChargeSlot].ammo == 0f)
+		{
+			drawWeaponSlotAmmo(x, y, 0f);
+		}
+		else if (weapon is HyperBuster hb)
+		{
+			drawWeaponSlotCooldown(x, y, hb.shootTime / hb.getRateOfFire(level.mainPlayer));
+		}
+		else if (weapon is NovaStrike ns)
+		{
+			drawWeaponSlotCooldown(x, y, ns.shootTime / ns.rateOfFire);
+		}
+		if (weapon is SigmaMenuWeapon)
+		{
+			drawWeaponSlotCooldown(x, y, weapon.shootTime / 4f);
+		}
+		MaverickWeapon mw = weapon as MaverickWeapon;
+		if (mw != null)
+		{
+			float maxHealth = level.mainPlayer.getMaverickMaxHp();
+			if (level.mainPlayer.isSummoner())
+			{
+				float mHealth4 = mw.maverick?.health ?? mw.lastHealth;
+				float mMaxHealth4 = mw.maverick?.maxHealth ?? maxHealth;
+				if (!mw.summonedOnce)
+				{
+					mHealth4 = 0f;
+				}
+				drawWeaponSlotAmmo(x, y, mHealth4 / mMaxHealth4);
+				drawWeaponSlotCooldown(x, y, mw.shootTime / 2f);
+			}
+			else if (level.mainPlayer.isPuppeteer())
+			{
+				float mHealth3 = mw.maverick?.health ?? mw.lastHealth;
+				float mMaxHealth3 = mw.maverick?.maxHealth ?? maxHealth;
+				if (!mw.summonedOnce)
+				{
+					mHealth3 = 0f;
+				}
+				drawWeaponSlotAmmo(x, y, mHealth3 / mMaxHealth3);
+			}
+			else if (level.mainPlayer.isStriker())
+			{
+				float mHealth2 = mw.maverick?.health ?? mw.lastHealth;
+				float mMaxHealth2 = mw.maverick?.maxHealth ?? maxHealth;
+				if (level.mainPlayer.isStriker() && level.mainPlayer.mavericks.Count > 0 && mw.maverick == null)
+				{
+					mHealth2 = 0f;
+				}
+				drawWeaponSlotAmmo(x, y, mHealth2 / mMaxHealth2);
+				drawWeaponSlotCooldown(x, y, mw.cooldown / 4f);
+			}
+			else if (level.mainPlayer.isTagTeam())
+			{
+				float mHealth = mw.maverick?.health ?? mw.lastHealth;
+				float mMaxHealth = mw.maverick?.maxHealth ?? maxHealth;
+				if (!mw.summonedOnce)
+				{
+					mHealth = 0f;
+				}
+				drawWeaponSlotAmmo(x, y, mHealth / mMaxHealth);
+				drawWeaponSlotCooldown(x, y, mw.cooldown / 4f);
+			}
+		}
+		if (level.mainPlayer.weapon == weapon && !level.mainPlayer.isSelectingCommand())
+		{
+			drawWeaponSlotSelected(x, y);
+		}
+		if (weapon is AxlWeapon && Options.main.axlLoadout.altFireArray[Weapon.wiToFi(weapon.index)] == 1)
+		{
+			Helpers.drawWeaponSlotSymbol(x - 8f, y - 8f, "A");
+		}
+		if (weapon is SigmaMenuWeapon && (level.mainPlayer.isPuppeteer() || level.mainPlayer.isSummoner()) && level.mainPlayer.currentMaverickCommand == MaverickAIBehavior.Follow)
+		{
+			Helpers.drawWeaponSlotSymbol(x - 8f, y - 8f, "F");
+		}
+		if (mw != null && mw.scrapHUDAnimTime > 0f)
+		{
+			float animProgress = mw.scrapHUDAnimTime / 0.75f;
+			float yOff = animProgress * 20f;
+			float alpha = Helpers.clamp01(1f - animProgress);
+			Global.sprites["hud_scrap"].drawToHUD(0, x - 6f, y - yOff - 10f, alpha);
+			Color color = new Color(0, byte.MaxValue, 0, (byte)(int)(alpha * 255f));
+			Helpers.drawTextStd(outlineColor: new Color(0, 0, 0, (byte)(int)(alpha * 255f)), textStr: "+1", x: x - 4f, y: y - yOff - 15f, alignment: Alignment.Left, outline: true, fontSize: 18u, color: color);
+		}
+	}
+
+	private void drawWeaponText(float x, float y, string text)
+	{
+		Helpers.drawTextStd(text, x, y + 7f, Alignment.Center, outline: true, 18u, null, null, Text.Styles.Regular, null, matchAlliance: true);
+	}
+
+	private void drawWeaponSlotSelected(float x, float y)
+	{
+		DrawWrappers.DrawRectWH(x - 7f, y - 7f, 14f, 14f, filled: false, new Color(0, 224, 0), 1, 1000000L, isWorldPos: false);
+	}
+
+	private void drawWeaponSlotAmmo(float x, float y, float val)
+	{
+		DrawWrappers.DrawRectWH(x - 8f, y - 8f, 16f, 16 - MathF.Floor(16f * val), filled: true, new Color(0, 0, 0, 128), 1, 1000000L, isWorldPos: false);
+	}
+
+	private void drawWeaponSlotCooldown(float x, float y, float val)
+	{
+		if (val <= 0f)
+		{
+			return;
+		}
+		val = Helpers.clamp01(val);
+		int sliceStep = 1;
+		if (Options.main.particleQuality == 0)
+		{
+			sliceStep = 4;
+		}
+		if (Options.main.particleQuality == 1)
+		{
+			sliceStep = 2;
+		}
+		int gridLen = 16 / sliceStep;
+		List<Point> points = new List<Point>(gridLen * 4);
+		int startX = 0;
+		int startY = -8;
+		int xDir = -1;
+		int yDir = 0;
+		for (int k = 0; k < gridLen * 4; k++)
+		{
+			points.Add(new Point(x + (float)startX, y + (float)startY));
+			startX += sliceStep * xDir;
+			startY += sliceStep * yDir;
+			if (xDir == -1 && startX == -8)
+			{
+				xDir = 0;
+				yDir = 1;
+			}
+			if (yDir == 1 && startY == 8)
+			{
+				yDir = 0;
+				xDir = 1;
+			}
+			if (xDir == 1 && startX == 8)
+			{
+				xDir = 0;
+				yDir = -1;
+			}
+			if (yDir == -1 && startY == -8)
+			{
+				xDir = -1;
+				yDir = 0;
+			}
+		}
+		List<List<Point>> slices = new List<List<Point>>(points.Count);
+		for (int j = 0; j < points.Count; j++)
+		{
+			Point nextPoint = ((j + 1 >= points.Count) ? points[0] : points[j + 1]);
+			slices.Add(new List<Point>
+			{
+				new Point(x, y),
+				points[j],
+				nextPoint
+			});
+		}
+		for (int i = 0; i < (int)(val * (float)slices.Count); i++)
+		{
+			DrawWrappers.DrawPolygon(slices[i], new Color(0, 0, 0, 164), fill: true, 1000000L, isWorldPos: false);
+		}
+	}
+
+	public void drawTransformPreviewInfo(DNACore dnaCore, float x, float y)
+	{
+		float x2 = x - 50f;
+		float sy = y - 100f;
+		DrawWrappers.DrawRect(x2, sy, x + 50f, y - 18f, filled: true, new Color(0, 0, 0, 224), 1f, 1000000L, isWorldPos: false);
+		Global.sprites["cursorchar"].drawToHUD(0, x, y - 13f);
+		sy += 5f;
+		Helpers.drawTextStd(dnaCore.name, x, sy, Alignment.Center, outline: true, 24u);
+		sy += 30f;
+		if (dnaCore.charNum == 0)
+		{
+			if (dnaCore.ultimateArmor)
+			{
+				Global.sprites["menu_megaman"].drawToHUD(4, x, sy + 4f);
+			}
+			else if (dnaCore.armorFlag == 65534)
+			{
+				Global.sprites["menu_megaman"].drawToHUD(5, x, sy + 4f);
+			}
+			else
+			{
+				Global.sprites["menu_megaman_armors"].drawToHUD(0, x, sy + 4f);
+				int armorNum = Player.getArmorNum(dnaCore.armorFlag, 0, isChipCheck: true);
+				int body = Player.getArmorNum(dnaCore.armorFlag, 1, isChipCheck: true);
+				int helmet = Player.getArmorNum(dnaCore.armorFlag, 2, isChipCheck: true);
+				int arm = Player.getArmorNum(dnaCore.armorFlag, 3, isChipCheck: true);
+				if (helmet == 1)
+				{
+					Global.sprites["menu_megaman_armors"].drawToHUD(1, x, sy + 4f);
+				}
+				if (helmet == 2)
+				{
+					Global.sprites["menu_megaman_armors"].drawToHUD(2, x, sy + 4f);
+				}
+				if (helmet >= 3)
+				{
+					Global.sprites["menu_megaman_armors"].drawToHUD(3, x, sy + 4f);
+				}
+				if (body == 1)
+				{
+					Global.sprites["menu_megaman_armors"].drawToHUD(4, x, sy + 4f);
+				}
+				if (body == 2)
+				{
+					Global.sprites["menu_megaman_armors"].drawToHUD(5, x, sy + 4f);
+				}
+				if (body >= 3)
+				{
+					Global.sprites["menu_megaman_armors"].drawToHUD(6, x, sy + 4f);
+				}
+				if (arm == 1)
+				{
+					Global.sprites["menu_megaman_armors"].drawToHUD(7, x, sy + 4f);
+				}
+				if (arm == 2)
+				{
+					Global.sprites["menu_megaman_armors"].drawToHUD(8, x, sy + 4f);
+				}
+				if (arm >= 3)
+				{
+					Global.sprites["menu_megaman_armors"].drawToHUD(9, x, sy + 4f);
+				}
+				if (armorNum == 1)
+				{
+					Global.sprites["menu_megaman_armors"].drawToHUD(10, x, sy + 4f);
+				}
+				if (armorNum == 2)
+				{
+					Global.sprites["menu_megaman_armors"].drawToHUD(11, x, sy + 4f);
+				}
+				if (armorNum >= 3)
+				{
+					Global.sprites["menu_megaman_armors"].drawToHUD(12, x, sy + 4f);
+				}
+				if (helmet == 15)
+				{
+					Global.sprites["menu_chip"].drawToHUD(0, x, sy - 16f + 4f);
+				}
+				if (body == 15)
+				{
+					Global.sprites["menu_chip"].drawToHUD(0, x - 2f, sy - 5f + 4f);
+				}
+				if (arm == 15)
+				{
+					Global.sprites["menu_chip"].drawToHUD(0, x - 9f, sy - 2f + 4f);
+				}
+				if (armorNum == 15)
+				{
+					Global.sprites["menu_chip"].drawToHUD(0, x - 12f, sy + 10f);
+				}
+			}
+		}
+		else if (dnaCore.charNum == 1)
+		{
+			int index = 0;
+			if (dnaCore.hyperMode == DNACoreHyperMode.BlackZero)
+			{
+				index = 1;
+			}
+			if (dnaCore.hyperMode == DNACoreHyperMode.AwakenedZero)
+			{
+				index = 2;
+			}
+			Global.sprites["menu_zero"].drawToHUD(index, x, sy + 1f);
+		}
+		else if (dnaCore.charNum == 2)
+		{
+			Global.sprites["menu_vile"].drawToHUD((dnaCore.hyperMode == DNACoreHyperMode.VileMK2) ? 1 : 0, x, sy + 2f);
+		}
+		else if (dnaCore.charNum == 3)
+		{
+			Global.sprites["menu_axl"].drawToHUD((dnaCore.hyperMode == DNACoreHyperMode.WhiteAxl) ? 1 : 0, x, sy + 4f);
+		}
+		else if (dnaCore.charNum == 4)
+		{
+			Global.sprites["menu_sigma"].drawToHUD(0, x, sy + 10f);
+		}
+		sy += 35f;
+		List<Weapon> weapons = new List<Weapon>();
+		for (int i = 0; i < dnaCore.weapons.Count && i < 6; i++)
+		{
+			weapons.Add(dnaCore.weapons[i]);
+		}
+		if (dnaCore.charNum == 1)
+		{
+			weapons.Add(RakuhouhaWeapon.getWeaponFromIndex(null, dnaCore.loadout.zeroLoadout.gigaAttack));
+		}
+		int counter = 0;
+		float wx = 1f + x - (float)((weapons.Count - 1) * 8);
+		foreach (Weapon weapon in weapons)
+		{
+			float slotX = wx + (float)(counter * 15);
+			float slotY = sy;
+			Global.sprites["hud_weapon_icon"].drawToHUD(weapon.weaponSlotIndex, slotX, slotY);
+			float ammo = weapon.ammo;
+			if (weapon is RakuhouhaWeapon || weapon is RekkohaWeapon || weapon is CFlasher)
+			{
+				ammo = dnaCore.rakuhouhaAmmo;
+			}
+			if (!(weapon is MechMenuWeapon))
+			{
+				DrawWrappers.DrawRectWH(slotX - 8f, slotY - 8f, 16f, 16 - MathF.Floor(16f * (ammo / weapon.maxAmmo)), filled: true, new Color(0, 0, 0, 128), 1, 1000000L, isWorldPos: false);
+			}
+			counter++;
+		}
+	}
+
+	public float getWeaponSlotStartX(ref int iconW, ref int iconH, ref int width)
+	{
+		int weaponsOver3 = level.mainPlayer.weapons.Count - 3;
+		int overboard = 9;
+		if (weaponsOver3 > overboard)
+		{
+			width = ((weaponsOver3 > overboard) ? 10 : 20);
+			iconW = 7;
+			iconH = 7;
+		}
+		return (float)MathF.Round(128.14f) - (float)(weaponsOver3 * width) * 0.5f;
+	}
+
+	public void drawMaverickCommandIcons()
+	{
+		int mwIndex = level.mainPlayer.weapons.IndexOf(level.mainPlayer.weapon);
+		float height = 15f;
+		int width = 20;
+		int iconW = 8;
+		int iconH = 8;
+		float startX = getWeaponSlotStartX(ref iconW, ref iconH, ref width) + (float)(mwIndex * 20);
+		float startY = 212f;
+		for (int j = 0; j < 4; j++)
+		{
+			float x = startX;
+			float y = startY - (float)(j + 1) * height;
+			int index = j;
+			Global.sprites["hud_maverick_command"].drawToHUD(index, x, y);
+		}
+		for (int i = 0; i < 5; i++)
+		{
+			float x2 = startX;
+			float y2 = startY - (float)i * height;
+			if (level.mainPlayer.maverickWeapon.selCommandIndex == i && level.mainPlayer.maverickWeapon.selCommandIndexX == 1)
+			{
+				DrawWrappers.DrawRectWH(x2 - (float)iconW, y2 - (float)iconH, iconW * 2, iconH * 2, filled: false, new Color(0, 224, 0), 1, 1000000L, isWorldPos: false);
+			}
+		}
+	}
+
+	public void drawRideArmorIcons()
+	{
+		float startX = 168f;
+		float startY = 212f;
+		float height = 15f;
+		int iconW = 8;
+		int iconH = 8;
+		Player player = level.mainPlayer;
+		bool isMK2 = player != null && player.character?.isVileMK2 == true;
+		for (int k = 0; k < 5; k++)
+		{
+			float x = startX;
+			float y = startY - (float)k * height;
+			Global.sprites["hud_weapon_icon"].drawToHUD(37 + k, x, y);
+		}
+		for (int j = 0; j < 5; j++)
+		{
+			float x2 = startX;
+			float y2 = startY - (float)j * height;
+			if (j == 4 && (!isMK2 || level.mainPlayer.scrap < 10))
+			{
+				DrawWrappers.DrawRectWH(x2 - 8f, y2 - 8f, 16f, 16f, filled: true, new Color(0, 0, 0, 128), 1, 1000000L, isWorldPos: false);
+			}
+		}
+		for (int i = 0; i < 5; i++)
+		{
+			float x3 = startX;
+			float y3 = startY - (float)i * height;
+			if (level.mainPlayer.selectedRAIndex == i)
+			{
+				DrawWrappers.DrawRectWH(x3 - (float)iconW, y3 - (float)iconH, iconW * 2, iconH * 2, filled: false, new Color(0, 224, 0), 1, 1000000L, isWorldPos: false);
+			}
+		}
+	}
+
+	public Color getPingColor(Player player)
+	{
+		Color pingColor = Helpers.getPingColor(player.getPingOrStartPing(), (level.server.netcodeModel == NetcodeModel.FavorAttacker) ? level.server.netcodeModelPing : Global.defaultThresholdPing);
+		if (pingColor == Color.Green)
+		{
+			pingColor = Color.White;
+		}
+		return pingColor;
+	}
+
+	public void drawNetcodeData()
+	{
+		int top2 = -3;
+		Helpers.drawTextStd(Global.level.server.region.name, 286f, top2 + 12, Alignment.Right, outline: true, 24u, null, null, Text.Styles.Italic);
+		string netcodePingStr = "";
+		int iconXPos = 280;
+		if (level.server.netcodeModel == NetcodeModel.FavorAttacker)
+		{
+			netcodePingStr = "<" + level.server.netcodeModelPing;
+			iconXPos = ((level.server.netcodeModelPing >= 100) ? 253 : 260);
+		}
+		Helpers.drawTextStd(netcodePingStr, 286f, top2 + 22, Alignment.Right, outline: true, 24u, null, null, Text.Styles.Italic);
+		Global.sprites["hud_netcode"].drawToHUD((int)level.server.netcodeModel, iconXPos, top2 + 26);
+	}
+
+	public virtual void drawScoreboard()
+	{
+		int padding = 5;
+		int top = padding + 2;
+		int fontSize = 32;
+		int col1x = padding + 10;
+		float col2x = 98.340004f;
+		float col3x = 141.55f;
+		float col4x = 193.7f;
+		float col5x = 253.3f;
+		int lineY = padding + 35;
+		int num = lineY - 1;
+		int labelTextY = num + 2;
+		int line2Y = num + 12;
+		int topPlayerY = line2Y + 2;
+		DrawWrappers.DrawRect(padding, padding, 298L - (long)padding, 224L - (long)padding, filled: true, new Color(0, 0, 0, 192), 0f, 1000000L, isWorldPos: false);
+		if (this is FFADeathMatch)
+		{
+			Helpers.drawTextStd($"Mode: Deathmatch(to {playingTo.ToString()})", padding + 10, top, Alignment.Left, outline: true, (uint)fontSize);
+		}
+		else if (this is Elimination)
+		{
+			Helpers.drawTextStd("Mode: Elimination", padding + 10, top, Alignment.Left, outline: true, (uint)fontSize);
+		}
+		drawMapName(padding + 10, top + 10, (uint)fontSize);
+		if (Global.serverClient != null)
+		{
+			Helpers.drawTextStd("Match: " + Global.level.server.name, padding + 10, top + 20, Alignment.Left, outline: true, (uint)fontSize);
+			drawNetcodeData();
+		}
+		DrawWrappers.DrawLine(padding + 10, lineY, 298L - (long)padding - 10, lineY, Color.White, 1f, 1000000L, isWorldPos: false);
+		Helpers.drawTextStd("Player", col1x, labelTextY, Alignment.Left, outline: true, (uint)fontSize);
+		Helpers.drawTextStd("Char", col2x, labelTextY, Alignment.Left, outline: true, (uint)fontSize);
+		Helpers.drawTextStd("Kills", col3x, labelTextY, Alignment.Left, outline: true, (uint)fontSize);
+		Helpers.drawTextStd((this is Elimination) ? "Lives" : "Deaths", col4x, labelTextY, Alignment.Left, outline: true, (uint)fontSize);
+		if (Global.serverClient != null)
+		{
+			Helpers.drawTextStd("Ping", col5x, labelTextY, Alignment.Left, outline: true, (uint)fontSize);
+		}
+		DrawWrappers.DrawLine(padding + 10, line2Y, 298L - (long)padding - 10, line2Y, Color.White, 1f, 1000000L, isWorldPos: false);
+		int rowH = 10;
+		List<Player> players = level.players.Where((Player p) => !p.isSpectator).ToList();
+		for (int i = 0; i < 12; i++)
+		{
+			if (i < players.Count)
+			{
+				Player player = players[i];
+				Color color = getCharColor(player);
+				if (Global.serverClient != null && player.serverPlayer.isHost)
+				{
+					Helpers.drawTextStd("H", col1x - 8, 3 + topPlayerY + i * rowH, Alignment.Left, outline: true, 20u, Color.Yellow, null, Text.Styles.Italic);
+				}
+				else if (Global.serverClient != null && player.serverPlayer.isBot)
+				{
+					Helpers.drawTextStd("B", col1x - 8, 3 + topPlayerY + i * rowH, Alignment.Left, outline: true, 20u, Helpers.Gray, null, Text.Styles.Italic);
+				}
+				Helpers.drawTextStd(player.name, col1x, topPlayerY + i * rowH, Alignment.Left, outline: true, (uint)fontSize, color);
+				Helpers.drawTextStd(player.kills.ToString(), col3x, topPlayerY + i * rowH, Alignment.Left, outline: true, (uint)fontSize, color);
+				Helpers.drawTextStd(player.getDeathScore(), col4x, topPlayerY + i * rowH, Alignment.Left, outline: true, (uint)fontSize, color);
+				if (Global.serverClient != null)
+				{
+					Helpers.drawTextStd(player.getDisplayPing(), col5x, topPlayerY + i * rowH, Alignment.Left, outline: true, (uint)fontSize, getPingColor(player));
+				}
+				Global.sprites[getCharIcon(player)].drawToHUD(player.realCharNum(), col2x + 4f, topPlayerY + i * rowH);
+				player.eliminated();
+			}
+		}
+		drawSpectators();
+	}
+
+	public void drawTeamScoreboard()
+	{
+		int padding = 5;
+		int top = padding + 2;
+		int hPadding = padding + 5;
+		uint fontSize = 32u;
+		int col1x = padding + 5;
+		int playerNameX = padding + 15;
+		float col3x = 74.5f;
+		float col4x = 96.85f;
+		float col5x = 119.200005f;
+		int teamLabelY = padding + 35;
+		int labelY = teamLabelY + 10 + 5;
+		int line2Y = labelY + 10;
+		int topPlayerY = line2Y + 5;
+		DrawWrappers.DrawRect(padding, padding, 298L - (long)padding, 224L - (long)padding, filled: true, new Color(0, 0, 0, 192), 0f, 1000000L, isWorldPos: false);
+		if (this is CTF)
+		{
+			Helpers.drawTextStd($"Mode: CTF(to {playingTo.ToString()})", padding + 5, top, Alignment.Left, outline: true, fontSize, null, null, Text.Styles.Regular, null, matchAlliance: true);
+		}
+		else if (this is TeamDeathMatch)
+		{
+			Helpers.drawTextStd($"Mode: Team Deathmatch(to {playingTo.ToString()})", padding + 5, top, Alignment.Left, outline: true, fontSize, null, null, Text.Styles.Regular, null, matchAlliance: true);
+		}
+		else if (this is TeamElimination)
+		{
+			Helpers.drawTextStd(string.Format("Mode: Team Elimination", playingTo.ToString()), padding + 5, top, Alignment.Left, outline: true, fontSize, null, null, Text.Styles.Regular, null, matchAlliance: true);
+		}
+		else
+		{
+			Helpers.drawTextStd($"Mode: {Global.level.server.gameMode}", padding + 5, top, Alignment.Left, outline: true, fontSize, null, null, Text.Styles.Regular, null, matchAlliance: true);
+		}
+		drawMapName(padding + 5, top + 10, fontSize);
+		if (Global.serverClient != null)
+		{
+			Helpers.drawTextStd("Match: " + Global.level.server.name, padding + 5, top + 20, Alignment.Left, outline: true, fontSize, null, null, Text.Styles.Regular, null, matchAlliance: true);
+			drawNetcodeData();
+		}
+		int redPlayersStillAlive = 0;
+		int bluePlayersStillAlive = 0;
+		if (this is TeamElimination)
+		{
+			redPlayersStillAlive = level.players.Where((Player p) => !p.isSpectator && p.deaths < playingTo && p.alliance == 1).Count();
+			bluePlayersStillAlive = level.players.Where((Player p) => !p.isSpectator && p.deaths < playingTo && p.alliance == 0).Count();
+		}
+		bool num = this is TeamElimination;
+		string blueText = "Blue: " + bluePoints;
+		if (this is ControlPoints)
+		{
+			blueText = "Blue: Attack";
+		}
+		if (this is KingOfTheHill)
+		{
+			blueText = "Blue";
+		}
+		if (num)
+		{
+			blueText = "Alive: " + bluePlayersStillAlive;
+		}
+		string textStr = blueText;
+		float x = col1x;
+		float y = teamLabelY;
+		Color? outlineColor = Helpers.DarkBlue;
+		Helpers.drawTextStd(textStr, x, y, Alignment.Left, outline: true, 40u, null, outlineColor, Text.Styles.Bold);
+		float x2 = col1x;
+		float y2 = labelY;
+		outlineColor = Helpers.DarkBlue;
+		Helpers.drawTextStd("Player", x2, y2, Alignment.Left, outline: true, fontSize, null, outlineColor);
+		float y3 = labelY;
+		outlineColor = Helpers.DarkBlue;
+		Helpers.drawTextStd("K", col3x, y3, Alignment.Left, outline: true, fontSize, null, outlineColor);
+		string textStr2 = (num ? "L" : "D");
+		float y4 = labelY;
+		outlineColor = Helpers.DarkBlue;
+		Helpers.drawTextStd(textStr2, col4x, y4, Alignment.Left, outline: true, fontSize, null, outlineColor);
+		if (Global.serverClient != null)
+		{
+			float y5 = labelY;
+			outlineColor = Helpers.DarkBlue;
+			Helpers.drawTextStd("P", col5x, y5, Alignment.Left, outline: true, fontSize, null, outlineColor);
+		}
+		string redText = "Red: " + redPoints;
+		if (this is ControlPoints)
+		{
+			redText = "Red: Defend";
+		}
+		if (this is KingOfTheHill)
+		{
+			redText = "Red";
+		}
+		if (this is TeamElimination)
+		{
+			redText = "Alive: " + redPlayersStillAlive;
+		}
+		string textStr3 = redText;
+		float x3 = Global.halfScreenW + col1x;
+		float y6 = teamLabelY;
+		outlineColor = Helpers.DarkRed;
+		Helpers.drawTextStd(textStr3, x3, y6, Alignment.Left, outline: true, 40u, null, outlineColor, Text.Styles.Bold);
+		float x4 = Global.halfScreenW + col1x;
+		float y7 = labelY;
+		outlineColor = Helpers.DarkRed;
+		Helpers.drawTextStd("Player", x4, y7, Alignment.Left, outline: true, fontSize, null, outlineColor);
+		float x5 = (float)Global.halfScreenW + col3x;
+		float y8 = labelY;
+		outlineColor = Helpers.DarkRed;
+		Helpers.drawTextStd("K", x5, y8, Alignment.Left, outline: true, fontSize, null, outlineColor);
+		string textStr4 = (num ? "L" : "D");
+		float x6 = (float)Global.halfScreenW + col4x;
+		float y9 = labelY;
+		outlineColor = Helpers.DarkRed;
+		Helpers.drawTextStd(textStr4, x6, y9, Alignment.Left, outline: true, fontSize, null, outlineColor);
+		if (Global.serverClient != null)
+		{
+			float x7 = (float)Global.halfScreenW + col5x;
+			float y10 = labelY;
+			outlineColor = Helpers.DarkRed;
+			Helpers.drawTextStd("P", x7, y10, Alignment.Left, outline: true, fontSize, null, outlineColor);
+		}
+		DrawWrappers.DrawLine(hPadding, line2Y, 298L - (long)hPadding, line2Y, Color.White, 1f, 1000000L, isWorldPos: false);
+		List<Player> redPlayers = level.players.Where((Player p) => p.alliance == 1 && !p.isSpectator).ToList();
+		List<Player> bluePlayers = level.players.Where((Player p) => p.alliance == 0 && !p.isSpectator).ToList();
+		for (int i = 0; i < 12; i++)
+		{
+			if (i < bluePlayers.Count)
+			{
+				Player player2 = bluePlayers[i];
+				Color color2 = getCharColor(player2);
+				if (Global.serverClient != null && player2.serverPlayer.isHost)
+				{
+					Helpers.drawTextStd("H", playerNameX - 19, 1 + topPlayerY + i * 10, Alignment.Left, outline: true, 20u, Color.Yellow, null, Text.Styles.Italic);
+				}
+				else if (Global.serverClient != null && player2.serverPlayer.isBot)
+				{
+					Helpers.drawTextStd("B", playerNameX - 19, 1 + topPlayerY + i * 10, Alignment.Left, outline: true, 20u, Helpers.Gray, null, Text.Styles.Italic);
+				}
+				Helpers.drawTextStd(player2.name, playerNameX, topPlayerY + i * 10, Alignment.Left, outline: true, 24u, color2, Helpers.DarkBlue);
+				Helpers.drawTextStd(player2.kills.ToString(), col3x, topPlayerY + i * 10, Alignment.Left, outline: true, 24u, color2, Helpers.DarkBlue);
+				Helpers.drawTextStd(player2.getDeathScore(), col4x, topPlayerY + i * 10, Alignment.Left, outline: true, 24u, color2, Helpers.DarkBlue);
+				if (Global.serverClient != null)
+				{
+					Helpers.drawTextStd(player2.getDisplayPing(), col5x, topPlayerY + i * 10, Alignment.Left, outline: true, 24u, getPingColor(player2), Helpers.DarkBlue);
+				}
+				Global.sprites[getCharIcon(player2)].drawToHUD(player2.realCharNum(), playerNameX - 8, -1 + topPlayerY + i * 10);
+			}
+			if (i < redPlayers.Count)
+			{
+				Player player = redPlayers[i];
+				Color color = getCharColor(player);
+				if (Global.serverClient != null && player.serverPlayer.isHost)
+				{
+					Helpers.drawTextStd("H", Global.halfScreenW + playerNameX - 19, 1 + topPlayerY + i * 10, Alignment.Left, outline: true, 20u, Color.Yellow, null, Text.Styles.Italic);
+				}
+				else if (Global.serverClient != null && player.serverPlayer.isBot)
+				{
+					Helpers.drawTextStd("B", Global.halfScreenW + playerNameX - 19, 1 + topPlayerY + i * 10, Alignment.Left, outline: true, 20u, Helpers.Gray, null, Text.Styles.Italic);
+				}
+				Helpers.drawTextStd(player.name, Global.halfScreenW + playerNameX, topPlayerY + i * 10, Alignment.Left, outline: true, 24u, color, Helpers.DarkRed);
+				Helpers.drawTextStd(player.kills.ToString(), (float)Global.halfScreenW + col3x, topPlayerY + i * 10, Alignment.Left, outline: true, 24u, color, Helpers.DarkRed);
+				Helpers.drawTextStd(player.getDeathScore(), (float)Global.halfScreenW + col4x, topPlayerY + i * 10, Alignment.Left, outline: true, 24u, color, Helpers.DarkRed);
+				if (Global.serverClient != null)
+				{
+					Helpers.drawTextStd(player.getDisplayPing(), (float)Global.halfScreenW + col5x, topPlayerY + i * 10, Alignment.Left, outline: true, 24u, getPingColor(player), Helpers.DarkRed);
+				}
+				Global.sprites[getCharIcon(player)].drawToHUD(player.realCharNum(), Global.halfScreenW + playerNameX - 8, -1 + topPlayerY + i * 10);
+			}
+		}
+		drawSpectators();
+	}
+
+	private void drawMapName(int x, int y, uint fontSize)
+	{
+		string displayName = "Map: " + level.levelData.displayName.Replace("_mirrored", "");
+		Helpers.drawTextStd(displayName, x, y, Alignment.Left, outline: true, fontSize, null, null, Text.Styles.Regular, null, matchAlliance: true);
+		if (level.levelData.isMirrored)
+		{
+			Point size = Helpers.measureTextStd(displayName, outline: true, fontSize);
+			Global.sprites["hud_mirror_icon"].drawToHUD(0, (float)x + size.x + 9f, y + 5);
+		}
+	}
+
+	public Color getCharColor(Player player)
+	{
+		Color deadColor = new Color(156, 156, 156);
+		if (player == level.mainPlayer)
+		{
+			return Color.Green;
+		}
+		if (player.isDead && !isOver)
+		{
+			return deadColor;
+		}
+		if (player.eliminated())
+		{
+			return deadColor;
+		}
+		return Color.White;
+	}
+
+	public string getCharIcon(Player player)
+	{
+		return "char_icon";
+	}
+
+	public static string getTeamName(int alliance)
+	{
+		if (alliance == 1)
+		{
+			return "red";
+		}
+		return "blue";
+	}
+
+	public Color getTimeColor()
+	{
+		if (remainingTime <= 10f)
+		{
+			return Color.Red;
+		}
+		return Color.White;
+	}
+
+	public void drawTimeIfSet(int yPos)
+	{
+		if (remainingTime.HasValue)
+		{
+			string timeStr = new TimeSpan(0, 0, MathF.Ceiling(remainingTime.Value)).ToString("m\\:ss");
+			if (!level.isNon1v1Elimination() || virusStarted >= 2)
+			{
+				timeStr += " Left";
+			}
+			if ((this is ControlPoints || this is KingOfTheHill || this is CTF) && remainingTime.Value == 0f && !isOver)
+			{
+				timeStr = "Overtime!";
+			}
+			Helpers.drawTextStd(timeStr, 5f, yPos, Alignment.Left, outline: true, 32u, getTimeColor(), null, Text.Styles.Regular, null, matchAlliance: true);
+		}
+	}
+
+	public void drawDpsIfSet(int yPos)
+	{
+		if (!string.IsNullOrEmpty(dpsString))
+		{
+			Helpers.drawTextStd(dpsString, 5f, yPos, Alignment.Left, outline: true, 32u, getTimeColor(), null, Text.Styles.Regular, null, matchAlliance: true);
+		}
+	}
+
+	public void drawVirusTime(int yPos)
+	{
+		Helpers.drawTextStd("Sigma Virus: " + new TimeSpan(0, 0, MathF.Ceiling(remainingTime.Value)).ToString("m\\:ss"), 5f, yPos, Alignment.Left, outline: true, 32u, getTimeColor(), null, Text.Styles.Regular, null, matchAlliance: true);
+	}
+
+	public void drawWinScreen()
+	{
+		string text = "";
+		string subtitle = "";
+		if (playerWon(level.mainPlayer))
+		{
+			text = matchOverResponse.winMessage;
+		}
+		else
+		{
+			text = matchOverResponse.loseMessage;
+			subtitle = matchOverResponse.loseMessage2;
+		}
+		uint fontSize = ((text.Length > 10) ? 64u : 96u);
+		string textStr = text;
+		float? outlineThickness = 6f;
+		Helpers.drawTextStd(textStr, 149f, 112f, Alignment.Center, outline: true, fontSize, null, null, Text.Styles.Regular, outlineThickness, matchAlliance: true);
+		string textStr2 = subtitle;
+		outlineThickness = 5f;
+		Helpers.drawTextStd(textStr2, 149f, 142f, Alignment.Center, outline: true, 48u, null, null, Text.Styles.Regular, outlineThickness, matchAlliance: true);
+		if (overTime >= secondsBeforeLeave && Global.serverClient == null)
+		{
+			Helpers.drawTextStd(Helpers.controlText("Press [ESC] to return to menu"), Global.halfScreenW, Global.halfScreenH + 50, Alignment.Center, outline: true, 28u, null, null, Text.Styles.Regular, null, matchAlliance: true);
+		}
+	}
+
+	public virtual void drawTopHUD()
+	{
+	}
+
+	public void drawRespawnHUD()
+	{
+		if (level.mainPlayer.character != null && level.mainPlayer.readyTextOver && level.mainPlayer.canReviveX())
+		{
+			Helpers.drawTextStd(Helpers.controlText("Press [D] to activate Unlimited Potential"), 149f, 122f, Alignment.Center, outline: true, 21u, null, null, Text.Styles.Regular, null, matchAlliance: true);
+		}
+		if (level.mainPlayer.randomTip == null || level.mainPlayer.isSpectator || level.mainPlayer.character != null || !level.mainPlayer.readyTextOver)
+		{
+			return;
+		}
+		string respawnStr = ((level.mainPlayer.respawnTime > 0f) ? ("Respawn in " + Math.Round(level.mainPlayer.respawnTime)) : Helpers.controlText("Press [X] to respawn"));
+		if (level.mainPlayer.eliminated())
+		{
+			Helpers.drawTextStd("You were eliminated!", 149f, 97f, Alignment.Center, outline: true, 36u, null, null, Text.Styles.Regular, null, matchAlliance: true);
+			Helpers.drawTextStd("Spectating in " + Math.Round(level.mainPlayer.respawnTime), 149f, 112f, Alignment.Center, outline: true, 36u, null, null, Text.Styles.Regular, null, matchAlliance: true);
+		}
+		else if (level.mainPlayer.canReviveVile())
+		{
+			Helpers.drawTextStd(respawnStr, 149f, 102f, Alignment.Center, outline: true, 36u, null, null, Text.Styles.Regular, null, matchAlliance: true);
+			Helpers.drawTextStd(Helpers.controlText("Press [D] to revive as MK2 Vile (" + 5 + " scrap)"), 149f, 122f, Alignment.Center, outline: true, 21u, null, null, Text.Styles.Regular, null, matchAlliance: true);
+		}
+		else if (level.mainPlayer.canReviveSigma())
+		{
+			Helpers.drawTextStd(respawnStr, 149f, 102f, Alignment.Center, outline: true, 36u, null, null, Text.Styles.Regular, null, matchAlliance: true);
+			Helpers.drawTextStd(Helpers.controlText("Press [D] to revive as Wolf Sigma (" + 10 + " scrap)"), 149f, 122f, Alignment.Center, outline: true, 21u, null, null, Text.Styles.Regular, null, matchAlliance: true);
+		}
+		else
+		{
+			Helpers.drawTextStd(respawnStr, 149f, 112f, Alignment.Center, outline: true, 36u, null, null, Text.Styles.Regular, null, matchAlliance: true);
+		}
+		if (Menu.inMenu)
+		{
+			return;
+		}
+		DrawWrappers.DrawRect(5f, Global.halfScreenH + 40, 293f, Global.halfScreenH + 40 + 14 * level.mainPlayer.randomTip.Length, filled: true, new Color(0, 0, 0, 224), 0f, 1000000L, isWorldPos: false);
+		for (int i = 0; i < level.mainPlayer.randomTip.Length; i++)
+		{
+			string line = level.mainPlayer.randomTip[i];
+			if (i == 0)
+			{
+				line = "Tip: " + line;
+			}
+			Helpers.drawTextStd(line, 149f, 157L + (long)(12 * i), Alignment.Center, outline: true, 18u, null, null, Text.Styles.Regular, null, matchAlliance: true);
+		}
+	}
+
+	public bool playerWon(Player player)
+	{
+		if (!isOver)
+		{
+			return false;
+		}
+		if (matchOverResponse.winningAlliances == null)
+		{
+			return false;
+		}
+		return matchOverResponse.winningAlliances.Contains(player.alliance);
+	}
+
+	public void onMatchOver()
+	{
+		if (level.mainPlayer != null && playerWon(level.mainPlayer))
+		{
+			Global.changeMusic(Global.level.levelData.getWinTheme());
+		}
+		else if (level.mainPlayer != null && !playerWon(level.mainPlayer))
+		{
+			Global.changeMusic("lose");
+		}
+		if (Menu.inMenu)
+		{
+			Menu.exit();
+		}
+		logStats();
+	}
+
+	public void matchOverRpc(RPCMatchOverResponse matchOverResponse)
+	{
+		if (this.matchOverResponse == null)
+		{
+			this.matchOverResponse = matchOverResponse;
+			onMatchOver();
+		}
+	}
+
+	public void logStats()
+	{
+		if (loggedStatsOnce)
+		{
+			return;
+		}
+		loggedStatsOnce = true;
+		if (Global.serverClient == null || level.isTraining())
+		{
+			return;
+		}
+		bool is1v1 = level.is1v1();
+		List<Player> source = Global.level.nonSpecPlayers();
+		int botCount = source.Count((Player p) => p.isBot);
+		int nonBotCount = source.Count((Player p) => !p.isBot);
+		if (botCount < nonBotCount)
+		{
+			Player mainPlayer = level.mainPlayer;
+			string mainPlayerCharName = getLoggingCharNum(mainPlayer, is1v1);
+			if (this is FFADeathMatch && !mainPlayer.isSpectator && isFairDeathmatch(mainPlayer))
+			{
+				long val2 = (playerWon(mainPlayer) ? 100 : 0);
+				Logger.logEvent("dm_win_rate", mainPlayerCharName, val2, isServer: false, forceLog: true);
+				Logger.logEvent("dm_unique_win_rate_" + mainPlayerCharName, Global.deviceId + "_" + mainPlayer.name, val2, isServer: false, forceLog: true);
+			}
+			if (is1v1 && !mainPlayer.isSpectator && !isMirrorMatchup())
+			{
+				long val = (playerWon(mainPlayer) ? 100 : 0);
+				Logger.logEvent("1v1_win_rate", mainPlayerCharName, val, isServer: false, forceLog: true);
+			}
+			if (!is1v1 && (mainPlayer.kills > 0 || mainPlayer.deaths > 0 || mainPlayer.assists > 0))
+			{
+				Logger.logEvent("kill_stats_v2", mainPlayerCharName + ":kills", mainPlayer.kills, isServer: false, forceLog: true);
+				Logger.logEvent("kill_stats_v2", mainPlayerCharName + ":deaths", mainPlayer.deaths, isServer: false, forceLog: true);
+				Logger.logEvent("kill_stats_v2", mainPlayerCharName + ":assists", mainPlayer.assists, isServer: false, forceLog: true);
+			}
+			if (!is1v1 && Global.isHost)
+			{
+				RPC.logWeaponKills.sendRpc();
+			}
+		}
+	}
+
+	public bool isMirrorMatchup()
+	{
+		List<Player> nonSpecPlayers = Global.level.nonSpecPlayers();
+		if (nonSpecPlayers.Count != 2)
+		{
+			return false;
+		}
+		if (nonSpecPlayers[0].charNum != nonSpecPlayers[1].charNum)
+		{
+			return true;
+		}
+		if (nonSpecPlayers[0].charNum == 0 && nonSpecPlayers[0].armorFlag != nonSpecPlayers[1].armorFlag)
+		{
+			return true;
+		}
+		return false;
+	}
+
+	public bool isFairDeathmatch(Player mainPlayer)
+	{
+		int kills = mainPlayer.charNumToKills[mainPlayer.realCharNum()];
+		if (kills < mainPlayer.kills / 2)
+		{
+			return false;
+		}
+		if (kills < 10)
+		{
+			return false;
+		}
+		return true;
+	}
+
+	public string getLoggingCharNum(Player player, bool is1v1)
+	{
+		string charName;
+		switch (player.realCharNum())
+		{
+		case 0:
+			charName = "X";
+			if (is1v1)
+			{
+				if (player.bootsArmorNum == 1)
+				{
+					charName += "1";
+				}
+				else if (player.bootsArmorNum == 2)
+				{
+					charName += "2";
+				}
+				else if (player.bootsArmorNum == 3)
+				{
+					charName += "3";
+				}
+			}
+			break;
+		case 1:
+			charName = "Zero";
+			break;
+		case 2:
+			charName = "Vile";
+			break;
+		case 3:
+			charName = ((Options.main.axlAimMode != 2) ? ((Options.main.axlAimMode != 1) ? "AxlDirectional" : "AxlAngular") : "AxlCursor");
+			break;
+		case 4:
+			charName = "Sigma";
+			break;
+		default:
+			charName = null;
+			break;
+		}
+		return charName;
+	}
+
+	public void drawTeamTopHUD()
+	{
+		string redText = "Red: " + redPoints;
+		string blueText = "Blue: " + bluePoints;
+		if (redPoints >= bluePoints)
+		{
+			Color? outlineColor = Helpers.DarkRed;
+			Helpers.drawTextStd(redText, 5f, 2f, Alignment.Left, outline: true, 32u, null, outlineColor);
+			Helpers.drawTextStd(blueText, 5f, 12f, Alignment.Left, outline: true, 32u);
+		}
+		else
+		{
+			Helpers.drawTextStd(blueText, 5f, 2f, Alignment.Left, outline: true, 32u);
+			Color? outlineColor = Helpers.DarkRed;
+			Helpers.drawTextStd(redText, 5f, 12f, Alignment.Left, outline: true, 32u, null, outlineColor);
+		}
+		drawTimeIfSet(27);
+	}
+
+	public void drawObjectiveNavpoint(string label, Point objPos)
+	{
+		if (level.mainPlayer.character != null)
+		{
+			if (!string.IsNullOrEmpty(label))
+			{
+				label += ":";
+			}
+			Point playerPos = level.mainPlayer.character.pos;
+			Line line = new Line(playerPos, objPos);
+			List<CollideData> intersectionPoints = new Rect(level.camX, level.camY, level.camX + (float)Global.viewScreenW, level.camY + (float)Global.viewScreenH).getShape().getLineIntersectCollisions(line);
+			if (intersectionPoints.Count > 0)
+			{
+				Point intersectPoint = intersectionPoints[0].hitData.hitPoint.Value;
+				Point dirTo = playerPos.directionTo(objPos).normalize();
+				int al = 10 / Global.viewSize;
+				int alm1 = 9 / Global.viewSize;
+				int alm2 = 8 / Global.viewSize;
+				int alm3 = 7 / Global.viewSize;
+				int alm4 = 5 / Global.viewSize;
+				intersectPoint.inc(dirTo.times(-10f));
+				float posX = intersectPoint.x - Global.level.camX;
+				float posY = intersectPoint.y - Global.level.camY;
+				posX /= (float)Global.viewSize;
+				posY /= (float)Global.viewSize;
+				DrawWrappers.DrawLine(posX, posY, posX + dirTo.x * (float)al, posY + dirTo.y * (float)al, Helpers.getAllianceColor(), 1f, 1000000L, isWorldPos: false);
+				DrawWrappers.DrawLine(posX + dirTo.x * (float)alm4, posY + dirTo.y * (float)alm4, posX + dirTo.x * (float)alm3, posY + dirTo.y * (float)alm3, Helpers.getAllianceColor(), 4f, 1000000L, isWorldPos: false);
+				DrawWrappers.DrawLine(posX + dirTo.x * (float)alm3, posY + dirTo.y * (float)alm3, posX + dirTo.x * (float)alm2, posY + dirTo.y * (float)alm2, Helpers.getAllianceColor(), 3f, 1000000L, isWorldPos: false);
+				DrawWrappers.DrawLine(posX + dirTo.x * (float)alm2, posY + dirTo.y * (float)alm2, posX + dirTo.x * (float)alm1, posY + dirTo.y * (float)alm1, Helpers.getAllianceColor(), 2f, 1000000L, isWorldPos: false);
+				float distInMeters = objPos.distanceTo(playerPos) * 0.044f;
+				bool isLeft = posX < (float)(Global.viewScreenW / 2u);
+				Helpers.drawTextStd(label + MathF.Round(distInMeters) + "m", posX, posY, (!isLeft) ? Alignment.Right : Alignment.Left, outline: true, (uint)MathF.Round(18f / (float)Global.viewSize), null, null, Text.Styles.Regular, null, matchAlliance: true);
+			}
+		}
+	}
+
+	public void syncTeamScores()
+	{
+		if (Global.isHost)
+		{
+			Global.serverClient?.rpc(RPC.syncTeamScores, (byte)redPoints, (byte)bluePoints);
+		}
+	}
+}

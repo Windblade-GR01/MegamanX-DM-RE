@@ -1,0 +1,24 @@
+namespace MMXOnline;
+
+public class RekkohaWeapon : Weapon
+{
+	public RekkohaWeapon(Player player)
+	{
+		damager = new Damager(player, 4f, 26, 0.5f);
+		ammo = 0f;
+		rateOfFire = 2f;
+		index = 72;
+		weaponBarBaseIndex = 40;
+		weaponBarIndex = 34;
+		killFeedIndex = 38;
+		weaponSlotIndex = 63;
+		type = 2;
+		displayName = "Rekkoha";
+		description = new string[2] { "Summon down pillars of light energy.", "Energy cost: 32" };
+	}
+
+	public override float getAmmoUsage(int chargeLevel)
+	{
+		return 32f;
+	}
+}
