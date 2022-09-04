@@ -20,7 +20,7 @@ public class StormEEggState : MaverickState
 	public override void onEnter(MaverickState oldState)
 	{
 		base.onEnter(oldState);
-		if (!isGrounded)
+		if (!isGrounded && maverick.isFlying)
 		{
 			maverick.stopMoving();
 			maverick.useGravity = false;
@@ -30,18 +30,21 @@ public class StormEEggState : MaverickState
 	public override void update()
 	{
 		base.update();
-		if (base.player != null)
+		if (base.player == null) {
+			return;
+		}
+		if (!isGrounded && !maverick.isFlying && !maverick.grounded) {
+			base.airMove();
+		}
+		if (maverick.frameIndex == 3 && !once)
 		{
-			if (maverick.frameIndex == 3 && !once)
-			{
-				once = true;
-				Point poi = maverick.getFirstPOI().Value;
-				new StormEEggProj(new StormEEggWeapon(), poi, maverick.xDir, base.player, base.player.getNextActorNetId(), rpc: true);
-			}
-			if (maverick.isAnimOver())
-			{
-				maverick.changeState(isGrounded ? ((MaverickState)new MIdle()) : ((MaverickState)new MFall()));
-			}
+			once = true;
+			Point poi = maverick.getFirstPOI().Value;
+			new StormEEggProj(new StormEEggWeapon(), poi, maverick.xDir, base.player, base.player.getNextActorNetId(), rpc: true);
+		}
+		if (maverick.isAnimOver())
+		{
+			maverick.changeState(isGrounded ? ((MaverickState)new MIdle()) : ((MaverickState)new MFall()));
 		}
 	}
 }

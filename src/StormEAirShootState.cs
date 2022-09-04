@@ -12,26 +12,31 @@ public class StormEAirShootState : MaverickState
 	public override void update()
 	{
 		base.update();
-		if (base.player != null)
+		if (base.player == null) {
+			return;
+		}
+		if (!maverick.isFlying && !maverick.grounded) {
+			base.airMove();
+		}
+		Point? shootPos = maverick.getFirstPOI();
+		if (!shotOnce && shootPos.HasValue)
 		{
-			Point? shootPos = maverick.getFirstPOI();
-			if (!shotOnce && shootPos.HasValue)
-			{
-				shotOnce = true;
-				maverick.playSound("tornado", forcePlay: false, sendRpc: true);
-				new TornadoProj(new StormETornadoWeapon(), shootPos.Value, maverick.xDir, isStormE: true, base.player, base.player.getNextActorNetId(), sendRpc: true);
-			}
-			if (maverick.isAnimOver())
-			{
-				maverick.changeState(new MFall());
-			}
+			shotOnce = true;
+			maverick.playSound("tornado", forcePlay: false, sendRpc: true);
+			new TornadoProj(new StormETornadoWeapon(), shootPos.Value, maverick.xDir, isStormE: true, base.player, base.player.getNextActorNetId(), sendRpc: true);
+		}
+		if (maverick.isAnimOver())
+		{
+			maverick.changeState(new MFall());
 		}
 	}
 
 	public override void onEnter(MaverickState oldState)
 	{
 		base.onEnter(oldState);
-		maverick.useGravity = false;
+		if (maverick.isFlying) {
+			maverick.useGravity = false;
+		}
 	}
 
 	public override void onExit(MaverickState newState)

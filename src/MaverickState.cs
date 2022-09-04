@@ -206,49 +206,55 @@ public class MaverickState
 			move.x = maverick.getRunSpeed() * maverick.getDashSpeed();
 			maverick.xDir = 1;
 		}
-		flySoundCode();
-		if (maverick.canFly)
-		{
-			if (maverick.flightMeter > 0f)
-			{
-				if (input.isHeld("up", player))
-				{
-					if (maverick.pos.y > -5f)
+		if (maverick.canFly) {
+			if (input.isPressed("jump", player)) {
+				maverick.stopMoving();
+				maverick.isFlying = !maverick.isFlying;
+				maverick.useGravity = !maverick.isFlying;
+			}
+
+			if (maverick.isFlying) {
+				flySoundCode();
+				if (maverick.flightMeter > 0f) {
+					if (input.isHeld("up", player))
 					{
-						move.y = (0f - maverick.getRunSpeed()) * maverick.getDashSpeed();
+						if (maverick.pos.y > -5f)
+						{
+							move.y = (0f - maverick.getRunSpeed()) * maverick.getDashSpeed();
+						}
+					}
+					else if (input.isHeld("down", player))
+					{
+						move.y = maverick.getRunSpeed() * maverick.getDashSpeed();
 					}
 				}
-				else if (input.isHeld("down", player))
+				else
 				{
 					move.y = maverick.getRunSpeed() * maverick.getDashSpeed();
 				}
-			}
-			else
-			{
-				move.y = maverick.getRunSpeed() * maverick.getDashSpeed();
-			}
-			if (!maverick.isUnderwater())
-			{
-				move.x *= 1.25f;
-			}
-			else
-			{
-				move.x *= 0.75f;
-				move.y *= 0.75f;
-				maverick.frameSpeed = 0.75f;
-			}
-			if (move.y != 0f)
-			{
-				if (sprite != "fall2")
+				if (!maverick.isUnderwater())
 				{
-					sprite = "fall2";
+					move.x *= 1.25f;
+				}
+				else
+				{
+					move.x *= 0.75f;
+					move.y *= 0.75f;
+					maverick.frameSpeed = 0.75f;
+				}
+				if (move.y != 0f)
+				{
+					if (sprite != "fall2")
+					{
+						sprite = "fall2";
+						maverick.changeSpriteFromName(sprite, resetFrame: false);
+					}
+				}
+				else if (sprite != "fall")
+				{
+					sprite = "fall";
 					maverick.changeSpriteFromName(sprite, resetFrame: false);
 				}
-			}
-			else if (sprite != "fall")
-			{
-				sprite = "fall";
-				maverick.changeSpriteFromName(sprite, resetFrame: false);
 			}
 		}
 		if (maverick.canClimb)
@@ -342,16 +348,22 @@ public class MaverickState
 	public void groundCode()
 	{
 		commonGroundCode();
+		maverick.isFlying = false;
 		if (maverick.isAttacking())
 		{
 			return;
 		}
-		if (input.isPressed("jump", player) && !maverick.canFly)
-		{
+		if (input.isPressed("jump", player)
+		&& !(maverick.canFly && input.isPressed("up", player))
+		) {
+			if (maverick.canFly) {
+				maverick.stopMoving();
+			}
 			maverick.changeState(new MJumpStart());
 		}
-		else if (input.isPressed("up", player) && maverick.canFly)
+		else if (maverick.canFly && input.isPressed("up", player))
 		{
+			maverick.isFlying = true;
 			maverick.stopMoving();
 			maverick.incPos(new Point(0f, -10f));
 			maverick.changeState(new MFall());
@@ -386,6 +398,26 @@ public class MaverickState
 		else if (maverick.canClimb)
 		{
 			climbIfCheckClimbTrue();
+		}
+	}
+
+	internal void airMove() {
+		Point amount = new Point(0f, 0f);
+		
+		if (input.isHeld("left", player))
+		{
+				amount.x = (0f - maverick.getRunSpeed()) * maverick.getDashSpeed();
+				maverick.xDir = -1;
+		}
+		else if (input.isHeld("right", player))
+		{
+			amount.x = maverick.getRunSpeed() * maverick.getDashSpeed();
+			maverick.xDir = 1;
+		}
+
+		if (amount.magnitude > 0f)
+		{
+			maverick.move(amount);
 		}
 	}
 }

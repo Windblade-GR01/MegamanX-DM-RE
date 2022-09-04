@@ -19,7 +19,7 @@ public class MHurt : MaverickState
 	public override void onEnter(MaverickState oldState)
 	{
 		base.onEnter(oldState);
-		if (maverick.canFly)
+		if (maverick.canFly && maverick.isFlying)
 		{
 			maverick.useGravity = false;
 		}
@@ -35,22 +35,19 @@ public class MHurt : MaverickState
 		maverick.useGravity = true;
 	}
 
-	public bool noMove()
-	{
-		if (!(maverick is LaunchOctopus) && !(maverick is StormEagle))
-		{
-			return maverick is FlameMammoth;
+	public bool noMove() {
+		if (maverick is LaunchOctopus || maverick is StormEagle || maverick is FlameMammoth) {
+			return true;
 		}
-		return true;
+		return false;
 	}
 
 	public bool shouldKnockUp()
 	{
-		if (!(maverick is StingChameleon))
-		{
-			return maverick is Velguarder;
+		if (maverick is StingChameleon || maverick is Velguarder) {
+			return true;
 		}
-		return true;
+		return false;
 	}
 
 	public override void update()

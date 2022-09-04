@@ -19,7 +19,7 @@ public class MFall : MaverickState
 	public override void onEnter(MaverickState oldState)
 	{
 		base.onEnter(oldState);
-		if (maverick.canFly)
+		if (maverick.canFly && maverick.isFlying)
 		{
 			maverick.useGravity = false;
 		}

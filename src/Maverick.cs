@@ -39,6 +39,8 @@ public class Maverick : Actor, IDamagable
 
 	public bool canFly;
 
+	public bool isFlying;
+
 	public float flightMeter = 32f;
 
 	public bool canClimb;
@@ -155,22 +157,25 @@ public class Maverick : Actor, IDamagable
 	public override void update()
 	{
 		base.update();
-		if (grounded)
-		{
-			lastGroundedPos = pos;
-			if (canFly)
-			{
-				flightMeter += Global.spf * 10f;
-				if (flightMeter > 32f)
-				{
+		if (grounded) {
+			lastGroundedPos = pos;	
+		}
+		if (canFly) {
+			if (grounded || !isFlying) {
+				if (grounded) {
+					flightMeter += Global.spf * 10f;
+				} else {
+					flightMeter += Global.spf * 1f;
+				}
+				if (flightMeter > 32f) {
 					flightMeter = 32f;
 				}
 			}
+			else if (!(state is MEnter) && !(state is MExit)) {
+				Helpers.decrementTime(ref flightMeter);
+			}
 		}
-		else if (canFly && !(state is MEnter) && !(state is MExit))
-		{
-			Helpers.decrementTime(ref flightMeter);
-		}
+
 		time += Global.spf;
 		if (health >= maxHealth)
 		{
@@ -299,8 +304,7 @@ public class Maverick : Actor, IDamagable
 		Helpers.decrementTime(ref aiCooldown);
 		target = Global.level.getClosestTarget(base.colliderCenterPos, player.alliance, checkWalls: true, null, isRequesterAI: true);
 		bool isAIState = state is MIdle || state is MRun;
-		if (canFly)
-		{
+		if (canFly) {
 			isAIState = isAIState || state is MFall;
 		}
 		if (target != null && (isAIState || state is MShoot))

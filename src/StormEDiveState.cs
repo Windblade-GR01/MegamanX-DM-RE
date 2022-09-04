@@ -80,8 +80,17 @@ public class StormEDiveState : MaverickState
 		base.onEnter(oldState);
 		maverick.stopMoving();
 		maverick.useGravity = false;
+		maverick.isFlying = true;
 		diveVel = new Point(maverick.xDir * 250, maverick.yDir * 250);
 		maverick.playSound("stormeDive");
 		incAmount = 750f;
+	}
+
+	public override void onExit(MaverickState newState) {
+		if (maverick.grounded) {
+			maverick.useGravity = true;
+			maverick.isFlying = false;
+		}
+		base.onExit(newState);
 	}
 }
