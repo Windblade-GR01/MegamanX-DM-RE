@@ -243,7 +243,7 @@ public class MainMenu : IMainMenu
 		}
 		else
 		{
-			Helpers.drawTextStd(versionText, Global.halfScreenW, optionPos1.y - 20f, Alignment.Center, outline: true, 24u, Color.White);
+			Helpers.drawTextStd(versionText + " Mod ID: " + Global.exeModDisplayName, Global.halfScreenW, optionPos1.y - 20f, Alignment.Center, outline: true, 24u, Color.White);
 			Helpers.drawTextStd("Mod Checksum: " + Global.checksum, Global.halfScreenW, optionPos1.y - 10f, Alignment.Center, outline: true, 18u, Color.White);
 		}
 		Helpers.drawTextStd("Join Match", optionPos1.x, optionPos1.y);

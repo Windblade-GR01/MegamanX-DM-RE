@@ -199,11 +199,31 @@ public class Global
 
 	private static MatchmakingQuerier _matchmakingQuerier;
 
-	public static string fileChecksumBlob = "";
+	public static string exeModDisplayName = "hyperDm v0.1";
+	public static string exeModName {
+		get { return "[" + exeModDisplayName + "] ";}
+	}
 
-	public static string checksum = "";
+	private static string prFileChecksumBlob = "";
 
-	public static string prodChecksum = "7F239A0A4A4A3D96CA9667B7EC91D3E5";
+	public static string fileChecksumBlob {
+		get { return exeModName + prFileChecksumBlob;}
+		set { prFileChecksumBlob = value.Replace(exeModName, ""); }
+	}
+
+	private static string prChecksum = "";
+
+	public static string checksum  {
+		get { return  exeModName + prChecksum;}
+		set { prChecksum = value.Replace(exeModName, ""); }
+	}
+
+	public static string prProdChecksum = "7F239A0A4A4A3D96CA9667B7EC91D3E5";
+
+	public static string prodChecksum {
+		get { return  exeModName + prProdChecksum;}
+		set { prProdChecksum = value.Replace(exeModName, ""); }
+	}
 
 	public static string assetPath = "./";
 

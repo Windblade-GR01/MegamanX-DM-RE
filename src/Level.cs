@@ -2873,6 +2873,18 @@ public class Level
 		return false;
 	}
 
+	
+	public bool isHyperDM()
+	{
+		Server obj = server;
+		if (obj == null)
+		{
+			return false;
+		}
+		return obj.customMatchSettings?.hyperModeMatch == true;
+	}
+
+
 	public bool isTraining()
 	{
 		return levelData.isTraining();
