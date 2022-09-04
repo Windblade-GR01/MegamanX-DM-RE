@@ -5,7 +5,7 @@ public class MK2NapalmFlame : Projectile
 	public MK2NapalmFlame(Weapon weapon, Point pos, int xDir, Player player, ushort netProjId, bool rpc = false)
 		: base(weapon, pos, xDir, 0f, 1f, player, "napalm2_flame", 0, 1f, netProjId, player.ownedByLocalPlayer)
 	{
-		projId = 149;
+		projId = 163;
 		if (rpc)
 		{
 			rpcCreate(pos, player, netProjId, xDir);

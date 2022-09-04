@@ -6,7 +6,7 @@ public class Napalm : Weapon
 
 	public Napalm(NapalmType napalmType)
 	{
-		index = 101;
+		index = 110;
 		weaponBarBaseIndex = 0;
 		weaponBarIndex = weaponBarBaseIndex;
 		killFeedIndex = 30;

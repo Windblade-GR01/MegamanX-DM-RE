@@ -65,6 +65,10 @@ public class RPCDestroyActor : RPC
 				proj.moveToPosThenDestroy(destroyPos, speed);
 				return;
 			}
+			if (actor is FrostShieldProj fsp)
+			{
+				fsp.noSpawn = true;
+			}
 			actor.changePos(destroyPos);
 			if (actor is Character)
 			{

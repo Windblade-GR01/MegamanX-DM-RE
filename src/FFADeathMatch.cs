@@ -53,9 +53,9 @@ public class FFADeathMatch : GameMode
 		string placeStr = "";
 		placeStr = Helpers.getNthString(level.players.IndexOf(level.mainPlayer) + 1);
 		string topText = "Leader: " + level.players[0].kills;
-		string textStr = "Kills: " + level.mainPlayer.kills + "(" + placeStr + ")";
-		Helpers.drawTextStd(topText, 5f, 5f, Alignment.Left, outline: true, 32u);
-		Helpers.drawTextStd(textStr, 5f, 15f, Alignment.Left, outline: true, 32u);
+		string botText = "Kills: " + level.mainPlayer.kills + "(" + placeStr + ")";
+		Helpers.drawTextStd(TCat.HUD, topText, 5f, 5f, Alignment.Left, outline: true, 32u);
+		Helpers.drawTextStd(TCat.HUD, botText, 5f, 15f, Alignment.Left, outline: true, 32u);
 		drawTimeIfSet(30);
 	}
 

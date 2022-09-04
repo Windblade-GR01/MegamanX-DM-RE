@@ -3,7 +3,6 @@ using System.Linq;
 using System.Threading;
 using Newtonsoft.Json;
 using SFML.Graphics;
-using SFML.Window;
 
 namespace MMXOnline;
 
@@ -23,6 +22,8 @@ public class WaitMenu : IMainMenu
 
 	public float recreateWaitTime;
 
+	public int selCursorY;
+
 	public string topMsg = "";
 
 	public float col1Pos = 35f;
@@ -39,12 +40,10 @@ public class WaitMenu : IMainMenu
 
 	public float rowHeight2 = 12f;
 
-	public int selServerIndex;
-
-	public WaitMenu(IMainMenu prevMenu, Server server, bool isRecreate, SelectCharacterMenu scm)
+	public WaitMenu(IMainMenu prevMenu, Server server, bool isRecreate)
 	{
 		previous = prevMenu;
-		Global.level = new Level(server.getLevelData(), scm.playerData, server.extraCpuCharData, joinedLate: false);
+		Global.level = new Level(server.getLevelData(), SelectCharacterMenu.playerData, server.extraCpuCharData, joinedLate: false);
 		this.server = server;
 		if (isRecreate)
 		{
@@ -65,7 +64,10 @@ public class WaitMenu : IMainMenu
 			if (message.StartsWith("joinserverresponse:"))
 			{
 				ServerPlayer player2 = JsonConvert.DeserializeObject<ServerPlayer>(message.RemovePrefix("joinserverresponse:"));
-				server.players.Add(player2);
+				if (!server.players.Any((ServerPlayer p) => p.id == player2.id))
+				{
+					server.players.Add(player2);
+				}
 				autoRefreshTime = autoRefreshInterval;
 				autoRefreshCount--;
 				continue;
@@ -99,6 +101,15 @@ public class WaitMenu : IMainMenu
 		{
 			return;
 		}
+		if (server.players.Count > 10)
+		{
+			rowHeight2 = 10f;
+		}
+		else
+		{
+			rowHeight2 = 12f;
+		}
+		selCursorY = Helpers.clamp(selCursorY, 0, server.players.Count - 1);
 		if (Global.serverClient.isHost)
 		{
 			if ((Global.input.isPressedMenu("menuselectprimary") || Global.quickStartOnline) && recreateWaitTime <= 0f)
@@ -140,64 +151,21 @@ public class WaitMenu : IMainMenu
 					Menu.change(previous);
 				}));
 			}
-			int? playerIdTeamToggle = null;
-			if (Global.input.isPressed(Keyboard.Key.Num0))
+			Helpers.menuUpDown(ref selCursorY, 0, server.players.Count - 1);
+			if (Global.input.isPressedMenu("menuleft") || Global.input.isPressedMenu("menuright"))
 			{
-				playerIdTeamToggle = 0;
-			}
-			else if (Global.input.isPressed(Keyboard.Key.Num1))
-			{
-				playerIdTeamToggle = 1;
-			}
-			else if (Global.input.isPressed(Keyboard.Key.Num2))
-			{
-				playerIdTeamToggle = 2;
-			}
-			else if (Global.input.isPressed(Keyboard.Key.Num3))
-			{
-				playerIdTeamToggle = 3;
-			}
-			else if (Global.input.isPressed(Keyboard.Key.Num4))
-			{
-				playerIdTeamToggle = 4;
-			}
-			else if (Global.input.isPressed(Keyboard.Key.Num5))
-			{
-				playerIdTeamToggle = 5;
-			}
-			else if (Global.input.isPressed(Keyboard.Key.Num6))
-			{
-				playerIdTeamToggle = 6;
-			}
-			else if (Global.input.isPressed(Keyboard.Key.Num7))
-			{
-				playerIdTeamToggle = 7;
-			}
-			else if (Global.input.isPressed(Keyboard.Key.Num8))
-			{
-				playerIdTeamToggle = 8;
-			}
-			else if (Global.input.isPressed(Keyboard.Key.Num9))
-			{
-				playerIdTeamToggle = 9;
-			}
-			if (playerIdTeamToggle.HasValue)
-			{
-				ServerPlayer player = server.players.Where((ServerPlayer p) => p.id == playerIdTeamToggle.Value).FirstOrDefault();
-				if (player != null)
+				ServerPlayer player = server.players[selCursorY];
+				if (isTeamMode())
 				{
-					if (isTeamMode())
-					{
-						player.alliance = ((player.alliance == 0) ? 1 : 0);
-						Global.serverClient.rpc(RPC.switchTeam, RPCSwitchTeam.getSendMessage(player.id, player.alliance));
-						Global.serverClient.flush();
-					}
-					else
-					{
-						player.isSpectator = !player.isSpectator;
-						RPC.makeSpectator.sendRpc(player.id, player.isSpectator);
-						Global.serverClient.flush();
-					}
+					player.alliance = ((player.alliance == 0) ? 1 : 0);
+					Global.serverClient.rpc(RPC.switchTeam, RPCSwitchTeam.getSendMessage(player.id, player.alliance));
+					Global.serverClient.flush();
+				}
+				else
+				{
+					player.isSpectator = !player.isSpectator;
+					RPC.makeSpectator.sendRpc(player.id, player.isSpectator);
+					Global.serverClient.flush();
 				}
 			}
 		}
@@ -224,29 +192,40 @@ public class WaitMenu : IMainMenu
 	public void render()
 	{
 		DrawWrappers.DrawTextureHUD(Global.textures["menubackground"], 0f, 0f);
+		string titleText = "Waiting for host...";
 		if (Global.serverClient.isHost)
 		{
-			DrawWrappers.DrawTextureHUD(Global.textures["waitmenutitle"], 0f, 0f);
+			titleText = "Waiting for players...";
+		}
+		Helpers.drawTextStd(TCat.Title, titleText, Global.halfScreenW, 10f, Alignment.Center, outline: true, 48u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Center);
+		DrawWrappers.DrawTextureHUD(Global.textures["border"], 15f, 30f);
+		if (!server.isLAN)
+		{
+			Helpers.drawTextStd("Match Name: " + server.name, col1Pos, headerPos - 20f, Alignment.Left, outline: false, 24u);
+			Helpers.drawTextStd("Map: " + server.getMapDisplayName(), col1Pos, headerPos - 10f, Alignment.Left, outline: false, 24u);
 		}
 		else
 		{
-			DrawWrappers.DrawTextureHUD(Global.textures["waithostmenutitle"], 0f, 0f);
+			Helpers.drawTextStd("Match Name: " + server.name, col1Pos, headerPos - 20f, Alignment.Left, outline: false, 24u);
+			Helpers.drawTextStd("Match IP: " + server.ip, col1Pos, headerPos - 13f, Alignment.Left, outline: false, 24u);
+			Helpers.drawTextStd("Map: " + server.getMapDisplayName(), col1Pos, headerPos - 6f, Alignment.Left, outline: false, 24u);
 		}
-		DrawWrappers.DrawTextureHUD(Global.textures["border"], 15f, 30f);
-		Helpers.drawTextStd("Match Name: " + server.name, col1Pos, headerPos - 20f, Alignment.Left, outline: false, 24u);
-		Helpers.drawTextStd("Map: " + server.getMapDisplayName(), col1Pos, headerPos - 10f, Alignment.Left, outline: false, 24u);
-		Helpers.drawTextStd("Player", col1Pos, headerPos, Alignment.Left, outline: false);
-		Helpers.drawTextStd("Id", col2Pos, headerPos, Alignment.Left, outline: false);
-		Helpers.drawTextStd("Host?", col3Pos, headerPos, Alignment.Left, outline: false);
+		Helpers.drawTextStd(TCat.Title, "Player", col1Pos, headerPos, Alignment.Left, outline: false);
+		Helpers.drawTextStd(TCat.Title, "Id", col2Pos, headerPos, Alignment.Left, outline: false);
+		Helpers.drawTextStd(TCat.Title, "Host?", col3Pos, headerPos, Alignment.Left, outline: false);
 		if (isTeamMode())
 		{
-			Helpers.drawTextStd("Team", col4Pos, headerPos, Alignment.Left, outline: false);
+			Helpers.drawTextStd(TCat.Title, "Team", col4Pos, headerPos, Alignment.Left, outline: false);
 		}
 		else
 		{
-			Helpers.drawTextStd("Spec?", col4Pos, headerPos, Alignment.Left, outline: false);
+			Helpers.drawTextStd(TCat.Title, "Spec?", col4Pos, headerPos, Alignment.Left, outline: false);
 		}
-		float startServerRow = rowHeight + headerPos;
+		float startServerRow = rowHeight + headerPos - 2f;
+		if (Global.serverClient.isHost)
+		{
+			DrawWrappers.DrawTextureHUD(Global.textures["cursor"], 26f, startServerRow - 1f + (float)selCursorY * rowHeight2);
+		}
 		for (int i = 0; i < server.players.Count; i++)
 		{
 			ServerPlayer player = server.players[i];
@@ -269,22 +248,22 @@ public class WaitMenu : IMainMenu
 		}
 		if (!Global.serverClient.isHost)
 		{
-			Helpers.drawTextStd(Helpers.controlText("[[Z]: Leave, [C]: Refresh]"), Global.halfScreenW, 210f, Alignment.Center, outline: true, 24u);
+			Helpers.drawTextStd(Helpers.menuControlText("[Z]: Leave, [C]: Refresh"), Global.halfScreenW, 210f, Alignment.Center, outline: true, 24u);
 			return;
 		}
-		string helpLegend = "[[X]: Start, [Z]: Leave, [C]: Refresh]";
+		string helpLegend = "[X]: Start, [Z]: Leave, [C]: Refresh";
 		if (recreateWaitTime > 0f)
 		{
-			helpLegend = $"[Can Start in {MathF.Ceiling(recreateWaitTime)}s, [Z]: Leave, [C]: Refresh]";
+			helpLegend = $"Can Start in {MathF.Ceiling(recreateWaitTime)}s, [Z]: Leave, [C]: Refresh";
 		}
-		Helpers.drawTextStd(Helpers.controlText(helpLegend), Global.halfScreenW, 208f, Alignment.Center, outline: true, 24u);
+		Helpers.drawTextStd(Helpers.menuControlText(helpLegend), Global.halfScreenW, 208f, Alignment.Center, outline: true, 24u);
 		if (isTeamMode() && Global.serverClient.isHost)
 		{
-			Helpers.drawTextStd(Helpers.controlText("[0-9: toggle player id team]"), Global.halfScreenW, 216f, Alignment.Center, outline: true, 24u);
+			Helpers.drawTextStd(Helpers.controlText("[Left/Right: change player team]"), Global.halfScreenW, 216f, Alignment.Center, outline: true, 24u);
 		}
 		else if (!isTeamMode() && Global.serverClient.isHost)
 		{
-			Helpers.drawTextStd(Helpers.controlText("[0-9: toggle player spectator]"), Global.halfScreenW, 216f, Alignment.Center, outline: true, 24u);
+			Helpers.drawTextStd(Helpers.controlText("[Left/Right: change player spectator]"), Global.halfScreenW, 216f, Alignment.Center, outline: true, 24u);
 		}
 	}
 

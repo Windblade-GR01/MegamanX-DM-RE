@@ -7,9 +7,9 @@ public class FlameMammoth : Maverick
 	public FlameMammoth(Player player, Point pos, Point destPos, int xDir, ushort? netId, bool ownedByLocalPlayer, bool sendRpc = false)
 		: base(player, pos, destPos, xDir, netId, ownedByLocalPlayer)
 	{
-		stateCooldowns.Add(typeof(MShoot), new MaverickStateCooldown(isGlobal: false, startOnEnter: true, 0.75f));
+		stateCooldowns.Add(typeof(MShoot), new MaverickStateCooldown(isGlobal: false, startOnEnter: true, 0.5f));
 		stompWeapon = new FlameMStompWeapon(player);
-		stateCooldowns.Add(typeof(FlameMOilState), new MaverickStateCooldown(isGlobal: false, startOnEnter: true, 0.75f));
+		stateCooldowns.Add(typeof(FlameMOilState), new MaverickStateCooldown(isGlobal: false, startOnEnter: true, 0.5f));
 		isHeavy = true;
 		useHitboxes = true;
 		awardWeaponId = WeaponIds.FireWave;
@@ -106,7 +106,7 @@ public class FlameMammoth : Maverick
 			}
 			if (damage > 0f)
 			{
-				stompWeapon.applyDamage(damagable, weakness: false, this, 220, damage);
+				stompWeapon.applyDamage(damagable, weakness: false, this, 247, damage);
 			}
 		}
 	}

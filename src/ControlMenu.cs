@@ -26,9 +26,11 @@ public class ControlMenu : IMainMenu
 
 	public List<string[]> bindableControls;
 
-	private const float ySpace = 6f;
+	private const float ySpace = 7f;
 
-	private const uint fontSize = 15u;
+	private const uint fontSize = 24u;
+
+	public const float startX = 70f;
 
 	public int charNum;
 
@@ -112,15 +114,17 @@ public class ControlMenu : IMainMenu
 		if (isController && !Control.isJoystick())
 		{
 			Menu.change(previous);
+			return;
 		}
-		else if (!listenForKey && !string.IsNullOrEmpty(error))
+		if (!listenForKey && !string.IsNullOrEmpty(error))
 		{
 			if (Global.input.isPressedMenu("menuselectprimary"))
 			{
 				error = null;
 			}
+			return;
 		}
-		else if (listenForKey)
+		if (listenForKey)
 		{
 			if (bindFrames > 0)
 			{
@@ -131,24 +135,10 @@ public class ControlMenu : IMainMenu
 					listenForKey = false;
 				}
 			}
+			return;
 		}
-		else if (Global.input.isPressedMenu("menuup"))
-		{
-			selectArrowPosY--;
-			if (selectArrowPosY < 0)
-			{
-				selectArrowPosY = bindableControls.Count - 1;
-			}
-		}
-		else if (Global.input.isPressedMenu("menudown"))
-		{
-			selectArrowPosY++;
-			if (selectArrowPosY > bindableControls.Count - 1)
-			{
-				selectArrowPosY = 0;
-			}
-		}
-		else if (Global.input.isPressedMenu("menuback"))
+		Helpers.menuUpDown(ref selectArrowPosY, 0, bindableControls.Count - 1);
+		if (Global.input.isPressedMenu("menuback"))
 		{
 			if (isController)
 			{
@@ -199,51 +189,52 @@ public class ControlMenu : IMainMenu
 
 	public void render()
 	{
-		Point topLeft = new Point(40f, 30f);
+		Point topLeft = new Point(80f, 28f);
 		int startYOff = 10;
+		int cursorYOff = 6;
 		if (!inGame)
 		{
 			DrawWrappers.DrawTextureHUD(Global.textures["menubackground"], 0f, 0f);
-			DrawWrappers.DrawTextureHUD(Global.textures["cursor"], 30f, topLeft.y + (float)startYOff + (float)selectArrowPosY * 6f + 3f);
+			DrawWrappers.DrawTextureHUD(Global.textures["cursor"], 70f, topLeft.y + (float)startYOff + (float)selectArrowPosY * 7f + (float)cursorYOff);
 		}
 		else
 		{
-			DrawWrappers.DrawRect(5f, 5f, 293f, 219f, filled: true, new Color(32, 32, 32, 224), 0f, 1000200L, isWorldPos: false);
-			Global.sprites["cursor"].drawToHUD(0, 30f, topLeft.y + (float)startYOff + (float)selectArrowPosY * 6f + 8f);
+			DrawWrappers.DrawRect(5f, 5f, 293f, 219f, filled: true, Helpers.MenuBgColor, 0f, 1000200L, isWorldPos: false);
+			Global.sprites["cursor"].drawToHUD(0, 70f, topLeft.y + (float)startYOff + (float)selectArrowPosY * 7f + (float)cursorYOff + 5f);
 		}
-		string subtitle = "General Controls";
+		string subtitle = "GENERAL CONTROLS";
 		if (charNum == 0)
 		{
-			subtitle = "X Controls";
+			subtitle = "X CONTROLS";
 		}
 		if (charNum == 1)
 		{
-			subtitle = "Zero Controls";
+			subtitle = "ZERO CONTROLS";
 		}
 		if (charNum == 2)
 		{
-			subtitle = "Vile Controls";
+			subtitle = "VILE CONTROLS";
 		}
 		if (charNum == 3)
 		{
 			if (axlAimMode == 0)
 			{
-				subtitle = "Axl Controls (Directional)";
+				subtitle = "AXL CONTROLS (DIRECTIONAL)";
 			}
 			if (axlAimMode == 1)
 			{
-				subtitle = "Axl Controls (Angular)";
+				subtitle = "AXL CONTROLS (ANGULAR)";
 			}
 			if (axlAimMode == 2)
 			{
-				subtitle = "Axl Controls (Cursor)";
+				subtitle = "AXL CONTROLS (CURSOR)";
 			}
 		}
 		if (charNum == 4)
 		{
-			subtitle = "Sigma Controls";
+			subtitle = "SIGMA CONTROLS";
 		}
-		Helpers.drawTextStd(subtitle, Global.halfScreenW, 15f, Alignment.Center);
+		Helpers.drawTextStd(TCat.Title, subtitle, Global.halfScreenW, 15f, Alignment.Center, outline: true, 32u);
 		if (isController)
 		{
 			Helpers.drawTextStd("Setting controls for controller \"" + Control.getControllerName() + "\"", Global.halfScreenW, 32f, Alignment.Center, outline: true, 16u, Color.Yellow, null, Text.Styles.Italic);
@@ -254,32 +245,36 @@ public class ControlMenu : IMainMenu
 		}
 		for (int i = 0; i < bindableControls.Count; i++)
 		{
-			string[] array = bindableControls[i];
-			string boundKeyDisplay = Control.getKeyOrButtonName(array[0], mappingClone, isController);
+			string[] bindableControl = bindableControls[i];
+			string boundKeyDisplay = Control.getKeyOrButtonName(bindableControl[0], mappingClone, isController);
 			if (string.IsNullOrEmpty(boundKeyDisplay) && charNum > -1)
 			{
 				boundKeyDisplay = "(Inherit)";
 			}
-			Helpers.drawTextStd(array[1] + ": " + boundKeyDisplay, topLeft.x, topLeft.y + (float)startYOff + 6f * (float)(i + 1), Alignment.Left, outline: true, 15u);
+			string textStr = bindableControl[1].ToUpperInvariant() + ": " + boundKeyDisplay;
+			float x = topLeft.x;
+			float y = topLeft.y + (float)startYOff + 7f * (float)(i + 1);
+			bool selected = selectArrowPosY == i;
+			Helpers.drawTextStd(TCat.Option, textStr, x, y, Alignment.Left, outline: true, 24u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected, isWorldPos: false, 15);
 		}
 		if (!listenForKey)
 		{
-			Helpers.drawTextStd(Helpers.controlText("[X] = Bind, [C] = Unbind, [Z] = Save/Back"), Global.halfScreenW, 210f, Alignment.Center, outline: true, 24u);
+			Helpers.drawTextStd(Helpers.menuControlText("[X] = Bind, [C] = Unbind, [Z] = Save/Back"), Global.halfScreenW, 210f, Alignment.Center, outline: true, 24u);
 		}
 		else if (isController)
 		{
-			Helpers.drawTextStd("Press desired controller button to bind", Global.halfScreenW, 205f, Alignment.Center, outline: true, 24u);
+			Helpers.drawTextStd(TCat.BotHelp, "Press desired controller button to bind", Global.halfScreenW, 205f, Alignment.Center, outline: true, 24u);
 		}
 		else
 		{
-			Helpers.drawTextStd("Press desired key to bind", Global.halfScreenW, 205f, Alignment.Center, outline: true, 24u);
+			Helpers.drawTextStd(TCat.BotHelp, "Press desired key to bind", Global.halfScreenW, 205f, Alignment.Center, outline: true, 24u);
 		}
 		if (!string.IsNullOrEmpty(error))
 		{
 			float top = 89.6f;
 			DrawWrappers.DrawRect(5f, 5f, 293f, 219f, filled: true, new Color(0, 0, 0, 224), 0f, 1000000L, isWorldPos: false);
 			Helpers.drawTextStd(error, 149f, top, Alignment.Center);
-			Helpers.drawTextStd(Helpers.controlText("Press [X] to continue"), 149f, 20f + top, Alignment.Center);
+			Helpers.drawTextStd(TCat.BotHelp, "Press [X] to continue", 149f, 20f + top, Alignment.Center);
 		}
 	}
 }

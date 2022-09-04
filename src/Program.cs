@@ -33,16 +33,9 @@ internal class Program
 	private static void Run()
 	{
 		Global.Init();
-		if (Global.debug)
+		if (Global.debug && Enum.GetNames(typeof(WeaponIds)).Length > 256)
 		{
-			if (Enum.GetNames(typeof(ProjIds)).Length > 255)
-			{
-				throw new Exception("Too many proj ids, max 255");
-			}
-			if (Enum.GetNames(typeof(WeaponIds)).Length > 255)
-			{
-				throw new Exception("Too many weapon ids, max 255");
-			}
+			throw new Exception("Too many weapon ids, max 256");
 		}
 		if (Global.debug)
 		{
@@ -294,7 +287,7 @@ internal class Program
 			{
 				yPos = 219f;
 			}
-			Helpers.drawTextStd("FPS:" + fps, 293f, yPos, Alignment.Right, outline: true, 18u, null, null, Text.Styles.Regular, null, matchAlliance: true);
+			Helpers.drawTextStd(TCat.HUD, "FPS:" + fps, 293f, yPos, Alignment.Right, outline: true, 18u);
 		}
 		if (Global.debug)
 		{
@@ -303,19 +296,12 @@ internal class Program
 			Helpers.drawTextStd(Global.debugString3, 20f, 60f);
 		}
 		DevConsole.drawConsole();
-		DrawWrappers.renderHUD();
 	}
 
 	private static void cheats()
 	{
 		Global.input.isPressed(Keyboard.Key.F1);
-		if (Global.input.isPressed(Keyboard.Key.F1))
-		{
-			Global.level.mainPlayer.subtanks.Add(new SubTank
-			{
-				health = 12f
-			});
-		}
+		Global.input.isPressed(Keyboard.Key.F1);
 		if (Global.input.isPressed(Keyboard.Key.F2))
 		{
 			Global.showHitboxes = !Global.showHitboxes;
@@ -342,7 +328,7 @@ internal class Program
 		}
 		if (Global.input.isPressed(Keyboard.Key.F8))
 		{
-			Global.leaveMatchSignal = new LeaveMatchSignal(LeaveMatchScenario.LeftManually, null, null, null);
+			Global.leaveMatchSignal = new LeaveMatchSignal(LeaveMatchScenario.LeftManually, null, null);
 		}
 		if (Global.input.isPressed(Keyboard.Key.F9))
 		{
@@ -496,6 +482,17 @@ internal class Program
 
 	private static void onMousePressed(object sender, MouseButtonEventArgs e)
 	{
+		if (Global.debug && Global.level == null)
+		{
+			if (e.Button == Mouse.Button.Middle)
+			{
+				Global.debugString1 = (long)e.X / (long)Options.main.windowScale + "," + (long)e.Y / (long)Options.main.windowScale;
+			}
+			else
+			{
+				Global.debugString1 = "";
+			}
+		}
 		Input.mousePressed[e.Button] = true;
 		Input.mouseHeld[e.Button] = true;
 		Global.input.setLastUpdateTime();

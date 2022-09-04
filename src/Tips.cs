@@ -58,7 +58,9 @@ public class Tips
 		new string[2] { "Shoot Tornado Fang twice in sucession for the", "second shot to fire two additional drills." },
 		new string[2] { "As X, the Golden armor cannot be activated", "if an enhancement chip is being used." },
 		new string[2] { "As X, you can change the weapon slot that", "Hyper Charge fires from in Settings." },
-		new string[2] { "As X, Hyper Charge will consume Special Weapons", "energy as well if it fires a Special Weapon slot." }
+		new string[2] { "As X, Hyper Charge will consume Special Weapons", "energy as well if it fires a Special Weapon slot." },
+		new string[2] { "As Ultimate Armor X, you can aim the", "Nova Strike up or down." },
+		new string[3] { "As Ultimate Armor X, you can hover in midair by", "pressing JUMP again in the air.", "Hover backwards by holding JUMP and back." }
 	};
 
 	public static List<string[]> zeroTipsPool = new List<string[]>
@@ -116,13 +118,19 @@ public class Tips
 		new string[2] { "As Axl, use Dodge Roll when on fire to", "put it out faster." },
 		new string[2] { "As Axl, activate the White Armor with 10 scrap", "by charging up the Copy Shot." },
 		new string[2] { "With the Ray Gun, press SPECIAL btn to shoot", "beams that bounce off walls." },
-		new string[3] { "As Axl, press MENU SECONDARY (default C on ", "keyboard) when in the weapon menu to change", "a weapon's alt fire (SPECIAL btn) behavior." }
+		new string[3] { "As Axl, press MENU SECONDARY (default C on ", "keyboard) when in the weapon menu to change", "a weapon's alt fire (SPECIAL btn) behavior." },
+		new string[3] { "As Axl, when disguised press SPECIAL button", "on the Assassination weapon slot to fire a very", "effective quick assassination shot for 2 scrap." },
+		new string[3] { "As Axl, when disguised press SPECIAL button", "on the Undisguise slot to be able to keep", "the transformation, at a cost of 2 scrap." },
+		new string[3] { "As Axl, change the alt fire of special weapons", "with WeaponL/WeaponR keys in the Axl weapon menu.", "Different alt fires have different effects." },
+		new string[3] { "As Axl, you can aim backwards in Directional aim", "mode (the default aim mode) by pressing the", "\"aim\" key (default SHIFT on keyboard)." }
 	};
 
 	public static List<string[]> sigmaTipsPool = new List<string[]>
 	{
 		new string[2] { "As Sigma, you can aim your energy balls with", "the arrow keys." },
 		new string[2] { "As Sigma, press DOWN to guard and deflect", "projectiles and beam saber attacks." },
+		new string[3] { "As Sigma, control your Mavericks in various ways", "by changing the Command Mode in the loadout menu.", "Some are more useful in certain situations." },
+		new string[2] { "As Sigma, you can play as Mavericks directly", "by using the \"Tag-Team\" Command Mode." },
 		new string[2] { "As Chill Penguin, activate blizzards", "by pressing SPECIAL when near a ceiling." },
 		new string[2] { "As Spark Mandrill, climb ceilings", "by pressing UP when near a ceiling." },
 		new string[2] { "As Armored Armadillo, hold JUMP when hitting", "a wall when using Rolling Shield to gain height." },
@@ -135,12 +143,13 @@ public class Tips
 		new string[2] { "As Flame Mammoth, burn your own oil spills", "to create large and dangerous fires." },
 		new string[2] { "As Flame Mammoth, splash oil on foes", "to make them take more fire damage." },
 		new string[2] { "Velguarder is the only Maverick that", "can climb walls." },
-		new string[3] { "Wolf Sigma cannot be activated in certain spots,", "such as too close to a map boundary or next to", "another Wolf Sigma." }
+		new string[3] { "Wolf Sigma cannot be activated in certain spots,", "such as too close to a map boundary or next to", "another Wolf Sigma." },
+		new string[3] { "Chill Penguin is highly effective underwater", "as his weakness, the Fire Wave, does not work", "in that environment." },
+		new string[3] { "As Summoner or Striker Sigma, you can change", "the first attack the summoned Maverick does", "by pressing SPECIAL or ATTACK+SPECIAL." }
 	};
 
 	public static List<string[]> tipsPool = new List<string[]>
 	{
-		new string[1] { "Jump a lot to avoid melee and fire wave attacks!" },
 		new string[1] { "When frozen, mash buttons to break out faster!" },
 		new string[2] { "Homing torpedos, both uncharged and charged", "can be destroyed by hitting them with most weapons." },
 		new string[2] { "You can double-jump as Zero. Use this to reach spots", "inaccessible to Mega Man." },
@@ -156,7 +165,8 @@ public class Tips
 		new string[2] { "You cannot be frozen while guarding or using", "a charged up rolling shield barrier." },
 		new string[1] { "In a Ride Armor, jump on enemies to damage them!" },
 		new string[1] { "You can eject from a Ride Armor to reach high spots." },
-		new string[2] { "If a \"teammate\" is attacking you or your team,", "it's a disguised Axl. Attack him back!" }
+		new string[2] { "If a \"teammate\" is attacking you or your team,", "it's a disguised Axl. Attack him back!" },
+		new string[1] { "In CTF, hold the DASH key to drop the flag." }
 	};
 
 	public static string[] getRandomTip(int charNum)

@@ -9,6 +9,7 @@ public class ZBuster3Proj : Projectile
 		reflectable = true;
 		maxTime = 0.5f;
 		projId = 111;
+		ZBuster2Proj.hyorogaCode(this, player);
 		if (rpc)
 		{
 			rpcCreate(pos, player, netProjId, xDir);

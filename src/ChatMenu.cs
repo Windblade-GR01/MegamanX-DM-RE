@@ -192,7 +192,6 @@ public class ChatMenu : IMainMenu
 		int chatLineHeight = 5;
 		int topLeftY = 216 - chatLineHeight * 7;
 		uint chatFontSize = 12u;
-		uint lqChatFontSize = 24u;
 		for (int i = 0; i < chatFeed.Count; i++)
 		{
 			ChatEntry chat = chatFeed[i];
@@ -205,8 +204,7 @@ public class ChatMenu : IMainMenu
 			float x = topLeftX;
 			float y = topLeftY + i * chatLineHeight;
 			Color? outlineColor3 = outlineColor;
-			uint? lowQualityFontSize = lqChatFontSize;
-			Helpers.drawTextStd(displayMessage, x, y, Alignment.Left, outline: true, chatFontSize, null, outlineColor3, Text.Styles.Regular, null, matchAlliance: false, lowQualityFontSize);
+			Helpers.drawTextStd(TCat.Chat, displayMessage, x, y, Alignment.Left, outline: true, chatFontSize, null, outlineColor3);
 		}
 		if (typingChat)
 		{
@@ -218,21 +216,19 @@ public class ChatMenu : IMainMenu
 				outlineColor2 = Color.Black;
 			}
 			int typedChatY = topLeftY + 7 * chatLineHeight + 2;
-			float width = Helpers.measureTextStd(chatDisplay, outline: true, chatFontSize, lqChatFontSize).x;
+			float width = Helpers.measureTextStd(TCat.Chat, chatDisplay, outline: true, chatFontSize).x;
 			DrawWrappers.DrawRect(topLeftX - 2, typedChatY - 2, topLeftX + 125, typedChatY + chatLineHeight, filled: true, new Color(0, 0, 0, 128), 1f, 1000000L, isWorldPos: false);
 			string textStr = chatDisplay;
 			float x2 = topLeftX;
 			float y2 = typedChatY;
 			Color? outlineColor3 = outlineColor2;
-			uint? lowQualityFontSize = lqChatFontSize;
-			Helpers.drawTextStd(textStr, x2, y2, Alignment.Left, outline: true, chatFontSize, null, outlineColor3, Text.Styles.Regular, null, matchAlliance: false, lowQualityFontSize);
+			Helpers.drawTextStd(TCat.Chat, textStr, x2, y2, Alignment.Left, outline: true, chatFontSize, null, outlineColor3);
 			if (chatBlinkTime >= 0.5f)
 			{
 				float x3 = (float)topLeftX + width;
 				float y3 = typedChatY;
 				outlineColor3 = outlineColor2;
-				lowQualityFontSize = lqChatFontSize;
-				Helpers.drawTextStd("<", x3, y3, Alignment.Left, outline: true, chatFontSize, null, outlineColor3, Text.Styles.Regular, null, matchAlliance: false, lowQualityFontSize);
+				Helpers.drawTextStd(TCat.Chat, "<", x3, y3, Alignment.Left, outline: true, chatFontSize, null, outlineColor3);
 			}
 		}
 	}

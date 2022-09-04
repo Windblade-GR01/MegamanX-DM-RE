@@ -30,11 +30,11 @@ public class BoomerangProj : Projectile
 	public override void onCollision(CollideData other)
 	{
 		base.onCollision(other);
-		if (!ownedByLocalPlayer)
+		if (!ownedByLocalPlayer || destroyed)
 		{
 			return;
 		}
-		if (other.gameObject is Pickup)
+		if (other.gameObject is Pickup && pickup == null)
 		{
 			pickup = other.gameObject as Pickup;
 			if (!pickup.ownedByLocalPlayer)
@@ -42,9 +42,6 @@ public class BoomerangProj : Projectile
 				pickup.takeOwnership();
 				RPC.clearOwnership.sendRpc(pickup.netId);
 			}
-			pickup.collider.isTrigger = true;
-			pickup.useGravity = false;
-			pickup.changePos(pos);
 		}
 		Character character = other.gameObject as Character;
 		if (!((double)time > 0.22) || character == null || character.player != damager.owner)
@@ -53,7 +50,7 @@ public class BoomerangProj : Projectile
 		}
 		if (pickup != null)
 		{
-			pickup.changePos(character.pos);
+			pickup.changePos(character.getCenterPos());
 		}
 		destroySelf();
 		if (character.player.weapon is Boomerang)
@@ -69,6 +66,16 @@ public class BoomerangProj : Projectile
 		}
 	}
 
+	public override void onDestroy()
+	{
+		base.onDestroy();
+		if (pickup != null)
+		{
+			pickup.useGravity = true;
+			pickup.collider.isTrigger = false;
+		}
+	}
+
 	public override void renderFromAngle(float x, float y)
 	{
 		sprite.draw(base.frameIndex, pos.x + x, pos.y + y, 1, 1, getRenderEffectSet(), 1f, 1f, 1f, zIndex, null, 0f, this);
@@ -77,6 +84,12 @@ public class BoomerangProj : Projectile
 	public override void update()
 	{
 		base.update();
+		if (!destroyed && pickup != null)
+		{
+			pickup.collider.isTrigger = true;
+			pickup.useGravity = false;
+			pickup.changePos(pos);
+		}
 		if ((double)time > 0.22)
 		{
 			if (angleDist < 180f)

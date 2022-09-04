@@ -32,7 +32,7 @@ public class SniperMissileProj : Projectile, IDamagable
 		}
 		vel.x = bulletDir.x * speed;
 		vel.y = bulletDir.y * speed;
-		projId = 169;
+		projId = 195;
 		pixelPerfectRotation = true;
 		xScale = 0.75f;
 		yScale = 0.75f;

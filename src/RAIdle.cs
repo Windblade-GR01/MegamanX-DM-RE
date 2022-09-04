@@ -20,7 +20,7 @@ public class RAIdle : RideArmorState
 		if (rideArmor.grabbedCharacter != null && rideArmor.sprite.name == "ridearmor_grab_punch" && rideArmor.sprite.frameIndex == 2 && attackCooldown == 0f)
 		{
 			attackCooldown = 0.5f;
-			base.character.player.mechPunchWeapon.applyDamage(rideArmor.grabbedCharacter, weakness: false, rideArmor, 126, 3f, 0);
+			base.character.player.mechPunchWeapon.applyDamage(rideArmor.grabbedCharacter, weakness: false, rideArmor, 140, 3f, 0);
 			rideArmor.playSound("hurt");
 		}
 		if (rideArmor.raNum == 1 && base.player.input.isHeld("shoot", base.player) && !rideArmor.isAttacking() && !base.character.isInvulnBS.getValue())

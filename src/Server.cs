@@ -99,6 +99,9 @@ public class Server
 	[ProtoMember(28)]
 	public string shortLevelName;
 
+	[ProtoMember(29)]
+	public string ip;
+
 	public int nonSpecPlayerCountOnStart;
 
 	public const byte sendStringRPCByte = 0;
@@ -119,7 +122,7 @@ public class Server
 	public int framesZeroPlayers;
 
 	[JsonIgnore]
-	public int randomAutobalanceId;
+	public ServerPlayer playerToAutobalance;
 
 	private long iterations;
 
@@ -169,7 +172,6 @@ public class Server
 		this.customMatchSettings = customMatchSettings;
 		players = new List<ServerPlayer>();
 		port = getNextAvailablePort();
-		randomAutobalanceId = Helpers.randomRange(0, 9);
 	}
 
 	public LevelData getLevelData()
@@ -238,9 +240,13 @@ public class Server
 					playerName += "(1)";
 				}
 			}
-			else
+			else if (playerName.Length < 8)
 			{
 				playerName += "1";
+			}
+			else
+			{
+				playerName = playerName.Remove(playerName.Length - 1) + "1";
 			}
 		}
 		return playerName;
@@ -273,9 +279,17 @@ public class Server
 				{
 					serverPlayer.alliance = 1;
 				}
-				else
+				else if (blueCount < redCount)
 				{
 					serverPlayer.alliance = 0;
+				}
+				else if (Global.debug)
+				{
+					serverPlayer.alliance = 0;
+				}
+				else
+				{
+					serverPlayer.alliance = ((Helpers.randomRange(0, 1) != 0) ? 1 : 0);
 				}
 			}
 		}
@@ -296,7 +310,7 @@ public class Server
 		new Thread(work).Start();
 	}
 
-	public void periodicPing(NetServer s_server)
+	public void periodicPing(NetServer s_server, ServerPlayer prioritizedAutobalancePlayer = null)
 	{
 		s_server.CreateMessage();
 		foreach (ServerPlayer player in players)
@@ -308,26 +322,40 @@ public class Server
 			GameMode.getAllianceCounts(players, out var redCount, out var blueCount);
 			bool tooManyReds = redCount > blueCount + 1;
 			bool tooManyBlues = blueCount > redCount + 1;
-			for (int i = randomAutobalanceId; i < randomAutobalanceId + players.Count; i++)
+			if (playerToAutobalance != null)
 			{
-				int index = i % players.Count;
-				if (!tooManyReds && !tooManyBlues)
+				if (!players.Contains(playerToAutobalance))
 				{
-					players[index].autobalanceAlliance = null;
+					playerToAutobalance = null;
 				}
-				else if (tooManyReds)
+				else if (playerToAutobalance.alliance == playerToAutobalance.autobalanceAlliance)
 				{
-					if (players[index].alliance == 1)
-					{
-						players[index].autobalanceAlliance = 0;
-						break;
-					}
+					playerToAutobalance.autobalanceAlliance = null;
+					playerToAutobalance = null;
 				}
-				else if (tooManyBlues && players[index].alliance == 0)
+				else if (!tooManyReds && !tooManyBlues)
 				{
-					players[index].autobalanceAlliance = 1;
-					break;
+					playerToAutobalance.autobalanceAlliance = null;
+					playerToAutobalance = null;
 				}
+			}
+			else if (tooManyReds)
+			{
+				playerToAutobalance = selectPlayerToAutobalance(1, prioritizedAutobalancePlayer);
+				if (!playerToAutobalance.isBot)
+				{
+					playerToAutobalance.alreadyAutobalanced = true;
+				}
+				playerToAutobalance.autobalanceAlliance = 0;
+			}
+			else if (tooManyBlues)
+			{
+				playerToAutobalance = selectPlayerToAutobalance(0, prioritizedAutobalancePlayer);
+				if (!playerToAutobalance.isBot)
+				{
+					playerToAutobalance.alreadyAutobalanced = true;
+				}
+				playerToAutobalance.autobalanceAlliance = 1;
 			}
 		}
 		byte[] bytes = Helpers.serialize(new PeriodicServerSyncModel
@@ -335,6 +363,29 @@ public class Server
 			players = players
 		});
 		RPC.periodicServerSync.sendFromServer(s_server, bytes);
+	}
+
+	public ServerPlayer selectPlayerToAutobalance(int allianceToChooseFrom, ServerPlayer prioritizedAutobalancePlayer)
+	{
+		List<ServerPlayer> pool = players.FindAll((ServerPlayer p) => p.alliance == allianceToChooseFrom && !p.isSpectator);
+		ServerPlayer firstBot = pool.FirstOrDefault((ServerPlayer p) => p.isBot);
+		if (firstBot != null)
+		{
+			return firstBot;
+		}
+		if (prioritizedAutobalancePlayer != null && pool.Contains(prioritizedAutobalancePlayer))
+		{
+			return prioritizedAutobalancePlayer;
+		}
+		if (pool.All((ServerPlayer p) => p.alreadyAutobalanced))
+		{
+			pool.ForEach(delegate(ServerPlayer p)
+			{
+				p.alreadyAutobalanced = false;
+			});
+		}
+		pool = pool.FindAll((ServerPlayer p) => !p.alreadyAutobalanced);
+		return pool.GetRandomItem();
 	}
 
 	public void work()
@@ -350,6 +401,10 @@ public class Server
 			config.EnableMessageType(NetIncomingMessageType.ConnectionApproval);
 			s_server = new NetServer(config);
 			s_server.Start();
+			if (isLAN)
+			{
+				ip = LANIPHelper.GetLocalIPAddress();
+			}
 		}
 		catch (Exception ex)
 		{
@@ -635,12 +690,12 @@ public class Server
 		else if (rpcTemplate is RPCReportPlayerRequest)
 		{
 			string playerName = im.ReadString();
-			ServerPlayer player2 = players.FirstOrDefault((ServerPlayer p) => p.name == playerName);
-			if (player2 != null)
+			ServerPlayer player3 = players.FirstOrDefault((ServerPlayer p) => p.name == playerName);
+			if (player3 != null)
 			{
 				NetOutgoingMessage om2 = s_server.CreateMessage();
 				om2.Write((byte)RPC.templates.IndexOf(RPC.reportPlayerResponse));
-				string reportedPlayerJson = JsonConvert.SerializeObject(new ReportedPlayer(player2.name, player2.connection.RemoteEndPoint?.Address?.ToString(), player2.deviceId));
+				string reportedPlayerJson = JsonConvert.SerializeObject(new ReportedPlayer(player3.name, player3.connection.RemoteEndPoint?.Address?.ToString(), player3.deviceId));
 				om2.Write(reportedPlayerJson);
 				s_server.SendMessage(om2, im.SenderConnection, rpcTemplate.netDeliveryMethod, 0);
 			}
@@ -676,11 +731,11 @@ public class Server
 				bytes3[3],
 				bytes3[4]
 			}, 0);
-			ServerPlayer player = players.FirstOrDefault((ServerPlayer p) => p.id == playerId3);
-			if (player != null)
+			ServerPlayer player2 = players.FirstOrDefault((ServerPlayer p) => p.id == playerId3);
+			if (player2 != null)
 			{
-				player.kills = kills;
-				player.deaths = deaths;
+				player2.kills = kills;
+				player2.deaths = deaths;
 				periodicPing(s_server);
 			}
 		}
@@ -726,12 +781,9 @@ public class Server
 			bool isSpectator = bytes[1] == 0;
 			if (isSpectator || players.Count((ServerPlayer p) => !p.isSpectator) < maxPlayers)
 			{
-				players.FirstOrDefault((ServerPlayer p) => p.id == playerId).isSpectator = isSpectator;
-				if (!isSpectator)
-				{
-					randomAutobalanceId = playerId;
-				}
-				periodicPing(s_server);
+				ServerPlayer player = players.FirstOrDefault((ServerPlayer p) => p.id == playerId);
+				player.isSpectator = isSpectator;
+				periodicPing(s_server, player);
 			}
 		}
 	}
@@ -752,20 +804,24 @@ public class Server
 			}
 			if (rpcIndexByte == RPC.templates.IndexOf(RPC.killPlayer))
 			{
-				byte num = bytes[0];
+				int hasOwnerId = bytes[0];
 				int killerId = bytes[1];
 				int assisterId = bytes[2];
 				int? weaponIndex = null;
-				int? projId = null;
+				ushort? projId = null;
 				if (bytes.Length >= 6)
 				{
 					weaponIndex = bytes[5];
 				}
 				if (bytes.Length >= 7)
 				{
-					projId = bytes[6];
+					projId = BitConverter.ToUInt16(new byte[2]
+					{
+						bytes[6],
+						bytes[7]
+					}, 0);
 				}
-				if (num != 0 && weaponIndex.HasValue && projId.HasValue)
+				if (hasOwnerId != 0 && weaponIndex.HasValue && projId.HasValue)
 				{
 					ServerPlayer killer = players.FirstOrDefault((ServerPlayer p) => p.id == killerId);
 					ServerPlayer assister = players.FirstOrDefault((ServerPlayer p) => p.id == assisterId);

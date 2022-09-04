@@ -23,6 +23,15 @@ public class ZeroLoadout
 	[ProtoMember(6)]
 	public int hyperMode;
 
+	[ProtoMember(7)]
+	public int groundSpecial;
+
+	[ProtoMember(8)]
+	public int airSpecial;
+
+	[ProtoMember(9)]
+	public int melee;
+
 	public static ZeroLoadout createRandom()
 	{
 		return new ZeroLoadout
@@ -32,7 +41,10 @@ public class ZeroLoadout
 			downThrustS = Helpers.randomRange(0, 2),
 			downThrustA = Helpers.randomRange(0, 2),
 			gigaAttack = Helpers.randomRange(0, 2),
-			hyperMode = Helpers.randomRange(0, 1)
+			hyperMode = Helpers.randomRange(0, 1),
+			groundSpecial = Helpers.randomRange(0, 2),
+			airSpecial = Helpers.randomRange(0, 2),
+			melee = Helpers.randomRange(0, 1)
 		};
 	}
 
@@ -58,6 +70,14 @@ public class ZeroLoadout
 		{
 			gigaAttack = 0;
 		}
+		if (!inRange(groundSpecial))
+		{
+			groundSpecial = 0;
+		}
+		if (!inRange(airSpecial))
+		{
+			airSpecial = 0;
+		}
 		if (uppercutA == uppercutS)
 		{
 			uppercutA++;
@@ -77,6 +97,10 @@ public class ZeroLoadout
 		if (hyperMode < 0 || hyperMode > 1)
 		{
 			hyperMode = 0;
+		}
+		if (melee < 0 || melee > 1)
+		{
+			melee = 0;
 		}
 	}
 

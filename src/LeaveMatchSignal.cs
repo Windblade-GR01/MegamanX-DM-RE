@@ -10,14 +10,11 @@ public class LeaveMatchSignal
 
 	public string kickReason;
 
-	public SelectCharacterMenu scm;
-
-	public LeaveMatchSignal(LeaveMatchScenario leaveMatchScenario, Server newServerData, string kickReason, SelectCharacterMenu scm)
+	public LeaveMatchSignal(LeaveMatchScenario leaveMatchScenario, Server newServerData, string kickReason)
 	{
 		this.leaveMatchScenario = leaveMatchScenario;
 		this.newServerData = newServerData;
 		this.kickReason = kickReason;
-		this.scm = scm;
 	}
 
 	public void createNewServer()
@@ -35,10 +32,10 @@ public class LeaveMatchSignal
 			}
 		}
 		while (!serverResponse.IsNullOrEmpty());
-		HostMenu.createServer(scm, newServerData, null, isRecreate: true, new MainMenu(), out var errorMessage);
+		HostMenu.createServer(SelectCharacterMenu.playerData.charNum, newServerData, null, isRecreate: true, new MainMenu(), out var errorMessage);
 		if (!string.IsNullOrEmpty(errorMessage))
 		{
-			HostMenu.createServer(scm, newServerData, null, isRecreate: true, new MainMenu(), out errorMessage);
+			HostMenu.createServer(SelectCharacterMenu.playerData.charNum, newServerData, null, isRecreate: true, new MainMenu(), out errorMessage);
 			if (!string.IsNullOrEmpty(errorMessage))
 			{
 				Menu.change(new ErrorMenu(errorMessage, new MainMenu()));
@@ -61,6 +58,6 @@ public class LeaveMatchSignal
 			}
 		}
 		while (serverResponse.IsNullOrEmpty());
-		JoinMenu.joinServer(Helpers.deserialize<Server>(serverResponse), scm);
+		JoinMenu.joinServer(Helpers.deserialize<Server>(serverResponse));
 	}
 }

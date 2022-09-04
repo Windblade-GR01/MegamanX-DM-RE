@@ -1,27 +1,105 @@
-using System;
 using System.Collections.Generic;
 
 namespace MMXOnline;
 
 public class AxlBullet : AxlWeapon
 {
-	public AxlBullet()
+	public AxlBullet(AxlBulletWeaponType type = AxlBulletWeaponType.AxlBullets)
 		: base(0)
 	{
 		shootSounds = new List<string> { "axlBullet", "axlBullet", "axlBullet", "axlBulletCharged" };
-		index = 104;
-		weaponBarBaseIndex = 28;
-		weaponBarIndex = 28;
-		weaponSlotIndex = 28;
-		killFeedIndex = 28;
-		sprite = "axl_arm_pistol";
-		flashSprite = "axl_pistol_flash";
-		chargedFlashSprite = "axl_pistol_flash_charged";
-		altFireCooldown = 0.3f;
+		base.type = (int)type;
+		switch (type)
+		{
+		case AxlBulletWeaponType.AxlBullets:
+			index = 115;
+			weaponBarBaseIndex = 28;
+			weaponBarIndex = 28;
+			weaponSlotIndex = 28;
+			killFeedIndex = 28;
+			sprite = "axl_arm_pistol";
+			flashSprite = "axl_pistol_flash";
+			chargedFlashSprite = "axl_pistol_flash_charged";
+			altFireCooldown = 0.3f;
+			displayName = "Axl Bullets";
+			break;
+		case AxlBulletWeaponType.MetteurCrash:
+			index = 127;
+			weaponBarBaseIndex = 48;
+			weaponBarIndex = 28;
+			weaponSlotIndex = 99;
+			killFeedIndex = 127;
+			sprite = "axl_arm_metteurcrash";
+			flashSprite = "axl_pistol_flash";
+			chargedFlashSprite = "axl_pistol_flash_charged";
+			altFireCooldown = 0.3f;
+			displayName = "Mettaur Crash";
+			shootSounds = new List<string> { "mettaurCrash", "axlBullet", "axlBullet", "axlBulletCharged" };
+			break;
+		case AxlBulletWeaponType.BeastKiller:
+			index = 128;
+			weaponBarBaseIndex = 46;
+			weaponBarIndex = 28;
+			weaponSlotIndex = 97;
+			killFeedIndex = 128;
+			sprite = "axl_arm_beastkiller";
+			flashSprite = "axl_pistol_flash";
+			chargedFlashSprite = "axl_pistol_flash_charged";
+			altFireCooldown = 0.3f;
+			rateOfFire = 0.75f;
+			displayName = "Beast Killer";
+			shootSounds = new List<string> { "beastKiller", "axlBullet", "axlBullet", "axlBulletCharged" };
+			break;
+		case AxlBulletWeaponType.MachineBullets:
+			index = 129;
+			weaponBarBaseIndex = 45;
+			weaponBarIndex = 28;
+			weaponSlotIndex = 96;
+			killFeedIndex = 129;
+			sprite = "axl_arm_machinebullets";
+			flashSprite = "axl_pistol_flash";
+			chargedFlashSprite = "axl_pistol_flash_charged";
+			altFireCooldown = 0.3f;
+			rateOfFire = 0.15f;
+			displayName = "Machine Bullets";
+			shootSounds = new List<string> { "machineBullets", "axlBullet", "axlBullet", "axlBulletCharged" };
+			break;
+		case AxlBulletWeaponType.RevolverBarrel:
+			index = 130;
+			weaponBarBaseIndex = 47;
+			weaponBarIndex = 28;
+			weaponSlotIndex = 98;
+			killFeedIndex = 130;
+			sprite = "axl_arm_revolverbarrel";
+			flashSprite = "axl_pistol_flash";
+			chargedFlashSprite = "axl_pistol_flash_charged";
+			altFireCooldown = 0.3f;
+			displayName = "Revolver Barrel";
+			shootSounds = new List<string> { "revolverBarrel", "axlBullet", "axlBullet", "axlBulletCharged" };
+			break;
+		case AxlBulletWeaponType.AncientGun:
+			index = 131;
+			weaponBarBaseIndex = 49;
+			weaponBarIndex = 28;
+			weaponSlotIndex = 100;
+			killFeedIndex = 131;
+			sprite = "axl_arm_ancientgun";
+			flashSprite = "axl_pistol_flash";
+			chargedFlashSprite = "axl_pistol_flash_charged";
+			altFireCooldown = 0.15f;
+			rateOfFire = 0.075f;
+			displayName = "Ancient Gun";
+			shootSounds = new List<string> { "ancientGun3", "axlBullet", "axlBullet", "axlBulletCharged" };
+			break;
+		}
 	}
 
 	public override float getAmmoUsage(int chargeLevel)
 	{
+		if (type == 2)
+		{
+			return 3f;
+		}
 		if (chargeLevel == 1)
 		{
 			return 4f;
@@ -41,13 +119,46 @@ public class AxlBullet : AxlWeapon
 	{
 		Point bulletDir = Point.createFromAngle(angle);
 		Projectile bullet = null;
-		bullet = ((chargeLevel != 0) ? ((Projectile)new CopyShotProj(weapon, bulletPos, chargeLevel, player, bulletDir, netId)) : ((Projectile)new AxlBulletProj(weapon, bulletPos, player, bulletDir, netId)));
+		if (chargeLevel == 0)
+		{
+			if (type == 0)
+			{
+				bullet = new AxlBulletProj(weapon, bulletPos, player, bulletDir, netId);
+			}
+			else if (type == 1)
+			{
+				bullet = new MettaurCrashProj(weapon, bulletPos, player, bulletDir, netId, sendRpc: true);
+			}
+			else if (type == 2)
+			{
+				bullet = new BeastKillerProj(weapon, bulletPos, player, Point.createFromAngle(angle - 45f), player.getNextActorNetId(), sendRpc: true);
+				bullet = new BeastKillerProj(weapon, bulletPos, player, Point.createFromAngle(angle - 22.5f), player.getNextActorNetId(), sendRpc: true);
+				bullet = new BeastKillerProj(weapon, bulletPos, player, bulletDir, player.getNextActorNetId(), sendRpc: true);
+				bullet = new BeastKillerProj(weapon, bulletPos, player, Point.createFromAngle(angle + 22.5f), player.getNextActorNetId(), sendRpc: true);
+				bullet = new BeastKillerProj(weapon, bulletPos, player, Point.createFromAngle(angle + 45f), player.getNextActorNetId(), sendRpc: true);
+			}
+			else if (type == 3)
+			{
+				bullet = new MachineBulletProj(weapon, bulletPos, player, Point.createFromAngle(angle + (float)Helpers.randomRange(-25, 25)), player.getNextActorNetId(), sendRpc: true);
+				bullet = new MachineBulletProj(weapon, bulletPos, player, Point.createFromAngle(angle + (float)Helpers.randomRange(-25, 25)), player.getNextActorNetId(), sendRpc: true);
+			}
+			else if (type == 5)
+			{
+				bullet = new RevolverBarrelProj(weapon, bulletPos, player, bulletDir, netId, sendRpc: true);
+			}
+			else if (type == 6)
+			{
+				bullet = new AncientGunProj(weapon, bulletPos, player, bulletDir, player.getNextActorNetId(), sendRpc: true);
+				bullet = new AncientGunProj(weapon, bulletPos, player, Point.createFromAngle(angle + (float)Helpers.randomRange(-25, 25)), player.getNextActorNetId(), sendRpc: true);
+			}
+		}
+		else
+		{
+			bullet = new CopyShotProj(weapon, bulletPos, chargeLevel, player, bulletDir, netId);
+		}
 		if (player.ownedByLocalPlayer)
 		{
-			byte[] xBytes = BitConverter.GetBytes(bulletPos.x);
-			byte[] yBytes = BitConverter.GetBytes(bulletPos.y);
-			byte[] netIdBytes = BitConverter.GetBytes(netId);
-			Global.serverClient?.rpc(RPC.axlShoot, (byte)player.id, (byte)bullet.projId, netIdBytes[0], netIdBytes[1], xBytes[0], xBytes[1], xBytes[2], xBytes[3], yBytes[0], yBytes[1], yBytes[2], yBytes[3], Helpers.dirToByte(xDir), Helpers.angleToByte(angle));
+			RPC.axlShoot.sendRpc(player.id, bullet.projId, netId, bulletPos, xDir, angle);
 		}
 	}
 }

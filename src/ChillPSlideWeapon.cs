@@ -4,8 +4,8 @@ public class ChillPSlideWeapon : Weapon
 {
 	public ChillPSlideWeapon(Player player)
 	{
-		index = 125;
+		index = 141;
 		killFeedIndex = 93;
-		damager = new Damager(player, 3f, 26, 0.5f);
+		damager = new Damager(player, 3f, 26, 0.75f);
 	}
 }

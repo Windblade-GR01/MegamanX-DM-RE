@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 
 namespace MMXOnline;
@@ -10,7 +9,7 @@ public class IceGattling : AxlWeapon
 	{
 		shootSounds = new List<string> { "iceGattling", "iceGattling", "iceGattling", "gaeaShield" };
 		rateOfFire = 0.1f;
-		index = 114;
+		index = 125;
 		weaponBarBaseIndex = 37;
 		weaponSlotIndex = 57;
 		killFeedIndex = 72;
@@ -37,14 +36,9 @@ public class IceGattling : AxlWeapon
 			switch (chargeLevel)
 			{
 			case 0:
-			{
 				bullet = new IceGattlingProj(weapon, bulletPos, xDir, player, bulletDir, netId);
-				byte[] xBytes = BitConverter.GetBytes(bulletPos.x);
-				byte[] yBytes = BitConverter.GetBytes(bulletPos.y);
-				byte[] netIdBytes = BitConverter.GetBytes(netId);
-				Global.serverClient?.rpc(RPC.axlShoot, (byte)player.id, (byte)bullet.projId, netIdBytes[0], netIdBytes[1], xBytes[0], xBytes[1], xBytes[2], xBytes[3], yBytes[0], yBytes[1], yBytes[2], yBytes[3], Helpers.dirToByte(xDir), Helpers.angleToByte(angle));
+				RPC.axlShoot.sendRpc(player.id, bullet.projId, netId, bulletPos, xDir, angle);
 				break;
-			}
 			case 3:
 				player.character.gaeaShield = new GaeaShieldProj(weapon, bulletPos, xDir, player, netId, rpc: true);
 				RPC.playSound.sendRpc(shootSounds[3], player.character?.netId);

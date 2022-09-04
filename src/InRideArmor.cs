@@ -88,11 +88,7 @@ public class InRideArmor : CharState
 				character.changeSpriteFromName("ra_attack", resetFrame: true);
 				character.frameSpeed = 0f;
 				List<int> mapping = new List<int> { 0, 1, 1, 1, 0 };
-				if (mapping.Count >= character.rideArmor.sprite.frameIndex)
-				{
-					character.frameIndex = mapping[4];
-				}
-				else if (mapping.InRange(character.rideArmor.sprite.frameIndex))
+				if (mapping.InRange(character.rideArmor.sprite.frameIndex))
 				{
 					character.frameIndex = mapping[character.rideArmor.sprite.frameIndex];
 				}

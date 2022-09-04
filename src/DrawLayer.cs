@@ -6,16 +6,10 @@ namespace MMXOnline;
 
 public class DrawLayer : Transformable, Drawable
 {
-	public Dictionary<Texture, BatchDrawable> batchDrawables = new Dictionary<Texture, BatchDrawable>();
-
 	public List<DrawableWrapper> oneOffs = new List<DrawableWrapper>();
 
 	public void Draw(RenderTarget target, RenderStates states)
 	{
-		foreach (Texture texture in batchDrawables.Keys)
-		{
-			target.Draw(batchDrawables[texture]);
-		}
 		for (int i = 0; i < oneOffs.Count; i++)
 		{
 			DrawableWrapper oneOff = oneOffs[i];

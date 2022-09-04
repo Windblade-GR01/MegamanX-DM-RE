@@ -29,22 +29,7 @@ public class AddBotMenu : IMainMenu
 
 	public void update()
 	{
-		if (Global.input.isPressedMenu("menuup"))
-		{
-			selectArrowPosY--;
-			if (selectArrowPosY < 0)
-			{
-				selectArrowPosY = 0;
-			}
-		}
-		else if (Global.input.isPressedMenu("menudown"))
-		{
-			selectArrowPosY++;
-			if (selectArrowPosY > optionPoses.Count - 1)
-			{
-				selectArrowPosY = optionPoses.Count - 1;
-			}
-		}
+		Helpers.menuUpDown(ref selectArrowPosY, 0, optionPoses.Count - 1);
 		if (selectArrowPosY == 0)
 		{
 			if (Global.input.isPressedMenu("menuleft"))
@@ -130,9 +115,9 @@ public class AddBotMenu : IMainMenu
 
 	public void render()
 	{
-		DrawWrappers.DrawRect(5f, 5f, 293f, 219f, filled: true, new Color(32, 32, 32, 224), 0f, 1000200L, isWorldPos: false);
+		DrawWrappers.DrawRect(5f, 5f, 293f, 219f, filled: true, Helpers.MenuBgColor, 0f, 1000200L, isWorldPos: false);
 		Global.sprites["cursor"].drawToHUD(0, 15f, optionPoses[selectArrowPosY].y + 5f);
-		Helpers.drawTextStd("Add Bot", Global.halfScreenW, 15f, Alignment.Center, outline: true, 48u);
+		Helpers.drawTextStd(TCat.Title, "Add Bot", Global.halfScreenW, 15f, Alignment.Center, outline: true, 48u);
 		uint fontSize = 24u;
 		string botTeamStr = "(Auto)";
 		if (botTeamNum == 0)
@@ -164,9 +149,18 @@ public class AddBotMenu : IMainMenu
 		{
 			botCharStr = "Sigma";
 		}
-		Helpers.drawTextStd("Character: " + botCharStr, optionPoses[0].x, optionPoses[0].y, Alignment.Left, outline: true, fontSize);
-		Helpers.drawTextStd("Team: " + botTeamStr, optionPoses[1].x, optionPoses[1].y, Alignment.Left, outline: true, fontSize, teamOptionEnabled() ? Color.White : Helpers.Gray);
-		Helpers.drawTextStd(Helpers.controlText("[Left/Right: Change, [X]: Add, [Z]: Back]"), 149f, 200f, Alignment.Center, outline: true, 21u);
+		string textStr = "Character: " + botCharStr;
+		float x = optionPoses[0].x;
+		float y = optionPoses[0].y;
+		bool selected = selectArrowPosY == 0;
+		Helpers.drawTextStd(TCat.Option, textStr, x, y, Alignment.Left, outline: true, fontSize, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected);
+		string textStr2 = "Team: " + botTeamStr;
+		float x2 = optionPoses[1].x;
+		float y2 = optionPoses[1].y;
+		Color? color = (teamOptionEnabled() ? Color.White : Helpers.Gray);
+		selected = selectArrowPosY == 1;
+		Helpers.drawTextStd(TCat.Option, textStr2, x2, y2, Alignment.Left, outline: true, fontSize, color, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected);
+		Helpers.drawTextStd(TCat.BotHelp, "Left/Right: Change, [X]: Add, [Z]: Back", 149f, 200f, Alignment.Center, outline: true, 21u);
 	}
 
 	public bool teamOptionEnabled()

@@ -9,7 +9,7 @@ public class MHurt : MaverickState
 	public float hurtSpeed;
 
 	public MHurt(int dir, int flinchFrames)
-		: base("die")
+		: base("hurt")
 	{
 		hurtDir = dir;
 		hurtSpeed = dir * 200;

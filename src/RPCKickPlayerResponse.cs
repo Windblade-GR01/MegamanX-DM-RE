@@ -16,7 +16,7 @@ public class RPCKickPlayerResponse : RPC
 		RPCKickPlayerJson kickPlayerObj = JsonConvert.DeserializeObject<RPCKickPlayerJson>(kickPlayerJson);
 		if (kickPlayerObj.playerName == Global.level.mainPlayer.name)
 		{
-			Global.leaveMatchSignal = new LeaveMatchSignal(LeaveMatchScenario.Kicked, null, kickPlayerObj.banReason, null);
+			Global.leaveMatchSignal = new LeaveMatchSignal(LeaveMatchScenario.Kicked, null, kickPlayerObj.banReason);
 			return;
 		}
 		string kickMsg = $"{kickPlayerObj.playerName} was kicked for reason: {kickPlayerObj.banReason}.";

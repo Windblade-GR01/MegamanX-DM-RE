@@ -8,8 +8,6 @@ public class SelectCharacterMenu : IMainMenu
 {
 	public IMainMenu prevMenu;
 
-	public List<MenuOption> menuOptions = new List<MenuOption>();
-
 	public int selectArrowPosY;
 
 	public const int startX = 30;
@@ -32,17 +30,33 @@ public class SelectCharacterMenu : IMainMenu
 
 	public bool isHost;
 
-	public Action<SelectCharacterMenu> completeAction;
+	public Action completeAction;
 
-	public PlayerCharData playerData;
-
-	public ExtraCpuCharData extra1v1CpuCharData;
+	private static PlayerCharData _playerData;
 
 	public List<CharSelection> charSelections;
 
+	public static PlayerCharData playerData
+	{
+		get
+		{
+			if (_playerData == null)
+			{
+				_playerData = new PlayerCharData(Options.main.preferredCharacter);
+			}
+			return _playerData;
+		}
+		set
+		{
+			_playerData = value;
+		}
+	}
+
+	public Player mainPlayer => Global.level.mainPlayer;
+
 	public SelectCharacterMenu(PlayerCharData playerData)
 	{
-		this.playerData = playerData;
+		SelectCharacterMenu.playerData = playerData;
 	}
 
 	public SelectCharacterMenu(int charNum)
@@ -50,7 +64,7 @@ public class SelectCharacterMenu : IMainMenu
 		playerData = new PlayerCharData(charNum);
 	}
 
-	public SelectCharacterMenu(IMainMenu prevMenu, bool is1v1, bool isOffline, bool isInGame, bool isInGameEndSelect, bool isTeamMode, bool isHost, Action<SelectCharacterMenu> completeAction)
+	public SelectCharacterMenu(IMainMenu prevMenu, bool is1v1, bool isOffline, bool isInGame, bool isInGameEndSelect, bool isTeamMode, bool isHost, Action completeAction)
 	{
 		this.prevMenu = prevMenu;
 		this.is1v1 = is1v1;
@@ -60,7 +74,6 @@ public class SelectCharacterMenu : IMainMenu
 		this.completeAction = completeAction;
 		this.isTeamMode = isTeamMode;
 		this.isHost = isHost;
-		playerData = new PlayerCharData();
 		charSelections = (is1v1 ? CharSelection.selections1v1 : CharSelection.selections);
 		playerData.charNum = (isInGame ? Global.level.mainPlayer.newCharNum : Options.main.preferredCharacter);
 		if (is1v1)
@@ -71,52 +84,36 @@ public class SelectCharacterMenu : IMainMenu
 		{
 			playerData.uiSelectedCharIndex = charSelections.FindIndex((CharSelection c) => c.mappedCharNum == playerData.charNum);
 		}
-		int currentY = startY;
-		menuOptions.Add(new MenuOption(30, currentY, delegate
-		{
-			Helpers.menuLeftRightInc(ref playerData.uiSelectedCharIndex, 0, charSelections.Count - 1);
-			playerData.charNum = charSelections[playerData.uiSelectedCharIndex].mappedCharNum;
-			playerData.armorSet = charSelections[playerData.uiSelectedCharIndex].mappedCharArmor;
-		}, delegate(Point pos)
-		{
-			Helpers.drawTextStd("Character: " + charSelections[playerData.uiSelectedCharIndex].name, pos.x, pos.y, Alignment.Left, outline: true, 24u);
-		}));
 	}
 
 	public void update()
 	{
-		if (Global.input.isPressedMenu("menuup"))
-		{
-			selectArrowPosY--;
-			if (selectArrowPosY < 0)
-			{
-				selectArrowPosY = 0;
-			}
-		}
-		else if (Global.input.isPressedMenu("menudown"))
-		{
-			selectArrowPosY++;
-			if (selectArrowPosY > menuOptions.Count - 1)
-			{
-				selectArrowPosY = menuOptions.Count - 1;
-			}
-		}
 		if (Global.input.isPressedMenu("menuselectprimary") || (Global.quickStartOnline && !isInGame))
 		{
 			if (!isInGame && Global.quickStartOnline)
 			{
 				playerData.charNum = Global.quickStartOnlineClientCharNum;
 			}
-			if (isInGame && !isInGameEndSelect && Global.level.mainPlayer.newCharNum != playerData.charNum)
+			if (isInGame && !isInGameEndSelect)
 			{
-				Global.level.mainPlayer.newCharNum = playerData.charNum;
-				Global.serverClient?.rpc(RPC.switchCharacter, (byte)Global.level.mainPlayer.id, (byte)playerData.charNum);
-				Global.level.mainPlayer.forceKill();
+				if (!Options.main.killOnCharChange && !Global.level.mainPlayer.isDead)
+				{
+					Global.level.gameMode.setHUDErrorMessage(mainPlayer, "Change will apply on next death", playSound: false);
+					mainPlayer.delayedNewCharNum = playerData.charNum;
+				}
+				else if (mainPlayer.newCharNum != playerData.charNum)
+				{
+					mainPlayer.newCharNum = playerData.charNum;
+					Global.serverClient?.rpc(RPC.switchCharacter, (byte)mainPlayer.id, (byte)playerData.charNum);
+					mainPlayer.forceKill();
+				}
 			}
-			completeAction(this);
+			completeAction();
 			return;
 		}
-		menuOptions[selectArrowPosY].update();
+		Helpers.menuLeftRightInc(ref playerData.uiSelectedCharIndex, 0, charSelections.Count - 1, wrap: true, playSound: true);
+		playerData.charNum = charSelections[playerData.uiSelectedCharIndex].mappedCharNum;
+		playerData.armorSet = charSelections[playerData.uiSelectedCharIndex].mappedCharArmor;
 		if (!isInGameEndSelect)
 		{
 			if (!isInGame)
@@ -132,21 +129,9 @@ public class SelectCharacterMenu : IMainMenu
 				Menu.change(prevMenu);
 			}
 		}
-		else
+		else if (Global.input.isPressedMenu("menuback") && Global.isHost)
 		{
-			if (!Global.input.isPressedMenu("menuenter"))
-			{
-				return;
-			}
-			if (Global.isHost)
-			{
-				Menu.change(prevMenu);
-				return;
-			}
-			Menu.change(new ConfirmLeaveMenu(this, "Are you sure you want to leave?", delegate
-			{
-				Global.leaveMatchSignal = new LeaveMatchSignal(LeaveMatchScenario.MatchOver, null, null, null);
-			}));
+			Menu.change(prevMenu);
 		}
 	}
 
@@ -158,29 +143,37 @@ public class SelectCharacterMenu : IMainMenu
 		}
 		else
 		{
-			DrawWrappers.DrawRect(5f, 5f, 293f, 219f, filled: true, new Color(32, 32, 32, 224), 0f, 1000200L, isWorldPos: false);
+			DrawWrappers.DrawRect(5f, 5f, 293f, 219f, filled: true, Helpers.MenuBgColor, 0f, 1000200L, isWorldPos: false);
 		}
-		DrawWrappers.DrawTextureHUD(Global.textures["cursor"], 20f, menuOptions[selectArrowPosY].pos.y - 1f);
 		if (!isInGame)
 		{
-			Helpers.drawTextStd("Select Character", Global.halfScreenW, 15f, Alignment.Center, outline: true, 32u);
+			Helpers.drawTextStd(TCat.Title, "Select Character", Global.halfScreenW, 15f, Alignment.Center, outline: true, 48u);
+		}
+		else if (Global.level.gameMode.isOver)
+		{
+			Helpers.drawTextStd(TCat.Title, "Select Character For Next Match", Global.halfScreenW, 16f, Alignment.Center, outline: true, 32u);
 		}
 		else
 		{
-			string endText = (Global.level.gameMode.isOver ? " For Next Match" : "");
-			Helpers.drawTextStd("Select Character" + endText, Global.halfScreenW, 15f, Alignment.Center, outline: true, 24u);
+			Helpers.drawTextStd(TCat.Title, "Select Character", Global.halfScreenW, 12f, Alignment.Center, outline: true, 48u);
 		}
-		float charPosX1 = 208.59999f;
-		float charPosY1 = 73.920006f;
+		uint charPosX1 = Global.halfScreenW;
+		int charPosY1 = 85;
 		Global.sprites["playerbox"].drawToHUD(0, charPosX1, charPosY1);
 		string sprite = charSelections[playerData.uiSelectedCharIndex].sprite;
 		int frameIndex = charSelections[playerData.uiSelectedCharIndex].frameIndex;
 		float yOff = (sprite.EndsWith("_idle") ? (Global.sprites[sprite].frames[0].rect.h() * 0.5f) : 0f);
-		Global.sprites[sprite].drawToHUD(frameIndex, charPosX1, charPosY1 + yOff);
+		Global.sprites[sprite].drawToHUD(frameIndex, charPosX1, (float)charPosY1 + yOff);
+		if (Global.frameCount % 60 < 30)
+		{
+			Helpers.drawTextStd(TCat.Option, "<", Global.halfScreenW - 50, Global.halfScreenH + 19, Alignment.Center, outline: true, 32u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected: true);
+			Helpers.drawTextStd(TCat.Option, ">", Global.halfScreenW + 50, Global.halfScreenH + 19, Alignment.Center, outline: true, 32u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected: true);
+		}
+		Helpers.drawTextStd(TCat.Option, charSelections[playerData.uiSelectedCharIndex].name, Global.halfScreenW, Global.halfScreenH + 19, Alignment.Center, outline: true, 32u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected: true);
 		string[] description = new string[0];
 		if (playerData.charNum == 0)
 		{
-			description = new string[3] { "All-around ranged shooter.", "Can equip a wide variety", "of weapons and armor." };
+			description = new string[2] { "All-around ranged shooter.", "Can equip a variety of weapons and armor." };
 		}
 		if (playerData.charNum == 1)
 		{
@@ -188,36 +181,36 @@ public class SelectCharacterMenu : IMainMenu
 		}
 		if (playerData.charNum == 2)
 		{
-			description = new string[3] { "An unpredictable threat", "that can call down Ride Armors", "for maximum destruction." };
+			description = new string[2] { "Unpredictable threat that can self-revive", "and call down Ride Armors." };
 		}
 		if (playerData.charNum == 3)
 		{
-			description = new string[3] { "A precise and deadly", "ranged assassin with aiming", "and rapid fire capabilities." };
+			description = new string[2] { "Precise and deadly ranged assassin", "with aiming and rapid fire capabilities." };
 		}
 		if (playerData.charNum == 4)
 		{
-			description = new string[3] { "A fearsome military commander", "that can summon Mavericks", "on the battlefield." };
+			description = new string[2] { "A fearsome military commander that can", "summon Mavericks on the battlefield." };
 		}
-		for (int i = 0; i < description.Length; i++)
+		if (description.Length != 0)
 		{
-			Helpers.drawTextStd(description[i], 30f, startY + 15 + 8 * (i + 1), Alignment.Left, outline: true, 18u, null, null, Text.Styles.Italic);
+			DrawWrappers.DrawRect(25f, startY + 98, 273f, startY + 140, filled: true, new Color(0, 0, 0, 100), 0.5f, 1000000L, isWorldPos: false, Color.White);
+			for (int i = 0; i < description.Length; i++)
+			{
+				Helpers.drawTextStd(description[i], Global.halfScreenW, startY + 94 + 14 * (i + 1), Alignment.Center, outline: true, 21u, null, null, Text.Styles.Italic);
+			}
 		}
-		foreach (MenuOption menuOption in menuOptions)
-		{
-			menuOption.render(menuOption.pos);
-		}
-		Helpers.drawTextStd(Helpers.controlText("[Left/Right: Change character]"), 149f, 200f, Alignment.Center, outline: true, 24u);
+		Helpers.drawTextStd(TCat.BotHelp, "Left/Right: Change character", 149f, 200f, Alignment.Center, outline: true, 24u);
 		if (!isInGame)
 		{
-			Helpers.drawTextStd(Helpers.controlText("[[X]: Continue, [Z]: Back]"), 149f, 210f, Alignment.Center, outline: true, 24u);
+			Helpers.drawTextStd(TCat.BotHelp, "[X]: Continue, [Z]: Back", 149f, 210f, Alignment.Center, outline: true, 24u);
 		}
 		else if (!Global.isHost)
 		{
-			Helpers.drawTextStd(Helpers.controlText("[[ESC]: Quit]"), 149f, 210f, Alignment.Center, outline: true, 24u);
+			Helpers.drawTextStd(TCat.BotHelp, "[ESC]: Quit", 149f, 210f, Alignment.Center, outline: true, 24u);
 		}
 		else
 		{
-			Helpers.drawTextStd(Helpers.controlText("[[X]: Continue, [ESC]: Back]"), 149f, 210f, Alignment.Center, outline: true, 24u);
+			Helpers.drawTextStd(TCat.BotHelp, "[X]: Continue, [Z]: Back", 149f, 210f, Alignment.Center, outline: true, 24u);
 		}
 	}
 }

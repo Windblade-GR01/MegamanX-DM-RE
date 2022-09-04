@@ -1,5 +1,3 @@
-using System;
-
 namespace MMXOnline;
 
 public class Pickup : Actor
@@ -8,11 +6,17 @@ public class Pickup : Actor
 
 	public PickupType pickupType;
 
-	public Pickup(Point pos, string sprite, ushort? netId, bool ownedByLocalPlayer)
+	public Pickup(Player owner, Point pos, string sprite, ushort? netId, bool ownedByLocalPlayer, NetActorCreateId netActorCreateId, bool sendRpc = false)
 		: base(sprite, pos, netId, ownedByLocalPlayer, dontAddToLevel: false)
 	{
+		netOwner = owner;
 		base.collider.wallOnly = true;
 		base.collider.isTrigger = false;
+		base.netActorCreateId = netActorCreateId;
+		if (sendRpc)
+		{
+			createActorRpc(owner.id);
+		}
 	}
 
 	public override void update()
@@ -22,17 +26,6 @@ public class Pickup : Actor
 		if ((ownedByLocalPlayer && pos.x > (float)(Global.level.width + leeway)) || pos.x < (float)(-leeway) || pos.y > (float)(Global.level.height + leeway) || pos.y < (float)(-leeway))
 		{
 			destroySelf();
-		}
-	}
-
-	public void spawnPickupRpc(PickupTypeRpc pickupTypeRpc)
-	{
-		if (ownedByLocalPlayer && netId.HasValue)
-		{
-			byte[] xBytes = BitConverter.GetBytes(pos.x);
-			byte[] yBytes = BitConverter.GetBytes(pos.y);
-			byte[] netProjIdByte = BitConverter.GetBytes(netId.Value);
-			Global.serverClient?.rpc(RPC.spawnPickup, (byte)pickupTypeRpc, xBytes[0], xBytes[1], xBytes[2], xBytes[3], yBytes[0], yBytes[1], yBytes[2], yBytes[3], netProjIdByte[0], netProjIdByte[1]);
 		}
 	}
 

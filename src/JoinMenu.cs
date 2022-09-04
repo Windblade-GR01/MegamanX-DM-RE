@@ -8,8 +8,6 @@ namespace MMXOnline;
 
 public class JoinMenu : IMainMenu
 {
-	public Point selectArrowPos = new Point(0f, 0f);
-
 	public bool refreshing;
 
 	public bool networkError;
@@ -48,7 +46,7 @@ public class JoinMenu : IMainMenu
 
 	public float rowHeight = 20f;
 
-	public float rowHeight2 = 15f;
+	public float rowHeight2 = 14f;
 
 	public int selServerIndex;
 
@@ -185,22 +183,23 @@ public class JoinMenu : IMainMenu
 		}
 		if (publicServers.Count > 0)
 		{
-			if (Global.input.isPressedMenu("menuup"))
-			{
-				selServerIndex = MathF.Clamp(selServerIndex - 1, 0, publicServers.Count - 1);
-			}
-			else if (Global.input.isPressedMenu("menudown"))
-			{
-				selServerIndex = MathF.Clamp(selServerIndex + 1, 0, publicServers.Count - 1);
-			}
-			else if (Global.input.isPressedMenu("menuselectprimary") || Global.quickStartOnline)
+			Helpers.menuUpDown(ref selServerIndex, 0, publicServers.Count - 1);
+			if (Global.input.isPressedMenu("menuselectprimary") || Global.quickStartOnline)
 			{
 				Server server = publicServers[selServerIndex];
-				Menu.change(new SelectCharacterMenu(this, server.level.EndsWith("1v1"), isOffline: false, isInGame: false, isInGameEndSelect: false, GameMode.isStringTeamMode(server.gameMode), isHost: false, delegate(SelectCharacterMenu scm)
+				Menu.change(new SelectCharacterMenu(this, server.level.EndsWith("1v1"), isOffline: false, isInGame: false, isInGameEndSelect: false, GameMode.isStringTeamMode(server.gameMode), isHost: false, delegate
 				{
-					joinServer(server, scm);
+					joinServer(server);
 				}));
 			}
+		}
+		if (publicServers.Count > 10)
+		{
+			rowHeight2 = 9f;
+		}
+		else
+		{
+			rowHeight2 = 14f;
 		}
 		if (Global.input.isPressedMenu("menuselectsecondary"))
 		{
@@ -223,9 +222,9 @@ public class JoinMenu : IMainMenu
 					Server server2 = allServers.Where((Server s) => s.hidden && s.name == text).FirstOrDefault();
 					if (server2 != null)
 					{
-						Menu.change(new SelectCharacterMenu(this, server2.level.EndsWith("1v1"), isOffline: false, isInGame: false, isInGameEndSelect: false, GameMode.isStringTeamMode(server2.gameMode), isHost: false, delegate(SelectCharacterMenu scm)
+						Menu.change(new SelectCharacterMenu(this, server2.level.EndsWith("1v1"), isOffline: false, isInGame: false, isInGameEndSelect: false, GameMode.isStringTeamMode(server2.gameMode), isHost: false, delegate
 						{
-							joinServer(server2, scm);
+							joinServer(server2);
 						}));
 					}
 					else
@@ -244,9 +243,9 @@ public class JoinMenu : IMainMenu
 							}
 							if (server2 != null)
 							{
-								Menu.change(new SelectCharacterMenu(this, server2.level.EndsWith("1v1"), isOffline: false, isInGame: false, isInGameEndSelect: false, GameMode.isStringTeamMode(server2.gameMode), isHost: false, delegate(SelectCharacterMenu scm)
+								Menu.change(new SelectCharacterMenu(this, server2.level.EndsWith("1v1"), isOffline: false, isInGame: false, isInGameEndSelect: false, GameMode.isStringTeamMode(server2.gameMode), isHost: false, delegate
 								{
-									joinServer(server2, scm);
+									joinServer(server2);
 								}));
 								return;
 							}
@@ -278,7 +277,7 @@ public class JoinMenu : IMainMenu
 		}
 	}
 
-	public static void joinServer(Server serverToJoin, SelectCharacterMenu scm)
+	public static void joinServer(Server serverToJoin)
 	{
 		if (Global.version < serverToJoin.gameVersion)
 		{
@@ -374,18 +373,18 @@ public class JoinMenu : IMainMenu
 				return;
 			}
 		}
-		ServerPlayer inputServerPlayer = new ServerPlayer(Options.main.playerName, -1, isHost: false, scm.playerData.charNum, null, Global.deviceId, null, serverToJoin.region.getPing());
+		ServerPlayer inputServerPlayer = new ServerPlayer(Options.main.playerName, -1, isHost: false, SelectCharacterMenu.playerData.charNum, null, Global.deviceId, null, serverToJoin.region.getPing());
 		Global.serverClient = ServerClient.Create(serverToJoin.region.ip, serverToJoin.name, serverToJoin.port, inputServerPlayer, out var joinServerResponse, out var error);
 		if (Global.serverClient == null)
 		{
-			Menu.change(new ErrorMenu(error, new MainMenu()));
+			Menu.change(new ErrorMenu(new string[2] { error, "Please try rejoining." }, new JoinMenu(serverToJoin.isLAN)));
 			return;
 		}
 		List<ServerPlayer> players = joinServerResponse.server.players;
 		Server server = joinServerResponse.server;
 		if (Global.serverClient.serverPlayer.joinedLate)
 		{
-			Global.level = new Level(server.getLevelData(), scm.playerData, server.extraCpuCharData, joinedLate: true);
+			Global.level = new Level(server.getLevelData(), SelectCharacterMenu.playerData, server.extraCpuCharData, joinedLate: true);
 			Global.level.startLevel(joinServerResponse.server, joinedLate: true);
 			if (players.Count > 1)
 			{
@@ -394,16 +393,16 @@ public class JoinMenu : IMainMenu
 		}
 		else
 		{
-			Menu.change(new WaitMenu(new MainMenu(), server, isRecreate: false, scm));
+			Menu.change(new WaitMenu(new MainMenu(), server, isRecreate: false));
 		}
 	}
 
 	public void render()
 	{
-		string joinMenuImage = (isLAN ? "joinlanmenutitle" : "joinmenutitle");
+		_ = isLAN;
 		DrawWrappers.DrawTextureHUD(Global.textures["menubackground"], 0f, 0f);
-		DrawWrappers.DrawTextureHUD(Global.textures[joinMenuImage], 0f, 0f);
 		DrawWrappers.DrawTextureHUD(Global.textures["joinborder"], 0f, 30f);
+		Helpers.drawTextStd(TCat.Title, "Join Match", Global.halfScreenW, 10f, Alignment.Center, outline: true, 48u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Center);
 		Helpers.drawTextStd("Name", col1Pos, headerPos, Alignment.Left, outline: false, 24u);
 		Helpers.drawTextStd("Map", col2Pos, headerPos, Alignment.Left, outline: false, 24u);
 		Helpers.drawTextStd("Mode", col3Pos, headerPos, Alignment.Left, outline: false, 24u);
@@ -421,6 +420,10 @@ public class JoinMenu : IMainMenu
 		else if (publicServers.Count == 0)
 		{
 			Helpers.drawTextStd(isLAN ? "(No LAN matches found)" : "(No matches found)", col1Pos, headerPos + rowHeight, Alignment.Left, outline: false);
+			if (isLAN)
+			{
+				Helpers.drawTextStd(" Try connecting by IP (press ESC)", col1Pos, headerPos + rowHeight * 2f, Alignment.Left, outline: false, 24u);
+			}
 		}
 		else
 		{
@@ -430,11 +433,31 @@ public class JoinMenu : IMainMenu
 				Server server = publicServers[i];
 				Region region = null;
 				region = (isLAN ? Global.lanRegions.FirstOrDefault((Region r) => r.ip == server.region.ip) : Global.regions.FirstOrDefault((Region r) => r.ip == server.region.ip));
-				Helpers.drawTextStd(server.name, col1Pos, startServerRow + (float)i * rowHeight2, Alignment.Left, outline: false, 20u);
-				Helpers.drawTextStd(server.getMapShortName(), col2Pos, startServerRow + (float)i * rowHeight2, Alignment.Left, outline: false, 20u);
-				Helpers.drawTextStd(GameMode.abbreviatedMode(server.gameMode), col3Pos, startServerRow + (float)i * rowHeight2, Alignment.Left, outline: false, 20u);
-				Helpers.drawTextStd(getPlayerCountStr(server), col4Pos, startServerRow + (float)i * rowHeight2, Alignment.Left, outline: false, 20u);
-				Helpers.drawTextStd(server.region.name, col5Pos, startServerRow + (float)i * rowHeight2, Alignment.Left, outline: false, 20u);
+				string name = server.name;
+				float x = col1Pos;
+				float y = startServerRow + (float)i * rowHeight2;
+				bool selected = selServerIndex == i;
+				Helpers.drawTextStd(TCat.Option, name, x, y, Alignment.Left, outline: false, 20u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected);
+				string mapShortName = server.getMapShortName();
+				float x2 = col2Pos;
+				float y2 = startServerRow + (float)i * rowHeight2;
+				selected = selServerIndex == i;
+				Helpers.drawTextStd(TCat.Option, mapShortName, x2, y2, Alignment.Left, outline: false, 20u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected);
+				string textStr = GameMode.abbreviatedMode(server.gameMode);
+				float x3 = col3Pos;
+				float y3 = startServerRow + (float)i * rowHeight2;
+				selected = selServerIndex == i;
+				Helpers.drawTextStd(TCat.Option, textStr, x3, y3, Alignment.Left, outline: false, 20u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected);
+				string playerCountStr = getPlayerCountStr(server);
+				float x4 = col4Pos;
+				float y4 = startServerRow + (float)i * rowHeight2;
+				selected = selServerIndex == i;
+				Helpers.drawTextStd(TCat.Option, playerCountStr, x4, y4, Alignment.Left, outline: false, 20u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected);
+				string name2 = server.region.name;
+				float x5 = col5Pos;
+				float y5 = startServerRow + (float)i * rowHeight2;
+				selected = selServerIndex == i;
+				Helpers.drawTextStd(TCat.Option, name2, x5, y5, Alignment.Left, outline: false, 20u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected);
 				if (region != null)
 				{
 					Helpers.drawTextStd(region.getDisplayPing(), col6Pos, startServerRow + (float)i * rowHeight2, Alignment.Left, outline: false, 20u, region.getPingColor());
@@ -450,9 +473,9 @@ public class JoinMenu : IMainMenu
 		}
 		if (!refreshing)
 		{
-			string text = (isLAN ? "[[ESC]: Search by IP]" : "[[ESC]: Join private match]");
-			Helpers.drawTextStd(Helpers.controlText("[[X]: Join, [C]: Refresh, [Z]: Back]"), Global.halfScreenW, 208f, Alignment.Center, outline: true, 24u);
-			Helpers.drawTextStd(Helpers.controlText(text), Global.halfScreenW, 216f, Alignment.Center, outline: true, 24u);
+			string escText = (isLAN ? "[ESC]: Search by IP" : "[ESC]: Join private match");
+			Helpers.drawTextStd(TCat.BotHelp, "[X]: Join, [C]: Refresh, [Z]: Back", Global.halfScreenW, 208f, Alignment.Center, outline: true, 24u);
+			Helpers.drawTextStd(TCat.BotHelp, escText, Global.halfScreenW, 216f, Alignment.Center, outline: true, 24u);
 		}
 	}
 

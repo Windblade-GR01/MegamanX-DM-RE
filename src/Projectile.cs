@@ -191,14 +191,24 @@ public class Projectile : Actor
 	{
 		victim = null;
 		hitPoint = null;
+		float w = base.collider?.shape.getRect().w() ?? 2f;
 		foreach (Player enemy in Global.level.players)
 		{
 			Point? headPosNullable = enemy?.character?.getHeadPos();
-			if (headPosNullable.HasValue && enemy.character.canBeDamaged(player.alliance, player.id, projId))
+			if (!headPosNullable.HasValue || !enemy.character.canBeDamaged(player.alliance, player.id, projId))
 			{
-				Point headPos = headPosNullable.Value;
-				float hr = enemy.character.headshotRadius;
-				Point? intersectPoint = new Rect(headPos.x - hr, headPos.y - hr, headPos.x + hr, headPos.y + hr).getShape().getIntersectPoint(pos, vel.times(Global.spf * 3f));
+				continue;
+			}
+			_ = headPosNullable.Value;
+			Shape headShape = enemy.character.getHeadRect().getShape();
+			Point dirToDest = vel.normalize();
+			List<Point> positions = new List<Point>();
+			positions.Add(pos);
+			positions.Add(pos.add(dirToDest.leftNormal().times(w - 1f)));
+			positions.Add(pos.add(dirToDest.rightNormal().times(w - 1f)));
+			for (int i = 0; i < positions.Count; i++)
+			{
+				Point? intersectPoint = headShape.getIntersectPoint(positions[i], vel.times(Global.spf * 3f));
 				if (intersectPoint.HasValue)
 				{
 					victim = enemy.character;
@@ -271,7 +281,7 @@ public class Projectile : Actor
 
 	public bool canClangChar()
 	{
-		if (this is GenericMeleeProj otherGmp && (otherGmp.projId == 93 || otherGmp.projId == 188 || otherGmp.isZSaber()))
+		if (this is GenericMeleeProj otherGmp && (otherGmp.projId == 93 || otherGmp.projId == 215 || otherGmp.isZSaber()))
 		{
 			return true;
 		}
@@ -287,20 +297,24 @@ public class Projectile : Actor
 		Projectile otherProj = other.gameObject as Projectile;
 		if (this is GenericMeleeProj gmp && gmp.isZSaber())
 		{
-			if (ownedByLocalPlayer && otherProj != null && ((otherProj.canClangChar() && charsCanClang(owner.character, otherProj.owner.character)) || otherProj.iceShield))
+			Character character2 = owner.character;
+			if (character2 == null || !character2.isCCImmuneHyperMode())
 			{
-				owner.character.changeState(new ZeroClang(-owner.character.xDir), forceChange: true);
-				owner.character.playSound("ding", forcePlay: false, sendRpc: true);
-				if (other.hitData.hitPoint.HasValue)
+				if (ownedByLocalPlayer && otherProj != null && otherProj.owner.alliance != owner.alliance && ((otherProj.canClangChar() && charsCanClang(owner.character, otherProj.owner.character)) || otherProj.iceShield))
 				{
-					new Anim(other.hitData.hitPoint.Value, "zsaber_shot_fade", 1, owner.getNextActorNetId(), destroyOnEnd: true, sendRpc: true);
+					owner.character.changeState(new ZeroClang(-owner.character.xDir), forceChange: true);
+					owner.character.playSound("ding", forcePlay: false, sendRpc: true);
+					if (other.hitData.hitPoint.HasValue)
+					{
+						new Anim(other.hitData.hitPoint.Value, "zsaber_shot_fade", 1, owner.getNextActorNetId(), destroyOnEnd: true, sendRpc: true);
+					}
+					destroySelf();
+					return;
 				}
-				destroySelf();
-				return;
-			}
-			if (other.gameObject is Character chr && charsCanClang(owner.character, chr))
-			{
-				return;
+				if (other.gameObject is Character chr && charsCanClang(owner.character, chr))
+				{
+					return;
+				}
 			}
 		}
 		if (ownedByLocalPlayer)
@@ -313,7 +327,7 @@ public class Projectile : Actor
 			RollingShieldProjCharged otherRsc = other.gameObject as RollingShieldProjCharged;
 			if ((otherRs != null || otherRsc != null) && damager.owner.alliance != otherProj.damager.owner.alliance)
 			{
-				if (this is ElectricSparkProj || this is ElectricSparkProjCharged || this is PlasmaGunProj || projId == 201)
+				if (this is ElectricSparkProj || this is ElectricSparkProjCharged || this is PlasmaGunProj || projId == 228)
 				{
 					otherRs?.destroySelf(null, null, rpc: false, doRpcEvenIfNotOwned: true);
 					otherRsc?.destroySelf(null, null, rpc: false, doRpcEvenIfNotOwned: true);
@@ -339,7 +353,7 @@ public class Projectile : Actor
 				reflect(otherProj.owner, playDingSound: false);
 				playSound("ding", forcePlay: false, sendRpc: true);
 			}
-			if (otherProj != null && otherProj.projId == 188 && reflectable && damager.owner.alliance != otherProj.damager.owner.alliance)
+			if (otherProj != null && otherProj.projId == 215 && reflectable && damager.owner.alliance != otherProj.damager.owner.alliance)
 			{
 				playSound("ding", forcePlay: false, sendRpc: true);
 				destroySelf(fadeSprite, fadeSound);
@@ -363,6 +377,10 @@ public class Projectile : Actor
 					playSound("ding");
 					return;
 				}
+			}
+			if (otherProj != null && otherProj is FrostShieldProj && projId == 120)
+			{
+				otherProj.destroySelf(null, null, rpc: false, doRpcEvenIfNotOwned: true);
 			}
 			ShotgunIceProjSled otherPenguinSled = other.gameObject as ShotgunIceProjSled;
 			if ((this is FireWaveProj || this is FireWaveProjCharged) && otherPenguinSled != null && damager.owner.alliance != otherPenguinSled.damager.owner.alliance)
@@ -417,7 +435,7 @@ public class Projectile : Actor
 				{
 					weakness = true;
 				}
-				if (owner.ownedByLocalPlayer && projId == 154 && character != null)
+				if (owner.ownedByLocalPlayer && projId == 180 && character != null)
 				{
 					owner.copyShotDamageEvents.Add(new CopyShotDamageEvent(character));
 				}
@@ -479,6 +497,7 @@ public class Projectile : Actor
 
 	private void rpcCreateHelper(Point pos, Player player, ushort netProjId, int xDirOrAngle, bool isAngle, float damage, int flinch, params byte[] extraData)
 	{
+		byte[] projIdBytes = BitConverter.GetBytes((ushort)projId);
 		byte[] xBytes = BitConverter.GetBytes(pos.x);
 		byte[] yBytes = BitConverter.GetBytes(pos.y);
 		byte[] netProjIdByte = BitConverter.GetBytes(netProjId);
@@ -486,7 +505,8 @@ public class Projectile : Actor
 		byte flinchByte = (byte)flinch;
 		List<byte> bytes = new List<byte>
 		{
-			(byte)projId,
+			projIdBytes[0],
+			projIdBytes[1],
 			xBytes[0],
 			xBytes[1],
 			xBytes[2],

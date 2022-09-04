@@ -10,7 +10,7 @@ public class VileBall : Weapon
 	public VileBall(VileBallType vileBallType)
 	{
 		rateOfFire = 1f;
-		index = 99;
+		index = 108;
 		weaponBarBaseIndex = 27;
 		weaponBarIndex = weaponBarBaseIndex;
 		killFeedIndex = 15;

@@ -6,7 +6,7 @@ public class VileCannonProj : Projectile
 		: base(weapon, pos, xDir, 300f, 3f, player, weapon.projSprite, 0, 0f, netProjId, player.ownedByLocalPlayer)
 	{
 		fadeSprite = weapon.fadeSprite;
-		projId = 130;
+		projId = 144;
 		maxTime = 0.5f;
 		destroyOnHit = true;
 		if (weapon.type == 0)
@@ -19,26 +19,15 @@ public class VileCannonProj : Projectile
 			xScale = xDir;
 			damager.damage = 4f;
 			damager.flinch = 26;
-			projId = 132;
+			projId = 146;
 			maxTime = 0.35f;
 		}
 		else if (weapon.type == 2)
 		{
 			xScale = 0.75f * (float)xDir;
 			yScale = 0.75f;
-			if (player.vileAmmo >= 32f - weapon.vileAmmoUsage)
-			{
-				damager.damage = 3f;
-			}
-			else if (player.vileAmmo >= 32f - weapon.vileAmmoUsage * 2f)
-			{
-				damager.damage = 2f;
-			}
-			else
-			{
-				damager.damage = 1f;
-			}
-			projId = 131;
+			damager.damage = 2f;
+			projId = 145;
 		}
 		if (vel.HasValue)
 		{

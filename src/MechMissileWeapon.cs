@@ -6,7 +6,7 @@ public class MechMissileWeapon : Weapon
 	{
 		damager = new Damager(player, 1f, 26, 0.1f);
 		ammo = 0f;
-		index = 92;
+		index = 101;
 		killFeedIndex = 50;
 	}
 }

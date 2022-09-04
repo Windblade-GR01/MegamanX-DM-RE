@@ -22,22 +22,23 @@ public class AssassinBulletProj : Projectile
 
 	public const float range = 150f;
 
-	public AssassinBulletProj(Weapon weapon, Point pos, Point hitPos, int xDir, Player player, Point bulletDir, float angle, IDamagable target, Character headshotChar, ushort netProjId)
+	public AssassinBulletProj(Weapon weapon, Point pos, Point hitPos, int xDir, Player player, IDamagable target, Character headshotChar, ushort netProjId)
 		: base(weapon, pos, xDir, 1000f, 8f, player, "assassin_bullet_proj", 0, 0.5f, netProjId, player.ownedByLocalPlayer)
 	{
 		this.target = target;
+		Point bulletDir = pos.directionToNorm(hitPos);
 		vel.x = bulletDir.x * speed;
 		vel.y = bulletDir.y * speed;
 		this.player = player;
 		this.headshotChar = headshotChar;
 		fadeSprite = "axl_bullet_fade";
-		projId = 155;
+		projId = 181;
 		if (player != null && player.character?.isQuickAssassinate == true)
 		{
-			projId = 156;
+			projId = 182;
 		}
 		base.xDir = xDir;
-		base.angle = angle;
+		base.angle = bulletDir.angle;
 		pixelPerfectRotation = true;
 		visible = false;
 		reflectable = true;
@@ -49,6 +50,7 @@ public class AssassinBulletProj : Projectile
 	public override void update()
 	{
 		base.update();
+		base.angle = deltaPos.angle;
 		if (ownedByLocalPlayer && !destroyed)
 		{
 			frames++;

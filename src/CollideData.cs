@@ -57,4 +57,17 @@ public class CollideData
 		}
 		return false;
 	}
+
+	public bool isCeilingHit()
+	{
+		if (gameObject is Wall)
+		{
+			HitData obj = hitData;
+			if (obj != null && obj.normal.HasValue)
+			{
+				return hitData.normal.Value.isCeilingNormal();
+			}
+		}
+		return false;
+	}
 }

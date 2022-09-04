@@ -5,7 +5,7 @@ namespace MMXOnline;
 
 public class PreLoadoutMenu : IMainMenu
 {
-	public Point selectArrowPos = new Point(0f, 0f);
+	public int selectY;
 
 	public Point optionPos1 = new Point(40f, 70f);
 
@@ -27,49 +27,36 @@ public class PreLoadoutMenu : IMainMenu
 
 	public bool isAxl;
 
+	public float startX = 108f;
+
 	public PreLoadoutMenu(IMainMenu prevMenu)
 	{
 		this.prevMenu = prevMenu;
-		selectArrowPos.y = Options.main.preferredCharacter;
+		selectY = Options.main.preferredCharacter;
 	}
 
 	public void update()
 	{
-		if (Global.input.isPressedMenu("menuup"))
+		Helpers.menuUpDown(ref selectY, 0, 4);
+		if (Global.input.isPressedMenu("menuselectprimary"))
 		{
-			selectArrowPos.y -= 1f;
-			if (selectArrowPos.y < 0f)
-			{
-				selectArrowPos.y = 4f;
-			}
-		}
-		else if (Global.input.isPressedMenu("menudown"))
-		{
-			selectArrowPos.y += 1f;
-			if (selectArrowPos.y > 4f)
-			{
-				selectArrowPos.y = 0f;
-			}
-		}
-		else if (Global.input.isPressedMenu("menuselectprimary"))
-		{
-			if (selectArrowPos.y == 0f)
+			if (selectY == 0)
 			{
 				Menu.change(new SelectWeaponMenu(this, inGame: false));
 			}
-			if (selectArrowPos.y == 1f)
+			if (selectY == 1)
 			{
 				Menu.change(new SelectZeroWeaponMenu(this, inGame: false));
 			}
-			if (selectArrowPos.y == 2f)
+			if (selectY == 2)
 			{
 				Menu.change(new SelectVileWeaponMenu(this, inGame: false));
 			}
-			if (selectArrowPos.y == 3f)
+			if (selectY == 3)
 			{
 				Menu.change(new SelectAxlWeaponMenu(this, inGame: false));
 			}
-			if (selectArrowPos.y == 4f)
+			if (selectY == 4)
 			{
 				Menu.change(new SelectSigmaWeaponMenu(this, inGame: false));
 			}
@@ -85,19 +72,34 @@ public class PreLoadoutMenu : IMainMenu
 		if (!inGame)
 		{
 			DrawWrappers.DrawTextureHUD(Global.textures["menubackground"], 0f, 0f);
-			Global.sprites["cursor"].drawToHUD(0, optionPos1.x - 10f, 73f + selectArrowPos.y * 20f);
+			Global.sprites["cursor"].drawToHUD(0, startX - 10f, 73 + selectY * 20);
 		}
 		else
 		{
-			DrawWrappers.DrawRect(5f, 5f, 293f, 219f, filled: true, new Color(32, 32, 32, 224), 0f, 1000200L, isWorldPos: false);
-			Global.sprites["cursor"].drawToHUD(0, optionPos1.x - 10f, 73f + selectArrowPos.y * 20f);
+			DrawWrappers.DrawRect(5f, 5f, 293f, 219f, filled: true, Helpers.MenuBgColor, 0f, 1000200L, isWorldPos: false);
+			Global.sprites["cursor"].drawToHUD(0, startX - 10f, 73 + selectY * 20);
 		}
-		Helpers.drawTextStd("Select character loadout", 149f, 20f, Alignment.Center, outline: true, 30u);
-		Helpers.drawTextStd("X Loadout", optionPos1.x, optionPos1.y, Alignment.Left, outline: true, 20u);
-		Helpers.drawTextStd("Zero Loadout", optionPos2.x, optionPos2.y, Alignment.Left, outline: true, 20u);
-		Helpers.drawTextStd("Vile Loadout", optionPos3.x, optionPos3.y, Alignment.Left, outline: true, 20u);
-		Helpers.drawTextStd("Axl Loadout", optionPos4.x, optionPos4.y, Alignment.Left, outline: true, 20u);
-		Helpers.drawTextStd("Sigma Loadout", optionPos5.x, optionPos5.y, Alignment.Left, outline: true, 20u);
-		Helpers.drawTextStd(Helpers.controlText("[[X]: Choose, [Z]: Back]"), Global.halfScreenW, 200f, Alignment.Center, outline: true, 24u);
+		Helpers.drawTextStd(TCat.Title, "SELECT CHARACTER LOADOUT", 149f, 20f, Alignment.Center, outline: true, 32u);
+		float x = startX;
+		float y = optionPos1.y;
+		bool selected = selectY == 0;
+		Helpers.drawTextStd(TCat.Option, "X LOADOUT", x, y, Alignment.Left, outline: true, 24u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected);
+		float x2 = startX;
+		float y2 = optionPos2.y;
+		selected = selectY == 1;
+		Helpers.drawTextStd(TCat.Option, "ZERO LOADOUT", x2, y2, Alignment.Left, outline: true, 24u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected);
+		float x3 = startX;
+		float y3 = optionPos3.y;
+		selected = selectY == 2;
+		Helpers.drawTextStd(TCat.Option, "VILE LOADOUT", x3, y3, Alignment.Left, outline: true, 24u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected);
+		float x4 = startX;
+		float y4 = optionPos4.y;
+		selected = selectY == 3;
+		Helpers.drawTextStd(TCat.Option, "AXL LOADOUT", x4, y4, Alignment.Left, outline: true, 24u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected);
+		float x5 = startX;
+		float y5 = optionPos5.y;
+		selected = selectY == 4;
+		Helpers.drawTextStd(TCat.Option, "SIGMA LOADOUT", x5, y5, Alignment.Left, outline: true, 24u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected);
+		Helpers.drawTextStd(TCat.BotHelp, "[X]: Choose, [Z]: Back", Global.halfScreenW, 200f, Alignment.Center, outline: true, 24u);
 	}
 }

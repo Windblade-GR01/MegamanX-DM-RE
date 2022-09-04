@@ -22,6 +22,8 @@ public class Flag : Actor
 
 	public float? updraftY;
 
+	public bool nonOwnerHasUpdraft;
+
 	public List<UpdraftParticle> particles = new List<UpdraftParticle>();
 
 	public Flag(int alliance, Point pos, ushort? netId, bool ownedByLocalPlayer)
@@ -30,6 +32,10 @@ public class Flag : Actor
 		this.alliance = alliance;
 		base.collider.wallOnly = true;
 		setzIndex(-2000002L);
+		for (int i = 0; i < 4; i++)
+		{
+			particles.Add(getRandomParticle((float)i * 0.0625f));
+		}
 	}
 
 	public override void onStart()
@@ -69,7 +75,14 @@ public class Flag : Actor
 		}
 		if (chr == null)
 		{
-			timeDropped += Global.spf;
+			if (Global.level.gameMode.isOvertime())
+			{
+				timeDropped += Global.spf * 5f;
+			}
+			else
+			{
+				timeDropped += Global.spf;
+			}
 		}
 		if (!updraftY.HasValue)
 		{
@@ -78,11 +91,6 @@ public class Flag : Actor
 			{
 				updraftY = gottenUpdraftY;
 				vel.y = 0f;
-				particles = new List<UpdraftParticle>();
-				for (int i = 0; i < 4; i++)
-				{
-					particles.Add(getRandomParticle((float)i * 0.0625f));
-				}
 			}
 		}
 		if (updraftY.HasValue)
@@ -135,12 +143,21 @@ public class Flag : Actor
 		updraftY = null;
 	}
 
+	public bool canTakeFlag(Character taker, Character holder)
+	{
+		return false;
+	}
+
 	public override void onCollision(CollideData other)
 	{
 		base.onCollision(other);
-		if (ownedByLocalPlayer && this.chr == null && other.gameObject is Character chr && chr.player.alliance != alliance && chr.canPickupFlag())
+		if (ownedByLocalPlayer)
 		{
-			pickupFlag(chr);
+			Character chr = other.gameObject as Character;
+			if ((this.chr == null || canTakeFlag(chr, this.chr)) && chr != null && chr.player.alliance != alliance && chr.canPickupFlag())
+			{
+				pickupFlag(chr);
+			}
 		}
 	}
 
@@ -153,7 +170,6 @@ public class Flag : Actor
 		useGravity = false;
 		pickedUpOnce = true;
 		Global.level.gameMode.addKillFeedEntry(new KillFeedEntry(chr.player.name + " took flag", chr.player.alliance, chr.player), sendRpc: true);
-		Global.serverClient?.rpc(RPC.changeFlagOwner, (byte)alliance, (byte)chr.player.id);
 		if (chr.ai != null && chr.ai.aiState is FindPlayer)
 		{
 			(chr.ai.aiState as FindPlayer).setDestNodePos();
@@ -168,7 +184,6 @@ public class Flag : Actor
 			Global.level.gameMode.addKillFeedEntry(new KillFeedEntry(chr.player.name + " dropped flag", chr.player.alliance, chr.player), sendRpc: true);
 			useGravity = true;
 			chr = null;
-			Global.serverClient?.rpc(RPC.changeFlagOwner, (byte)alliance);
 		}
 	}
 
@@ -186,7 +201,6 @@ public class Flag : Actor
 		useGravity = true;
 		chr = null;
 		pos = pedestalPos.clone();
-		Global.serverClient?.rpc(RPC.changeFlagOwner, (byte)alliance);
 	}
 
 	public UpdraftParticle getRandomParticle(float time)
@@ -194,9 +208,18 @@ public class Flag : Actor
 		return new UpdraftParticle(new Point(pos.x + (float)Helpers.randomRange(-20, 20), pos.y + (float)Helpers.randomRange(50, 100)), time);
 	}
 
+	public bool hasUpdraft()
+	{
+		if (ownedByLocalPlayer)
+		{
+			return updraftY.HasValue;
+		}
+		return nonOwnerHasUpdraft;
+	}
+
 	public override void render(float x, float y)
 	{
-		if (updraftY.HasValue)
+		if (hasUpdraft())
 		{
 			for (int i = particles.Count - 1; i >= 0; i--)
 			{
@@ -225,6 +248,38 @@ public class Flag : Actor
 				}
 			}
 		}
+		if (pickedUpOnce && timeDropped > 0f && chr == null)
+		{
+			drawSpinner(1f - timeDropped / 30f);
+		}
 		base.render(x, y);
+	}
+
+	public void drawSpinner(float progress)
+	{
+		float cx = pos.x + 8f;
+		float cy = pos.y - 40f;
+		float ang = -90f;
+		float radius = 3f;
+		float thickness = 1.25f;
+		int count = 40;
+		for (int j = 0; j < count; j++)
+		{
+			float angCopy2 = ang;
+			DrawWrappers.deferredTextDraws.Add(delegate
+			{
+				DrawWrappers.DrawCircle((0f - Global.level.camX + cx + Helpers.cosd(angCopy2) * radius) / (float)Global.viewSize, (0f - Global.level.camY + cy + Helpers.sind(angCopy2) * radius) / (float)Global.viewSize, thickness / (float)Global.viewSize, filled: true, Color.Black, 1f, 1000000L, isWorldPos: false);
+			});
+			ang += 360f / (float)count;
+		}
+		for (int i = 0; (float)i < (float)count * progress; i++)
+		{
+			float angCopy = ang;
+			DrawWrappers.deferredTextDraws.Add(delegate
+			{
+				DrawWrappers.DrawCircle((0f - Global.level.camX + cx + Helpers.cosd(angCopy) * radius) / (float)Global.viewSize, (0f - Global.level.camY + cy + Helpers.sind(angCopy) * radius) / (float)Global.viewSize, (thickness - 0.5f) / (float)Global.viewSize, filled: true, (alliance == 1) ? Color.Red : Color.Blue, 1f, 1000000L, isWorldPos: false);
+			});
+			ang += 360f / (float)count;
+		}
 	}
 }

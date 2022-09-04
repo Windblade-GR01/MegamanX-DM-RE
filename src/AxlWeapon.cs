@@ -82,6 +82,14 @@ public class AxlWeapon : Weapon
 		{
 			chargeLevel = overrideChargeLevel.Value;
 		}
+		if (chr.isWhiteAxl())
+		{
+			chargeLevel += 2;
+			if (chargeLevel >= 3)
+			{
+				chargeLevel = 3;
+			}
+		}
 		ammo -= getAmmoUsage(chargeLevel) * Global.level.gameMode.getAmmoModifier() * (chr.isWhiteAxl() ? whiteAxlAmmoMod() : 1f) * miscAmmoMod(chr);
 		if (ammo < 0f)
 		{
@@ -96,7 +104,6 @@ public class AxlWeapon : Weapon
 		{
 			bulletPos.inc(dirTo.normalize().times(-5f));
 		}
-		chr.isAimingBackwards();
 		Weapon weapon = player.weapon;
 		if (axlBulletType == AxlBulletType.Assassin)
 		{
@@ -118,18 +125,23 @@ public class AxlWeapon : Weapon
 			chr.muzzleFlash.changeSprite(fs, resetFrame: true);
 			chr.muzzleFlash.sprite.restart();
 		}
-		chr.playSound((!isCharged) ? shootSounds[0] : shootSounds[3]);
+		if (axlBulletType == AxlBulletType.AltFire)
+		{
+			chr.playSound((!isCharged) ? "axlBullet" : shootSounds[3]);
+		}
+		else
+		{
+			chr.playSound((!isCharged) ? shootSounds[0] : shootSounds[3]);
+		}
 		float rateOfFireMode = (chr.isWhiteAxl() ? whiteAxlFireRateMod() : 1f);
 		shootTime = rateOfFire / rateOfFireMode;
 		if (axlBulletType == AxlBulletType.AltFire)
 		{
 			altShootTime = altFireCooldown / rateOfFireMode;
 		}
-		if (chr.isAimingBackwards())
-		{
-			shootTime *= 1.25f;
-			altShootTime *= 1.25f;
-		}
+		float aimBackwardsAmount = chr.getAimBackwardsAmount();
+		shootTime *= 1f + aimBackwardsAmount * 0.25f;
+		altShootTime *= 1f + aimBackwardsAmount * 0.25f;
 		isSecondShot = !isSecondShot;
 	}
 

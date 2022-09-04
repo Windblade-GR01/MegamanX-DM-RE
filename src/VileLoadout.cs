@@ -24,6 +24,15 @@ public class VileLoadout
 	[ProtoMember(6)]
 	public int ball;
 
+	[ProtoMember(7)]
+	public int laser;
+
+	[ProtoMember(8)]
+	public int cutter;
+
+	[ProtoMember(9)]
+	public int flamethrower;
+
 	public List<Weapon> getWeaponsFromLoadout(bool includeMech)
 	{
 		List<Weapon> weapons = new List<Weapon>();
@@ -46,7 +55,10 @@ public class VileLoadout
 			missile = Helpers.randomRange(0, 2),
 			rocketPunch = Helpers.randomRange(0, 2),
 			napalm = Helpers.randomRange(0, 2),
-			ball = Helpers.randomRange(0, 1)
+			ball = Helpers.randomRange(0, 1),
+			laser = Helpers.randomRange(0, 1),
+			cutter = Helpers.randomRange(0, 3),
+			flamethrower = Helpers.randomRange(0, 2)
 		};
 	}
 
@@ -75,6 +87,18 @@ public class VileLoadout
 		if (!inRange(ball))
 		{
 			ball = 0;
+		}
+		if (!inRange(laser) || laser > 1)
+		{
+			laser = 0;
+		}
+		if (cutter < 0 || cutter > 3)
+		{
+			cutter = 0;
+		}
+		if (!inRange(flamethrower))
+		{
+			flamethrower = 0;
 		}
 	}
 

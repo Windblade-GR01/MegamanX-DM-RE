@@ -53,23 +53,8 @@ public class PreControlMenu : IMainMenu
 				cursorToCharNum[selArrowPosY] = 5;
 			}
 		}
-		if (Global.input.isPressedMenu("menuup"))
-		{
-			selArrowPosY--;
-			if (selArrowPosY < 0)
-			{
-				selArrowPosY = 0;
-			}
-		}
-		else if (Global.input.isPressedMenu("menudown"))
-		{
-			selArrowPosY++;
-			if (selArrowPosY > 1)
-			{
-				selArrowPosY = 1;
-			}
-		}
-		else if (Global.input.isPressedMenu("menuselectprimary"))
+		Helpers.menuUpDown(ref selArrowPosY, 0, 1);
+		if (Global.input.isPressedMenu("menuselectprimary"))
 		{
 			getCharNumAndAimMode(cursorToCharNum[selArrowPosY], out var charNum, out var aimMode);
 			if (selArrowPosY == 0)
@@ -111,23 +96,35 @@ public class PreControlMenu : IMainMenu
 		}
 		else
 		{
-			DrawWrappers.DrawRect(5f, 5f, 293f, 219f, filled: true, new Color(32, 32, 32, 224), 0f, 1000200L, isWorldPos: false);
+			DrawWrappers.DrawRect(5f, 5f, 293f, 219f, filled: true, Helpers.MenuBgColor, 0f, 1000200L, isWorldPos: false);
 			Global.sprites["cursor"].drawToHUD(0, optionPos1.x - 10f, 73 + selArrowPosY * 20);
 		}
-		Helpers.drawTextStd("Select input to configure", 149f, 20f, Alignment.Center, outline: true, 30u);
-		Helpers.drawTextStd("Keyboard " + getCharStr(0), optionPos1.x, optionPos1.y, Alignment.Left, outline: true, 20u);
+		Helpers.drawTextStd(TCat.Title, "SELECT INPUT TO CONFIGURE", 149f, 20f, Alignment.Center, outline: true, 32u);
+		string textStr = "KEYBOARD " + getCharStr(0);
+		float x = optionPos1.x;
+		float y = optionPos1.y;
+		bool selected = selArrowPosY == 0;
+		Helpers.drawTextStd(TCat.Option, textStr, x, y, Alignment.Left, outline: true, 24u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected);
 		if (Control.isJoystick())
 		{
-			Helpers.drawTextStd("Controller " + getCharStr(1), optionPos2.x, optionPos2.y, Alignment.Left, outline: true, 20u);
+			string textStr2 = "CONTROLLER " + getCharStr(1);
+			float x2 = optionPos2.x;
+			float y2 = optionPos2.y;
+			selected = selArrowPosY == 1;
+			Helpers.drawTextStd(TCat.Option, textStr2, x2, y2, Alignment.Left, outline: true, 24u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected);
 		}
 		else
 		{
-			Helpers.drawTextStd("(Controller Not detected)", optionPos2.x, optionPos2.y, Alignment.Left, outline: true, 24u, Helpers.Gray);
+			float x3 = optionPos2.x;
+			float y3 = optionPos2.y;
+			Color? color = Helpers.Gray;
+			selected = selArrowPosY == 1;
+			Helpers.drawTextStd(TCat.Option, "CONTROLLER (NOT DETECTED)", x3, y3, Alignment.Left, outline: true, 24u, color, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected);
 		}
 		Helpers.drawTextStd(Helpers.controlText("Use LEFT/RIGHT to switch character to configure controls for."), Global.halfScreenW, 130f, Alignment.Center, outline: true, 16u);
 		Helpers.drawTextStd(Helpers.controlText("If a binding does not exist on a char-specific control config,"), Global.halfScreenW, 140f, Alignment.Center, outline: true, 16u);
 		Helpers.drawTextStd(Helpers.controlText("it will fall back to the ALL config, if applicable."), Global.halfScreenW, 150f, Alignment.Center, outline: true, 16u);
-		Helpers.drawTextStd(Helpers.controlText("[[X]: Choose, [Z]: Back]"), Global.halfScreenW, optionPos5.y + 20f, Alignment.Center, outline: true, 24u);
+		Helpers.drawTextStd(TCat.BotHelp, "[X]: Choose, [Z]: Back", Global.halfScreenW, optionPos5.y + 20f, Alignment.Center, outline: true, 24u);
 	}
 
 	public string getCharStr(int yPos)

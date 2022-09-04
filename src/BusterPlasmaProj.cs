@@ -22,7 +22,7 @@ public class BusterPlasmaProj : Projectile
 	public override void onHitDamagable(IDamagable damagable)
 	{
 		base.onHitDamagable(damagable);
-		if (ownedByLocalPlayer && hitDamagables.Count < 3 && !hitDamagables.Contains(damagable))
+		if (ownedByLocalPlayer && hitDamagables.Count < 1 && !hitDamagables.Contains(damagable))
 		{
 			hitDamagables.Add(damagable);
 			float xThreshold = 10f;

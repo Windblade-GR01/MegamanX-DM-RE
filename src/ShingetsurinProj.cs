@@ -11,6 +11,7 @@ public class ShingetsurinProj : Projectile
 		destroyOnHit = false;
 		time = startTime;
 		projId = 113;
+		ZBuster2Proj.hyorogaCode(this, player);
 		if (rpc)
 		{
 			rpcCreate(pos, player, netProjId, xDir);

@@ -17,9 +17,9 @@ namespace MMXOnline;
 
 public class Global
 {
-	public static int quickStartCharNum = 4;
+	public static int quickStartCharNum = 3;
 
-	public static int quickStartBotCharNum = 0;
+	public static int quickStartBotCharNum = 4;
 
 	public static bool _quickStart = true;
 
@@ -35,7 +35,7 @@ public class Global
 
 	public static bool underwaterTraining = false;
 
-	public static bool spawnTrainingRideArmor = true;
+	public static bool spawnTrainingRideArmor = false;
 
 	public static string quickStartGameMode = "deathmatch";
 
@@ -65,9 +65,9 @@ public class Global
 
 	public static int quickStartNetcodePing = 500;
 
-	public static int quickStartOnlineHostCharNum = 4;
+	public static int quickStartOnlineHostCharNum = 3;
 
-	public static int quickStartOnlineClientCharNum = 0;
+	public static int quickStartOnlineClientCharNum = 2;
 
 	public static int quickStartOnlineHostSound = 1;
 
@@ -131,7 +131,7 @@ public class Global
 
 	public static bool testDocumentsInDebug;
 
-	public static decimal version = 16.6m;
+	public static decimal version = 17.0m;
 
 	public static bool hideMouse = false;
 
@@ -173,26 +173,34 @@ public class Global
 	{
 		{ "chillp_fall", "chillp_enter" },
 		{ "chillp_jump", "chillp_exit" },
+		{ "chillp_die", "chillp_hurt" },
 		{ "sparkm_fall", "sparkm_enter" },
 		{ "sparkm_jump", "sparkm_exit" },
+		{ "sparkm_die", "sparkm_hurt" },
 		{ "armoreda_roll", "armoreda_na_roll" },
 		{ "armoreda_fall", "armoreda_enter" },
 		{ "armoreda_jump", "armoreda_exit" },
+		{ "armoreda_die", "armoreda_hurt" },
+		{ "armoreda_na_die", "armoreda_na_hurt" },
 		{ "launcho_fall", "launcho_enter" },
 		{ "launcho_jump", "launcho_exit" },
+		{ "launcho_die", "launcho_hurt" },
 		{ "boomerk_fall", "boomerk_enter" },
 		{ "boomerk_jump", "boomerk_exit" },
+		{ "boomerk_die", "boomerk_hurt" },
 		{ "stingc_fall", "stingc_enter" },
 		{ "stingc_jump", "stingc_exit" },
+		{ "stingc_die", "stingc_hurt" },
 		{ "storme_fall", "storme_enter" },
 		{ "storme_jump", "storme_exit" },
+		{ "storme_die", "storme_hurt" },
 		{ "flamem_fall", "flamem_enter" },
 		{ "flamem_jump", "flamem_exit" },
+		{ "flamem_die", "flamem_hurt" },
 		{ "velg_fall", "velg_enter" },
-		{ "velg_jump", "velg_exit" }
+		{ "velg_jump", "velg_exit" },
+		{ "velg_die", "velg_hurt" }
 	};
-
-	public static List<string> skins = new List<string>();
 
 	private static MatchmakingQuerier _matchmakingQuerier;
 
@@ -200,7 +208,7 @@ public class Global
 
 	public static string checksum = "";
 
-	public static string prodChecksum = "7F239A0A4A4A3D96CA9667B7EC91D3E5";
+	public static string prodChecksum = "FBEB6A8C235BF064E0BABDAEA2510DB9";
 
 	public static string assetPath = "./";
 
@@ -228,7 +236,7 @@ public class Global
 
 	public static bool paused = false;
 
-	public const int maxPlayerNameLength = 7;
+	public const int maxPlayerNameLength = 8;
 
 	public static Point startPos;
 
@@ -320,9 +328,9 @@ public class Global
 
 	public static uint halfScreenH = 112u;
 
-	private static uint windowW;
+	public static uint windowW;
 
-	private static uint windowH;
+	public static uint windowH;
 
 	public static int viewSize = 1;
 
@@ -559,6 +567,26 @@ public class Global
 			useOptimizedAssetsOverride = null;
 			useLocalIp = false;
 		}
+	}
+
+	public static string getShortChecksum()
+	{
+		string retStr = "";
+		bool once = false;
+		for (int i = 0; i < checksum.Length; i++)
+		{
+			char c = checksum[i];
+			if (i < 3 || i > checksum.Length - 4)
+			{
+				retStr += c;
+			}
+			else if (!once)
+			{
+				once = true;
+				retStr += "..";
+			}
+		}
+		return retStr;
 	}
 
 	public static void computeChecksum()

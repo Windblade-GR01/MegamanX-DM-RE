@@ -63,7 +63,6 @@ public class AxlLoadout
 	{
 		return new List<byte>
 		{
-			(byte)Weapon.fiToAxlWep(0).index,
 			(byte)Weapon.fiToAxlWep(weapon2).index,
 			(byte)Weapon.fiToAxlWep(weapon3).index
 		}.Select((byte index) => Weapon.getAllAxlWeapons(this).Find((Weapon w) => w.index == index).clone()).ToList();

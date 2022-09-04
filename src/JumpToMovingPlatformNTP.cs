@@ -15,7 +15,6 @@ public class JumpToMovingPlatformNTP : NodeTransitionPhase
 	public override void update()
 	{
 		base.update();
-		Global.debugString1 = "";
 		float distToNextNode = findPlayer.nextNode.pos.x - character.pos.x;
 		if (MathF.Abs(distToNextNode) < (float)((yDir == -1) ? 60 : ((currentPlatformMoveDir == 0) ? 60 : 120)))
 		{

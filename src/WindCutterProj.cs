@@ -18,10 +18,10 @@ public class WindCutterProj : Projectile
 		maxTime = 1f;
 		vel.x = bulletDir.x * speed;
 		vel.y = bulletDir.y * speed;
-		projId = 166;
+		projId = 192;
 		pixelPerfectRotation = true;
 		updateAngle();
-		destroyOnHit = false;
+		destroyOnHit = true;
 		int startXDir = MathF.Sign(bulletDir.x);
 		if (bulletDir.y > 0.2f)
 		{

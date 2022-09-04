@@ -17,4 +17,7 @@ public class RPCMatchOverResponse
 
 	[ProtoMember(4)]
 	public string loseMessage2;
+
+	[ProtoMember(5)]
+	public string winMessage2;
 }

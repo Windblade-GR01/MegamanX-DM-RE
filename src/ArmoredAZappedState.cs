@@ -21,6 +21,7 @@ public class ArmoredAZappedState : MaverickState
 			}
 			if (stateTime > 1f)
 			{
+				(maverick as ArmoredArmadillo).removeArmor(playAnim: true);
 				maverick.changeState(new MIdle());
 			}
 		}
@@ -37,6 +38,9 @@ public class ArmoredAZappedState : MaverickState
 	public override void onExit(MaverickState newState)
 	{
 		base.onExit(newState);
-		(maverick as ArmoredArmadillo).removeArmor(playAnim: true);
+		if (maverick is ArmoredArmadillo aa && !aa.noArmor)
+		{
+			aa.removeArmor(playAnim: true);
+		}
 	}
 }

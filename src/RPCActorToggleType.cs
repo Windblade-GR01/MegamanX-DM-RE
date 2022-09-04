@@ -12,5 +12,7 @@ public enum RPCActorToggleType
 	AddGoliathMusicSource,
 	StartMechSelfDestruct,
 	ShakeCamera,
-	ReverseRocketPunch
+	ReverseRocketPunch,
+	DropFlagManual,
+	AwardScrap
 }

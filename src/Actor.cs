@@ -519,11 +519,21 @@ public class Actor : GameObject
 			{
 				playOverrideVoice(spriteName);
 			}, 1.75f));
+			return;
 		}
-		else if (spriteName != "sigma_die" || visible)
+		if (!(spriteName != "sigma_die"))
 		{
-			playOverrideVoice(spriteName);
+			if (!visible)
+			{
+				return;
+			}
+			Character obj = this as Character;
+			if (obj != null && obj.isHyperSigmaBS?.getValue() == true)
+			{
+				return;
+			}
 		}
+		playOverrideVoice(spriteName);
 	}
 
 	public void playOverrideVoice(string spriteName)
@@ -532,7 +542,12 @@ public class Actor : GameObject
 		spriteName = spriteName.Replace("_na_", "_").Replace("_bald_", "_").Replace("tongue2", "tongue")
 			.Replace("tongue3", "tongue")
 			.Replace("tongue4", "tongue")
-			.Replace("tongue5", "tongue");
+			.Replace("tongue5", "tongue")
+			.Replace("_bk", "")
+			.Replace("_mc", "")
+			.Replace("_rb", "")
+			.Replace("_ag", "")
+			.Replace("_mb", "");
 		SoundBufferWrapper matchingVoice = Helpers.getRandomMatchingVoice(Global.voiceBuffers, spriteName, charNum);
 		if (matchingVoice != null)
 		{
@@ -950,6 +965,10 @@ public class Actor : GameObject
 		}
 		if (this is Character character)
 		{
+			if (character.isCStingInvisible() && character.cStingPaletteTime % 3f == 0f)
+			{
+				return false;
+			}
 			if (character.isInvulnBS.getValue() && Global.level.frameCount % 4 < 2)
 			{
 				return false;
@@ -989,7 +1008,7 @@ public class Actor : GameObject
 			if (!damageHistory[j].envKillOnly || !weaponIndex.HasValue)
 			{
 				DamageEvent secondLastAttacker = damageHistory[j];
-				if (secondLastAttacker.attacker != killer && secondLastAttacker.projId != 228 && !(Global.time - secondLastAttacker.time > 2f))
+				if (secondLastAttacker.attacker != killer && secondLastAttacker.projId != 255 && !(Global.time - secondLastAttacker.time > 2f))
 				{
 					assister = secondLastAttacker.attacker;
 					assisterProjId = secondLastAttacker.projId;
@@ -1272,6 +1291,10 @@ public class Actor : GameObject
 				{
 					byte axlArmAngle = Helpers.angleToByte(character.netArmAngle);
 					args.Add(axlArmAngle);
+					byte[] netAxlArmSpriteIndexBytes = BitConverter.GetBytes((ushort)Global.spriteNames.IndexOf(character.getAxlArmSpriteName()));
+					args.Add(netAxlArmSpriteIndexBytes[0]);
+					args.Add(netAxlArmSpriteIndexBytes[1]);
+					args.Add((byte)character.player.axlBulletType);
 				}
 				if (charMask[3])
 				{
@@ -1306,6 +1329,15 @@ public class Actor : GameObject
 				args.Add((ra.character != null) ? ((byte)1) : ((byte)0));
 				args.Add((byte)ra.neutralId);
 				args.Add((byte)MathF.Ceiling(ra.health));
+			}
+			else if (this is Flag flag)
+			{
+				byte[] chrNetIdBytes = BitConverter.GetBytes((flag.chr?.netId).GetValueOrDefault());
+				args.Add(chrNetIdBytes[0]);
+				args.Add(chrNetIdBytes[1]);
+				args.Add((byte)(flag.hasUpdraft() ? 1 : 0));
+				args.Add((byte)(flag.pickedUpOnce ? 1 : 0));
+				args.Add((byte)(int)flag.timeDropped);
 			}
 			Global.serverClient?.rpc(RPC.updateActor, args.ToArray());
 			lastPos = pos;
@@ -1516,7 +1548,7 @@ public class Actor : GameObject
 		}
 		foreach (Collider allCollider in getAllColliders())
 		{
-			DrawWrappers.DrawPolygon(allCollider.shape.points, new Color(173, 216, 230, 128), fill: true, zIndex + 1);
+			DrawWrappers.DrawPolygon(color: new Color(173, 216, 230, 128), points: allCollider.shape.points, fill: true, depth: zIndex + 1);
 		}
 	}
 
@@ -1576,7 +1608,7 @@ public class Actor : GameObject
 				col = new Color(32, byte.MaxValue, 32, (byte)(255f - dt.time * 0f * 255f));
 				outlineCol = new Color(Helpers.DarkBlue.R, Helpers.DarkBlue.G, Helpers.DarkBlue.B, (byte)(255f - dt.time * 0f * 255f));
 			}
-			DrawWrappers.DrawText(dt.text, dt.offset.x + textPosX, dt.offset.y + textPosY, Alignment.Center, outline: true, 6u, col, outlineCol, Text.Styles.Regular, 1f, isWorldPos: true, 1000000L);
+			DrawWrappers.DrawText(dt.text, dt.offset.x + textPosX, dt.offset.y + textPosY, Alignment.Center, outline: true, 0.75f / (float)Global.viewSize, col, outlineCol, Text.Styles.Regular, 1f, isWorldPos: true, 1000000L);
 		}
 	}
 
@@ -1883,25 +1915,7 @@ public class Actor : GameObject
 		{
 			sendRpc = false;
 		}
-		List<Anim> pieces = new List<Anim>
-		{
-			new Anim(pos.Value.addxy(Helpers.randomRange(-20, 20), Helpers.randomRange(-20, 20)), "shotgun_ice_break", 1, sendRpc ? new ushort?(player.getNextActorNetId()) : null, destroyOnEnd: false, sendRpc),
-			new Anim(pos.Value.addxy(Helpers.randomRange(-20, 20), Helpers.randomRange(-20, 20)), "shotgun_ice_break", 1, sendRpc ? new ushort?(player.getNextActorNetId()) : null, destroyOnEnd: false, sendRpc),
-			new Anim(pos.Value.addxy(Helpers.randomRange(-20, 20), Helpers.randomRange(-20, 20)), "shotgun_ice_break", 1, sendRpc ? new ushort?(player.getNextActorNetId()) : null, destroyOnEnd: false, sendRpc),
-			new Anim(pos.Value.addxy(Helpers.randomRange(-20, 20), Helpers.randomRange(-20, 20)), "shotgun_ice_break", 1, sendRpc ? new ushort?(player.getNextActorNetId()) : null, destroyOnEnd: false, sendRpc),
-			new Anim(pos.Value.addxy(Helpers.randomRange(-20, 20), Helpers.randomRange(-20, 20)), "shotgun_ice_break", 1, sendRpc ? new ushort?(player.getNextActorNetId()) : null, destroyOnEnd: false, sendRpc),
-			new Anim(pos.Value.addxy(Helpers.randomRange(-20, 20), Helpers.randomRange(-20, 20)), "shotgun_ice_break", 1, sendRpc ? new ushort?(player.getNextActorNetId()) : null, destroyOnEnd: false, sendRpc)
-		};
-		foreach (Anim item in pieces)
-		{
-			item.frameSpeed = 0f;
-			item.useGravity = true;
-			item.vel = new Point(Helpers.randomRange(-300, 300), Helpers.randomRange(-300, 25));
-		}
-		pieces[2].frameIndex = 1;
-		pieces[3].frameIndex = 1;
-		pieces[4].frameIndex = 2;
-		pieces[5].frameIndex = 2;
+		Anim.createGibEffect("shotgun_ice_break", pos.Value, player, GibPattern.Radial, 100f, 200f, 0f, 25f, sendRpc);
 		playSound("iceBreak", forcePlay: false, sendRpc);
 	}
 
@@ -1975,6 +1989,11 @@ public class Actor : GameObject
 			return true;
 		}
 		return false;
+	}
+
+	public Point getPOIPos(Point poi)
+	{
+		return pos.addxy(poi.x * (float)xDir, poi.y);
 	}
 
 	public Point getFirstPOIOrDefault()

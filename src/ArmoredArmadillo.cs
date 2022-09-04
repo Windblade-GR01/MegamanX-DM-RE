@@ -50,7 +50,7 @@ public class ArmoredArmadillo : Maverick
 			changeSpriteFromName(state.sprite, resetFrame: true);
 			if (playAnim)
 			{
-				Anim.createGibEffect("armoreda_armorpiece", getCenterPos(), player);
+				Anim.createGibEffect("armoreda_armorpiece", getCenterPos(), player, GibPattern.Radial, 100f, 200f, 0f, 25f, sendRpc: true);
 				playSound("explosion", forcePlay: false, sendRpc: true);
 			}
 		}
@@ -162,7 +162,7 @@ public class ArmoredArmadillo : Maverick
 		IDamagable damagable = collideData.gameObject as IDamagable;
 		if (sprite.name.EndsWith("roll") && damagable != null && damagable.canBeDamaged(player.alliance, player.id, null))
 		{
-			rollWeapon.applyDamage(damagable, weakness: false, this, 203, hasNoArmor() ? 2 : 4);
+			rollWeapon.applyDamage(damagable, weakness: false, this, 230, hasNoArmor() ? 2 : 3);
 		}
 	}
 }

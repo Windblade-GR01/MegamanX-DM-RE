@@ -24,6 +24,7 @@ public class HyouretsuzanWeapon : Weapon
 			0 => new HyouretsuzanWeapon(player), 
 			1 => new RakukojinWeapon(player), 
 			2 => new QuakeBlazerWeapon(player), 
+			3 => new DropKickWeapon(player), 
 			_ => throw new Exception("Invalid Zero hyouretsuzan weapon index!"), 
 		};
 	}

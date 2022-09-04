@@ -22,6 +22,10 @@ public class Player
 
 	public List<Weapon> savedDNACoreWeapons = new List<Weapon>();
 
+	public int axlBulletType;
+
+	public List<bool> axlBulletTypeBought = new List<bool> { true, false, false, false, false, false, false };
+
 	public int lastDNACoreIndex;
 
 	public DNACore lastDNACore;
@@ -37,6 +41,8 @@ public class Player
 	public Point axlZoomOutCursorDestPos;
 
 	public Point axlLockOnCursorPos;
+
+	public RaycastHitData assassinHitPos;
 
 	public Point? lastDeathPos;
 
@@ -203,6 +209,8 @@ public class Player
 
 	public int newCharNum;
 
+	public int? delayedNewCharNum;
+
 	public int? ping;
 
 	public ushort? charNetId;
@@ -276,19 +284,23 @@ public class Player
 
 	public ZSaber zSaberWeapon;
 
+	public KKnuckleWeapon kKnuckleWeapon;
+
 	public ZeroBuster zeroBusterWeapon;
 
 	public ZSaberProjSwing zSaberProjSwingWeapon;
 
 	public ShippuugaWeapon shippuugaWeapon;
 
-	public RaijingekiWeapon raijingekiWeapon;
+	public Weapon raijingekiWeapon;
 
 	public Raijingeki2Weapon raijingeki2Weapon;
 
 	public ShinMessenkou zeroShinMessenkouWeapon;
 
 	public AwakenedAura awakenedAuraWeapon;
+
+	public Weapon zeroAirSpecialWeapon;
 
 	public Weapon zeroUppercutWeaponA;
 
@@ -343,6 +355,12 @@ public class Player
 	public Napalm vileNapalmWeapon;
 
 	public VileBall vileBallWeapon;
+
+	public VileCutter vileCutterWeapon;
+
+	public VileFlamethrower vileFlamethrowerWeapon;
+
+	public VileLaser vileLaserWeapon;
 
 	public bool gridModeHeld;
 
@@ -804,12 +822,16 @@ public class Player
 		this.serverPlayer = serverPlayer;
 		name = serverPlayer.name;
 		ping = serverPlayer.ping;
-		kills = serverPlayer.kills;
-		deaths = serverPlayer.deaths;
+		if (!ownedByLocalPlayer)
+		{
+			kills = serverPlayer.kills;
+			deaths = serverPlayer.deaths;
+		}
 		if (ownedByLocalPlayer && serverPlayer.autobalanceAlliance.HasValue && newAlliance != serverPlayer.autobalanceAlliance.Value)
 		{
 			Global.level.gameMode.chatMenu.addChatEntry(new ChatEntry(name + " was autobalanced to " + GameMode.getTeamName(serverPlayer.autobalanceAlliance.Value), null, null, alwaysShow: true), sendRpc: true);
 			forceKill();
+			scrap += 5;
 			Global.serverClient?.rpc(RPC.switchTeam, RPCSwitchTeam.getSendMessage(id, serverPlayer.autobalanceAlliance.Value));
 			newAlliance = serverPlayer.autobalanceAlliance.Value;
 		}
@@ -1184,6 +1206,10 @@ public class Player
 		{
 			respawnTime -= Global.spf;
 		}
+		if (ownedByLocalPlayer && Global.isOnFrame(30))
+		{
+			RPC.updatePlayer.sendRpc(id, kills, deaths);
+		}
 		if (character == null && respawnTime <= 0f && eliminated())
 		{
 			if (Global.serverClient != null && isMainPlayer)
@@ -1400,16 +1426,17 @@ public class Player
 		configureWeapons();
 		maxHealth = getMaxHealth();
 		health = maxHealth;
+		assassinHitPos = null;
 		if (character == null)
 		{
 			bool mk2VileOverride = false;
-			if (Global.level.isHyper1v1() && isVile)
+			if (Global.level.isHyper1v1() && ownedByLocalPlayer && isVile)
 			{
 				mk2VileOverride = true;
 				scrap = 9999;
 			}
 			character = new Character(this, pos.x, pos.y, xDir, isVisible: false, charNetId, ownedByLocalPlayer, isWarpIn: true, mk2VileOverride);
-			if (Global.level.isHyper1v1())
+			if (Global.level.isHyper1v1() && ownedByLocalPlayer)
 			{
 				if (isX)
 				{
@@ -1524,7 +1551,6 @@ public class Player
 		}
 		else if (charNum == 3 && dnaCore.hyperMode == DNACoreHyperMode.WhiteAxl)
 		{
-			weapons[0] = new DoubleBullet();
 			character.whiteAxlTime = character.maxHyperAxlTime;
 			RPC.playerToggle.sendRpc(id, RPCToggleType.SetWhiteAxl);
 		}
@@ -1702,6 +1728,10 @@ public class Player
 
 	public void awardScrap(int scrapModifier)
 	{
+		if (axlBulletType > 0 && isAxl)
+		{
+			return;
+		}
 		Character obj = character;
 		if ((obj != null && obj.isCCImmuneHyperMode()) || (character != null && character.rideArmor != null && character.charState is InRideArmor && character.rideArmor.raNum == 4) || (isX && hasUltimateArmor()) || (isX && hasAnyChip() && !hasGoldenArmor()) || Global.level.is1v1())
 		{
@@ -1808,7 +1838,34 @@ public class Player
 		{
 			return false;
 		}
-		return true;
+		Point deathPos = limboChar.pos;
+		Rect rect = new Rect(deathPos.addxy(-7f, 0f), deathPos.addxy(7f, 112f));
+		Point? closestHitPoint = Helpers.getClosestHitPoint(Global.level.checkCollisionsShape(rect.getShape(), null), deathPos, typeof(Wall));
+		if (closestHitPoint.HasValue)
+		{
+			deathPos = new Point(deathPos.x, closestHitPoint.Value.y);
+			int w = 10;
+			int h2 = 120;
+			rect = new Rect(new Point(deathPos.x - (float)(w / 2), deathPos.y - (float)h2), new Point(deathPos.x + (float)(w / 2), deathPos.y - 25f));
+			if (Global.level.checkCollisionsShape(rect.getShape(), null).Any((CollideData h) => h.gameObject is Wall))
+			{
+				return false;
+			}
+			if (deathPos.x - 100f < 0f || deathPos.x + 100f > (float)Global.level.width)
+			{
+				return false;
+			}
+			foreach (Player player in Global.level.players)
+			{
+				Character obj = player.character;
+				if (obj != null && obj.isHyperSigmaBS.getValue() && player.character.pos.distanceTo(deathPos) < 298f)
+				{
+					return false;
+				}
+			}
+			return true;
+		}
+		return false;
 	}
 
 	public bool canReviveX()
@@ -1895,8 +1952,7 @@ public class Player
 
 	public void explodeDieStart()
 	{
-		respawnTime = getRespawnTime() * ((!suicided) ? 1 : 2);
-		suicided = false;
+		respawnTime = getRespawnTime();
 		randomTip = Tips.getRandomTip(charNum);
 		explodeDieEffect = ExplodeDieEffect.createFromActor(character.player, character, 20, 1.5f, isMaverick: false);
 		Global.level.addEffect(explodeDieEffect);
@@ -1922,37 +1978,57 @@ public class Player
 
 	public void destroySigma()
 	{
-		respawnTime = getRespawnTime() * ((!suicided) ? 1 : 2);
-		suicided = false;
+		respawnTime = getRespawnTime();
 		randomTip = Tips.getRandomTip(charNum);
 		if (character != null)
 		{
 			character.destroySelf();
 			character = null;
 			Global.serverClient?.rpc(RPC.destroyCharacter, (byte)id);
+			onCharacterDeath();
 		}
 	}
 
 	public void destroyCharacter()
 	{
-		respawnTime = getRespawnTime() * ((!suicided) ? 1 : 2);
-		suicided = false;
+		respawnTime = getRespawnTime();
 		randomTip = Tips.getRandomTip(charNum);
-		if (character != null)
+		if (character == null)
 		{
-			if (isZero && awakenedScrapEnd.HasValue && scrap >= awakenedScrapEnd)
-			{
-				scrap = awakenedScrapEnd.Value;
-				awakenedScrapEnd = null;
-			}
-			if (!character.player.isVile && !character.player.isSigma)
-			{
-				character.playSound("die");
-				new DieEffect(character.getCenterPos(), charNum);
-			}
-			character.destroySelf();
-			character = null;
+			return;
 		}
+		if (isAxl)
+		{
+			axlBulletTypeBought[6] = false;
+			if (axlBulletType == 6)
+			{
+				axlBulletType = 0;
+			}
+		}
+		if (isZero && awakenedScrapEnd.HasValue && scrap >= awakenedScrapEnd)
+		{
+			scrap = awakenedScrapEnd.Value;
+			awakenedScrapEnd = null;
+		}
+		if (!character.player.isVile && !character.player.isSigma)
+		{
+			character.playSound("die");
+			new DieEffect(character.getCenterPos(), charNum);
+		}
+		character.destroySelf();
+		character = null;
+		onCharacterDeath();
+	}
+
+	public void onCharacterDeath()
+	{
+		if (delayedNewCharNum.HasValue && Global.level.mainPlayer.charNum != delayedNewCharNum.Value)
+		{
+			Global.level.mainPlayer.newCharNum = delayedNewCharNum.Value;
+			Global.serverClient?.rpc(RPC.switchCharacter, (byte)Global.level.mainPlayer.id, (byte)delayedNewCharNum.Value);
+		}
+		delayedNewCharNum = null;
+		suicided = false;
 	}
 
 	public void maverick1v1Kill()
@@ -2487,8 +2563,9 @@ public class Player
 		}
 		else if (ownedByLocalPlayer)
 		{
+			kills++;
 			charNumToKills[realCharNum()]++;
-			RPC.updatePlayer.sendRpc(id, kills + 1, deaths);
+			RPC.updatePlayer.sendRpc(id, kills, deaths);
 		}
 	}
 
@@ -2499,7 +2576,7 @@ public class Player
 
 	public void addDeath(bool isSuicide)
 	{
-		if (isSigma && Global.level.isHyper1v1() && !lastDeathWasSigmaHyper)
+		if (isSigma && !maverick1v1.HasValue && Global.level.isHyper1v1() && !lastDeathWasSigmaHyper)
 		{
 			return;
 		}
@@ -2510,12 +2587,18 @@ public class Player
 			if (isSuicide)
 			{
 				kills = Helpers.clamp(kills - 1, 0, int.MaxValue);
+				scrap = Helpers.clamp(scrap - 1, 0, int.MaxValue);
 			}
 		}
 		else if (ownedByLocalPlayer)
 		{
-			int newKills = kills - (isSuicide ? 1 : 0);
-			RPC.updatePlayer.sendRpc(id, Helpers.clamp(newKills, 0, int.MaxValue), deaths + 1);
+			deaths++;
+			if (isSuicide)
+			{
+				kills = Helpers.clamp(kills - 1, 0, int.MaxValue);
+				scrap = Helpers.clamp(scrap - 1, 0, int.MaxValue);
+			}
+			RPC.updatePlayer.sendRpc(id, kills, deaths);
 		}
 	}
 
@@ -2551,6 +2634,16 @@ public class Player
 			return hb.canShootIncludeCooldown(this);
 		}
 		return false;
+	}
+
+	public bool hasKnuckle()
+	{
+		LoadoutData loadoutData = loadout;
+		if (loadoutData == null)
+		{
+			return false;
+		}
+		return loadoutData.zeroLoadout?.melee == 1;
 	}
 
 	public bool isSummoner()
@@ -2668,6 +2761,11 @@ public class Player
 
 	public void fillSubtank(float amount)
 	{
+		Character obj = character;
+		if (obj != null && obj.healAmount > 0f)
+		{
+			return;
+		}
 		List<SubTank> subtanks = this.subtanks;
 		for (int i = 0; i < subtanks.Count; i++)
 		{
@@ -2911,7 +3009,7 @@ public class Player
 		{
 			return;
 		}
-		if (weapons[newWeaponSlot].index == 81)
+		if (weapons[newWeaponSlot].index == 90)
 		{
 			selectedRAIndex = 0;
 		}
@@ -3091,6 +3189,7 @@ public class Player
 				{
 					weapons = (from w in Weapon.getAllAxlWeapons(axlLoadout)
 						select w.clone()).ToList();
+					weapons[0] = getAxlBullet(axlBulletType);
 				}
 				else if (Global.level.is1v1())
 				{
@@ -3107,6 +3206,7 @@ public class Player
 				else
 				{
 					weapons = loadout.axlLoadout.getWeaponsFromLoadout();
+					weapons.Insert(0, getAxlBullet(axlBulletType));
 				}
 				foreach (Weapon dnaCore in savedDNACoreWeapons)
 				{
@@ -3169,21 +3269,44 @@ public class Player
 		configureStaticWeapons();
 	}
 
+	private Weapon getAxlBullet(int axlBulletType)
+	{
+		if (axlBulletType == 4)
+		{
+			return new DoubleBullet();
+		}
+		return new AxlBullet((AxlBulletWeaponType)axlBulletType);
+	}
+
 	public void configureStaticWeapons()
 	{
 		headbuttWeapon = new Headbutt(this);
 		zSaberWeapon = new ZSaber(this);
+		kKnuckleWeapon = new KKnuckleWeapon(this);
 		shippuugaWeapon = new ShippuugaWeapon(this);
-		raijingekiWeapon = new RaijingekiWeapon(this);
 		raijingeki2Weapon = new Raijingeki2Weapon(this);
 		zeroShinMessenkouWeapon = new ShinMessenkou(this);
 		zeroBusterWeapon = new ZeroBuster();
 		zSaberProjSwingWeapon = new ZSaberProjSwing(this);
 		awakenedAuraWeapon = new AwakenedAura(this);
-		zeroUppercutWeaponA = RyuenjinWeapon.getWeaponFromIndex(this, loadout.zeroLoadout.uppercutA);
-		zeroUppercutWeaponS = RyuenjinWeapon.getWeaponFromIndex(this, loadout.zeroLoadout.uppercutS);
-		zeroDownThrustWeaponA = HyouretsuzanWeapon.getWeaponFromIndex(this, loadout.zeroLoadout.downThrustA);
-		zeroDownThrustWeaponS = HyouretsuzanWeapon.getWeaponFromIndex(this, loadout.zeroLoadout.downThrustS);
+		if (!hasKnuckle())
+		{
+			raijingekiWeapon = RaijingekiWeapon.getWeaponFromIndex(this, loadout.zeroLoadout.groundSpecial);
+			zeroAirSpecialWeapon = KuuenbuWeapon.getWeaponFromIndex(this, loadout.zeroLoadout.airSpecial);
+			zeroUppercutWeaponA = RyuenjinWeapon.getWeaponFromIndex(this, loadout.zeroLoadout.uppercutA);
+			zeroUppercutWeaponS = RyuenjinWeapon.getWeaponFromIndex(this, loadout.zeroLoadout.uppercutS);
+			zeroDownThrustWeaponA = HyouretsuzanWeapon.getWeaponFromIndex(this, loadout.zeroLoadout.downThrustA);
+			zeroDownThrustWeaponS = HyouretsuzanWeapon.getWeaponFromIndex(this, loadout.zeroLoadout.downThrustS);
+		}
+		else
+		{
+			raijingekiWeapon = new MegaPunchWeapon(this);
+			zeroAirSpecialWeapon = KuuenbuWeapon.getWeaponFromIndex(this, loadout.zeroLoadout.airSpecial);
+			zeroUppercutWeaponA = new ZeroShoryukenWeapon(this);
+			zeroUppercutWeaponS = new ZeroShoryukenWeapon(this);
+			zeroDownThrustWeaponA = new DropKickWeapon(this);
+			zeroDownThrustWeaponS = new DropKickWeapon(this);
+		}
 		zeroGigaAttackWeapon = RakuhouhaWeapon.getWeaponFromIndex(this, loadout.zeroLoadout.gigaAttack);
 		zeroHyperMode = loadout.zeroLoadout.hyperMode;
 		hadoukenWeapon = new HadoukenWeapon(this);
@@ -3203,9 +3326,26 @@ public class Player
 		vileRocketPunchWeapon = new RocketPunch((RocketPunchType)loadout.vileLoadout.rocketPunch);
 		vileNapalmWeapon = new Napalm((NapalmType)loadout.vileLoadout.napalm);
 		vileBallWeapon = new VileBall((VileBallType)loadout.vileLoadout.ball);
+		vileCutterWeapon = new VileCutter((VileCutterType)loadout.vileLoadout.cutter);
+		vileFlamethrowerWeapon = new VileFlamethrower((VileFlamethrowerType)loadout.vileLoadout.flamethrower);
+		vileLaserWeapon = new VileLaser((VileLaserType)loadout.vileLoadout.laser);
 		axlHyperMode = loadout.axlLoadout.hyperMode;
 		sigmaBallWeapon = new SigmaBallWeapon();
 		sigmaSlashWeapon = new SigmaSlashWeapon();
+	}
+
+	public Weapon getAxlBulletWeapon()
+	{
+		return getAxlBulletWeapon(axlBulletType);
+	}
+
+	public Weapon getAxlBulletWeapon(int type)
+	{
+		if (type == 4)
+		{
+			return new DoubleBullet();
+		}
+		return new AxlBullet((AxlBulletWeaponType)type);
 	}
 
 	public int getLastWeaponIndex()

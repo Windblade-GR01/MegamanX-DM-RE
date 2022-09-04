@@ -1,0 +1,66 @@
+namespace MMXOnline;
+
+public class VileCutter : Weapon
+{
+	public float vileAmmoUsage;
+
+	public string projSprite;
+
+	public string fadeSprite;
+
+	public ProjIds projId;
+
+	public VileCutter(VileCutterType vileCutterType)
+	{
+		index = 108;
+		type = (int)vileCutterType;
+		rateOfFire = 1f;
+		if (vileCutterType == VileCutterType.None)
+		{
+			displayName = "None";
+			description = new string[2] { "Without a cutter equipped,", "Vile can aim the Stun Shot upwards." };
+			killFeedIndex = 126;
+		}
+		switch (vileCutterType)
+		{
+		case VileCutterType.QuickHomesick:
+			displayName = "Quick Homesick";
+			projId = ProjIds.QuickHomesick;
+			projSprite = "cutter_qh";
+			vileAmmoUsage = 8f;
+			description = new string[2] { "This cutter travels in an arc like a", "boomerang. Use it to pick up items!" };
+			killFeedIndex = 114;
+			break;
+		case VileCutterType.ParasiteSword:
+			displayName = "Parasite Sword";
+			projId = ProjIds.ParasiteSword;
+			projSprite = "cutter_ps";
+			vileAmmoUsage = 8f;
+			description = new string[2] { "Fires cutters that grow as they fly", "and can pierce enemies." };
+			killFeedIndex = 115;
+			break;
+		case VileCutterType.MaroonedTomahawk:
+			displayName = "Marooned Tomahawk";
+			projId = ProjIds.MaroonedTomahawk;
+			projSprite = "cutter_mt";
+			vileAmmoUsage = 16f;
+			description = new string[2] { "This long-lasting weapon spins", "in place and goes through objects." };
+			killFeedIndex = 116;
+			break;
+		}
+	}
+
+	public override float getAmmoUsage(int chargeLevel)
+	{
+		return vileAmmoUsage;
+	}
+
+	public override void vileShoot(Character character)
+	{
+		if (shootTime == 0f && character.tryUseVileAmmo(vileAmmoUsage))
+		{
+			character.setVileShootTime(this);
+			character.changeState(new CutterAttackState(), forceChange: true);
+		}
+	}
+}

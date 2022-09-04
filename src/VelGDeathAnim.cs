@@ -33,6 +33,6 @@ public class VelGDeathAnim : Anim
 		base.onDestroy();
 		ExplodeDieEffect dieEffect = new ExplodeDieEffect(player, getCenterPos(), getCenterPos(), "empty", 1, zIndex, isExploderVisible: false, 25, 0.75f, isMaverick: false);
 		Global.level.addEffect(dieEffect);
-		Anim.createGibEffect("velg_pieces", getCenterPos(), player);
+		Anim.createGibEffect("velg_pieces", getCenterPos(), player, GibPattern.SemiCircle, 150f, 200f, 0f, 25f, sendRpc: true);
 	}
 }

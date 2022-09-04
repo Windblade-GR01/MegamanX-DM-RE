@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 
 namespace MMXOnline;
@@ -9,7 +8,7 @@ public class GLauncher : AxlWeapon
 		: base(altFire)
 	{
 		shootSounds = new List<string> { "grenadeShoot", "grenadeShoot", "grenadeShoot", "rocketShoot" };
-		index = 105;
+		index = 116;
 		weaponBarBaseIndex = 29;
 		weaponBarIndex = weaponBarBaseIndex;
 		weaponSlotIndex = 29;
@@ -61,10 +60,7 @@ public class GLauncher : AxlWeapon
 		}
 		if (player.ownedByLocalPlayer)
 		{
-			byte[] xBytes = BitConverter.GetBytes(bulletPos.x);
-			byte[] yBytes = BitConverter.GetBytes(bulletPos.y);
-			byte[] netIdBytes = BitConverter.GetBytes(netId);
-			Global.serverClient?.rpc(RPC.axlShoot, (byte)player.id, (byte)grenade.projId, netIdBytes[0], netIdBytes[1], xBytes[0], xBytes[1], xBytes[2], xBytes[3], yBytes[0], yBytes[1], yBytes[2], yBytes[3], Helpers.dirToByte(xDir), Helpers.angleToByte(angle));
+			RPC.axlShoot.sendRpc(player.id, grenade.projId, netId, bulletPos, xDir, angle);
 		}
 	}
 }

@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 
 namespace MMXOnline;
@@ -11,7 +10,7 @@ public class SpiralMagnum : AxlWeapon
 		shootSounds = new List<string> { "spiralMagnum", "spiralMagnum", "spiralMagnum", "sniperMissile" };
 		rateOfFire = 0.75f;
 		altFireCooldown = 2f;
-		index = 111;
+		index = 122;
 		weaponBarBaseIndex = 34;
 		weaponSlotIndex = 54;
 		killFeedIndex = 69;
@@ -67,9 +66,6 @@ public class SpiralMagnum : AxlWeapon
 			new AssassinBulletTrailAnim(origPos, bullet);
 			player.character.zoomCharge = 0f;
 		}
-		byte[] xBytes = BitConverter.GetBytes(origPos.x);
-		byte[] yBytes = BitConverter.GetBytes(origPos.y);
-		byte[] netIdBytes = BitConverter.GetBytes(netId);
-		Global.serverClient?.rpc(RPC.axlShoot, (byte)player.id, (byte)bullet.projId, netIdBytes[0], netIdBytes[1], xBytes[0], xBytes[1], xBytes[2], xBytes[3], yBytes[0], yBytes[1], yBytes[2], yBytes[3], Helpers.dirToByte(xDir), Helpers.angleToByte(angle));
+		RPC.axlShoot.sendRpc(player.id, bullet.projId, netId, origPos, xDir, angle);
 	}
 }

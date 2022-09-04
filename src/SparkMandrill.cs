@@ -103,11 +103,11 @@ public class SparkMandrill : Maverick
 		IDamagable damagable = collideData.gameObject as IDamagable;
 		if (sprite.name.Contains("punch") && damagable != null && damagable.canBeDamaged(player.alliance, player.id, null))
 		{
-			punchWeapon.applyDamage(damagable, weakness: false, this, 199);
+			punchWeapon.applyDamage(damagable, weakness: false, this, 226);
 		}
 		if (sprite.name.Contains("shoot") && damagable != null && damagable.canBeDamaged(player.alliance, player.id, null))
 		{
-			sparkWeapon.applyDamage(damagable, weakness: false, this, 201);
+			sparkWeapon.applyDamage(damagable, weakness: false, this, 228);
 		}
 		if (sprite.name.Contains("fall") && damagable != null && damagable.canBeDamaged(player.alliance, player.id, null))
 		{
@@ -126,7 +126,7 @@ public class SparkMandrill : Maverick
 			}
 			if (damagePercent > 0f)
 			{
-				stompWeapon.applyDamage(damagable, weakness: false, this, 200, stompWeapon.damager.damage * damagePercent);
+				stompWeapon.applyDamage(damagable, weakness: false, this, 227, stompWeapon.damager.damage * damagePercent);
 			}
 		}
 	}

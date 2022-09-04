@@ -25,8 +25,6 @@ public class HyperAxlStart : CharState
 		if (character.loopCount > 8)
 		{
 			character.whiteAxlTime = character.maxHyperAxlTime;
-			DoubleBullet db = new DoubleBullet();
-			base.player.weapons[0] = db;
 			RPC.setHyperZeroTime.sendRpc(character.player.id, character.whiteAxlTime, 1);
 			character.playSound("ching");
 			if (base.player.input.isHeld("jump", base.player))

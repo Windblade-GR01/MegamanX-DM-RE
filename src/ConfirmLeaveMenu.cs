@@ -5,7 +5,7 @@ namespace MMXOnline;
 
 public class ConfirmLeaveMenu : IMainMenu
 {
-	public Point selectArrowPos = new Point(0f, 0f);
+	public int selectY;
 
 	public Point optionPos1 = new Point(80f, 70f);
 
@@ -31,29 +31,14 @@ public class ConfirmLeaveMenu : IMainMenu
 
 	public void update()
 	{
-		if (Global.input.isPressedMenu("menuup"))
+		Helpers.menuUpDown(ref selectY, 0, 1);
+		if (Global.input.isPressedMenu("menuselectprimary"))
 		{
-			selectArrowPos.y -= 1f;
-			if (selectArrowPos.y < 0f)
-			{
-				selectArrowPos.y = 0f;
-			}
-		}
-		else if (Global.input.isPressedMenu("menudown"))
-		{
-			selectArrowPos.y += 1f;
-			if (selectArrowPos.y > 1f)
-			{
-				selectArrowPos.y = 1f;
-			}
-		}
-		else if (Global.input.isPressedMenu("menuselectprimary"))
-		{
-			if (selectArrowPos.y == 0f)
+			if (selectY == 0)
 			{
 				Menu.change(prevMenu);
 			}
-			else if (selectArrowPos.y == 1f)
+			else if (selectY == 1)
 			{
 				yesAction();
 			}
@@ -66,25 +51,31 @@ public class ConfirmLeaveMenu : IMainMenu
 
 	public void render()
 	{
-		DrawWrappers.DrawRect(5f, 5f, 293f, 219f, filled: true, new Color(32, 32, 32, 224), 0f, 1000200L, isWorldPos: false);
+		DrawWrappers.DrawRect(5f, 5f, 293f, 219f, filled: true, Helpers.MenuBgColor, 0f, 1000200L, isWorldPos: false);
 		if (message.Contains("\n"))
 		{
 			string[] array = message.Split('\n');
 			int i = 0;
 			string[] array2 = array;
-			for (int j = 0; j < array2.Length; j++)
+			foreach (string line in array2)
 			{
-				Helpers.drawTextStd(array2[j], 149f, 20 + i * 10, Alignment.Center, outline: true, 30u);
+				Helpers.drawTextStd(TCat.Title, line, 149f, 20 + i * 10, Alignment.Center, outline: true, 30u);
 				i++;
 			}
 		}
 		else
 		{
-			Helpers.drawTextStd(message, 149f, 20f, Alignment.Center, outline: true, fontSize);
+			Helpers.drawTextStd(TCat.Title, message, 149f, 20f, Alignment.Center, outline: true, fontSize);
 		}
-		Global.sprites["cursor"].drawToHUD(0, 70f + selectArrowPos.x, 76f + selectArrowPos.y * 20f);
-		Helpers.drawTextStd("No", optionPos1.x, optionPos1.y);
-		Helpers.drawTextStd("Yes", optionPos2.x, optionPos2.y);
-		Helpers.drawTextStd(Helpers.controlText("[[X]: Choose, [Z]: Back]"), Global.halfScreenW, optionPos5.y + 20f, Alignment.Center, outline: true, 24u);
+		Global.sprites["cursor"].drawToHUD(0, 70f, 76 + selectY * 20);
+		float x = optionPos1.x;
+		float y = optionPos1.y;
+		bool selected = selectY == 0;
+		Helpers.drawTextStd(TCat.Option, "No", x, y, Alignment.Left, outline: true, 36u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected);
+		float x2 = optionPos2.x;
+		float y2 = optionPos2.y;
+		selected = selectY == 1;
+		Helpers.drawTextStd(TCat.Option, "Yes", x2, y2, Alignment.Left, outline: true, 36u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected);
+		Helpers.drawTextStd(TCat.BotHelp, "[X]: Choose, [Z]: Back", Global.halfScreenW, optionPos5.y + 20f, Alignment.Center, outline: true, 24u);
 	}
 }

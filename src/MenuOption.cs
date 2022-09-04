@@ -8,11 +8,11 @@ public class MenuOption
 
 	public Action update;
 
-	public Action<Point> render;
+	public Action<Point, int> render;
 
 	public string configureMessage;
 
-	public MenuOption(int x, int y, Action update, Action<Point> render, string configureMessage = null)
+	public MenuOption(int x, int y, Action update, Action<Point, int> render, string configureMessage = null)
 	{
 		pos = new Point(x, y);
 		this.update = update;

@@ -12,7 +12,7 @@ public class RPCReflectProj : RPC
 
 	public override void invoke(params byte[] arguments)
 	{
-		ushort netProjId = BitConverter.ToUInt16(new byte[2]
+		ushort projNetId = BitConverter.ToUInt16(new byte[2]
 		{
 			arguments[0],
 			arguments[1]
@@ -20,7 +20,7 @@ public class RPCReflectProj : RPC
 		int playerId = arguments[2];
 		int angle = arguments[3];
 		Player reflecter = Global.level.getPlayerById(playerId);
-		if (reflecter != null && Global.level.getActorByNetId(netProjId) is Projectile proj)
+		if (reflecter != null && Global.level.getActorByNetId(projNetId) is Projectile proj)
 		{
 			float floatAngle = angle * 2;
 			proj.reflect2(reflecter, floatAngle);

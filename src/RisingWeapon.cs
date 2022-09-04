@@ -4,7 +4,7 @@ public class RisingWeapon : Weapon
 {
 	public RisingWeapon(Player player)
 	{
-		damager = new Damager(player, 3f, 0, 0.5f);
+		damager = new Damager(player, 2f, 0, 0.5f);
 		index = 76;
 		rateOfFire = 0.1f;
 		weaponBarBaseIndex = 41;

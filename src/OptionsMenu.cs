@@ -11,7 +11,7 @@ public class OptionsMenu : IMainMenu
 
 	public IMainMenu previous;
 
-	public const int startY = 40;
+	public int startY = 40;
 
 	public const int lineH = 9;
 
@@ -49,7 +49,7 @@ public class OptionsMenu : IMainMenu
 
 	private int oldParticleQuality;
 
-	private int oldTextQuality;
+	public string helpText = "";
 
 	public OptionsMenu(IMainMenu mainMenu, bool inGame, int? charNum, bool isGraphics)
 	{
@@ -64,14 +64,17 @@ public class OptionsMenu : IMainMenu
 		oldEnablePostprocessing = Options.main.enablePostProcessing;
 		oldUseOptimizedAssets = Options.main.useOptimizedAssets;
 		oldParticleQuality = Options.main.particleQuality;
-		oldTextQuality = Options.main.textQuality;
 		playerName = Options.main.playerName;
 		this.charNum = charNum;
+		if (!isGraphics && !charNum.HasValue)
+		{
+			startY = 35;
+		}
 		if (isGraphics)
 		{
 			menuOptions = new List<MenuOption>
 			{
-				new MenuOption(30, 40, delegate
+				new MenuOption(30, startY, delegate
 				{
 					if (!inGame)
 					{
@@ -87,11 +90,16 @@ public class OptionsMenu : IMainMenu
 							Options.main.fullScreen = true;
 						}
 					}
-				}, delegate(Point pos)
+				}, delegate(Point pos, int index)
 				{
-					Helpers.drawTextStd("Fullscreen? " + (Options.main.fullScreen ? "Yes" : "No"), pos.x, pos.y, Alignment.Left, outline: true, 20u, optionsMenu.getColor());
-				}),
-				new MenuOption(30, 40, delegate
+					string textStr46 = "FULLSCREEN: " + (Options.main.fullScreen ? "Yes" : "No");
+					float x46 = pos.x;
+					float y46 = pos.y;
+					Color? color11 = optionsMenu.getColor();
+					bool selected46 = optionsMenu.selectedArrowPosY == index;
+					Helpers.drawTextStd(TCat.Option, textStr46, x46, y46, Alignment.Left, outline: true, 20u, color11, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected46, isWorldPos: false, 26);
+				}, "Set to Yes to make the game render fullscreen."),
+				new MenuOption(30, startY, delegate
 				{
 					if (!inGame)
 					{
@@ -104,11 +112,16 @@ public class OptionsMenu : IMainMenu
 							Options.main.windowScale = (uint)Helpers.clamp((int)(Options.main.windowScale + 1), 1, 6);
 						}
 					}
-				}, delegate(Point pos)
+				}, delegate(Point pos, int index)
 				{
-					Helpers.drawTextStd("Windowed resolution: " + optionsMenu.getWindowedResolution(), pos.x, pos.y, Alignment.Left, outline: true, 20u, optionsMenu.getColor());
-				}),
-				new MenuOption(30, 40, delegate
+					string textStr45 = "WINDOWED RESOLUTION: " + optionsMenu.getWindowedResolution();
+					float x45 = pos.x;
+					float y45 = pos.y;
+					Color? color10 = optionsMenu.getColor();
+					bool selected45 = optionsMenu.selectedArrowPosY == index;
+					Helpers.drawTextStd(TCat.Option, textStr45, x45, y45, Alignment.Left, outline: true, 20u, color10, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected45, isWorldPos: false, 26);
+				}, "Change the windowed resolution of the game."),
+				new MenuOption(30, startY, delegate
 				{
 					if (Global.input.isPressedMenu("menuleft"))
 					{
@@ -118,11 +131,15 @@ public class OptionsMenu : IMainMenu
 					{
 						Options.main.showFPS = true;
 					}
-				}, delegate(Point pos)
+				}, delegate(Point pos, int index)
 				{
-					Helpers.drawTextStd("Show FPS: " + Helpers.boolYesNo(Options.main.showFPS), pos.x, pos.y, Alignment.Left, outline: true, 20u);
-				}),
-				new MenuOption(30, 40, delegate
+					string textStr44 = "SHOW FPS: " + Helpers.boolYesNo(Options.main.showFPS);
+					float x44 = pos.x;
+					float y44 = pos.y;
+					bool selected44 = optionsMenu.selectedArrowPosY == index;
+					Helpers.drawTextStd(TCat.Option, textStr44, x44, y44, Alignment.Left, outline: true, 20u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected44, isWorldPos: false, 26);
+				}, "Show the frames per second (FPS) in the bottom right."),
+				new MenuOption(30, startY, delegate
 				{
 					if (!inGame)
 					{
@@ -143,21 +160,31 @@ public class OptionsMenu : IMainMenu
 							}
 						}
 					}
-				}, delegate(Point pos)
+				}, delegate(Point pos, int index)
 				{
-					Helpers.drawTextStd("Max FPS: " + Options.main.maxFPS, pos.x, pos.y, Alignment.Left, outline: true, 20u, optionsMenu.getColor());
-				}),
-				new MenuOption(30, 40, delegate
+					string textStr43 = "MAX FPS: " + Options.main.maxFPS;
+					float x43 = pos.x;
+					float y43 = pos.y;
+					Color? color9 = optionsMenu.getColor();
+					bool selected43 = optionsMenu.selectedArrowPosY == index;
+					Helpers.drawTextStd(TCat.Option, textStr43, x43, y43, Alignment.Left, outline: true, 20u, color9, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected43, isWorldPos: false, 26);
+				}, "Controls the max framerate the game can run.\nLower values are more choppy but use less CPU."),
+				new MenuOption(30, startY, delegate
 				{
 					if (!inGame)
 					{
 						Helpers.menuLeftRightBool(ref Options.main.useOptimizedAssets);
 					}
-				}, delegate(Point pos)
+				}, delegate(Point pos, int index)
 				{
-					Helpers.drawTextStd("Use optimized assets: " + Helpers.boolYesNo(Options.main.useOptimizedAssets), pos.x, pos.y, Alignment.Left, outline: true, 20u, optionsMenu.getColor());
-				}),
-				new MenuOption(30, 40, delegate
+					string textStr42 = "USE OPTIMIZED ASSETS: " + Helpers.boolYesNo(Options.main.useOptimizedAssets);
+					float x42 = pos.x;
+					float y42 = pos.y;
+					Color? color8 = optionsMenu.getColor();
+					bool selected42 = optionsMenu.selectedArrowPosY == index;
+					Helpers.drawTextStd(TCat.Option, textStr42, x42, y42, Alignment.Left, outline: true, 20u, color8, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected42, isWorldPos: false, 26);
+				}, "Set to Yes to use optimized assets.\nThis can result in better performance."),
+				new MenuOption(30, startY, delegate
 				{
 					if (!inGame)
 					{
@@ -175,11 +202,16 @@ public class OptionsMenu : IMainMenu
 							setPresetQuality(Options.main.graphicsPreset.Value);
 						}
 					}
-				}, delegate(Point pos)
+				}, delegate(Point pos, int index)
 				{
-					Helpers.drawTextStd("Preset Quality: " + optionsMenu.qualityToString(Options.main.graphicsPreset.Value), pos.x, pos.y, Alignment.Left, outline: true, 20u, optionsMenu.getColor());
-				}),
-				new MenuOption(40, 40, delegate
+					string textStr41 = "PRESET QUALITY: " + optionsMenu.qualityToString(Options.main.graphicsPreset.Value);
+					float x41 = pos.x;
+					float y41 = pos.y;
+					Color? color7 = optionsMenu.getColor();
+					bool selected41 = optionsMenu.selectedArrowPosY == index;
+					Helpers.drawTextStd(TCat.Option, textStr41, x41, y41, Alignment.Left, outline: true, 20u, color7, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected41, isWorldPos: false, 26);
+				}, "Choose a pre-configured set of graphics settings."),
+				new MenuOption(40, startY, delegate
 				{
 					if (!inGame && !(Options.main.graphicsPreset < 3))
 					{
@@ -192,40 +224,60 @@ public class OptionsMenu : IMainMenu
 							Options.main.disableShaders = false;
 						}
 					}
-				}, delegate(Point pos)
+				}, delegate(Point pos, int index)
 				{
-					Helpers.drawTextStd("Enable shaders: " + Helpers.boolYesNo(!Options.main.disableShaders), pos.x, pos.y, Alignment.Left, outline: true, 20u, optionsMenu.getVideoSettingColor());
-				}),
-				new MenuOption(40, 40, delegate
+					string textStr40 = "ENABLE SHADERS: " + Helpers.boolYesNo(!Options.main.disableShaders);
+					float x40 = pos.x;
+					float y40 = pos.y;
+					Color? color6 = optionsMenu.getVideoSettingColor();
+					bool selected40 = optionsMenu.selectedArrowPosY == index;
+					Helpers.drawTextStd(TCat.Option, textStr40, x40, y40, Alignment.Left, outline: true, 20u, color6, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected40, isWorldPos: false, 26);
+				}, "Enables special effects like weapon palettes.\nNot all PCs support this."),
+				new MenuOption(40, startY, delegate
 				{
 					if (!inGame && !(Options.main.graphicsPreset < 3))
 					{
 						Helpers.menuLeftRightBool(ref Options.main.enablePostProcessing);
 					}
-				}, delegate(Point pos)
+				}, delegate(Point pos, int index)
 				{
-					Helpers.drawTextStd("Enable post processing: " + Helpers.boolYesNo(Options.main.enablePostProcessing), pos.x, pos.y, Alignment.Left, outline: true, 20u, optionsMenu.getVideoSettingColor());
-				}),
-				new MenuOption(40, 40, delegate
+					string textStr39 = "ENABLE POST PROCESSING: " + Helpers.boolYesNo(Options.main.enablePostProcessing);
+					float x39 = pos.x;
+					float y39 = pos.y;
+					Color? color5 = optionsMenu.getVideoSettingColor();
+					bool selected39 = optionsMenu.selectedArrowPosY == index;
+					Helpers.drawTextStd(TCat.Option, textStr39, x39, y39, Alignment.Left, outline: true, 20u, color5, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected39, isWorldPos: false, 26);
+				}, "Enables special screen distortion effects.\nNot all PCs support this."),
+				new MenuOption(40, startY, delegate
 				{
 					if (!inGame && !(Options.main.graphicsPreset < 3))
 					{
-						Helpers.menuLeftRightInc(ref Options.main.textQuality, 0, 2);
+						Helpers.menuLeftRightInc(ref Options.main.fontType, 0, 2);
 					}
-				}, delegate(Point pos)
+				}, delegate(Point pos, int index)
 				{
-					Helpers.drawTextStd("Text quality: " + optionsMenu.qualityToString(Options.main.textQuality), pos.x, pos.y, Alignment.Left, outline: true, 20u, optionsMenu.getVideoSettingColor());
-				}),
-				new MenuOption(40, 40, delegate
+					string textStr38 = "FONT TYPE: " + optionsMenu.fontTypeToString(Options.main.fontType);
+					float x38 = pos.x;
+					float y38 = pos.y;
+					Color? color4 = optionsMenu.getVideoSettingColor();
+					bool selected38 = optionsMenu.selectedArrowPosY == index;
+					Helpers.drawTextStd(TCat.Option, textStr38, x38, y38, Alignment.Left, outline: true, 20u, color4, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected38, isWorldPos: false, 26);
+				}, "Set the font type. Bitmap uses PNG and is fastest and least likely\nto cause issues on older PCs. Vector uses font files."),
+				new MenuOption(40, startY, delegate
 				{
 					if (!inGame && !(Options.main.graphicsPreset < 3))
 					{
 						Helpers.menuLeftRightInc(ref Options.main.particleQuality, 0, 2);
 					}
-				}, delegate(Point pos)
+				}, delegate(Point pos, int index)
 				{
-					Helpers.drawTextStd("Particle quality: " + optionsMenu.qualityToString(Options.main.particleQuality), pos.x, pos.y, Alignment.Left, outline: true, 20u, optionsMenu.getVideoSettingColor());
-				})
+					string textStr37 = "PARTICLE QUALITY: " + optionsMenu.qualityToString(Options.main.particleQuality);
+					float x37 = pos.x;
+					float y37 = pos.y;
+					Color? color3 = optionsMenu.getVideoSettingColor();
+					bool selected37 = optionsMenu.selectedArrowPosY == index;
+					Helpers.drawTextStd(TCat.Option, textStr37, x37, y37, Alignment.Left, outline: true, 20u, color3, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected37, isWorldPos: false, 26);
+				}, "Set the particle effect quality.\nLower quality results in faster performance.")
 			};
 		}
 		else if (!charNum.HasValue)
@@ -236,7 +288,7 @@ public class OptionsMenu : IMainMenu
 			}
 			menuOptions = new List<MenuOption>
 			{
-				new MenuOption(30, 40, delegate
+				new MenuOption(30, startY, delegate
 				{
 					if (Global.input.isHeldMenu("menuleft"))
 					{
@@ -248,11 +300,15 @@ public class OptionsMenu : IMainMenu
 						Options.main.musicVolume = Helpers.clamp(Options.main.musicVolume + 0.01f, 0f, 1f);
 						Global.music.updateVolume();
 					}
-				}, delegate(Point pos)
+				}, delegate(Point pos, int index)
 				{
-					Helpers.drawTextStd("Music volume: " + (int)Math.Round(Options.main.musicVolume * 100f), pos.x, pos.y, Alignment.Left, outline: true, 20u);
-				}),
-				new MenuOption(30, 40, delegate
+					string textStr36 = "MUSIC VOLUME: " + (int)Math.Round(Options.main.musicVolume * 100f);
+					float x36 = pos.x;
+					float y36 = pos.y;
+					bool selected36 = optionsMenu.selectedArrowPosY == index;
+					Helpers.drawTextStd(TCat.Option, textStr36, x36, y36, Alignment.Left, outline: true, 20u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected36, isWorldPos: false, 26);
+				}, "Adjust the game music volume."),
+				new MenuOption(30, startY, delegate
 				{
 					if (Global.input.isHeldMenu("menuleft"))
 					{
@@ -262,21 +318,30 @@ public class OptionsMenu : IMainMenu
 					{
 						Options.main.soundVolume = Helpers.clamp(Options.main.soundVolume + 0.01f, 0f, 1f);
 					}
-				}, delegate(Point pos)
+				}, delegate(Point pos, int index)
 				{
-					Helpers.drawTextStd("Sound volume: " + (int)Math.Round(Options.main.soundVolume * 100f), pos.x, pos.y, Alignment.Left, outline: true, 20u);
-				}),
-				new MenuOption(30, 40, delegate
+					string textStr35 = "SOUND VOLUME: " + (int)Math.Round(Options.main.soundVolume * 100f);
+					float x35 = pos.x;
+					float y35 = pos.y;
+					bool selected35 = optionsMenu.selectedArrowPosY == index;
+					Helpers.drawTextStd(TCat.Option, textStr35, x35, y35, Alignment.Left, outline: true, 20u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected35, isWorldPos: false, 26);
+				}, "Adjust the game sound volume."),
+				new MenuOption(30, startY, delegate
 				{
 					if (!inGame && !optionsMenu.isChangingName && (Global.input.isPressedMenu("menuleft") || Global.input.isPressedMenu("menuright") || Global.input.isPressedMenu("menuselectprimary")))
 					{
 						optionsMenu.isChangingName = true;
 					}
-				}, delegate(Point pos)
+				}, delegate(Point pos, int index)
 				{
-					Helpers.drawTextStd("Multiplayer name: " + optionsMenu.playerName, pos.x, pos.y, Alignment.Left, outline: true, 20u, optionsMenu.getColor());
-				}),
-				new MenuOption(30, 40, delegate
+					string textStr34 = "MULTIPLAYER NAME: " + optionsMenu.playerName;
+					float x34 = pos.x;
+					float y34 = pos.y;
+					Color? color2 = optionsMenu.getColor();
+					bool selected34 = optionsMenu.selectedArrowPosY == index;
+					Helpers.drawTextStd(TCat.Option, textStr34, x34, y34, Alignment.Left, outline: true, 20u, color2, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected34, isWorldPos: false, 26);
+				}, "Your name that appears to others when you play online."),
+				new MenuOption(30, startY, delegate
 				{
 					if (!inGame)
 					{
@@ -297,19 +362,28 @@ public class OptionsMenu : IMainMenu
 							}
 						}
 					}
-				}, delegate(Point pos)
+				}, delegate(Point pos, int index)
 				{
-					Helpers.drawTextStd("Multiplayer region: " + Options.main.getRegion().name + " (" + Options.main.getRegion().getDisplayPing() + " ping)", pos.x, pos.y, Alignment.Left, outline: true, 20u, optionsMenu.getColor());
-				}),
-				new MenuOption(30, 40, delegate
+					string textStr33 = "MULTIPLAYER REGION: " + Options.main.getRegion().name + " (" + Options.main.getRegion().getDisplayPing() + " ping)";
+					float x33 = pos.x;
+					float y33 = pos.y;
+					Color? color = optionsMenu.getColor();
+					bool selected33 = optionsMenu.selectedArrowPosY == index;
+					Helpers.drawTextStd(TCat.Option, textStr33, x33, y33, Alignment.Left, outline: true, 20u, color, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected33, isWorldPos: false, 26);
+				}, "Preferred server region for hosting matches.\nChoose the one with lowest ping."),
+				new MenuOption(30, startY, delegate
 				{
 					Helpers.menuLeftRightInc(ref Options.main.preferredCharacter, 0, 4);
-				}, delegate(Point pos)
+				}, delegate(Point pos, int index)
 				{
 					string text3 = Character.charDisplayNames[Options.main.preferredCharacter];
-					Helpers.drawTextStd("Preferred character: " + text3, pos.x, pos.y, Alignment.Left, outline: true, 20u);
-				}),
-				new MenuOption(30, 40, delegate
+					string textStr32 = "PREFERRED CHARACTER: " + text3;
+					float x32 = pos.x;
+					float y32 = pos.y;
+					bool selected32 = optionsMenu.selectedArrowPosY == index;
+					Helpers.drawTextStd(TCat.Option, textStr32, x32, y32, Alignment.Left, outline: true, 20u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected32, isWorldPos: false, 26);
+				}, "Choose a default character the game will\npre-select for you."),
+				new MenuOption(30, startY, delegate
 				{
 					if (Global.input.isPressedMenu("menuleft"))
 					{
@@ -319,11 +393,15 @@ public class OptionsMenu : IMainMenu
 					{
 						Options.main.showInGameMenuHUD = true;
 					}
-				}, delegate(Point pos)
+				}, delegate(Point pos, int index)
 				{
-					Helpers.drawTextStd("Show in-game menu keys: " + Helpers.boolYesNo(Options.main.showInGameMenuHUD), pos.x, pos.y, Alignment.Left, outline: true, 20u);
-				}),
-				new MenuOption(30, 40, delegate
+					string textStr31 = "SHOW IN-GAME MENU KEYS: " + Helpers.boolYesNo(Options.main.showInGameMenuHUD);
+					float x31 = pos.x;
+					float y31 = pos.y;
+					bool selected31 = optionsMenu.selectedArrowPosY == index;
+					Helpers.drawTextStd(TCat.Option, textStr31, x31, y31, Alignment.Left, outline: true, 20u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected31, isWorldPos: false, 26);
+				}, "Show or hide additional menu help text in\nbottom right of the in-match HUD."),
+				new MenuOption(30, startY, delegate
 				{
 					if (Global.input.isPressedMenu("menuleft"))
 					{
@@ -333,11 +411,15 @@ public class OptionsMenu : IMainMenu
 					{
 						Options.main.showSysReqPrompt = true;
 					}
-				}, delegate(Point pos)
+				}, delegate(Point pos, int index)
 				{
-					Helpers.drawTextStd("Show startup warnings: " + Helpers.boolYesNo(Options.main.showSysReqPrompt), pos.x, pos.y, Alignment.Left, outline: true, 20u);
-				}),
-				new MenuOption(30, 40, delegate
+					string textStr30 = "SHOW STARTUP WARNINGS: " + Helpers.boolYesNo(Options.main.showSysReqPrompt);
+					float x30 = pos.x;
+					float y30 = pos.y;
+					bool selected30 = optionsMenu.selectedArrowPosY == index;
+					Helpers.drawTextStd(TCat.Option, textStr30, x30, y30, Alignment.Left, outline: true, 20u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected30, isWorldPos: false, 26);
+				}, "On launch, check for system requirements\nand other startup warnings."),
+				new MenuOption(30, startY, delegate
 				{
 					if (Global.input.isHeldMenu("menuleft"))
 					{
@@ -347,11 +429,15 @@ public class OptionsMenu : IMainMenu
 					{
 						Options.main.disableChat = true;
 					}
-				}, delegate(Point pos)
+				}, delegate(Point pos, int index)
 				{
-					Helpers.drawTextStd("Disable chat: " + Helpers.boolYesNo(Options.main.disableChat), pos.x, pos.y, Alignment.Left, outline: true, 20u);
-				}),
-				new MenuOption(30, 40, delegate
+					string textStr29 = "DISABLE CHAT: " + Helpers.boolYesNo(Options.main.disableChat);
+					float x29 = pos.x;
+					float y29 = pos.y;
+					bool selected29 = optionsMenu.selectedArrowPosY == index;
+					Helpers.drawTextStd(TCat.Option, textStr29, x29, y29, Alignment.Left, outline: true, 20u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected29, isWorldPos: false, 26);
+				}, "Set to Yes to disable sending and receiving\nchat messages in online matches."),
+				new MenuOption(30, startY, delegate
 				{
 					if (Global.input.isHeldMenu("menuleft"))
 					{
@@ -361,25 +447,48 @@ public class OptionsMenu : IMainMenu
 					{
 						Options.main.disableDoubleDash = true;
 					}
-				}, delegate(Point pos)
+				}, delegate(Point pos, int index)
 				{
-					Helpers.drawTextStd("Disable double tap dash: " + Helpers.boolYesNo(Options.main.disableDoubleDash), pos.x, pos.y, Alignment.Left, outline: true, 20u);
-				}),
-				new MenuOption(30, 40, delegate
+					string textStr28 = "DISABLE DOUBLE TAP DASH: " + Helpers.boolYesNo(Options.main.disableDoubleDash);
+					float x28 = pos.x;
+					float y28 = pos.y;
+					bool selected28 = optionsMenu.selectedArrowPosY == index;
+					Helpers.drawTextStd(TCat.Option, textStr28, x28, y28, Alignment.Left, outline: true, 20u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected28, isWorldPos: false, 26);
+				}, "Disables ability to dash by quickly\ntapping LEFT or RIGHT twice."),
+				new MenuOption(30, startY, delegate
 				{
 					Helpers.menuLeftRightBool(ref Options.main.showMashProgress);
-				}, delegate(Point pos)
+				}, delegate(Point pos, int index)
 				{
-					Helpers.drawTextStd("Show mash progress: " + Helpers.boolYesNo(Options.main.showMashProgress), pos.x, pos.y, Alignment.Left, outline: true, 20u);
-				}),
-				new MenuOption(30, 40, delegate
+					string textStr27 = "SHOW MASH PROGRESS: " + Helpers.boolYesNo(Options.main.showMashProgress);
+					float x27 = pos.x;
+					float y27 = pos.y;
+					bool selected27 = optionsMenu.selectedArrowPosY == index;
+					Helpers.drawTextStd(TCat.Option, textStr27, x27, y27, Alignment.Left, outline: true, 20u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected27, isWorldPos: false, 26);
+				}, "When hit by moves that can be mashed out of, like grabs,\nshows the mash progress above your head."),
+				new MenuOption(30, startY, delegate
 				{
 					Helpers.menuLeftRightBool(ref Options.main.killOnLoadoutChange);
-				}, delegate(Point pos)
+				}, delegate(Point pos, int index)
 				{
-					Helpers.drawTextStd("Kill on loadout change: " + Helpers.boolYesNo(Options.main.killOnLoadoutChange), pos.x, pos.y, Alignment.Left, outline: true, 20u);
-				}),
-				new MenuOption(30, 40, delegate
+					string textStr26 = "KILL ON LOADOUT CHANGE: " + Helpers.boolYesNo(Options.main.killOnLoadoutChange);
+					float x26 = pos.x;
+					float y26 = pos.y;
+					bool selected26 = optionsMenu.selectedArrowPosY == index;
+					Helpers.drawTextStd(TCat.Option, textStr26, x26, y26, Alignment.Left, outline: true, 20u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected26, isWorldPos: false, 26);
+				}, "If Yes, will instantly die on loadout change mid-match.\nIf No, on next death loadout changes will apply."),
+				new MenuOption(30, startY, delegate
+				{
+					Helpers.menuLeftRightBool(ref Options.main.killOnCharChange);
+				}, delegate(Point pos, int index)
+				{
+					string textStr25 = "KILL ON CHARACTER CHANGE: " + Helpers.boolYesNo(Options.main.killOnCharChange);
+					float x25 = pos.x;
+					float y25 = pos.y;
+					bool selected25 = optionsMenu.selectedArrowPosY == index;
+					Helpers.drawTextStd(TCat.Option, textStr25, x25, y25, Alignment.Left, outline: true, 20u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected25, isWorldPos: false, 26);
+				}, "If Yes, will instantly die on character change mid-match.\nIf No, on next death character change will apply."),
+				new MenuOption(30, startY, delegate
 				{
 					if (Global.input.isHeldMenu("menuleft"))
 					{
@@ -389,103 +498,154 @@ public class OptionsMenu : IMainMenu
 					{
 						Options.main.networkTimeoutSeconds = Helpers.clamp(Options.main.networkTimeoutSeconds + 0.1f, 1f, 5f);
 					}
-				}, delegate(Point pos)
+				}, delegate(Point pos, int index)
 				{
-					Helpers.drawTextStd("Matchmaking timeout: " + Options.main.networkTimeoutSeconds.ToString("0.0") + " seconds", pos.x, pos.y, Alignment.Left, outline: true, 20u);
-				}),
-				new MenuOption(30, 40, delegate
+					string textStr24 = "MATCHMAKING TIMEOUT: " + Options.main.networkTimeoutSeconds.ToString("0.0") + " seconds";
+					float x24 = pos.x;
+					float y24 = pos.y;
+					bool selected24 = optionsMenu.selectedArrowPosY == index;
+					Helpers.drawTextStd(TCat.Option, textStr24, x24, y24, Alignment.Left, outline: true, 20u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected24, isWorldPos: false, 26);
+				}, "How long match search will take before erroring out.\nIf always erroring out in match search, try increasing this."),
+				new MenuOption(30, startY, delegate
 				{
 					Helpers.menuLeftRightBool(ref Options.main.enableDeveloperConsole);
-				}, delegate(Point pos)
+				}, delegate(Point pos, int index)
 				{
-					Helpers.drawTextStd("Enable dev console: " + Helpers.boolYesNo(Options.main.enableDeveloperConsole), pos.x, pos.y, Alignment.Left, outline: true, 20u);
-				})
+					string textStr23 = "ENABLE DEV CONSOLE: " + Helpers.boolYesNo(Options.main.enableDeveloperConsole);
+					float x23 = pos.x;
+					float y23 = pos.y;
+					bool selected23 = optionsMenu.selectedArrowPosY == index;
+					Helpers.drawTextStd(TCat.Option, textStr23, x23, y23, Alignment.Left, outline: true, 20u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected23, isWorldPos: false, 26);
+				}, "If enabled, press BACKQUOTE to open the dev-console in-match.\nSee the game website for a list of commands.")
 			};
 		}
 		else if (charNum == 0)
 		{
 			menuOptions = new List<MenuOption>
 			{
-				new MenuOption(30, 40, delegate
+				new MenuOption(30, startY, delegate
 				{
 					Helpers.menuLeftRightInc(ref Options.main.gridModeX, 0, 2);
-				}, delegate(Point pos)
+				}, delegate(Point pos, int index)
 				{
-					Helpers.drawTextStd("Weapon Switch Grid Mode: " + optionsMenu.gridModeToStr(Options.main.gridModeX), pos.x, pos.y, Alignment.Left, outline: true, 20u);
-				}),
-				new MenuOption(30, 40, delegate
+					string textStr22 = "WEAPON SWITCH GRID MODE: " + optionsMenu.gridModeToStr(Options.main.gridModeX);
+					float x22 = pos.x;
+					float y22 = pos.y;
+					bool selected22 = optionsMenu.selectedArrowPosY == index;
+					Helpers.drawTextStd(TCat.Option, textStr22, x22, y22, Alignment.Left, outline: true, 20u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected22, isWorldPos: false, 26);
+				}, "Enable Grid Mode for weapon switch in certain or all modes.\nIn Grid Mode, hold WEAPON L/R and use ARROW KEYS to switch weapon."),
+				new MenuOption(30, startY, delegate
 				{
 					Helpers.menuLeftRightInc(ref Options.main.hyperChargeSlot, 0, 2);
-				}, delegate(Point pos)
+				}, delegate(Point pos, int index)
 				{
-					Helpers.drawTextStd("Hyper charge slot: " + (Options.main.hyperChargeSlot + 1), pos.x, pos.y, Alignment.Left, outline: true, 20u);
-				}),
-				new MenuOption(30, 40, delegate
+					string textStr21 = "HYPER CHARGE SLOT: " + (Options.main.hyperChargeSlot + 1);
+					float x21 = pos.x;
+					float y21 = pos.y;
+					bool selected21 = optionsMenu.selectedArrowPosY == index;
+					Helpers.drawTextStd(TCat.Option, textStr21, x21, y21, Alignment.Left, outline: true, 20u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected21, isWorldPos: false, 26);
+				}, "Weapon slot number which Hyper Charge uses."),
+				new MenuOption(30, startY, delegate
 				{
 					Helpers.menuLeftRightBool(ref Options.main.gigaCrushSpecial);
-				}, delegate(Point pos)
+				}, delegate(Point pos, int index)
 				{
-					Helpers.drawTextStd("G.Crush Down Special: " + Helpers.boolYesNo(Options.main.gigaCrushSpecial), pos.x, pos.y, Alignment.Left, outline: true, 20u);
-				}),
-				new MenuOption(30, 40, delegate
+					string textStr20 = "G.CRUSH DOWN SPECIAL: " + Helpers.boolYesNo(Options.main.gigaCrushSpecial);
+					float x20 = pos.x;
+					float y20 = pos.y;
+					bool selected20 = optionsMenu.selectedArrowPosY == index;
+					Helpers.drawTextStd(TCat.Option, textStr20, x20, y20, Alignment.Left, outline: true, 20u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected20, isWorldPos: false, 26);
+				}, "If Yes, you can perform Giga Crush by pressing DOWN + SPECIAL,\nbut you lose the ability to switch to Giga Crush manually."),
+				new MenuOption(30, startY, delegate
 				{
 					Helpers.menuLeftRightBool(ref Options.main.novaStrikeSpecial);
-				}, delegate(Point pos)
+				}, delegate(Point pos, int index)
 				{
-					Helpers.drawTextStd("N.Strike Side Special: " + Helpers.boolYesNo(Options.main.novaStrikeSpecial), pos.x, pos.y, Alignment.Left, outline: true, 20u);
-				})
+					string textStr19 = "N.STRIKE SIDE SPECIAL: " + Helpers.boolYesNo(Options.main.novaStrikeSpecial);
+					float x19 = pos.x;
+					float y19 = pos.y;
+					bool selected19 = optionsMenu.selectedArrowPosY == index;
+					Helpers.drawTextStd(TCat.Option, textStr19, x19, y19, Alignment.Left, outline: true, 20u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected19, isWorldPos: false, 26);
+				}, "If Yes, you can perform Nova Strike by pressing ARROW KEY + SPECIAL,\nbut you lose the ability to switch to Nova Strike manually.")
 			};
 		}
 		else if (charNum == 1)
 		{
 			menuOptions = new List<MenuOption>
 			{
-				new MenuOption(30, 40, delegate
+				new MenuOption(30, startY, delegate
 				{
 					Helpers.menuLeftRightBool(ref Options.main.swapAirAttacks);
-				}, delegate(Point pos)
+				}, delegate(Point pos, int index)
 				{
-					Helpers.drawTextStd("Swap air slash and Kuuenbu: " + Helpers.boolYesNo(Options.main.swapAirAttacks), pos.x, pos.y, Alignment.Left, outline: true, 20u);
-				})
+					string textStr18 = "SWAP AIR ATTACKS: " + Helpers.boolYesNo(Options.main.swapAirAttacks);
+					float x18 = pos.x;
+					float y18 = pos.y;
+					bool selected18 = optionsMenu.selectedArrowPosY == index;
+					Helpers.drawTextStd(TCat.Option, textStr18, x18, y18, Alignment.Left, outline: true, 20u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected18, isWorldPos: false, 26);
+				}, "You can swap the inputs for air slash attack (default ATTACK),\nand Kuuenbu (air spin attack, default SPECIAL)."),
+				new MenuOption(30, startY, delegate
+				{
+					Helpers.menuLeftRightBool(ref Options.main.showGigaAttackCooldown);
+				}, delegate(Point pos, int index)
+				{
+					string textStr17 = "SHOW GIGA COOLDOWN: " + Helpers.boolYesNo(Options.main.showGigaAttackCooldown);
+					float x17 = pos.x;
+					float y17 = pos.y;
+					bool selected17 = optionsMenu.selectedArrowPosY == index;
+					Helpers.drawTextStd(TCat.Option, textStr17, x17, y17, Alignment.Left, outline: true, 20u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected17, isWorldPos: false, 26);
+				}, "If Yes, shows a cooldown circle of giga moves like Rakuhouha.")
 			};
 		}
 		else if (charNum == 2)
 		{
 			menuOptions = new List<MenuOption>
 			{
-				new MenuOption(30, 40, delegate
+				new MenuOption(30, startY, delegate
 				{
 					Helpers.menuLeftRightBool(ref Options.main.swapGoliathInputs);
-				}, delegate(Point pos)
+				}, delegate(Point pos, int index)
 				{
-					Helpers.drawTextStd("Swap Goliath Shoot: " + Helpers.boolYesNo(Options.main.swapGoliathInputs), pos.x, pos.y, Alignment.Left, outline: true, 20u);
-				}),
-				new MenuOption(30, 40, delegate
+					string textStr16 = "SWAP GOLIATH SHOOT: " + Helpers.boolYesNo(Options.main.swapGoliathInputs);
+					float x16 = pos.x;
+					float y16 = pos.y;
+					bool selected16 = optionsMenu.selectedArrowPosY == index;
+					Helpers.drawTextStd(TCat.Option, textStr16, x16, y16, Alignment.Left, outline: true, 20u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected16, isWorldPos: false, 26);
+				}, "You can swap the inputs for Goliath buster (default WEAPON L/R),\nand missiles (default SPECIAL)."),
+				new MenuOption(30, startY, delegate
 				{
 					Helpers.menuLeftRightBool(ref Options.main.blockMechSlotScroll);
-				}, delegate(Point pos)
+				}, delegate(Point pos, int index)
 				{
-					Helpers.drawTextStd("Block Mech Scroll: " + Helpers.boolYesNo(Options.main.blockMechSlotScroll), pos.x, pos.y, Alignment.Left, outline: true, 20u);
-				}),
-				new MenuOption(30, 40, delegate
+					string textStr15 = "BLOCK MECH SCROLL: " + Helpers.boolYesNo(Options.main.blockMechSlotScroll);
+					float x15 = pos.x;
+					float y15 = pos.y;
+					bool selected15 = optionsMenu.selectedArrowPosY == index;
+					Helpers.drawTextStd(TCat.Option, textStr15, x15, y15, Alignment.Left, outline: true, 20u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected15, isWorldPos: false, 26);
+				}, "Prevents ability to scroll to the Ride Armor slot.\nYou will only be able to switch to it by pressing 3."),
+				new MenuOption(30, startY, delegate
 				{
 					Helpers.menuLeftRightInc(ref Options.main.weaponOrderingVile, 0, 1);
-				}, delegate(Point pos)
+				}, delegate(Point pos, int index)
 				{
 					string text2 = "F.Runner,Vulcan,R.Armors";
 					if (Options.main.weaponOrderingVile == 1)
 					{
 						text2 = "Vulcan,F.Runner,R.Armors";
 					}
-					Helpers.drawTextStd("Weapon Order: " + text2, pos.x, pos.y, Alignment.Left, outline: true, 20u);
-				})
+					string textStr14 = "WEAPON ORDER: " + text2;
+					float x14 = pos.x;
+					float y14 = pos.y;
+					bool selected14 = optionsMenu.selectedArrowPosY == index;
+					Helpers.drawTextStd(TCat.Option, textStr14, x14, y14, Alignment.Left, outline: true, 20u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected14, isWorldPos: false, 26);
+				}, "Choose the order in which Vile's weapons are arranged.")
 			};
 		}
 		else if (charNum == 3)
 		{
 			menuOptions = new List<MenuOption>
 			{
-				new MenuOption(30, 40, delegate
+				new MenuOption(30, startY, delegate
 				{
 					if (Global.input.isPressedMenu("menuleft"))
 					{
@@ -495,7 +655,7 @@ public class OptionsMenu : IMainMenu
 					{
 						Options.main.axlAimMode = 2;
 					}
-				}, delegate(Point pos)
+				}, delegate(Point pos, int index)
 				{
 					string text = "Directional";
 					if (Options.main.axlAimMode == 1)
@@ -506,9 +666,13 @@ public class OptionsMenu : IMainMenu
 					{
 						text = "Cursor";
 					}
-					Helpers.drawTextStd("Aim mode: " + text, pos.x, pos.y, Alignment.Left, outline: true, 20u);
-				}),
-				new MenuOption(30, 40, delegate
+					string textStr13 = "AIM MODE: " + text;
+					float x13 = pos.x;
+					float y13 = pos.y;
+					bool selected13 = optionsMenu.selectedArrowPosY == index;
+					Helpers.drawTextStd(TCat.Option, textStr13, x13, y13, Alignment.Left, outline: true, 20u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected13, isWorldPos: false, 26);
+				}, "Change Axl's aim controls to either use\nARROW KEYS (Directional) or mouse aim (Cursor)."),
+				new MenuOption(30, startY, delegate
 				{
 					if (Global.input.isHeldMenu("menuleft"))
 					{
@@ -518,11 +682,15 @@ public class OptionsMenu : IMainMenu
 					{
 						Options.main.aimSensitivity = Helpers.clamp(Options.main.aimSensitivity + 0.01f, 0f, 1f);
 					}
-				}, delegate(Point pos)
+				}, delegate(Point pos, int index)
 				{
-					Helpers.drawTextStd("Aim sensitivity: " + (int)Math.Round(Options.main.aimSensitivity * 100f), pos.x, pos.y, Alignment.Left, outline: true, 20u);
-				}),
-				new MenuOption(30, 40, delegate
+					string textStr12 = "AIM SENSITIVITY: " + (int)Math.Round(Options.main.aimSensitivity * 100f);
+					float x12 = pos.x;
+					float y12 = pos.y;
+					bool selected12 = optionsMenu.selectedArrowPosY == index;
+					Helpers.drawTextStd(TCat.Option, textStr12, x12, y12, Alignment.Left, outline: true, 20u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected12, isWorldPos: false, 26);
+				}, "Change aim sensitivity (for Cursor aim mode only.)"),
+				new MenuOption(30, startY, delegate
 				{
 					if (Global.input.isHeldMenu("menuleft"))
 					{
@@ -532,11 +700,15 @@ public class OptionsMenu : IMainMenu
 					{
 						Options.main.lockOnSound = true;
 					}
-				}, delegate(Point pos)
+				}, delegate(Point pos, int index)
 				{
-					Helpers.drawTextStd("Auto aim: " + Helpers.boolYesNo(Options.main.lockOnSound), pos.x, pos.y, Alignment.Left, outline: true, 20u);
-				}),
-				new MenuOption(30, 40, delegate
+					string textStr11 = "AUTO AIM: " + Helpers.boolYesNo(Options.main.lockOnSound);
+					float x11 = pos.x;
+					float y11 = pos.y;
+					bool selected11 = optionsMenu.selectedArrowPosY == index;
+					Helpers.drawTextStd(TCat.Option, textStr11, x11, y11, Alignment.Left, outline: true, 20u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected11, isWorldPos: false, 26);
+				}, "Enable/disable auto-aim (for Directional aim mode only.)"),
+				new MenuOption(30, startY, delegate
 				{
 					if (Global.input.isHeldMenu("menuleft"))
 					{
@@ -546,32 +718,48 @@ public class OptionsMenu : IMainMenu
 					{
 						Options.main.aimAnalog = true;
 					}
-				}, delegate(Point pos)
+				}, delegate(Point pos, int index)
 				{
-					Helpers.drawTextStd("Analog stick aim: " + Helpers.boolYesNo(Options.main.aimAnalog), pos.x, pos.y, Alignment.Left, outline: true, 20u);
-				}),
-				new MenuOption(30, 40, delegate
+					string textStr10 = "ANALOG STICK AIM: " + Helpers.boolYesNo(Options.main.aimAnalog);
+					float x10 = pos.x;
+					float y10 = pos.y;
+					bool selected10 = optionsMenu.selectedArrowPosY == index;
+					Helpers.drawTextStd(TCat.Option, textStr10, x10, y10, Alignment.Left, outline: true, 20u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected10, isWorldPos: false, 26);
+				}, "If Yes, enables 360 degree aim if binding Axl aim controls\nto a controller analog stick."),
+				new MenuOption(30, startY, delegate
 				{
 					Helpers.menuLeftRightInc(ref Options.main.aimKeyFunction, 0, 2);
-				}, delegate(Point pos)
+				}, delegate(Point pos, int index)
 				{
-					Helpers.drawTextStd("Aim key function: " + optionsMenu.aimKeyFunctionToStr(Options.main.aimKeyFunction), pos.x, pos.y, Alignment.Left, outline: true, 20u);
-				}),
-				new MenuOption(30, 40, delegate
+					string textStr9 = "AIM KEY FUNCTION: " + optionsMenu.aimKeyFunctionToStr(Options.main.aimKeyFunction);
+					float x9 = pos.x;
+					float y9 = pos.y;
+					bool selected9 = optionsMenu.selectedArrowPosY == index;
+					Helpers.drawTextStd(TCat.Option, textStr9, x9, y9, Alignment.Left, outline: true, 20u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected9, isWorldPos: false, 26);
+				}, "Change the behavior of Axl's \"aim key\" (default SHIFT)."),
+				new MenuOption(30, startY, delegate
 				{
 					Helpers.menuLeftRightBool(ref Options.main.aimKeyToggle);
-				}, delegate(Point pos)
+				}, delegate(Point pos, int index)
 				{
-					Helpers.drawTextStd("Aim key behavior: " + (Options.main.aimKeyToggle ? "Toggle" : "Hold"), pos.x, pos.y, Alignment.Left, outline: true, 20u);
-				}),
-				new MenuOption(30, 40, delegate
+					string textStr8 = "AIM KEY BEHAVIOR: " + (Options.main.aimKeyToggle ? "Toggle" : "Hold");
+					float x8 = pos.x;
+					float y8 = pos.y;
+					bool selected8 = optionsMenu.selectedArrowPosY == index;
+					Helpers.drawTextStd(TCat.Option, textStr8, x8, y8, Alignment.Left, outline: true, 20u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected8, isWorldPos: false, 26);
+				}, "Change whether Axl's \"aim key\" is toggle or hold based."),
+				new MenuOption(30, startY, delegate
 				{
 					Helpers.menuLeftRightBool(ref Options.main.moveInDiagAim);
-				}, delegate(Point pos)
+				}, delegate(Point pos, int index)
 				{
-					Helpers.drawTextStd("Move in diagonal aim: " + Helpers.boolYesNo(Options.main.moveInDiagAim), pos.x, pos.y, Alignment.Left, outline: true, 20u);
-				}),
-				new MenuOption(30, 40, delegate
+					string textStr7 = "MOVE IN DIAGONAL AIM: " + Helpers.boolYesNo(Options.main.moveInDiagAim);
+					float x7 = pos.x;
+					float y7 = pos.y;
+					bool selected7 = optionsMenu.selectedArrowPosY == index;
+					Helpers.drawTextStd(TCat.Option, textStr7, x7, y7, Alignment.Left, outline: true, 20u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected7, isWorldPos: false, 26);
+				}, "If Yes, Axl can move when aiming diagonally, otherwise he is\nlocked in place."),
+				new MenuOption(30, startY, delegate
 				{
 					if (Global.input.isHeldMenu("menuleft"))
 					{
@@ -581,57 +769,91 @@ public class OptionsMenu : IMainMenu
 					{
 						Options.main.axlSeparateAimDownAndCrouch = true;
 					}
-				}, delegate(Point pos)
+				}, delegate(Point pos, int index)
 				{
-					Helpers.drawTextStd("Separate aim down & crouch: " + Helpers.boolYesNo(Options.main.axlSeparateAimDownAndCrouch), pos.x, pos.y, Alignment.Left, outline: true, 20u);
-				}),
-				new MenuOption(30, 40, delegate
+					string textStr6 = "SEPARATE AIM DOWN & CROUCH: " + Helpers.boolYesNo(Options.main.axlSeparateAimDownAndCrouch);
+					float x6 = pos.x;
+					float y6 = pos.y;
+					bool selected6 = optionsMenu.selectedArrowPosY == index;
+					Helpers.drawTextStd(TCat.Option, textStr6, x6, y6, Alignment.Left, outline: true, 20u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected6, isWorldPos: false, 26);
+				}, "If Yes, aim down and crouch bindings will not conflict,\nbut you will need to bind the Axl Crouch control to something else."),
+				new MenuOption(30, startY, delegate
 				{
 					Helpers.menuLeftRightInc(ref Options.main.gridModeAxl, 0, 2);
-				}, delegate(Point pos)
+				}, delegate(Point pos, int index)
 				{
-					Helpers.drawTextStd("Weapon Switch Grid Mode: " + optionsMenu.gridModeToStr(Options.main.gridModeAxl), pos.x, pos.y, Alignment.Left, outline: true, 20u);
-				}),
-				new MenuOption(30, 40, delegate
+					string textStr5 = "WEAPON SWITCH GRID MODE: " + optionsMenu.gridModeToStr(Options.main.gridModeAxl);
+					float x5 = pos.x;
+					float y5 = pos.y;
+					bool selected5 = optionsMenu.selectedArrowPosY == index;
+					Helpers.drawTextStd(TCat.Option, textStr5, x5, y5, Alignment.Left, outline: true, 20u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected5, isWorldPos: false, 26);
+				}, "Enables Grid Mode for Axl, which works the same way as X's."),
+				new MenuOption(30, startY, delegate
 				{
 					Helpers.menuLeftRightBool(ref Options.main.showRollCooldown);
-				}, delegate(Point pos)
+				}, delegate(Point pos, int index)
 				{
-					Helpers.drawTextStd("Show roll cooldown: " + Helpers.boolYesNo(Options.main.showRollCooldown), pos.x, pos.y, Alignment.Left, outline: true, 20u);
-				})
+					string textStr4 = "SHOW ROLL COOLDOWN: " + Helpers.boolYesNo(Options.main.showRollCooldown);
+					float x4 = pos.x;
+					float y4 = pos.y;
+					bool selected4 = optionsMenu.selectedArrowPosY == index;
+					Helpers.drawTextStd(TCat.Option, textStr4, x4, y4, Alignment.Left, outline: true, 20u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected4, isWorldPos: false, 26);
+				}, "If enabled, shows a cooldown circle above Axl's head\nafter Dodge Roll is used, indicating time until next available roll.")
 			};
 		}
 		else if (charNum == 4)
 		{
 			menuOptions = new List<MenuOption>
 			{
-				new MenuOption(30, 40, delegate
+				new MenuOption(30, startY, delegate
 				{
 					Helpers.menuLeftRightInc(ref Options.main.sigmaWeaponSlot, 0, 2);
-				}, delegate(Point pos)
+				}, delegate(Point pos, int index)
 				{
-					Helpers.drawTextStd("Sigma Slot: " + (Options.main.sigmaWeaponSlot + 1), pos.x, pos.y, Alignment.Left, outline: true, 20u);
-				}),
-				new MenuOption(30, 40, delegate
+					string textStr3 = "SIGMA SLOT: " + (Options.main.sigmaWeaponSlot + 1);
+					float x3 = pos.x;
+					float y3 = pos.y;
+					bool selected3 = optionsMenu.selectedArrowPosY == index;
+					Helpers.drawTextStd(TCat.Option, textStr3, x3, y3, Alignment.Left, outline: true, 20u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected3, isWorldPos: false, 26);
+				}, "Changes the position of the Sigma slot in Sigma's hotbar."),
+				new MenuOption(30, startY, delegate
 				{
 					Helpers.menuLeftRightBool(ref Options.main.puppeteerHoldOrToggle);
-				}, delegate(Point pos)
+				}, delegate(Point pos, int index)
 				{
-					Helpers.drawTextStd("Puppeteer Control: " + (Options.main.puppeteerHoldOrToggle ? "Hold" : "Toggle"), pos.x, pos.y, Alignment.Left, outline: true, 20u);
-				}),
-				new MenuOption(30, 40, delegate
+					string textStr2 = "PUPPETEER CONTROL: " + (Options.main.puppeteerHoldOrToggle ? "Hold" : "Toggle");
+					float x2 = pos.x;
+					float y2 = pos.y;
+					bool selected2 = optionsMenu.selectedArrowPosY == index;
+					Helpers.drawTextStd(TCat.Option, textStr2, x2, y2, Alignment.Left, outline: true, 20u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected2, isWorldPos: false, 26);
+				}, "If set to Hold, Puppeteer Sigma will control a Maverick as long as\nWEAPON L/R is held."),
+				new MenuOption(30, startY, delegate
 				{
 					Helpers.menuLeftRightBool(ref Options.main.maverickStartFollow);
-				}, delegate(Point pos)
+				}, delegate(Point pos, int index)
 				{
-					Helpers.drawTextStd("Maverick Start Mode: " + (Options.main.maverickStartFollow ? "Follow" : "Hold Position"), pos.x, pos.y, Alignment.Left, outline: true, 20u);
-				})
+					string textStr = "MAVERICK START MODE: " + (Options.main.maverickStartFollow ? "Follow" : "Hold Position");
+					float x = pos.x;
+					float y = pos.y;
+					bool selected = optionsMenu.selectedArrowPosY == index;
+					Helpers.drawTextStd(TCat.Option, textStr, x, y, Alignment.Left, outline: true, 20u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected, isWorldPos: false, 26);
+				}, "Change whether Mavericks will follow Sigma, or hold position,\nafter summoned.")
 			};
 		}
 		for (int i = 0; i < menuOptions.Count; i++)
 		{
-			menuOptions[i].pos.y = 40 + 9 * i;
+			menuOptions[i].pos.y = startY + 9 * i;
 		}
+	}
+
+	private string fontTypeToString(int fontType)
+	{
+		return fontType switch
+		{
+			0 => "Bitmap", 
+			1 => "Hybrid", 
+			_ => "Vector", 
+		};
 	}
 
 	public static void setPresetQuality(int graphicsPreset)
@@ -639,7 +861,7 @@ public class OptionsMenu : IMainMenu
 		if (graphicsPreset < 3)
 		{
 			Options.main.graphicsPreset = graphicsPreset;
-			Options.main.textQuality = ((graphicsPreset == 0) ? 1 : graphicsPreset);
+			Options.main.fontType = ((graphicsPreset != 0) ? 1 : 0);
 			Options.main.particleQuality = graphicsPreset;
 			Options.main.enablePostProcessing = graphicsPreset > 0;
 			Options.main.disableShaders = graphicsPreset == 0;
@@ -740,7 +962,7 @@ public class OptionsMenu : IMainMenu
 			{
 				blinkTime = 0f;
 			}
-			playerName = Helpers.getTypedString(playerName, 7);
+			playerName = Helpers.getTypedString(playerName, 8);
 			if (Global.input.isPressed(Keyboard.Key.Enter) && !string.IsNullOrWhiteSpace(playerName.Trim()))
 			{
 				isChangingName = false;
@@ -760,6 +982,7 @@ public class OptionsMenu : IMainMenu
 					selectedArrowPosY = 5;
 				}
 			}
+			Global.playSound("menu");
 		}
 		else if (Global.input.isPressedMenu("menudown"))
 		{
@@ -772,8 +995,10 @@ public class OptionsMenu : IMainMenu
 			{
 				selectedArrowPosY = 0;
 			}
+			Global.playSound("menu");
 		}
 		menuOptions[selectedArrowPosY].update();
+		helpText = menuOptions[selectedArrowPosY].configureMessage;
 		if (!Global.input.isPressedMenu("menuback"))
 		{
 			return;
@@ -789,7 +1014,7 @@ public class OptionsMenu : IMainMenu
 			return;
 		}
 		Options.main.saveToFile();
-		if (oldFullscreen != Options.main.fullScreen || oldWindowScale != Options.main.windowScale || oldMaxFPS != Options.main.maxFPS || oldDisableShaders != Options.main.disableShaders || oldEnablePostprocessing != Options.main.enablePostProcessing || oldUseOptimizedAssets != Options.main.useOptimizedAssets || oldParticleQuality != Options.main.particleQuality || oldTextQuality != Options.main.textQuality)
+		if (oldFullscreen != Options.main.fullScreen || oldWindowScale != Options.main.windowScale || oldMaxFPS != Options.main.maxFPS || oldDisableShaders != Options.main.disableShaders || oldEnablePostprocessing != Options.main.enablePostProcessing || oldUseOptimizedAssets != Options.main.useOptimizedAssets || oldParticleQuality != Options.main.particleQuality)
 		{
 			Menu.change(new ErrorMenu(new string[2] { "Note: options were changed that", "require restart to apply." }, previous));
 		}
@@ -838,44 +1063,50 @@ public class OptionsMenu : IMainMenu
 		if (!inGame)
 		{
 			DrawWrappers.DrawTextureHUD(Global.textures["menubackground"], 0f, 0f);
-			DrawWrappers.DrawTextureHUD(Global.textures["cursor"], cursorPos, 40 + selectedArrowPosY * 9 - 2);
+			DrawWrappers.DrawTextureHUD(Global.textures["cursor"], cursorPos, startY + selectedArrowPosY * 9 - 2);
 		}
 		else
 		{
-			DrawWrappers.DrawRect(5f, 5f, 293f, 219f, filled: true, new Color(32, 32, 32, 224), 0f, 1000200L, isWorldPos: false);
-			Global.sprites["cursor"].drawToHUD(0, cursorPos, 40 + selectedArrowPosY * 9 + 4);
+			DrawWrappers.DrawRect(5f, 5f, 293f, 219f, filled: true, Helpers.MenuBgColor, 0f, 1000200L, isWorldPos: false);
+			Global.sprites["cursor"].drawToHUD(0, cursorPos, startY + selectedArrowPosY * 9 + 3);
 		}
-		string subtitle = "General Settings";
+		string subtitle = "GENERAL SETTINGS";
 		if (isGraphics)
 		{
-			subtitle = "Graphics Settings";
+			subtitle = "GRAPHICS SETTINGS";
 		}
 		else if (charNum == 0)
 		{
-			subtitle = "X Settings";
+			subtitle = "X SETTINGS";
 		}
 		else if (charNum == 1)
 		{
-			subtitle = "Zero Settings";
+			subtitle = "ZERO SETTINGS";
 		}
 		else if (charNum == 2)
 		{
-			subtitle = "Vile Settings";
+			subtitle = "VILE SETTINGS";
 		}
 		else if (charNum == 3)
 		{
-			subtitle = "Axl Settings";
+			subtitle = "AXL SETTINGS";
 		}
 		else if (charNum == 4)
 		{
-			subtitle = "Sigma Settings";
+			subtitle = "SIGMA SETTINGS";
 		}
-		Helpers.drawTextStd(subtitle, Global.halfScreenW, 15f, Alignment.Center);
-		Helpers.drawTextStd("[Left/Right: Change]", Global.halfScreenW, 200f, Alignment.Center, outline: true, 24u);
-		Helpers.drawTextStd(Helpers.controlText("[[Z]: Save and Back]"), Global.halfScreenW, 210f, Alignment.Center, outline: true, 24u);
-		foreach (MenuOption menuOption in menuOptions)
+		Helpers.drawTextStd(TCat.Title, subtitle, Global.halfScreenW, 15f, Alignment.Center, outline: true, 32u);
+		Helpers.drawTextStd(TCat.BotHelp, "Left/Right: Change", Global.halfScreenW, 200f, Alignment.Center, outline: true, 24u);
+		Helpers.drawTextStd(TCat.BotHelp, "[Z]: Save and Back", Global.halfScreenW, 210f, Alignment.Center, outline: true, 24u);
+		for (int i = 0; i < menuOptions.Count; i++)
 		{
-			menuOption.render(menuOption.pos);
+			menuOptions[i].render(menuOptions[i].pos, i);
+		}
+		float rectY = 180f;
+		if (!string.IsNullOrEmpty(helpText))
+		{
+			DrawWrappers.DrawRect(10f, rectY - 15f, 288f, rectY + 15f, filled: true, new Color(0, 0, 0, 224), 0.5f, 1000000L, isWorldPos: false, Color.White);
+			Helpers.drawTextStd(helpText, Global.halfScreenW, rectY, Alignment.Center, outline: true, 16u, null, null, Text.Styles.Italic, null, 1f, 24f, VAlignment.Center);
 		}
 		if (isChangingName)
 		{
@@ -886,7 +1117,7 @@ public class OptionsMenu : IMainMenu
 			Helpers.drawTextStd(playerName, xPos, 20f + top);
 			if (blinkTime >= 0.5f)
 			{
-				float width = Helpers.measureTextStd(playerName).x;
+				float width = Helpers.measureTextStd(TCat.Default, playerName).x;
 				Helpers.drawTextStd("<", xPos + width + 3f, 20f + top);
 			}
 			Helpers.drawTextStd("Press Enter to continue", 149f, 40f + top, Alignment.Center);

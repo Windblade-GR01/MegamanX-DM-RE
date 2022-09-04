@@ -1,0 +1,164 @@
+using System;
+
+namespace MMXOnline;
+
+public class VileCutterProj : Projectile
+{
+	public float angleDist;
+
+	public float turnDir = 1f;
+
+	public Pickup pickup;
+
+	public float angle2;
+
+	public float maxSpeed = 350f;
+
+	public float returnTime = 0.15f;
+
+	public float turnSpeed = 300f;
+
+	public float maxAngleDist = 180f;
+
+	public VileCutterType vileCutterType;
+
+	public float soundCooldown;
+
+	public VileCutterProj(VileCutter weapon, Point pos, int xDir, Player player, ushort netProjId, Point? vel = null, bool rpc = false)
+		: base(weapon, pos, xDir, 350f, 3f, player, weapon.projSprite, 0, 0.5f, netProjId, player.ownedByLocalPlayer)
+	{
+		fadeSprite = weapon.fadeSprite;
+		projId = (int)weapon.projId;
+		destroyOnHit = true;
+		vileCutterType = (VileCutterType)weapon.type;
+		if (vileCutterType == VileCutterType.ParasiteSword)
+		{
+			destroyOnHit = false;
+			maxAngleDist = 45f;
+			returnTime = 0f;
+			globalCollider = new Collider(new Rect(0f, 0f, 19f, 19f).getPoints(), isTrigger: true, this, isClimbable: false, isStatic: false, 0, Point.zero);
+		}
+		else if (vileCutterType == VileCutterType.MaroonedTomahawk)
+		{
+			destroyOnHit = false;
+			maxAngleDist = 45f;
+			returnTime = 0f;
+		}
+		base.vel.y = 50f;
+		angle2 = 0f;
+		if (xDir == -1)
+		{
+			angle2 = -180f;
+		}
+		if (rpc)
+		{
+			rpcCreate(pos, player, netProjId, xDir);
+		}
+	}
+
+	public override void onCollision(CollideData other)
+	{
+		base.onCollision(other);
+		if (!ownedByLocalPlayer || vileCutterType == VileCutterType.MaroonedTomahawk)
+		{
+			return;
+		}
+		if (other.gameObject is Pickup && pickup == null)
+		{
+			pickup = other.gameObject as Pickup;
+			if (!pickup.ownedByLocalPlayer)
+			{
+				pickup.takeOwnership();
+				RPC.clearOwnership.sendRpc(pickup.netId);
+			}
+		}
+		Character character = other.gameObject as Character;
+		if (time > returnTime && character != null && character.player == damager.owner)
+		{
+			if (pickup != null)
+			{
+				pickup.changePos(character.getCenterPos());
+			}
+			destroySelf();
+			character.player.vileAmmo = Helpers.clampMax(character.player.vileAmmo + 8f, character.player.vileMaxAmmo);
+		}
+	}
+
+	public override void onDestroy()
+	{
+		base.onDestroy();
+		if (pickup != null)
+		{
+			pickup.useGravity = true;
+			pickup.collider.isTrigger = false;
+		}
+	}
+
+	public void maroon()
+	{
+		if (vileCutterType == VileCutterType.MaroonedTomahawk)
+		{
+			time = returnTime;
+			angleDist = maxAngleDist;
+		}
+	}
+
+	public override void update()
+	{
+		base.update();
+		if (!destroyed && pickup != null)
+		{
+			pickup.collider.isTrigger = true;
+			pickup.useGravity = false;
+			pickup.changePos(pos);
+		}
+		soundCooldown -= Global.spf;
+		if (soundCooldown <= 0f)
+		{
+			soundCooldown = 0.3f;
+			playSound("cutter", forcePlay: false, sendRpc: true);
+		}
+		if (vileCutterType == VileCutterType.ParasiteSword && xScale < 2f)
+		{
+			xScale += Global.spf * 2f;
+			yScale += Global.spf * 2f;
+			float factor = 18f;
+			globalCollider._shape.points[1] = globalCollider._shape.points[1].addxy(Global.spf * factor, 0f);
+			globalCollider._shape.points[2] = globalCollider._shape.points[2].addxy(Global.spf * factor, Global.spf * factor);
+			globalCollider._shape.points[3] = globalCollider._shape.points[3].addxy(0f, Global.spf * factor);
+		}
+		if (time > returnTime)
+		{
+			if (angleDist < maxAngleDist)
+			{
+				float angInc = (float)(-xDir) * turnDir * Global.spf * turnSpeed;
+				angle2 += angInc;
+				angleDist += MathF.Abs(angInc);
+				vel.x = Helpers.cosd(angle2) * maxSpeed;
+				vel.y = Helpers.sind(angle2) * maxSpeed;
+			}
+			else if (vileCutterType == VileCutterType.MaroonedTomahawk)
+			{
+				maxTime = 3f;
+				vel = Point.zero;
+			}
+			else if (vileCutterType == VileCutterType.ParasiteSword)
+			{
+				maxTime = 1f;
+			}
+			else if (damager.owner.character != null)
+			{
+				Point dTo = pos.directionTo(damager.owner.character.colliderCenterPos).normalize();
+				float destAngle = MathF.Atan2(dTo.y, dTo.x) * 180f / (float)Math.PI;
+				destAngle = Helpers.to360(destAngle);
+				angle2 = Helpers.lerpAngle(angle2, destAngle, Global.spf * 10f);
+				vel.x = Helpers.cosd(angle2) * maxSpeed;
+				vel.y = Helpers.sind(angle2) * maxSpeed;
+			}
+			else
+			{
+				destroySelf();
+			}
+		}
+	}
+}

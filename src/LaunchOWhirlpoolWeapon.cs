@@ -4,7 +4,7 @@ public class LaunchOWhirlpoolWeapon : Weapon
 {
 	public LaunchOWhirlpoolWeapon()
 	{
-		index = 135;
+		index = 151;
 		killFeedIndex = 96;
 	}
 }

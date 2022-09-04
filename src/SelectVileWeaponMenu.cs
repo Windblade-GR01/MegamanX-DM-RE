@@ -50,6 +50,24 @@ public class SelectVileWeaponMenu : IMainMenu
 			new VileBall(VileBallType.AirBombs),
 			new VileBall(VileBallType.StunBalls),
 			new VileBall(VileBallType.PeaceOutRoller)
+		}),
+		Tuple.Create("Cutter", new List<Weapon>
+		{
+			new VileCutter(VileCutterType.None),
+			new VileCutter(VileCutterType.QuickHomesick),
+			new VileCutter(VileCutterType.ParasiteSword),
+			new VileCutter(VileCutterType.MaroonedTomahawk)
+		}),
+		Tuple.Create("Flamethrower", new List<Weapon>
+		{
+			new VileFlamethrower(VileFlamethrowerType.WildHorseKick),
+			new VileFlamethrower(VileFlamethrowerType.DragonsWrath),
+			new VileFlamethrower(VileFlamethrowerType.SeaDragonRage)
+		}),
+		Tuple.Create("Laser", new List<Weapon>
+		{
+			new VileLaser(VileLaserType.RisingSpecter),
+			new VileLaser(VileLaserType.NecroBurst)
 		})
 	};
 
@@ -66,54 +84,30 @@ public class SelectVileWeaponMenu : IMainMenu
 		cursors.Add(new WeaponCursor(vileWeaponCategories[3].Item2.FindIndex((Weapon w) => w.type == Options.main.vileLoadout.rocketPunch)));
 		cursors.Add(new WeaponCursor(vileWeaponCategories[4].Item2.FindIndex((Weapon w) => w.type == Options.main.vileLoadout.napalm)));
 		cursors.Add(new WeaponCursor(vileWeaponCategories[5].Item2.FindIndex((Weapon w) => w.type == Options.main.vileLoadout.ball)));
+		cursors.Add(new WeaponCursor(vileWeaponCategories[6].Item2.FindIndex((Weapon w) => w.type == Options.main.vileLoadout.cutter)));
+		cursors.Add(new WeaponCursor(vileWeaponCategories[7].Item2.FindIndex((Weapon w) => w.type == Options.main.vileLoadout.flamethrower)));
+		cursors.Add(new WeaponCursor(vileWeaponCategories[8].Item2.FindIndex((Weapon w) => w.type == Options.main.vileLoadout.laser)));
 	}
 
 	public void update()
 	{
 		int maxCatCount = vileWeaponCategories[selCursorIndex].Item2.Count;
-		if (Global.input.isPressedMenu("menuleft"))
-		{
-			cursors[selCursorIndex].index--;
-			if (cursors[selCursorIndex].index < 0)
-			{
-				cursors[selCursorIndex].index = 0;
-			}
-		}
-		else if (Global.input.isPressedMenu("menuright"))
-		{
-			cursors[selCursorIndex].index++;
-			if (cursors[selCursorIndex].index > maxCatCount - 1)
-			{
-				cursors[selCursorIndex].index = maxCatCount - 1;
-			}
-		}
-		if (Global.input.isPressedMenu("menuup"))
-		{
-			selCursorIndex--;
-			if (selCursorIndex < 0)
-			{
-				selCursorIndex = vileWeaponCategories.Count - 1;
-			}
-		}
-		else if (Global.input.isPressedMenu("menudown"))
-		{
-			selCursorIndex++;
-			if (selCursorIndex > vileWeaponCategories.Count - 1)
-			{
-				selCursorIndex = 0;
-			}
-		}
+		Helpers.menuLeftRightInc(ref cursors[selCursorIndex].index, 0, maxCatCount - 1, wrap: true, playSound: true);
+		Helpers.menuUpDown(ref selCursorIndex, 0, vileWeaponCategories.Count - 1);
 		bool backPressed = Global.input.isPressedMenu("menuback");
 		if (Global.input.isPressedMenu("menuselectprimary") || (backPressed && !inGame))
 		{
-			int[] oldArray = new int[6]
+			int[] oldArray = new int[9]
 			{
 				Options.main.vileLoadout.cannon,
 				Options.main.vileLoadout.vulcan,
 				Options.main.vileLoadout.missile,
 				Options.main.vileLoadout.rocketPunch,
 				Options.main.vileLoadout.napalm,
-				Options.main.vileLoadout.ball
+				Options.main.vileLoadout.ball,
+				Options.main.vileLoadout.cutter,
+				Options.main.vileLoadout.flamethrower,
+				Options.main.vileLoadout.laser
 			};
 			Options.main.vileLoadout.cannon = vileWeaponCategories[0].Item2[cursors[0].index].type;
 			Options.main.vileLoadout.vulcan = vileWeaponCategories[1].Item2[cursors[1].index].type;
@@ -121,21 +115,34 @@ public class SelectVileWeaponMenu : IMainMenu
 			Options.main.vileLoadout.rocketPunch = vileWeaponCategories[3].Item2[cursors[3].index].type;
 			Options.main.vileLoadout.napalm = vileWeaponCategories[4].Item2[cursors[4].index].type;
 			Options.main.vileLoadout.ball = vileWeaponCategories[5].Item2[cursors[5].index].type;
-			int[] newArray = new int[6]
+			Options.main.vileLoadout.cutter = vileWeaponCategories[6].Item2[cursors[6].index].type;
+			Options.main.vileLoadout.flamethrower = vileWeaponCategories[7].Item2[cursors[7].index].type;
+			Options.main.vileLoadout.laser = vileWeaponCategories[8].Item2[cursors[8].index].type;
+			int[] newArray = new int[9]
 			{
 				Options.main.vileLoadout.cannon,
 				Options.main.vileLoadout.vulcan,
 				Options.main.vileLoadout.missile,
 				Options.main.vileLoadout.rocketPunch,
 				Options.main.vileLoadout.napalm,
-				Options.main.vileLoadout.ball
+				Options.main.vileLoadout.ball,
+				Options.main.vileLoadout.cutter,
+				Options.main.vileLoadout.flamethrower,
+				Options.main.vileLoadout.laser
 			};
 			if (!oldArray.SequenceEqual(newArray))
 			{
 				Options.main.saveToFile();
-				if (inGame && Options.main.killOnLoadoutChange)
+				if (inGame)
 				{
-					Global.level.mainPlayer.forceKill();
+					if (Options.main.killOnLoadoutChange)
+					{
+						Global.level.mainPlayer.forceKill();
+					}
+					else if (!Global.level.mainPlayer.isDead)
+					{
+						Global.level.gameMode.setHUDErrorMessage(Global.level.mainPlayer, "Change will apply on next death", playSound: false);
+					}
 				}
 			}
 			if (inGame)
@@ -157,44 +164,66 @@ public class SelectVileWeaponMenu : IMainMenu
 	{
 		if (!inGame)
 		{
-			DrawWrappers.DrawTextureHUD(Global.textures["menubackground"], 0f, 0f);
+			DrawWrappers.DrawTextureHUD(Global.textures["loadoutbackground"], 0f, 0f);
 		}
 		else
 		{
-			DrawWrappers.DrawRect(5f, 5f, 293f, 219f, filled: true, new Color(32, 32, 32, 224), 0f, 1000200L, isWorldPos: false);
+			DrawWrappers.DrawRect(5f, 5f, 293f, 219f, filled: true, Helpers.MenuBgColor, 0f, 1000200L, isWorldPos: false);
 		}
-		Helpers.drawTextStd("Vile Loadout", 149f, 12f, Alignment.Center, outline: true, 48u);
-		int startY = 50;
+		Helpers.drawTextStd(TCat.Title, "Vile Loadout", 149f, 12f, Alignment.Center, outline: true, 48u);
+		Color outlineColor = (inGame ? Color.White : Helpers.LoadoutBorderColor);
+		float botOffY = ((!inGame) ? (-2) : 0);
+		int startY = 40;
 		int startX = 30;
-		_ = 120;
 		int wepH = 15;
+		float wepPosX = 130f;
+		float wepTextX = 142f;
 		Global.sprites["cursor"].drawToHUD(0, startX, startY + selCursorIndex * wepH - 2);
-		for (int i = 0; i < 6; i++)
+		for (int i = 0; i < 9; i++)
 		{
 			float yPos = startY - 6 + i * wepH;
-			Helpers.drawTextStd(vileWeaponCategories[i].Item1 + ": ", 40f, yPos, Alignment.Left, outline: true, 24u, Color.White);
-			Helpers.drawTextStd(vileWeaponCategories[i].Item2[cursors[i].index].displayName, 100f, yPos, Alignment.Left, outline: true, 24u, Color.White);
+			string textStr = vileWeaponCategories[i].Item1 + ": ";
+			Color? color = Color.White;
+			bool selected = selCursorIndex == i;
+			Helpers.drawTextStd(TCat.Option, textStr, 40f, yPos, Alignment.Left, outline: true, 24u, color, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected);
+			Weapon weapon = vileWeaponCategories[i].Item2[cursors[i].index];
+			if (weapon.killFeedIndex != 0)
+			{
+				Global.sprites["hud_killfeed_weapon"].drawToHUD(weapon.killFeedIndex, wepPosX, yPos + 3f);
+				string displayName = weapon.displayName;
+				Color? color2 = Color.White;
+				selected = selCursorIndex == i;
+				Helpers.drawTextStd(TCat.Option, displayName, wepTextX, yPos, Alignment.Left, outline: true, 24u, color2, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected);
+			}
+			else
+			{
+				string displayName2 = weapon.displayName;
+				float x = wepPosX - 5f;
+				Color? color3 = Color.White;
+				selected = selCursorIndex == i;
+				Helpers.drawTextStd(TCat.Option, displayName2, x, yPos, Alignment.Left, outline: true, 24u, color3, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected);
+			}
 		}
 		Weapon wep = vileWeaponCategories[selCursorIndex].Item2[cursors[selCursorIndex].index];
-		int wsy = 150;
-		DrawWrappers.DrawRect(25f, wsy, 268f, wsy + 30, filled: true, new Color(0, 0, 0, 100), 0f, 1000000L, isWorldPos: false);
+		int wsy = 167;
+		DrawWrappers.DrawRect(25f, wsy + 2, 268f, wsy + 28, filled: true, new Color(0, 0, 0, 100), 0.5f, 1000000L, isWorldPos: false, outlineColor);
 		string[] description = wep.description;
 		if (description != null && description.Length != 0)
 		{
-			Helpers.drawTextStd(wep.description[0], 40f, wsy + 7, Alignment.Left, outline: true, 18u, null, null, Text.Styles.Italic);
+			Helpers.drawTextStd(wep.description[0], 40f, wsy + 8, Alignment.Left, outline: true, 18u, null, null, Text.Styles.Italic);
 		}
 		string[] description2 = wep.description;
 		if (description2 != null && description2.Length > 1)
 		{
 			Helpers.drawTextStd(wep.description[1], 40f, wsy + 17, Alignment.Left, outline: true, 18u, null, null, Text.Styles.Italic);
 		}
-		Helpers.drawTextStd(Helpers.controlText("[Left/Right: Change Weapon"), 149f, 200f, Alignment.Center, outline: true, 18u);
-		Helpers.drawTextStd(Helpers.controlText("[Up/Down: Change Category]"), 149f, 205f, Alignment.Center, outline: true, 18u);
-		string helpText = Helpers.controlText("[[Z]: Back, [X]: Confirm]");
+		Helpers.drawTextStd(TCat.BotHelp, "Left/Right: Change Weapon", 149f, 200f + botOffY, Alignment.Center, outline: true, 18u);
+		Helpers.drawTextStd(TCat.BotHelp, "Up/Down: Change Category", 149f, 205f + botOffY, Alignment.Center, outline: true, 18u);
+		string helpText = "[Z]: Back, [X]: Confirm";
 		if (!inGame)
 		{
-			helpText = Helpers.controlText("[[Z]: Save and back]");
+			helpText = "[Z]: Save and back";
 		}
-		Helpers.drawTextStd(helpText, 149f, 210f, Alignment.Center, outline: true, 18u);
+		Helpers.drawTextStd(TCat.BotHelp, helpText, 149f, 210f + botOffY, Alignment.Center, outline: true, 18u);
 	}
 }

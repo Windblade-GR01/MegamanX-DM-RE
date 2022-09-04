@@ -5,7 +5,7 @@ public class StingCStingProj : Projectile
 	public StingCStingProj(Weapon weapon, Point pos, int xDir, int type, Player player, ushort netProjId, bool rpc = false)
 		: base(weapon, pos, xDir, 0f, 2f, player, "stingc_proj_csting", 0, 0f, netProjId, player.ownedByLocalPlayer)
 	{
-		projId = 211;
+		projId = 238;
 		maxTime = 0.75f;
 		base.frameSpeed = 0f;
 		if (type == 0)

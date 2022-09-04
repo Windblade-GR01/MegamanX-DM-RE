@@ -21,19 +21,22 @@ public class Logger
 
 	public static void logException(Exception ex, bool isServer, string additionalDetails = "", bool forceLog = false)
 	{
-		string innerException = "";
-		if (ex.InnerException != null)
+		if (ex.Message == null || !ex.Message.ToLower().Contains("unable to read data from the transport connection"))
 		{
-			innerException = "\nInner exception: " + ex.InnerException.Message + "\n" + ex.InnerException.StackTrace;
+			string innerException = "";
+			if (ex.InnerException != null)
+			{
+				innerException = "\nInner exception: " + ex.InnerException.Message + "\n" + ex.InnerException.StackTrace;
+			}
+			if (!string.IsNullOrEmpty(additionalDetails))
+			{
+				additionalDetails = "\nAdditional details: " + additionalDetails;
+			}
+			string server = string.Format(CultureInfo.InvariantCulture, "SERVER (v{0}): ", Global.version);
+			string client = string.Format(CultureInfo.InvariantCulture, "CLIENT (v{0}): ", Global.version);
+			string errorMsg = ex.Message + "\n" + ex.StackTrace + innerException + additionalDetails;
+			logEvent("error", (isServer ? server : client) + errorMsg, 0L, isServer, forceLog);
 		}
-		if (!string.IsNullOrEmpty(additionalDetails))
-		{
-			additionalDetails = "\nAdditional details: " + additionalDetails;
-		}
-		string server = string.Format(CultureInfo.InvariantCulture, "SERVER (v{0}): ", Global.version);
-		string client = string.Format(CultureInfo.InvariantCulture, "CLIENT (v{0}): ", Global.version);
-		string errorMsg = ex.Message + "\n" + ex.StackTrace + innerException + additionalDetails;
-		logEvent("error", (isServer ? server : client) + errorMsg, 0L, isServer, forceLog);
 	}
 
 	public static void logEvent(string action, string label, long val = 0L, bool isServer = false, bool forceLog = false)

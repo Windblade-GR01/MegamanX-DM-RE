@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace MMXOnline;
 
@@ -156,6 +157,17 @@ public class CharState
 	{
 	}
 
+	public CollideData getHitWall(Character character, float x, float y)
+	{
+		List<CollideData> hits = Global.level.checkCollisionsActor(character, x, y);
+		CollideData bestWall = hits.FirstOrDefault((CollideData h) => h.gameObject is Wall wall && !wall.collider.isClimbable);
+		if (bestWall != null)
+		{
+			return bestWall;
+		}
+		return hits.FirstOrDefault();
+	}
+
 	public virtual void update()
 	{
 		if (inTransition())
@@ -168,14 +180,14 @@ public class CharState
 			}
 		}
 		stateTime += Global.spf;
-		CollideData lastLeftWallData = Global.level.checkCollisionActor(character, (0f - Global.spf) * 60f, 0f);
+		CollideData lastLeftWallData = getHitWall(character, (0f - Global.spf) * 60f, 0f);
 		lastLeftWallCollider = lastLeftWallData?.collider;
 		if (lastLeftWallCollider != null && !lastLeftWallCollider.isClimbable)
 		{
 			lastLeftWallCollider = null;
 		}
 		lastLeftWall = lastLeftWallData?.gameObject as Wall;
-		CollideData lastRightWallData = Global.level.checkCollisionActor(character, Global.spf * 60f, 0f);
+		CollideData lastRightWallData = getHitWall(character, Global.spf * 60f, 0f);
 		lastRightWallCollider = lastRightWallData?.collider;
 		if (lastRightWallCollider != null && !lastRightWallCollider.isClimbable)
 		{
@@ -184,7 +196,7 @@ public class CharState
 		lastRightWall = lastRightWallData?.gameObject as Wall;
 		if (Global.level.movingPlatforms.Count > 0)
 		{
-			CollideData leftWallPlat = Global.level.checkCollisionActor(character, (0f - Global.spf) * 300f, 0f);
+			CollideData leftWallPlat = getHitWall(character, (0f - Global.spf) * 300f, 0f);
 			if (leftWallPlat?.gameObject is Wall)
 			{
 				Wall wall2 = leftWallPlat.gameObject as Wall;
@@ -194,7 +206,7 @@ public class CharState
 					lastLeftWallCollider = wall2.collider;
 				}
 			}
-			CollideData rightWallPlat = Global.level.checkCollisionActor(character, Global.spf * 300f, 0f);
+			CollideData rightWallPlat = getHitWall(character, Global.spf * 300f, 0f);
 			if (rightWallPlat?.gameObject is Wall)
 			{
 				Wall wall = rightWallPlat.gameObject as Wall;
@@ -247,7 +259,12 @@ public class CharState
 				ts = "quakeblazer_land";
 				h.quakeBlazerExplode(hitGround: true);
 			}
+			if (character.sprite.name.Contains("dropkick") && character.charState is DropKickState)
+			{
+				ts = "dropkick_land";
+			}
 			character.player.vileBallWeapon.shootTime = 0f;
+			character.quakeBlazerBounces = 0;
 			character.dashedInAir = 0;
 			changeToIdle(ts);
 			if (character.ai != null)
@@ -263,12 +280,12 @@ public class CharState
 				Damager.applyDamage(character.lastGravityWellDamager, 4f, 0.5f, 13, character, weakness: false, 22, 45, character, 65);
 			}
 			character.vel.y = 0f;
-			if (this is Hyouretsuzan)
+			if (this is Hyouretsuzan || this is DropKickState)
 			{
 				character.changeState(new Fall(), forceChange: true);
 			}
 		}
-		if (this is Hyouretsuzan)
+		if (this is Hyouretsuzan || this is DropKickState)
 		{
 			return;
 		}
@@ -290,7 +307,7 @@ public class CharState
 		{
 			lastJumpPressedTime = Global.time;
 		}
-		if (player.isZero && Global.time - lastJumpPressedTime < 0.1f && !character.isDashing && character.canAirDash() && character.wallKickCooldown == 0f && character.flag == null)
+		if (player.isZero && Global.time - lastJumpPressedTime < 0.1f && !character.isDashing && character.canAirDash() && character.wallKickCooldown == 0f && character.flag == null && !character.sprite.name.Contains("kick_air"))
 		{
 			character.dashedInAir++;
 			character.vel.y = 0f - character.getJumpPower();
@@ -412,7 +429,7 @@ public class CharState
 				character.vel.y = 0f - character.getJumpPower();
 				character.changeState(new Jump(), hasIceSled);
 			}
-			else if (player.isZero && !character.isDashing && (player.input.isHeld("weaponleft", player) || player.input.isHeld("weaponright", player)) && (!player.isDisguisedAxl || player.input.isHeld("down", player)))
+			else if (player.isZero && !character.isDashing && !player.hasKnuckle() && (player.input.isHeld("weaponleft", player) || player.input.isHeld("weaponright", player)) && (!player.isDisguisedAxl || player.input.isHeld("down", player)))
 			{
 				character.changeState(new SwordBlock());
 			}

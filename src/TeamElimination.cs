@@ -27,8 +27,8 @@ public class TeamElimination : GameMode
 		}
 		List<Player> list = level.players.Where((Player p) => !p.isSpectator && p.deaths < playingTo && p.alliance == 1).ToList();
 		List<Player> bluePlayersStillAlive = level.players.Where((Player p) => !p.isSpectator && p.deaths < playingTo && p.alliance == 0).ToList();
-		Helpers.drawTextStd("Lives: " + (playingTo - level.mainPlayer.deaths), 5f, 5f, Alignment.Left, outline: true, 32u);
-		Helpers.drawTextStd("Alive: ", 5f, 15f, Alignment.Left, outline: true, 32u);
+		Helpers.drawTextStd(TCat.HUD, "Lives: " + (playingTo - level.mainPlayer.deaths), 5f, 5f, Alignment.Left, outline: true, 32u);
+		Helpers.drawTextStd(TCat.HUD, "Alive: ", 5f, 15f, Alignment.Left, outline: true, 32u);
 		string textStr = list.Count.ToString();
 		Color? outlineColor = Helpers.DarkRed;
 		Helpers.drawTextStd(textStr, 62f, 15f, Alignment.Left, outline: true, 32u, null, outlineColor);
@@ -56,7 +56,8 @@ public class TeamElimination : GameMode
 				matchOverResponse = new RPCMatchOverResponse
 				{
 					winningAlliances = new HashSet<int> { 1 },
-					winMessage = "Red team wins!",
+					winMessage = "Victory!",
+					winMessage2 = "Red team wins",
 					loseMessage = "You lost!",
 					loseMessage2 = "Red team wins"
 				};
@@ -66,7 +67,8 @@ public class TeamElimination : GameMode
 				matchOverResponse = new RPCMatchOverResponse
 				{
 					winningAlliances = new HashSet<int> { 0 },
-					winMessage = "Blue team wins!",
+					winMessage = "Victory!",
+					winMessage2 = "Blue team wins",
 					loseMessage = "You lost!",
 					loseMessage2 = "Blue team wins"
 				};

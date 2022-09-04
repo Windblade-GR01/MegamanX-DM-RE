@@ -19,10 +19,6 @@ public class MTaunt : MaverickState
 	public override void onEnter(MaverickState oldState)
 	{
 		base.onEnter(oldState);
-		if (maverick is ChillPenguin)
-		{
-			base.player.removeOwnedIceStatues();
-		}
 		if (maverick is FlameMammoth)
 		{
 			maverick.playSound("flamemTaunt", forcePlay: false, sendRpc: true);

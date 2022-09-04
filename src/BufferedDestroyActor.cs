@@ -8,6 +8,8 @@ public class BufferedDestroyActor
 
 	public string destroySound;
 
+	public float time;
+
 	public BufferedDestroyActor(ushort netId, string destroySprite, string destroySound)
 	{
 		this.netId = netId;

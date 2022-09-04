@@ -33,7 +33,11 @@ public class XWeaponCursor
 
 	public void cycleLeft()
 	{
-		if (index >= 9 && index <= 16)
+		if (index < 9)
+		{
+			index = 17;
+		}
+		else if (index >= 9 && index <= 16)
 		{
 			index = 0;
 		}
@@ -52,6 +56,10 @@ public class XWeaponCursor
 		else if (index >= 9 && index <= 16)
 		{
 			index = 17;
+		}
+		else if (index > 16)
+		{
+			index = 0;
 		}
 	}
 }

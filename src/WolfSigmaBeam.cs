@@ -15,7 +15,7 @@ public class WolfSigmaBeam : Projectile
 	{
 		base.yDir = yDir;
 		origin = pos;
-		projId = 193;
+		projId = 220;
 		destroyOnHit = false;
 		shouldShieldBlock = false;
 		base.frameSpeed = 0f;

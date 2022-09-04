@@ -6,7 +6,7 @@ public class MechBusterWeapon : Weapon
 	{
 		damager = new Damager(player, 3f, 26, 0.5f);
 		ammo = 0f;
-		index = 82;
+		index = 91;
 		weaponBarBaseIndex = 53;
 		weaponBarIndex = 53;
 		killFeedIndex = 53;

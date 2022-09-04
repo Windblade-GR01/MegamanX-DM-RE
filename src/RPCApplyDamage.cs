@@ -41,7 +41,11 @@ public class RPCApplyDamage : RPC
 			arguments[15],
 			arguments[16]
 		}, 0);
-		int projId = arguments[17];
+		ushort projId = BitConverter.ToUInt16(new byte[2]
+		{
+			arguments[17],
+			arguments[18]
+		}, 0);
 		Player player = Global.level.getPlayerById(ownerId);
 		Actor victim = Global.level.getActorByNetId(victimId);
 		Actor actor = ((actorId == 0) ? null : Global.level.getActorByNetId(actorId));

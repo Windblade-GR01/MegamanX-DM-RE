@@ -11,7 +11,33 @@ public class Level
 {
 	public HashSet<GameObject> gameObjects = new HashSet<GameObject>();
 
+	public List<List<HashSet<GameObject>>> grid = new List<List<HashSet<GameObject>>>();
+
+	public HashSet<HashSet<GameObject>> occupiedGridSets = new HashSet<HashSet<GameObject>>();
+
 	public HashSet<Effect> effects = new HashSet<Effect>();
+
+	public Dictionary<string, List<float>> recentClipCount = new Dictionary<string, List<float>>();
+
+	public List<LoopingSound> loopingSounds = new List<LoopingSound>();
+
+	public List<MusicWrapper> musicSources = new List<MusicWrapper>();
+
+	public List<BoundBlasterAltProj> boundBlasterAltProjs = new List<BoundBlasterAltProj>();
+
+	public List<CrystalHunterCharged> chargedCrystalHunters = new List<CrystalHunterCharged>();
+
+	public List<GravityWellProj> unchargedGravityWells = new List<GravityWellProj>();
+
+	public List<BackloggedSpawns> backloggedSpawns = new List<BackloggedSpawns>();
+
+	public List<DelayedAction> delayedActions = new List<DelayedAction>();
+
+	public Dictionary<ushort, float> recentlyDestroyedNetActors = new Dictionary<ushort, float>();
+
+	public List<BufferedDestroyActor> bufferedDestroyActors = new List<BufferedDestroyActor>();
+
+	public Dictionary<int, FailedSpawn> failedSpawns = new Dictionary<int, FailedSpawn>();
 
 	public List<SpawnPoint> spawnPoints = new List<SpawnPoint>();
 
@@ -57,10 +83,6 @@ public class Level
 
 	public GameMode gameMode;
 
-	public List<List<HashSet<GameObject>>> grid = new List<List<HashSet<GameObject>>>();
-
-	public HashSet<HashSet<GameObject>> occupiedGridSets = new HashSet<HashSet<GameObject>>();
-
 	public float cellWidth;
 
 	public LevelData levelData;
@@ -77,33 +99,15 @@ public class Level
 
 	public Texture[,] foregroundSprites;
 
-	public Dictionary<string, List<float>> recentClipCount = new Dictionary<string, List<float>>();
-
 	public const int gridSize = 50;
 
 	public bool started;
 
 	public bool joinedLate;
 
-	public List<LoopingSound> loopingSounds = new List<LoopingSound>();
-
-	public List<MusicWrapper> musicSources = new List<MusicWrapper>();
-
 	public int width;
 
 	public int height;
-
-	public List<BoundBlasterAltProj> boundBlasterAltProjs = new List<BoundBlasterAltProj>();
-
-	public List<CrystalHunterCharged> chargedCrystalHunters = new List<CrystalHunterCharged>();
-
-	public List<GravityWellProj> unchargedGravityWells = new List<GravityWellProj>();
-
-	public List<BackloggedSpawns> backloggedSpawns = new List<BackloggedSpawns>();
-
-	public List<DelayedAction> delayedActions = new List<DelayedAction>();
-
-	public Dictionary<ushort, float> recentlyDestroyedNetActors = new Dictionary<ushort, float>();
 
 	public bool equalCharDistribution;
 
@@ -128,6 +132,8 @@ public class Level
 	public float afkKickTime = 90f;
 
 	public int startGoCount;
+
+	public int startGridCount;
 
 	public int flaggerCount;
 
@@ -173,8 +179,6 @@ public class Level
 
 	private long objectZIndex = -2000005L;
 
-	public List<BufferedDestroyActor> bufferedDestroyActors = new List<BufferedDestroyActor>();
-
 	public Server server;
 
 	public int equalCharDistributer;
@@ -182,10 +186,6 @@ public class Level
 	public int equalCharDistributerRed;
 
 	public int equalCharDistributerBlue;
-
-	public SelectCharacterMenu nextMatchScm;
-
-	public Dictionary<int, FailedSpawn> failedSpawns = new Dictionary<int, FailedSpawn>();
 
 	private float powerplant2DarkTime = -1f;
 
@@ -275,6 +275,11 @@ public class Level
 		}
 	}
 
+	public string getListCounts()
+	{
+		return effects.Count + "," + recentClipCount.Keys.Count + "," + loopingSounds.Count + "," + musicSources.Count + "," + boundBlasterAltProjs.Count + "," + chargedCrystalHunters.Count + "," + unchargedGravityWells.Count + "," + backloggedSpawns.Count + "," + delayedActions.Count + "," + recentlyDestroyedNetActors.Keys.Count + "," + bufferedDestroyActors.Count + "," + failedSpawns.Keys.Count;
+	}
+
 	public Player getNextSpecPlayer(int inc)
 	{
 		List<Player> otherPlayers = spectatablePlayers();
@@ -345,7 +350,7 @@ public class Level
 		{
 			SavedMatchSettings.mainOnline.saveToFile();
 		}
-		InGameMainMenu.selectArrowPos = Point.zero;
+		InGameMainMenu.selectY = 0;
 		UpgradeMenu.onUpgradeMenu = true;
 		UpgradeArmorMenu.xGame = 1;
 		Menu.exit();
@@ -461,6 +466,8 @@ public class Level
 				if (instance?.properties?.pitWall != null && instance.properties.pitWall == true)
 				{
 					isPitWall = true;
+					wall.collider._shape.points[2] = new Point(wall.collider._shape.points[2].x, Global.level.height + 45);
+					wall.collider._shape.points[3] = new Point(wall.collider._shape.points[3].x, Global.level.height + 45);
 					Rect rect2 = wall.collider.shape.getRect();
 					Wall pitWall = new Wall(points: new Rect(rect2.x1, rect2.y2, rect2.x2, rect2.y2 + 1000f).getPoints(), name: wall.name + "Pit");
 					pitWall.collider.isClimbable = false;
@@ -693,11 +700,11 @@ public class Level
 					{
 						continue;
 					}
-					for (int m = 0; m < repeatY; m++)
+					for (int k = 0; k < repeatY; k++)
 					{
-						for (int j3 = 0; j3 < repeatX; j3++)
+						for (int n = 0; n < repeatX; n++)
 						{
-							Point mapSpritePos = new Point(pos.x + (float)(j3 * xDir) * ((float)repeatXPadding + spriteWidth), pos.y + (float)m * ((float)repeatYPadding + spriteHeight));
+							Point mapSpritePos = new Point(pos.x + (float)(n * xDir) * ((float)repeatXPadding + spriteWidth), pos.y + (float)k * ((float)repeatYPadding + spriteHeight));
 							ParallaxSprite parallaxSprite = new ParallaxSprite(spriteName, mapSpritePos, xDir);
 							parallaxSprites[parallaxIndex].Add(parallaxSprite);
 						}
@@ -706,20 +713,20 @@ public class Level
 				}
 				if (destructableFlag > 0)
 				{
-					for (int l = 0; l < repeatY; l++)
+					for (int m = 0; m < repeatY; m++)
 					{
-						for (int j2 = 0; j2 < repeatX; j2++)
+						for (int j3 = 0; j3 < repeatX; j3++)
 						{
-							new CrackedWall(new Point(pos.x + (float)(j2 * xDir) * ((float)repeatXPadding + spriteWidth), pos.y + (float)l * ((float)repeatYPadding + spriteHeight)), spriteName, gibSpriteName, xDir, destructableFlag, health, destroyInstanceName, ownedByLocalPlayer: true).setzIndex(zIndex);
+							new CrackedWall(new Point(pos.x + (float)(j3 * xDir) * ((float)repeatXPadding + spriteWidth), pos.y + (float)m * ((float)repeatYPadding + spriteHeight)), spriteName, gibSpriteName, xDir, destructableFlag, health, destroyInstanceName, ownedByLocalPlayer: true).setzIndex(zIndex);
 						}
 					}
 					continue;
 				}
-				for (int k = 0; k < repeatY; k++)
+				for (int l = 0; l < repeatY; l++)
 				{
-					for (int n = 0; n < repeatX; n++)
+					for (int j2 = 0; j2 < repeatX; j2++)
 					{
-						Anim anim = new Anim(new Point(pos.x + (float)(n * xDir) * ((float)repeatXPadding + spriteWidth), pos.y + (float)k * ((float)repeatYPadding + spriteHeight)), spriteName, xDir, null, destroyOnEnd: false);
+						Anim anim = new Anim(new Point(pos.x + (float)(j2 * xDir) * ((float)repeatXPadding + spriteWidth), pos.y + (float)l * ((float)repeatYPadding + spriteHeight)), spriteName, xDir, null, destroyOnEnd: false);
 						anim.setzIndex(zIndex);
 						if (spriteName == "ms_dam_propeller" && !enableGiantDamPropellers())
 						{
@@ -730,7 +737,10 @@ public class Level
 			}
 			else if (objectName.StartsWith("Jape Memorial"))
 			{
-				new Anim(pos, "jape_memorial", 1, null, destroyOnEnd: false).zIndex = -2999900L;
+				if (DateTime.UtcNow.Month == 6 && Math.Abs(DateTime.UtcNow.Day - 27) < 4)
+				{
+					new Anim(pos, "jape_memorial", 1, null, destroyOnEnd: false).zIndex = -2999900L;
+				}
 			}
 			else
 			{
@@ -887,6 +897,7 @@ public class Level
 			Global.serverClient?.rpc(RPC.joinLateRequest, Helpers.serialize(Global.serverClient.serverPlayer));
 		}
 		startGoCount = gameObjects.Count;
+		startGridCount = getGridCount();
 	}
 
 	public Point getGroundPos(Point pos, float depth = 60f)
@@ -1248,7 +1259,7 @@ public class Level
 	{
 		if (isAfk() && !Global.level.mainPlayer.isSpectator)
 		{
-			Global.leaveMatchSignal = new LeaveMatchSignal(LeaveMatchScenario.Kicked, null, "Automatic AFK Kick", null);
+			Global.leaveMatchSignal = new LeaveMatchSignal(LeaveMatchScenario.Kicked, null, "Automatic AFK Kick");
 		}
 	}
 
@@ -1532,14 +1543,12 @@ public class Level
 				{
 					if (message.Split(':')[1] != "Recreate")
 					{
-						Global.leaveMatchSignal = new LeaveMatchSignal(LeaveMatchScenario.ServerShutdown, null, null, null);
-						continue;
+						Global.leaveMatchSignal = new LeaveMatchSignal(LeaveMatchScenario.ServerShutdown, null, null);
 					}
-					if (nextMatchScm == null)
+					else
 					{
-						nextMatchScm = new SelectCharacterMenu(playerData);
+						Global.leaveMatchSignal = new LeaveMatchSignal(LeaveMatchScenario.Rejoin, server, null);
 					}
-					Global.leaveMatchSignal = new LeaveMatchSignal(LeaveMatchScenario.Rejoin, server, null, nextMatchScm);
 				}
 				else
 				{
@@ -1561,10 +1570,15 @@ public class Level
 			for (int j = bufferedDestroyActors.Count - 1; j >= 0; j--)
 			{
 				BufferedDestroyActor bufferedDestroyedActor = bufferedDestroyActors[j];
+				bufferedDestroyedActor.time += Global.spf;
 				Actor actor = getActorByNetId(bufferedDestroyedActor.netId);
 				if (actor != null)
 				{
 					actor.destroySelf(bufferedDestroyedActor.destroySprite, bufferedDestroyedActor.destroySound, rpc: true);
+					bufferedDestroyActors.RemoveAt(j);
+				}
+				else if (bufferedDestroyedActor.time > 5f)
+				{
 					bufferedDestroyActors.RemoveAt(j);
 				}
 			}
@@ -1796,14 +1810,14 @@ public class Level
 					RenderTexture prevRT = Global.srtBuffer2;
 					RenderTexture currentRT = Global.srtBuffer1;
 					List<Shader> shaders = chargedCrystalHunters.Select((CrystalHunterCharged c) => c.timeSlowShader).ToList();
-					for (int j = 0; j < shaders.Count; j++)
+					for (int k = 0; k < shaders.Count; k++)
 					{
-						prevRT = ((j % 2 == 1) ? Global.srtBuffer1 : Global.srtBuffer2);
-						currentRT = ((j % 2 == 0) ? Global.srtBuffer1 : Global.srtBuffer2);
-						SFML.Graphics.Sprite bufferSprite = ((j == 0) ? new SFML.Graphics.Sprite(srt.Texture) : new SFML.Graphics.Sprite(prevRT.Texture));
+						prevRT = ((k % 2 == 1) ? Global.srtBuffer1 : Global.srtBuffer2);
+						currentRT = ((k % 2 == 0) ? Global.srtBuffer1 : Global.srtBuffer2);
+						SFML.Graphics.Sprite bufferSprite = ((k == 0) ? new SFML.Graphics.Sprite(srt.Texture) : new SFML.Graphics.Sprite(prevRT.Texture));
 						currentRT.Clear(new Color(0, 0, 0, 0));
 						currentRT.Display();
-						RenderStates renderStates = new RenderStates(shaders[j]);
+						RenderStates renderStates = new RenderStates(shaders[k]);
 						currentRT.Draw(bufferSprite, renderStates);
 					}
 					SFML.Graphics.Sprite sprite2 = new SFML.Graphics.Sprite(currentRT.Texture);
@@ -1841,16 +1855,16 @@ public class Level
 		if (Global.showGridHitboxes)
 		{
 			int gridItemCount = 0;
-			for (int k = 0; k < grid.Count; k++)
+			for (int j = 0; j < grid.Count; j++)
 			{
-				for (int l = 0; l < grid[k].Count; l++)
+				for (int l = 0; l < grid[j].Count; l++)
 				{
-					if (grid[k][l].Count > 0)
+					if (grid[j][l].Count > 0)
 					{
-						gridItemCount += grid[k][l].Count;
-						DrawWrappers.DrawRect(l * 50, k * 50, 50 + l * 50, 50 + k * 50, filled: true, new Color(0, byte.MaxValue, 0, 128), 1f, 1000100L, isWorldPos: true, Color.Magenta);
-						Helpers.drawTextStd("i:" + k + ",j:" + l, (float)(l * 50) - Global.level.camX / (float)Global.viewSize, (float)(10 + k * 50) - Global.level.camY / (float)Global.viewSize, Alignment.Left, outline: true, 18u);
-						Helpers.drawTextStd("count:" + grid[k][l].Count, (float)(l * 50) - Global.level.camX / (float)Global.viewSize, (float)(k * 50) - Global.level.camY / (float)Global.viewSize, Alignment.Left, outline: true, 18u);
+						gridItemCount += grid[j][l].Count;
+						DrawWrappers.DrawRect(l * 50, j * 50, 50 + l * 50, 50 + j * 50, filled: true, new Color(0, byte.MaxValue, 0, 128), 1f, 1000100L, isWorldPos: true, Color.Magenta);
+						Helpers.drawTextStd("i:" + j + ",j:" + l, (float)(l * 50) - Global.level.camX / (float)Global.viewSize, (float)(10 + j * 50) - Global.level.camY / (float)Global.viewSize, Alignment.Left, outline: true, 18u);
+						Helpers.drawTextStd("count:" + grid[j][l].Count, (float)(l * 50) - Global.level.camX / (float)Global.viewSize, (float)(j * 50) - Global.level.camY / (float)Global.viewSize, Alignment.Left, outline: true, 18u);
 					}
 				}
 			}
@@ -2614,6 +2628,33 @@ public class Level
 		return null;
 	}
 
+	public List<CollideData> checkCollisionsActor(Actor actor, float incX, float incY, Point? vel = null)
+	{
+		List<CollideData> collideDatas = new List<CollideData>();
+		if (actor.collider == null || actor.collider.isTrigger)
+		{
+			return collideDatas;
+		}
+		Shape actorShape = actor.collider.shape.clone(incX, incY);
+		foreach (GameObject go in getGameObjectsInSameCell(actorShape))
+		{
+			if (go == actor || go.collider == null)
+			{
+				continue;
+			}
+			bool isTrigger = shouldTrigger(actor, go, new Point(incX, incY));
+			if (!isTrigger)
+			{
+				HitData hitData = actorShape.intersectsShape(go.collider.shape, vel);
+				if (hitData != null)
+				{
+					collideDatas.Add(new CollideData(go.collider, vel, isTrigger, go, hitData));
+				}
+			}
+		}
+		return collideDatas;
+	}
+
 	public List<CollideData> getTriggerList(Actor actor, float incX, float incY, Point? vel = null, params Type[] classTypes)
 	{
 		List<CollideData> triggers = new List<CollideData>();
@@ -2941,5 +2982,21 @@ public class Level
 		{
 			musicSource.destroy();
 		}
+	}
+
+	public int getGridCount()
+	{
+		int gridItemCount = 0;
+		for (int i = 0; i < grid.Count; i++)
+		{
+			for (int j = 0; j < grid[i].Count; j++)
+			{
+				if (grid[i][j].Count > 0)
+				{
+					gridItemCount += grid[i][j].Count;
+				}
+			}
+		}
+		return gridItemCount;
 	}
 }

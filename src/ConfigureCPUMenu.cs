@@ -71,10 +71,15 @@ public class ConfigureCPUMenu : IMainMenu
 				cpuData.charNum = charSelections[cpuData.uiSelectedCharIndex].mappedCharNum;
 				cpuData.armorSet = charSelections[cpuData.uiSelectedCharIndex].mappedCharArmor;
 				cpuData.isRandom = charSelections[cpuData.uiSelectedCharIndex].name == "Random";
-			}, delegate(Point pos)
+			}, delegate(Point pos, int index)
 			{
-				Helpers.drawTextStd("CPU" + (iCopy + 1), pos.x - 40f, pos.y, Alignment.Left, outline: true, 24u, Color.White);
-				Helpers.drawTextStd("Character: " + charSelections[cpuData.uiSelectedCharIndex].name, pos.x, pos.y, Alignment.Left, outline: true, 24u, Color.White);
+				Helpers.drawTextStd(TCat.Title, "CPU" + (iCopy + 1), pos.x - 40f, pos.y, Alignment.Left, outline: true, 24u, Color.White);
+				string textStr2 = "Character: " + charSelections[cpuData.uiSelectedCharIndex].name;
+				float x2 = pos.x;
+				float y2 = pos.y;
+				Color? color2 = Color.White;
+				bool selected2 = index == selectArrowPosY;
+				Helpers.drawTextStd(TCat.Option, textStr2, x2, y2, Alignment.Left, outline: true, 24u, color2, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected2);
 			}));
 			if (!isTeamMode)
 			{
@@ -83,7 +88,7 @@ public class ConfigureCPUMenu : IMainMenu
 			menuOptions.Add(new MenuOption(60, currentY += 10, delegate
 			{
 				Helpers.menuLeftRightInc(ref cpuData.alliance, -1, 1);
-			}, delegate(Point pos)
+			}, delegate(Point pos, int index)
 			{
 				string text = "auto";
 				if (cpuData.alliance == 0)
@@ -94,29 +99,19 @@ public class ConfigureCPUMenu : IMainMenu
 				{
 					text = "red";
 				}
-				Helpers.drawTextStd("Team: " + text, pos.x, pos.y, Alignment.Left, outline: true, 24u, Color.White);
+				string textStr = "Team: " + text;
+				float x = pos.x;
+				float y = pos.y;
+				Color? color = Color.White;
+				bool selected = index == selectArrowPosY;
+				Helpers.drawTextStd(TCat.Option, textStr, x, y, Alignment.Left, outline: true, 24u, color, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected);
 			}));
 		}
 	}
 
 	public void update()
 	{
-		if (Global.input.isPressedMenu("menuup"))
-		{
-			selectArrowPosY--;
-			if (selectArrowPosY < 0)
-			{
-				selectArrowPosY = 0;
-			}
-		}
-		else if (Global.input.isPressedMenu("menudown"))
-		{
-			selectArrowPosY++;
-			if (selectArrowPosY > menuOptions.Count - 1)
-			{
-				selectArrowPosY = menuOptions.Count - 1;
-			}
-		}
+		Helpers.menuUpDown(ref selectArrowPosY, 0, menuOptions.Count - 1);
 		menuOptions[selectArrowPosY].update();
 		if (Global.input.isPressedMenu("menuback"))
 		{
@@ -132,14 +127,16 @@ public class ConfigureCPUMenu : IMainMenu
 		}
 		else
 		{
-			DrawWrappers.DrawRect(5f, 5f, 293f, 219f, filled: true, new Color(32, 32, 32, 224), 0f, 1000200L, isWorldPos: false);
+			DrawWrappers.DrawRect(5f, 5f, 293f, 219f, filled: true, Helpers.MenuBgColor, 0f, 1000200L, isWorldPos: false);
 		}
-		Helpers.drawTextStd("Configure CPU players", Global.halfScreenW, 15f, Alignment.Center, outline: true, 48u);
+		Helpers.drawTextStd(TCat.Title, "Configure CPU players", Global.halfScreenW, 7f, Alignment.Center, outline: true, 48u);
 		DrawWrappers.DrawTextureHUD(Global.textures["cursor"], menuOptions[0].pos.x - 10f, menuOptions[selectArrowPosY].pos.y - 1f);
+		int i = 0;
 		foreach (MenuOption menuOption in menuOptions)
 		{
-			menuOption.render(menuOption.pos);
+			menuOption.render(menuOption.pos, i);
+			i++;
 		}
-		Helpers.drawTextStd(Helpers.controlText("[Left/Right: Change, [Z]: Back]"), 149f, 210f, Alignment.Center, outline: true, 24u);
+		Helpers.drawTextStd(TCat.BotHelp, "Left/Right: Change, [Z]: Back", 149f, 210f, Alignment.Center, outline: true, 24u);
 	}
 }

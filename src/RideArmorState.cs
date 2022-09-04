@@ -53,7 +53,7 @@ public class RideArmorState
 
 	public virtual void onExit(RideArmorState newState)
 	{
-		if (!(newState is RAJump) && !(newState is RAFall) && !(newState is RADash))
+		if (!(newState is RAJump) && !(newState is RAFall) && !(newState is RADash) && !(newState is RAGoliathShoot))
 		{
 			rideArmor.isDashing = false;
 		}

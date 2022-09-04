@@ -6,7 +6,7 @@ public class MechFrogStompShockwave : Projectile
 		: base(weapon, pos, xDir, 0f, 0f, player, "groundpound_explosion", 0, 1f, netProjId, player.ownedByLocalPlayer)
 	{
 		maxTime = 0.75f;
-		projId = 129;
+		projId = 143;
 		yScale = 0.5f;
 		destroyOnHit = false;
 		shouldShieldBlock = false;

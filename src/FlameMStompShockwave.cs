@@ -6,7 +6,7 @@ public class FlameMStompShockwave : Projectile
 		: base(weapon, pos, xDir, 0f, 0f, player, "flamem_proj_shockwave", 0, 1f, netProjId, player.ownedByLocalPlayer)
 	{
 		maxTime = 0.75f;
-		projId = 221;
+		projId = 248;
 		destroyOnHit = false;
 		shouldShieldBlock = false;
 		shouldVortexSuck = false;

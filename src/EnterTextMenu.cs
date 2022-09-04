@@ -50,7 +50,7 @@ public class EnterTextMenu : IMainMenu
 		Helpers.drawTextStd(text, xPos, 20f + top);
 		if (blinkTime >= 0.5f)
 		{
-			float width = Helpers.measureTextStd(text).x;
+			float width = Helpers.measureTextStd(TCat.Default, text).x;
 			Helpers.drawTextStd("<", xPos + width + 3f, 20f + top);
 		}
 		Helpers.drawTextStd("Press Enter to continue", 149f, 40f + top, Alignment.Center);

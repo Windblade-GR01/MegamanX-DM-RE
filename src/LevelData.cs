@@ -503,7 +503,7 @@ public class LevelData
 	{
 		if (name == "japetribute_1v1")
 		{
-			return "";
+			return "japetribute_1v1";
 		}
 		if (isCustomMap)
 		{

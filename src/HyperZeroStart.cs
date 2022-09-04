@@ -8,6 +8,8 @@ public class HyperZeroStart : CharState
 
 	public float time;
 
+	private Anim drWilyAnim;
+
 	public HyperZeroStart()
 		: base("hyper_start", "", "", "")
 	{
@@ -60,6 +62,9 @@ public class HyperZeroStart : CharState
 			}
 			else
 			{
+				drWilyAnim = new Anim(character.pos.addxy(30 * character.xDir, -30f), "drwily", -character.xDir, base.player.getNextActorNetId(), destroyOnEnd: false, sendRpc: true);
+				drWilyAnim.fadeIn = true;
+				drWilyAnim.blink = true;
 				character.player.awakenedScrapEnd = character.player.scrap - 10;
 			}
 			character.hyperZeroUsed = true;
@@ -72,6 +77,7 @@ public class HyperZeroStart : CharState
 	{
 		base.onExit(newState);
 		character.useGravity = true;
+		drWilyAnim?.destroySelf();
 		if (character != null)
 		{
 			character.invulnTime = 0.5f;

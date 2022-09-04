@@ -55,6 +55,9 @@ public class ServerPlayer
 	[JsonIgnore]
 	public NetConnection connection;
 
+	[JsonIgnore]
+	public bool alreadyAutobalanced;
+
 	public ServerPlayer()
 	{
 	}

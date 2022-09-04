@@ -2,7 +2,7 @@ namespace MMXOnline;
 
 public class NovaStrike : Weapon
 {
-	public const float ammoUsage = 8f;
+	public const float ammoUsage = 16f;
 
 	public NovaStrike(Player player)
 	{
@@ -31,11 +31,11 @@ public class NovaStrike : Weapon
 		{
 			return 0f;
 		}
-		return 8f;
+		return 16f;
 	}
 
 	public override bool canShoot(int chargeLevel, Player player)
 	{
-		return ammo >= (player.hasChip(3) ? 4f : 8f);
+		return ammo >= (player.hasChip(3) ? 8f : 16f);
 	}
 }

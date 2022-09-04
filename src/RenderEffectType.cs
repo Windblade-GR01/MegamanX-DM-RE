@@ -13,5 +13,7 @@ public enum RenderEffectType
 	GreenShadow,
 	StockedSaber,
 	BoomerKTrail,
-	SpeedDevilTrail
+	SpeedDevilTrail,
+	StealthModeBlue,
+	StealthModeRed
 }

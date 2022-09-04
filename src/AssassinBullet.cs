@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -13,7 +12,7 @@ public class AssassinBullet : AxlWeapon
 		flashSprite = "axl_pistol_flash_charged";
 		chargedFlashSprite = "axl_pistol_flash_charged";
 		shootSounds = new List<string> { "assassinate", "assassinate", "assassinate", "assassinate" };
-		index = 108;
+		index = 119;
 		weaponBarBaseIndex = 28;
 		weaponBarIndex = 28;
 		weaponSlotIndex = 47;
@@ -28,17 +27,16 @@ public class AssassinBullet : AxlWeapon
 
 	public override void axlGetProjectile(Weapon weapon, Point bulletPos, int xDir, Player player, float angle, IDamagable target, Character headshotTarget, Point cursorPos, int chargeLevel, ushort netId)
 	{
-		Point bulletDir = Point.createFromAngle(angle);
-		RaycastHitData hitData = player.character.getFirstHitPos(150f);
-		AssassinBulletProj bullet = new AssassinBulletProj(weapon, bulletPos, hitData.hitPos, xDir, player, bulletDir, angle, target, headshotTarget, netId);
-		bullet.applyDamage(hitData.hitGos.ElementAtOrDefault(0), hitData.isHeadshot);
+		if (player.assassinHitPos == null)
+		{
+			player.assassinHitPos = player.character.getFirstHitPos(150f);
+		}
+		AssassinBulletProj bullet = new AssassinBulletProj(weapon, bulletPos, player.assassinHitPos.hitPos, xDir, player, target, headshotTarget, netId);
+		bullet.applyDamage(player.assassinHitPos.hitGos.ElementAtOrDefault(0), player.assassinHitPos.isHeadshot);
 		if (player.ownedByLocalPlayer)
 		{
 			new AssassinBulletTrailAnim(bulletPos, bullet);
-			byte[] xBytes = BitConverter.GetBytes(bulletPos.x);
-			byte[] yBytes = BitConverter.GetBytes(bulletPos.y);
-			byte[] netIdBytes = BitConverter.GetBytes(netId);
-			Global.serverClient?.rpc(RPC.axlShoot, (byte)player.id, (byte)bullet.projId, netIdBytes[0], netIdBytes[1], xBytes[0], xBytes[1], xBytes[2], xBytes[3], yBytes[0], yBytes[1], yBytes[2], yBytes[3], Helpers.dirToByte(xDir), Helpers.angleToByte(angle));
+			RPC.axlShoot.sendRpc(player.id, bullet.projId, netId, bulletPos, xDir, angle);
 		}
 	}
 }

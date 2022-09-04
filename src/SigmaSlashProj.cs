@@ -9,7 +9,7 @@ public class SigmaSlashProj : Projectile
 		destroyOnHit = false;
 		shouldShieldBlock = false;
 		maxTime = 0.1f;
-		projId = 187;
+		projId = 214;
 		if (rpc)
 		{
 			rpcCreate(pos, player, netProjId, xDir);

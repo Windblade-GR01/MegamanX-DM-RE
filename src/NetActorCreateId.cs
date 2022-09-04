@@ -15,5 +15,9 @@ public enum NetActorCreateId
 	FlameMammoth,
 	Velguarder,
 	WolfSigmaHead,
-	WolfSigmaHand
+	WolfSigmaHand,
+	LargeHealth,
+	SmallHealth,
+	LargeAmmo,
+	SmallAmmo
 }

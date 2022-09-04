@@ -44,22 +44,7 @@ public class UpgradeArmorMenu : IMainMenu
 				Global.playSound("ching");
 			}
 		}
-		if (Global.input.isPressedMenu("menuup"))
-		{
-			selectArrowPosY--;
-			if (selectArrowPosY < 0)
-			{
-				selectArrowPosY = 3;
-			}
-		}
-		else if (Global.input.isPressedMenu("menudown"))
-		{
-			selectArrowPosY++;
-			if (selectArrowPosY > 3)
-			{
-				selectArrowPosY = 0;
-			}
-		}
+		Helpers.menuUpDown(ref selectArrowPosY, 0, 3);
 		if (Global.input.isPressedMenu("menuleft"))
 		{
 			xGame--;
@@ -341,31 +326,31 @@ public class UpgradeArmorMenu : IMainMenu
 	public void render()
 	{
 		_ = level.gameMode;
-		DrawWrappers.DrawRect(5f, 5f, 293f, 219f, filled: true, new Color(32, 32, 32, 224), 0f, 1000200L, isWorldPos: false);
-		Helpers.drawTextStd($"Upgrade Armor(MMX{xGame})", 149f, 8f, Alignment.Center, outline: true, 48u);
+		DrawWrappers.DrawRect(5f, 5f, 293f, 219f, filled: true, Helpers.MenuBgColor, 0f, 1000200L, isWorldPos: false);
+		Helpers.drawTextStd(TCat.Title, $"Upgrade Armor(MMX{xGame})", 149f, 8f, Alignment.Center, outline: true, 48u);
 		Helpers.drawTextStd("Scrap: " + mainPlayer.scrap, 149f, 25f, Alignment.Center, outline: true, 24u);
 		if (Global.frameCount % 60 < 30)
 		{
 			if (xGame == 1)
 			{
-				Helpers.drawTextStd(">", 279f, Global.halfScreenH, Alignment.Center, outline: true, 32u);
-				Helpers.drawTextStd("X2", 279f, Global.halfScreenH + 15, Alignment.Center, outline: true, 20u);
-				Helpers.drawTextStd("<", 12f, Global.halfScreenH, Alignment.Center, outline: true, 32u);
-				Helpers.drawTextStd("Items", 12f, Global.halfScreenH + 15, Alignment.Center, outline: true, 20u);
+				Helpers.drawTextStd(TCat.Option, ">", 279f, Global.halfScreenH, Alignment.Center, outline: true, 32u);
+				Helpers.drawTextStd(TCat.Option, "X2", 279f, Global.halfScreenH + 15, Alignment.Center, outline: true, 20u);
+				Helpers.drawTextStd(TCat.Option, "<", 12f, Global.halfScreenH, Alignment.Center, outline: true, 32u);
+				Helpers.drawTextStd(TCat.Option, "Items", 12f, Global.halfScreenH + 15, Alignment.Center, outline: true, 20u);
 			}
 			else if (xGame == 2)
 			{
-				Helpers.drawTextStd(">", 279f, Global.halfScreenH, Alignment.Center, outline: true, 32u);
-				Helpers.drawTextStd("X3", 279f, Global.halfScreenH + 15, Alignment.Center, outline: true, 20u);
-				Helpers.drawTextStd("<", 12f, Global.halfScreenH, Alignment.Center, outline: true, 32u);
-				Helpers.drawTextStd("X1", 12f, Global.halfScreenH + 15, Alignment.Center, outline: true, 20u);
+				Helpers.drawTextStd(TCat.Option, ">", 279f, Global.halfScreenH, Alignment.Center, outline: true, 32u);
+				Helpers.drawTextStd(TCat.Option, "X3", 279f, Global.halfScreenH + 15, Alignment.Center, outline: true, 20u);
+				Helpers.drawTextStd(TCat.Option, "<", 12f, Global.halfScreenH, Alignment.Center, outline: true, 32u);
+				Helpers.drawTextStd(TCat.Option, "X1", 12f, Global.halfScreenH + 15, Alignment.Center, outline: true, 20u);
 			}
 			else if (xGame == 3)
 			{
-				Helpers.drawTextStd("<", 12f, Global.halfScreenH, Alignment.Center, outline: true, 32u);
-				Helpers.drawTextStd("X2", 12f, Global.halfScreenH + 15, Alignment.Center, outline: true, 20u);
-				Helpers.drawTextStd(">", 279f, Global.halfScreenH, Alignment.Center, outline: true, 32u);
-				Helpers.drawTextStd("Items", 279f, Global.halfScreenH + 15, Alignment.Center, outline: true, 20u);
+				Helpers.drawTextStd(TCat.Option, "<", 12f, Global.halfScreenH, Alignment.Center, outline: true, 32u);
+				Helpers.drawTextStd(TCat.Option, "X2", 12f, Global.halfScreenH + 15, Alignment.Center, outline: true, 20u);
+				Helpers.drawTextStd(TCat.Option, ">", 279f, Global.halfScreenH, Alignment.Center, outline: true, 32u);
+				Helpers.drawTextStd(TCat.Option, "Items", 279f, Global.halfScreenH + 15, Alignment.Center, outline: true, 20u);
 			}
 		}
 		Global.sprites["menu_xdefault"].drawToHUD(0, 220f, 120f);
@@ -445,12 +430,17 @@ public class UpgradeArmorMenu : IMainMenu
 		{
 			optionPos = optionPos4;
 		}
-		float yOff = ((xGame == 3 && mainPlayer.hasAllX3Armor()) ? 10 : 0);
+		float yOff = ((xGame == 3 && mainPlayer.hasAllX3Armor()) ? 9 : (-1));
 		Global.sprites["cursor"].drawToHUD(0, optionPos1.x - 8f, optionPos.y + 4f + yOff);
 		Color grayColor = new Color(128, 128, 128);
+		bool showChips = mainPlayer.hasAllX3Armor() && xGame == 3;
 		Color headPartColor = ((mainPlayer.helmetArmorNum == xGame) ? grayColor : Color.White);
 		Color headMessageColor = ((mainPlayer.helmetArmorNum == xGame) ? grayColor : ((!mainPlayer.isHeadArmorPurchased(xGame) && mainPlayer.scrap < 1) ? Color.Red : ((!mainPlayer.isHeadArmorPurchased(xGame)) ? Color.Green : Color.White)));
-		Helpers.drawTextStd("Head Parts", optionPos1.x, optionPos1.y, Alignment.Left, outline: true, 24u, headPartColor);
+		float x = optionPos1.x;
+		float y = optionPos1.y;
+		Color? color = headPartColor;
+		bool selected = selectArrowPosY == 0 && !showChips;
+		Helpers.drawTextStd(TCat.Option, "Head Parts", x, y, Alignment.Left, outline: true, 24u, color, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected);
 		Helpers.drawTextStd(getHeadArmorMessage(), optionPos1.x + 57f, optionPos1.y, Alignment.Left, outline: true, 24u, headMessageColor);
 		Helpers.drawTextStd(" -----------", optionPos1.x + 114f, optionPos1.y, Alignment.Left, outline: true, 24u, headPartColor);
 		if (xGame == 1)
@@ -465,7 +455,11 @@ public class UpgradeArmorMenu : IMainMenu
 		{
 			if (mainPlayer.hasAllX3Armor())
 			{
-				Helpers.drawTextStd("ENHANCEMENT CHIP", optionPos1.x + 5f, optionPos1.y + 11f, Alignment.Left, outline: true, 18u, mainPlayer.hasChip(2) ? grayColor : Color.White);
+				float x2 = optionPos1.x + 5f;
+				float y2 = optionPos1.y + 11f;
+				Color? color2 = (mainPlayer.hasChip(2) ? grayColor : Color.White);
+				selected = selectArrowPosY == 0;
+				Helpers.drawTextStd(TCat.Option, "ENHANCEMENT CHIP", x2, y2, Alignment.Left, outline: true, 18u, color2, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected);
 				Helpers.drawTextStd("Slowly regenerate health.", optionPos1.x + 5f, optionPos1.y + 19f, Alignment.Left, outline: true, 18u, mainPlayer.hasChip(2) ? grayColor : Color.White);
 			}
 			else
@@ -475,7 +469,11 @@ public class UpgradeArmorMenu : IMainMenu
 		}
 		Color bodyPartColor = ((mainPlayer.bodyArmorNum == xGame) ? grayColor : Color.White);
 		Color bodyMessageColor = ((mainPlayer.bodyArmorNum == xGame) ? grayColor : ((!mainPlayer.isBodyArmorPurchased(xGame) && mainPlayer.scrap < 3) ? Color.Red : ((!mainPlayer.isBodyArmorPurchased(xGame)) ? Color.Green : Color.White)));
-		Helpers.drawTextStd("Body Parts", optionPos2.x, optionPos2.y, Alignment.Left, outline: true, 24u, bodyPartColor);
+		float x3 = optionPos2.x;
+		float y3 = optionPos2.y;
+		Color? color3 = bodyPartColor;
+		selected = selectArrowPosY == 1 && !showChips;
+		Helpers.drawTextStd(TCat.Option, "Body Parts", x3, y3, Alignment.Left, outline: true, 24u, color3, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected);
 		Helpers.drawTextStd(getBodyArmorMessage(), optionPos2.x + 57f, optionPos2.y, Alignment.Left, outline: true, 24u, bodyMessageColor);
 		Helpers.drawTextStd(" -----------", optionPos2.x + 114f, optionPos2.y, Alignment.Left, outline: true, 24u, bodyPartColor);
 		if (xGame == 1)
@@ -491,7 +489,11 @@ public class UpgradeArmorMenu : IMainMenu
 		{
 			if (mainPlayer.hasAllX3Armor())
 			{
-				Helpers.drawTextStd("ENHANCEMENT CHIP", optionPos2.x + 5f, optionPos2.y + 11f, Alignment.Left, outline: true, 18u, mainPlayer.hasChip(1) ? grayColor : Color.White);
+				float x4 = optionPos2.x + 5f;
+				float y4 = optionPos2.y + 11f;
+				Color? color4 = (mainPlayer.hasChip(1) ? grayColor : Color.White);
+				selected = selectArrowPosY == 1;
+				Helpers.drawTextStd(TCat.Option, "ENHANCEMENT CHIP", x4, y4, Alignment.Left, outline: true, 18u, color4, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected);
 				Helpers.drawTextStd("Improves barrier defense.", optionPos2.x + 5f, optionPos2.y + 19f, Alignment.Left, outline: true, 18u, mainPlayer.hasChip(1) ? grayColor : Color.White);
 			}
 			else
@@ -501,7 +503,11 @@ public class UpgradeArmorMenu : IMainMenu
 		}
 		Color armPartColor = ((mainPlayer.armArmorNum == xGame) ? grayColor : Color.White);
 		Color armMessageColor = ((mainPlayer.armArmorNum == xGame) ? grayColor : ((!mainPlayer.isArmArmorPurchased(xGame) && mainPlayer.scrap < 4) ? Color.Red : ((!mainPlayer.isArmArmorPurchased(xGame)) ? Color.Green : Color.White)));
-		Helpers.drawTextStd("Arm Parts", optionPos3.x, optionPos3.y, Alignment.Left, outline: true, 24u, armPartColor);
+		float x5 = optionPos3.x;
+		float y5 = optionPos3.y;
+		Color? color5 = armPartColor;
+		selected = selectArrowPosY == 2 && !showChips;
+		Helpers.drawTextStd(TCat.Option, "Arm Parts", x5, y5, Alignment.Left, outline: true, 24u, color5, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected);
 		Helpers.drawTextStd(getArmArmorMessage(), optionPos3.x + 57f, optionPos3.y, Alignment.Left, outline: true, 24u, armMessageColor);
 		Helpers.drawTextStd(" -------", optionPos3.x + 114f, optionPos3.y, Alignment.Left, outline: true, 24u, armPartColor);
 		if (xGame == 1)
@@ -516,7 +522,11 @@ public class UpgradeArmorMenu : IMainMenu
 		{
 			if (mainPlayer.hasAllX3Armor())
 			{
-				Helpers.drawTextStd("ENHANCEMENT CHIP", optionPos3.x + 5f, optionPos3.y + 11f, Alignment.Left, outline: true, 18u, mainPlayer.hasChip(3) ? grayColor : Color.White);
+				float x6 = optionPos3.x + 5f;
+				float y6 = optionPos3.y + 11f;
+				Color? color6 = (mainPlayer.hasChip(3) ? grayColor : Color.White);
+				selected = selectArrowPosY == 2;
+				Helpers.drawTextStd(TCat.Option, "ENHANCEMENT CHIP", x6, y6, Alignment.Left, outline: true, 18u, color6, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected);
 				Helpers.drawTextStd("Reduce ammo usage by half.", optionPos3.x + 5f, optionPos3.y + 19f, Alignment.Left, outline: true, 18u, mainPlayer.hasChip(3) ? grayColor : Color.White);
 			}
 			else
@@ -527,7 +537,11 @@ public class UpgradeArmorMenu : IMainMenu
 		}
 		Color bootsPartColor = ((mainPlayer.bootsArmorNum == xGame) ? grayColor : Color.White);
 		Color bootsMessageColor = ((mainPlayer.bootsArmorNum == xGame) ? grayColor : ((!mainPlayer.isBootsArmorPurchased(xGame) && mainPlayer.scrap < 2) ? Color.Red : ((!mainPlayer.isBootsArmorPurchased(xGame)) ? Color.Green : Color.White)));
-		Helpers.drawTextStd("Foot Parts", optionPos4.x, optionPos4.y, Alignment.Left, outline: true, 24u, bootsPartColor);
+		float x7 = optionPos4.x;
+		float y7 = optionPos4.y;
+		Color? color7 = bootsPartColor;
+		selected = selectArrowPosY == 3 && !showChips;
+		Helpers.drawTextStd(TCat.Option, "Foot Parts", x7, y7, Alignment.Left, outline: true, 24u, color7, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected);
 		Helpers.drawTextStd(getBootsArmorMessage(), optionPos4.x + 57f, optionPos4.y, Alignment.Left, outline: true, 24u, bootsMessageColor);
 		Helpers.drawTextStd(" --------", optionPos4.x + 114f, optionPos4.y, Alignment.Left, outline: true, 24u, bootsPartColor);
 		if (xGame == 1)
@@ -542,7 +556,11 @@ public class UpgradeArmorMenu : IMainMenu
 		{
 			if (mainPlayer.hasAllX3Armor())
 			{
-				Helpers.drawTextStd("ENHANCEMENT CHIP", optionPos4.x + 5f, optionPos4.y + 11f, Alignment.Left, outline: true, 18u, mainPlayer.hasChip(0) ? grayColor : Color.White);
+				float x8 = optionPos4.x + 5f;
+				float y8 = optionPos4.y + 11f;
+				Color? color8 = (mainPlayer.hasChip(0) ? grayColor : Color.White);
+				selected = selectArrowPosY == 3;
+				Helpers.drawTextStd(TCat.Option, "ENHANCEMENT CHIP", x8, y8, Alignment.Left, outline: true, 18u, color8, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected);
 				Helpers.drawTextStd("Dash twice in the air.", optionPos4.x + 5f, optionPos4.y + 19f, Alignment.Left, outline: true, 18u, mainPlayer.hasChip(0) ? grayColor : Color.White);
 			}
 			else
@@ -578,11 +596,11 @@ public class UpgradeArmorMenu : IMainMenu
 		if (!string.IsNullOrEmpty(specialText))
 		{
 			float yPos = Global.halfScreenH + 25;
-			DrawWrappers.DrawRect(5f, yPos, 293f, yPos + 30f, filled: true, new Color(32, 32, 32, 224), 0f, 1000200L, isWorldPos: false);
-			Helpers.drawTextStd(Helpers.controlText(specialText), Global.halfScreenW, yPos + 11f, Alignment.Center, outline: true, 24u, null, null, Text.Styles.Regular, null, matchAlliance: true);
+			DrawWrappers.DrawRect(5f, yPos, 293f, yPos + 30f, filled: true, Helpers.MenuBgColor, 0f, 1000200L, isWorldPos: false);
+			Helpers.drawTextStd(TCat.Option, Helpers.controlText(specialText).ToUpperInvariant(), Global.halfScreenW, yPos + 11f, Alignment.Center, outline: true, 24u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected: true);
 		}
-		Helpers.drawTextStd(Helpers.controlText("Left/Right: Change Armor Set"), Global.halfScreenW, 208f, Alignment.Center, outline: true, 16u);
-		Helpers.drawTextStd(Helpers.controlText("[[X]: Upgrade, [C]: Unupgrade, [Z]: Back]"), Global.halfScreenW, 214f, Alignment.Center, outline: true, 16u);
+		Helpers.drawTextStd(Helpers.menuControlText("Left/Right: Change Armor Set"), Global.halfScreenW, 208f, Alignment.Center, outline: true, 16u);
+		Helpers.drawTextStd(Helpers.menuControlText("[X]: Upgrade, [C]: Unupgrade, [Z]: Back"), Global.halfScreenW, 214f, Alignment.Center, outline: true, 16u);
 	}
 
 	public string getHeadArmorMessage()

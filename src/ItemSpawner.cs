@@ -86,19 +86,19 @@ public class ItemSpawner
 				time = 0f;
 				if (itemType == typeof(LargeAmmoPickup))
 				{
-					currentItem = new LargeAmmoPickup(pos.clone(), Global.level.mainPlayer.getNextActorNetId(), ownedByLocalPlayer: true);
+					currentItem = new LargeAmmoPickup(Global.level.mainPlayer, pos.clone(), Global.level.mainPlayer.getNextActorNetId(), ownedByLocalPlayer: true, sendRpc: true);
 				}
 				else if (itemType == typeof(SmallAmmoPickup))
 				{
-					currentItem = new SmallAmmoPickup(pos.clone(), Global.level.mainPlayer.getNextActorNetId(), ownedByLocalPlayer: true);
+					currentItem = new SmallAmmoPickup(Global.level.mainPlayer, pos.clone(), Global.level.mainPlayer.getNextActorNetId(), ownedByLocalPlayer: true, sendRpc: true);
 				}
 				else if (itemType == typeof(LargeHealthPickup))
 				{
-					currentItem = new LargeHealthPickup(pos.clone(), Global.level.mainPlayer.getNextActorNetId(), ownedByLocalPlayer: true);
+					currentItem = new LargeHealthPickup(Global.level.mainPlayer, pos.clone(), Global.level.mainPlayer.getNextActorNetId(), ownedByLocalPlayer: true, sendRpc: true);
 				}
 				else if (itemType == typeof(SmallHealthPickup))
 				{
-					currentItem = new SmallHealthPickup(pos.clone(), Global.level.mainPlayer.getNextActorNetId(), ownedByLocalPlayer: true);
+					currentItem = new SmallHealthPickup(Global.level.mainPlayer, pos.clone(), Global.level.mainPlayer.getNextActorNetId(), ownedByLocalPlayer: true, sendRpc: true);
 				}
 			}
 		}

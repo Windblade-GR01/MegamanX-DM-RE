@@ -13,6 +13,10 @@ public class DevConsole
 
 	public static List<Command> commands = new List<Command>
 	{
+		new Command("hitbox", delegate(string[] args)
+		{
+			showOrHideHitboxes(args);
+		}),
 		new Command("dumpnetids", delegate
 		{
 			Helpers.WriteToFile("netIdDump.txt", Global.level.getNetIdDump());
@@ -52,6 +56,18 @@ public class DevConsole
 		new Command("checksum", delegate
 		{
 			printChecksum();
+		}),
+		new Command("dna", delegate(string[] args)
+		{
+			addDnaCore(args);
+		}),
+		new Command("timeleft", delegate
+		{
+			Global.level.gameMode.remainingTime = 5f;
+		}),
+		new Command("subtank", delegate(string[] args)
+		{
+			fillSubtank(args);
 		}),
 		new Command("aiattack", delegate
 		{
@@ -196,6 +212,37 @@ public class DevConsole
 		{
 			log(Global.level.levelData.checksum);
 		}
+	}
+
+	public static void addDnaCore(string[] args)
+	{
+		int count = 10;
+		if (args.Length != 0)
+		{
+			count = int.Parse(args[0]);
+		}
+		for (int i = 0; i < count; i++)
+		{
+			Character chr = Global.level.players.FirstOrDefault((Player p) => p != Global.level.mainPlayer).character;
+			if (chr != null)
+			{
+				Global.level.mainPlayer.weapons.Add(new DNACore(chr));
+			}
+		}
+	}
+
+	public static void fillSubtank(string[] args)
+	{
+		if (Global.level.mainPlayer.subtanks.Count < 1)
+		{
+			Global.level.mainPlayer.subtanks.Add(new SubTank());
+		}
+		Global.level.mainPlayer.fillSubtank(12f);
+	}
+
+	public static void showOrHideHitboxes(string[] args)
+	{
+		Global.showHitboxes = !Global.showHitboxes;
 	}
 
 	public static void runCommand(string commandStr)

@@ -80,7 +80,7 @@ public class VileRevive : CharState
 		{
 			character.destroyMusicSource();
 		}, 0.75f));
-		drDopplerAnim.destroySelf();
+		drDopplerAnim?.destroySelf();
 		if (character != null)
 		{
 			character.invulnTime = 0.5f;

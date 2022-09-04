@@ -79,9 +79,10 @@ public class Hyouretsuzan : CharState
 		}
 		if (!hitGround)
 		{
-			if (base.player.input.isHeld("jump", base.player))
+			if (base.player.input.isHeld("jump", base.player) && character.quakeBlazerBounces < 2)
 			{
 				character.vel.y = -300f;
+				character.quakeBlazerBounces++;
 			}
 			character.changeState(new Fall(), forceChange: true);
 		}

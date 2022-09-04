@@ -22,10 +22,20 @@ public class RocketPunchProj : Projectile
 
 	public RocketPunch rocketPunchWeapon;
 
-	public RocketPunchProj(RocketPunch weapon, Point pos, int xDir, Player player, ushort netProjId, bool rpc = false)
-		: base(weapon, pos, xDir, (weapon.type == 1) ? 600 : 500, 3f, player, weapon.projSprite, 26, 0.5f, netProjId, player.ownedByLocalPlayer)
+	public static float getSpeed(int type)
 	{
-		projId = 123;
+		if (1 == type)
+		{
+			return 600f;
+		}
+		_ = 2;
+		return 500f;
+	}
+
+	public RocketPunchProj(RocketPunch weapon, Point pos, int xDir, Player player, ushort netProjId, bool rpc = false)
+		: base(weapon, pos, xDir, getSpeed(weapon.type), 3f, player, weapon.projSprite, 26, 0.5f, netProjId, player.ownedByLocalPlayer)
+	{
+		projId = 137;
 		this.player = player;
 		shooter = player.character;
 		if (rpc)
@@ -40,19 +50,23 @@ public class RocketPunchProj : Projectile
 		}
 		minTime = 0.2f;
 		maxReverseTime = 0.4f;
+		if (weapon.type == 0)
+		{
+			maxReverseTime = 0.3f;
+		}
 		rocketPunchWeapon = weapon;
+		damager.flinch = 13;
 		if (weapon.type == 1)
 		{
 			damager.damage = 2f;
-			damager.flinch = 13;
 			damager.hitCooldown = 0.1f;
 			maxTime = 0.25f;
 			destroyOnHit = true;
-			projId = 124;
+			projId = 138;
 		}
 		else if (weapon.type == 2)
 		{
-			projId = 125;
+			projId = 139;
 		}
 	}
 

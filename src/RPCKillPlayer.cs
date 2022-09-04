@@ -21,14 +21,18 @@ public class RPCKillPlayer : RPC
 			arguments[4]
 		}, 0);
 		int? weaponIndex = null;
-		int? projId = null;
+		ushort? projId = null;
 		if (arguments.Length >= 6)
 		{
 			weaponIndex = arguments[5];
 		}
 		if (arguments.Length >= 7)
 		{
-			projId = arguments[6];
+			projId = BitConverter.ToUInt16(new byte[2]
+			{
+				arguments[6],
+				arguments[7]
+			}, 0);
 		}
 		Player playerById = Global.level.getPlayerById(victimId);
 		Player killer = ((hasOwnerId == 0) ? null : Global.level.getPlayerById(killerId));

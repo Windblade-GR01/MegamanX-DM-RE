@@ -4,7 +4,7 @@ namespace MMXOnline;
 
 public class InGameMainMenu : IMainMenu
 {
-	public static Point selectArrowPos = new Point(0f, 0f);
+	public static int selectY;
 
 	public Point optionPos1 = new Point(80f, 50f);
 
@@ -20,27 +20,14 @@ public class InGameMainMenu : IMainMenu
 
 	public Point optionPos7 = new Point(80f, 170f);
 
+	public const float startX = 92f;
+
 	public void update()
 	{
-		if (Global.input.isPressedMenu("menuup"))
+		Helpers.menuUpDown(ref selectY, 0, 6);
+		if (Global.input.isPressedMenu("menuselectprimary"))
 		{
-			selectArrowPos.y -= 1f;
-			if (selectArrowPos.y < 0f)
-			{
-				selectArrowPos.y = 6f;
-			}
-		}
-		else if (Global.input.isPressedMenu("menudown"))
-		{
-			selectArrowPos.y += 1f;
-			if (selectArrowPos.y > 6f)
-			{
-				selectArrowPos.y = 0f;
-			}
-		}
-		else if (Global.input.isPressedMenu("menuselectprimary"))
-		{
-			if (selectArrowPos.y == 0f)
+			if (selectY == 0)
 			{
 				if (!isSelWepDisabled())
 				{
@@ -66,7 +53,7 @@ public class InGameMainMenu : IMainMenu
 					}
 				}
 			}
-			else if (selectArrowPos.y == 1f)
+			else if (selectY == 1)
 			{
 				if (isSelArmorDisabled())
 				{
@@ -100,7 +87,7 @@ public class InGameMainMenu : IMainMenu
 					Menu.change(new UpgradeMenu(this));
 				}
 			}
-			else if (selectArrowPos.y == 2f)
+			else if (selectY == 2)
 			{
 				if (!isSelCharDisabled())
 				{
@@ -110,27 +97,27 @@ public class InGameMainMenu : IMainMenu
 					}));
 				}
 			}
-			else if (selectArrowPos.y == 3f)
+			else if (selectY == 3)
 			{
 				if (!isMatchOptionsDisabled())
 				{
 					Menu.change(new MatchOptionsMenu(this));
 				}
 			}
-			else if (selectArrowPos.y == 4f)
+			else if (selectY == 4)
 			{
 				Menu.change(new PreControlMenu(this, inGame: true));
 			}
-			else if (selectArrowPos.y == 5f)
+			else if (selectY == 5)
 			{
 				Menu.change(new PreOptionsMenu(this, inGame: true));
 			}
-			else if (selectArrowPos.y == 6f)
+			else if (selectY == 6)
 			{
 				Menu.change(new ConfirmLeaveMenu(this, "Are you sure you want to leave?", delegate
 				{
 					Global._quickStart = false;
-					Global.leaveMatchSignal = new LeaveMatchSignal(LeaveMatchScenario.LeftManually, null, null, null);
+					Global.leaveMatchSignal = new LeaveMatchSignal(LeaveMatchScenario.LeftManually, null, null);
 				}));
 			}
 		}
@@ -180,17 +167,35 @@ public class InGameMainMenu : IMainMenu
 
 	public void render()
 	{
-		DrawWrappers.DrawRect(5f, 5f, 293f, 219f, filled: true, new Color(32, 32, 32, 224), 0f, 1000200L, isWorldPos: false);
-		Helpers.drawTextStd("Menu", 149f, 20f, Alignment.Center, outline: true, 54u);
-		Global.sprites["cursor"].drawToHUD(0, 70f + selectArrowPos.x, optionPos1.y + 6f + selectArrowPos.y * 20f);
-		Helpers.drawTextStd("Edit Loadout", optionPos1.x, optionPos1.y, Alignment.Left, outline: true, 36u, (!isSelWepDisabled()) ? Color.White : Helpers.Gray);
-		Helpers.drawTextStd("Upgrade Menu", optionPos2.x, optionPos2.y, Alignment.Left, outline: true, 36u, (!isSelArmorDisabled()) ? Color.White : Helpers.Gray);
-		Helpers.drawTextStd("Switch Character", optionPos3.x, optionPos3.y, Alignment.Left, outline: true, 36u, (!isSelCharDisabled()) ? Color.White : Helpers.Gray);
-		Helpers.drawTextStd("Match Options", optionPos4.x, optionPos4.y, Alignment.Left, outline: true, 36u, (!isMatchOptionsDisabled()) ? Color.White : Helpers.Gray);
-		Helpers.drawTextStd("Controls", optionPos5.x, optionPos5.y);
-		Helpers.drawTextStd("Settings", optionPos6.x, optionPos6.y);
-		Helpers.drawTextStd("Leave Match", optionPos7.x, optionPos7.y);
-		Helpers.drawTextStd(Helpers.controlText("[[X]: Choose, [ESC]: Cancel]"), Global.halfScreenW, 200f, Alignment.Center, outline: true, 24u);
+		DrawWrappers.DrawRect(5f, 5f, 293f, 219f, filled: true, Helpers.MenuBgColor, 0f, 1000200L, isWorldPos: false);
+		Helpers.drawTextStd(TCat.Title, "Menu", 149f, 20f, Alignment.Center, outline: true, 48u);
+		Global.sprites["cursor"].drawToHUD(0, 82f, optionPos1.y + 6f + (float)(selectY * 20));
+		float y = optionPos1.y;
+		Color? color = ((!isSelWepDisabled()) ? Color.White : Helpers.Gray);
+		bool selected = selectY == 0;
+		Helpers.drawTextStd(TCat.Option, "Edit Loadout", 92f, y, Alignment.Left, outline: true, 36u, color, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected);
+		float y2 = optionPos2.y;
+		Color? color2 = ((!isSelArmorDisabled()) ? Color.White : Helpers.Gray);
+		selected = selectY == 1;
+		Helpers.drawTextStd(TCat.Option, "Upgrade Menu", 92f, y2, Alignment.Left, outline: true, 36u, color2, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected);
+		float y3 = optionPos3.y;
+		Color? color3 = ((!isSelCharDisabled()) ? Color.White : Helpers.Gray);
+		selected = selectY == 2;
+		Helpers.drawTextStd(TCat.Option, "Switch Character", 92f, y3, Alignment.Left, outline: true, 36u, color3, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected);
+		float y4 = optionPos4.y;
+		Color? color4 = ((!isMatchOptionsDisabled()) ? Color.White : Helpers.Gray);
+		selected = selectY == 3;
+		Helpers.drawTextStd(TCat.Option, "Match Options", 92f, y4, Alignment.Left, outline: true, 36u, color4, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected);
+		float y5 = optionPos5.y;
+		selected = selectY == 4;
+		Helpers.drawTextStd(TCat.Option, "Controls", 92f, y5, Alignment.Left, outline: true, 36u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected);
+		float y6 = optionPos6.y;
+		selected = selectY == 5;
+		Helpers.drawTextStd(TCat.Option, "Settings", 92f, y6, Alignment.Left, outline: true, 36u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected);
+		float y7 = optionPos7.y;
+		selected = selectY == 6;
+		Helpers.drawTextStd(TCat.Option, "Leave Match", 92f, y7, Alignment.Left, outline: true, 36u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected);
+		Helpers.drawTextStd(TCat.BotHelp, "[X]: Choose, [ESC]: Cancel", Global.halfScreenW, 200f, Alignment.Center, outline: true, 24u);
 	}
 
 	public bool isNonDisguisedX()

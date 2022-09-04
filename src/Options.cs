@@ -43,6 +43,8 @@ public class Options
 
 	public bool killOnLoadoutChange = true;
 
+	public bool killOnCharChange = true;
+
 	public float networkTimeoutSeconds = 3f;
 
 	public bool fullScreen;
@@ -54,6 +56,8 @@ public class Options
 	public bool disableShaders;
 
 	public int textQuality;
+
+	public int fontType;
 
 	public bool enablePostProcessing = true;
 
@@ -70,6 +74,8 @@ public class Options
 	public XLoadout xLoadout = new XLoadout();
 
 	public bool swapAirAttacks;
+
+	public bool showGigaAttackCooldown;
 
 	public ZeroLoadout zeroLoadout = new ZeroLoadout();
 
@@ -168,19 +174,6 @@ public class Options
 		return disableShaders;
 	}
 
-	public uint getTextQuality()
-	{
-		if (textQuality == 0)
-		{
-			return 1u;
-		}
-		if (textQuality == 1)
-		{
-			return 2u;
-		}
-		return 4u;
-	}
-
 	public bool lowQualityParticles()
 	{
 		return particleQuality == 0;
@@ -193,9 +186,9 @@ public class Options
 
 	public void validate()
 	{
-		if (playerName != null && playerName.Length > 7)
+		if (playerName != null && playerName.Length > 8)
 		{
-			playerName = playerName.Substring(0, 7);
+			playerName = playerName.Substring(0, 8);
 		}
 		playerName = Helpers.censor(playerName);
 		playerName = Regex.Replace(playerName, "[^\\u0000-\\u007F]+", "?");

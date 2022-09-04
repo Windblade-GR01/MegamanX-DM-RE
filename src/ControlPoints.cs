@@ -63,7 +63,8 @@ public class ControlPoints : GameMode
 			matchOverResponse = new RPCMatchOverResponse
 			{
 				winningAlliances = new HashSet<int> { 0 },
-				winMessage = "Blue team wins!",
+				winMessage = "Victory!",
+				winMessage2 = "Blue team wins",
 				loseMessage = "You lost!",
 				loseMessage2 = "Blue team wins"
 			};
@@ -73,7 +74,8 @@ public class ControlPoints : GameMode
 			matchOverResponse = new RPCMatchOverResponse
 			{
 				winningAlliances = new HashSet<int> { 1 },
-				winMessage = "Red team wins!",
+				winMessage = "Victory!",
+				winMessage2 = "Red team wins",
 				loseMessage = "You lost!",
 				loseMessage2 = "Red team wins"
 			};

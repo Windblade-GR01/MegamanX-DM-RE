@@ -19,7 +19,7 @@ public class BoomerKBoomerangProj : Projectile
 	public BoomerKBoomerangProj(Weapon weapon, Point pos, int xDir, BoomerKuwanger maverick, float throwDirAngle, Player player, ushort netProjId, bool sendRpc = false)
 		: base(weapon, pos, xDir, 250f, 4f, player, "boomerk_proj_horn", 26, 0.5f, netProjId, player.ownedByLocalPlayer)
 	{
-		projId = 209;
+		projId = 236;
 		base.angle = throwDirAngle;
 		this.maverick = maverick;
 		if (xDir == -1)

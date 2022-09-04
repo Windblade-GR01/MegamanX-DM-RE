@@ -13,28 +13,33 @@ public class RPCAxlShoot : RPC
 	public override void invoke(params byte[] arguments)
 	{
 		int playerId = arguments[0];
-		int projId = arguments[1];
+		int projId = BitConverter.ToUInt16(new byte[2]
+		{
+			arguments[1],
+			arguments[2]
+		}, 0);
 		ushort netId = BitConverter.ToUInt16(new byte[2]
 		{
-			arguments[2],
-			arguments[3]
+			arguments[3],
+			arguments[4]
 		}, 0);
 		float x = BitConverter.ToSingle(new byte[4]
 		{
-			arguments[4],
 			arguments[5],
 			arguments[6],
-			arguments[7]
+			arguments[7],
+			arguments[8]
 		}, 0);
 		float y = BitConverter.ToSingle(new byte[4]
 		{
-			arguments[8],
 			arguments[9],
 			arguments[10],
-			arguments[11]
+			arguments[11],
+			arguments[12]
 		}, 0);
-		int xDir = Helpers.byteToDir(arguments[12]);
-		float angle = Helpers.byteToAngle(arguments[13]);
+		int xDir = Helpers.byteToDir(arguments[13]);
+		float angle = Helpers.byteToAngle(arguments[14]);
+		int axlBulletWeaponType = (arguments.InRange(15) ? arguments[16] : 0);
 		Player player = Global.level.getPlayerById(playerId);
 		if (player?.character == null)
 		{
@@ -42,24 +47,49 @@ public class RPCAxlShoot : RPC
 		}
 		switch (projId)
 		{
-		case 153:
+		case 174:
+		case 175:
+		case 176:
+		case 177:
+		case 178:
+		case 179:
 		{
-			Point pos8 = new Point(x, y);
-			new AxlBulletProj(new AxlBullet(), pos8, player, Point.createFromAngle(angle), netId);
-			new Anim(pos8, "axl_pistol_flash", 1, null, destroyOnEnd: true)
+			Point pos = new Point(x, y);
+			new Anim(pos, "axl_pistol_flash", 1, null, destroyOnEnd: true)
 			{
 				angle = angle,
 				pixelPerfectRotation = true,
 				frameSpeed = 1f
 			};
-			player.character.playSound("axlBullet");
+			switch (projId)
+			{
+			case 174:
+				new AxlBulletProj(new AxlBullet((AxlBulletWeaponType)axlBulletWeaponType), pos, player, Point.createFromAngle(angle), netId);
+				player.character.playSound("axlBullet");
+				break;
+			case 175:
+				player.character.playSound("mettaurCrash");
+				break;
+			case 176:
+				player.character.playSound("beastKiller");
+				break;
+			case 177:
+				player.character.playSound("machineBullets");
+				break;
+			case 178:
+				player.character.playSound("revolverBarrel");
+				break;
+			case 179:
+				player.character.playSound("ancientGun3");
+				break;
+			}
 			break;
 		}
-		case 154:
+		case 180:
 		{
-			Point pos7 = new Point(x, y);
-			new CopyShotProj(new AxlBullet(), pos7, 0, player, Point.createFromAngle(angle), netId);
-			new Anim(pos7, "axl_pistol_flash_charged", 1, null, destroyOnEnd: true)
+			Point pos8 = new Point(x, y);
+			new CopyShotProj(new AxlBullet(), pos8, 0, player, Point.createFromAngle(angle), netId);
+			new Anim(pos8, "axl_pistol_flash_charged", 1, null, destroyOnEnd: true)
 			{
 				angle = angle,
 				pixelPerfectRotation = true,
@@ -68,11 +98,11 @@ public class RPCAxlShoot : RPC
 			player.character.playSound("axlBulletCharged");
 			break;
 		}
-		case 157:
+		case 183:
 		{
-			Point pos6 = new Point(x, y);
-			new GrenadeProj(new GLauncher(0), pos6, xDir, player, Point.createFromAngle(angle), null, default(Point), 0, netId);
-			new Anim(pos6, "axl_pistol_flash", 1, null, destroyOnEnd: true)
+			Point pos7 = new Point(x, y);
+			new GrenadeProj(new GLauncher(0), pos7, xDir, player, Point.createFromAngle(angle), null, default(Point), 0, netId);
+			new Anim(pos7, "axl_pistol_flash", 1, null, destroyOnEnd: true)
 			{
 				angle = angle,
 				pixelPerfectRotation = true,
@@ -81,11 +111,11 @@ public class RPCAxlShoot : RPC
 			player.character.playSound("grenadeShoot");
 			break;
 		}
-		case 159:
+		case 185:
 		{
-			Point pos5 = new Point(x, y);
-			new GrenadeProjCharged(new GLauncher(0), pos5, xDir, player, Point.createFromAngle(angle), null, netId);
-			new Anim(pos5, "axl_pistol_flash_charged", 1, null, destroyOnEnd: true)
+			Point pos6 = new Point(x, y);
+			new GrenadeProjCharged(new GLauncher(0), pos6, xDir, player, Point.createFromAngle(angle), null, netId);
+			new Anim(pos6, "axl_pistol_flash_charged", 1, null, destroyOnEnd: true)
 			{
 				angle = angle,
 				pixelPerfectRotation = true,
@@ -94,25 +124,25 @@ public class RPCAxlShoot : RPC
 			player.character.playSound("rocketShoot");
 			break;
 		}
-		case 161:
-		case 162:
+		case 187:
+		case 188:
 		{
-			Point pos = new Point(x, y);
+			Point pos2 = new Point(x, y);
 			Point velDir = Point.createFromAngle(angle);
 			switch (projId)
 			{
-			case 161:
-				new RayGunProj(new RayGun(0), pos, xDir, player, velDir, netId);
+			case 187:
+				new RayGunProj(new RayGun(0), pos2, xDir, player, velDir, netId);
 				player.character.playSound("raygun");
 				break;
-			case 162:
+			case 188:
 				if (!(Global.level.getActorByNetId(netId) is RayGunAltProj))
 				{
-					new RayGunAltProj(new RayGun(0), pos, pos, xDir, player, netId);
+					new RayGunAltProj(new RayGun(0), pos2, pos2, xDir, player, netId);
 				}
 				break;
 			}
-			Anim anim = new Anim(pos, "axl_raygun_flash", 1, null, destroyOnEnd: true);
+			Anim anim = new Anim(pos2, "axl_raygun_flash", 1, null, destroyOnEnd: true);
 			anim.setzIndex(player.character.zIndex - 100);
 			anim.xScale = 0.75f;
 			anim.yScale = 0.75f;
@@ -121,16 +151,16 @@ public class RPCAxlShoot : RPC
 			anim.frameSpeed = 1f;
 			break;
 		}
-		case 167:
-		case 168:
+		case 193:
+		case 194:
 		{
-			Point pos2 = new Point(x, y);
-			SpiralMagnumProj bullet = new SpiralMagnumProj(new SpiralMagnum(0), pos2, 0f, 0, player, Point.createFromAngle(angle), null, null, netId);
-			if (projId == 168)
+			Point pos3 = new Point(x, y);
+			SpiralMagnumProj bullet = new SpiralMagnumProj(new SpiralMagnum(0), pos3, 0f, 0, player, Point.createFromAngle(angle), null, null, netId);
+			if (projId == 194)
 			{
-				new AssassinBulletTrailAnim(pos2, bullet);
+				new AssassinBulletTrailAnim(pos3, bullet);
 			}
-			new Anim(pos2, "axl_pistol_flash", 1, null, destroyOnEnd: true)
+			new Anim(pos3, "axl_pistol_flash", 1, null, destroyOnEnd: true)
 			{
 				angle = angle,
 				pixelPerfectRotation = true,
@@ -139,12 +169,12 @@ public class RPCAxlShoot : RPC
 			player.character.playSound("spiralMagnum");
 			break;
 		}
-		case 179:
-		case 180:
+		case 205:
+		case 207:
 		{
-			Point pos3 = new Point(x, y);
-			new IceGattlingProj(new IceGattling(0), pos3, xDir, player, Point.createFromAngle(angle), netId);
-			new Anim(pos3, "axl_pistol_flash", 1, null, destroyOnEnd: true)
+			Point pos4 = new Point(x, y);
+			new IceGattlingProj(new IceGattling(0), pos4, xDir, player, Point.createFromAngle(angle), netId);
+			new Anim(pos4, "axl_pistol_flash", 1, null, destroyOnEnd: true)
 			{
 				angle = angle,
 				pixelPerfectRotation = true,
@@ -153,13 +183,13 @@ public class RPCAxlShoot : RPC
 			player.character.playSound("iceGattling");
 			break;
 		}
-		case 155:
-		case 156:
+		case 181:
+		case 182:
 		{
-			Point pos4 = new Point(x, y);
-			AssassinBulletProj bullet2 = new AssassinBulletProj(new AssassinBullet(), pos4, default(Point), xDir, player, Point.createFromAngle(angle), angle, null, null, netId);
-			new AssassinBulletTrailAnim(pos4, bullet2);
-			new Anim(pos4, "axl_pistol_flash_charged", 1, null, destroyOnEnd: true)
+			Point pos5 = new Point(x, y);
+			AssassinBulletProj bullet2 = new AssassinBulletProj(new AssassinBullet(), pos5, default(Point), xDir, player, null, null, netId);
+			new AssassinBulletTrailAnim(pos5, bullet2);
+			new Anim(pos5, "axl_pistol_flash_charged", 1, null, destroyOnEnd: true)
 			{
 				angle = angle,
 				pixelPerfectRotation = true,
@@ -169,5 +199,14 @@ public class RPCAxlShoot : RPC
 			break;
 		}
 		}
+	}
+
+	public void sendRpc(int playerId, int projId, ushort netId, Point pos, int xDir, float angle)
+	{
+		byte[] xBytes = BitConverter.GetBytes(pos.x);
+		byte[] yBytes = BitConverter.GetBytes(pos.y);
+		byte[] netIdBytes = BitConverter.GetBytes(netId);
+		byte[] projIdBytes = BitConverter.GetBytes((ushort)projId);
+		Global.serverClient?.rpc(this, (byte)playerId, projIdBytes[0], projIdBytes[1], netIdBytes[0], netIdBytes[1], xBytes[0], xBytes[1], xBytes[2], xBytes[3], yBytes[0], yBytes[1], yBytes[2], yBytes[3], Helpers.dirToByte(xDir), Helpers.angleToByte(angle));
 	}
 }

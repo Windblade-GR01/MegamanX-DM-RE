@@ -64,10 +64,10 @@ public class Elimination : GameMode
 			return;
 		}
 		List<Player> playersStillAlive = level.players.Where((Player p) => !p.isSpectator && p.deaths < playingTo).ToList();
-		string textStr = "Lives: " + (playingTo - level.mainPlayer.deaths);
+		string topText = "Lives: " + (playingTo - level.mainPlayer.deaths);
 		string botText = "Alive: " + playersStillAlive.Count;
-		Helpers.drawTextStd(textStr, 5f, 5f, Alignment.Left, outline: true, 32u);
-		Helpers.drawTextStd(botText, 5f, 15f, Alignment.Left, outline: true, 32u);
+		Helpers.drawTextStd(TCat.HUD, topText, 5f, 5f, Alignment.Left, outline: true, 32u);
+		Helpers.drawTextStd(TCat.HUD, botText, 5f, 15f, Alignment.Left, outline: true, 32u);
 		if (virusStarted != 1)
 		{
 			drawTimeIfSet(30);

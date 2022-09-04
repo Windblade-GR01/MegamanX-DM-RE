@@ -14,7 +14,7 @@ public class ChillPIceProj : Projectile
 	public ChillPIceProj(Weapon weapon, Point pos, int xDir, Player player, int type, ushort netProjId, Character hitChar = null, bool rpc = false)
 		: base(weapon, pos, xDir, 250f, 3f, player, "chillp_proj_ice", 0, 0.01f, netProjId, player.ownedByLocalPlayer)
 	{
-		projId = 194;
+		projId = 221;
 		maxTime = 0.75f;
 		this.hitChar = hitChar;
 		this.type = type;

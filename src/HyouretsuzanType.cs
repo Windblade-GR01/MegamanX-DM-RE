@@ -4,5 +4,6 @@ public enum HyouretsuzanType
 {
 	Hyouretsuzan,
 	Rakukojin,
-	QuakeBlazer
+	QuakeBlazer,
+	DropKick
 }

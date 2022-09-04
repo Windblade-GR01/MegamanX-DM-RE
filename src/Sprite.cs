@@ -442,6 +442,14 @@ public class Sprite
 				shader = Global.shaders.GetValueOrDefault("invisible");
 				shader?.SetUniform("alpha", 0.5f - MathF.Sin(Global.level.time * 5f) * 0.25f);
 			}
+			else if (renderEffects.Contains(RenderEffectType.StealthModeBlue))
+			{
+				shader = Global.shaders.GetValueOrDefault("stealthmode_blue");
+			}
+			else if (renderEffects.Contains(RenderEffectType.StealthModeRed))
+			{
+				shader = Global.shaders.GetValueOrDefault("stealthmode_red");
+			}
 			if (shader != null)
 			{
 				shaders.Add(shader);

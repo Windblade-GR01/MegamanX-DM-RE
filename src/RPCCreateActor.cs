@@ -84,6 +84,18 @@ public class RPCCreateActor : RPC
 			case 13:
 				new WolfSigmaHand(pos, player, isLeft: false, netProjByte, ownedByLocalPlayer: false);
 				break;
+			case 14:
+				new LargeHealthPickup(player, pos, netProjByte, ownedByLocalPlayer: false);
+				break;
+			case 15:
+				new SmallHealthPickup(player, pos, netProjByte, ownedByLocalPlayer: false);
+				break;
+			case 16:
+				new LargeAmmoPickup(player, pos, netProjByte, ownedByLocalPlayer: false);
+				break;
+			case 17:
+				new SmallAmmoPickup(player, pos, netProjByte, ownedByLocalPlayer: false);
+				break;
 			}
 		}
 	}

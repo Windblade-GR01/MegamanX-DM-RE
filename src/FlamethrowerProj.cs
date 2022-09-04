@@ -1,0 +1,75 @@
+namespace MMXOnline;
+
+public class FlamethrowerProj : Projectile
+{
+	public FlamethrowerProj(VileFlamethrower weapon, Point pos, int xDir, Player player, ushort netProjId, bool sendRpc = false)
+		: base(weapon, pos, xDir, 0f, 1f, player, weapon.projSprite, 0, 0.1f, netProjId, player.ownedByLocalPlayer)
+	{
+		projId = weapon.projId;
+		fadeSprite = weapon.projFadeSprite;
+		destroyOnHit = true;
+		vel = new Point(xDir, 2f);
+		vel = vel.normalize().times(350f);
+		if (weapon.type == 2)
+		{
+			vel.x = xDir * 350;
+			vel.y = 225f;
+		}
+		base.angle = vel.angle;
+		if (!Options.main.lowQualityParticles())
+		{
+			pixelPerfectRotation = true;
+		}
+		if (sendRpc)
+		{
+			rpcCreate(pos, player, netProjId, xDir);
+		}
+	}
+
+	public override void update()
+	{
+		base.update();
+		if (!ownedByLocalPlayer)
+		{
+			return;
+		}
+		if (weapon.type == 0 && isUnderwater())
+		{
+			destroySelf();
+			return;
+		}
+		if (weapon.type == 2)
+		{
+			vel.y -= Global.spf * 800f;
+		}
+		else
+		{
+			vel.x *= 0.9f;
+		}
+		if ((double)time > 0.4)
+		{
+			destroySelf(fadeSprite);
+		}
+	}
+
+	public override void onHitWall(CollideData other)
+	{
+		if (weapon.type != 2)
+		{
+			destroySelf(fadeSprite);
+		}
+		else if (vel.y > 0f)
+		{
+			vel.y = 0f;
+		}
+	}
+
+	public override void onHitDamagable(IDamagable damagable)
+	{
+		base.onHitDamagable(damagable);
+		if (weapon.type == 0)
+		{
+			(damagable as Character)?.unfreezeIfFrozen();
+		}
+	}
+}

@@ -8,6 +8,8 @@ public class FrostShieldProj : Projectile
 
 	public Anim exhaust;
 
+	public bool noSpawn;
+
 	public FrostShieldProj(Weapon weapon, Point pos, int xDir, Player player, ushort netProjId, bool rpc = false)
 		: base(weapon, pos, xDir, 3f, 2f, player, "frostshield_start", 0, 0f, netProjId, player.ownedByLocalPlayer)
 	{
@@ -62,7 +64,7 @@ public class FrostShieldProj : Projectile
 	public void shatter()
 	{
 		breakFreeze(base.owner);
-		if (ownedByLocalPlayer)
+		if (ownedByLocalPlayer && !noSpawn)
 		{
 			new FrostShieldProjAir(weapon, pos, -xDir, vel.x, base.owner, base.owner.getNextActorNetId(), rpc: true);
 		}

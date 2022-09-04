@@ -172,6 +172,11 @@ public class RPCUpdateActor : RPC
 				{
 					int axlArmAngle = arguments[i++];
 					character.netArmAngle = axlArmAngle * 2;
+					byte netAxlArmSpriteIndexByte = arguments[i++];
+					byte netAxlArmSpriteIndexByte2 = arguments[i++];
+					character.netAxlArmSpriteIndex = BitConverter.ToUInt16(new byte[2] { netAxlArmSpriteIndexByte, netAxlArmSpriteIndexByte2 });
+					int axlBulletType = arguments[i++];
+					character.player.axlBulletType = axlBulletType;
 				}
 				if (charMaskBools[3])
 				{
@@ -245,6 +250,35 @@ public class RPCUpdateActor : RPC
 				ra.neutralId = neutralId;
 				int health = arguments[i++];
 				ra.health = health;
+			}
+			else if (actor is Flag flag)
+			{
+				byte chrNetIdByte1 = arguments[i++];
+				byte chrNetIdByte2 = arguments[i++];
+				byte hasUpdraftByte = arguments[i++];
+				byte pickedUpOnce = arguments[i++];
+				int timeDropped = arguments[i++];
+				ushort chrNetId = BitConverter.ToUInt16(new byte[2] { chrNetIdByte1, chrNetIdByte2 });
+				if (chrNetId != 0)
+				{
+					if (Global.level.getActorByNetId(chrNetId) is Character chr && chr.flag == null)
+					{
+						chr.onFlagPickup(flag);
+					}
+				}
+				else
+				{
+					foreach (Player player in Global.level.players)
+					{
+						if (player?.character != null && player.character.flag == flag)
+						{
+							player.character.flag = null;
+						}
+					}
+				}
+				flag.nonOwnerHasUpdraft = hasUpdraftByte == 1;
+				flag.pickedUpOnce = pickedUpOnce == 1;
+				flag.timeDropped = timeDropped;
 			}
 			actor.lastNetUpdate = Global.time;
 		}

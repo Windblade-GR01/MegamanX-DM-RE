@@ -72,10 +72,10 @@ public class TextExportMenu : IMainMenu
 		}
 		if (canCopyToClipboard)
 		{
-			Helpers.drawTextStd(Helpers.controlText((clipboardTime == 0f) ? "[X]: copy to clipboard" : "Copied to clipboard."), 149f, top + (float)(i * 20), Alignment.Center, outline: true, 24u);
+			Helpers.drawTextStd(TCat.BotHelp, (clipboardTime == 0f) ? "[X]: copy to clipboard" : "Copied to clipboard.", 149f, top + (float)(i * 20), Alignment.Center, outline: true, 24u);
 		}
 		string fileMessage = (string.IsNullOrEmpty(fileError) ? ("Wrote to file " + textFileName + ".txt in game folder") : "Failed to write to file.");
-		Helpers.drawTextStd(Helpers.controlText((fileTime == 0f) ? "[C]: export to file" : fileMessage), 149f, top + (float)(i * 20) + 10f, Alignment.Center, outline: true, 24u);
-		Helpers.drawTextStd(Helpers.controlText("[Z]: back"), 149f, top + (float)(i * 20) + 20f, Alignment.Center, outline: true, 24u);
+		Helpers.drawTextStd(TCat.BotHelp, (fileTime == 0f) ? "[C]: export to file" : fileMessage, 149f, top + (float)(i * 20) + 10f, Alignment.Center, outline: true, 24u);
+		Helpers.drawTextStd(TCat.BotHelp, "[Z]: back", 149f, top + (float)(i * 20) + 20f, Alignment.Center, outline: true, 24u);
 	}
 }

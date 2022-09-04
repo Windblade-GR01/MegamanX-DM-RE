@@ -42,9 +42,13 @@ public class Damager
 		{ 54, 2.25f },
 		{ 55, 2.25f },
 		{ 56, 2.25f },
-		{ 175, 1f },
-		{ 177, 1f },
-		{ 18, 1f }
+		{ 201, 1f },
+		{ 203, 1f },
+		{ 18, 1f },
+		{ 122, 1f },
+		{ 123, 1f },
+		{ 125, 1f },
+		{ 124, 1f }
 	};
 
 	public Damager(Player owner, float damage, int flinch, float hitCooldown, float knockback = 0f)
@@ -100,7 +104,7 @@ public class Damager
 		{
 			key = 99 + "_" + owner.id;
 		}
-		if (projId == 158)
+		if (projId == 184)
 		{
 			key = key + "_" + damagingActor?.netId;
 		}
@@ -130,7 +134,7 @@ public class Damager
 				byte[] hitCooldownBytes = BitConverter.GetBytes(hitCooldown);
 				byte[] victimNetIdBytes = BitConverter.GetBytes(victim.netId.Value);
 				byte[] actorNetIdBytes = BitConverter.GetBytes((damagingActor?.netId).GetValueOrDefault());
-				byte projIdByte = (byte)projId;
+				byte[] projIdBytes = BitConverter.GetBytes(projId);
 				List<byte> byteParams = new List<byte>
 				{
 					(byte)owner.id,
@@ -150,7 +154,8 @@ public class Damager
 					(byte)weaponKillFeedIndex,
 					actorNetIdBytes[0],
 					actorNetIdBytes[1],
-					projIdByte
+					projIdBytes[0],
+					projIdBytes[1]
 				};
 				RPC.applyDamage.sendRpc(byteParams.ToArray());
 			}
@@ -210,8 +215,8 @@ public class Damager
 			case 51:
 				damagerMessage = onParasiticBombDamage(damagable, owner);
 				break;
-			case 115:
-			case 116:
+			case 129:
+			case 130:
 				damagerMessage = onStunShotDamage(damagable, owner);
 				break;
 			}
@@ -259,8 +264,12 @@ public class Damager
 		bool spiked = false;
 		if (character != null)
 		{
-			bool isStompWeapon = (weaponKillFeedIndex == 19 || weaponKillFeedIndex == 58 || weaponKillFeedIndex == 51 || weaponKillFeedIndex == 59 || weaponKillFeedIndex == 60) && projId != 129;
-			if (projId == 220 && damage > 2f)
+			bool isStompWeapon = (weaponKillFeedIndex == 19 || weaponKillFeedIndex == 58 || weaponKillFeedIndex == 51 || weaponKillFeedIndex == 59 || weaponKillFeedIndex == 60) && projId != 143;
+			if (projId == 247 && damage > 2f)
+			{
+				isStompWeapon = true;
+			}
+			if (projId == 120)
 			{
 				isStompWeapon = true;
 			}
@@ -272,7 +281,7 @@ public class Damager
 			{
 				weakness = false;
 			}
-			if (character.ownedByLocalPlayer && character.charState.superArmor && projId != 174)
+			if (character.ownedByLocalPlayer && character.charState.superArmor && projId != 200)
 			{
 				flinch = 0;
 			}
@@ -293,23 +302,23 @@ public class Damager
 					character.addBurnTime(owner, new SpeedBurner(null), 2f);
 				}
 				break;
-			case 147:
-			case 148:
+			case 161:
+			case 162:
 				character.addBurnTime(owner, new Napalm(NapalmType.FireGrenade), 1f);
 				break;
-			case 149:
+			case 163:
 				character.addBurnTime(owner, new Napalm(NapalmType.FireGrenade), 0.5f);
 				break;
 			case 94:
 				character.addBurnTime(owner, new RyuenjinWeapon(owner), 2f);
 				break;
-			case 182:
+			case 209:
 				character.addBurnTime(owner, new FlameBurner(0), 0.5f);
 				break;
-			case 184:
+			case 211:
 				character.addBurnTime(owner, new FlameBurner(0), 2f);
 				break;
-			case 186:
+			case 213:
 				character.addBurnTime(owner, new FlameBurner(0), 2f);
 				break;
 			case 102:
@@ -318,25 +327,31 @@ public class Damager
 			case 103:
 				character.addBurnTime(owner, new QuakeBlazerWeapon(null), 2f);
 				break;
-			case 219:
+			case 246:
 				character.addBurnTime(owner, new FlameMFireballWeapon(), 1f);
 				break;
-			case 224:
+			case 251:
 				character.addBurnTime(owner, new FlameMOilFireWeapon(), 8f);
 				break;
-			case 225:
+			case 252:
 				character.addBurnTime(owner, new VelGFireWeapon(), 0.5f);
 				break;
-			case 190:
+			case 217:
 				character.addBurnTime(owner, new WolfSigmaHeadWeapon(), 3f);
+				break;
+			case 171:
+				character.addBurnTime(owner, new VileFlamethrower(VileFlamethrowerType.WildHorseKick), 0.5f);
 				break;
 			}
 			switch (projId)
 			{
-			case 179:
+			case 205:
 				character.addIgFreezeProgress(1f, 2);
 				break;
-			case 180:
+			case 206:
+				character.addIgFreezeProgress(2f, 2);
+				break;
+			case 207:
 				character.addIgFreezeProgress(4f, 2);
 				break;
 			case 99:
@@ -346,33 +361,43 @@ public class Damager
 				character.freeze(2);
 				flinch = 0;
 				break;
-			case 226:
+			case 253:
 				character.addIgFreezeProgress(2f, 2);
 				break;
-			case 174:
+			case 200:
 				character.barrierCooldown = 3f;
 				character.barrierTime = 0f;
 				break;
 			case 25:
 				character.addIgFreezeProgress(4f, 5);
 				break;
-			case 195:
+			case 222:
 				character.addIgFreezeProgress(4f, 5);
 				break;
-			case 163:
+			case 116:
+				character.addIgFreezeProgress(1.5f, 2);
+				break;
+			case 117:
+				character.addIgFreezeProgress(4f, 2);
+				break;
+			case 172:
+				character.addIgFreezeProgress(2f, 2);
+				break;
+			case 189:
 				if (damagingActor != null)
 				{
 					character.splashLaserKnockback(damagingActor.deltaPos);
 				}
 				break;
-			case 129:
-			case 221:
+			case 121:
+			case 143:
+			case 248:
 				if (character.grounded)
 				{
 					character.changeState(new KnockedDown((!(character.pos.x < damagingActor?.pos.x)) ? 1 : (-1)), forceChange: true);
 				}
 				break;
-			case 128:
+			case 142:
 				if (!character.grounded)
 				{
 					character.vel.y += 300f;
@@ -380,14 +405,14 @@ public class Damager
 				}
 				break;
 			default:
-				if (weaponIndex == 7 || weaponIndex == 137)
+				if (weaponIndex == 7 || weaponIndex == 153)
 				{
 					if (character.player.isX)
 					{
 						character.stingChargeTime = 0f;
 					}
 				}
-				else if (projId == 222)
+				else if (projId == 249)
 				{
 					character.addOilTime(owner, 8f);
 					character.playSound("flamemOil");
@@ -445,7 +470,7 @@ public class Damager
 				if ((flinch > 0 || weakness) && !isShotgunIceAndFrozen)
 				{
 					float miniFlinchTime = 0f;
-					if (projId == 19 || projId == 55 || projId == 56 || projId == 54 || projId == 141 || projId == 161 || projId == 162 || projId == 175 || projId == 176 || projId == 177 || projId == 178)
+					if (projId == 19 || projId == 55 || projId == 56 || projId == 54 || projId == 155 || projId == 187 || projId == 188 || projId == 201 || projId == 202 || projId == 203 || projId == 204)
 					{
 						miniFlinchTime = 0.1f;
 						victim?.playSound("hit");
@@ -472,7 +497,7 @@ public class Damager
 					{
 					}
 				}
-				else if (weaponKillFeedIndex == 18 || (projId == 165 && damage > 1f) || ((projId == 167 || projId == 168) && damage > 2f) || ((projId == 155 || projId == 156) && damage > 8f))
+				else if (weaponKillFeedIndex == 18 || (projId == 191 && damage > 1f) || ((projId == 193 || projId == 194) && damage > 2f) || ((projId == 181 || projId == 182) && damage > 8f))
 				{
 					victim?.playSound("hurt");
 				}
@@ -488,6 +513,10 @@ public class Damager
 			{
 				rideArmor.xPushVel = owner.character.xDir * 200;
 			}
+			if (projId == 176)
+			{
+				damage *= 2f;
+			}
 			if (damage > 0f)
 			{
 				victim.playSound("hurt");
@@ -495,6 +524,10 @@ public class Damager
 		}
 		else if (maverick != null)
 		{
+			if (projId == 176)
+			{
+				damage *= 2f;
+			}
 			flinch = 0;
 			bool isOnFlinchCooldown = false;
 			if (!maverick.flinchCooldown.ContainsKey(weaponIndex) || maverick.flinchCooldown[weaponIndex] == 0f)
@@ -588,18 +621,18 @@ public class Damager
 		{
 			return false;
 		}
-		if (projId != 167 && projId != 155 && projId != 156 && projId != 150 && projId != 79 && projId != 208 && projId != 121 && projId != 97 && projId != 98 && projId != 108)
+		if (projId != 193 && projId != 181 && projId != 182 && projId != 164 && projId != 79 && projId != 235 && projId != 135 && projId != 97 && projId != 98 && projId != 108 && projId != 50)
 		{
-			return projId == 50;
+			return projId == 175;
 		}
 		return true;
 	}
 
 	public static bool isElectric(int? projId)
 	{
-		if (projId != 19 && projId != 20 && projId != 54 && projId != 55 && projId != 56 && projId != 57 && projId != 97 && projId != 98 && projId != 95 && projId != 141 && projId != 174 && projId != 175 && projId != 176 && projId != 177 && projId != 178 && projId != 201)
+		if (projId != 19 && projId != 20 && projId != 54 && projId != 55 && projId != 56 && projId != 57 && projId != 97 && projId != 98 && projId != 95 && projId != 155 && projId != 200 && projId != 201 && projId != 202 && projId != 203 && projId != 204 && projId != 228)
 		{
-			return projId == 193;
+			return projId == 220;
 		}
 		return true;
 	}
@@ -737,18 +770,19 @@ public class Damager
 			16 => true, 
 			42 => true, 
 			45 => true, 
-			147 => true, 
-			149 => true, 
+			161 => true, 
+			163 => true, 
 			94 => true, 
-			182 => true, 
-			184 => true, 
-			186 => true, 
+			209 => true, 
+			211 => true, 
+			213 => true, 
 			102 => true, 
 			103 => true, 
-			219 => true, 
-			224 => true, 
-			225 => true, 
-			190 => true, 
+			246 => true, 
+			251 => true, 
+			252 => true, 
+			217 => true, 
+			171 => true, 
 			_ => false, 
 		};
 	}
@@ -761,7 +795,7 @@ public class Damager
 		}
 		if (projId != 21 && projId != 22)
 		{
-			return projId == 209;
+			return projId == 236;
 		}
 		return true;
 	}

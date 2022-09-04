@@ -54,6 +54,10 @@ public class ChillPenguin : Maverick
 			{
 				changeState(new ChillPSlideState(isAI: false));
 			}
+			else if (base.input.isPressed("down", player))
+			{
+				player.removeOwnedIceStatues();
+			}
 		}
 		else if ((state is MJump || state is MFall) && base.input.isHeld("special1", player) && vel.y < 0f && Global.level.checkCollisionActor(this, 0f, -65f) != null)
 		{
@@ -103,7 +107,7 @@ public class ChillPenguin : Maverick
 		IDamagable damagable = collideData.gameObject as IDamagable;
 		if (isSlidingAndCanDamage() && damagable != null && damagable.canBeDamaged(player.alliance, player.id, null))
 		{
-			slideWeapon.applyDamage(damagable, weakness: false, this, 198);
+			slideWeapon.applyDamage(damagable, weakness: false, this, 225);
 		}
 	}
 

@@ -1,0 +1,66 @@
+using System;
+using System.Collections.Generic;
+
+namespace MMXOnline;
+
+public class VileFlamethrower : Weapon
+{
+	public float vileAmmoUsage;
+
+	public string projSprite;
+
+	public string projFadeSprite;
+
+	public int projId;
+
+	public VileFlamethrower(VileFlamethrowerType vileFlamethrowerType)
+	{
+		rateOfFire = 1f;
+		index = 114;
+		type = (int)vileFlamethrowerType;
+		switch (vileFlamethrowerType)
+		{
+		case VileFlamethrowerType.WildHorseKick:
+			displayName = "Wild Horse Kick";
+			projSprite = "flamethrower_whk";
+			projFadeSprite = "flamethrower_whk_fade";
+			vileAmmoUsage = 8f;
+			projId = 171;
+			description = new string[2] { "Shoot jets of flame from your leg.", "Strong, but not energy efficient." };
+			killFeedIndex = 117;
+			break;
+		case VileFlamethrowerType.SeaDragonRage:
+			displayName = "Sea Dragon's Rage";
+			projSprite = "flamethrower_sdr";
+			projFadeSprite = "flamethrower_sdr_fade";
+			vileAmmoUsage = 5f;
+			projId = 172;
+			description = new string[2] { "This powerful flamethrower can freeze", "enemies and even be used underwater." };
+			killFeedIndex = 119;
+			break;
+		case VileFlamethrowerType.DragonsWrath:
+			displayName = "Dragon's Wrath";
+			projSprite = "flamethrower_dw";
+			projFadeSprite = "flamethrower_dw_fade";
+			vileAmmoUsage = 24f;
+			description = new string[2] { "A long arching flamethrower,", "useful against faraway enemies." };
+			killFeedIndex = 118;
+			projId = 173;
+			break;
+		}
+	}
+
+	public override float getAmmoUsage(int chargeLevel)
+	{
+		return vileAmmoUsage;
+	}
+
+	public override void vileShoot(Character character)
+	{
+		if (shootTime == 0f && Global.level.raycast(character.pos, character.pos.addxy(0f, 25f), new List<Type> { typeof(Wall) }) == null && character.player.vileAmmo > 0f)
+		{
+			character.setVileShootTime(this);
+			character.changeState(new FlamethrowerState(), forceChange: true);
+		}
+	}
+}

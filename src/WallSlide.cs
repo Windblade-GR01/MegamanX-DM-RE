@@ -21,6 +21,7 @@ public class WallSlide : CharState
 	{
 		base.onEnter(oldState);
 		character.dashedInAir = 0;
+		character.quakeBlazerBounces = 0;
 		if (base.player.isAI)
 		{
 			character.ai.jumpTime = 0f;
@@ -55,9 +56,14 @@ public class WallSlide : CharState
 		character.vel.y = 0f;
 		if ((double)stateTime > 0.15)
 		{
-			if (character.strikeChainProj == null && (!((wallDir == -1) ? base.player.input.isHeld("left", base.player) : base.player.input.isHeld("right", base.player)) || Global.level.checkCollisionActor(character, wallDir, 0f) == null))
+			if (character.strikeChainProj == null)
 			{
-				base.player.character.changeState(new Fall());
+				bool num = ((wallDir == -1) ? base.player.input.isHeld("left", base.player) : base.player.input.isHeld("right", base.player));
+				Wall hitWall = getHitWall(character, wallDir, 0f)?.gameObject as Wall;
+				if (!num || hitWall == null || !hitWall.collider.isClimbable)
+				{
+					base.player.character.changeState(new Fall());
+				}
 			}
 			character.move(new Point(0f, 100f));
 		}

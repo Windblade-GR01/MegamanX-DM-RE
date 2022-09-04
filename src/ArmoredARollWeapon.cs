@@ -4,8 +4,8 @@ public class ArmoredARollWeapon : Weapon
 {
 	public ArmoredARollWeapon(Player player)
 	{
-		damager = new Damager(player, 4f, 26, 0.5f);
-		index = 129;
+		damager = new Damager(player, 3f, 26, 0.75f);
+		index = 145;
 		killFeedIndex = 95;
 	}
 }

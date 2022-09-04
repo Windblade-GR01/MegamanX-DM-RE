@@ -10,7 +10,7 @@ public class Vulcan : Weapon
 
 	public Vulcan(VulcanType vulcanType)
 	{
-		index = 96;
+		index = 105;
 		weaponBarBaseIndex = 26;
 		weaponBarIndex = weaponBarBaseIndex;
 		killFeedIndex = 62;

@@ -217,7 +217,7 @@ public class StingChameleon : Maverick
 		IDamagable damagable = collideData.gameObject as IDamagable;
 		if (sprite.name.Contains("tongue") && damagable != null && damagable.canBeDamaged(player.alliance, player.id, null))
 		{
-			tongueWeapon.applyDamage(damagable, weakness: false, this, 212);
+			tongueWeapon.applyDamage(damagable, weakness: false, this, 239);
 		}
 	}
 }

@@ -16,7 +16,7 @@ public class GrenadeExplosionProjCharged : Projectile
 		pixelPerfectRotation = true;
 		destroyOnHit = false;
 		playSound("rocketExplode");
-		projId = 160;
+		projId = 186;
 		shouldShieldBlock = false;
 		if (ownedByLocalPlayer)
 		{

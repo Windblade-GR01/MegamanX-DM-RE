@@ -12,21 +12,21 @@ public class MainMenu : IMainMenu
 
 	public const int yDistance = 13;
 
-	public Point selectArrowPos = new Point(0f, 0f);
+	public int selectY;
 
-	public Point optionPos1 = new Point(30f, 105f);
+	public Point optionPos1 = new Point(90f, 105f);
 
-	public Point optionPos2 = new Point(30f, 118f);
+	public Point optionPos2 = new Point(90f, 118f);
 
-	public Point optionPos3 = new Point(30f, 131f);
+	public Point optionPos3 = new Point(90f, 131f);
 
-	public Point optionPos4 = new Point(30f, 144f);
+	public Point optionPos4 = new Point(90f, 144f);
 
-	public Point optionPos5 = new Point(30f, 157f);
+	public Point optionPos5 = new Point(90f, 157f);
 
-	public Point optionPos6 = new Point(30f, 170f);
+	public Point optionPos6 = new Point(90f, 170f);
 
-	public Point optionPos7 = new Point(30f, 183f);
+	public Point optionPos7 = new Point(90f, 183f);
 
 	public float blinkTime;
 
@@ -45,7 +45,7 @@ public class MainMenu : IMainMenu
 			{
 				blinkTime = 0f;
 			}
-			playerName = Helpers.getTypedString(playerName, 7);
+			playerName = Helpers.getTypedString(playerName, 8);
 			if (Global.input.isPressed(Keyboard.Key.Enter) && !string.IsNullOrWhiteSpace(playerName.Trim()))
 			{
 				Options.main.playerName = Helpers.censor(playerName).Trim();
@@ -55,26 +55,11 @@ public class MainMenu : IMainMenu
 		}
 		if (!Options.main.regionIndex.HasValue)
 		{
-			if (Global.input.isPressedMenu("menuup"))
+			Helpers.menuUpDown(ref selectY, 0, Global.regions.Count - 1);
+			if (Global.input.isPressedMenu("menuselectprimary"))
 			{
-				selectArrowPos.y -= 1f;
-				if (selectArrowPos.y < 0f)
-				{
-					selectArrowPos.y = 0f;
-				}
-			}
-			else if (Global.input.isPressedMenu("menudown"))
-			{
-				selectArrowPos.y += 1f;
-				if (selectArrowPos.y > (float)(Global.regions.Count - 1))
-				{
-					selectArrowPos.y = Global.regions.Count - 1;
-				}
-			}
-			else if (Global.input.isPressedMenu("menuselectprimary"))
-			{
-				Options.main.regionIndex = MathF.Round(selectArrowPos.y);
-				selectArrowPos.y = 0f;
+				Options.main.regionIndex = selectY;
+				selectY = 0;
 				Options.main.saveToFile();
 			}
 			return;
@@ -84,45 +69,30 @@ public class MainMenu : IMainMenu
 			Menu.change(new TextExportMenu(new string[1] { "Below is your checksum version:" }, "checksum", Global.checksum, this));
 			return;
 		}
-		if (Global.input.isPressedMenu("menuup"))
+		Helpers.menuUpDown(ref selectY, 0, 6);
+		if (Global.input.isPressedMenu("menuselectprimary"))
 		{
-			selectArrowPos.y -= 1f;
-			if (selectArrowPos.y < 0f)
+			if (selectY == 0 || selectY == 1)
 			{
-				selectArrowPos.y = 6f;
+				Menu.change(new PreJoinOrHostMenu(this, selectY == 0));
 			}
-		}
-		else if (Global.input.isPressedMenu("menudown"))
-		{
-			selectArrowPos.y += 1f;
-			if (selectArrowPos.y > 6f)
-			{
-				selectArrowPos.y = 0f;
-			}
-		}
-		else if (Global.input.isPressedMenu("menuselectprimary"))
-		{
-			if (selectArrowPos.y == 0f || selectArrowPos.y == 1f)
-			{
-				Menu.change(new PreJoinOrHostMenu(this, selectArrowPos.y == 0f));
-			}
-			else if (selectArrowPos.y == 2f)
+			else if (selectY == 2)
 			{
 				Menu.change(new HostMenu(this, null, isOffline: true, isLAN: true));
 			}
-			else if (selectArrowPos.y == 3f)
+			else if (selectY == 3)
 			{
 				Menu.change(new PreLoadoutMenu(this));
 			}
-			else if (selectArrowPos.y == 4f)
+			else if (selectY == 4)
 			{
 				Menu.change(new PreControlMenu(this, inGame: false));
 			}
-			else if (selectArrowPos.y == 5f)
+			else if (selectY == 5)
 			{
 				Menu.change(new PreOptionsMenu(this, inGame: false));
 			}
-			else if (selectArrowPos.y == 6f)
+			else if (selectY == 6)
 			{
 				Environment.Exit(1);
 			}
@@ -146,9 +116,8 @@ public class MainMenu : IMainMenu
 				Menu.change(new HostMenu(this, null, isOffline: false, isLAN: false));
 				Options.main.soundVolume = Global.quickStartOnlineHostSound;
 				Options.main.musicVolume = Global.quickStartOnlineHostMusic;
-				SelectCharacterMenu scm2 = new SelectCharacterMenu(Global.quickStartOnlineHostCharNum);
 				Server serverData2 = new Server(Global.version, Options.main.getRegion(), "testserver", Global.quickStartOnlineMap, Global.quickStartOnlineMap, Global.quickStartOnlineGameMode, 100, Global.quickStartOnlineBotCount, 2, 300, fixedCamera: false, hidden: false, Global.quickStartNetcodeModel, Global.quickStartNetcodePing, isLAN: true, Global.quickStartMirrored, useLoadout: false, Global.checksum, null, null, SavedMatchSettings.mainOffline.extraCpuCharData, null);
-				HostMenu.createServer(scm2, serverData2, null, isRecreate: false, new MainMenu(), out errorMessage);
+				HostMenu.createServer(Global.quickStartOnlineHostCharNum, serverData2, null, isRecreate: false, new MainMenu(), out errorMessage);
 			}
 			else
 			{
@@ -162,9 +131,8 @@ public class MainMenu : IMainMenu
 		{
 			Global.skipCharWepSel = true;
 			Menu.change(new HostMenu(this, null, isOffline: false, isLAN: false));
-			SelectCharacterMenu scm3 = new SelectCharacterMenu(Global.quickStartCharNum);
 			Server serverData = new Server(Global.version, Options.main.getRegion(), "testserver", Global.quickStartOnlineMap, Global.quickStartOnlineMap, Global.quickStartOnlineGameMode, 100, Global.quickStartOnlineBotCount, 2, 300, fixedCamera: false, hidden: false, Global.quickStartNetcodeModel, Global.quickStartNetcodePing, isLAN: true, Global.quickStartMirrored, useLoadout: false, Global.checksum, null, null, SavedMatchSettings.mainOffline.extraCpuCharData, null);
-			HostMenu.createServer(scm3, serverData, null, isRecreate: false, new MainMenu(), out errorMessage);
+			HostMenu.createServer(Global.quickStartCharNum, serverData, null, isRecreate: false, new MainMenu(), out errorMessage);
 		}
 		else if (Global.input.isPressed(Keyboard.Key.Num2))
 		{
@@ -182,9 +150,13 @@ public class MainMenu : IMainMenu
 		else if (Global.quickStart)
 		{
 			LevelData selectedLevel = Global.levelDatas.FirstOrDefault((KeyValuePair<string, LevelData> ld) => ld.Key == Global.quickStartMap).Value;
-			SelectCharacterMenu scm = new SelectCharacterMenu(Global.quickStartCharNum);
+			new SelectCharacterMenu(Global.quickStartCharNum);
 			ServerPlayer me = new ServerPlayer(Options.main.playerName, 0, isHost: true, Global.quickStartCharNum, Global.quickStartTeam, Global.deviceId, null, 0);
-			if (GameMode.isStringTeamMode(Global.quickStartGameMode))
+			if (selectedLevel.name == "training" && GameMode.isStringTeamMode(Global.quickStartTrainingGameMode))
+			{
+				me.alliance = Global.quickStartTeam;
+			}
+			if (selectedLevel.name != "training" && GameMode.isStringTeamMode(Global.quickStartGameMode))
 			{
 				me.alliance = Global.quickStartTeam;
 			}
@@ -192,68 +164,89 @@ public class MainMenu : IMainMenu
 			int botCount = ((selectedLevel.name == "training") ? Global.quickStartTrainingBotCount : Global.quickStartBotCount);
 			Server localServer = new Server(Global.version, null, null, selectedLevel.name, selectedLevel.shortName, gameMode, Global.quickStartPlayTo, botCount, selectedLevel.maxPlayers, 0, fixedCamera: false, hidden: false, NetcodeModel.FavorAttacker, 200, isLAN: true, Global.quickStartMirrored, useLoadout: false, Global.checksum, selectedLevel.checksum, selectedLevel.customMapUrl, SavedMatchSettings.mainOffline.extraCpuCharData, null);
 			localServer.players = new List<ServerPlayer> { me };
-			Global.level = new Level(localServer.getLevelData(), scm.playerData, localServer.extraCpuCharData, joinedLate: false);
+			Global.level = new Level(localServer.getLevelData(), SelectCharacterMenu.playerData, localServer.extraCpuCharData, joinedLate: false);
 			Global.level.startLevel(localServer, joinedLate: false);
 		}
 	}
 
+	public MMXFont getFont(int index)
+	{
+		if (selectY == index)
+		{
+			return MMXFont.Select;
+		}
+		return MMXFont.Menu;
+	}
+
 	public void render()
 	{
+		float startX = 35f;
 		string selectionImage = "";
-		if (selectArrowPos.y == 0f)
+		if (selectY == 0)
 		{
 			selectionImage = "joinserver";
 		}
-		else if (selectArrowPos.y == 1f)
+		else if (selectY == 1)
 		{
 			selectionImage = "hostserver";
 		}
-		else if (selectArrowPos.y == 2f)
+		else if (selectY == 2)
 		{
 			selectionImage = "vscpu";
 		}
-		else if (selectArrowPos.y == 3f)
+		else if (selectY == 3)
 		{
 			selectionImage = "loadout";
 		}
-		else if (selectArrowPos.y == 4f)
+		else if (selectY == 4)
 		{
 			selectionImage = "options";
 		}
-		else if (selectArrowPos.y == 5f)
+		else if (selectY == 5)
 		{
 			selectionImage = "controls";
 		}
-		else if (selectArrowPos.y == 6f)
+		else if (selectY == 6)
 		{
 			selectionImage = "quit";
 		}
 		DrawWrappers.DrawTextureHUD(Global.textures["menubackground"], 0f, 0f);
-		DrawWrappers.DrawTextureHUD(Global.textures["mainmenutitle"], 0f, 0f);
-		DrawWrappers.DrawTextureHUD(Global.textures["cursor"], 20f + selectArrowPos.x, 106f + selectArrowPos.y * 13f);
-		DrawWrappers.DrawTextureHUD(Global.textures[selectionImage], 165f, 105f);
-		string versionText = "Current version: v" + Global.version;
+		DrawWrappers.DrawTitleTexture(Global.textures["mainmenutitle"]);
+		DrawWrappers.DrawTextureHUD(Global.textures["cursor"], startX - 10f, 106 + selectY * 13);
+		DrawWrappers.DrawTextureHUD(Global.textures[selectionImage], 165f, 106f);
+		DrawWrappers.DrawTextureHUD(Global.textures["mainmenubox"], 156f, 97f);
+		string versionText = "v" + Global.version;
 		if (Global.version < Global.serverVersion && Global.serverVersion != decimal.MaxValue)
 		{
 			versionText += "(Update available)";
 		}
-		if (Global.checksum == Global.prodChecksum)
+		if (Global.checksum != Global.prodChecksum)
 		{
-			Helpers.drawTextStd(versionText, Global.halfScreenW, optionPos1.y - 17f, Alignment.Center, outline: true, 24u, Color.White);
+			versionText = versionText + "\n" + Global.checksum;
 		}
-		else
-		{
-			Helpers.drawTextStd(versionText, Global.halfScreenW, optionPos1.y - 20f, Alignment.Center, outline: true, 24u, Color.White);
-			Helpers.drawTextStd("Mod Checksum: " + Global.checksum, Global.halfScreenW, optionPos1.y - 10f, Alignment.Center, outline: true, 18u, Color.White);
-		}
-		Helpers.drawTextStd("Join Match", optionPos1.x, optionPos1.y);
-		Helpers.drawTextStd("Create Match", optionPos2.x, optionPos2.y);
-		Helpers.drawTextStd("Vs. CPU", optionPos3.x, optionPos3.y);
-		Helpers.drawTextStd("Loadout", optionPos4.x, optionPos4.y);
-		Helpers.drawTextStd("Controls", optionPos5.x, optionPos5.y);
-		Helpers.drawTextStd("Settings", optionPos6.x, optionPos6.y);
-		Helpers.drawTextStd("Quit", optionPos7.x, optionPos7.y);
-		Helpers.drawTextStd(Helpers.controlText("[Up/down: Change selection, [X]: Choose]"), 149f, 205f, Alignment.Center, outline: true, 24u);
+		Helpers.drawTextStd(versionText, 2f, 1f, Alignment.Left, outline: true, 16u);
+		float y = optionPos1.y;
+		bool selected = selectY == 0;
+		Helpers.drawTextStd(TCat.Option, "JOIN MATCH", startX, y, Alignment.Left, outline: true, 36u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected);
+		float y2 = optionPos2.y;
+		selected = selectY == 1;
+		Helpers.drawTextStd(TCat.Option, "CREATE MATCH", startX, y2, Alignment.Left, outline: true, 36u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected);
+		float y3 = optionPos3.y;
+		selected = selectY == 2;
+		Helpers.drawTextStd(TCat.Option, "VS. CPU", startX, y3, Alignment.Left, outline: true, 36u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected);
+		float y4 = optionPos4.y;
+		selected = selectY == 3;
+		Helpers.drawTextStd(TCat.Option, "LOADOUT", startX, y4, Alignment.Left, outline: true, 36u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected);
+		float y5 = optionPos5.y;
+		selected = selectY == 4;
+		Helpers.drawTextStd(TCat.Option, "CONTROLS", startX, y5, Alignment.Left, outline: true, 36u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected);
+		float y6 = optionPos6.y;
+		selected = selectY == 5;
+		Helpers.drawTextStd(TCat.Option, "SETTINGS", startX, y6, Alignment.Left, outline: true, 36u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected);
+		float y7 = optionPos7.y;
+		selected = selectY == 6;
+		Helpers.drawTextStd(TCat.Option, "QUIT", startX, y7, Alignment.Left, outline: true, 36u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected);
+		Helpers.drawTextStd(TCat.BotHelp, "Up/down: Change selection, [X]: Choose", 149f, 205f, Alignment.Center, outline: true, 24u);
 		if (string.IsNullOrEmpty(Options.main.playerName))
 		{
 			float top = 89.6f;
@@ -263,7 +256,7 @@ public class MainMenu : IMainMenu
 			Helpers.drawTextStd(playerName, xPos, 20f + top);
 			if (blinkTime >= 0.5f)
 			{
-				float width = Helpers.measureTextStd(playerName).x;
+				float width = Helpers.measureTextStd(TCat.Default, playerName).x;
 				Helpers.drawTextStd("<", xPos + width + 3f, 20f + top);
 			}
 			Helpers.drawTextStd("Press Enter to continue", 149f, 40f + top, Alignment.Center);
@@ -281,8 +274,8 @@ public class MainMenu : IMainMenu
 				Region region = regions[i];
 				Helpers.drawTextStd(region.name + " (" + region.getDisplayPing() + " ping)", 100f, optionPos1.y + 2f + (float)(i * 13), Alignment.Left, outline: true, 24u);
 			}
-			DrawWrappers.DrawTextureHUD(Global.textures["cursor"], 90f, 106f + selectArrowPos.y * 13f);
-			Helpers.drawTextStd(Helpers.controlText("[Up/down: Change selection, [X]: Choose]"), 149f, 205f, Alignment.Center, outline: true, 24u);
+			DrawWrappers.DrawTextureHUD(Global.textures["cursor"], 90f, 106 + selectY * 13);
+			Helpers.drawTextStd(TCat.BotHelp, "Up/down: Change selection, [X]: Choose", 149f, 205f, Alignment.Center, outline: true, 24u);
 		}
 	}
 

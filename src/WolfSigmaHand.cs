@@ -257,7 +257,7 @@ public class WolfSigmaHand : Actor, IDamagable
 	{
 		if (collideData.gameObject is IDamagable damagable && damagable.canBeDamaged(owner.alliance, owner.id, null) && canHandDamage())
 		{
-			(weapon ?? new WolfSigmaHandWeapon(owner, this)).applyDamage(damagable, weakness: false, this, 192);
+			(weapon ?? new WolfSigmaHandWeapon(owner, this)).applyDamage(damagable, weakness: false, this, 219);
 		}
 	}
 

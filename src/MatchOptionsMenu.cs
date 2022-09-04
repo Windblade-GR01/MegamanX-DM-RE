@@ -6,7 +6,7 @@ namespace MMXOnline;
 
 public class MatchOptionsMenu : IMainMenu
 {
-	public Point selectArrowPos = new Point(0f, 0f);
+	public int selectY;
 
 	public IMainMenu prevMenu;
 
@@ -20,7 +20,9 @@ public class MatchOptionsMenu : IMainMenu
 
 	public List<MenuOption> menuOptions;
 
-	public const int startY = 70;
+	public const int startX = 90;
+
+	public const int startY = 60;
 
 	public const int lineH = 10;
 
@@ -108,9 +110,25 @@ public class MatchOptionsMenu : IMainMenu
 	public MatchOptionsMenu(IMainMenu prevMenu)
 	{
 		this.prevMenu = prevMenu;
+		int lineNum = 0;
 		menuOptions = new List<MenuOption>
 		{
-			new MenuOption(80, 70, delegate
+			new MenuOption(90, 60 + 10 * lineNum++, delegate
+			{
+				if (Global.input.isPressedMenu("menuselectprimary") && canSuicide())
+				{
+					Global.level.mainPlayer.forceKill();
+					Menu.exit();
+				}
+			}, delegate(Point pos, int index)
+			{
+				float x11 = pos.x;
+				float y11 = pos.y;
+				Color? color11 = (canSuicide() ? Color.White : Helpers.Gray);
+				bool selected11 = selectY == index;
+				Helpers.drawTextStd(TCat.Option, "Suicide", x11, y11, Alignment.Left, outline: true, 24u, color11, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected11);
+			}),
+			new MenuOption(90, 60 + 10 * lineNum++, delegate
 			{
 				if (Global.input.isPressedMenu("menuselectprimary") && canChangeToTeam())
 				{
@@ -120,11 +138,15 @@ public class MatchOptionsMenu : IMainMenu
 					Global.level.mainPlayer.forceKill();
 					Menu.exit();
 				}
-			}, delegate(Point pos)
+			}, delegate(Point pos, int index)
 			{
-				Helpers.drawTextStd("Change Team", pos.x, pos.y, Alignment.Left, outline: true, 24u, canChangeToTeam() ? Color.White : Helpers.Gray);
+				float x10 = pos.x;
+				float y10 = pos.y;
+				Color? color10 = (canChangeToTeam() ? Color.White : Helpers.Gray);
+				bool selected10 = selectY == index;
+				Helpers.drawTextStd(TCat.Option, "Change Team", x10, y10, Alignment.Left, outline: true, 24u, color10, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected10);
 			}),
-			new MenuOption(80, 80, delegate
+			new MenuOption(90, 60 + 10 * lineNum++, delegate
 			{
 				if (canSpectate())
 				{
@@ -135,32 +157,46 @@ public class MatchOptionsMenu : IMainMenu
 						Menu.exit();
 					}
 				}
-			}, delegate(Point pos)
+			}, delegate(Point pos, int index)
 			{
 				Global.level.spectatablePlayers();
-				Helpers.drawTextStd(Global.level.mainPlayer.isSpectator ? "Stop spectating" : "Spectate", pos.x, pos.y, Alignment.Left, outline: true, 24u, canSpectate() ? Color.White : Helpers.Gray);
+				string textStr6 = (Global.level.mainPlayer.isSpectator ? "Stop spectating" : "Spectate");
+				float x9 = pos.x;
+				float y9 = pos.y;
+				Color? color9 = (canSpectate() ? Color.White : Helpers.Gray);
+				bool selected9 = selectY == index;
+				Helpers.drawTextStd(TCat.Option, textStr6, x9, y9, Alignment.Left, outline: true, 24u, color9, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected9);
 			}),
-			new MenuOption(80, 90, delegate
+			new MenuOption(90, 60 + 10 * lineNum++, delegate
 			{
 				if (Global.input.isPressedMenu("menuselectprimary"))
 				{
 					Menu.change(new ChatHistoryMenu(this));
 				}
-			}, delegate(Point pos)
+			}, delegate(Point pos, int index)
 			{
-				Helpers.drawTextStd("Chat History", pos.x, pos.y, Alignment.Left, outline: true, 24u, Color.White);
+				float x8 = pos.x;
+				float y8 = pos.y;
+				Color? color8 = Color.White;
+				bool selected8 = selectY == index;
+				Helpers.drawTextStd(TCat.Option, "Chat History", x8, y8, Alignment.Left, outline: true, 24u, color8, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected8);
 			}),
-			new MenuOption(80, 100, delegate
+			new MenuOption(90, 60 + 10 * lineNum++, delegate
 			{
 				if (Global.input.isPressedMenu("menuselectprimary"))
 				{
 					Global.level.gameMode.chatMenu.chatEnabled = !Global.level.gameMode.chatMenu.chatEnabled;
 				}
-			}, delegate(Point pos)
+			}, delegate(Point pos, int index)
 			{
-				Helpers.drawTextStd(Global.level.gameMode.chatMenu.chatEnabled ? "Disable Chat" : "Enable Chat", pos.x, pos.y, Alignment.Left, outline: true, 24u, Color.White);
+				string textStr5 = (Global.level.gameMode.chatMenu.chatEnabled ? "Disable Chat" : "Enable Chat");
+				float x7 = pos.x;
+				float y7 = pos.y;
+				Color? color7 = Color.White;
+				bool selected7 = selectY == index;
+				Helpers.drawTextStd(TCat.Option, textStr5, x7, y7, Alignment.Left, outline: true, 24u, color7, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected7);
 			}),
-			new MenuOption(80, 110, delegate
+			new MenuOption(90, 60 + 10 * lineNum++, delegate
 			{
 				if (playerToMute != null)
 				{
@@ -196,11 +232,16 @@ public class MatchOptionsMenu : IMainMenu
 						Global.level.gameMode.chatMenu.addChatEntry(new ChatEntry(Global.level.mainPlayer.name + text2 + playerToMute.name + ".", null, null, alwaysShow: true), sendRpc: true);
 					}
 				}
-			}, delegate(Point pos)
+			}, delegate(Point pos, int index)
 			{
-				Helpers.drawTextStd("Mute: " + getPlayerMuteMsg(playerToMute), pos.x, pos.y, Alignment.Left, outline: true, 24u, Color.White);
+				string textStr4 = "Mute: " + getPlayerMuteMsg(playerToMute);
+				float x6 = pos.x;
+				float y6 = pos.y;
+				Color? color6 = Color.White;
+				bool selected6 = selectY == index;
+				Helpers.drawTextStd(TCat.Option, textStr4, x6, y6, Alignment.Left, outline: true, 24u, color6, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected6);
 			}),
-			new MenuOption(80, 120, delegate
+			new MenuOption(90, 60 + 10 * lineNum++, delegate
 			{
 				if (playerToReport != null)
 				{
@@ -229,11 +270,16 @@ public class MatchOptionsMenu : IMainMenu
 						}));
 					}
 				}
-			}, delegate(Point pos)
+			}, delegate(Point pos, int index)
 			{
-				Helpers.drawTextStd("Report: " + (playerToReport?.name ?? "(No players)"), pos.x, pos.y, Alignment.Left, outline: true, 24u, Color.White);
+				string textStr3 = "Report: " + (playerToReport?.name ?? "(No players)");
+				float x5 = pos.x;
+				float y5 = pos.y;
+				Color? color5 = Color.White;
+				bool selected5 = selectY == index;
+				Helpers.drawTextStd(TCat.Option, textStr3, x5, y5, Alignment.Left, outline: true, 24u, color5, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected5);
 			}),
-			new MenuOption(80, 130, delegate
+			new MenuOption(90, 60 + 10 * lineNum++, delegate
 			{
 				if (playerToKick != null && canKick())
 				{
@@ -258,26 +304,35 @@ public class MatchOptionsMenu : IMainMenu
 						Menu.change(new KickMenu(this, playerToKick));
 					}
 				}
-			}, delegate(Point pos)
+			}, delegate(Point pos, int index)
 			{
 				string text = "";
 				if (!KickMenu.hasDirectKickPower())
 				{
 					text = "Vote ";
 				}
-				Helpers.drawTextStd(text + "Kick: " + (playerToKick?.name ?? "(No players)"), pos.x, pos.y, Alignment.Left, outline: true, 24u, canKick() ? Color.White : Helpers.Gray);
+				string textStr2 = text + "Kick: " + (playerToKick?.name ?? "(No players)");
+				float x4 = pos.x;
+				float y4 = pos.y;
+				Color? color4 = (canKick() ? Color.White : Helpers.Gray);
+				bool selected4 = selectY == index;
+				Helpers.drawTextStd(TCat.Option, textStr2, x4, y4, Alignment.Left, outline: true, 24u, color4, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected4);
 			}),
-			new MenuOption(80, 140, delegate
+			new MenuOption(90, 60 + 10 * lineNum++, delegate
 			{
 				if (canAddBot() && Global.input.isPressedMenu("menuselectprimary"))
 				{
 					Menu.change(new AddBotMenu(this));
 				}
-			}, delegate(Point pos)
+			}, delegate(Point pos, int index)
 			{
-				Helpers.drawTextStd("Add Bot", pos.x, pos.y, Alignment.Left, outline: true, 24u, canAddBot() ? Color.White : Helpers.Gray);
+				float x3 = pos.x;
+				float y3 = pos.y;
+				Color? color3 = (canAddBot() ? Color.White : Helpers.Gray);
+				bool selected3 = selectY == index;
+				Helpers.drawTextStd(TCat.Option, "Add Bot", x3, y3, Alignment.Left, outline: true, 24u, color3, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected3);
 			}),
-			new MenuOption(80, 150, delegate
+			new MenuOption(90, 60 + 10 * lineNum++, delegate
 			{
 				if (canRemoveBot() && botToRemove != null)
 				{
@@ -318,13 +373,18 @@ public class MatchOptionsMenu : IMainMenu
 						}
 					}
 				}
-			}, delegate(Point pos)
+			}, delegate(Point pos, int index)
 			{
-				Helpers.drawTextStd("Remove Bot: " + (botToRemove?.name ?? "(No bots)"), pos.x, pos.y, Alignment.Left, outline: true, 24u, canRemoveBot() ? Color.White : Helpers.Gray);
+				string textStr = "Remove Bot: " + (botToRemove?.name ?? "(No bots)");
+				float x2 = pos.x;
+				float y2 = pos.y;
+				Color? color2 = (canRemoveBot() ? Color.White : Helpers.Gray);
+				bool selected2 = selectY == index;
+				Helpers.drawTextStd(TCat.Option, textStr, x2, y2, Alignment.Left, outline: true, 24u, color2, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected2);
 			}),
-			new MenuOption(80, 160, delegate
+			new MenuOption(90, 60 + 10 * lineNum++, delegate
 			{
-				if (Global.input.isPressedMenu("menuselectprimary") && Global.isHost)
+				if (canEndMatch() && Global.input.isPressedMenu("menuselectprimary"))
 				{
 					Menu.change(new ConfirmLeaveMenu(this, "End match: are you sure?", delegate
 					{
@@ -332,11 +392,24 @@ public class MatchOptionsMenu : IMainMenu
 						Menu.exit();
 					}));
 				}
-			}, delegate(Point pos)
+			}, delegate(Point pos, int index)
 			{
-				Helpers.drawTextStd("End Match", pos.x, pos.y, Alignment.Left, outline: true, 24u, Global.isHost ? Color.White : Helpers.Gray);
+				float x = pos.x;
+				float y = pos.y;
+				Color? color = (canEndMatch() ? Color.White : Helpers.Gray);
+				bool selected = selectY == index;
+				Helpers.drawTextStd(TCat.Option, "End Match", x, y, Alignment.Left, outline: true, 24u, color, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected);
 			})
 		};
+	}
+
+	private bool canEndMatch()
+	{
+		if (Global.isHost)
+		{
+			return !Global.level.gameMode.isOver;
+		}
+		return false;
 	}
 
 	private bool canRemoveBot()
@@ -358,23 +431,8 @@ public class MatchOptionsMenu : IMainMenu
 				muteCooldown = 0f;
 			}
 		}
-		if (Global.input.isPressedMenu("menuup"))
-		{
-			selectArrowPos.y -= 1f;
-			if (selectArrowPos.y < 0f)
-			{
-				selectArrowPos.y = menuOptions.Count - 1;
-			}
-		}
-		else if (Global.input.isPressedMenu("menudown"))
-		{
-			selectArrowPos.y += 1f;
-			if (selectArrowPos.y > (float)(menuOptions.Count - 1))
-			{
-				selectArrowPos.y = 0f;
-			}
-		}
-		menuOptions[(int)selectArrowPos.y].update();
+		Helpers.menuUpDown(ref selectY, 0, menuOptions.Count - 1);
+		menuOptions[selectY].update();
 		if (Global.input.isPressedMenu("menuback"))
 		{
 			Menu.change(prevMenu);
@@ -383,14 +441,20 @@ public class MatchOptionsMenu : IMainMenu
 
 	public void render()
 	{
-		DrawWrappers.DrawRect(5f, 5f, 293f, 219f, filled: true, new Color(32, 32, 32, 224), 0f, 1000200L, isWorldPos: false);
-		Helpers.drawTextStd("Match Options", 149f, 20f, Alignment.Center, outline: true, 54u);
-		Global.sprites["cursor"].drawToHUD(0, 70f + selectArrowPos.x, 74f + selectArrowPos.y * 10f);
+		DrawWrappers.DrawRect(5f, 5f, 293f, 219f, filled: true, Helpers.MenuBgColor, 0f, 1000200L, isWorldPos: false);
+		Helpers.drawTextStd(TCat.Title, "Match Options", 149f, 20f, Alignment.Center, outline: true, 48u);
+		Global.sprites["cursor"].drawToHUD(0, 80f, 63 + selectY * 10);
+		int i = 0;
 		foreach (MenuOption menuOption in menuOptions)
 		{
-			menuOption.render(menuOption.pos);
+			menuOption.render(menuOption.pos, i);
+			i++;
 		}
-		Helpers.drawTextStd(Helpers.controlText("[[X]: Choose, Left/Right: Change, [Z]: Back]"), Global.halfScreenW, 200f, Alignment.Center, outline: true, 24u);
+		if (selectY == 5 || selectY == 6 || selectY == 7 || selectY == 9)
+		{
+			Helpers.drawTextStd(TCat.BotHelp, "Left/Right: Change", Global.halfScreenW, 210f, Alignment.Center, outline: true, 24u);
+		}
+		Helpers.drawTextStd(TCat.BotHelp, "[X]: Select, [Z]: Back", Global.halfScreenW, 200f, Alignment.Center, outline: true, 24u);
 	}
 
 	private string getPlayerMuteMsg(Player playerToMute)
@@ -473,6 +537,15 @@ public class MatchOptionsMenu : IMainMenu
 			return !Global.isChatBanned;
 		}
 		return false;
+	}
+
+	public bool canSuicide()
+	{
+		if (Global.level.mainPlayer.isDead)
+		{
+			return false;
+		}
+		return true;
 	}
 
 	public bool canChangeToTeam()

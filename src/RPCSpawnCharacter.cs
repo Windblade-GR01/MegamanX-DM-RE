@@ -50,8 +50,8 @@ public class RPCSpawnCharacter : RPC
 		{
 			byte[] xBytes = BitConverter.GetBytes(spawnPos.x);
 			byte[] yBytes = BitConverter.GetBytes(spawnPos.y);
-			byte[] netProjIdByte = BitConverter.GetBytes(charNetId);
-			Global.serverClient.rpc(this, xBytes[0], xBytes[1], xBytes[2], xBytes[3], yBytes[0], yBytes[1], yBytes[2], yBytes[3], (byte)(xDir + 128), (byte)playerId, netProjIdByte[0], netProjIdByte[1]);
+			byte[] netIdBytes = BitConverter.GetBytes(charNetId);
+			Global.serverClient.rpc(this, xBytes[0], xBytes[1], xBytes[2], xBytes[3], yBytes[0], yBytes[1], yBytes[2], yBytes[3], (byte)(xDir + 128), (byte)playerId, netIdBytes[0], netIdBytes[1]);
 		}
 	}
 }

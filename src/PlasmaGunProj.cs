@@ -7,9 +7,9 @@ public class PlasmaGunProj : Projectile
 	private float dist;
 
 	public PlasmaGunProj(Weapon weapon, Point pos, int xDir, Player player, Point bulletDir, ushort netProjId, bool sendRpc = false)
-		: base(weapon, pos, 1, 600f, 2f, player, "plasmagun_proj", 26, 0.25f, netProjId, player.ownedByLocalPlayer)
+		: base(weapon, pos, 1, 600f, 3f, player, "plasmagun_proj", 26, 0.25f, netProjId, player.ownedByLocalPlayer)
 	{
-		projId = 174;
+		projId = 200;
 		shouldShieldBlock = false;
 		shouldVortexSuck = false;
 		destroyOnHit = false;

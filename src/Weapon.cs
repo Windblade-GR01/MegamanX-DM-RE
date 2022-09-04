@@ -153,7 +153,7 @@ public class Weapon
 		};
 	}
 
-	public static Weapon fiToAxlWep(int friendlyIndex)
+	public static AxlWeapon fiToAxlWep(int friendlyIndex)
 	{
 		return friendlyIndex switch
 		{
@@ -174,15 +174,15 @@ public class Weapon
 	{
 		return weaponIndex switch
 		{
-			104 => 0, 
-			106 => 1, 
-			105 => 2, 
-			110 => 3, 
-			111 => 4, 
-			112 => 5, 
-			113 => 6, 
-			114 => 7, 
-			115 => 8, 
+			115 => 0, 
+			117 => 1, 
+			116 => 2, 
+			121 => 3, 
+			122 => 4, 
+			123 => 5, 
+			124 => 6, 
+			125 => 7, 
+			126 => 8, 
 			_ => 0, 
 		};
 	}
@@ -311,6 +311,14 @@ public class Weapon
 	}
 
 	public virtual void vileShoot(Character character)
+	{
+	}
+
+	public virtual void attack(Character character)
+	{
+	}
+
+	public virtual void attack2(Character character)
 	{
 	}
 

@@ -305,6 +305,15 @@ public struct Point
 		return false;
 	}
 
+	public bool isCeilingNormal()
+	{
+		if (y > 0f)
+		{
+			return MathF.Abs(y) > MathF.Abs(x);
+		}
+		return false;
+	}
+
 	public bool equals(Point other)
 	{
 		if (x == other.x)

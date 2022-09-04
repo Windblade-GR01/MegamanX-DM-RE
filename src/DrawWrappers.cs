@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Text;
 using SFML.Graphics;
 using SFML.System;
 
@@ -12,25 +11,13 @@ public class DrawWrappers
 
 	public static RenderTexture pixel = new RenderTexture(1u, 1u);
 
-	public static string lastFrameString;
-
-	public static StringBuilder currentFrameStringBuilder = new StringBuilder();
-
-	public static List<Drawable> currentFrameDrawables = new List<Drawable>();
-
-	public static RenderTexture hudRenderTexture;
-
 	public static View hudView;
-
-	public static uint windowScale;
-
-	public static float windowScaleInverse;
 
 	public static Font font;
 
-	public static uint textQuality = 1u;
-
 	public static List<Action> deferredTextDraws = new List<Action>();
+
+	public const float defaultLineMargin = 2f;
 
 	private static DrawLayer getDrawLayer(long depth)
 	{
@@ -290,114 +277,214 @@ public class DrawWrappers
 		}
 	}
 
-	public static void SetBatchDrawableMap(Texture texture, float sx, float sy, float sw, float sh, float dx, float dy, float cx, float cy, ref Dictionary<Texture, BatchDrawable> batchDrawableMap)
-	{
-		dx -= cx;
-		dy -= cy;
-		if (!batchDrawableMap.ContainsKey(texture))
-		{
-			batchDrawableMap[texture] = new BatchDrawable(texture);
-		}
-		BatchDrawable batchDrawable = batchDrawableMap[texture];
-		Vertex vertex1 = new Vertex(new Vector2f(dx, dy));
-		Vertex vertex2 = new Vertex(new Vector2f(dx, dy + sh));
-		Vertex vertex3 = new Vertex(new Vector2f(dx + sw, dy + sh));
-		Vertex vertex4 = new Vertex(new Vector2f(dx + sw, dy));
-		vertex1.TexCoords = new Vector2f(sx, sy);
-		vertex2.TexCoords = new Vector2f(sx, sy + sh);
-		vertex3.TexCoords = new Vector2f(sx + sw, sy + sh);
-		vertex4.TexCoords = new Vector2f(sx + sw, sy);
-		batchDrawable.vertices.Append(vertex1);
-		batchDrawable.vertices.Append(vertex2);
-		batchDrawable.vertices.Append(vertex3);
-		batchDrawable.vertices.Append(vertex4);
-	}
-
-	public static bool shouldBatch()
-	{
-		return textQuality <= 1;
-	}
-
 	public static void initHUD()
 	{
-		textQuality = Options.main.getTextQuality();
-		hudRenderTexture = new RenderTexture(298u, 224u);
 		hudView = new View(new Vector2f(Global.halfScreenW, Global.halfScreenH), new Vector2f(298f, 224f));
-		windowScale = Options.main.windowScale;
-		windowScaleInverse = 1f / (float)windowScale;
-		font = new Font(Global.assetPath + "assets/fonts/Mega Man X.ttf");
-	}
-
-	public static void renderHUD()
-	{
-		if (!shouldBatch())
-		{
-			return;
-		}
-		string currentFrameString = currentFrameStringBuilder.ToString();
-		if (currentFrameString != lastFrameString)
-		{
-			hudRenderTexture.Clear(Color.Transparent);
-			hudRenderTexture.Display();
-			foreach (Drawable drawable in currentFrameDrawables)
-			{
-				hudRenderTexture.Draw(drawable);
-			}
-		}
-		lastFrameString = currentFrameString;
-		currentFrameStringBuilder.Clear();
-		currentFrameDrawables.Clear();
-		SFML.Graphics.Sprite renderTextureSprite = new SFML.Graphics.Sprite(hudRenderTexture.Texture);
-		Global.window.SetView(hudView);
-		Global.window.Draw(renderTextureSprite);
-		Global.window.SetView(Global.view);
 	}
 
 	private static void drawToHUD(Drawable drawable)
 	{
-		if (!shouldBatch())
-		{
-			Global.window.SetView(hudView);
-			Global.window.Draw(drawable);
-			Global.window.SetView(Global.view);
-			return;
-		}
-		string stringRep = drawable.ToString();
-		if (drawable is SFML.Graphics.Sprite sprite)
-		{
-			stringRep += sprite.Position.ToString();
-		}
-		if (drawable is Text text)
-		{
-			stringRep += text.Position.ToString();
-		}
-		currentFrameStringBuilder.Append(stringRep);
-		currentFrameDrawables.Add(drawable);
+		Global.window.SetView(hudView);
+		Global.window.Draw(drawable);
+		Global.window.SetView(Global.view);
 	}
 
-	public static void DrawText(string textStr, float x, float y, Alignment alignment, bool outline, uint fontSize, Color? color, Color? outlineColor, Text.Styles style, float outlineThickness, bool isWorldPos, long depth)
+	public static void addToVertexArray(BatchDrawable bd, SFML.Graphics.Sprite sprite)
 	{
+		float sx = sprite.TextureRect.Left;
+		float sy = sprite.TextureRect.Top;
+		float sw = sprite.TextureRect.Width;
+		float sh = sprite.TextureRect.Height;
+		float dx = sprite.Position.X;
+		float dy = sprite.Position.Y;
+		float scale = sprite.Scale.X;
+		Color color = sprite.Color;
+		float width = sw * scale;
+		float height = sh * scale;
+		Vertex vertex1 = new Vertex(new Vector2f(dx, dy), color);
+		Vertex vertex2 = new Vertex(new Vector2f(dx, dy + height), color);
+		Vertex vertex3 = new Vertex(new Vector2f(dx + width, dy + height), color);
+		Vertex vertex4 = new Vertex(new Vector2f(dx + width, dy), color);
+		vertex1.TexCoords = new Vector2f(sx, sy);
+		vertex2.TexCoords = new Vector2f(sx, sy + sh);
+		vertex3.TexCoords = new Vector2f(sx + sw, sy + sh);
+		vertex4.TexCoords = new Vector2f(sx + sw, sy);
+		bd.vertices.Append(vertex1);
+		bd.vertices.Append(vertex2);
+		bd.vertices.Append(vertex3);
+		bd.vertices.Append(vertex4);
+	}
+
+	public static void DrawText(string textStr, float x, float y, Alignment alignment, bool outline, float fontSize, Color? color, Color? outlineColor, Text.Styles style, float outlineThickness, bool isWorldPos, long depth, MMXFont font = MMXFont.Menu, VAlignment vAlignment = VAlignment.Top, float lineMargin = 2f, float alpha = 1f)
+	{
+		if (string.IsNullOrEmpty(textStr))
+		{
+			return;
+		}
 		bool deferred = false;
+		if (isWorldPos)
+		{
+			if (Options.main.fontType != 0)
+			{
+				DrawTextFont(textStr, x, y, alignment, outline, (uint)(fontSize * 8f), color, outlineColor, style, outlineThickness, isWorldPos, depth);
+				return;
+			}
+			Color? color2 = color;
+			Color white = Color.White;
+			if (color2.HasValue && (!color2.HasValue || color2.GetValueOrDefault() == white) && outlineColor == Helpers.DarkBlue)
+			{
+				font = MMXFont.Blue;
+			}
+			color2 = color;
+			white = Color.White;
+			if (color2.HasValue && (!color2.HasValue || color2.GetValueOrDefault() == white) && outlineColor == Helpers.DarkRed)
+			{
+				font = MMXFont.Red;
+			}
+		}
+		if (font == MMXFont.White)
+		{
+			DrawText(textStr, x, y, alignment, outline: false, fontSize, outlineColor, null, style, 1f, isWorldPos, depth, MMXFont.Outline, vAlignment, lineMargin, alpha);
+		}
+		if (isWorldPos)
+		{
+			x = (x - Global.level.camX) / (float)Global.viewSize;
+			y = (y - Global.level.camY) / (float)Global.viewSize;
+			isWorldPos = false;
+			deferred = true;
+		}
+		List<float> twoMarks = new List<float> { 0.33f, 0.66f };
+		List<float> threeMarks = new List<float> { 0.25f, 0.5f, 0.75f };
+		string[] textLines = textStr.Split('\n');
+		string fontStr = "FontMenu";
+		if (font == MMXFont.Select)
+		{
+			fontStr = "FontMenuSelected";
+		}
+		if (font == MMXFont.Blue)
+		{
+			fontStr = "FontBlue";
+		}
+		if (font == MMXFont.Red)
+		{
+			fontStr = "FontRed";
+		}
+		if (font == MMXFont.Title)
+		{
+			fontStr = "FontTitle";
+		}
+		if (font == MMXFont.Gray)
+		{
+			fontStr = "FontGrayscale";
+		}
+		if (color.HasValue && color != Color.White && fontStr != "FontMenuSelected")
+		{
+			fontStr = "FontGrayscale";
+		}
+		if (font == MMXFont.White)
+		{
+			fontStr = "FontWhite";
+		}
+		if (font == MMXFont.Outline)
+		{
+			fontStr = "FontOutline";
+		}
+		Texture bitmapFontTexture = Global.textures[fontStr];
+		BatchDrawable batchDrawable = new BatchDrawable(bitmapFontTexture);
+		for (int j = 0; j < textLines.Length; j++)
+		{
+			string textLine = textLines[j];
+			for (int i = 0; i < textLine.Length; i++)
+			{
+				char num = textLine[i];
+				int padding = 2;
+				int whPadding = 11 + padding;
+				int rx = (int)num % 16;
+				int ry = (int)num / 16;
+				SFML.Graphics.Sprite textSprite = new SFML.Graphics.Sprite(bitmapFontTexture, new IntRect(rx * whPadding, ry * whPadding, 11, 11));
+				float xPos = (float)MathF.Round(x) + (float)i * fontSize * 8f - 1f;
+				float yPos = (float)MathF.Round(y) + (float)j * fontSize * (8f + lineMargin) - 1f;
+				textSprite.Position = new Vector2f(xPos, yPos);
+				textSprite.Color = color ?? Color.White;
+				if (alpha != 1f)
+				{
+					textSprite.Color = new Color(textSprite.Color.R, textSprite.Color.G, textSprite.Color.B, Helpers.toColorByte(alpha));
+				}
+				textSprite.Scale = new Vector2f(fontSize, fontSize);
+				float fontSize2 = fontSize * 8f;
+				int index = j;
+				Point textSize = measureTextStd(textStr, outline: false, fontSize2, lineMargin, index);
+				switch (alignment)
+				{
+				case Alignment.Center:
+					textSprite.Position = new Vector2f(textSprite.Position.X - textSize.x * 0.5f, textSprite.Position.Y);
+					break;
+				case Alignment.Right:
+					textSprite.Position = new Vector2f(textSprite.Position.X - textSize.x, textSprite.Position.Y);
+					break;
+				}
+				float yOff = -3f;
+				if (vAlignment == VAlignment.Center)
+				{
+					float percent = 0.5f;
+					if (textLines.Length == 2)
+					{
+						percent = twoMarks[j];
+					}
+					if (textLines.Length == 3)
+					{
+						percent = threeMarks[j];
+					}
+					textSprite.Position = new Vector2f(textSprite.Position.X, yOff + y - textSize.y * 0.5f + textSize.y * percent);
+				}
+				addToVertexArray(batchDrawable, textSprite);
+			}
+		}
+		if (isWorldPos)
+		{
+			if (!walDrawObjects.ContainsKey(depth))
+			{
+				walDrawObjects[depth] = new DrawLayer();
+			}
+			walDrawObjects[depth].oneOffs.Add(new DrawableWrapper(null, batchDrawable));
+		}
+		else if (!deferred)
+		{
+			drawToHUD(batchDrawable);
+		}
+		else
+		{
+			deferredTextDraws.Add(delegate
+			{
+				drawToHUD(batchDrawable);
+			});
+		}
+	}
+
+	public static Point measureTextStd(string textStr, bool outline, float fontSize, float lineMargin = 2f, int index = 0)
+	{
+		string[] lines = textStr.Split('\n');
+		return new Point((float)lines[index].Length * fontSize, (float)lines.Length * fontSize + (float)(lines.Length - 1) * lineMargin);
+	}
+
+	public static void DrawTextFont(string textStr, float x, float y, Alignment alignment, bool outline, uint fontSize, Color? color, Color? outlineColor, Text.Styles style, float outlineThickness, bool isWorldPos, long depth)
+	{
 		if (isWorldPos)
 		{
 			fontSize = (uint)((float)fontSize / (float)Global.viewSize);
 			outlineThickness /= (float)Global.viewSize;
 			x = (x - Global.level.camX) / (float)Global.viewSize;
 			y = (y - Global.level.camY) / (float)Global.viewSize;
-			if (textQuality > 1)
-			{
-				isWorldPos = false;
-				deferred = true;
-			}
+			isWorldPos = false;
 		}
-		Vector2f scale = new Vector2f(1f, 1f);
+		Vector2f scale = new Vector2f(0.25f, 0.25f);
 		float boundsModifier = 1f;
 		if (!isWorldPos)
 		{
-			fontSize *= textQuality;
-			outlineThickness *= (float)textQuality;
-			scale = new Vector2f(1f / (float)textQuality, 1f / (float)textQuality);
-			boundsModifier = 1f / (float)textQuality;
+			fontSize *= 4;
+			outlineThickness *= 4f;
+			scale = new Vector2f(0.25f, 0.25f);
+			boundsModifier = 0.25f;
 		}
 		Text text = new Text(textStr, font, fontSize);
 		text.Position = new Vector2f(MathF.Round(x), MathF.Round(y));
@@ -427,20 +514,13 @@ public class DrawWrappers
 			}
 			walDrawObjects[depth].oneOffs.Add(new DrawableWrapper(null, text));
 		}
-		else if (!deferred)
+		else
 		{
 			drawToHUD(text);
 		}
-		else
-		{
-			deferredTextDraws.Add(delegate
-			{
-				drawToHUD(text);
-			});
-		}
 	}
 
-	public static Point measureTextStd(string textStr, bool outline, uint fontSize)
+	public static Point measureTextStdFont(string textStr, bool outline, uint fontSize)
 	{
 		Text text = new Text(textStr, font, fontSize);
 		if (outline)
@@ -471,6 +551,18 @@ public class DrawWrappers
 			drawToHUD(new SFML.Graphics.Sprite(texture)
 			{
 				Position = new Vector2f(x, y)
+			});
+		}
+	}
+
+	public static void DrawTitleTexture(Texture texture)
+	{
+		if (texture != null)
+		{
+			drawToHUD(new SFML.Graphics.Sprite(texture)
+			{
+				Position = new Vector2f(-20f, 0f),
+				Scale = new Vector2f(0.75f, 0.75f)
 			});
 		}
 	}

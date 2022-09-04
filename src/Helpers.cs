@@ -12,6 +12,10 @@ namespace MMXOnline;
 
 public class Helpers
 {
+	public static Color FadedIconColor = new Color(0, 0, 0, 164);
+
+	public static Color LoadoutBorderColor = new Color(138, 192, byte.MaxValue);
+
 	private static Random rnd = new Random();
 
 	public static string[] openglversions = new string[13]
@@ -31,6 +35,20 @@ public class Helpers
 	public static Color DarkRed => new Color(192, 0, 0);
 
 	public static Color DarkBlue => new Color(0, 0, 192);
+
+	public static Color MenuBgColor => new Color(0, 0, 0, 224);
+
+	public static Color DarkGreen
+	{
+		get
+		{
+			if (Global.level == null)
+			{
+				return new Color(64, byte.MaxValue, 64);
+			}
+			return new Color(0, 209, 63);
+		}
+	}
 
 	public static void decrementTime(ref float num)
 	{
@@ -147,7 +165,177 @@ public class Helpers
 		return getAllianceColor(Global.level?.mainPlayer);
 	}
 
-	public static void drawTextStd(string textStr, float x, float y, Alignment alignment = Alignment.Left, bool outline = true, uint fontSize = 36u, Color? color = null, Color? outlineColor = null, Text.Styles style = Text.Styles.Regular, float? outlineThickness = null, bool matchAlliance = false, uint? lowQualityFontSize = null)
+	public static bool shouldUseVectorFont(TCat textCategory)
+	{
+		if ((textCategory == TCat.HUD || textCategory == TCat.Chat) && Options.main.fontType != 0)
+		{
+			return true;
+		}
+		if (Options.main.fontType == 2)
+		{
+			return true;
+		}
+		return false;
+	}
+
+	public static bool shouldUseOutlineFont(TCat textCategory)
+	{
+		if (textCategory == TCat.HUD || textCategory == TCat.Chat)
+		{
+			return true;
+		}
+		return false;
+	}
+
+	public static void drawTextStd(string textStr, float x, float y, Alignment alignment = Alignment.Left, bool outline = true, uint fontSize = 36u, Color? color = null, Color? outlineColor = null, Text.Styles style = Text.Styles.Regular, float? outlineThickness = null, float alpha = 1f, float lineMargin = 2f, VAlignment vAlignment = VAlignment.Top, bool selected = false, bool useVectorFont = false, bool isWorldPos = false)
+	{
+		drawTextStd(TCat.Default, textStr, x, y, alignment, outline, fontSize, color, outlineColor, style, outlineThickness, alpha, lineMargin, vAlignment, useVectorFont, isWorldPos);
+	}
+
+	public static void drawTextStd(TCat textCategory, string textStr, float x, float y, Alignment alignment = Alignment.Left, bool outline = true, uint fontSize = 36u, Color? color = null, Color? outlineColor = null, Text.Styles style = Text.Styles.Regular, float? outlineThickness = null, float alpha = 1f, float lineMargin = 2f, VAlignment vAlignment = VAlignment.Top, bool selected = false, bool isWorldPos = false, int optionPadding = 0)
+	{
+		if (shouldUseVectorFont(textCategory))
+		{
+			if (!color.HasValue)
+			{
+				color = new Color(byte.MaxValue, byte.MaxValue, byte.MaxValue, toColorByte(alpha));
+			}
+			else if (alpha != 1f)
+			{
+				color = new Color(color.Value.R, color.Value.G, color.Value.B, toColorByte(alpha));
+			}
+			drawTextStdFont(textStr, x, y, alignment, outline, fontSize, color, outlineColor, style, outlineThickness, textCategory == TCat.HUD, null, isWorldPos);
+			return;
+		}
+		if (!outlineThickness.HasValue)
+		{
+			switch (fontSize)
+			{
+			default:
+				outlineThickness = 4f;
+				break;
+			case 24u:
+			case 25u:
+			case 26u:
+			case 27u:
+			case 28u:
+			case 29u:
+			case 30u:
+			case 31u:
+			case 32u:
+			case 33u:
+			case 34u:
+			case 35u:
+				outlineThickness = 3f;
+				break;
+			case 0u:
+			case 1u:
+			case 2u:
+			case 3u:
+			case 4u:
+			case 5u:
+			case 6u:
+			case 7u:
+			case 8u:
+			case 9u:
+			case 10u:
+			case 11u:
+			case 12u:
+			case 13u:
+			case 14u:
+			case 15u:
+			case 16u:
+			case 17u:
+			case 18u:
+			case 19u:
+			case 20u:
+			case 21u:
+			case 22u:
+			case 23u:
+				outlineThickness = 2f;
+				break;
+			}
+		}
+		fontSize = normalizeFontSize(fontSize);
+		outlineThickness /= 4f;
+		if (textCategory == TCat.HUD)
+		{
+			outlineColor = ((Global.level?.gameMode == null || !Global.level.gameMode.isTeamMode) ? new Color?(DarkBlue) : new Color?(getAllianceColor()));
+		}
+		MMXFont font = MMXFont.Gray;
+		if (textCategory == TCat.Option)
+		{
+			font = MMXFont.Menu;
+			string[] pieces = textStr.Split(": ");
+			if (pieces.Length > 1)
+			{
+				string padding = "";
+				if (optionPadding > 0)
+				{
+					padding = new string(' ', optionPadding - pieces[0].Length);
+				}
+				textStr = pieces[0].ToUpperInvariant() + ": " + padding + pieces[1];
+			}
+			else
+			{
+				textStr = textStr.ToUpperInvariant();
+			}
+		}
+		if (textCategory == TCat.BotHelp)
+		{
+			textStr = menuControlText(textStr);
+			font = MMXFont.Gray;
+		}
+		if (textCategory == TCat.Title)
+		{
+			font = MMXFont.Title;
+			textStr = textStr.ToUpperInvariant();
+		}
+		if (textCategory == TCat.Default)
+		{
+			font = MMXFont.Gray;
+		}
+		if (textCategory == TCat.BotHelp)
+		{
+			font = MMXFont.Gray;
+		}
+		if (selected)
+		{
+			font = MMXFont.Select;
+		}
+		if (textCategory == TCat.Chat)
+		{
+			font = MMXFont.Gray;
+		}
+		if (outlineColor == DarkBlue)
+		{
+			font = MMXFont.Blue;
+		}
+		if (outlineColor == DarkRed)
+		{
+			font = MMXFont.Red;
+		}
+		DrawWrappers.DrawText(textStr, x, y, alignment, outline, (float)fontSize / 8f, color, outlineColor, style, outlineThickness.Value, isWorldPos, 0L, font, vAlignment, lineMargin, alpha);
+	}
+
+	public static Point measureTextStd(TCat textCategory, string textStr, bool outline = true, uint fontSize = 36u)
+	{
+		if (shouldUseVectorFont(textCategory))
+		{
+			fontSize = normalizeFontSizeFont(fontSize);
+			return DrawWrappers.measureTextStdFont(textStr, outline, fontSize);
+		}
+		fontSize = normalizeFontSize(fontSize);
+		return DrawWrappers.measureTextStd(textStr, outline, fontSize);
+	}
+
+	public static uint normalizeFontSize(uint fontSize)
+	{
+		fontSize = (uint)((float)fontSize / 4f);
+		return fontSize;
+	}
+
+	public static void drawTextStdFont(string textStr, float x, float y, Alignment alignment = Alignment.Left, bool outline = true, uint fontSize = 36u, Color? color = null, Color? outlineColor = null, Text.Styles style = Text.Styles.Regular, float? outlineThickness = null, bool matchAlliance = false, uint? lowQualityFontSize = null, bool isWorldPos = false)
 	{
 		if (!outlineThickness.HasValue)
 		{
@@ -198,44 +386,30 @@ public class Helpers
 				break;
 			}
 		}
-		fontSize = normalizeFontSize(fontSize, lowQualityFontSize);
+		fontSize = normalizeFontSizeFont(fontSize);
 		outlineThickness /= 4f;
 		if (matchAlliance && Global.level?.gameMode != null && Global.level.gameMode.isTeamMode)
 		{
 			outlineColor = getAllianceColor();
 		}
-		DrawWrappers.DrawText(textStr, x, y, alignment, outline, fontSize, color, outlineColor, style, outlineThickness.Value, isWorldPos: false, 0L);
+		DrawWrappers.DrawTextFont(textStr, x, y, alignment, outline, fontSize, color, outlineColor, style, outlineThickness.Value, isWorldPos, 0L);
 	}
 
-	public static Point measureTextStd(string textStr, bool outline = true, uint fontSize = 36u, uint? lowQualityFontSize = null)
+	public static Point measureTextStdFont(string textStr, bool outline = true, uint fontSize = 36u, uint? lowQualityFontSize = null)
 	{
-		fontSize = normalizeFontSize(fontSize, lowQualityFontSize);
-		return DrawWrappers.measureTextStd(textStr, outline, fontSize);
+		fontSize = normalizeFontSizeFont(fontSize);
+		return DrawWrappers.measureTextStdFont(textStr, outline, fontSize);
 	}
 
-	public static uint normalizeFontSize(uint fontSize, uint? lowQualityFontSize)
+	public static uint normalizeFontSizeFont(uint fontSize)
 	{
-		fontSize = ((DrawWrappers.textQuality != 1 || !lowQualityFontSize.HasValue) ? ((uint)((float)fontSize / 4f)) : ((uint)((float)lowQualityFontSize.Value / 4f)));
-		if (DrawWrappers.textQuality == 1 && !lowQualityFontSize.HasValue)
-		{
-			if (Math.Abs(fontSize - 8) < 3)
-			{
-				fontSize = 8u;
-			}
-			if (fontSize < 8)
-			{
-				fontSize = 8u;
-			}
-		}
+		fontSize = (uint)((float)fontSize / 4f);
 		return fontSize;
 	}
 
 	public static void drawWeaponSlotSymbol(float topLeftSlotX, float topLeftSlotY, string symbol)
 	{
-		float x = topLeftSlotX + 16f;
-		float y = topLeftSlotY + 12f;
-		Color? outlineColor = Color.Black;
-		drawTextStd(symbol, x, y, Alignment.Right, outline: true, 12u, null, outlineColor);
+		drawTextStd(symbol, topLeftSlotX + 16f, topLeftSlotY + 12f, Alignment.Right, outline: true, 12u);
 	}
 
 	public static int randomRange(int start, int end)
@@ -470,6 +644,16 @@ public class Helpers
 		return BitConverter.GetBytes(networkId);
 	}
 
+	public static byte toColorByte(float value)
+	{
+		return (byte)(int)(255f * clamp01(value));
+	}
+
+	public static byte toByte(float value)
+	{
+		return (byte)(int)value;
+	}
+
 	public static byte angleToByte(float netArmAngle)
 	{
 		float newAngle = netArmAngle;
@@ -498,6 +682,11 @@ public class Helpers
 	public static int byteToDir(byte dirByte)
 	{
 		return dirByte - 128;
+	}
+
+	public static string menuControlText(string text, bool isController = false)
+	{
+		return "(" + controlText(text, isController) + ")";
 	}
 
 	public static string controlText(string text, bool isController = false)
@@ -558,22 +747,92 @@ public class Helpers
 		return false;
 	}
 
-	public static void menuLeftRightInc(ref int val, int min, int max, bool wrap = false)
+	public static void menuUpDown(ref int val, int minVal, int maxVal, bool wrap = true, bool playSound = true)
 	{
+		if (Global.input.isPressedMenu("menuup"))
+		{
+			menuDec(ref val, minVal, maxVal, wrap, playSound);
+		}
+		else if (Global.input.isPressedMenu("menudown"))
+		{
+			menuInc(ref val, minVal, maxVal, wrap, playSound);
+		}
+	}
+
+	public static void menuDec(ref int val, int minVal, int maxVal, bool wrap = true, bool playSound = true)
+	{
+		val--;
+		if (val < minVal)
+		{
+			val = (wrap ? maxVal : minVal);
+			if (wrap)
+			{
+				Global.playSound("menu");
+			}
+		}
+		else
+		{
+			Global.playSound("menu");
+		}
+	}
+
+	public static void menuInc(ref int val, int minVal, int maxVal, bool wrap = true, bool playSound = true)
+	{
+		val++;
+		if (val > maxVal)
+		{
+			val = (wrap ? minVal : maxVal);
+			if (wrap)
+			{
+				Global.playSound("menu");
+			}
+		}
+		else
+		{
+			Global.playSound("menu");
+		}
+	}
+
+	public static void menuLeftRightInc(ref int val, int min, int max, bool wrap = false, bool playSound = false)
+	{
+		if (min == max)
+		{
+			return;
+		}
 		if (Global.input.isPressedMenu("menuleft"))
 		{
 			val--;
 			if (val < min)
 			{
 				val = (wrap ? max : min);
+				if (wrap && playSound)
+				{
+					Global.playSound("menu");
+				}
+			}
+			else if (playSound)
+			{
+				Global.playSound("menu");
 			}
 		}
-		else if (Global.input.isPressedMenu("menuright"))
+		else
 		{
+			if (!Global.input.isPressedMenu("menuright"))
+			{
+				return;
+			}
 			val++;
 			if (val > max)
 			{
 				val = (wrap ? min : max);
+				if (wrap && playSound)
+				{
+					Global.playSound("menu");
+				}
+			}
+			else if (playSound)
+			{
+				Global.playSound("menu");
 			}
 		}
 	}
@@ -608,9 +867,9 @@ public class Helpers
 	{
 		if (!b)
 		{
-			return "no";
+			return "No";
 		}
-		return "yes";
+		return "Yes";
 	}
 
 	public static void debugLog(string message)
@@ -920,5 +1179,15 @@ public class Helpers
 	public static int invariantStringCompare(string a, string b)
 	{
 		return string.Compare(a, b, StringComparison.OrdinalIgnoreCase);
+	}
+
+	public static float progress(float done, float total)
+	{
+		return 1f - done / total;
+	}
+
+	public static float twave(float time, float amplitude = 1f, float period = 1f)
+	{
+		return 4f * amplitude / period * MathF.Abs(((time - period / 4f) % period + period) % period - period / 2f) - amplitude;
 	}
 }

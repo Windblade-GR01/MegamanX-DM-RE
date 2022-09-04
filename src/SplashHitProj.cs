@@ -7,7 +7,7 @@ public class SplashHitProj : Projectile
 	public SplashHitProj(Weapon weapon, Point pos, int xDir, Player player, ushort netProjId, bool sendRpc = false)
 		: base(weapon, pos, 1, 0f, 1f, player, "napalm_sh_proj", 0, 0.25f, netProjId, player.ownedByLocalPlayer)
 	{
-		projId = 145;
+		projId = 159;
 		shouldShieldBlock = false;
 		shouldVortexSuck = false;
 		destroyOnHit = false;

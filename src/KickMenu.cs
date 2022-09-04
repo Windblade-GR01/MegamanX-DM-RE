@@ -36,22 +36,7 @@ public class KickMenu : IMainMenu
 
 	public void update()
 	{
-		if (Global.input.isPressedMenu("menuup"))
-		{
-			selectArrowPosY--;
-			if (selectArrowPosY < 0)
-			{
-				selectArrowPosY = 0;
-			}
-		}
-		else if (Global.input.isPressedMenu("menudown"))
-		{
-			selectArrowPosY++;
-			if (selectArrowPosY > optionPoses.Count - 1)
-			{
-				selectArrowPosY = optionPoses.Count - 1;
-			}
-		}
+		Helpers.menuUpDown(ref selectArrowPosY, 0, optionPoses.Count - 1);
 		if (selectArrowPosY == 0)
 		{
 			if (Global.input.isPressedMenu("menuleft"))
@@ -121,7 +106,7 @@ public class KickMenu : IMainMenu
 
 	public void render()
 	{
-		DrawWrappers.DrawRect(5f, 5f, 293f, 219f, filled: true, new Color(32, 32, 32, 224), 0f, 1000200L, isWorldPos: false);
+		DrawWrappers.DrawRect(5f, 5f, 293f, 219f, filled: true, Helpers.MenuBgColor, 0f, 1000200L, isWorldPos: false);
 		Global.sprites["cursor"].drawToHUD(0, 15f, optionPoses[selectArrowPosY].y + 5f);
 		string voteKickPrefix = "";
 		if (!hasDirectKickPower())
@@ -132,7 +117,7 @@ public class KickMenu : IMainMenu
 		uint fontSize = 24u;
 		Helpers.drawTextStd("Kick reason: " + kickReasons[kickReasonIndex], optionPoses[0].x, optionPoses[0].y, Alignment.Left, outline: true, fontSize, Color.White);
 		Helpers.drawTextStd("Kick duration: " + kickDuration + " min", optionPoses[1].x, optionPoses[1].y, Alignment.Left, outline: true, fontSize);
-		Helpers.drawTextStd(Helpers.controlText("[Left/Right: Change, [X]: Kick, [Z]: Back]"), 149f, 200f, Alignment.Center, outline: true, 21u);
+		Helpers.drawTextStd(Helpers.menuControlText("Left/Right: Change, [X]: Kick, [Z]: Back"), 149f, 200f, Alignment.Center, outline: true, 21u);
 	}
 
 	public static bool hasDirectKickPower()

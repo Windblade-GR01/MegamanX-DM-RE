@@ -4,7 +4,7 @@ public class ArmoredAChargeReleaseWeapon : Weapon
 {
 	public ArmoredAChargeReleaseWeapon()
 	{
-		index = 130;
+		index = 146;
 		killFeedIndex = 95;
 	}
 }

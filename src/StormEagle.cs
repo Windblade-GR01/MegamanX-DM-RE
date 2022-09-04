@@ -111,7 +111,7 @@ public class StormEagle : Maverick
 		IDamagable damagable = collideData.gameObject as IDamagable;
 		if (sprite.name.Contains("dive") && damagable != null && damagable.canBeDamaged(player.alliance, player.id, null))
 		{
-			diveWeapon.applyDamage(damagable, weakness: false, this, 215);
+			diveWeapon.applyDamage(damagable, weakness: false, this, 242);
 		}
 	}
 }

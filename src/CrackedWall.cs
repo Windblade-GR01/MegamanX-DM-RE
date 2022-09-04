@@ -71,13 +71,13 @@ public class CrackedWall : Actor, IDamagable
 			return 12f;
 		case 107:
 			return 12f;
-		case 126:
+		case 140:
 			return null;
-		case 127:
+		case 141:
 			return null;
-		case 133:
+		case 147:
 			return null;
-		case 134:
+		case 148:
 			return null;
 		case 7:
 			return null;
@@ -87,13 +87,13 @@ public class CrackedWall : Actor, IDamagable
 			return null;
 		case 40:
 			return null;
-		case 160:
+		case 186:
 			return null;
-		case 159:
+		case 185:
 			return null;
-		case 157:
+		case 183:
 			return null;
-		case 158:
+		case 184:
 			return null;
 		case 33:
 			return 1f;
@@ -112,16 +112,32 @@ public class CrackedWall : Actor, IDamagable
 			}
 			break;
 		}
-		return projId switch
+		switch (projId)
 		{
-			117 => null, 
-			118 => null, 
-			119 => null, 
-			205 => null, 
-			206 => null, 
-			151 => 12f, 
-			_ => 0f, 
-		};
+		case 131:
+			return null;
+		case 132:
+			return null;
+		case 133:
+			return null;
+		case 232:
+			return null;
+		case 233:
+			return null;
+		case 165:
+			return 12f;
+		case 226:
+			return 12f;
+		case 120:
+			return 12f;
+		case 121:
+			return 12f;
+		case 122:
+		case 123:
+			return null;
+		default:
+			return 0f;
+		}
 	}
 
 	public void applyDamage(Player owner, int? weaponIndex, float damage, int? projId)
@@ -171,7 +187,7 @@ public class CrackedWall : Actor, IDamagable
 		if (!string.IsNullOrEmpty(gibSprite))
 		{
 			Point centerPos = pos.add(Point.average(sprite.frames[0].POIs));
-			Anim.createGibEffect(gibSprite, centerPos, Global.level.mainPlayer);
+			Anim.createGibEffect(gibSprite, centerPos, Global.level.mainPlayer, GibPattern.SemiCircle, 200f, 300f, 0f, 25f, sendRpc: true);
 		}
 	}
 

@@ -12,6 +12,10 @@ public class CrystalHunterCharged : Actor
 
 	public const int radius = 120;
 
+	public float drawRadius = 120f;
+
+	public float drawAlpha = 64f;
+
 	public CrystalHunterCharged(Point pos, Player owner, ushort? netId, bool ownedByLocalPlayer)
 		: base("empty", pos, netId, ownedByLocalPlayer, dontAddToLevel: false)
 	{
@@ -49,6 +53,11 @@ public class CrystalHunterCharged : Actor
 				timeSlowShader.SetUniform("r", 0.5f);
 			}
 		}
+		if (timeSlowShader == null)
+		{
+			drawRadius = 120f + 0.5f * MathF.Sin(Global.time * 10f);
+			drawAlpha = 64f + 32f * MathF.Sin(Global.time * 10f);
+		}
 		time += Global.spf;
 		if (time > 4f)
 		{
@@ -65,9 +74,30 @@ public class CrystalHunterCharged : Actor
 	public override void render(float x, float y)
 	{
 		base.render(x, y);
-		if (timeSlowShader == null && Global.frameCount % 24 < 12)
+		if (timeSlowShader != null)
 		{
-			DrawWrappers.DrawCircle(pos.x, pos.y, 120f, filled: true, new Color(0, 0, 0, 64), 0f, -2000001L);
+			return;
 		}
+		Color fillColor = new Color(96, 80, 240, Helpers.toByte(drawAlpha));
+		Color lineColor = new Color(208, 200, 240, Helpers.toByte(drawAlpha));
+		if (owner.alliance == 1)
+		{
+			Level level = Global.level;
+			if (level != null && level.gameMode?.isTeamMode == true)
+			{
+				fillColor = new Color(240, 80, 96, Helpers.toByte(drawAlpha));
+			}
+		}
+		float x2 = pos.x;
+		float y2 = pos.y;
+		float num = drawRadius;
+		Color color = fillColor;
+		long depth = -2000001L;
+		uint? pointCount = 50u;
+		DrawWrappers.DrawCircle(x2, y2, num, filled: true, color, 0f, depth, isWorldPos: true, null, pointCount);
+		float randY = Helpers.randomRange(-1f, 1f);
+		float xLen = MathF.Sqrt(1f - MathF.Pow(randY, 2)) * drawRadius;
+		float randThickness = Helpers.randomRange(0.5f, 2f);
+		DrawWrappers.DrawLine(pos.x - xLen, pos.y + randY * drawRadius, pos.x + xLen, pos.y + randY * drawRadius, lineColor, randThickness, -2000001L);
 	}
 }

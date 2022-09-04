@@ -563,36 +563,36 @@ public class RideArmor : Actor, IDamagable
 		{
 			if (raNum == 0)
 			{
-				player.mechPunchWeapon.applyDamage(damagable, weakness: false, this, 126);
+				player.mechPunchWeapon.applyDamage(damagable, weakness: false, this, 140);
 			}
 			else if (raNum == 1)
 			{
-				player.mechKPunchWeapon.applyDamage(damagable, weakness: false, this, 126);
+				player.mechKPunchWeapon.applyDamage(damagable, weakness: false, this, 140);
 			}
 			else if (raNum == 4)
 			{
-				player.mechGPunchWeapon.applyDamage(damagable, weakness: false, this, 126);
+				player.mechGPunchWeapon.applyDamage(damagable, weakness: false, this, 140);
 			}
 		}
 		else if (sprite.name.Contains("charge"))
 		{
-			new MechChainChargeWeapon(player).applyDamage(damagable, weakness: false, this, 133);
+			new MechChainChargeWeapon(player).applyDamage(damagable, weakness: false, this, 147);
 		}
 		else if (attackHitbox.flag == 3 && (sprite.name.EndsWith("fall") || sprite.name.EndsWith("groundpound") || sprite.name.EndsWith("hover")) && deltaPos.y > 150f * Global.spf && character != null && !character.isInvulnBS.getValue())
 		{
 			float? overrideDamage = (sprite.name.EndsWith("groundpound") ? new float?(4f) : null);
-			int overrideProjId = (sprite.name.EndsWith("groundpound") ? 128 : 127);
+			int overrideProjId = (sprite.name.EndsWith("groundpound") ? 142 : 141);
 			if (raNum == 0)
 			{
-				player.mechStompWeapon.applyDamage(damagable, weakness: false, this, 127);
+				player.mechStompWeapon.applyDamage(damagable, weakness: false, this, 141);
 			}
 			if (raNum == 1)
 			{
-				player.mechKStompWeapon.applyDamage(damagable, weakness: false, this, 127);
+				player.mechKStompWeapon.applyDamage(damagable, weakness: false, this, 141);
 			}
 			if (raNum == 2)
 			{
-				player.mechHStompWeapon.applyDamage(damagable, weakness: false, this, 127);
+				player.mechHStompWeapon.applyDamage(damagable, weakness: false, this, 141);
 			}
 			if (raNum == 3)
 			{
@@ -600,7 +600,7 @@ public class RideArmor : Actor, IDamagable
 			}
 			if (raNum == 4)
 			{
-				player.mechGStompWeapon.applyDamage(damagable, weakness: false, this, 127);
+				player.mechGStompWeapon.applyDamage(damagable, weakness: false, this, 141);
 			}
 		}
 	}
@@ -711,7 +711,7 @@ public class RideArmor : Actor, IDamagable
 			}
 			else
 			{
-				piece = new RAShrapnelProj(new NecroBurst(), centerPos, piecesSpriteName, 1, netOwner, netOwner.getNextActorNetId(), rpc: true);
+				piece = new RAShrapnelProj(new VileLaser(VileLaserType.NecroBurst), centerPos, piecesSpriteName, 1, netOwner, netOwner.getNextActorNetId(), rpc: true);
 				piece.vel = shrapnelVels[i];
 			}
 			piece.frameIndex = i;

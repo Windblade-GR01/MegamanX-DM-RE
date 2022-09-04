@@ -1,5 +1,4 @@
 using Newtonsoft.Json;
-using SFML.Graphics;
 using SFML.Window;
 
 namespace MMXOnline;
@@ -120,12 +119,12 @@ public class VoteKick
 
 	public void render()
 	{
-		string textStr = $"Vote kick player {player.name}? Yes: {yesVotes} No: {noVotes} Needed: {neededVotes()}";
+		string message = $"Vote kick player {player.name}? Yes: {yesVotes} No: {noVotes} Needed: {neededVotes()}";
 		string reason = $"Reason: {kickReason}, Minutes: {kickDuration}";
 		string instructions = getInstructions();
-		Helpers.drawTextStd(textStr, Global.halfScreenW, 174f, Alignment.Center, outline: true, 20u, null, null, Text.Styles.Regular, null, matchAlliance: true);
-		Helpers.drawTextStd(reason, Global.halfScreenW, 182f, Alignment.Center, outline: true, 20u, null, null, Text.Styles.Regular, null, matchAlliance: true);
-		Helpers.drawTextStd(instructions, Global.halfScreenW, 190f, Alignment.Center, outline: true, 20u, null, null, Text.Styles.Regular, null, matchAlliance: true);
+		Helpers.drawTextStd(TCat.HUD, message, Global.halfScreenW, 174f, Alignment.Center, outline: true, 20u);
+		Helpers.drawTextStd(TCat.HUD, reason, Global.halfScreenW, 182f, Alignment.Center, outline: true, 20u);
+		Helpers.drawTextStd(TCat.HUD, instructions, Global.halfScreenW, 190f, Alignment.Center, outline: true, 20u);
 	}
 
 	public string getInstructions()

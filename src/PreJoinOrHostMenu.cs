@@ -1,12 +1,13 @@
 using System;
 using System.Globalization;
 using Newtonsoft.Json;
+using SFML.Graphics;
 
 namespace MMXOnline;
 
 public class PreJoinOrHostMenu : IMainMenu
 {
-	public Point selectArrowPos = new Point(0f, 0f);
+	public int selectY;
 
 	public Point optionPos1;
 
@@ -18,6 +19,8 @@ public class PreJoinOrHostMenu : IMainMenu
 
 	public bool isJoin;
 
+	public const float startX = 120f;
+
 	public PreJoinOrHostMenu(MainMenu prevMenu, bool isJoin)
 	{
 		this.prevMenu = prevMenu;
@@ -28,25 +31,10 @@ public class PreJoinOrHostMenu : IMainMenu
 
 	public void update()
 	{
-		if (Global.input.isPressedMenu("menuup"))
+		Helpers.menuUpDown(ref selectY, 0, 1);
+		if (Global.input.isPressedMenu("menuselectprimary"))
 		{
-			selectArrowPos.y -= 1f;
-			if (selectArrowPos.y < 0f)
-			{
-				selectArrowPos.y = 0f;
-			}
-		}
-		else if (Global.input.isPressedMenu("menudown"))
-		{
-			selectArrowPos.y += 1f;
-			if (selectArrowPos.y > 1f)
-			{
-				selectArrowPos.y = 1f;
-			}
-		}
-		else if (Global.input.isPressedMenu("menuselectprimary"))
-		{
-			if (selectArrowPos.y == 0f)
+			if (selectY == 0)
 			{
 				IMainMenu nextMenu2 = null;
 				nextMenu2 = ((!isJoin) ? ((IMainMenu)new HostMenu(prevMenu, null, isOffline: false, isLAN: false)) : ((IMainMenu)new JoinMenu(isLAN: false)));
@@ -222,10 +210,14 @@ public class PreJoinOrHostMenu : IMainMenu
 	public void render()
 	{
 		DrawWrappers.DrawTextureHUD(Global.textures["menubackground"], 0f, 0f);
-		Global.sprites["cursor"].drawToHUD(0, optionPos1.x - 10f, 73f + selectArrowPos.y * 15f);
-		Helpers.drawTextStd("Select Option", 149f, 20f, Alignment.Center, outline: true, 30u);
-		Helpers.drawTextStd("Internet", optionPos1.x, optionPos1.y, Alignment.Left, outline: true, 20u);
-		Helpers.drawTextStd("LAN", optionPos2.x, optionPos2.y, Alignment.Left, outline: true, 20u);
-		Helpers.drawTextStd(Helpers.controlText("[[X]: Choose, [Z]: Back]"), Global.halfScreenW, 200f, Alignment.Center, outline: true, 24u);
+		Global.sprites["cursor"].drawToHUD(0, 110f, 73 + selectY * 15);
+		Helpers.drawTextStd(TCat.Title, "SELECT OPTION", 149f, 20f, Alignment.Center, outline: true, 40u);
+		float y = optionPos1.y;
+		bool selected = selectY == 0;
+		Helpers.drawTextStd(TCat.Option, "INTERNET", 120f, y, Alignment.Left, outline: true, 24u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected);
+		float y2 = optionPos2.y;
+		selected = selectY == 1;
+		Helpers.drawTextStd(TCat.Option, "LAN", 120f, y2, Alignment.Left, outline: true, 24u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected);
+		Helpers.drawTextStd(TCat.BotHelp, "[X]: Choose, [Z]: Back", Global.halfScreenW, 200f, Alignment.Center, outline: true, 24u);
 	}
 }

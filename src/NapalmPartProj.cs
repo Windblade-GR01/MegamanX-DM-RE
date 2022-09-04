@@ -17,7 +17,7 @@ public class NapalmPartProj : Projectile
 	public NapalmPartProj(Weapon weapon, Point pos, int xDir, Player player, ushort netProjId, bool isTimeOffset, float xDist, bool rpc = false)
 		: base(weapon, pos, xDir, 0f, 1f, player, "napalm_part", 0, 0.5f, netProjId, player.ownedByLocalPlayer)
 	{
-		projId = 146;
+		projId = 160;
 		if (rpc)
 		{
 			rpcCreate(pos, player, netProjId, xDir, (byte)(isTimeOffset ? 1 : 0));
@@ -51,9 +51,12 @@ public class NapalmPartProj : Projectile
 			}
 			visible = true;
 			napalmTime += Global.spf;
-			alpha = 2f * (napalmPeriod - napalmTime);
-			xScale = 1f + napalmTime * 2f;
-			yScale = 1f + napalmTime * 2f;
+			if (!Options.main.lowQualityParticles())
+			{
+				alpha = 2f * (napalmPeriod - napalmTime);
+				xScale = 1f + napalmTime * 2f;
+				yScale = 1f + napalmTime * 2f;
+			}
 			if (ownedByLocalPlayer && xDist < MathF.Abs(maxXDist))
 			{
 				xDist += MathF.Abs(maxXDist * 0.25f);

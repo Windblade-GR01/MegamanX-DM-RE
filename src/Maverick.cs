@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using SFML.Graphics;
 using SFML.Window;
 
@@ -541,23 +542,21 @@ public class Maverick : Actor, IDamagable
 		if (health <= 0f && ownedByLocalPlayer)
 		{
 			health = 0f;
-			killMaverick(owner, null, damage, weaponIndex, projId);
+			if (!(state is MDie))
+			{
+				changeState(new MDie(damage == 2000f));
+				int? assisterProjId = null;
+				int? assisterWeaponId = null;
+				Player killer = null;
+				Player assister = null;
+				getKillerAndAssister(ref killer, ref assister, ref weaponIndex, ref assisterProjId, ref assisterWeaponId);
+				creditMaverickKill(killer, assister, weaponIndex);
+			}
 		}
 	}
 
-	public void killMaverick(Player killer, Player assister, float damage, int? weaponIndex, int? projId)
+	public void creditMaverickKill(Player killer, Player assister, int? weaponIndex)
 	{
-		int? assisterProjId = null;
-		int? assisterWeaponId = null;
-		if (state is MDie)
-		{
-			return;
-		}
-		changeState(new MDie(damage == 2000f));
-		if (ownedByLocalPlayer)
-		{
-			getKillerAndAssister(ref killer, ref assister, ref weaponIndex, ref assisterProjId, ref assisterWeaponId);
-		}
 		if (killer != null && killer != player)
 		{
 			killer.addKill();
@@ -574,16 +573,74 @@ public class Maverick : Actor, IDamagable
 				Global.level.gameMode.syncTeamScores();
 			}
 			killer.awardScrap(2);
+			awardXWeapon(killer);
 		}
 		if (assister != null && assister != player)
 		{
 			assister.addAssist();
 			assister.addKill();
 			assister.awardScrap(2);
+			awardXWeapon(killer);
 		}
 		int maverickKillFeedIndex = getMaverickKillFeedIndex();
 		Global.level.gameMode.addKillFeedEntry(new KillFeedEntry(killer, assister, player, weaponIndex, maverickKillFeedIndex));
-		RPC.creditPlayerKillMaverick.sendRpc(killer, assister, player, maverickKillFeedIndex, (int)awardWeaponId, weaponIndex);
+		if (ownedByLocalPlayer)
+		{
+			RPC.creditPlayerKillMaverick.sendRpc(killer, assister, this, weaponIndex);
+		}
+	}
+
+	public void awardXWeapon(Player player)
+	{
+		if (!player.isX || player.isDisguisedAxl)
+		{
+			return;
+		}
+		Weapon weaponToAdd = null;
+		if (awardWeaponId == WeaponIds.ShotgunIce)
+		{
+			weaponToAdd = new ShotgunIce();
+		}
+		if (awardWeaponId == WeaponIds.ElectricSpark)
+		{
+			weaponToAdd = new ElectricSpark();
+		}
+		if (awardWeaponId == WeaponIds.RollingShield)
+		{
+			weaponToAdd = new RollingShield();
+		}
+		if (awardWeaponId == WeaponIds.Torpedo)
+		{
+			weaponToAdd = new Torpedo();
+		}
+		if (awardWeaponId == WeaponIds.Boomerang)
+		{
+			weaponToAdd = new Boomerang();
+		}
+		if (awardWeaponId == WeaponIds.Sting)
+		{
+			weaponToAdd = new Sting();
+		}
+		if (awardWeaponId == WeaponIds.Tornado)
+		{
+			weaponToAdd = new Tornado();
+		}
+		if (awardWeaponId == WeaponIds.FireWave)
+		{
+			weaponToAdd = new FireWave();
+		}
+		if (weaponToAdd != null)
+		{
+			Weapon matchingW = player.weapons.FirstOrDefault((Weapon w) => w.index == weaponToAdd.index);
+			if (matchingW != null)
+			{
+				matchingW.ammo = matchingW.maxAmmo;
+			}
+			else if (player.weapons.Count < 9)
+			{
+				player.weapons.Insert(3, weaponToAdd);
+			}
+		}
 	}
 
 	public bool checkWeakness(WeaponIds weaponId, ProjIds projId, out MaverickState newState)
@@ -731,7 +788,7 @@ public class Maverick : Actor, IDamagable
 		float yOff = height + 20f;
 		float textPosX = pos.x;
 		float textPosY = pos.y - yOff;
-		DrawWrappers.DrawText(playerName, textPosX, textPosY, Alignment.Center, outline: true, 6u, overrideTextColor ?? Color.White, playerColor, overrideTextColor.HasValue ? Text.Styles.Italic : Text.Styles.Regular, 1f, isWorldPos: true, 1000000L);
+		DrawWrappers.DrawText(playerName, textPosX, textPosY, Alignment.Center, outline: true, 0.75f / (float)Global.viewSize, overrideTextColor ?? Color.White, playerColor, overrideTextColor.HasValue ? Text.Styles.Italic : Text.Styles.Regular, 1f, isWorldPos: true, 1000000L);
 	}
 
 	public void changeToIdleOrFall()

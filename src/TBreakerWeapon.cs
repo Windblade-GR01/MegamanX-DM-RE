@@ -1,0 +1,24 @@
+namespace MMXOnline;
+
+public class TBreakerWeapon : Weapon
+{
+	public TBreakerWeapon(Player player)
+	{
+		damager = new Damager(player, 3f, 26, 0.06f);
+		index = 82;
+		killFeedIndex = 107;
+		type = 2;
+		displayName = "T-Breaker";
+		description = new string[1] { "A mighty hammer that can shatter barriers." };
+	}
+
+	public override void attack(Character character)
+	{
+		character.changeState(new TBreakerState(isAlt: false), forceChange: true);
+	}
+
+	public override void attack2(Character character)
+	{
+		character.changeState(new TBreakerState(isAlt: true), forceChange: true);
+	}
+}

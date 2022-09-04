@@ -7,7 +7,7 @@ public class MechMenuWeapon : Weapon
 	public MechMenuWeapon()
 	{
 		ammo = 0f;
-		index = 81;
+		index = 90;
 		weaponSlotIndex = 46;
 	}
 }

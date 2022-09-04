@@ -41,6 +41,7 @@ public class DNACore : AxlWeapon
 			armorFlag = character.player.armorFlag;
 			rakuhouhaAmmo = character.player.zeroGigaAttackWeapon.ammo;
 			frozenCastle = character.isFrozenCastleActiveBS.getValue();
+			speedDevil = character.isSpeedDevilActiveBS.getValue();
 			ultimateArmor = character.hasUltimateArmorBS.getValue();
 			if (charNum == 0)
 			{
@@ -53,6 +54,10 @@ public class DNACore : AxlWeapon
 			if (charNum == 3)
 			{
 				weapons = loadout.axlLoadout.getWeaponsFromLoadout();
+				if (weapons.Count > 0 && character.player.axlBulletType > 0)
+				{
+					weapons[0] = character.player.getAxlBulletWeapon();
+				}
 			}
 			if (character.sprite.name.Contains("vilemk2"))
 			{

@@ -53,6 +53,13 @@ public class Anim : Actor
 			base.angle = 0f;
 			setzIndex(1000000L);
 		}
+		if (spriteName == "risingspecter_muzzle")
+		{
+			pixelPerfectRotation = true;
+			xScale = 1f;
+			yScale = 1f;
+			setzIndex(2000000L);
+		}
 		if (!ownedByLocalPlayer)
 		{
 			if (spriteName == "spiralmagnum_shell" || spriteName == "plasmagun_effect")
@@ -70,12 +77,7 @@ public class Anim : Actor
 			byte[] xBytes = BitConverter.GetBytes(pos.x);
 			byte[] yBytes = BitConverter.GetBytes(pos.y);
 			byte[] netProjIdByte = BitConverter.GetBytes(netId.Value);
-			int num = Global.spriteNames.IndexOf(spriteName);
-			if (num == -1)
-			{
-				DevConsole.log(spriteName);
-			}
-			byte[] spriteIndexBytes = BitConverter.GetBytes((ushort)num);
+			byte[] spriteIndexBytes = BitConverter.GetBytes((ushort)Global.spriteNames.IndexOf(spriteName));
 			Global.serverClient?.rpc(RPC.createAnim, netProjIdByte[0], netProjIdByte[1], spriteIndexBytes[0], spriteIndexBytes[1], xBytes[0], xBytes[1], xBytes[2], xBytes[3], yBytes[0], yBytes[1], yBytes[2], yBytes[3], (byte)(xDir + 128));
 		}
 	}
@@ -88,6 +90,13 @@ public class Anim : Actor
 	public override void update()
 	{
 		base.update();
+		if (sprite.name == "risingspecter_muzzle")
+		{
+			float sin = MathF.Sin(Global.time * 100f);
+			float sinDamp = Helpers.clamp01(1f - time / 0.5f);
+			xScale = (0.75f + sin * 0.25f) * sinDamp;
+			yScale = xScale;
+		}
 		if (blink)
 		{
 			visible = Global.isOnFrameCycle(5);
@@ -174,24 +183,39 @@ public class Anim : Actor
 		return base.getShaders();
 	}
 
-	public static void createGibEffect(string spriteName, Point centerPos, Player player)
+	public static void createGibEffect(string spriteName, Point centerPos, Player player, GibPattern gibPattern = GibPattern.Radial, float randVelStart = 100f, float randVelEnd = 200f, float randDistStart = 0f, float randDistEnd = 25f, bool sendRpc = false)
 	{
 		Sprite sprite = Global.sprites[spriteName];
+		float startAngle = 0f;
 		for (int i = 0; i < sprite.frames.Count; i++)
 		{
-			float degrees = Helpers.randomRange(0, 360);
-			float randDist = Helpers.randomRange(0, 25);
-			float randVel = Helpers.randomRange(0, 300);
-			float compX = Helpers.cosd(degrees);
-			float compY = Helpers.sind(degrees);
-			new Anim(centerPos.addxy(compX * randDist, compY * randDist), spriteName, 1, player.getNextActorNetId(), destroyOnEnd: false, sendRpc: true)
+			float angle = Helpers.randomRange(0, 360);
+			if (gibPattern == GibPattern.Radial || gibPattern == GibPattern.SemiCircle)
+			{
+				angle = startAngle;
+				angle += (float)Helpers.randomRange(-10, 10);
+			}
+			float randVel = Helpers.randomRange(randVelStart, randVelEnd);
+			float randDist = Helpers.randomRange(randDistStart, randDistEnd);
+			float compX = Helpers.cosd(angle);
+			float compY = Helpers.sind(angle);
+			new Anim(centerPos.addxy(compX * randDist, compY * randDist), spriteName, 1, sendRpc ? new ushort?(player.getNextActorNetId()) : null, destroyOnEnd: false, sendRpc)
 			{
 				useGravity = true,
 				ttl = 0.75f,
-				vel = new Point(compX * randVel, compY * randVel),
+				vel = new Point(compX * randVel, compY * randVel * 1.25f),
 				frameSpeed = 0f,
 				frameIndex = i
 			};
+			switch (gibPattern)
+			{
+			case GibPattern.Radial:
+				startAngle -= (float)(360 / sprite.frames.Count);
+				break;
+			case GibPattern.SemiCircle:
+				startAngle -= (float)(180 / sprite.frames.Count);
+				break;
+			}
 		}
 	}
 }

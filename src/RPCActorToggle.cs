@@ -83,6 +83,19 @@ public class RPCActorToggle : RPC
 				rpp.reversed = true;
 			}
 			break;
+		case RPCActorToggleType.DropFlagManual:
+			if (Global.isHost && actor is Character chr2)
+			{
+				chr2.dropFlag();
+				chr2.dropFlagCooldown = 1f;
+			}
+			break;
+		case RPCActorToggleType.AwardScrap:
+			if (actor is Character chr)
+			{
+				chr.player.scrap += 5;
+			}
+			break;
 		}
 	}
 

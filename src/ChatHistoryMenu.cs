@@ -45,8 +45,8 @@ public class ChatHistoryMenu : IMainMenu
 
 	public void render()
 	{
-		DrawWrappers.DrawRect(5f, 5f, 293f, 219f, filled: true, new Color(32, 32, 32, 224), 0f, 1000200L, isWorldPos: false);
-		Helpers.drawTextStd("Chat History", 149f, 10f, Alignment.Center, outline: true, 54u);
+		DrawWrappers.DrawRect(5f, 5f, 293f, 219f, filled: true, Helpers.MenuBgColor, 0f, 1000200L, isWorldPos: false);
+		Helpers.drawTextStd(TCat.Title, "Chat History", 149f, 10f, Alignment.Center, outline: true, 54u);
 		List<ChatEntry> ch = Global.level.gameMode.chatMenu.chatHistory;
 		if (ch.Count > 14)
 		{
@@ -65,6 +65,6 @@ public class ChatHistoryMenu : IMainMenu
 			Helpers.drawTextStd(ch[i].getDisplayMessage(), 20f, 40 + y * 12, Alignment.Left, outline: true, 24u, Color.White);
 			y++;
 		}
-		Helpers.drawTextStd(Helpers.controlText("[Up/Down: Scroll, [Z]: Back]"), Global.halfScreenW, 210f, Alignment.Center, outline: true, 24u);
+		Helpers.drawTextStd(TCat.BotHelp, "Up/Down: Scroll, [Z]: Back", Global.halfScreenW, 210f, Alignment.Center, outline: true, 24u);
 	}
 }

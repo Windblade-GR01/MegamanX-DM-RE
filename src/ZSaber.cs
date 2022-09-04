@@ -10,5 +10,8 @@ public class ZSaber : Weapon
 		weaponBarIndex = weaponBarBaseIndex;
 		weaponSlotIndex = 48;
 		killFeedIndex = 9;
+		type = 0;
+		displayName = "Z-Saber";
+		description = new string[1] { "Zero's trusty beam saber." };
 	}
 }

@@ -45,6 +45,6 @@ public class ErrorMenu : IMainMenu
 		{
 			Helpers.drawTextStd(error[i], 149f, top + (float)(i * 20), Alignment.Center, outline: true, 24u);
 		}
-		Helpers.drawTextStd(Helpers.controlText("Press [X] to continue"), 149f, top + (float)(i * 20), Alignment.Center, outline: true, 24u);
+		Helpers.drawTextStd(TCat.BotHelp, "Press [X] to continue", 149f, top + (float)(i * 20), Alignment.Center, outline: true, 24u);
 	}
 }

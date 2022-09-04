@@ -45,7 +45,7 @@ public class RAChainChargeDash : RideArmorState
 			rideArmor.changeState(new RAFall());
 			return;
 		}
-		float modifier = (isSlow ? 0.5f : 1f);
+		float modifier = (isSlow ? 0.5f : 0.75f);
 		rideArmor.move(new Point((float)rideArmor.xDir * rideArmor.getRunSpeed() * rideArmor.getDashSpeed() * modifier, 0f));
 		if (!base.player.input.isHeld(dashControl, base.player))
 		{

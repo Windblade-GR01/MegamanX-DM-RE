@@ -32,9 +32,9 @@ public class NecroBurstAttack : CharState
 			poi.x *= character.xDir;
 			poi = character.pos.add(poi);
 		}
-		if (character.tryUseVileAmmo(32f))
+		if (character.tryUseVileAmmo(character.player.vileLaserWeapon.getAmmoUsage(0)))
 		{
-			new NecroBurstProj(new NecroBurst(), poi, character.xDir, character.player, character.player.getNextActorNetId(), rpc: true);
+			new NecroBurstProj(new VileLaser(VileLaserType.NecroBurst), poi, character.xDir, character.player, character.player.getNextActorNetId(), rpc: true);
 			character.playSound("necroburst", forcePlay: false, sendRpc: true);
 		}
 	}

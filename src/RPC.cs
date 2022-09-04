@@ -32,7 +32,6 @@ public class RPC
 		createProj = new RPCCreateProj(),
 		createActor = new RPCCreateActor(),
 		switchCharacter = new RPCSwitchCharacter(),
-		spawnPickup = new RPCSpawnPickup(),
 		reflectProj = new RPCReflectProj(),
 		joinLateRequest = new RPCJoinLateRequest(),
 		joinLateResponse = new RPCJoinLateResponse(),
@@ -41,7 +40,6 @@ public class RPC
 		matchOver = new RPCMatchOver(),
 		switchTeam = new RPCSwitchTeam(),
 		syncTeamScores = new RPCSyncTeamScores(),
-		changeFlagOwner = new RPCChangeFlagOwner(),
 		syncGameTime = new RPCSyncGameTime(),
 		sendKillFeedEntry = new RPCSendKillFeedEntry(),
 		sendChatMessage = new RPCSendChatMessage(),
@@ -113,8 +111,6 @@ public class RPC
 
 	public static RPCSwitchCharacter switchCharacter;
 
-	public static RPCSpawnPickup spawnPickup;
-
 	public static RPCReflectProj reflectProj;
 
 	public static RPCJoinLateRequest joinLateRequest;
@@ -130,8 +126,6 @@ public class RPC
 	public static RPCSwitchTeam switchTeam;
 
 	public static RPCSyncTeamScores syncTeamScores;
-
-	public static RPCChangeFlagOwner changeFlagOwner;
 
 	public static RPCSyncGameTime syncGameTime;
 

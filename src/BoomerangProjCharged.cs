@@ -45,7 +45,7 @@ public class BoomerangProjCharged : Projectile
 		base.update();
 		if (lerpTime < 1f)
 		{
-			pos.inc(lerpOffset.times(Global.spf * 15f));
+			incPos(lerpOffset.times(Global.spf * 15f));
 			lerpTime += Global.spf * 15f;
 		}
 		vel.x = Helpers.cosd(base.angle.Value) * maxSpeed;

@@ -30,7 +30,7 @@ public class BoundBlasterProj : Projectile
 			maxTime = 3f;
 		}
 		pixelPerfectRotation = true;
-		projId = 171;
+		projId = 197;
 		updateAngle();
 		if (rpc)
 		{

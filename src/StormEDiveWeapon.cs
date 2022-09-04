@@ -5,7 +5,7 @@ public class StormEDiveWeapon : Weapon
 	public StormEDiveWeapon(Player player)
 	{
 		damager = new Damager(player, 4f, 26, 0.5f);
-		index = 143;
+		index = 159;
 		killFeedIndex = 99;
 	}
 }

@@ -11,7 +11,7 @@ public class MechMissileProj : Projectile, IDamagable
 	public MechMissileProj(Weapon weapon, Point pos, int xDir, bool isDown, Player player, ushort netProjId, bool rpc = false)
 		: base(weapon, pos, xDir, 400f, 2f, player, "hawk_missile", 0, 0f, netProjId, player.ownedByLocalPlayer)
 	{
-		projId = 134;
+		projId = 148;
 		maxTime = 0.5f;
 		fadeOnAutoDestroy = true;
 		fadeSprite = "explosion";

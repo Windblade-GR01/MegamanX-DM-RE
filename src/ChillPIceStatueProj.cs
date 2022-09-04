@@ -7,9 +7,9 @@ public class ChillPIceStatueProj : Projectile, IDamagable
 	public float maxHealth = 8f;
 
 	public ChillPIceStatueProj(Weapon weapon, Point pos, int xDir, Player player, ushort netProjId, bool sendRpc = false)
-		: base(weapon, pos, xDir, 0f, 4f, player, "chillp_proj_statue", 0, 0f, netProjId, player.ownedByLocalPlayer)
+		: base(weapon, pos, xDir, 0f, 2f, player, "chillp_proj_statue", 0, 0f, netProjId, player.ownedByLocalPlayer)
 	{
-		projId = 196;
+		projId = 223;
 		fadeSound = "iceBreak";
 		shouldShieldBlock = false;
 		destroyOnHit = true;
@@ -23,11 +23,19 @@ public class ChillPIceStatueProj : Projectile, IDamagable
 	{
 		base.update();
 		updateProjectileCooldown();
-		if (ownedByLocalPlayer && sprite.isAnimOver())
+		if (!ownedByLocalPlayer)
+		{
+			if (sprite.frameIndex == sprite.frames.Count - 1)
+			{
+				damager.damage = 4f;
+			}
+		}
+		else if (sprite.isAnimOver())
 		{
 			useGravity = true;
 			base.collider.wallOnly = true;
 			damager.flinch = 26;
+			damager.damage = 4f;
 		}
 	}
 
@@ -60,7 +68,7 @@ public class ChillPIceStatueProj : Projectile, IDamagable
 
 	public override void onDestroy()
 	{
-		breakFreeze(base.owner);
+		breakFreeze(base.owner, pos.addxy(0f, -16f));
 		base.owner.iceStatues.RemoveAll((ChillPIceStatueProj i) => i == this);
 	}
 

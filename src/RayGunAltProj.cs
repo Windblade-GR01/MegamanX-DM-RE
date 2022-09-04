@@ -19,7 +19,7 @@ public class RayGunAltProj : Projectile
 	public RayGunAltProj(Weapon weapon, Point pos, Point cursorPos, int xDir, Player player, ushort netProjId)
 		: base(weapon, pos, xDir, 0f, 1f, player, "axl_raygun_laser", 0, 0.33f, netProjId, player.ownedByLocalPlayer)
 	{
-		projId = 162;
+		projId = 188;
 		destroyOnHit = false;
 		shouldShieldBlock = false;
 		shouldVortexSuck = false;

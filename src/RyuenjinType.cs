@@ -4,5 +4,6 @@ public enum RyuenjinType
 {
 	Ryuenjin,
 	EBlade,
-	Rising
+	Rising,
+	Shoryuken
 }

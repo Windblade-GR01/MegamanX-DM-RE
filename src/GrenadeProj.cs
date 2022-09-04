@@ -25,7 +25,7 @@ public class GrenadeProj : Projectile, IDamagable
 		}
 		vel.x = speed * bulletDir.x;
 		vel.y = speed * bulletDir.y;
-		projId = 157;
+		projId = 183;
 		useGravity = true;
 		pixelPerfectRotation = true;
 		base.collider.wallOnly = true;
@@ -96,7 +96,7 @@ public class GrenadeProj : Projectile, IDamagable
 			return;
 		}
 		base.onCollision(other);
-		if (other.gameObject is IDamagable damagable && damagable.canBeDamaged(base.owner.alliance, base.owner.id, projId) && !vel.isZero())
+		if (other.gameObject is IDamagable damagable && damagable.canBeDamaged(base.owner.alliance, base.owner.id, projId) && !vel.isZero() && type == 0)
 		{
 			destroySelf();
 		}
@@ -117,6 +117,11 @@ public class GrenadeProj : Projectile, IDamagable
 				{
 					vel.y *= -0.5f;
 				}
+				if (type == 1)
+				{
+					vel.x = 0f;
+					vel.y = MathF.Sign(vel.y);
+				}
 			}
 		}
 	}
@@ -125,7 +130,7 @@ public class GrenadeProj : Projectile, IDamagable
 	{
 		if (ownedByLocalPlayer)
 		{
-			new GrenadeExplosionProj(weapon, pos, xDir, player, target, Math.Sign(vel.x), player.getNextActorNetId());
+			new GrenadeExplosionProj(weapon, pos, xDir, player, type, target, Math.Sign(vel.x), player.getNextActorNetId());
 		}
 	}
 

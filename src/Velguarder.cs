@@ -95,7 +95,7 @@ public class Velguarder : Maverick
 		IDamagable damagable = collideData.gameObject as IDamagable;
 		if (sprite.name.Contains("pounce") && damagable != null && damagable.canBeDamaged(player.alliance, player.id, null))
 		{
-			meleeWeapon.applyDamage(damagable, weakness: false, this, 227);
+			meleeWeapon.applyDamage(damagable, weakness: false, this, 254);
 		}
 	}
 }

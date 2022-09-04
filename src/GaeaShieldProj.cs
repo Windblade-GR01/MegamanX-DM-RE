@@ -7,7 +7,7 @@ public class GaeaShieldProj : Projectile
 	public GaeaShieldProj(Weapon weapon, Point pos, int xDir, Player player, ushort netProjId, bool rpc = false)
 		: base(weapon, pos, 1, 0f, 0f, player, "gaea_shield_proj", 0, 1f, netProjId, player.ownedByLocalPlayer)
 	{
-		maxTime = 5f;
+		maxTime = 10f;
 		Character obj = player.character;
 		if (obj != null && obj.isWhiteAxl())
 		{
@@ -16,7 +16,7 @@ public class GaeaShieldProj : Projectile
 		fadeSound = "explosion";
 		fadeSprite = "explosion";
 		fadeOnAutoDestroy = true;
-		projId = 181;
+		projId = 208;
 		destroyOnHit = false;
 		shouldVortexSuck = false;
 		character = player.character;
@@ -38,7 +38,7 @@ public class GaeaShieldProj : Projectile
 			{
 				destroySelf();
 			}
-			else if (character.player.input.isPressed("shoot", character.player))
+			else if (character.player.input.isPressed("special1", character.player))
 			{
 				destroySelf();
 			}

@@ -8,7 +8,7 @@ public class VileMissile : Weapon
 
 	public VileMissile(VileMissileType vileMissileType)
 	{
-		index = 94;
+		index = 103;
 		weaponBarBaseIndex = 26;
 		weaponBarIndex = weaponBarBaseIndex;
 		weaponSlotIndex = 42;
