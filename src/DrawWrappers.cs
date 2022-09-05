@@ -280,6 +280,7 @@ public class DrawWrappers
 	public static void initHUD()
 	{
 		hudView = new View(new Vector2f(Global.halfScreenW, Global.halfScreenH), new Vector2f(298f, 224f));
+		font = new Font(Global.assetPath + "assets/fonts/Mega Man X.ttf");
 	}
 
 	private static void drawToHUD(Drawable drawable)
@@ -324,11 +325,15 @@ public class DrawWrappers
 		bool deferred = false;
 		if (isWorldPos)
 		{
-			if (Options.main.fontType != 0)
+			/*if (Options.main.fontType != 0)
 			{
+				outlineColor = fontColor.col[0];
+				if (font != MMXFont.Outline) {
+					outlineColor = fontColor.col[(int)font];
+				}
 				DrawTextFont(textStr, x, y, alignment, outline, (uint)(fontSize * 8f), color, outlineColor, style, outlineThickness, isWorldPos, depth);
 				return;
-			}
+			}*/
 			Color? color2 = color;
 			Color white = Color.White;
 			if (color2.HasValue && (!color2.HasValue || color2.GetValueOrDefault() == white) && outlineColor == Helpers.DarkBlue)
@@ -493,7 +498,7 @@ public class DrawWrappers
 		text.Scale = scale;
 		if (outline)
 		{
-			text.OutlineColor = outlineColor ?? Helpers.DarkBlue;
+			text.OutlineColor = outlineColor ?? Color.Blue;
 			text.OutlineThickness = outlineThickness;
 		}
 		FloatRect bounds = text.GetLocalBounds();

@@ -204,6 +204,30 @@ public class Helpers
 			{
 				color = new Color(color.Value.R, color.Value.G, color.Value.B, toColorByte(alpha));
 			}
+			
+			MMXFont tfont = textCategory switch {
+				TCat.Option => MMXFont.Menu,
+				TCat.BotHelp => MMXFont.White,
+				TCat.Title => MMXFont.Title,
+				TCat.HUD => MMXFont.Menu,
+				TCat.Chat => MMXFont.Gray,
+				_ => MMXFont.Outline
+			};
+			if (selected)
+				tfont = MMXFont.Select;
+			if (outlineColor == DarkBlue) {
+				tfont = MMXFont.Blue;
+				outlineColor = null;
+			}
+			if (outlineColor == DarkRed) {
+				tfont = MMXFont.Red;
+				outlineColor = null;
+			}
+			if (tfont != MMXFont.Outline) {
+				outlineColor = fontColor.col[(int)tfont];
+			} else {
+				outlineColor = fontColor.col[7];
+			}
 			drawTextStdFont(textStr, x, y, alignment, outline, fontSize, color, outlineColor, style, outlineThickness, textCategory == TCat.HUD, null, isWorldPos);
 			return;
 		}
