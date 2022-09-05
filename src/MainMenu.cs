@@ -215,7 +215,7 @@ public class MainMenu : IMainMenu
 		DrawWrappers.DrawTextureHUD(Global.textures["cursor"], startX - 10f, 106 + selectY * 13);
 		DrawWrappers.DrawTextureHUD(Global.textures[selectionImage], 165f, 106f);
 		DrawWrappers.DrawTextureHUD(Global.textures["mainmenubox"], 156f, 97f);
-		string versionText = "v" + Global.version;
+		string versionText = "v" + Global.version + "(" + Global.exeModDisplayName + ")";
 		if (Global.version < Global.serverVersion && Global.serverVersion != decimal.MaxValue)
 		{
 			versionText += "(Update available)";

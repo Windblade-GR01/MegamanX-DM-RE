@@ -68,7 +68,12 @@ public class LevelData
 
 	public bool isCustomMap;
 
-	public string checksum;
+	private string prChecksum;
+
+	public string checksum {
+		get { return Global.exeModName + prChecksum;}
+		set { prChecksum = value.Replace(Global.exeModName, ""); }
+	}
 
 	public string customMapUrl;
 
