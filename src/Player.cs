@@ -2728,14 +2728,6 @@ public class Player
 		{
 			return false;
 		}
-		if (currentMaverick != null)
-		{
-			if (currentMaverick.health >= currentMaverick.maxHealth)
-			{
-				return false;
-			}
-			return true;
-		}
 		if (character.healAmount > 0f)
 		{
 			return false;
@@ -2748,7 +2740,7 @@ public class Player
 		{
 			return false;
 		}
-		if (character.charState is WarpOut || currentMaverick != null)
+		if (character.charState is WarpOut)
 		{
 			return false;
 		}

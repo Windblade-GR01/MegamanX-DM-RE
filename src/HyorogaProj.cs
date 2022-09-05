@@ -8,6 +8,7 @@ public class HyorogaProj : Projectile
 		projId = 116;
 		destroyOnHit = true;
 		base.vel = vel.times(250f);
+		maxTime = 0.4f;
 		if (sendRpc)
 		{
 			rpcCreate(pos, player, netProjId, xDir);

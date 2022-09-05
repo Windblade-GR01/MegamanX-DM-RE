@@ -92,12 +92,12 @@ public class OptionsMenu : IMainMenu
 					}
 				}, delegate(Point pos, int index)
 				{
-					string textStr46 = "FULLSCREEN: " + (Options.main.fullScreen ? "Yes" : "No");
-					float x46 = pos.x;
-					float y46 = pos.y;
-					Color? color11 = optionsMenu.getColor();
-					bool selected46 = optionsMenu.selectedArrowPosY == index;
-					Helpers.drawTextStd(TCat.Option, textStr46, x46, y46, Alignment.Left, outline: true, 20u, color11, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected46, isWorldPos: false, 26);
+					string textStr45 = "FULLSCREEN: " + (Options.main.fullScreen ? "Yes" : "No");
+					float x45 = pos.x;
+					float y45 = pos.y;
+					Color? color10 = optionsMenu.getColor();
+					bool selected45 = optionsMenu.selectedArrowPosY == index;
+					Helpers.drawTextStd(TCat.Option, textStr45, x45, y45, Alignment.Left, outline: true, 20u, color10, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected45, isWorldPos: false, 26);
 				}, "Set to Yes to make the game render fullscreen."),
 				new MenuOption(30, startY, delegate
 				{
@@ -114,12 +114,12 @@ public class OptionsMenu : IMainMenu
 					}
 				}, delegate(Point pos, int index)
 				{
-					string textStr45 = "WINDOWED RESOLUTION: " + optionsMenu.getWindowedResolution();
-					float x45 = pos.x;
-					float y45 = pos.y;
-					Color? color10 = optionsMenu.getColor();
-					bool selected45 = optionsMenu.selectedArrowPosY == index;
-					Helpers.drawTextStd(TCat.Option, textStr45, x45, y45, Alignment.Left, outline: true, 20u, color10, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected45, isWorldPos: false, 26);
+					string textStr44 = "WINDOWED RESOLUTION: " + optionsMenu.getWindowedResolution();
+					float x44 = pos.x;
+					float y44 = pos.y;
+					Color? color9 = optionsMenu.getColor();
+					bool selected44 = optionsMenu.selectedArrowPosY == index;
+					Helpers.drawTextStd(TCat.Option, textStr44, x44, y44, Alignment.Left, outline: true, 20u, color9, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected44, isWorldPos: false, 26);
 				}, "Change the windowed resolution of the game."),
 				new MenuOption(30, startY, delegate
 				{
@@ -133,11 +133,11 @@ public class OptionsMenu : IMainMenu
 					}
 				}, delegate(Point pos, int index)
 				{
-					string textStr44 = "SHOW FPS: " + Helpers.boolYesNo(Options.main.showFPS);
-					float x44 = pos.x;
-					float y44 = pos.y;
-					bool selected44 = optionsMenu.selectedArrowPosY == index;
-					Helpers.drawTextStd(TCat.Option, textStr44, x44, y44, Alignment.Left, outline: true, 20u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected44, isWorldPos: false, 26);
+					string textStr43 = "SHOW FPS: " + Helpers.boolYesNo(Options.main.showFPS);
+					float x43 = pos.x;
+					float y43 = pos.y;
+					bool selected43 = optionsMenu.selectedArrowPosY == index;
+					Helpers.drawTextStd(TCat.Option, textStr43, x43, y43, Alignment.Left, outline: true, 20u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected43, isWorldPos: false, 26);
 				}, "Show the frames per second (FPS) in the bottom right."),
 				new MenuOption(30, startY, delegate
 				{
@@ -162,12 +162,12 @@ public class OptionsMenu : IMainMenu
 					}
 				}, delegate(Point pos, int index)
 				{
-					string textStr43 = "MAX FPS: " + Options.main.maxFPS;
-					float x43 = pos.x;
-					float y43 = pos.y;
-					Color? color9 = optionsMenu.getColor();
-					bool selected43 = optionsMenu.selectedArrowPosY == index;
-					Helpers.drawTextStd(TCat.Option, textStr43, x43, y43, Alignment.Left, outline: true, 20u, color9, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected43, isWorldPos: false, 26);
+					string textStr42 = "MAX FPS: " + Options.main.maxFPS;
+					float x42 = pos.x;
+					float y42 = pos.y;
+					Color? color8 = optionsMenu.getColor();
+					bool selected42 = optionsMenu.selectedArrowPosY == index;
+					Helpers.drawTextStd(TCat.Option, textStr42, x42, y42, Alignment.Left, outline: true, 20u, color8, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected42, isWorldPos: false, 26);
 				}, "Controls the max framerate the game can run.\nLower values are more choppy but use less CPU."),
 				new MenuOption(30, startY, delegate
 				{
@@ -177,12 +177,12 @@ public class OptionsMenu : IMainMenu
 					}
 				}, delegate(Point pos, int index)
 				{
-					string textStr42 = "USE OPTIMIZED ASSETS: " + Helpers.boolYesNo(Options.main.useOptimizedAssets);
-					float x42 = pos.x;
-					float y42 = pos.y;
-					Color? color8 = optionsMenu.getColor();
-					bool selected42 = optionsMenu.selectedArrowPosY == index;
-					Helpers.drawTextStd(TCat.Option, textStr42, x42, y42, Alignment.Left, outline: true, 20u, color8, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected42, isWorldPos: false, 26);
+					string textStr41 = "USE OPTIMIZED ASSETS: " + Helpers.boolYesNo(Options.main.useOptimizedAssets);
+					float x41 = pos.x;
+					float y41 = pos.y;
+					Color? color7 = optionsMenu.getColor();
+					bool selected41 = optionsMenu.selectedArrowPosY == index;
+					Helpers.drawTextStd(TCat.Option, textStr41, x41, y41, Alignment.Left, outline: true, 20u, color7, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected41, isWorldPos: false, 26);
 				}, "Set to Yes to use optimized assets.\nThis can result in better performance."),
 				new MenuOption(30, startY, delegate
 				{
@@ -204,12 +204,12 @@ public class OptionsMenu : IMainMenu
 					}
 				}, delegate(Point pos, int index)
 				{
-					string textStr41 = "PRESET QUALITY: " + optionsMenu.qualityToString(Options.main.graphicsPreset.Value);
-					float x41 = pos.x;
-					float y41 = pos.y;
-					Color? color7 = optionsMenu.getColor();
-					bool selected41 = optionsMenu.selectedArrowPosY == index;
-					Helpers.drawTextStd(TCat.Option, textStr41, x41, y41, Alignment.Left, outline: true, 20u, color7, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected41, isWorldPos: false, 26);
+					string textStr40 = "PRESET QUALITY: " + optionsMenu.qualityToString(Options.main.graphicsPreset.Value);
+					float x40 = pos.x;
+					float y40 = pos.y;
+					Color? color6 = optionsMenu.getColor();
+					bool selected40 = optionsMenu.selectedArrowPosY == index;
+					Helpers.drawTextStd(TCat.Option, textStr40, x40, y40, Alignment.Left, outline: true, 20u, color6, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected40, isWorldPos: false, 26);
 				}, "Choose a pre-configured set of graphics settings."),
 				new MenuOption(40, startY, delegate
 				{
@@ -226,12 +226,12 @@ public class OptionsMenu : IMainMenu
 					}
 				}, delegate(Point pos, int index)
 				{
-					string textStr40 = "ENABLE SHADERS: " + Helpers.boolYesNo(!Options.main.disableShaders);
-					float x40 = pos.x;
-					float y40 = pos.y;
-					Color? color6 = optionsMenu.getVideoSettingColor();
-					bool selected40 = optionsMenu.selectedArrowPosY == index;
-					Helpers.drawTextStd(TCat.Option, textStr40, x40, y40, Alignment.Left, outline: true, 20u, color6, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected40, isWorldPos: false, 26);
+					string textStr39 = "ENABLE SHADERS: " + Helpers.boolYesNo(!Options.main.disableShaders);
+					float x39 = pos.x;
+					float y39 = pos.y;
+					Color? color5 = optionsMenu.getVideoSettingColor();
+					bool selected39 = optionsMenu.selectedArrowPosY == index;
+					Helpers.drawTextStd(TCat.Option, textStr39, x39, y39, Alignment.Left, outline: true, 20u, color5, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected39, isWorldPos: false, 26);
 				}, "Enables special effects like weapon palettes.\nNot all PCs support this."),
 				new MenuOption(40, startY, delegate
 				{
@@ -241,28 +241,13 @@ public class OptionsMenu : IMainMenu
 					}
 				}, delegate(Point pos, int index)
 				{
-					string textStr39 = "ENABLE POST PROCESSING: " + Helpers.boolYesNo(Options.main.enablePostProcessing);
-					float x39 = pos.x;
-					float y39 = pos.y;
-					Color? color5 = optionsMenu.getVideoSettingColor();
-					bool selected39 = optionsMenu.selectedArrowPosY == index;
-					Helpers.drawTextStd(TCat.Option, textStr39, x39, y39, Alignment.Left, outline: true, 20u, color5, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected39, isWorldPos: false, 26);
-				}, "Enables special screen distortion effects.\nNot all PCs support this."),
-				new MenuOption(40, startY, delegate
-				{
-					if (!inGame && !(Options.main.graphicsPreset < 3))
-					{
-						Helpers.menuLeftRightInc(ref Options.main.fontType, 0, 2);
-					}
-				}, delegate(Point pos, int index)
-				{
-					string textStr38 = "FONT TYPE: " + optionsMenu.fontTypeToString(Options.main.fontType);
+					string textStr38 = "ENABLE POST PROCESSING: " + Helpers.boolYesNo(Options.main.enablePostProcessing);
 					float x38 = pos.x;
 					float y38 = pos.y;
 					Color? color4 = optionsMenu.getVideoSettingColor();
 					bool selected38 = optionsMenu.selectedArrowPosY == index;
 					Helpers.drawTextStd(TCat.Option, textStr38, x38, y38, Alignment.Left, outline: true, 20u, color4, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected38, isWorldPos: false, 26);
-				}, "Set the font type. Bitmap uses PNG and is fastest and least likely\nto cause issues on older PCs. Vector uses font files."),
+				}, "Enables special screen distortion effects.\nNot all PCs support this."),
 				new MenuOption(40, startY, delegate
 				{
 					if (!inGame && !(Options.main.graphicsPreset < 3))
@@ -861,7 +846,7 @@ public class OptionsMenu : IMainMenu
 		if (graphicsPreset < 3)
 		{
 			Options.main.graphicsPreset = graphicsPreset;
-			Options.main.fontType = ((graphicsPreset != 0) ? 1 : 0);
+			Options.main.fontType = 0;
 			Options.main.particleQuality = graphicsPreset;
 			Options.main.enablePostProcessing = graphicsPreset > 0;
 			Options.main.disableShaders = graphicsPreset == 0;

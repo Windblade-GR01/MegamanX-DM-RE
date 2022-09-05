@@ -474,6 +474,10 @@ public class Character : Actor, IDamagable
 
 	public float zero3SwingComboEndTime;
 
+	public float hyorogaCooldown;
+
+	public const float maxHyorogaCooldown = 1f;
+
 	private int framesSinceLastAttack = 1000;
 
 	private float awakenedScrapTime;
@@ -1362,7 +1366,7 @@ public class Character : Actor, IDamagable
 		{
 			GameObject gameObject = other.gameObject;
 			Flag flag = gameObject as Flag;
-			if (flag != null && flag.alliance != player.alliance && !Global.level.players.Any((Player p) => p != player && p.character?.flag == flag) && (charState is SpeedBurnerCharState || charState is SigmaWallDashState))
+			if (flag != null && flag.alliance != player.alliance && !Global.level.players.Any((Player p) => p != player && p.character?.flag == flag) && (charState is SpeedBurnerCharState || charState is SigmaWallDashState || charState is FSplasherState))
 			{
 				changeState(new Fall(), forceChange: true);
 			}
@@ -7045,6 +7049,7 @@ public class Character : Actor, IDamagable
 		Helpers.decrementTime(ref genmuCooldown);
 		Helpers.decrementTime(ref zSaberShotCooldown);
 		Helpers.decrementTime(ref knuckleSoundCooldown);
+		Helpers.decrementTime(ref hyorogaCooldown);
 		if (shootAnimTime > 0f)
 		{
 			shootAnimTime -= Global.spf;
@@ -7122,6 +7127,14 @@ public class Character : Actor, IDamagable
 		bool lenientAttackPressed = attackPressed || framesSinceLastAttack < 5;
 		bool spcPressed = player.input.isPressed("special1", player);
 		bool spcActivated = false;
+		if (hyorogaCooldown > 0f && charState is HyorogaState)
+		{
+			lenientAttackPressed = false;
+		}
+		if (lenientAttackPressed && charState is HyorogaState)
+		{
+			hyorogaCooldown = 1f;
+		}
 		if (player.isDisguisedAxl && player.axlWeapon is UndisguiseWeapon)
 		{
 			lenientAttackPressed = false;
@@ -7447,7 +7460,7 @@ public class Character : Actor, IDamagable
 		}
 		else if (sprite.name == "zero_hyoroga_attack")
 		{
-			proj = new GenericMeleeProj(player.zeroAirSpecialWeapon, centerPoint, ProjIds.HyorogaSwing, player, 4f, 26, 0.25f);
+			proj = new GenericMeleeProj(player.zeroAirSpecialWeapon, centerPoint, ProjIds.HyorogaSwing, player, 4f, 0, 0.25f);
 		}
 		else if (sprite.name == "zero_attack_dash")
 		{
