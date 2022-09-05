@@ -146,6 +146,7 @@ public class Options
 					}
 				}
 				_main.validate();
+				_main.fontType = 0;
 				if (Global.debug)
 				{
 					_main.axlAimMode = Global.overrideAimMode ?? _main.axlAimMode;

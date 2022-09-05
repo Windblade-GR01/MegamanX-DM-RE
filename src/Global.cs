@@ -17,9 +17,9 @@ namespace MMXOnline;
 
 public class Global
 {
-	public static int quickStartCharNum = 3;
+	public static int quickStartCharNum = 1;
 
-	public static int quickStartBotCharNum = 4;
+	public static int quickStartBotCharNum = 0;
 
 	public static bool _quickStart = true;
 
@@ -131,7 +131,7 @@ public class Global
 
 	public static bool testDocumentsInDebug;
 
-	public static decimal version = 17.0m;
+	public static decimal version = 17.1m;
 
 	public static bool hideMouse = false;
 

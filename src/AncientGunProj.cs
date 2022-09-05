@@ -36,7 +36,7 @@ public class AncientGunProj : Projectile
 			{
 				changePos(hitPoint.Value);
 			}
-			damager.applyDamage(victim, weakness: false, weapon, this, projId, damager.damage * 2f);
+			damager.applyDamage(victim, weakness: false, weapon, this, projId, damager.damage * 1.5f);
 			damager.damage = 0f;
 			playSound("hurt");
 			destroySelf();
