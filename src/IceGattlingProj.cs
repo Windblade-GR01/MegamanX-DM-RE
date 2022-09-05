@@ -34,13 +34,6 @@ public class IceGattlingProj : Projectile
 
 	public override void update()
 	{
-		if (getHeadshotVictim(base.owner, out var victim, out var _))
-		{
-			damager.applyDamage(victim, weakness: false, weapon, this, 206);
-			damager.damage = 0f;
-			destroySelf();
-			return;
-		}
 		base.update();
 		sparkleTime += Global.spf;
 		if ((double)sparkleTime > 0.05)
