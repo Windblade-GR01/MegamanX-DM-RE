@@ -117,7 +117,7 @@ public class Options
 
 	public SigmaLoadout sigmaLoadout = new SigmaLoadout();
 
-	public bool maverickStartFollow;
+	public bool maverickStartFollow = true;
 
 	public bool startAllowFullSpriteMods;
 

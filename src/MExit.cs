@@ -40,6 +40,7 @@ public class MExit : MaverickState
 	public override void onEnter(MaverickState oldState)
 	{
 		base.onEnter(oldState);
+		maverick.isFlying = false;
 		maverick.useGravity = false;
 		maverick.vel.x = 0f;
 		maverick.vel.y = -400f;

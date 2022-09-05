@@ -40,6 +40,8 @@ public class Maverick : Actor, IDamagable
 
 	public bool canFly;
 
+	public bool isFlying;
+
 	public float flightMeter = 32f;
 
 	public bool canClimb;
@@ -156,21 +158,20 @@ public class Maverick : Actor, IDamagable
 	public override void update()
 	{
 		base.update();
-		if (grounded)
-		{
+		if (grounded) {
 			lastGroundedPos = pos;
-			if (canFly)
-			{
-				flightMeter += Global.spf * 10f;
-				if (flightMeter > 32f)
-				{
-					flightMeter = 32f;
-				}
-			}
 		}
-		else if (canFly && !(state is MEnter) && !(state is MExit))
-		{
-			Helpers.decrementTime(ref flightMeter);
+		if (canFly) {
+			if (grounded) {
+				flightMeter += Global.spf * 10f;
+			} else if (!isFlying) {
+				flightMeter += Global.spf * 1f;
+			} else {
+				Helpers.decrementTime(ref flightMeter);
+			}
+			if (flightMeter > 32f) {
+				flightMeter = 32f;
+			}
 		}
 		time += Global.spf;
 		if (health >= maxHealth)
