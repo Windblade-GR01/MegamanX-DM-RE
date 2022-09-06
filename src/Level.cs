@@ -2902,14 +2902,22 @@ public class Level
 
 	public bool isHyper1v1()
 	{
-		if (is1v1())
-		{
+		//if (is1v1())
+		//{
 			Server obj = server;
 			if (obj == null)
 			{
 				return false;
 			}
 			return obj.customMatchSettings?.hyperModeMatch == true;
+		//}
+		//return false;
+	}
+
+	public bool isHyperDM()
+	{
+		if (!is1v1() && server != null) {
+			return server.customMatchSettings?.hyperModeMatch == true;
 		}
 		return false;
 	}

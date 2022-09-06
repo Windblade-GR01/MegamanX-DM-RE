@@ -6,11 +6,23 @@ public class X6SaberState : CharState
 
 	private bool grounded;
 
-	public X6SaberState(bool grounded)
-		: base(grounded ? "beam_saber2" : "beam_saber_air2", "", "", "")
+	public X6SaberState(bool grounded, bool hasUltimate = false) : base(getStartSprite(grounded, hasUltimate))
 	{
 		this.grounded = grounded;
-		landSprite = "beam_saber2";
+		landSprite = getStartSprite(true, hasUltimate);
+	}
+
+	private static string getStartSprite(bool grounded, bool hasUltimate) {
+		if (!hasUltimate)
+			if (grounded)
+				return "beam_saber2";
+			else
+				return "beam_saber_air2";
+		else
+			if (grounded)
+				return "beam_saber";
+			else
+				return "beam_saber_air";
 	}
 
 	public override void update()

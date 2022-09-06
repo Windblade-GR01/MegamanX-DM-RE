@@ -4689,7 +4689,7 @@ public class Character : Actor, IDamagable
 				{
 					Global.level.gameMode.setHUDErrorMessage(player, "Transformation requires 1 scrap");
 				}
-				else if (isCCImmuneHyperMode())
+				else if (isCCImmuneHyperMode() && !Global.level.isHyperDM())
 				{
 					Global.level.gameMode.setHUDErrorMessage(player, "Cannot transform as Hyper Axl");
 				}
@@ -6499,7 +6499,7 @@ public class Character : Actor, IDamagable
 		else if (player.loadout.xLoadout.melee == 1 && canShoot() && canChangeWeapons() && player.armorFlag == 0 && player.input.isPressed("special1", player) && !isAttacking() && !isInvisible() && (charState is Idle || charState is Run || charState is Fall || charState is Jump || charState is Dash) && xSaberCooldown == 0f)
 		{
 			xSaberCooldown = 0.75f;
-			changeState(new X6SaberState(grounded), forceChange: true);
+			changeState(new X6SaberState(grounded, player.hasUltimateArmor()), forceChange: true);
 			return;
 		}
 		if (player.hasHelmetArmor(2) && scannerCooldown == 0f && canScan() && inputDir.isZero())

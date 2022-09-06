@@ -33,7 +33,7 @@ public class CustomMatchSettingsMenu : IMainMenu
 			Helpers.menuLeftRightBool(ref savedMatchSettings.customMatchSettings.hyperModeMatch);
 		}, delegate(Point pos, int index)
 		{
-			string textStr10 = "Hyper mode match (1v1): " + Helpers.boolYesNo(savedMatchSettings.customMatchSettings.hyperModeMatch);
+			string textStr10 = "Hyper mode match: " + Helpers.boolYesNo(savedMatchSettings.customMatchSettings.hyperModeMatch);
 			float x10 = pos.x;
 			float y10 = pos.y;
 			bool selected10 = customMatchSettingsMenu.selectArrowPosY == 0;

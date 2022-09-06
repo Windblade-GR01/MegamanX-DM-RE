@@ -52,6 +52,10 @@ public class CharState
 
 	public CharState(string sprite, string shootSprite = null, string attackSprite = null, string transitionSprite = null)
 	{
+		init(sprite, shootSprite, attackSprite, transitionSprite);
+	}
+
+	public void init(string sprite, string shootSprite = null, string attackSprite = null, string transitionSprite = null) {
 		this.sprite = (string.IsNullOrEmpty(transitionSprite) ? sprite : transitionSprite);
 		this.transitionSprite = transitionSprite;
 		defaultSprite = sprite;
