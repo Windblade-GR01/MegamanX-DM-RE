@@ -17,7 +17,9 @@ public class HostMenuSettings
 
 	public int playTo = 20;
 
-	public bool hidden;
+	public bool hidden {
+		get{return true;}
+	}
 
 	public int netcodeModel;
 
