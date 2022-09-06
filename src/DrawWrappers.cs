@@ -566,8 +566,10 @@ public class DrawWrappers
 		{
 			drawToHUD(new SFML.Graphics.Sprite(texture)
 			{
-				Position = new Vector2f(-20f, 0f),
-				Scale = new Vector2f(0.75f, 0.75f)
+				Position = new Vector2f(0f, 0f),
+				Scale = new Vector2f(1f, 1f)
+				//Position = new Vector2f(-20f, 0f),
+				//Scale = new Vector2f(0.75f, 0.75f)
 			});
 		}
 	}
