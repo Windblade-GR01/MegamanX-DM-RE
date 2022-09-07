@@ -54,7 +54,14 @@ public class Player
 
 	public const int reviveVileScrapCost = 5;
 
-	public const int reviveSigmaScrapCost = 10;
+	public static int reviveSigmaScrapCost {
+		get {
+			if (Global.level.isHyperDM()) {
+				return 1;
+			}
+			return 10;
+		}
+	}
 
 	public const int reviveXScrapCost = 10;
 
@@ -1430,14 +1437,16 @@ public class Player
 		if (character == null)
 		{
 			bool mk2VileOverride = false;
-			if (Global.level.isHyper1v1() && ownedByLocalPlayer && isVile)
+			if (isVile && ownedByLocalPlayer && Global.level.isHyperMatch())
 			{
-				mk2VileOverride = true;
-				scrap = 9999;
+					mk2VileOverride = true;
 			}
 			character = new Character(this, pos.x, pos.y, xDir, isVisible: false, charNetId, ownedByLocalPlayer, isWarpIn: true, mk2VileOverride);
-			if (Global.level.isHyper1v1() && ownedByLocalPlayer)
+			if (Global.level.isHyperMatch() && ownedByLocalPlayer)
 			{
+				if (!isX && Global.level.isHyper1v1()) {
+					scrap = 9999;
+				}
 				if (isX)
 				{
 					setUltimateArmor(addOrRemove: true);
@@ -1446,14 +1455,13 @@ public class Player
 				{
 					if (loadout.zeroLoadout.hyperMode == 0)
 					{
-						character.blackZeroTime = 100000f;
+						character.blackZeroTime = 1000000f;
 						character.hyperZeroUsed = true;
 					}
 					else
 					{
 						character.awakenedZeroTime = Global.spf;
 						character.hyperZeroUsed = true;
-						scrap = 9999;
 					}
 				}
 				if (isAxl)
@@ -1469,7 +1477,6 @@ public class Player
 					{
 						character.stingChargeTime = 8f;
 						character.hyperAxlUsed = true;
-						scrap = 9999;
 					}
 				}
 			}
@@ -1834,8 +1841,15 @@ public class Player
 		{
 			return true;
 		}
-		if (Global.level.isElimination() || limboChar == null || !lastDeathCanRevive || !isSigma || newCharNum != 4 || scrap < 10 || lastDeathWasSigmaHyper)
-		{
+		int sigmaCost = reviveSigmaScrapCost;
+		if (Global.level.isElimination()
+			|| limboChar == null
+			|| !lastDeathCanRevive
+			|| !isSigma
+			|| newCharNum != 4
+			|| scrap < sigmaCost
+			|| lastDeathWasSigmaHyper
+		) {
 			return false;
 		}
 		Point deathPos = limboChar.pos;
@@ -1870,8 +1884,12 @@ public class Player
 
 	public bool canReviveX()
 	{
-		if (!Global.level.isElimination() && armorFlag == 0 && !hasAnyArmorPurchased() && character?.charState is Die && lastDeathCanRevive && isX && newCharNum == 0 && scrap >= 10)
-		{
+		if (!Global.level.isElimination()
+			&& armorFlag == 0 && !hasAnyArmorEquipped()
+			&& character?.charState is Die && lastDeathCanRevive
+			&& isX && newCharNum == 0
+			&& (scrap >= 10 || (scrap >= 5 && Global.level.isHyperMatch()))
+		) {
 			return !lastDeathWasXHyper;
 		}
 		return false;
@@ -1915,7 +1933,7 @@ public class Player
 
 	public void reviveSigma()
 	{
-		scrap -= 10;
+		scrap -= reviveSigmaScrapCost;
 		hyperSigmaRespawn = true;
 		respawnTime = 0f;
 		character = limboChar;
@@ -1940,7 +1958,11 @@ public class Player
 
 	public void reviveX()
 	{
-		scrap -= 10;
+		if (!Global.level.isHyperMatch()) {
+			scrap -= 10;
+		} else {
+			scrap -= 5;
+		}
 		hyperXRespawn = true;
 		respawnTime = 0f;
 		character.changeState(new XReviveStart(), forceChange: true);
@@ -2408,28 +2430,16 @@ public class Player
 		return true;
 	}
 
-	public bool hasAnyArmorPurchased()
+	public bool hasAnyArmorEquipped()
 	{
-		for (int i = 0; i < 3; i++)
-		{
-			if (headArmorsPurchased[i])
-			{
-				return true;
-			}
-			if (bodyArmorsPurchased[i])
-			{
-				return true;
-			}
-			if (armArmorsPurchased[i])
-			{
-				return true;
-			}
-			if (bootsArmorsPurchased[i])
-			{
-				return true;
-			}
+		if (helmetArmorNum == 0
+			&& bodyArmorNum == 0
+			&& armArmorNum == 0
+			&& bootsArmorNum == 0
+		) {
+			return false;
 		}
-		return false;
+		return true;
 	}
 
 	public void press(string inputMapping)

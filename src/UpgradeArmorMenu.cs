@@ -27,6 +27,30 @@ public class UpgradeArmorMenu : IMainMenu
 		this.prevMenu = prevMenu;
 	}
 
+	private static int armorPrice() {
+		if (Global.level.isHyperDM())
+			return 0;
+		return 3;
+	}
+
+	private static int helmetPrice() {
+		if (Global.level.isHyperDM())
+			return 0;
+		return 19;
+	}
+
+	private static int bootsPrice() {
+		if (Global.level.isHyperDM())
+			return 0;
+		return 2;
+	}
+
+	private static int armsPrice() {
+		if (Global.level.isHyperDM())
+			return 0;
+		return 4;
+	}
+
 	public void update()
 	{
 		if (Global.input.isPressedMenu("special1"))
@@ -73,7 +97,7 @@ public class UpgradeArmorMenu : IMainMenu
 		}
 		else
 		{
-			if (mainPlayer.hasGoldenArmor() || mainPlayer.hasUltimateArmor())
+			if (mainPlayer.hasGoldenArmor() || (mainPlayer.hasUltimateArmor() && !Global.level.isHyperMatch()))
 			{
 				return;
 			}
@@ -85,7 +109,7 @@ public class UpgradeArmorMenu : IMainMenu
 					{
 						if (!mainPlayer.isHeadArmorPurchased(xGame))
 						{
-							if (mainPlayer.scrap >= 1)
+							if (mainPlayer.scrap >= helmetPrice())
 							{
 								purchaseHelmetArmor(mainPlayer, xGame);
 								Global.playSound("ching");
@@ -114,7 +138,7 @@ public class UpgradeArmorMenu : IMainMenu
 					{
 						if (!mainPlayer.isBodyArmorPurchased(xGame))
 						{
-							if (mainPlayer.scrap >= 3)
+							if (mainPlayer.scrap >= armorPrice())
 							{
 								purchaseBodyArmor(mainPlayer, xGame);
 								Global.playSound("ching");
@@ -143,7 +167,7 @@ public class UpgradeArmorMenu : IMainMenu
 					{
 						if (!mainPlayer.isArmArmorPurchased(xGame))
 						{
-							if (mainPlayer.scrap >= 4)
+							if (mainPlayer.scrap >= armsPrice())
 							{
 								purchaseArmArmor(mainPlayer, xGame);
 								Global.playSound("ching");
@@ -174,7 +198,7 @@ public class UpgradeArmorMenu : IMainMenu
 				{
 					if (!mainPlayer.isBootsArmorPurchased(xGame))
 					{
-						if (mainPlayer.scrap >= 2)
+						if (mainPlayer.scrap >= bootsPrice())
 						{
 							purchaseBootsArmor(mainPlayer, xGame);
 							Global.playSound("ching");
@@ -260,7 +284,7 @@ public class UpgradeArmorMenu : IMainMenu
 	{
 		if (!player.isHeadArmorPurchased(type))
 		{
-			player.scrap--;
+			player.scrap -= helmetPrice();
 			player.setHeadArmorPurchased(type);
 		}
 	}
@@ -282,7 +306,7 @@ public class UpgradeArmorMenu : IMainMenu
 	{
 		if (!player.isBodyArmorPurchased(type))
 		{
-			player.scrap -= 3;
+			player.scrap -= armorPrice();
 			player.setBodyArmorPurchased(type);
 		}
 	}
@@ -304,7 +328,7 @@ public class UpgradeArmorMenu : IMainMenu
 	{
 		if (type != 0 && !player.isArmArmorPurchased(type))
 		{
-			player.scrap -= 4;
+			player.scrap -= armsPrice();
 			player.setArmArmorPurchased(type);
 		}
 	}
@@ -318,7 +342,7 @@ public class UpgradeArmorMenu : IMainMenu
 	{
 		if (type != 0 && !player.isBootsArmorPurchased(type))
 		{
-			player.scrap -= 2;
+			player.scrap -= bootsPrice();
 			player.setBootsArmorPurchased(type);
 		}
 	}
@@ -435,7 +459,7 @@ public class UpgradeArmorMenu : IMainMenu
 		Color grayColor = new Color(128, 128, 128);
 		bool showChips = mainPlayer.hasAllX3Armor() && xGame == 3;
 		Color headPartColor = ((mainPlayer.helmetArmorNum == xGame) ? grayColor : Color.White);
-		Color headMessageColor = ((mainPlayer.helmetArmorNum == xGame) ? grayColor : ((!mainPlayer.isHeadArmorPurchased(xGame) && mainPlayer.scrap < 1) ? Color.Red : ((!mainPlayer.isHeadArmorPurchased(xGame)) ? Color.Green : Color.White)));
+		Color headMessageColor = ((mainPlayer.helmetArmorNum == xGame) ? grayColor : ((!mainPlayer.isHeadArmorPurchased(xGame) && mainPlayer.scrap < helmetPrice()) ? Color.Red : ((!mainPlayer.isHeadArmorPurchased(xGame)) ? Color.Green : Color.White)));
 		float x = optionPos1.x;
 		float y = optionPos1.y;
 		Color? color = headPartColor;
@@ -468,7 +492,7 @@ public class UpgradeArmorMenu : IMainMenu
 			}
 		}
 		Color bodyPartColor = ((mainPlayer.bodyArmorNum == xGame) ? grayColor : Color.White);
-		Color bodyMessageColor = ((mainPlayer.bodyArmorNum == xGame) ? grayColor : ((!mainPlayer.isBodyArmorPurchased(xGame) && mainPlayer.scrap < 3) ? Color.Red : ((!mainPlayer.isBodyArmorPurchased(xGame)) ? Color.Green : Color.White)));
+		Color bodyMessageColor = ((mainPlayer.bodyArmorNum == xGame) ? grayColor : ((!mainPlayer.isBodyArmorPurchased(xGame) && mainPlayer.scrap < armorPrice()) ? Color.Red : ((!mainPlayer.isBodyArmorPurchased(xGame)) ? Color.Green : Color.White)));
 		float x3 = optionPos2.x;
 		float y3 = optionPos2.y;
 		Color? color3 = bodyPartColor;
@@ -502,7 +526,7 @@ public class UpgradeArmorMenu : IMainMenu
 			}
 		}
 		Color armPartColor = ((mainPlayer.armArmorNum == xGame) ? grayColor : Color.White);
-		Color armMessageColor = ((mainPlayer.armArmorNum == xGame) ? grayColor : ((!mainPlayer.isArmArmorPurchased(xGame) && mainPlayer.scrap < 4) ? Color.Red : ((!mainPlayer.isArmArmorPurchased(xGame)) ? Color.Green : Color.White)));
+		Color armMessageColor = ((mainPlayer.armArmorNum == xGame) ? grayColor : ((!mainPlayer.isArmArmorPurchased(xGame) && mainPlayer.scrap < armsPrice()) ? Color.Red : ((!mainPlayer.isArmArmorPurchased(xGame)) ? Color.Green : Color.White)));
 		float x5 = optionPos3.x;
 		float y5 = optionPos3.y;
 		Color? color5 = armPartColor;
@@ -536,7 +560,7 @@ public class UpgradeArmorMenu : IMainMenu
 			}
 		}
 		Color bootsPartColor = ((mainPlayer.bootsArmorNum == xGame) ? grayColor : Color.White);
-		Color bootsMessageColor = ((mainPlayer.bootsArmorNum == xGame) ? grayColor : ((!mainPlayer.isBootsArmorPurchased(xGame) && mainPlayer.scrap < 2) ? Color.Red : ((!mainPlayer.isBootsArmorPurchased(xGame)) ? Color.Green : Color.White)));
+		Color bootsMessageColor = ((mainPlayer.bootsArmorNum == xGame) ? grayColor : ((!mainPlayer.isBootsArmorPurchased(xGame) && mainPlayer.scrap < bootsPrice()) ? Color.Red : ((!mainPlayer.isBootsArmorPurchased(xGame)) ? Color.Green : Color.White)));
 		float x7 = optionPos4.x;
 		float y7 = optionPos4.y;
 		Color? color7 = bootsPartColor;
@@ -613,7 +637,7 @@ public class UpgradeArmorMenu : IMainMenu
 			}
 			return " (Active)";
 		}
-		return $" ({1} scrap)";
+		return $" ({helmetPrice()} scrap)";
 	}
 
 	public string getBodyArmorMessage()
@@ -626,7 +650,7 @@ public class UpgradeArmorMenu : IMainMenu
 			}
 			return " (Active)";
 		}
-		return $" ({3} scrap)";
+		return $" ({armorPrice()} scrap)";
 	}
 
 	public string getArmArmorMessage()
@@ -639,7 +663,7 @@ public class UpgradeArmorMenu : IMainMenu
 			}
 			return " (Active)";
 		}
-		return $" ({4} scrap)";
+		return $" ({armsPrice()} scrap)";
 	}
 
 	public string getBootsArmorMessage()
@@ -652,6 +676,6 @@ public class UpgradeArmorMenu : IMainMenu
 			}
 			return " (Active)";
 		}
-		return $" ({2} scrap)";
+		return $" ({bootsPrice()} scrap)";
 	}
 }

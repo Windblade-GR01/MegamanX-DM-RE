@@ -1104,36 +1104,15 @@ public class Character : Actor, IDamagable
 
 	public bool canPickupFlag()
 	{
-		if (dropFlagCooldown > 0f)
-		{
-			return false;
-		}
-		if (isInvulnerable())
-		{
-			return false;
-		}
-		if (player.isDisguisedAxl)
-		{
-			return false;
-		}
-		if (isCCImmuneHyperMode())
-		{
-			return false;
-		}
-		if (charState is Die || charState is VileRevive || charState is XReviveStart || charState is XRevive)
-		{
-			return false;
-		}
-		if (charState is WolfSigmaRevive || charState is WolfSigma || sprite.name.StartsWith("sigma_head"))
-		{
-			return false;
-		}
-		if (player.currentMaverick != null && player.isTagTeam())
-		{
-			return false;
-		}
-		if (isWarpOut())
-		{
+		if (dropFlagCooldown > 0f
+			|| isInvulnerable()
+			|| player.isDisguisedAxl
+			|| !canHyperPickUpFlag()
+			|| charState is Die || charState is VileRevive || charState is XReviveStart || charState is XRevive
+			|| charState is WolfSigmaRevive || charState is WolfSigma || sprite.name.StartsWith("sigma_head")
+			|| player.currentMaverick != null && player.isTagTeam()
+			|| isWarpOut()
+		) {
 			return false;
 		}
 		return true;
@@ -1675,7 +1654,7 @@ public class Character : Actor, IDamagable
 		{
 			addRenderEffect(RenderEffectType.StockedSaber, 0.05f, 0.1f);
 		}
-		if (player.isZero && !Global.level.is1v1())
+		if (player.isZero && !Global.level.is1v1() && !Global.level.isHyperDM())
 		{
 			if (blackZeroTime > 0f)
 			{
@@ -1994,20 +1973,38 @@ public class Character : Actor, IDamagable
 
 	public bool isCCImmuneHyperMode()
 	{
-		if (!isBlackZero() && !isWhiteAxl() && !isAwakenedZeroBS.getValue() && (!isInvisibleBS.getValue() || !player.isAxl) && !isHyperSigmaBS.getValue())
-		{
-			return isHyperXBS.getValue();
+		if (isBlackZero() || isWhiteAxl()
+			|| isAwakenedZeroBS.getValue()
+			|| (isInvisibleBS.getValue() && player.isAxl)
+			|| isHyperSigmaBS.getValue()
+			|| isHyperXBS.getValue()
+		) {
+			return true;
+		}
+		return true;
+	}
+
+	public bool canHyperPickUpFlag()
+	{
+		// Invisible Alx and Wolf Sigma can't never pick up flags.
+		if ((isInvisibleBS.getValue() && player.isAxl) || isHyperSigmaBS.getValue()) {
+			return false;
+		}
+		// The other hyper modes can in HyperDM.
+		// Outside of it they cant.
+		if (!Global.level.isHyperMatch() && !isCCImmuneHyperMode()) {
+			return false;
 		}
 		return true;
 	}
 
 	public bool isNonCCImmuneHyperMode()
 	{
-		if (!sprite.name.Contains("vilemk2") && !player.hasGoldenArmor())
+		if (sprite.name.Contains("vilemk2") || player.hasGoldenArmor() || hasUltimateArmorBS.getValue())
 		{
-			return hasUltimateArmorBS.getValue();
+			return true;
 		}
-		return true;
+		return false;
 	}
 
 	public bool isInvulnerable(bool ignoreRideArmorHide = false, bool factorHyperMode = false)
@@ -5606,11 +5603,13 @@ public class Character : Actor, IDamagable
 		if (stealthScrapTime > 1f)
 		{
 			stealthScrapTime = 0f;
-			player.scrap--;
-			if (player.scrap <= 0)
-			{
-				player.scrap = 0;
-				stingChargeTime = 0f;
+			if (!Global.level.isHyperMatch()) {
+				player.scrap--;
+				if (player.scrap <= 0)
+				{
+					player.scrap = 0;
+					stingChargeTime = 0f;
+				}
 			}
 		}
 		updateAwakenedAura();
@@ -5988,7 +5987,8 @@ public class Character : Actor, IDamagable
 	{
 		if (!player.isStriker() && (!player.isRefundableMode() || !mw.summonedOnce))
 		{
-			player.scrap -= getMaverickCost();
+			if (!Global.level.isHyperMatch())
+				player.scrap -= getMaverickCost();
 		}
 	}
 
@@ -6012,6 +6012,9 @@ public class Character : Actor, IDamagable
 
 	public int getMaverickCost()
 	{
+		if (Global.level.isHyperMatch())
+			return 0;
+
 		if (player.isSummoner())
 		{
 			return 3;
@@ -6229,9 +6232,9 @@ public class Character : Actor, IDamagable
 					Global.level.gameMode.setHUDErrorMessage(player, "Goliath armor requires Vile MK-II");
 					return;
 				}
-				if (player.selectedRAIndex == 4 && player.scrap < 10)
+				if (player.selectedRAIndex == 4 && player.scrap < getRideArmorCost())
 				{
-					Global.level.gameMode.setHUDErrorMessage(player, "Goliath armor requires 10 scrap");
+					Global.level.gameMode.setHUDErrorMessage(player, "Goliath armor requires "+ getRideArmorCost() +" scrap");
 					return;
 				}
 				alreadySummonedNewMech = true;
@@ -6277,6 +6280,18 @@ public class Character : Actor, IDamagable
 		return false;
 	}
 
+	int getRideArmorCost() {
+		if (Global.level.isHyperDM()) {
+			if (player.selectedRAIndex == 4)
+				return 5;
+			return 0;
+		} else {
+			if (player.selectedRAIndex == 4)
+				return 10;
+			return 5;
+		}
+	}
+
 	private void buyRideArmor()
 	{
 		if (Global.level.is1v1())
@@ -6285,7 +6300,7 @@ public class Character : Actor, IDamagable
 		}
 		else
 		{
-			player.scrap -= 5 * ((player.selectedRAIndex != 4) ? 1 : 2);
+			player.scrap -= getRideArmorCost();
 		}
 	}
 
@@ -6297,7 +6312,7 @@ public class Character : Actor, IDamagable
 		}
 		else
 		{
-			Global.level.gameMode.setHUDErrorMessage(player, "Ride Armor requires " + 5 + " scrap");
+			Global.level.gameMode.setHUDErrorMessage(player, "Ride Armor requires " + getRideArmorCost() + " scrap");
 		}
 	}
 
@@ -6307,7 +6322,7 @@ public class Character : Actor, IDamagable
 		{
 			return player.health > player.maxHealth / 2f;
 		}
-		return player.scrap >= 5;
+		return player.scrap >= getRideArmorCost();
 	}
 
 	public Point getVileShootVel(bool aimable)
@@ -7683,6 +7698,9 @@ public class Character : Actor, IDamagable
 	{
 		if (player.isZero)
 		{
+			if (Global.level.isHyperDM()) {
+				return awakenedZeroTime % 30 >= 15;
+			}
 			return awakenedZeroTime > 30f;
 		}
 		return false;
@@ -7700,11 +7718,13 @@ public class Character : Actor, IDamagable
 		if (awakenedScrapTime > (float)scrapDeductTime)
 		{
 			awakenedScrapTime = 0f;
-			player.scrap--;
-			if (player.scrap <= 0)
-			{
-				player.scrap = 0;
-				awakenedZeroTime = 0f;
+			if (!Global.level.isHyperMatch()) {
+				player.scrap--;
+				if (player.scrap <= 0)
+				{
+					player.scrap = 0;
+					awakenedZeroTime = 0f;
+				}
 			}
 		}
 		updateAwakenedAura();

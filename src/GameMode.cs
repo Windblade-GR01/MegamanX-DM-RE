@@ -2453,7 +2453,11 @@ public class GameMode
 		else if (level.mainPlayer.canReviveSigma())
 		{
 			Helpers.drawTextStd(TCat.HUD, respawnStr, 149f, 102f, Alignment.Center);
-			string reviveText2 = Helpers.controlText("Press [D] to revive as Wolf Sigma (" + 10 + " scrap)");
+			int wolfPrice = 10;
+			if (Global.level.isHyperDM()) {
+				wolfPrice = 1;
+			}
+			string reviveText2 = Helpers.controlText("Press [D] to revive as Wolf Sigma (" + wolfPrice + " scrap)");
 			Helpers.drawTextStd(TCat.HUD, reviveText2, 149f, 122f, Alignment.Center, outline: true, 24u);
 		}
 		else

@@ -167,7 +167,7 @@ public class RideArmor : Actor, IDamagable
 	public override void update()
 	{
 		base.update();
-		if (raNum == 4 && character != null && musicSource == null)
+		if (raNum == 4 && character != null && musicSource == null && !Global.level.isHyperDM())
 		{
 			addMusicSource("goliath", getCenterPos(), moveWithActor: true);
 		}
