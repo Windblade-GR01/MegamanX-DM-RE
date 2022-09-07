@@ -1740,6 +1740,7 @@ public class Player
 			return;
 		}
 		Character obj = character;
+		if (!Global.level.isHyperDM())
 		if ((obj != null && obj.isCCImmuneHyperMode()) || (character != null && character.rideArmor != null && character.charState is InRideArmor && character.rideArmor.raNum == 4) || (isX && hasUltimateArmor()) || (isX && hasAnyChip() && !hasGoldenArmor()) || Global.level.is1v1())
 		{
 			return;
