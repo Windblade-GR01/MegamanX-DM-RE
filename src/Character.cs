@@ -1973,15 +1973,16 @@ public class Character : Actor, IDamagable
 
 	public bool isCCImmuneHyperMode()
 	{
-		if (isBlackZero() || isWhiteAxl()
-			|| isAwakenedZeroBS.getValue()
-			|| (isInvisibleBS.getValue() && player.isAxl)
-			|| isHyperSigmaBS.getValue()
-			|| isHyperXBS.getValue()
+		if ((!Global.level.isHyperDM()
+			&& (isBlackZero() || isWhiteAxl()
+				|| isAwakenedZeroBS.getValue()
+				|| (isInvisibleBS.getValue() && player.isAxl)
+				|| isHyperXBS.getValue()
+			)) || isHyperSigmaBS.getValue()
 		) {
 			return true;
 		}
-		return true;
+		return false;
 	}
 
 	public bool canHyperPickUpFlag()
