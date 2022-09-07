@@ -1437,12 +1437,12 @@ public class Player
 		if (character == null)
 		{
 			bool mk2VileOverride = false;
-			if (isVile && ownedByLocalPlayer && Global.level.isHyperMatch())
+			if (isVile && Global.level.isHyperMatch())
 			{
 					mk2VileOverride = true;
 			}
 			character = new Character(this, pos.x, pos.y, xDir, isVisible: false, charNetId, ownedByLocalPlayer, isWarpIn: true, mk2VileOverride);
-			if (Global.level.isHyperMatch() && ownedByLocalPlayer)
+			if (Global.level.isHyperMatch())
 			{
 				if (!isX && Global.level.isHyper1v1()) {
 					scrap = 9999;
