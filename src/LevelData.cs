@@ -160,6 +160,7 @@ public class LevelData
 		}
 		else
 		{
+			maxPlayers = 10;
 			supportedGameModesSet.Add("deathmatch");
 			supportedGameModesSet.Add("team deathmatch");
 		}
