@@ -1470,8 +1470,10 @@ public class Player
 					{
 						character.whiteAxlTime = 100000f;
 						character.hyperAxlUsed = true;
-						DoubleBullet db = new DoubleBullet();
-						weapons[0] = db;
+						if (Global.level.is1v1()) {
+							DoubleBullet db = new DoubleBullet();
+							weapons[0] = db;
+						}
 					}
 					else
 					{
