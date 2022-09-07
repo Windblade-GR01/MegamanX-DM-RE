@@ -82,7 +82,7 @@ public class AxlWeapon : Weapon
 		{
 			chargeLevel = overrideChargeLevel.Value;
 		}
-		if (chr.isWhiteAxl())
+		if (chr.isWhiteAxl() && (!Global.level.isHyperDM()))
 		{
 			chargeLevel += 2;
 			if (chargeLevel >= 3)

@@ -118,9 +118,10 @@ public class AxlBullet : AxlWeapon
 	public override void axlGetProjectile(Weapon weapon, Point bulletPos, int xDir, Player player, float angle, IDamagable target, Character headshotTarget, Point cursorPos, int chargeLevel, ushort netId)
 	{
 		Point bulletDir = Point.createFromAngle(angle);
-		Projectile bullet = null;
-		if (chargeLevel == 0)
-		{
+
+		if (chargeLevel == 0) {
+			Projectile bullet = null;
+
 			if (type == 0)
 			{
 				bullet = new AxlBulletProj(weapon, bulletPos, player, bulletDir, netId);
@@ -151,11 +152,44 @@ public class AxlBullet : AxlWeapon
 				bullet = new AncientGunProj(weapon, bulletPos, player, bulletDir, player.getNextActorNetId(), sendRpc: true);
 				bullet = new AncientGunProj(weapon, bulletPos, player, Point.createFromAngle(angle + (float)Helpers.randomRange(-25, 25)), player.getNextActorNetId(), sendRpc: true);
 			}
+
+			if (player.ownedByLocalPlayer)
+			{
+				RPC.axlShoot.sendRpc(player.id, bullet.projId, netId, bulletPos, xDir, angle);
+			}
 		}
 		else
 		{
-			bullet = new CopyShotProj(weapon, bulletPos, chargeLevel, player, bulletDir, netId);
+			if (type == 3) {
+				ShootCharge(weapon, bulletPos, chargeLevel, player, xDir, angle, player.getNextActorNetId(),
+					Point.createFromAngle(angle + (float)Helpers.randomRange(-25, 25)));
+				ShootCharge(weapon, bulletPos, chargeLevel, player, xDir, angle, player.getNextActorNetId(),
+					Point.createFromAngle(angle + (float)Helpers.randomRange(-25, 25)));
+			}
+			else if (type == 6) {
+				ShootCharge(weapon, bulletPos, chargeLevel, player, xDir, angle, player.getNextActorNetId(),
+					bulletDir);
+				ShootCharge(weapon, bulletPos, chargeLevel, player, xDir, angle, player.getNextActorNetId(),
+					Point.createFromAngle(angle + (float)Helpers.randomRange(-25, 25)));
+			} else if (type == 2) {
+				ShootCharge(weapon, bulletPos, chargeLevel, player, xDir, angle, player.getNextActorNetId(),
+					Point.createFromAngle(angle - 45f));
+				ShootCharge(weapon, bulletPos, chargeLevel, player, xDir, angle, player.getNextActorNetId(),
+					Point.createFromAngle(angle - 22.5f));
+				ShootCharge(weapon, bulletPos, chargeLevel, player, xDir, angle, player.getNextActorNetId(),
+					bulletDir);
+				ShootCharge(weapon, bulletPos, chargeLevel, player, xDir, angle, player.getNextActorNetId(),
+					Point.createFromAngle(angle + 22.5f));
+				ShootCharge(weapon, bulletPos, chargeLevel, player, xDir, angle, player.getNextActorNetId(),
+					Point.createFromAngle(angle + 45f));
+			} else {
+				ShootCharge(weapon, bulletPos, chargeLevel, player, xDir, angle, netId, bulletDir);
+			}
 		}
+	}
+
+	public void ShootCharge(Weapon weapon, Point bulletPos, int chargeLevel, Player player, int xDir, float angle, ushort netId, Point bulletDir) {
+		var bullet = new CopyShotProj(weapon, bulletPos, chargeLevel, player, bulletDir, netId);
 		if (player.ownedByLocalPlayer)
 		{
 			RPC.axlShoot.sendRpc(player.id, bullet.projId, netId, bulletPos, xDir, angle);
