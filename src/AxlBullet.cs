@@ -161,26 +161,26 @@ public class AxlBullet : AxlWeapon
 		else
 		{
 			if (type == 3) {
-				ShootCharge(weapon, bulletPos, chargeLevel, player, xDir, angle, player.getNextActorNetId(),
+				ShootCharge(weapon, bulletPos, chargeLevel-1, player, xDir, angle, player.getNextActorNetId(),
 					Point.createFromAngle(angle + (float)Helpers.randomRange(-25, 25)));
-				ShootCharge(weapon, bulletPos, chargeLevel, player, xDir, angle, player.getNextActorNetId(),
+				ShootCharge(weapon, bulletPos, chargeLevel-1, player, xDir, angle, player.getNextActorNetId(),
 					Point.createFromAngle(angle + (float)Helpers.randomRange(-25, 25)));
 			}
 			else if (type == 6) {
-				ShootCharge(weapon, bulletPos, chargeLevel, player, xDir, angle, player.getNextActorNetId(),
+				ShootCharge(weapon, bulletPos, chargeLevel-1, player, xDir, angle, player.getNextActorNetId(),
 					bulletDir);
-				ShootCharge(weapon, bulletPos, chargeLevel, player, xDir, angle, player.getNextActorNetId(),
+				ShootCharge(weapon, bulletPos, chargeLevel-1, player, xDir, angle, player.getNextActorNetId(),
 					Point.createFromAngle(angle + (float)Helpers.randomRange(-25, 25)));
 			} else if (type == 2) {
-				ShootCharge(weapon, bulletPos, chargeLevel, player, xDir, angle, player.getNextActorNetId(),
+				ShootCharge(weapon, bulletPos, chargeLevel-1, player, xDir, angle, player.getNextActorNetId(),
 					Point.createFromAngle(angle - 45f));
-				ShootCharge(weapon, bulletPos, chargeLevel, player, xDir, angle, player.getNextActorNetId(),
+				ShootCharge(weapon, bulletPos, chargeLevel-1, player, xDir, angle, player.getNextActorNetId(),
 					Point.createFromAngle(angle - 22.5f));
-				ShootCharge(weapon, bulletPos, chargeLevel, player, xDir, angle, player.getNextActorNetId(),
+				ShootCharge(weapon, bulletPos, chargeLevel-1, player, xDir, angle, player.getNextActorNetId(),
 					bulletDir);
-				ShootCharge(weapon, bulletPos, chargeLevel, player, xDir, angle, player.getNextActorNetId(),
+				ShootCharge(weapon, bulletPos, chargeLevel-1, player, xDir, angle, player.getNextActorNetId(),
 					Point.createFromAngle(angle + 22.5f));
-				ShootCharge(weapon, bulletPos, chargeLevel, player, xDir, angle, player.getNextActorNetId(),
+				ShootCharge(weapon, bulletPos, chargeLevel-1, player, xDir, angle, player.getNextActorNetId(),
 					Point.createFromAngle(angle + 45f));
 			} else {
 				ShootCharge(weapon, bulletPos, chargeLevel, player, xDir, angle, netId, bulletDir);
