@@ -112,6 +112,10 @@ public class UpgradeMenu : IMainMenu
 		{
 			Helpers.menuLeftRightInc(ref subtankTargetIndex, 0, subtankTargets.Count - 1);
 		}
+		if (!subtankTargets.InRange(subtankTargetIndex))
+		{
+			subtankTargetIndex = 0;
+		}
 		if (Global.input.isPressedMenu("menuleft") && mainPlayer.newCharNum == 0 && mainPlayer.canUpgradeXArmor())
 		{
 			UpgradeArmorMenu.xGame = 3;
@@ -256,6 +260,10 @@ public class UpgradeMenu : IMainMenu
 				canUseSubtank = mainPlayer.canUseSubtank(subtank);
 				if (selectArrowPosY == j + 1 && subtankTargets.Count > 0)
 				{
+					if (!subtankTargets.InRange(subtankTargetIndex))
+					{
+						subtankTargetIndex = 0;
+					}
 					Weapon currentTarget = subtankTargets[subtankTargetIndex];
 					if (currentTarget is MaverickWeapon mw)
 					{

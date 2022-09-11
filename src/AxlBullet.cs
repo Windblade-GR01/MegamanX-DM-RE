@@ -86,8 +86,8 @@ public class AxlBullet : AxlWeapon
 			sprite = "axl_arm_ancientgun";
 			flashSprite = "axl_pistol_flash";
 			chargedFlashSprite = "axl_pistol_flash_charged";
-			altFireCooldown = 0.15f;
-			rateOfFire = 0.075f;
+			altFireCooldown = 0.225f;
+			rateOfFire = 0.1f;
 			displayName = "Ancient Gun";
 			shootSounds = new List<string> { "ancientGun3", "axlBullet", "axlBullet", "axlBulletCharged" };
 			break;

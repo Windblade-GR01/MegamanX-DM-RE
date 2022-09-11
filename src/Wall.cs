@@ -12,6 +12,8 @@ public class Wall : Geometry
 
 	public bool isCracked;
 
+	public bool topWall;
+
 	public Wall()
 		: base("", new List<Point>())
 	{

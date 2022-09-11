@@ -278,7 +278,14 @@ internal class Program
 		{
 			Helpers.tryWrap(Global.level.render, isServer: false);
 		}
-		Menu.render();
+		if (Global.levelStarted())
+		{
+			Helpers.tryWrap(Menu.render, isServer: false);
+		}
+		else
+		{
+			Menu.render();
+		}
 		if (Options.main.showFPS && Global.level != null && Global.level.started)
 		{
 			int fps = MathF.Round(Global.currentFPS);
