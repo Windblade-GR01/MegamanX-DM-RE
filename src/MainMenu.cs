@@ -58,7 +58,8 @@ public class MainMenu : IMainMenu
 			Helpers.menuUpDown(ref selectY, 0, Global.regions.Count - 1);
 			if (Global.input.isPressedMenu("menuselectprimary"))
 			{
-				Options.main.regionIndex = selectY;
+				List<Region> sortedRegions = getSortedRegionsByPing();
+				Options.main.regionIndex = Global.regions.IndexOf(sortedRegions[selectY]);
 				selectY = 0;
 				Options.main.saveToFile();
 			}
@@ -200,11 +201,11 @@ public class MainMenu : IMainMenu
 		}
 		else if (selectY == 4)
 		{
-			selectionImage = "options";
+			selectionImage = "controls";
 		}
 		else if (selectY == 5)
 		{
-			selectionImage = "controls";
+			selectionImage = "options";
 		}
 		else if (selectY == 6)
 		{
@@ -213,18 +214,8 @@ public class MainMenu : IMainMenu
 		DrawWrappers.DrawTextureHUD(Global.textures["menubackground"], 0f, 0f);
 		DrawWrappers.DrawTitleTexture(Global.textures["mainmenutitle"]);
 		DrawWrappers.DrawTextureHUD(Global.textures["cursor"], startX - 10f, 106 + selectY * 13);
-		DrawWrappers.DrawTextureHUD(Global.textures[selectionImage], 165f, 106f);
-		DrawWrappers.DrawTextureHUD(Global.textures["mainmenubox"], 156f, 97f);
-		string versionText = "v" + Global.version + "(" + Global.exeModDisplayName + ")";
-		if (Global.version < Global.serverVersion && Global.serverVersion != decimal.MaxValue)
-		{
-			versionText += "(Update available)";
-		}
-		if (Global.checksum != Global.prodChecksum)
-		{
-			versionText = versionText + "\n" + Global.checksum;
-		}
-		Helpers.drawTextStd(versionText, 2f, 1f, Alignment.Left, outline: true, 16u);
+		DrawWrappers.DrawTextureHUD(Global.textures[selectionImage], 165f, 107f);
+		DrawWrappers.DrawTextureHUD(Global.textures["mainmenubox"], 156f, 98f);
 		float y = optionPos1.y;
 		bool selected = selectY == 0;
 		Helpers.drawTextStd(TCat.Option, "JOIN MATCH", startX, y, Alignment.Left, outline: true, 36u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected);
@@ -246,7 +237,7 @@ public class MainMenu : IMainMenu
 		float y7 = optionPos7.y;
 		selected = selectY == 6;
 		Helpers.drawTextStd(TCat.Option, "QUIT", startX, y7, Alignment.Left, outline: true, 36u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected);
-		Helpers.drawTextStd(TCat.BotHelp, "Up/down: Change selection, [X]: Choose", 149f, 205f, Alignment.Center, outline: true, 24u);
+		Helpers.drawTextStd(TCat.BotHelp, "Up/down: Change selection, [X]: Choose", 149f, 209f, Alignment.Center, outline: true, 24u);
 		if (string.IsNullOrEmpty(Options.main.playerName))
 		{
 			float top = 89.6f;
@@ -276,6 +267,19 @@ public class MainMenu : IMainMenu
 			}
 			DrawWrappers.DrawTextureHUD(Global.textures["cursor"], 90f, 106 + selectY * 13);
 			Helpers.drawTextStd(TCat.BotHelp, "Up/down: Change selection, [X]: Choose", 149f, 205f, Alignment.Center, outline: true, 24u);
+		}
+		else
+		{
+			string versionText = "v" + Global.version + "(" + Global.exeModDisplayName + ")";
+			if (Global.version < Global.serverVersion && Global.serverVersion != decimal.MaxValue)
+			{
+				versionText += "(Update available)";
+			}
+			if (Global.checksum != Global.prodChecksum)
+			{
+				versionText = versionText + "\n" + Global.checksum;
+			}
+			Helpers.drawTextStd(versionText, 2f, 1f, Alignment.Left, outline: true, 16u);
 		}
 	}
 

@@ -462,6 +462,10 @@ public class Level
 				{
 					wall.slippery = true;
 				}
+				if (instance?.properties?.topWall != null && instance.properties.topWall == true)
+				{
+					wall.topWall = true;
+				}
 				bool isPitWall = false;
 				if (instance?.properties?.pitWall != null && instance.properties.pitWall == true)
 				{
@@ -713,20 +717,20 @@ public class Level
 				}
 				if (destructableFlag > 0)
 				{
-					for (int m = 0; m < repeatY; m++)
+					for (int l = 0; l < repeatY; l++)
 					{
 						for (int j3 = 0; j3 < repeatX; j3++)
 						{
-							new CrackedWall(new Point(pos.x + (float)(j3 * xDir) * ((float)repeatXPadding + spriteWidth), pos.y + (float)m * ((float)repeatYPadding + spriteHeight)), spriteName, gibSpriteName, xDir, destructableFlag, health, destroyInstanceName, ownedByLocalPlayer: true).setzIndex(zIndex);
+							new CrackedWall(new Point(pos.x + (float)(j3 * xDir) * ((float)repeatXPadding + spriteWidth), pos.y + (float)l * ((float)repeatYPadding + spriteHeight)), spriteName, gibSpriteName, xDir, destructableFlag, health, destroyInstanceName, ownedByLocalPlayer: true).setzIndex(zIndex);
 						}
 					}
 					continue;
 				}
-				for (int l = 0; l < repeatY; l++)
+				for (int m = 0; m < repeatY; m++)
 				{
 					for (int j2 = 0; j2 < repeatX; j2++)
 					{
-						Anim anim = new Anim(new Point(pos.x + (float)(j2 * xDir) * ((float)repeatXPadding + spriteWidth), pos.y + (float)l * ((float)repeatYPadding + spriteHeight)), spriteName, xDir, null, destroyOnEnd: false);
+						Anim anim = new Anim(new Point(pos.x + (float)(j2 * xDir) * ((float)repeatXPadding + spriteWidth), pos.y + (float)m * ((float)repeatYPadding + spriteHeight)), spriteName, xDir, null, destroyOnEnd: false);
 						anim.setzIndex(zIndex);
 						if (spriteName == "ms_dam_propeller" && !enableGiantDamPropellers())
 						{

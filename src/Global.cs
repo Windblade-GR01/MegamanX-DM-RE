@@ -21,7 +21,7 @@ public class Global
 
 	public static int quickStartBotCharNum = 0;
 
-	public static bool _quickStart = true;
+	public static bool _quickStart = false;
 
 	public static string quickStartMap = "training";
 
@@ -29,7 +29,7 @@ public class Global
 
 	public static int quickStartTrainingBotCount = 1;
 
-	public static string quickStartTrainingGameMode = "deathmatch";
+	public static string quickStartTrainingGameMode = "ctf";
 
 	public static bool spawnTrainingHealth = true;
 
@@ -131,7 +131,7 @@ public class Global
 
 	public static bool testDocumentsInDebug;
 
-	public static decimal version = 17.1m;
+	public static decimal version = 17.2m;
 
 	public static bool hideMouse = false;
 
@@ -223,7 +223,7 @@ public class Global
 		set { prChecksum = value.Replace(exeModName, ""); }
 	}
 
-	public static string prProdChecksum = "FBEB6A8C235BF064E0BABDAEA2510DB9";
+	public static string prProdChecksum = "0FC534EFB0100CB92E46C82F76ECEFC2";
 
 	public static string prodChecksum {
 		get { return  exeModName + prProdChecksum;}

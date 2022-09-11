@@ -14,11 +14,19 @@ public class TBreakerWeapon : Weapon
 
 	public override void attack(Character character)
 	{
-		character.changeState(new TBreakerState(isAlt: false), forceChange: true);
+		if (shootTime == 0f)
+		{
+			shootTime = 0f;
+			character.changeState(new TBreakerState(isAlt: false), forceChange: true);
+		}
 	}
 
 	public override void attack2(Character character)
 	{
-		character.changeState(new TBreakerState(isAlt: true), forceChange: true);
+		if (shootTime == 0f)
+		{
+			shootTime = 0f;
+			character.changeState(new TBreakerState(isAlt: true), forceChange: true);
+		}
 	}
 }

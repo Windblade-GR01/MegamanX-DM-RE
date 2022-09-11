@@ -36,6 +36,15 @@ public class FSplasherState : CharState
 		base.onExit(newState);
 	}
 
+	public override bool canEnter(Character character)
+	{
+		if (!base.canEnter(character))
+		{
+			return false;
+		}
+		return character.flag == null;
+	}
+
 	public override void update()
 	{
 		base.update();

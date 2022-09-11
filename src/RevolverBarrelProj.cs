@@ -27,7 +27,7 @@ public class RevolverBarrelProj : Projectile
 
 	public override void update()
 	{
-		if (getHeadshotVictim(base.owner, out var victim, out var hitPoint))
+		if (ownedByLocalPlayer && getHeadshotVictim(base.owner, out var victim, out var hitPoint))
 		{
 			if (hitPoint.HasValue)
 			{

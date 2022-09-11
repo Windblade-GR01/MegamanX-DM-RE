@@ -6198,7 +6198,7 @@ public class Character : Actor, IDamagable
 					}
 				}
 			}
-			else if (player.input.isHeld("shoot", player))
+			else if (player.input.isHeld("shoot", player) && player.vileCutterWeapon.shootTime < player.vileCutterWeapon.rateOfFire * 0.75f)
 			{
 				player.weapon.vileShoot(this);
 			}
@@ -7045,6 +7045,7 @@ public class Character : Actor, IDamagable
 
 	public void updateZero()
 	{
+		player.raijingekiWeapon.update();
 		player.zeroAirSpecialWeapon.update();
 		player.zeroUppercutWeaponA.update();
 		player.zeroUppercutWeaponS.update();
