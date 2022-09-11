@@ -16,8 +16,8 @@ public class DoubleBullet : AxlWeapon
 		weaponBarIndex = 28;
 		weaponSlotIndex = 35;
 		killFeedIndex = 34;
-		altFireCooldown = 0.15f;
-		rateOfFire = 0.075f;
+		altFireCooldown = 0.225f;
+		rateOfFire = 0.1f;
 		displayName = "Double Bullets";
 	}
 

@@ -23,7 +23,7 @@ public class HostMenu : IMainMenu
 
 	public bool listenForKey;
 
-	public Point mapPos = new Point(180f, 43f);
+	public Point mapPos = new Point(178f, 43f);
 
 	public string serverName;
 
