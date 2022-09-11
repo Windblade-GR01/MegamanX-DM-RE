@@ -14,8 +14,8 @@ public class CopyShotProj : Projectile
 		{
 			damager.damage = 1f;
 			speed *= 0.75f;
-			xScale = 0.75f;
-			yScale = 0.75f;
+			xScale = 0.5f;
+			yScale = 0.5f;
 		}
 		if (chargeLevel == 2)
 		{
