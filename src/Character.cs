@@ -4432,15 +4432,16 @@ public class Character : Actor, IDamagable
 				else if (isCharging() && (player.weapon is AxlBullet || player.weapon is DoubleBullet))
 				{
 					recoilTime = 0.2f;
-					if (!isWhiteAxl())
-					{
+					//if (!isWhiteAxl())
+					//{
 						player.axlWeapon.axlShoot(player, AxlBulletType.AltFire);
-					}
+					/*}
 					else
 					{
 						player.axlWeapon.axlShoot(player, AxlBulletType.WhiteAxlCopyShot2);
 						player.axlWeapon.axlShoot(player, AxlBulletType.WhiteAxlCopyShot2);
 					}
+					*/
 				}
 				stopCharge();
 			}

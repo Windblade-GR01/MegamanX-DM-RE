@@ -160,6 +160,9 @@ public class AxlBullet : AxlWeapon
 		}
 		else
 		{
+			if (chargeLevel > 3)
+				chargeLevel = 3;
+
 			if (type == 3) {
 				ShootCharge(weapon, bulletPos, chargeLevel-1, player, xDir, angle, player.getNextActorNetId(),
 					Point.createFromAngle(angle + (float)Helpers.randomRange(-25, 25)));
