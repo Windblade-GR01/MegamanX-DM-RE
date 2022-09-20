@@ -3742,6 +3742,9 @@ public class Character : Actor, IDamagable
 
 	public bool genmuImmune(Player owner)
 	{
+		if (Global.level.isHyperDM())
+			return false;
+
 		Character character = owner.character;
 		if (character != null && character.isCCImmuneHyperMode())
 		{
@@ -7162,7 +7165,7 @@ public class Character : Actor, IDamagable
 		{
 			player.zeroAirSpecialWeapon.attack(this);
 		}
-		else if (lenientAttackPressed && !player.hasKnuckle() && charState.canAttack() && !isAttacking() && !player.input.isHeld("up", player) && !player.input.isHeld("down", player) && (charState is Idle || charState is Crouch || charState is Run || charState is Dash || charState is AirDash || charState is Jump || charState is Fall))
+		else if (lenientAttackPressed && (!player.hasKnuckle() || isAwakenedGenmuZero()) && charState.canAttack() && !isAttacking() && !player.input.isHeld("up", player) && !player.input.isHeld("down", player) && (charState is Idle || charState is Crouch || charState is Run || charState is Dash || charState is AirDash || charState is Jump || charState is Fall))
 		{
 			if (stockedXSaber)
 			{
