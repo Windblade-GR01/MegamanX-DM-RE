@@ -131,7 +131,7 @@ public class Global
 
 	public static bool testDocumentsInDebug;
 
-	public static decimal version = 17.2m;
+	public static decimal version = 17.3m;
 
 	public static bool hideMouse = false;
 

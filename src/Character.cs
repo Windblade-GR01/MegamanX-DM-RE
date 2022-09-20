@@ -3395,11 +3395,11 @@ public class Character : Actor, IDamagable
 		{
 			if (player.alliance == 1)
 			{
-				Global.level.gameMode.bluePoints--;
+				Global.level.gameMode.redPoints--;
 			}
 			if (player.alliance == 0)
 			{
-				Global.level.gameMode.redPoints--;
+				Global.level.gameMode.bluePoints--;
 			}
 			if (Global.level.gameMode.bluePoints < 0)
 			{
