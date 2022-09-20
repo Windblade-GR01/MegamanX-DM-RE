@@ -249,18 +249,22 @@ public class MaverickState
 			}
 			if (move.y != 0f)
 			{
-				if (sprite != "fall2")
+				if (sprite != "fly2")
 				{
-					sprite = "fall2";
+					sprite = "fly2";
 					maverick.changeSpriteFromName(sprite, resetFrame: false);
 				}
 			}
-			else if (sprite != "fall")
+			else if (sprite != "fly")
 			{
-				sprite = "fall";
+				sprite = "fly";
 				maverick.changeSpriteFromName(sprite, resetFrame: false);
 			}
 		}
+			else {
+				if (sprite == "fly" || sprite == "fly2")
+					maverick.changeSpriteFromName("fall", true);
+			}
 		}
 		if (maverick.canClimb)
 		{

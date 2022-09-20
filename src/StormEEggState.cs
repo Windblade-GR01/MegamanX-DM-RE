@@ -7,7 +7,7 @@ public class StormEEggState : MaverickState
 	private bool isGrounded;
 
 	public StormEEggState(bool isGrounded)
-		: base(isGrounded ? "air_eggshoot" : "air_eggshoot", "")
+		: base(isGrounded ? "eggshoot" : "air_eggshoot", "")
 	{
 		this.isGrounded = isGrounded;
 	}
