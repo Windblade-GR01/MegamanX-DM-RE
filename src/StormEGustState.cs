@@ -6,6 +6,8 @@ public class StormEGustState : MaverickState
 
 	private float gustTime;
 
+	private float maxTime = 1;
+
 	public StormEGustState()
 		: base("flap", "")
 	{
@@ -20,6 +22,10 @@ public class StormEGustState : MaverickState
 	{
 		base.onEnter(oldState);
 		maverick.stopMoving();
+
+		if (player.isPuppeteer() || player.isStriker()) {
+			maxTime = 4;
+		}
 	}
 
 	public override void update()
@@ -45,14 +51,16 @@ public class StormEGustState : MaverickState
 			float randX = maverick.pos.x + (float)(maverick.xDir * Helpers.randomRange(0, 65));
 			new StormEGustProj(pos: new Point(randX, maverick.pos.y), weapon: new StormEGustWeapon(), xDir: maverick.xDir, player: base.player, netProjId: base.player.getNextActorNetId(), rpc: true);
 		}
-		if (base.isAI)
-		{
-			if (stateTime > 4f)
+		if (base.isAI) {
+			if (stateTime > maxTime)
 			{
 				maverick.changeState(new MIdle());
 			}
 		}
-		else if (!base.input.isHeld("dash", base.player))
+		else if (!base.input.isHeld("dash", base.player)
+			&& ((player.isPuppeteer() && stateTime > 0.5f)
+			|| (!player.isPuppeteer() && stateTime > 0.1f))
+		)
 		{
 			maverick.changeState(new MIdle());
 		}

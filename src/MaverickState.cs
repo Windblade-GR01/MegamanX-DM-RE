@@ -172,6 +172,10 @@ public class MaverickState
 		{
 			new FlameMStompShockwave(fm.stompWeapon, fm.pos, fm.xDir, player, player.getNextActorNetId(), rpc: true);
 		}
+		if (maverick.isFlying && maverick.canFly) {
+			maverick.isFlying = false;
+			maverick.useGravity = true;
+		}
 		maverick.dashSpeed = 1f;
 		maverick.changeState(new MLand(maverick.landingVelY));
 	}
@@ -206,7 +210,6 @@ public class MaverickState
 			move.x = maverick.getRunSpeed() * maverick.getDashSpeed();
 			maverick.xDir = 1;
 		}
-
 		if (maverick.canFly) {
 			if (input.isPressed("jump", player)
 				&& (maverick.aiBehavior == MaverickAIBehavior.Control
@@ -214,13 +217,12 @@ public class MaverickState
 				)
 			) {
 				maverick.stopMoving();
+				maverick.dashSpeed = 1;
 				maverick.isFlying = !maverick.isFlying;
 				maverick.useGravity = !maverick.isFlying;
+				if (maverick.isFlying == false)
+					maverick.changeSpriteFromName("fall", true);
 			}
-		}
-		if (!maverick.isFlying && maverick.canFly)  {
-			if (sprite != "fall" && (sprite == "fly" || sprite == "fly2"))
-				maverick.changeSpriteFromName("fall", true);
 		}
 		if (maverick.isFlying && maverick.canFly) {
 			flySoundCode();
@@ -255,10 +257,7 @@ public class MaverickState
 			if (move.y != 0f)
 			{
 				if (sprite != "fly2")
-				{
-					sprite = "fly2";
 					maverick.changeSpriteFromName("fly2", resetFrame: (sprite != "fly"));
-				}
 			}
 			else if (sprite != "fly")
 			{
