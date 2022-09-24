@@ -217,7 +217,12 @@ public class MaverickState
 				maverick.isFlying = !maverick.isFlying;
 				maverick.useGravity = !maverick.isFlying;
 			}
-		if (maverick.isFlying) {
+		}
+		if (!maverick.isFlying && maverick.canFly)  {
+			if (sprite != "fall" && (sprite == "fly" || sprite == "fly2"))
+				maverick.changeSpriteFromName("fall", true);
+		}
+		if (maverick.isFlying && maverick.canFly) {
 			flySoundCode();
 			if (maverick.flightMeter > 0f)
 			{
@@ -252,18 +257,12 @@ public class MaverickState
 				if (sprite != "fly2")
 				{
 					sprite = "fly2";
-					maverick.changeSpriteFromName(sprite, resetFrame: false);
+					maverick.changeSpriteFromName("fly2", resetFrame: (sprite != "fly"));
 				}
 			}
 			else if (sprite != "fly")
 			{
-				sprite = "fly";
-				maverick.changeSpriteFromName(sprite, resetFrame: false);
-			}
-		}
-			else {
-				if (sprite == "fly" || sprite == "fly2")
-					maverick.changeSpriteFromName("fall", true);
+				maverick.changeSpriteFromName("fly", resetFrame: (sprite != "fly2"));
 			}
 		}
 		if (maverick.canClimb)
