@@ -175,6 +175,7 @@ public class MaverickState
 		if (maverick.isFlying && maverick.canFly) {
 			maverick.isFlying = false;
 			maverick.useGravity = true;
+			maverick.dashSpeed = 1;
 		}
 		maverick.dashSpeed = 1f;
 		maverick.changeState(new MLand(maverick.landingVelY));
@@ -221,7 +222,7 @@ public class MaverickState
 				maverick.isFlying = !maverick.isFlying;
 				maverick.useGravity = !maverick.isFlying;
 				if (maverick.isFlying == false)
-					maverick.changeSpriteFromName("fall", true);
+					maverick.changeSpriteFromName("fall", (sprite != "fly" && sprite != "fly2"));
 			}
 		}
 		if (maverick.isFlying && maverick.canFly) {
@@ -257,11 +258,11 @@ public class MaverickState
 			if (move.y != 0f)
 			{
 				if (sprite != "fly2")
-					maverick.changeSpriteFromName("fly2", resetFrame: (sprite != "fly"));
+					maverick.changeSpriteFromName("fly2", resetFrame: (sprite != "fly" && sprite != "fall"));
 			}
 			else if (sprite != "fly")
 			{
-				maverick.changeSpriteFromName("fly", resetFrame: (sprite != "fly2"));
+				maverick.changeSpriteFromName("fly", resetFrame: (sprite != "fly" && sprite != "fall"));
 			}
 		}
 		if (maverick.canClimb)
@@ -368,6 +369,7 @@ public class MaverickState
 		else if (input.isPressed("up", player) && maverick.canFly)
 		{
 			maverick.isFlying = true;
+			maverick.dashSpeed = 1;
 			maverick.stopMoving();
 			maverick.incPos(new Point(0f, -10f));
 			maverick.changeState(new MFall());

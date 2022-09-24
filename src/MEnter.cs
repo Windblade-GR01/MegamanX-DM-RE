@@ -33,6 +33,7 @@ public class MEnter : MaverickState
 		base.onEnter(oldState);
 		maverick.isFlying = false;
 		maverick.useGravity = false;
+		maverick.dashSpeed = 1;
 		maverick.alpha = 0f;
 	}
 

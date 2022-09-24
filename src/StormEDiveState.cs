@@ -81,6 +81,7 @@ public class StormEDiveState : MaverickState
 		maverick.stopMoving();
 		maverick.useGravity = false;
 		maverick.isFlying = true;
+		maverick.dashSpeed = 1;
 		diveVel = new Point(maverick.xDir * 250, maverick.yDir * 250);
 		maverick.playSound("stormeDive");
 		incAmount = 750f;
