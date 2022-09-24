@@ -8,8 +8,8 @@
 		<SelfContained>false</SelfContained>
 
 		<ApplicationIcon>app.ico</ApplicationIcon>
-		<Version>17.1</Version>
-		<AssemblyVersion>17.1</AssemblyVersion>
+		<Version>17.3</Version>
+		<AssemblyVersion>17.3</AssemblyVersion>
 	</PropertyGroup>
 	<ItemGroup>
 		<PackageReference Include="protobuf-net" Version="3.1.17" />

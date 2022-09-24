@@ -48,6 +48,8 @@ public class Player
 
 	public bool lastDeathWasVileMK2;
 
+	public bool lastDeathWasLastStand;
+
 	public bool lastDeathWasSigmaHyper;
 
 	public bool lastDeathWasXHyper;
@@ -1258,6 +1260,9 @@ public class Player
 			{
 				reviveVile();
 			}
+			if (canEnterLastStand() && input.isPressed("special1", this)) {
+				resistDeathVile();
+			}
 		}
 		else if (isSigma)
 		{
@@ -1838,6 +1843,15 @@ public class Player
 		return false;
 	}
 
+	public bool canEnterLastStand()
+	{
+		if (!Global.level.isElimination() && limboChar != null && lastDeathCanRevive && isVile && newCharNum == 2 && scrap >= 5)
+		{
+			return lastDeathWasVileMK2 && !lastDeathWasLastStand;
+		}
+		return false;
+	}
+
 	public bool canReviveSigma()
 	{
 		if (Global.level.isHyper1v1() && !lastDeathWasSigmaHyper && limboChar != null && isSigma && newCharNum == 4)
@@ -1917,7 +1931,7 @@ public class Player
 			weapons.Add(new MechMenuWeapon());
 		}
 		character.changeState(new VileRevive(), forceChange: true);
-		RPC.playerToggle.sendRpc(id, RPCToggleType.ReviveVile);
+		RPC.playerToggle.sendRpc(id, RPCToggleType.ResistDeathVile);
 	}
 
 	public void reviveVileNonOwner()
@@ -1925,6 +1939,36 @@ public class Player
 		vileMK2Respawn = true;
 		respawnTime = 0f;
 		character.alreadySummonedNewMech = false;
+		character.visible = true;
+		if (explodeDieEffect != null)
+		{
+			explodeDieEffect.destroySelf();
+			explodeDieEffect = null;
+		}
+		character.changeState(new ResistDeathVile(), forceChange: true);
+	}
+
+	public void resistDeathVile()
+	{
+		scrap -= 5;
+		respawnTime = 0f;
+		character = limboChar;
+		character.alreadySummonedNewMech = true;
+		character.visible = true;
+		if (explodeDieEffect != null)
+		{
+			explodeDieEffect.destroySelf();
+			explodeDieEffect = null;
+		}
+		limboChar = null;
+		character.changeState(new ResistDeathVile(), forceChange: true);
+		RPC.playerToggle.sendRpc(id, RPCToggleType.ReviveVile);
+	}
+
+	public void resistDeathVileNonOwner()
+	{
+		respawnTime = 0f;
+		character.alreadySummonedNewMech = true;
 		character.visible = true;
 		if (explodeDieEffect != null)
 		{
@@ -2761,6 +2805,8 @@ public class Player
 		{
 			return false;
 		}
+		if (character.isLastStand)
+			return false;
 		return true;
 	}
 

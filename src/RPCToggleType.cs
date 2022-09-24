@@ -21,5 +21,6 @@ public enum RPCToggleType
 	ReviveX,
 	ReviveSigma,
 	StartRev,
-	StopRev
+	StopRev,
+	ResistDeathVile
 }

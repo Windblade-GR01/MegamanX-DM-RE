@@ -338,6 +338,12 @@ public class Character : Actor, IDamagable
 
 	public bool isVileMK2;
 
+	public bool isLastStand;
+
+	public double lastStandDamageCooldown;
+
+	public int lastStandSharpnelNum = 0;
+
 	public const float frozenCastlePercent = 0.125f;
 
 	public const float speedDevilRunSpeed = 110f;
@@ -461,6 +467,8 @@ public class Character : Actor, IDamagable
 	public float maxHyperZeroTime = 12f;
 
 	public float blackZeroTime;
+
+	public float timeInBlackZero;
 
 	public float awakenedZeroTime;
 
@@ -1108,7 +1116,7 @@ public class Character : Actor, IDamagable
 			|| isInvulnerable()
 			|| player.isDisguisedAxl
 			|| !canHyperPickUpFlag()
-			|| charState is Die || charState is VileRevive || charState is XReviveStart || charState is XRevive
+			|| charState is Die || charState is VileRevive || charState is ResistDeathVile || charState is XReviveStart || charState is XRevive
 			|| charState is WolfSigmaRevive || charState is WolfSigma || sprite.name.StartsWith("sigma_head")
 			|| player.currentMaverick != null && player.isTagTeam()
 			|| isWarpOut()
@@ -1572,6 +1580,11 @@ public class Character : Actor, IDamagable
 		{
 			updateAwakenedZero();
 		}
+		if (blackZeroTime > 0f) {
+			timeInBlackZero += Global.spf;
+		} else {
+			timeInBlackZero = 0;
+		}
 		Helpers.decrementTime(ref blackZeroTime);
 		Helpers.decrementTime(ref slowdownTime);
 		if (whiteAxlTime > 0f)
@@ -1586,7 +1599,7 @@ public class Character : Actor, IDamagable
 				}
 			}
 		}
-		if (!ownedByLocalPlayer && charState is VileRevive)
+		if (!ownedByLocalPlayer && (charState is VileRevive || charState is ResistDeathVile))
 		{
 			charState.update();
 		}
@@ -1665,6 +1678,13 @@ public class Character : Actor, IDamagable
 			}
 			else
 			{
+				destroyMusicSource();
+			}
+		}
+		if (player.isVile && charState is not VileRevive) {
+			if (isLastStand) {
+				if (musicSource == null) addMusicSource("vile", getCenterPos(), moveWithActor: true);
+			} else {
 				destroyMusicSource();
 			}
 		}
@@ -2561,8 +2581,72 @@ public class Character : Actor, IDamagable
 		}
 	}
 
+	(float twitch, float grow, int time) omegaAura = new(0.015f, 0, 0);
+
+	void updateOmegaAura() {
+		omegaAura.twitch -= 0.05f;
+		if (omegaAura.twitch < 0.05)
+			omegaAura.twitch = 0.15f;
+
+		if (omegaAura.time >= 0 && omegaAura.time < 50)
+			omegaAura.grow += 0.0025f;
+		else if (omegaAura.time >= 55 && omegaAura.time < 105)	
+			omegaAura.grow -= 0.0025f;
+
+		omegaAura.time++;
+		if (omegaAura.time > 110)
+			omegaAura.time = 0;
+	}
+
+	List<Shader> omegaAuraShader = new(){Global.shaders.GetValueOrDefault("omega")};
+	List<Shader> lastStandShader = new(){Global.shaders.GetValueOrDefault("trail")};
+
 	public override void render(float x, float y)
 	{
+		// For drawing the growing aura that LastStand and Eigengrau Zero uses.
+		if (visible && (
+			player.isZero && isEigengrauZero()
+			|| player.isVile && isLastStand && !(charState is ResistDeathVile)
+		)) {
+			// Position to draw the sprite to.
+			float auraSize = 1 + omegaAura.twitch + omegaAura.grow;
+			float drawX = pos.x + x + (float)xDir * currentFrame.offset.x * auraSize;
+			float drawY = pos.y + y + (float)yDir * currentFrame.offset.y * auraSize + 1;
+
+			float auraAlpha = 0.75f;
+			if (player.isVile) {
+				auraAlpha = 0.4f;
+			}
+			// Draw aura.
+			Global.sprites[sprite.name].draw(
+				sprite.frameIndex, 
+				drawX, drawY,
+				xDir, 1,
+				null, auraAlpha,
+				auraSize,
+				auraSize,
+				zIndex -1,
+				player.isVile ? lastStandShader : omegaAuraShader
+			);
+			updateOmegaAura();
+		}
+		if (visible && player.isVile && isLastStand) {
+			float auraSize = 1 + ((omegaAura.twitch - 0.05f) * 0.77f) + (omegaAura.grow * 0.025f);
+			float drawX = pos.x + x + (float)xDir * currentFrame.offset.x * auraSize;
+			float drawY = pos.y + y + (float)yDir * currentFrame.offset.y * auraSize + 1;
+			
+			Global.sprites[sprite.name].draw(
+				sprite.frameIndex, 
+				drawX, drawY,
+				xDir, 1,
+				null, 0.7f,
+				auraSize,
+				auraSize,
+				zIndex + 1
+			);
+			updateOmegaAura();
+		}
+
 		if (blackZeroTime > 0f)
 		{
 			addRenderEffect(RenderEffectType.Trail);
@@ -2571,7 +2655,7 @@ public class Character : Actor, IDamagable
 		{
 			removeRenderEffect(RenderEffectType.Trail);
 		}
-		if (player.isVile && isSpeedDevilActiveBS.getValue())
+		if (player.isVile && (isSpeedDevilActiveBS.getValue() || isLastStand))
 		{
 			addRenderEffect(RenderEffectType.SpeedDevilTrail);
 		}
@@ -3254,9 +3338,9 @@ public class Character : Actor, IDamagable
 			{
 				damageSavings += damage / 8f;
 			}
-			if (player.isVile && hasFrozenCastleBarrier())
+			if (player.isVile && hasFrozenCastleBarrier() && !isLastStand) // Disable armor on last stand.
 			{
-				damageSavings += damage * 0.125f;
+				damageSavings += damage * frozenCastlePercent;
 			}
 			while (damageSavings >= 1f)
 			{
@@ -3311,6 +3395,13 @@ public class Character : Actor, IDamagable
 		{
 			damageHistory.Add(new DamageEvent(attacker, weaponIndex.Value, projId, envKillOnly: false, Global.time));
 		}
+
+		// Release Sharpnel on LastStand damage.
+		if (ownedByLocalPlayer && attacker != player && attacker != null && damage >= 2)
+		{
+			releaseSharpnel(true);
+		}
+
 		if (player.health <= 0f)
 		{
 			if (player.showTrainingDps && player.trainingDpsStartTime > 0f)
@@ -6044,9 +6135,54 @@ public class Character : Actor, IDamagable
 		return player.frozenCastle;
 	}
 
+	public void releaseSharpnel(bool isHit) {
+		Actor enemyPos = null; 
+		if (isHit) {
+			enemyPos = Global.level.getClosestTarget(new Point (pos.x, pos.y -23), player.alliance, checkWalls: false, 110);
+		}
+
+		Point spawnPoint;
+		if (enemyPos != null) {
+			spawnPoint.x = enemyPos.pos.x + Helpers.randomRange(-12, 12);
+			spawnPoint.y = enemyPos.pos.y + Helpers.randomRange(-38, -25);
+		}
+		else {
+			spawnPoint = new Point(
+				pos.x + Helpers.randomRange(-18, 18),
+				pos.y + Helpers.randomRange(-42, -20)
+			);
+		}
+		new VileSharpnel(spawnPoint, player, lastStandSharpnelNum, player.getNextActorNetId(), sendRpc: true);
+		playSound("explosion", sendRpc: true);
+
+		lastStandSharpnelNum++;
+		if (lastStandSharpnelNum > 20)
+			lastStandSharpnelNum = 0;
+	}
+
 	public void updateVile()
 	{
 		bool isShootingVulcan = sprite.name.EndsWith("shoot") && player.weapon is Vulcan;
+
+		// Last Stand HP reduction.
+		if (ownedByLocalPlayer && isLastStand
+			&& !(charState is Hurt) && !(charState is WarpIn)
+			&& !(charState is WarpOut) && !(charState is ResistDeathVile)
+			&& !(charState is ResistDeathVile) && !(charState is Grabbed)
+		) {
+			vileAmmoRechargeCooldown = 0;
+			usedAmmoLastFrame = false;
+
+			if (sprite.name != "vilemk2_grab")
+				lastStandDamageCooldown += Global.spf;
+			if (lastStandDamageCooldown > 0.4f) {
+				lastStandDamageCooldown = -0.4f;
+				releaseSharpnel(false);
+				applyDamage(null, null, 1f, null);
+			}
+		}
+
+		// Ammo reload
 		if (vileAmmoRechargeCooldown > 0f)
 		{
 			Helpers.decrementTime(ref vileAmmoRechargeCooldown);
@@ -6055,14 +6191,19 @@ public class Character : Actor, IDamagable
 		{
 			usedAmmoLastFrame = false;
 		}
-		else if (!isShootingLongshotGizmo && !isShootingVulcan)
+		else if ((isLastStand || !isShootingLongshotGizmo) && !isShootingVulcan)
 		{
 			player.vileAmmo += Global.spf * 15f;
+
+			if (isLastStand)
+				player.vileAmmo += Global.spf * 10f;
+
 			if (player.vileAmmo > player.vileMaxAmmo)
 			{
 				player.vileAmmo = player.vileMaxAmmo;
 			}
 		}
+
 		if (player.vileAmmo >= player.vileMaxAmmo)
 		{
 			weaponHealAmount = 0f;
@@ -6155,7 +6296,7 @@ public class Character : Actor, IDamagable
 		}
 		else
 		{
-			if (isInvulnerableAttack() || !player.canControl || charState is Die || charState is Hurt || charState is VileRevive || charState is Grabbed || charState is DeadLiftGrabbed || charState is WhirlpoolGrabbed || charState is UPGrabbed || charState is Taunt)
+			if (isInvulnerableAttack() || !player.canControl || charState is Die || charState is Hurt || charState is VileRevive || charState is ResistDeathVile || charState is Grabbed || charState is DeadLiftGrabbed || charState is WhirlpoolGrabbed || charState is UPGrabbed || charState is Taunt)
 			{
 				return;
 			}
@@ -7687,6 +7828,15 @@ public class Character : Actor, IDamagable
 		if (player.isZero)
 		{
 			return blackZeroTime > 0f;
+		}
+		return false;
+	}
+
+	public bool isEigengrauZero() {
+		if (blackZeroTime > maxHyperZeroTime) {
+			if (Global.level.isHyperDM() && timeInBlackZero % 30 >= 15) {
+				return true;
+			}
 		}
 		return false;
 	}

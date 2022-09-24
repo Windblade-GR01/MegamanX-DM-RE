@@ -141,8 +141,10 @@ public class CharState
 
 	public virtual bool canExit(Character character, CharState newState)
 	{
-		if (character.charState is Die && !(newState is VileRevive) && !(newState is WolfSigmaRevive) && !(newState is XReviveStart))
-		{
+		if (character.charState is Die && !(newState is VileRevive)
+			&& !(newState is WolfSigmaRevive) && !(newState is XReviveStart)
+			&& !(newState is ResistDeathVile)
+		){
 			return false;
 		}
 		return true;

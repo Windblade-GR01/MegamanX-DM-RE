@@ -2450,6 +2450,12 @@ public class GameMode
 			string reviveText = Helpers.controlText("Press [D] to revive as MK2 Vile (" + 5 + " scrap)");
 			Helpers.drawTextStd(TCat.HUD, reviveText, 149f, 122f, Alignment.Center, outline: true, 24u);
 		}
+		else if (level.mainPlayer.canEnterLastStand())
+		{
+			Helpers.drawTextStd(TCat.HUD, respawnStr, 149f, 102f, Alignment.Center);
+			string reviveText = Helpers.controlText("Press [D] to enter last stand (5 scrap)");
+			Helpers.drawTextStd(TCat.HUD, reviveText, 149f, 122f, Alignment.Center, outline: true, 24u);
+		}
 		else if (level.mainPlayer.canReviveSigma())
 		{
 			Helpers.drawTextStd(TCat.HUD, respawnStr, 149f, 102f, Alignment.Center);

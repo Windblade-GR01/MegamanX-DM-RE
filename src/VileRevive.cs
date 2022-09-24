@@ -64,6 +64,7 @@ public class VileRevive : CharState
 	{
 		base.onEnter(oldState);
 		character.playSound("revive");
+		character.destroyMusicSource();
 		character.addMusicSource("drdoppler", character.getCenterPos(), moveWithActor: false);
 		drDopplerAnim = new Anim(character.pos.addxy(30 * character.xDir, -15f), "drdoppler", -character.xDir, null, destroyOnEnd: false);
 		drDopplerAnim.fadeIn = true;

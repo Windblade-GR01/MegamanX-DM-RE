@@ -78,7 +78,11 @@ public class Damager
 		int newFlinch = (overrideFlinch.HasValue ? overrideFlinch.Value : flinch);
 		if (owner.character != null && owner.character.isBlackZero())
 		{
-			newFlinch = 26;
+			if (!Global.level.isHyperDM() || owner.character.isEigengrauZero()) {
+				if (newFlinch < 26) { newFlinch = 26; }
+			} else {
+				if (newFlinch < 2) { newFlinch = 2; }
+			}
 			newDamage = MathF.Ceiling(newDamage * 1.5f);
 		}
 		if (victim is Character chr && chr.isCCImmuneHyperMode())

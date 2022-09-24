@@ -56,6 +56,9 @@ public class Hurt : CharState
 			sprite = "hurt2";
 			character.changeSpriteFromName("hurt2", resetFrame: true);
 		}
+		//if (player.isVile && player.character.isLastStand && ownedByLocalPlayer) {
+		//	player.character.releaseSharpnel(true);
+		//}
 	}
 
 	public override void update()

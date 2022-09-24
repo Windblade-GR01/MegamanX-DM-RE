@@ -478,11 +478,24 @@ public class RPCCreateProj : RPC
 				proj = new AncientGunProj(new AxlBullet(AxlBulletWeaponType.AncientGun), new Point(xPos, yPos), player, Point.zero, netProjByte);
 				break;
 			}
+			
+			if (proj == null) {
+				proj = extraProj(projId, new Point(xPos, yPos), player, netProjByte, arguments[extraDataIndex..]);
+			}
+
 			if (proj.damager != null)
 			{
 				proj.damager.damage = damage;
 				proj.damager.flinch = flinch;
 			}
 		}
+	}
+
+	public Projectile extraProj(int projId, Point pos, Player player, ushort netID, byte[] extraData) {
+		if (projId == 249) {
+			return new VileSharpnel(pos, player, extraData[0], netID);
+		}
+
+		return null;
 	}
 }
