@@ -3397,7 +3397,7 @@ public class Character : Actor, IDamagable
 		}
 
 		// Release Sharpnel on LastStand damage.
-		if (ownedByLocalPlayer && attacker != player && attacker != null && damage >= 2)
+		if (player.isVile && isLastStand && ownedByLocalPlayer && attacker != player && attacker != null && damage >= 2)
 		{
 			releaseSharpnel(true);
 		}
@@ -6173,10 +6173,12 @@ public class Character : Actor, IDamagable
 			vileAmmoRechargeCooldown = 0;
 			usedAmmoLastFrame = false;
 
+			float lastStandTimer = 11.2f / player.getMaxHealth();
+
 			if (sprite.name != "vilemk2_grab")
 				lastStandDamageCooldown += Global.spf;
-			if (lastStandDamageCooldown > 0.4f) {
-				lastStandDamageCooldown = -0.4f;
+			if (lastStandDamageCooldown > lastStandTimer) {
+				lastStandDamageCooldown = -lastStandTimer;
 				releaseSharpnel(false);
 				applyDamage(null, null, 1f, null);
 			}
@@ -6195,7 +6197,7 @@ public class Character : Actor, IDamagable
 		{
 			player.vileAmmo += Global.spf * 15f;
 
-			if (isLastStand)
+			if (isLastStand && !isShootingLongshotGizmo)
 				player.vileAmmo += Global.spf * 10f;
 
 			if (player.vileAmmo > player.vileMaxAmmo)
