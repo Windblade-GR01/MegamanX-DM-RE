@@ -2,9 +2,15 @@ namespace MMXOnline;
 
 public class VileSharpnel : Projectile {
 
-	public VileSharpnel(Point pos, Player player, int idOffset, ushort netProjId, bool sendRpc = false) :
-		  base(VileSharpnelWP.obj, pos, 1, 0, 1, player, "vile_proj_sharpnel", 1, 16f / 60f, netProjId, player.ownedByLocalPlayer)
+	public VileSharpnel(Point pos, byte type, byte hitTime, Player player, int idOffset, ushort netProjId, bool sendRpc = false) :
+		  base(VileSharpnelWP.obj, pos, 1, 0, 1, player, getSpr(type), 1, 16f / 60f, netProjId, player.ownedByLocalPlayer)
 	{
+		if (type == 1) {
+			damager.flinch = 0;
+		} else if (type == 2) {
+			damager.flinch = hitTime;
+			damager.damage = 0;
+		}
 		reflectable = false;
 		maxTime = 16f / 60f;
 		projId = (int)NewID.list.vileSharpnel;
@@ -13,10 +19,18 @@ public class VileSharpnel : Projectile {
 		shouldVortexSuck = false;
 
 		if (sendRpc) {	
-			byte[] extraData = new byte[] { (byte)projId };
+			byte[] extraData = new byte[] { (byte)projId, type, hitTime };
 			rpcCreate(pos, player, netProjId, xDir, extraData);
 		}
 		projId += 1000 + idOffset;
+	}
+
+	private static string getSpr(byte type) {
+		return type switch {
+			1 => "vile_proj_sharpnel_red",
+			2 => "vile_proj_sharpnel_blue",
+			_ => "vile_proj_sharpnel"
+		};
 	}
 }
 

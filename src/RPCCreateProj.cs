@@ -493,7 +493,7 @@ public class RPCCreateProj : RPC
 
 	public Projectile extraProj(int projId, Point pos, Player player, ushort netID, byte[] extraData) {
 		if (projId == 249) {
-			return new VileSharpnel(pos, player, extraData[0], netID);
+			return new VileSharpnel(pos, extraData[1], extraData[2], player, extraData[0], netID);
 		}
 
 		return null;

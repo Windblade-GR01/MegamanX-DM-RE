@@ -343,6 +343,8 @@ public class Character : Actor, IDamagable
 	public double lastStandDamageCooldown;
 
 	public int lastStandSharpnelNum = 0;
+	
+	public float lastStandDamageStacks = 0;
 
 	public const float frozenCastlePercent = 0.125f;
 
@@ -3338,6 +3340,13 @@ public class Character : Actor, IDamagable
 			{
 				damageSavings += damage / 8f;
 			}
+			if (player.isX && player.hasBodyArmor(20))
+			{
+				if (damage > 1)
+					damageSavings += (float)Math.Ceiling(damage / 4f);
+				else
+					damageSavings += damage / 4f;
+			}
 			if (player.isVile && hasFrozenCastleBarrier() && !isLastStand) // Disable armor on last stand.
 			{
 				damageSavings += damage * frozenCastlePercent;
@@ -3396,10 +3405,18 @@ public class Character : Actor, IDamagable
 			damageHistory.Add(new DamageEvent(attacker, weaponIndex.Value, projId, envKillOnly: false, Global.time));
 		}
 
-		// Release Sharpnel on LastStand damage.
-		if (player.isVile && isLastStand && ownedByLocalPlayer && attacker != player && attacker != null && damage >= 2)
-		{
-			releaseSharpnel(true);
+		// Release Red Sharpnel on LastStand damage.
+		lastStandDamageStacks += damage; 
+		if (player.isVile && isLastStand && ownedByLocalPlayer
+			&& attacker != player && attacker != null
+			&& lastStandDamageStacks >= 3
+		) {
+			bool soundNotPlayedYet = true;
+			while(lastStandDamageStacks >= 3) {
+				lastStandDamageStacks -= 3;
+				releaseSharpnel(1, 0, soundNotPlayedYet);
+				soundNotPlayedYet = false;
+			}
 		}
 
 		if (player.health <= 0f)
@@ -6135,9 +6152,9 @@ public class Character : Actor, IDamagable
 		return player.frozenCastle;
 	}
 
-	public void releaseSharpnel(bool isHit) {
+	public void releaseSharpnel(byte type, byte hitTime, bool sound) {
 		Actor enemyPos = null; 
-		if (isHit) {
+		if (type != 0) {
 			enemyPos = Global.level.getClosestTarget(new Point (pos.x, pos.y -23), player.alliance, checkWalls: false, 110);
 		}
 
@@ -6152,8 +6169,9 @@ public class Character : Actor, IDamagable
 				pos.y + Helpers.randomRange(-42, -20)
 			);
 		}
-		new VileSharpnel(spawnPoint, player, lastStandSharpnelNum, player.getNextActorNetId(), sendRpc: true);
-		playSound("explosion", sendRpc: true);
+		new VileSharpnel(spawnPoint, type, hitTime, player, lastStandSharpnelNum, player.getNextActorNetId(), sendRpc: true);
+		if (sound)
+			playSound("explosion", sendRpc: true);
 
 		lastStandSharpnelNum++;
 		if (lastStandSharpnelNum > 20)
@@ -6179,7 +6197,7 @@ public class Character : Actor, IDamagable
 				lastStandDamageCooldown += Global.spf;
 			if (lastStandDamageCooldown > lastStandTimer) {
 				lastStandDamageCooldown = -lastStandTimer;
-				releaseSharpnel(false);
+				releaseSharpnel(0, 1, true);
 				applyDamage(null, null, 1f, null);
 			}
 		}

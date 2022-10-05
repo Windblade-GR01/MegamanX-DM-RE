@@ -67,7 +67,7 @@ public class Stunned : CharState
 	public override void update()
 	{
 		base.update();
-		if (base.player.isX && character.player.hasArmor(2))
+		if (base.player.isX && (character.player.hasArmor(2) || character.player.hasArmor(20)))
 		{
 			character.changeSprite("mmx_lose_x2", resetFrame: true);
 		}
