@@ -42,6 +42,10 @@ public class GigaCrushProj : Projectile
 	public override void render(float x, float y)
 	{
 		base.render(x, y);
-		DrawWrappers.DrawCircle(pos.x + x, pos.y + y, radius, filled: false, Color.White, 5f, zIndex + 1, isWorldPos: true, Color.White);
+		double transparency = (time - 0.3) / (maxTime - 0.3);
+		if (transparency < 0) { transparency = 0; }
+		Color col1 = new(0, 0, 0, (byte)(200.0 - 200.0 * (transparency)));
+		Color col2 = new(255, 255, 255, (byte)(255.0 - 255.0 * (transparency)));
+		DrawWrappers.DrawCircle(pos.x + x, pos.y + y, radius, filled: true, col1, 5f, zIndex + 1, isWorldPos: true, col2);
 	}
 }

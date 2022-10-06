@@ -118,7 +118,7 @@ public class UpgradeMenu : IMainMenu
 		}
 		if (Global.input.isPressedMenu("menuleft") && mainPlayer.newCharNum == 0 && mainPlayer.canUpgradeXArmor())
 		{
-			UpgradeArmorMenu.xGame = 3;
+			UpgradeArmorMenu.xGame = 14;
 			Menu.change(new UpgradeArmorMenu(prevMenu));
 			onUpgradeMenu = false;
 			return;
@@ -219,7 +219,7 @@ public class UpgradeMenu : IMainMenu
 		else if (Global.frameCount % 60 < 30 && mainPlayer.canUpgradeXArmor())
 		{
 			Helpers.drawTextStd(TCat.Option, "<", 12f, Global.halfScreenH, Alignment.Center, outline: true, 32u);
-			Helpers.drawTextStd(TCat.Option, "X3", 12f, Global.halfScreenH + 15, Alignment.Center, outline: true, 20u);
+			Helpers.drawTextStd(TCat.Option, "XTR", 12f, Global.halfScreenH + 15, Alignment.Center, outline: true, 20u);
 			Helpers.drawTextStd(TCat.Option, ">", 279f, Global.halfScreenH, Alignment.Center, outline: true, 32u);
 			Helpers.drawTextStd(TCat.Option, "X1", 279f, Global.halfScreenH + 15, Alignment.Center, outline: true, 20u);
 		}

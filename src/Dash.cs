@@ -91,6 +91,9 @@ public class Dash : CharState
 		{
 			modifier = 1.15f;
 		}
+		if (base.player.isX && base.player.hasBootsArmor((int)ArmorID.Xtreme)) {
+			modifier = 1.08f;
+		}
 		if (base.player.character.sprite.name.EndsWith("unpo_grab_dash"))
 		{
 			modifier = 1.25f;

@@ -764,7 +764,7 @@ public class Character : Actor, IDamagable
 		if (player.isX)
 		{
 			int index = player.weapon.index;
-			if (index == 25 || index == 26 || index == 119 || index == 120)
+			if (index >= 25)
 			{
 				index = 0;
 			}
@@ -2884,8 +2884,10 @@ public class Character : Actor, IDamagable
 				shouldDrawName = true;
 				shouldDrawHealthBar = true;
 			}
-			else if (!player.isMainPlayer && Global.level.mainPlayer.isX && Global.level.mainPlayer.hasHelmetArmor(2) && player.scanned && !isStealthy(Global.level.mainPlayer.alliance))
-			{
+			else if (!player.isMainPlayer && Global.level.mainPlayer.isX && (Global.level.mainPlayer.hasHelmetArmor(2)
+				|| Global.level.mainPlayer.hasHelmetArmor((int)ArmorID.Xtreme))
+				&& player.scanned && !isStealthy(Global.level.mainPlayer.alliance)
+			) {
 				overrideTextColor = Color.Red;
 				overrideColor = Helpers.DarkBlue;
 				shouldDrawName = true;
@@ -3340,12 +3342,8 @@ public class Character : Actor, IDamagable
 			{
 				damageSavings += damage / 8f;
 			}
-			if (player.isX && player.hasBodyArmor(20))
-			{
-				if (damage > 1)
-					damageSavings += (float)Math.Ceiling(damage / 4f);
-				else
-					damageSavings += damage / 4f;
+			if (player.isX && (player.hasBodyArmor((int)ArmorID.Xtreme)) {
+				damageSavings += damage / 8f;
 			}
 			if (player.isVile && hasFrozenCastleBarrier() && !isLastStand) // Disable armor on last stand.
 			{
@@ -3396,6 +3394,7 @@ public class Character : Actor, IDamagable
 			if (player.isX && ownedByLocalPlayer)
 			{
 				player.weapons.FirstOrDefault((Weapon w) => w is GigaCrush)?.addAmmo(gigaAmmoToAdd, player);
+				player.weapons.FirstOrDefault((Weapon w) => w is MegaCrush)?.addAmmo(gigaAmmoToAdd, player);
 				player.weapons.FirstOrDefault((Weapon w) => w is HyperBuster)?.addAmmo(gigaAmmoToAdd, player);
 				player.weapons.FirstOrDefault((Weapon w) => w is NovaStrike)?.addAmmo(gigaAmmoToAdd, player);
 			}
@@ -3590,6 +3589,10 @@ public class Character : Actor, IDamagable
 		if (player.isX && player.hasArmArmor(1))
 		{
 			factor = 1.5f;
+		}
+		if (player.isX && player.hasArmArmor(1))
+		{
+			factor = 1.3f;
 		}
 		if (player.isX && isHyperX)
 		{
@@ -3979,10 +3982,14 @@ public class Character : Actor, IDamagable
 			Point centerPoint = getHeadPos().Value.addxy(0f, -6f);
 			float damage = 2f;
 			int flinch = 13;
+			if (player.hasHelmetArmor((int)ArmorID.Xtreme)) {
+				damage = 1f;
+				flinch = 0;
+			}
 			if (sprite.name.Contains("up_dash"))
 			{
-				damage = 4f;
-				flinch = 26;
+				damage *= 2f;
+				flinch *= 2;
 			}
 			Projectile proj = new GenericMeleeProj(player.headbuttWeapon, centerPoint, ProjIds.Headbutt, player, damage, flinch, 0.5f);
 			proj.globalCollider = new Collider(new Rect(0f, 0f, 14f, 4f).getPoints(), isTrigger: false, proj, isClimbable: false, isStatic: false, 0, Point.zero);
@@ -3997,7 +4004,7 @@ public class Character : Actor, IDamagable
 		{
 			return false;
 		}
-		if (!player.hasHelmetArmor(1))
+		if (!player.hasHelmetArmor(1) && !player.hasHelmetArmor((int)ArmorID.Xtreme))
 		{
 			return false;
 		}
@@ -6654,6 +6661,16 @@ public class Character : Actor, IDamagable
 					shoot(doCharge: false, isRelease: false);
 					player.weaponSlot = oldSlot3;
 					player.changeWeaponSlot(oldSlot3);
+				} else if (player.input.isPressed("special1", player)
+					&& player.input.isHeld("down", player)
+					&& player.weapons.Any((Weapon w) => w is MegaCrush)
+				) {
+					int oldSlot3 = player.weaponSlot;
+					int mCrushSlot = player.weapons.FindIndex((Weapon w) => w is MegaCrush);
+					player.changeWeaponSlot(mCrushSlot);
+					shoot(doCharge: false, isRelease: false);
+					player.weaponSlot = oldSlot3;
+					player.changeWeaponSlot(oldSlot3);
 				}
 				else if (Options.main.novaStrikeSpecial && player.input.isPressed("special1", player) && player.weapons.Any((Weapon w) => w is NovaStrike) && !inputDir.isZero())
 				{
@@ -6694,6 +6711,14 @@ public class Character : Actor, IDamagable
 			{
 				new ItemTracer().getProjectile(scanPos, getShootXDir(), player, 0f, player.getNextActorNetId());
 			}
+		}
+		// Xtreme Armor Scan.
+		if (player.hasHelmetArmor((int)ArmorID.Xtreme) && scannerCooldown == 0f
+			&& player.input.isPressed("special1", player) && !player.input.isPressed("down", player)
+			&& canScanXtr()
+		) {
+			Point scanPos = getHeadPos() ?? getCenterPos().addxy(0f, -10f);
+			new ItemTracer().getProjectile(scanPos, getShootXDir(), player, 0f, player.getNextActorNetId());
 		}
 		bool isHyperChargeState = false;
 		if (isHyperX)
@@ -6955,7 +6980,7 @@ public class Character : Actor, IDamagable
 			stockSaber(stockOrUnstock: true);
 			xSaberCooldown = 0.66f;
 		}
-		if (chargeLevel == 3 && player.hasArmArmor(2))
+		if (chargeLevel == 3 && (player.hasArmArmor(2) || player.hasArmArmor((int)ArmorID.Xtreme)))
 		{
 			stockedCharge = true;
 			if (player.weapon is Buster)
@@ -7046,6 +7071,17 @@ public class Character : Actor, IDamagable
 			return false;
 		}
 		return true;
+	}
+
+	public bool canScanXtr() {
+		if (!player.isAI
+			&& (charState is Idle || charState is Run ||charState is Jump
+			|| charState is Fall || charState is WallKick ||charState is WallSlide || charState is Dash
+			|| charState is Crouch || charState is AirDash) 
+		){
+			return true;
+		}
+		return false;
 	}
 
 	public bool hasBarrier(bool isOrange)

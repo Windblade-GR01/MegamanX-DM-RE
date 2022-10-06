@@ -1,7 +1,11 @@
 namespace MMXOnline;
 
-public class NewID {
-	public enum list {
-		vileSharpnel = 248
-	}
+public enum NewWeaponIds {
+	MegaCrush = 200,
+	vileSharpnel = 248
+}
+
+public enum NewProjIds {
+	vileSharpnel = 1000,
+	MegaCrush = 1100
 } 

@@ -13,7 +13,7 @@ public class VileSharpnel : Projectile {
 		}
 		reflectable = false;
 		maxTime = 16f / 60f;
-		projId = (int)NewID.list.vileSharpnel;
+		projId = (int)NewProjIds.vileSharpnel;
 		destroyOnHit = false;
 		shouldShieldBlock = false;
 		shouldVortexSuck = false;
@@ -22,7 +22,7 @@ public class VileSharpnel : Projectile {
 			byte[] extraData = new byte[] { (byte)projId, type, hitTime };
 			rpcCreate(pos, player, netProjId, xDir, extraData);
 		}
-		projId += 1000 + idOffset;
+		projId += (int)NewProjIds.vileSharpnel + idOffset;
 	}
 
 	private static string getSpr(byte type) {
@@ -38,6 +38,6 @@ public class VileSharpnelWP : Weapon {
 	public static VileSharpnelWP obj = new VileSharpnelWP();
 
 	private VileSharpnelWP() {
-		killFeedIndex = (int)NewID.list.vileSharpnel;
+		killFeedIndex = (int)NewWeaponIds.vileSharpnel;
 	}
 }

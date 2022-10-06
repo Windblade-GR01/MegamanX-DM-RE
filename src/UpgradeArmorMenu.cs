@@ -12,9 +12,9 @@ public class UpgradeArmorMenu : IMainMenu
 
 	public Point optionPos2 = new Point(25f, 80f);
 
-	public Point optionPos3 = new Point(25f, 110f);
+	public Point optionPos3 = new Point(25f, 120f);
 
-	public Point optionPos4 = new Point(25f, 170f);
+	public Point optionPos4 = new Point(25f, 160f);
 
 	public static int xGame = 1;
 
@@ -36,7 +36,7 @@ public class UpgradeArmorMenu : IMainMenu
 	private static int helmetPrice() {
 		if (Global.level.isHyperDM())
 			return 0;
-		return 19;
+		return 1;
 	}
 
 	private static int bootsPrice() {
@@ -53,6 +53,7 @@ public class UpgradeArmorMenu : IMainMenu
 
 	public void update()
 	{
+		/*
 		if (Global.input.isPressedMenu("special1"))
 		{
 			if (mainPlayer.canUpgradeUltimateX())
@@ -68,10 +69,12 @@ public class UpgradeArmorMenu : IMainMenu
 				Global.playSound("ching");
 			}
 		}
+		*/
 		Helpers.menuUpDown(ref selectArrowPosY, 0, 3);
 		if (Global.input.isPressedMenu("menuleft"))
 		{
 			xGame--;
+			if (xGame >= 4 && xGame < 14) xGame = 3;
 			if (xGame < 1)
 			{
 				xGame = 1;
@@ -83,9 +86,10 @@ public class UpgradeArmorMenu : IMainMenu
 		else if (Global.input.isPressedMenu("menuright"))
 		{
 			xGame++;
-			if (xGame > 3)
+			if (xGame == 4) xGame = 14;
+			if (xGame > 14)
 			{
-				xGame = 3;
+				xGame = 14;
 				UpgradeMenu.onUpgradeMenu = true;
 				Menu.change(new UpgradeMenu(prevMenu));
 				return;
@@ -296,9 +300,14 @@ public class UpgradeArmorMenu : IMainMenu
 		{
 			player.addGigaCrush();
 		}
+		if (type == (int)ArmorID.Xtreme)
+		{
+			player.addMegaCrush();
+		}
 		if (type == 0)
 		{
 			player.removeGigaCrush();
+			player.removeMegaCrush();
 		}
 	}
 
@@ -351,7 +360,17 @@ public class UpgradeArmorMenu : IMainMenu
 	{
 		_ = level.gameMode;
 		DrawWrappers.DrawRect(5f, 5f, 293f, 219f, filled: true, Helpers.MenuBgColor, 0f, 1000200L, isWorldPos: false);
-		Helpers.drawTextStd(TCat.Title, $"Upgrade Armor(MMX{xGame})", 149f, 8f, Alignment.Center, outline: true, 48u);
+		string titleText = "Upgrade Armor(MMX" + xGame + ")";
+		if (xGame == 1) {
+			titleText = "Upgrade Ligth Armor";
+		} else if (xGame == 2) {
+			titleText = "Upgrade Giga Armor";
+		} else if (xGame == 3) {
+			titleText = "Upgrade Max Armor";
+		} else if (xGame == 14) {
+			titleText = "Upgrade Xtreme Armor";
+		}
+		Helpers.drawTextStd(TCat.Title, titleText, 149f, 8f, Alignment.Center, outline: true, 48u);
 		Helpers.drawTextStd("Scrap: " + mainPlayer.scrap, 149f, 25f, Alignment.Center, outline: true, 24u);
 		if (Global.frameCount % 60 < 30)
 		{
@@ -373,6 +392,13 @@ public class UpgradeArmorMenu : IMainMenu
 			{
 				Helpers.drawTextStd(TCat.Option, "<", 12f, Global.halfScreenH, Alignment.Center, outline: true, 32u);
 				Helpers.drawTextStd(TCat.Option, "X2", 12f, Global.halfScreenH + 15, Alignment.Center, outline: true, 20u);
+				Helpers.drawTextStd(TCat.Option, ">", 279f, Global.halfScreenH, Alignment.Center, outline: true, 32u);
+				Helpers.drawTextStd(TCat.Option, "XTR", 279f, Global.halfScreenH + 15, Alignment.Center, outline: true, 20u);
+			}
+			else if (xGame == 14)
+			{
+				Helpers.drawTextStd(TCat.Option, "<", 12f, Global.halfScreenH, Alignment.Center, outline: true, 32u);
+				Helpers.drawTextStd(TCat.Option, "X3", 12f, Global.halfScreenH + 15, Alignment.Center, outline: true, 20u);
 				Helpers.drawTextStd(TCat.Option, ">", 279f, Global.halfScreenH, Alignment.Center, outline: true, 32u);
 				Helpers.drawTextStd(TCat.Option, "Items", 279f, Global.halfScreenH + 15, Alignment.Center, outline: true, 20u);
 			}
@@ -420,21 +446,37 @@ public class UpgradeArmorMenu : IMainMenu
 			{
 				Global.sprites["menu_xboots2"].drawToHUD(0, 220f, 120f);
 			}
-			if (mainPlayer.helmetArmorNum >= 3)
+			if (mainPlayer.helmetArmorNum == 3)
 			{
 				Global.sprites["menu_xhelmet3"].drawToHUD(0, 220f, 120f);
 			}
-			if (mainPlayer.bodyArmorNum >= 3)
+			if (mainPlayer.bodyArmorNum == 3)
 			{
 				Global.sprites["menu_xbody3"].drawToHUD(0, 220f, 120f);
 			}
-			if (mainPlayer.armArmorNum >= 3)
+			if (mainPlayer.armArmorNum == 3)
 			{
 				Global.sprites["menu_xarm3"].drawToHUD(0, 220f, 120f);
 			}
-			if (mainPlayer.bootsArmorNum >= 3)
+			if (mainPlayer.bootsArmorNum == 3)
 			{
 				Global.sprites["menu_xboots3"].drawToHUD(0, 220f, 120f);
+			}
+			if (mainPlayer.helmetArmorNum == 14)
+			{
+				Global.sprites["menu_xhelmet14"].drawToHUD(0, 220f, 120f);
+			}
+			if (mainPlayer.bodyArmorNum == 14)
+			{
+				Global.sprites["menu_xbody14"].drawToHUD(0, 220f, 120f);
+			}
+			if (mainPlayer.armArmorNum == 14)
+			{
+				Global.sprites["menu_xarm14"].drawToHUD(0, 220f, 120f);
+			}
+			if (mainPlayer.bootsArmorNum == 14)
+			{
+				Global.sprites["menu_xboots14"].drawToHUD(0, 220f, 120f);
 			}
 		}
 		Point optionPos = default(Point);
@@ -608,6 +650,7 @@ public class UpgradeArmorMenu : IMainMenu
 		{
 			Global.sprites["menu_chip"].drawToHUD(0, 192f, optionPos4.y);
 		}
+		/*
 		string specialText = "";
 		if (mainPlayer.canUpgradeUltimateX() && mainPlayer.isX && !mainPlayer.isDisguisedAxl)
 		{
@@ -623,6 +666,7 @@ public class UpgradeArmorMenu : IMainMenu
 			DrawWrappers.DrawRect(5f, yPos, 293f, yPos + 30f, filled: true, Helpers.MenuBgColor, 0f, 1000200L, isWorldPos: false);
 			Helpers.drawTextStd(TCat.Option, Helpers.controlText(specialText).ToUpperInvariant(), Global.halfScreenW, yPos + 11f, Alignment.Center, outline: true, 24u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected: true);
 		}
+		*/
 		Helpers.drawTextStd(Helpers.menuControlText("Left/Right: Change Armor Set"), Global.halfScreenW, 208f, Alignment.Center, outline: true, 16u);
 		Helpers.drawTextStd(Helpers.menuControlText("[X]: Upgrade, [C]: Unupgrade, [Z]: Back"), Global.halfScreenW, 214f, Alignment.Center, outline: true, 16u);
 	}

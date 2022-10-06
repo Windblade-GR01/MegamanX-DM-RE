@@ -480,7 +480,7 @@ public class RPCCreateProj : RPC
 			}
 			
 			if (proj == null) {
-				proj = extraProj(projId, new Point(xPos, yPos), player, netProjByte, arguments[extraDataIndex..]);
+				proj = extraProj(projId, new Point(xPos, yPos), xDir, player, netProjByte, arguments[extraDataIndex..]);
 			}
 
 			if (proj.damager != null)
@@ -491,11 +491,13 @@ public class RPCCreateProj : RPC
 		}
 	}
 
-	public Projectile extraProj(int projId, Point pos, Player player, ushort netID, byte[] extraData) {
-		if (projId == 249) {
+	public Projectile extraProj(int projId, Point pos, int xDir, Player player, ushort netID, byte[] extraData) {
+		if (projId == (int)NewProjIds.vileSharpnel) {
 			return new VileSharpnel(pos, extraData[1], extraData[2], player, extraData[0], netID);
-		}
-
+		} else if (projId == (int)NewProjIds.MegaCrush) {
+			new MegaCrushProj(new MegaCrush(), pos, xDir, player, netID);
+		} else if (projId == 1) // Level 2 buster
+			new  Buster2Proj(new Buster(), pos, xDir, player, netID);
 		return null;
 	}
 }

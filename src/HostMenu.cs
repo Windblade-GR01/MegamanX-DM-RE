@@ -147,7 +147,7 @@ public class HostMenu : IMainMenu
 	{
 		get
 		{
-			return true;//savedMatchSettings.hostMenuSettings.hidden;
+			return !isLAN;//savedMatchSettings.hostMenuSettings.hidden;
 		}
 		/*set
 		{

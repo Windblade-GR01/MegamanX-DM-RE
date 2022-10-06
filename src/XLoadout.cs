@@ -62,7 +62,11 @@ public class XLoadout
 		}
 		if (player.hasBodyArmor(2))
 		{
-			indices.Add(25);
+			indices.Add(25);   
+		}
+		if (player.hasBodyArmor((int)ArmorID.Xtreme))
+		{
+			indices.Add(200);
 		}
 		if (player.hasUltimateArmor())
 		{

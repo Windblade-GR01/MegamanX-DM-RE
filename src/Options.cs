@@ -17,7 +17,7 @@ public class Options
 
 	public int? regionIndex;
 
-	public bool logTelemetry = true;
+	public bool logTelemetry = false;
 
 	public bool showFPS;
 

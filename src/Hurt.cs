@@ -59,7 +59,7 @@ public class Hurt : CharState
 			sprite = "hurt2";
 			character.changeSpriteFromName("hurt2", resetFrame: true);
 		}
-		if (base.player.isX && base.player.hasBodyArmor(20)) {
+		if (base.player.isX && base.player.hasBodyArmor((int)ArmorID.Xtreme)) {
 			flinchTime *= 0.85f;
 		}
 		// Release Blue Sharpnel on LastStand flinch.

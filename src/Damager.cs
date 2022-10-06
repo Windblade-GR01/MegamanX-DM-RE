@@ -223,6 +223,9 @@ public class Damager
 			case 130:
 				damagerMessage = onStunShotDamage(damagable, owner);
 				break;
+			case (int)NewProjIds.MegaCrush:
+				damagerMessage = onStunShotDamage(MegaCrush.stunTime, false, damagable, owner);
+				break;
 			}
 			if (damagerMessage != null && damagerMessage.flinch.HasValue)
 			{
@@ -758,6 +761,15 @@ public class Damager
 		if (damagable is Character character && !character.isInvulnerable() && !(character.charState is Hurt) && !(character.charState is Die) && character.player.alliance != attacker.alliance && !(character.charState is Stunned))
 		{
 			character.changeState(new Stunned(), forceChange: true);
+		}
+		return null;
+	}
+
+		public static DamagerMessage onStunShotDamage(float time, bool mashEnabled, IDamagable damagable, Player attacker)
+	{
+		if (damagable is Character character && !character.isInvulnerable() && !(character.charState is Hurt) && !(character.charState is Die) && character.player.alliance != attacker.alliance && !(character.charState is Stunned))
+		{
+			character.changeState(new Stunned(time, mashEnabled), forceChange: true);
 		}
 		return null;
 	}

@@ -724,7 +724,7 @@ public class GameMode
 		{
 			_ = Global.level.mainPlayer.character;
 		}
-		if (level.mainPlayer.isX && level.mainPlayer.hasHelmetArmor(2))
+		if (level.mainPlayer.isX && (level.mainPlayer.hasHelmetArmor(2) || level.mainPlayer.hasHelmetArmor((int)ArmorID.Xtreme)))
 		{
 			Player mostRecentlyScanned = null;
 			foreach (Player player in level.players)
@@ -1199,15 +1199,20 @@ public class GameMode
 		for (int i = 0; i < MathF.Ceiling(weapon.maxAmmo); i++)
 		{
 			double floorOrCeiling = Math.Ceiling(weapon.ammo);
-			if (weapon is RekkohaWeapon || weapon is GigaCrush)
+			if (weapon is RekkohaWeapon || weapon is GigaCrush || weapon is MegaCrush)
 			{
 				floorOrCeiling = Math.Floor(weapon.ammo);
 			}
 			if ((double)i < floorOrCeiling)
 			{
 				int spriteIndex = weapon.weaponBarIndex;
-				if ((weapon is RakuhouhaWeapon && weapon.ammo < 16f) || (weapon is RekkohaWeapon && weapon.ammo < 32f) || (weapon is CFlasher && weapon.ammo < 8f) || (weapon is ShinMessenkou && weapon.ammo < 16f) || (weapon is GigaCrush && !weapon.canShoot(0, player)) || (weapon is NovaStrike && !weapon.canShoot(0, player)) || (weapon is HyperBuster hb && !hb.canShootIncludeCooldown(level.mainPlayer)))
-				{
+				if ((weapon is RakuhouhaWeapon && weapon.ammo < 16f) || (weapon is RekkohaWeapon && weapon.ammo < 32f)
+					|| (weapon is CFlasher && weapon.ammo < 8f) || (weapon is ShinMessenkou && weapon.ammo < 16f)
+					|| (weapon is GigaCrush && !weapon.canShoot(0, player))
+					|| (weapon is MegaCrush && !weapon.canShoot(0, player))
+					|| (weapon is NovaStrike && !weapon.canShoot(0, player))
+					|| (weapon is HyperBuster hb && !hb.canShootIncludeCooldown(level.mainPlayer))
+				){
 					spriteIndex = 30;
 				}
 				if (spriteIndex >= Global.sprites["hud_weapon_full"].frames.Count)

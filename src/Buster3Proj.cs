@@ -48,6 +48,10 @@ public class Buster3Proj : Projectile
 			vel.x = 0f;
 			maxTime = 0.75f;
 		}
+		if (type == 5)
+		{
+			changeSprite("buster3_x2", resetFrame: true);
+		}
 		reflectable = true;
 		projId = 2;
 		if (weapon is Buster busterWeapon)

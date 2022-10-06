@@ -271,13 +271,13 @@ public class Player
 
 	private ushort savedArmorFlag;
 
-	public bool[] headArmorsPurchased = new bool[3];
+	public bool[] headArmorsPurchased = new bool[20];
 
-	public bool[] bodyArmorsPurchased = new bool[3];
+	public bool[] bodyArmorsPurchased = new bool[20];
 
-	public bool[] armArmorsPurchased = new bool[3];
+	public bool[] armArmorsPurchased = new bool[20];
 
-	public bool[] bootsArmorsPurchased = new bool[3];
+	public bool[] bootsArmorsPurchased = new bool[20];
 
 	public float lastMashAmount;
 
@@ -1663,9 +1663,9 @@ public class Player
 
 	public bool hasAllX3Armor()
 	{
-		if (bodyArmorNum >= 3 && bootsArmorNum >= 3 && armArmorNum >= 3)
+		if (bodyArmorNum == 3 && bootsArmorNum == 3 && armArmorNum == 3)
 		{
-			return helmetArmorNum >= 3;
+			return helmetArmorNum == 3;
 		}
 		return false;
 	}
@@ -1681,8 +1681,7 @@ public class Player
 
 	public bool canUpgradeUltimateX()
 	{
-		if (character != null && isX && !isDisguisedAxl && !(character.charState is Die) && !Global.level.is1v1() && !hasUltimateArmor() && !canUpgradeGoldenX() && hasAllArmor())
-		{
+		if (character != null && isX && !isDisguisedAxl && !(character.charState is Die) && !Global.level.is1v1() && !hasUltimateArmor() && !hasAnyArmorEquipped()) {
 			return scrap >= 10;
 		}
 		return false;
@@ -2295,7 +2294,7 @@ public class Player
 			bitStr = bits[12] + bits[13] + bits[14] + bits[15];
 		}
 		int retVal = Convert.ToInt32(bitStr, 2);
-		if (retVal > 3 && !isChipCheck)
+		if (retVal == 15 && !isChipCheck)
 		{
 			retVal = 3;
 		}
@@ -3164,6 +3163,7 @@ public class Player
 	public void configureWeapons()
 	{
 		weapons?.Find((Weapon w) => w is GigaCrush);
+		weapons?.Find((Weapon w) => w is MegaCrush);
 		weapons?.Find((Weapon w) => w is HyperBuster);
 		List<Weapon> oldWeapons = weapons;
 		weapons = new List<Weapon>();
@@ -3182,6 +3182,10 @@ public class Player
 					if (hasBodyArmor(2))
 					{
 						weapons.Add(new GigaCrush());
+					}
+					if (hasBodyArmor((int)ArmorID.Xtreme))
+					{
+						weapons.Add(new MegaCrush());
 					}
 					if (hasUltimateArmor())
 					{
@@ -3423,6 +3427,24 @@ public class Player
 		{
 			weapons.Add(new GigaCrush());
 		}
+	}
+
+	public void addMegaCrush()
+	{
+		if (!weapons.Any((Weapon w) => w is MegaCrush))
+		{
+			weapons.Add(new MegaCrush());
+		}
+	}
+
+
+	public void removeMegaCrush()
+	{
+		if (weapon is MegaCrush)
+		{
+			weaponSlot = 0;
+		}
+		weapons.RemoveAll((Weapon w) => w is MegaCrush);
 	}
 
 	public void addHyperCharge()

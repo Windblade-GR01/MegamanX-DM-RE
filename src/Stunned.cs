@@ -4,11 +4,18 @@ public class Stunned : CharState
 {
 	public float stunTime = 2f;
 
+	public bool mashEnabled = true;
+
 	public Anim stunAnim;
 
 	public Stunned()
 		: base("lose")
 	{
+	}
+
+	public Stunned(float time, bool mashEnabled) : base("lose") {
+		stunTime = time;
+		this.mashEnabled = mashEnabled;
 	}
 
 	public override bool canEnter(Character character)
@@ -67,7 +74,7 @@ public class Stunned : CharState
 	public override void update()
 	{
 		base.update();
-		if (base.player.isX && (character.player.hasArmor(2) || character.player.hasArmor(20)))
+		if (base.player.isX && (character.player.hasArmor(2) || character.player.hasArmor((int)ArmorID.Xtreme)))
 		{
 			character.changeSprite("mmx_lose_x2", resetFrame: true);
 		}
@@ -81,7 +88,11 @@ public class Stunned : CharState
 			{
 				stunAnim.pos = character.getCenterPos();
 			}
-			stunTime -= base.player.mashValue();
+			if (mashEnabled) {
+				stunTime -= base.player.mashValue();
+			} else {
+				stunTime -= Global.spf;
+			}
 			if (stunTime <= 0f)
 			{
 				stunTime = 0f;
