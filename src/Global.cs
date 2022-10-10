@@ -515,10 +515,20 @@ public class Global
 				}
 				else
 				{
-					string text = Helpers.ReadFromFile("region.txt");
+					_regions = new List<Region>
+					{
+						new Region("East US", "52.242.124.168"),
+						new Region("West US", "104.210.60.214"),
+						new Region("Brazil", "191.232.51.156")
+					};
+
+					string text = Helpers.ReadFromFile("./region.txt");
 					if (!string.IsNullOrEmpty(text))
 					{
 						Region region = JsonConvert.DeserializeObject<Region>(text);
+						if (!string.IsNullOrEmpty(region.url)) {
+							region.ip = System.Net.Dns.GetHostAddresses(region.url)[0].ToString();
+						}
 						if (string.IsNullOrEmpty(region.name) || string.IsNullOrEmpty(region.ip))
 						{
 							throw new Exception("region.txt has missing fields.");
@@ -527,16 +537,7 @@ public class Global
 						{
 							throw new Exception("region.txt has invalid ip.");
 						}
-						_regions = new List<Region> { region };
-					}
-					else
-					{
-						_regions = new List<Region>
-						{
-							new Region("East US", "52.242.124.168"),
-							new Region("West US", "104.210.60.214"),
-							new Region("Brazil", "191.232.51.156")
-						};
+						_regions.Add(region);
 					}
 				}
 			}

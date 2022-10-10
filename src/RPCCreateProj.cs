@@ -495,9 +495,16 @@ public class RPCCreateProj : RPC
 		if (projId == (int)NewProjIds.vileSharpnel) {
 			return new VileSharpnel(pos, extraData[1], extraData[2], player, extraData[0], netID);
 		} else if (projId == (int)NewProjIds.MegaCrush) {
-			new MegaCrushProj(new MegaCrush(), pos, xDir, player, netID);
-		} else if (projId == 1) // Level 2 buster
-			new  Buster2Proj(new Buster(), pos, xDir, player, netID);
+			return new MegaCrushProj(false, new MegaCrush(), pos, xDir, player, netID);
+		} else if (projId == (int)NewProjIds.MegaCrushOverclock) {
+			return new MegaCrushProj(true, new MegaCrush(), pos, xDir, player, netID);
+		} else if (projId == 1) { // Level 2 buster
+			return new  Buster2Proj(new Buster(), pos, xDir, player, netID);
+		} else if (projId == (int)NewProjIds.EnemyTracer) {
+			return new EnemyTracerProj(false ,new EnemyTracer(), pos, xDir, player, netID);
+		} else if (projId == (int)NewProjIds.EnemyTracerOverclock) {
+			return new EnemyTracerProj(false ,new EnemyTracer(), pos, xDir, player, netID);
+		}
 		return null;
 	}
 }

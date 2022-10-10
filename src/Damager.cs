@@ -226,6 +226,15 @@ public class Damager
 			case (int)NewProjIds.MegaCrush:
 				damagerMessage = onStunShotDamage(MegaCrush.stunTime, false, damagable, owner);
 				break;
+			case (int)NewProjIds.MegaCrushOverclock:
+				damagerMessage = onStunShotDamage(MegaCrush.stunTime*2, false, damagable, owner);
+				break;
+			case (int)NewProjIds.EnemyTracer:
+				damagerMessage = onTracerDamage(false, damagable, owner);
+				break;
+			case (int)NewProjIds.EnemyTracerOverclock:
+				damagerMessage = onTracerDamage(true, damagable, owner);
+				break;
 			}
 			if (damagerMessage != null && damagerMessage.flinch.HasValue)
 			{
@@ -266,6 +275,10 @@ public class Damager
 				damage = 2f;
 				weakness = true;
 				flinch = 26;
+			}
+			if (damage > 0 && damagable is Character character1 && character1.scannerDamageStacks > 0) {
+				character1.scannerDamageStacks -= 1;
+				damage += 1;
 			}
 		}
 		bool spiked = false;
@@ -765,11 +778,23 @@ public class Damager
 		return null;
 	}
 
-		public static DamagerMessage onStunShotDamage(float time, bool mashEnabled, IDamagable damagable, Player attacker)
+	public static DamagerMessage onStunShotDamage(float time, bool mashEnabled, IDamagable damagable, Player attacker)
 	{
 		if (damagable is Character character && !character.isInvulnerable() && !(character.charState is Hurt) && !(character.charState is Die) && character.player.alliance != attacker.alliance && !(character.charState is Stunned))
 		{
 			character.changeState(new Stunned(time, mashEnabled), forceChange: true);
+		}
+		return null;
+	}
+
+	public static DamagerMessage onTracerDamage(bool isOverclock, IDamagable damagable, Player attacker) {
+		int stacks = EnemyTracerProj.normalStacks;
+		if (isOverclock) {
+			stacks = EnemyTracerProj.overclockStacks;
+		}
+		
+		if (damagable is Character character && character.scannerDamageStacks < stacks) {
+			character.scannerDamageStacks = stacks;
 		}
 		return null;
 	}

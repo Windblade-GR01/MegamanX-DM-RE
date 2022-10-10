@@ -19,6 +19,8 @@ public class Region
 	[ProtoMember(3)]
 	public int? ping;
 
+	public string url;
+
 	private NetClient pingClient;
 
 	public NetClient getPingClient()

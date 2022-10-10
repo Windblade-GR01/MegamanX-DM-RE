@@ -82,12 +82,12 @@ public class UpgradeMenu : IMainMenu
 				mainPlayer.setUltimateArmor(addOrRemove: true);
 				Global.playSound("ching");
 			}
-			else if (mainPlayer.canUpgradeGoldenX())
+			/*else if (mainPlayer.canUpgradeGoldenX())
 			{
 				mainPlayer.scrap -= 5;
 				mainPlayer.setGoldenArmor(addOrRemove: true);
 				Global.playSound("ching");
-			}
+			}*/
 		}
 		subtankTargets.Clear();
 		if (mainPlayer.isSigma)
@@ -202,7 +202,8 @@ public class UpgradeMenu : IMainMenu
 	{
 		Player mainPlayer = Global.level.mainPlayer;
 		_ = Global.level.gameMode;
-		DrawWrappers.DrawRect(5f, 5f, 293f, 219f, filled: true, Helpers.MenuBgColor, 0f, 1000200L, isWorldPos: false);
+		DrawWrappers.DrawTextureHUD(Global.textures["pausemenu"], 0f, 0f);
+		//DrawWrappers.DrawRect(5f, 5f, 293f, 219f, filled: true, Helpers.MenuBgColor, 0f, 1000200L, isWorldPos: false);
 		Global.sprites["cursor"].drawToHUD(0, optionPositions[0].x - 8f, optionPositions[selectArrowPosY].y + 4f);
 		Helpers.drawTextStd(TCat.Title, "Upgrade Menu", 149f, 8f, Alignment.Center, outline: true, 48u);
 		Helpers.drawTextStd("Scrap: " + mainPlayer.scrap, 149f, 25f, Alignment.Center, outline: true, 24u);
@@ -218,10 +219,10 @@ public class UpgradeMenu : IMainMenu
 		}
 		else if (Global.frameCount % 60 < 30 && mainPlayer.canUpgradeXArmor())
 		{
-			Helpers.drawTextStd(TCat.Option, "<", 12f, Global.halfScreenH, Alignment.Center, outline: true, 32u);
-			Helpers.drawTextStd(TCat.Option, "XTR", 12f, Global.halfScreenH + 15, Alignment.Center, outline: true, 20u);
-			Helpers.drawTextStd(TCat.Option, ">", 279f, Global.halfScreenH, Alignment.Center, outline: true, 32u);
-			Helpers.drawTextStd(TCat.Option, "X1", 279f, Global.halfScreenH + 15, Alignment.Center, outline: true, 20u);
+			Helpers.drawTextStd(TCat.Option, "<", 14f, Global.halfScreenH, Alignment.Center, outline: true, 32u);
+			Helpers.drawTextStd(TCat.Option, "XTR", 14f, Global.halfScreenH + 15, Alignment.Center, outline: true, 20u);
+			Helpers.drawTextStd(TCat.Option, ">", 284f, Global.halfScreenH, Alignment.Center, outline: true, 32u);
+			Helpers.drawTextStd(TCat.Option, "X1", 284f, Global.halfScreenH + 15, Alignment.Center, outline: true, 20u);
 		}
 		bool soldOut = false;
 		if (mainPlayer.heartTanks + 1 == 9)
@@ -301,10 +302,10 @@ public class UpgradeMenu : IMainMenu
 		{
 			specialText = "[D]: Ultimate Armor (10 scrap)";
 		}
-		else if (mainPlayer.canUpgradeGoldenX() && mainPlayer.isX && !mainPlayer.isDisguisedAxl)
+		/*else if (mainPlayer.canUpgradeGoldenX() && mainPlayer.isX && !mainPlayer.isDisguisedAxl)
 		{
 			specialText = "[D]: Gold Armor (5 scrap)";
-		}
+		}*/
 		if (!string.IsNullOrEmpty(specialText))
 		{
 			float yPos = Global.halfScreenH + 50;

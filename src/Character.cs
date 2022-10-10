@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using SFML.Graphics;
@@ -364,6 +365,52 @@ public class Character : Actor, IDamagable
 
 	public bool isHyperX;
 
+	public float[] overclockTime = new float[4];
+
+	public bool hasOverclock(ArmorP arg) {
+		if (Global.level.isHyperMatch()) { return true; }
+		return overclockTime[(int)arg] > overclockCooldownTime;
+	}
+
+	public byte overclockByte() {
+		byte flag = 0;
+		for (int i = 0; i < 4; i++) {
+			if (hasOverclock((ArmorP)i)) { flag |= (byte)(1 << i);}
+		}
+		return flag;
+	}
+
+	public void overclockNetUpdate(byte arg) {
+		bool[] status = new bool[4];
+		new BitArray(new int[] { arg }).CopyTo(status, 0);
+
+		for (int i = 0; i < 4; i++) {
+			if (status[i]) { overclockTime[i] = Int32.MaxValue; }
+		}
+	}
+
+	public bool hasAnyOverclock() {
+		if (hasOverclock(ArmorP.Boots) || hasOverclock(ArmorP.Body)
+		|| hasOverclock(ArmorP.Helm) ||  hasOverclock(ArmorP.Arm)) {
+			return true;
+		}
+		return false;
+	}
+
+	public const float overclockActiveTime = 20;
+
+	public const float overclockCooldownTime = 20;
+
+	public void enableOverclock(int arg) {
+		overclockTime[arg] = overclockActiveTime + overclockCooldownTime;
+	}
+
+	public float xtremeDashCooldown = 0f;
+
+	public float xtremeDashMaxCooldown = 2f;
+
+	public int scannerDamageStacks = 0;
+
 	public const int headArmorCost = 1;
 
 	public const int bodyArmorCost = 3;
@@ -417,6 +464,8 @@ public class Character : Actor, IDamagable
 	public float maxShoryukenCooldownTime = 1f;
 
 	public Shader xPaletteShader;
+
+	public Shader[] xPaletteShaderSub;
 
 	private int lastShootPressed;
 
@@ -628,6 +677,13 @@ public class Character : Actor, IDamagable
 		Global.level.addGameObject(this);
 		chargeEffect = new ChargeEffect();
 		xPaletteShader = Helpers.cloneShaderSafe("palette");
+		// For Xtreme Armor
+		xPaletteShaderSub = new Shader[] {
+			Helpers.cloneShaderSafe("palette"),
+			Helpers.cloneShaderSafe("palette"),
+			Helpers.cloneShaderSafe("palette"),
+			Helpers.cloneShaderSafe("palette"),
+		};
 		invisibleShader = Helpers.cloneShaderSafe("invisible");
 		zeroPaletteShader = Helpers.cloneShaderSafe("hyperzero");
 		axlPaletteShader = Helpers.cloneShaderSafe("hyperaxl");
@@ -757,13 +813,27 @@ public class Character : Actor, IDamagable
 		return true;
 	}
 
-	public override List<Shader> getShaders()
+	public override List<Shader> getShaders() {
+		return getShaders(-1);
+	}
+
+	public override List<Shader>[] getShadersArmor() {
+		List<Shader>[] shaders = new List<Shader>[4];
+		for (int i = 0; i < 4; i++) {
+			shaders[i] = getShaders(i);
+		}
+		return shaders;
+	}
+
+	public List<Shader> getShaders(int armorPiece)
 	{
 		List<Shader> shaders = new List<Shader>();
 		Shader palette = null;
 		if (player.isX)
 		{
 			int index = player.weapon.index;
+			palette = xPaletteShader;
+
 			if (index >= 25)
 			{
 				index = 0;
@@ -772,15 +842,22 @@ public class Character : Actor, IDamagable
 			{
 				index = player.weapons[player.hyperChargeSlot].index;
 			}
-			if (player.hasGoldenArmor())
-			{
-				index = 25;
+			if (hasAnyOverclock()) {
+				if (armorPiece >= 0 && hasOverclock((ArmorP)armorPiece)) {
+					palette = xPaletteShaderSub[armorPiece];
+					index = 27;
+				} else {
+					index = 26;
+				}
 			}
 			if (hasUltimateArmorBS.getValue())
 			{
 				index = 0;
 			}
-			palette = xPaletteShader;
+			if (player.hasGoldenArmor())
+			{
+				index = 25;
+			}
 			if (!isCStingInvisible())
 			{
 				palette?.SetUniform("palette", index);
@@ -791,6 +868,7 @@ public class Character : Actor, IDamagable
 				palette?.SetUniform("palette", cStingPaletteIndex % 9);
 				palette?.SetUniform("paletteTexture", Global.textures["cStingPalette"]);
 			}
+			
 		}
 		else if (player.isZero)
 		{
@@ -2665,6 +2743,7 @@ public class Character : Actor, IDamagable
 		{
 			removeRenderEffect(RenderEffectType.SpeedDevilTrail);
 		}
+
 		if (player.isZero && isAwakenedZeroBS.getValue() && visible)
 		{
 			float xOff = 0f;
@@ -2884,9 +2963,10 @@ public class Character : Actor, IDamagable
 				shouldDrawName = true;
 				shouldDrawHealthBar = true;
 			}
-			else if (!player.isMainPlayer && Global.level.mainPlayer.isX && (Global.level.mainPlayer.hasHelmetArmor(2)
-				|| Global.level.mainPlayer.hasHelmetArmor((int)ArmorID.Xtreme))
-				&& player.scanned && !isStealthy(Global.level.mainPlayer.alliance)
+			else if (!player.isMainPlayer && Global.level.mainPlayer.isX
+				&& (Global.level.mainPlayer.hasHelmetArmor(2)
+				|| Global.level.mainPlayer.hasHelmetArmor((int)ArmorID.Xtreme)
+				) && player.scanned && !isStealthy(Global.level.mainPlayer.alliance)
 			) {
 				overrideTextColor = Color.Red;
 				overrideColor = Helpers.DarkBlue;
@@ -3342,7 +3422,9 @@ public class Character : Actor, IDamagable
 			{
 				damageSavings += damage / 8f;
 			}
-			if (player.isX && (player.hasBodyArmor((int)ArmorID.Xtreme)) {
+			if (player.isX && (player.hasBodyArmor((int)ArmorID.Xtreme)
+				|| (player.hasUltimateArmor() && player.hasBodyArmor(0))
+			)) {
 				damageSavings += damage / 8f;
 			}
 			if (player.isVile && hasFrozenCastleBarrier() && !isLastStand) // Disable armor on last stand.
@@ -3443,7 +3525,7 @@ public class Character : Actor, IDamagable
 		{
 			modifier = 2;
 		}
-		if (isCCImmuneHyperMode() || hasUltimateArmorBS.getValue())
+		if (isCCImmuneHyperMode() || hasUltimateArmorBS.getValue() || hasAnyOverclock())
 		{
 			modifier *= 3;
 		}
@@ -3984,6 +4066,8 @@ public class Character : Actor, IDamagable
 			int flinch = 13;
 			if (player.hasHelmetArmor((int)ArmorID.Xtreme)) {
 				damage = 1f;
+				if (hasOverclock(ArmorP.Helm))
+					damage = 2f;
 				flinch = 0;
 			}
 			if (sprite.name.Contains("up_dash"))
@@ -6591,6 +6675,12 @@ public class Character : Actor, IDamagable
 		Helpers.decrementTime(ref scannerCooldown);
 		Helpers.decrementTime(ref hadoukenCooldownTime);
 		Helpers.decrementTime(ref shoryukenCooldownTime);
+		Helpers.decrementTime(ref xtremeDashCooldown);
+		Helpers.decrementTime(ref overclockTime[0]);
+		Helpers.decrementTime(ref overclockTime[1]);
+		Helpers.decrementTime(ref overclockTime[2]);
+		Helpers.decrementTime(ref overclockTime[3]);
+
 		if (player.weapon.ammo >= player.weapon.maxAmmo)
 		{
 			weaponHealAmount = 0f;
@@ -6718,7 +6808,7 @@ public class Character : Actor, IDamagable
 			&& canScanXtr()
 		) {
 			Point scanPos = getHeadPos() ?? getCenterPos().addxy(0f, -10f);
-			new ItemTracer().getProjectile(scanPos, getShootXDir(), player, 0f, player.getNextActorNetId());
+			new EnemyTracer().getProjectile(scanPos, getShootXDir(), player, 0f, player.getNextActorNetId());
 		}
 		bool isHyperChargeState = false;
 		if (isHyperX)

@@ -1,10 +1,12 @@
+using System;
 using System.Collections.Generic;
 using SFML.Graphics;
+
 namespace MMXOnline;
 
 public class MegaCrush : Weapon {
 	public static float stunTime = 1.5f;
-	
+
 	public MegaCrush() {
 		shootSounds = new List<string> { "gigaCrush", "gigaCrush", "gigaCrush", "gigaCrush" };
 		rateOfFire = 1f;
@@ -14,6 +16,7 @@ public class MegaCrush : Weapon {
 		weaponBarIndex = weaponBarBaseIndex;
 		weaponSlotIndex = 25;
 		killFeedIndex = 13;
+		maxAmmo = 16f;
 	}
 
 	public override void getProjectile(Point pos, int xDir, Player player, float chargeLevel, ushort netProjId) {
@@ -49,7 +52,11 @@ public class MegaCrushCharState : CharState {
 		base.update();
 		if (character.frameIndex == 4 && !fired) {
 			fired = true;
-			proj = new MegaCrushProj(new MegaCrush(), character.getCenterPos(), character.xDir, base.player, base.player.getNextActorNetId(), rpc: true);
+			proj = new MegaCrushProj(player.character.hasOverclock(ArmorP.Body),
+				new MegaCrush(), character.getCenterPos(),
+				character.xDir, base.player,
+				base.player.getNextActorNetId(), rpc: true
+			);
 		}
 		if (character.sprite.isAnimOver() || character.frameIndex == 6) {
 			character.changeState(new Idle(), forceChange: true);
@@ -58,7 +65,8 @@ public class MegaCrushCharState : CharState {
 		if (stateTime <= 1.6) {
 			character.vel.x = moveDir.x * (1f - stateTime / 1.6f);
 			character.vel.y = moveDir.y * (1f - stateTime / 1.6f);
-		} else {
+		}
+		else {
 			character.vel.x = 0;
 			character.vel.y = 0;
 		}
@@ -71,10 +79,11 @@ public class MegaCrushCharState : CharState {
 
 		if (player.input.isHeld("left", base.player)) {
 			moveDir.x = -40f;
-			moveDir.y = -10;
-		} else if (player.input.isHeld("right", base.player)) {
+			moveDir.y = 0;
+		}
+		else if (player.input.isHeld("right", base.player)) {
 			moveDir.x = 40f;
-			moveDir.y = -10;
+			moveDir.y = 0;
 		}
 	}
 
@@ -87,14 +96,21 @@ public class MegaCrushCharState : CharState {
 public class MegaCrushProj : Projectile {
 	public float radius = 10f;
 
-	public MegaCrushProj(Weapon weapon, Point pos, int xDir, Player player, ushort netProjId, bool rpc = false)
-		: base(weapon, pos, xDir, 0f, 2f, player, "empty", 0, 0.5f, netProjId, player.ownedByLocalPlayer) {
+	bool isOverclock;
+
+	public MegaCrushProj(bool isOverclock, Weapon weapon, Point pos, int xDir, Player player, ushort netProjId, bool rpc = false)
+		: base(weapon, pos, xDir, 0f, 1f, player, "empty", 0, 0.5f, netProjId, player.ownedByLocalPlayer) {
 		maxTime = 0.4f;
 		destroyOnHit = false;
 		shouldShieldBlock = false;
 		vel = default(Point);
 		projId = (int)NewProjIds.MegaCrush;
 		shouldVortexSuck = false;
+
+		if (isOverclock) {
+			projId = (int)NewProjIds.MegaCrushOverclock;
+			damager.damage = 2;
+		}
 		if (rpc) {
 			rpcCreate(pos, player, netProjId, xDir);
 		}
@@ -116,7 +132,7 @@ public class MegaCrushProj : Projectile {
 
 	public override void render(float x, float y) {
 		base.render(x, y);
-				double transparency = (time - 0.2) / (maxTime - 0.2);
+		double transparency = (time - 0.2) / (maxTime - 0.2);
 		if (transparency < 0) { transparency = 0; }
 		Color col1 = new(238, 226, 142, (byte)(225.0 - 225.0 * transparency));
 		Color col2 = new(255, 250, 230, (byte)(225.0 - 225.0 * transparency));
@@ -124,8 +140,7 @@ public class MegaCrushProj : Projectile {
 	}
 }
 
-public class MegaCrushEffect : Effect
-{ 
+public class MegaCrushEffect : Effect {
 	public Character character;
 
 	private float frame1Time;
@@ -138,64 +153,52 @@ public class MegaCrushEffect : Effect
 	Color colourLines = new(136, 184, 248, 200);
 
 	public MegaCrushEffect(Character character)
-		: base(character.pos)
-	{
+		: base(character.pos) {
 		this.character = character;
 	}
 
-	public override void update()
-	{
+	public override void update() {
 		base.update();
 		pos = character.pos;
 		time += Global.spf;
-		if (time > 3f)
-		{
+		if (time > 3f) {
 			destroySelf();
 		}
-		else if (!(character.sprite.name != "mmx_gigacrush") && character.frameIndex <= 2)
-		{
-			if (character.frameIndex < 2)
-			{
+		else if (!(character.sprite.name != "mmx_gigacrush") && character.frameIndex <= 2) {
+			if (character.frameIndex < 2) {
 				frame1Time += Global.spf;
 			}
-			if (character.frameIndex == 2)
-			{
+			if (character.frameIndex == 2) {
 				frame2Time += Global.spf;
 			}
 		}
 	}
 
-	public override void render(float offsetX, float offsetY)
-	{
+	public override void render(float offsetX, float offsetY) {
 		base.render(offsetX, offsetY);
-		if (character.sprite.name != "mmx_gigacrush" || character.frameIndex > 2)
-		{
+		if (character.sprite.name != "mmx_gigacrush" || character.frameIndex > 2) {
 			return;
 		}
 		Point pos = character.getCenterPos();
-		if (character.frameIndex < 2)
-		{
-			for (int i = 0; i < 8; i++)
-			{
+		if (character.frameIndex < 2) {
+			for (int i = 0; i < 8; i++) {
 				float angle = i * 45;
 				float ox = (float)Helpers.randomRange(10, 30) * Helpers.cosd(angle) * (float)(MathF.Round(25f * frame1Time / 1.5f) % 5);
 				float oy = (float)Helpers.randomRange(10, 30) * Helpers.sind(angle) * (float)(MathF.Round(25f * frame1Time / 1.5f) % 5);
 				DrawWrappers.DrawLine(pos.x + ox, pos.y + oy, pos.x + ox * 2f, pos.y + oy * 2f, colourLines, 1f, character.zIndex);
 			}
 		}
-		else if (character.frameIndex == 2)
-		{
+		else if (character.frameIndex == 2) {
 			float radius = 150f - frame2Time * 150f / 0.5f;
-			if (radius > 0f)
-			{
-					byte colour2 = (byte)(255.0 - 255.0 * ((radius-75) / 75.0));
-					byte colour1 = 255;
-					if (radius <= 75) {
-						colour2 = 0;
-						colour1 = (byte)(255.0 - 255.0 * (radius / 75.0));
-					}
-					Color colour = new(128, colour1, colour2, 164);
-					DrawWrappers.DrawCircle(pos.x, pos.y, radius, filled: true, colour, 0f, -2000001L);
+			if (radius > 0f) {
+				byte colour2 = (byte)(255.0 - 255.0 * ((radius - 75) / 75.0));
+				byte colour1 = 255;
+				if (radius <= 75) {
+					colour2 = 0;
+					colour1 = (byte)(255.0 - 255.0 * (radius / 75.0));
+				}
+				Color colour = new(128, colour1, colour2, 164);
+				DrawWrappers.DrawCircle(pos.x, pos.y, radius, filled: true, colour, 0f, -2000001L);
 			}
 		}
 	}
@@ -232,7 +235,12 @@ public class XtremeChargeShot : CharState {
 				if (wp is not Buster) {
 					wp = tempBuster;
 				}
-				new Buster2Proj(wp, character.getShootPos(), character.getShootXDir(), base.player, base.player.getNextActorNetId(), rpc: true);
+				if (player.character.hasOverclock(ArmorP.Arm)) {
+					new Buster3Proj(base.player.weapon, character.getShootPos(), character.getShootXDir(), 1, base.player, base.player.getNextActorNetId(), rpc: true);
+				}
+				else {
+					new Buster2Proj(wp, character.getShootPos(), character.getShootXDir(), base.player, base.player.getNextActorNetId(), rpc: true);
+				}
 			}
 		}
 		if (character.isAnimOver()) {
@@ -247,7 +255,7 @@ public class XtremeChargeShot : CharState {
 			character.changeSpriteFromName("x2_shot", resetFrame: true);
 		}
 		if (type == 1 && !air) {
-			character.changeSpriteFromName("x2_shot2", resetFrame: true);
+			character.changeSpriteFromName("x2_shot1", resetFrame: true);
 		}
 		if (type == 0 && air) {
 			character.changeSpriteFromName("x2_air_shot", resetFrame: true);
@@ -264,3 +272,119 @@ public class XtremeChargeShot : CharState {
 	}
 }
 
+public class XtremeDash : Dash {
+	private HashSet<RenderEffectType> effect = new() { RenderEffectType.Trail };
+
+	public XtremeDash(string initialDashButton) : base(initialDashButton) {
+
+	}
+
+	public override void onEnter(CharState oldState) {
+		base.onEnter(oldState);
+		character.xtremeDashCooldown = character.xtremeDashMaxCooldown;
+		character.visible = false;
+		invincible = true;
+	}
+
+	public override void onExit(CharState newState) {
+		invincible = false;
+		character.visible = true;
+		base.onExit(newState);
+	}
+
+	public override void render(float x, float y) {
+		base.render(x, y);
+
+		character.visible = true;
+		character.sprite.draw(
+			character.frameIndex,
+			character.pos.x + x + (float)character.xDir * character.currentFrame.offset.x,
+			character.pos.y + y + (float)character.yDir * character.currentFrame.offset.y,
+			character.xDir, character.yDir,
+			effect, 0.25f,
+			character.xScale, character.yScale,
+			character.zIndex,
+			null,//character.getShadersArmor(),
+			character.angle.GetValueOrDefault(),
+			character,
+			null//character.getShadersArmor()
+		);
+		character.visible = false;
+	}
+}
+
+public class EnemyTracer : Weapon {
+	public EnemyTracer() {
+		shootSounds = new List<string> { "", "", "", "" };
+		rateOfFire = 1f;
+		index = (int)NewWeaponIds.EnemyTracer;
+		weaponBarBaseIndex = 26;
+		weaponBarIndex = weaponBarBaseIndex;
+		weaponSlotIndex = 26;
+		killFeedIndex = 20 + (index - 9);
+	}
+
+	public override void getProjectile(Point pos, int xDir, Player player, float chargeLevel, ushort netProjId) {
+		if (player?.character != null && player.character.ownedByLocalPlayer) {
+			player.character.scannerCooldown = 1f;
+			player.character.playSound("itemTracer", forcePlay: false, sendRpc: true);
+			new EnemyTracerProj(player.character.hasOverclock(ArmorP.Helm) ,this, pos, xDir, player, netProjId, rpc: true);
+		}
+	}
+}
+
+public class EnemyTracerProj : Projectile {
+	public Character scannedChar;
+
+	public static int normalStacks = 2;
+
+	public static int overclockStacks = 4;
+
+	public EnemyTracerProj(bool overlock ,Weapon weapon, Point pos, int xDir, Player player, ushort netProjId, bool rpc = false)
+		: base(weapon, pos, xDir, 300f, 0f, player, "itemscan_proj", 0, 3f, netProjId, player.ownedByLocalPlayer) {
+		maxTime = 1f;
+		destroyOnHit = false;
+		shouldShieldBlock = false;
+		base.frameSpeed = 0f;
+		projId = (int)NewProjIds.EnemyTracer;
+		if (overlock)
+			projId = (int)NewProjIds.EnemyTracerOverclock;
+		if (rpc) {
+			rpcCreate(pos, player, netProjId, xDir);
+		}
+	}
+
+	public override void update() {
+		base.update();
+		if (ownedByLocalPlayer) {
+			if (scannedChar != null) {
+				changePos(scannedChar.getCenterPos());
+			}
+			if (isAnimOver()) {
+				destroySelf();
+			}
+		}
+	}
+
+	public override void onHitDamagable(IDamagable damagable) {
+		base.onHitDamagable(damagable);
+		if (ownedByLocalPlayer) {
+			Character chr = damagable as Character;
+			if (scannedChar != null || chr == null || chr.isStealthy(damager.owner.alliance)) {
+				return;
+			}
+			scannedChar = chr;
+			if (damager.owner == Global.level.mainPlayer) {
+				if (scannedChar.player.scanned) {
+					foreach (Player player in Global.level.players) {
+						player.tagged = false;
+					}
+					scannedChar.player.tagged = true;
+				}
+				scannedChar.player.scanned = true;
+			}
+			base.frameSpeed = 1f;
+			time = 0f;
+		}
+	}
+}

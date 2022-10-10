@@ -332,7 +332,7 @@ public class Weapon
 		if (player.character.stockedCharge)
 		{
 			chargeLevel = 3;
-			if (player.hasArmArmor(14) && player.weapon is not Buster) {
+			if (player.hasArmArmor((int)ArmorID.Xtreme) && player.weapon is not Buster && !player.character.hasOverclock(ArmorP.Arm)) {
 				player.character.changeState(new XtremeChargeShot(1), forceChange: true);
 				if (player != null && player.character?.ownedByLocalPlayer == true)
 				{

@@ -1467,6 +1467,7 @@ public class Player
 					{
 						character.awakenedZeroTime = Global.spf;
 						character.hyperZeroUsed = true;
+						character.blackZeroTime = 0;
 					}
 				}
 				if (isAxl)
@@ -1679,10 +1680,46 @@ public class Player
 		return false;
 	}
 
+	public bool canUpgradeX3Chip() {
+		if (character != null && isX && !isDisguisedAxl && !(character.charState is Die) && !Global.level.is1v1() && hasAllX3Armor() && !hasUltimateArmor() && !hasGoldenArmor()) {
+			return true;
+		}
+		return false;
+	}
+
 	public bool canUpgradeUltimateX()
 	{
 		if (character != null && isX && !isDisguisedAxl && !(character.charState is Die) && !Global.level.is1v1() && !hasUltimateArmor() && !hasAnyArmorEquipped()) {
 			return scrap >= 10;
+		}
+		return false;
+	}
+
+	public bool canOverclock(ArmorP arg) {
+		if (character != null && isX && !isDisguisedAxl
+			&& !(character.charState is Die) && !Global.level.is1v1() && !hasUltimateArmor()
+			&& Player.getArmorNum(armorFlag, (int)arg) == (int)ArmorID.Xtreme
+			&& character.overclockTime[(int)arg] <= 0
+		) {
+			return (scrap >= overclockPrice());
+		}
+		return false;
+	}
+
+	public int overclockPrice () {
+		if (character != null && character.hasAnyOverclock()) {
+			return 1;
+		} else {
+			return 2;
+		}
+	}
+
+	public bool hasAnyXtremeArmorPieces() {
+		if (hasHelmetArmor(ArmorID.Xtreme)
+		|| hasBodyArmor(ArmorID.Xtreme)
+		|| hasArmArmor(ArmorID.Xtreme)
+		|| hasBootsArmor(ArmorID.Xtreme)){
+			return true;
 		}
 		return false;
 	}
@@ -2268,7 +2305,7 @@ public class Player
 		return null;
 	}
 
-	public static int getArmorNum(int armorFlag, int armorIndex, bool isChipCheck)
+	public static int getArmorNum(int armorFlag, int armorIndex, bool isChipCheck = false)
 	{
 		List<string> bits = (from s in Convert.ToString(armorFlag, 2)
 			select s.ToString()).ToList();
@@ -2346,6 +2383,15 @@ public class Player
 		return getArmorNum(armorFlag, armorIndex, isChipCheck: true) == 15;
 	}
 
+	public bool hasChip(ArmorP armorIndex)
+	{
+		if (!hasAllX3Armor())
+		{
+			return false;
+		}
+		return getArmorNum(armorFlag, (int)armorIndex, isChipCheck: true) == 15;
+	}
+
 	public void setChipNum(int armorIndex, bool remove)
 	{
 		setArmorNum(0, 3);
@@ -2389,6 +2435,12 @@ public class Player
 
 	public bool hasUltimateArmor()
 	{
+		if (Global.level.isHyperMatch()) {
+			if (bodyArmorNum != 14 && helmetArmorNum != 14 && bootsArmorNum != 14 && armArmorNum != 14) {
+				return true;
+			}
+			return false;
+		}
 		return ultimateArmor;
 	}
 
@@ -2407,10 +2459,27 @@ public class Player
 		return helmetArmorNum == xGame;
 	}
 
-	public bool hasArmArmor(int xGame)
-	{
+	public bool hasArmArmor(int xGame) {
 		return armArmorNum == xGame;
 	}
+
+	public bool hasArmArmor(ArmorID xGame)
+	{
+		return armArmorNum == (int)xGame;
+	}
+	
+	public bool hasBootsArmor(ArmorID xGame) {
+		return bootsArmorNum == (int)xGame;
+	}
+
+	public bool hasBodyArmor(ArmorID xGame) {
+		return bodyArmorNum == (int)xGame;
+	}
+
+	public bool hasHelmetArmor(ArmorID xGame) {
+		return helmetArmorNum == (int)xGame;
+	}
+
 
 	public bool isHeadArmorPurchased(int xGame)
 	{

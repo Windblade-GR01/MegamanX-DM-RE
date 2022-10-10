@@ -61,6 +61,7 @@ public class Hurt : CharState
 		}
 		if (base.player.isX && base.player.hasBodyArmor((int)ArmorID.Xtreme)) {
 			flinchTime *= 0.85f;
+			
 		}
 		// Release Blue Sharpnel on LastStand flinch.
 		if (player.isVile && player.character.isLastStand && character.ownedByLocalPlayer) {

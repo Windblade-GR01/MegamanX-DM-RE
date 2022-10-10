@@ -147,7 +147,7 @@ public class RPCUpdateActor : RPC
 					character.player.vileAmmo = ammo;
 				}
 				character.player.charNum = charIndex;
-				character.player.alliance = alliance;
+				character.player.alliance = alliance;				
 				character.netCharState1 = (byte)netCharState1;
 				character.netCharState2 = (byte)netCharState2;
 				if (charMaskBools[0])

@@ -45,10 +45,10 @@ public class GigaCrushCharState : CharState
 
 		if (player.input.isHeld("left", base.player)) {
 			moveDir.x = -40f;
-			moveDir.y = -10;
+			moveDir.y = 0;
 		} else if (player.input.isHeld("right", base.player)) {
 			moveDir.x = 40f;
-			moveDir.y = -10;
+			moveDir.y = 0;
 		}
 	}
 

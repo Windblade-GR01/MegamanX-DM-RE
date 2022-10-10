@@ -332,6 +332,10 @@ public class Actor : GameObject
 		return null;
 	}
 
+	public virtual List<Shader>[] getShadersArmor() {
+		return null;
+	}
+
 	public bool isUnderwater()
 	{
 		float colliderHeight = ((globalCollider != null) ? (globalCollider.shape.maxY - globalCollider.shape.minY) : 10f);
@@ -1536,7 +1540,7 @@ public class Actor : GameObject
 		float drawY = pos.y + y + offsetY;
 		if (!angle.HasValue || pixelPerfectRotation)
 		{
-			sprite.draw(frameIndex, drawX, drawY, xDir, yDir, getRenderEffectSet(), alpha, xScale, yScale, zIndex, getShaders(), angle.GetValueOrDefault(), this);
+			sprite.draw(frameIndex, drawX, drawY, xDir, yDir, getRenderEffectSet(), alpha, xScale, yScale, zIndex, getShaders(), angle.GetValueOrDefault(), this, getShadersArmor());
 		}
 		else
 		{

@@ -143,7 +143,8 @@ public class SelectCharacterMenu : IMainMenu
 		}
 		else
 		{
-			DrawWrappers.DrawRect(5f, 5f, 293f, 219f, filled: true, Helpers.MenuBgColor, 0f, 1000200L, isWorldPos: false);
+			DrawWrappers.DrawTextureHUD(Global.textures["pausemenu"], 0f, 0f);
+			//DrawWrappers.DrawRect(5f, 5f, 293f, 219f, filled: true, Helpers.MenuBgColor, 0f, 1000200L, isWorldPos: false);
 		}
 		if (!isInGame)
 		{

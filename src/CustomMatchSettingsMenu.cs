@@ -168,7 +168,8 @@ public class CustomMatchSettingsMenu : IMainMenu
 		}
 		else
 		{
-			DrawWrappers.DrawRect(5f, 5f, 293f, 219f, filled: true, Helpers.MenuBgColor, 0f, 1000200L, isWorldPos: false);
+			DrawWrappers.DrawTextureHUD(Global.textures["pausemenu"], 0f, 0f);
+			//DrawWrappers.DrawRect(5f, 5f, 293f, 219f, filled: true, Helpers.MenuBgColor, 0f, 1000200L, isWorldPos: false);
 			Global.sprites["cursor"].drawToHUD(0, menuOptions[selectArrowPosY].pos.x - 8f, menuOptions[selectArrowPosY].pos.y + 5f);
 		}
 		Helpers.drawTextStd(TCat.Title, "Custom Match Options", Global.halfScreenW, 15f, Alignment.Center, outline: true, 48u);

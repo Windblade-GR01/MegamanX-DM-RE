@@ -45,7 +45,11 @@ public class Crouch : CharState
 		}
 		else if (base.player.dashPressed(out dashControl) && character.canDash())
 		{
-			character.changeState(new Dash(dashControl));
+			if (player.hasBootsArmor(ArmorID.Xtreme) && character.hasOverclock(ArmorP.Boots) && character.xtremeDashCooldown <= 0f) {
+				character.changeState(new XtremeDash(dashControl));
+			} else {
+				character.changeState(new Dash(dashControl));
+			}
 		}
 		if (!Global.level.gameMode.isOver)
 		{

@@ -199,7 +199,8 @@ public class ControlMenu : IMainMenu
 		}
 		else
 		{
-			DrawWrappers.DrawRect(5f, 5f, 293f, 219f, filled: true, Helpers.MenuBgColor, 0f, 1000200L, isWorldPos: false);
+			DrawWrappers.DrawTextureHUD(Global.textures["pausemenu"], 0f, 0f);
+			//DrawWrappers.DrawRect(5f, 5f, 293f, 219f, filled: true, Helpers.MenuBgColor, 0f, 1000200L, isWorldPos: false);
 			Global.sprites["cursor"].drawToHUD(0, 70f, topLeft.y + (float)startYOff + (float)selectArrowPosY * 7f + (float)cursorYOff + 5f);
 		}
 		string subtitle = "GENERAL CONTROLS";
