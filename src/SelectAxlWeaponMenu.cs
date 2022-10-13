@@ -342,11 +342,11 @@ public class SelectAxlWeaponMenu : IMainMenu
 			if (mainPlayer != null)
 			{
 				Character character = mainPlayer.character;
-				if (character != null && (character.isWhiteAxl() && !Global.level.isHyperDM()) && selectedWeaponIndices[0] > 0)
+				/*if (character != null && (character.isWhiteAxl() && !Global.level.isHyperDM()) && selectedWeaponIndices[0] > 0)
 				{
 					error = "Cannot use craftable guns as White Axl.";
 					return;
-				}
+				}*/
 			}
 			if (mainPlayer != null && mainPlayer.axlBulletType != selectedWeaponIndices[0])
 			{

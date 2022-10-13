@@ -25,14 +25,11 @@ public class BoundBlasterAltProj : Projectile
 		if (ownedByLocalPlayer)
 		{
 			Character character = player.character;
-			if (character == null || !character.isWhiteAxl())
+			if (character != null && character.isWhiteAxl())
 			{
-				goto IL_009a;
+				maxTime *= 3f;
 			}
 		}
-		maxTime = float.MaxValue;
-		goto IL_009a;
-		IL_009a:
 		projId = 198;
 		if (ownedByLocalPlayer)
 		{
