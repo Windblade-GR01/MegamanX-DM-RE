@@ -69,7 +69,7 @@ public class Hurt : CharState
 			if (!isMiniFlinch() && baseFlinchFrames > 2) {
 				hitTime = (byte)System.Math.Ceiling(baseFlinchFrames / 2.0);
 			}
-			player.character.releaseSharpnel(2, hitTime, true);
+			player.character.releaseSharpnel(2, hitTime);
 		}
 	}
 

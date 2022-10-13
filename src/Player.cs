@@ -26,6 +26,8 @@ public class Player
 
 	public List<bool> axlBulletTypeBought = new List<bool> { true, false, false, false, false, false, false };
 
+	public int[] axlBulletAmmo = new int[7];
+
 	public int lastDNACoreIndex;
 
 	public DNACore lastDNACore;
@@ -1339,20 +1341,18 @@ public class Player
 		{
 			if (deaths >= Global.level.gameMode.playingTo)
 			{
-				goto IL_0061;
+				return true;
 			}
 			if (Global.level.isNon1v1Elimination())
 			{
 				ServerPlayer obj = serverPlayer;
 				if (obj != null && obj.joinedLate)
 				{
-					goto IL_0061;
+					return true;
 				}
 			}
 		}
 		return false;
-		IL_0061:
-		return true;
 	}
 
 	public bool shouldRespawn()
@@ -1778,27 +1778,28 @@ public class Player
 
 	public void awardScrap(int scrapModifier)
 	{
-		if (axlBulletType > 0 && isAxl)
-		{
-			return;
-		}
 		Character obj = character;
 		if (!Global.level.isHyperDM())
-		if ((obj != null && obj.isCCImmuneHyperMode()) || (character != null && character.rideArmor != null && character.charState is InRideArmor && character.rideArmor.raNum == 4) || (isX && hasUltimateArmor()) || (isX && hasAnyChip() && !hasGoldenArmor()) || Global.level.is1v1())
-		{
+		if ((obj != null && obj.isCCImmuneHyperMode()) ||
+			(character != null && character.rideArmor != null && character.charState is InRideArmor
+				&& character.rideArmor.raNum == 4)
+			|| (isX && hasUltimateArmor())
+			|| Global.level.is1v1()
+		) {
 			return;
 		}
-		if (isZero || isVile)
-		{
+		if (isZero || isVile) {
 			fillSubtank(2f);
 		}
-		if (isAxl)
-		{
+		if (isAxl) {
 			fillSubtank(3f);
 		}
-		if (isX || isSigma)
-		{
+		if (isSigma) {
 			fillSubtank(4f);
+		}
+		if (isX) {
+			fillSubtank(4f);
+			if (hasUltimateArmor()) fillSubtank(4f);
 		}
 		if (Global.level.isElimination())
 		{
@@ -2367,9 +2368,9 @@ public class Player
 
 	public bool hasAnyChip()
 	{
-		if (!hasChip(0) && !hasChip(1) && !hasChip(2))
+		if (!hasChip(0) && !hasChip(1) && !hasChip(2) && !hasChip(3))
 		{
-			return hasChip(3);
+			return false;
 		}
 		return true;
 	}
@@ -2394,10 +2395,6 @@ public class Player
 
 	public void setChipNum(int armorIndex, bool remove)
 	{
-		setArmorNum(0, 3);
-		setArmorNum(1, 3);
-		setArmorNum(2, 3);
-		setArmorNum(3, 3);
 		setArmorNum(armorIndex, remove ? 3 : 15);
 	}
 

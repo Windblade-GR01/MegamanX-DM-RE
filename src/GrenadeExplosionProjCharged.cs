@@ -57,10 +57,10 @@ public class GrenadeExplosionProjCharged : Projectile
 			{
 				character.xSwingVel = dirTo.x * 12f * distFactor * ownAxlFactor;
 				float damage = damager.damage;
-				if (character.isWhiteAxl())
+				/*if (character.isWhiteAxl())
 				{
 					damage = 0f;
-				}
+				}*/
 				return new DamagerMessage
 				{
 					damage = damage,

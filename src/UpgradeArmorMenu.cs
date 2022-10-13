@@ -26,8 +26,25 @@ public class UpgradeArmorMenu : IMainMenu
 		this.prevMenu = prevMenu;
 	}
 
-	private int extraPrice(ArmorP piece) {
-		return 0;
+	private void EquipUpgrade(ArmorP armor) {
+		if (mainPlayer.character == null) { return; }
+		
+		if (xGame == 3 && mainPlayer.hasAllX3Armor() && !mainPlayer.hasChip((int)armor)
+		&& (mainPlayer.character.chipPucrashed[(int)armor] || mainPlayer.scrap >= chipPrice())
+		) {
+			mainPlayer.setChipNum((int)armor, remove: false);
+			Global.playSound("ching");
+			if (!mainPlayer.character.chipPucrashed[(int)armor]) {
+				mainPlayer.character.chipPucrashed[(int)armor] = true;
+				mainPlayer.scrap -= chipPrice();
+			}
+		} else if (xGame == 14 && !mainPlayer.character.hasOverclock(ArmorP.Helm)) {
+			if (mainPlayer.canOverclock(armor)) {
+				mainPlayer.character.enableOverclock((int)armor);
+				mainPlayer.scrap -= mainPlayer.overclockPrice();
+				Global.playSound("ching");
+			}
+		}
 	}
 
 	private int overclockPrice() {
@@ -41,19 +58,10 @@ public class UpgradeArmorMenu : IMainMenu
 		return 0;
 	}
 
-	public void tryPurchaseOverclock(ArmorP armor) {
-		if (mainPlayer.character != null) {
-			if (mainPlayer.canOverclock(armor)) {
-				mainPlayer.character.enableOverclock((int)armor);
-				mainPlayer.scrap -= mainPlayer.overclockPrice();
-			}
-		}
-	}
-
 	private int chipPrice() {
 		int chipCount = 0;
 		for (int i = 0; i < 4; i++) {
-			if (mainPlayer.hasChip(i)) chipCount++;
+			if (mainPlayer.character.chipPucrashed[i]) chipCount++;
 		}
 		if (chipCount >= 3) return 2;
 		return 1;
@@ -63,28 +71,28 @@ public class UpgradeArmorMenu : IMainMenu
 		int price = 3;
 		if (Global.level.isHyperDM())
 			price = 0;
-		return price + extraPrice(ArmorP.Body);
+		return price;
 	}
 
 	private int helmetPrice() {
 		int price = 1;
 		if (Global.level.isHyperDM())
 			price = 0;
-		return price + extraPrice(ArmorP.Helm);
+		return price;
 	}
 
 	private int bootsPrice() {
 		int price = 2;
 		if (Global.level.isHyperDM())
 			price = 0;
-		return price + extraPrice(ArmorP.Boots);
+		return price;
 	}
 
 	private int armsPrice() {
 				int price = 4;
 		if (Global.level.isHyperDM())
 			price = 0;
-		return price + extraPrice(ArmorP.Arm);
+		return price;
 	}
 
 	public void update()
@@ -137,7 +145,7 @@ public class UpgradeArmorMenu : IMainMenu
 		}
 		else
 		{
-			if (mainPlayer.hasGoldenArmor() || (mainPlayer.hasUltimateArmor() && !Global.level.isHyperMatch()))
+			if ((mainPlayer.hasUltimateArmor() && !Global.level.isHyperMatch()))
 			{
 				return;
 			}
@@ -167,12 +175,7 @@ public class UpgradeArmorMenu : IMainMenu
 						}
 					}
 					else if (mainPlayer.character != null) {
-						if  (mainPlayer.hasAllX3Armor() && !mainPlayer.hasChip(2)) {
-							mainPlayer.setChipNum(2, remove: false);
-							Global.playSound("ching");
-						} else if (xGame == 14 && !mainPlayer.character.hasOverclock(ArmorP.Helm)) {
-							tryPurchaseOverclock(ArmorP.Helm);
-						}
+						EquipUpgrade(ArmorP.Helm);
 					}
 				}
 				if (selectArrowPosY == 1)
@@ -199,12 +202,7 @@ public class UpgradeArmorMenu : IMainMenu
 						}
 					}
 					else if (mainPlayer.character != null) {
-						if (mainPlayer.hasAllX3Armor() && !mainPlayer.hasChip(1)) {
-							mainPlayer.setChipNum(1, remove: false);
-							Global.playSound("ching");
-						} else if (xGame == 14 && !mainPlayer.character.hasOverclock(ArmorP.Body)) {
-							tryPurchaseOverclock(ArmorP.Body);
-						}
+						EquipUpgrade(ArmorP.Body);
 					}
 				}
 				if (selectArrowPosY == 2)
@@ -231,12 +229,7 @@ public class UpgradeArmorMenu : IMainMenu
 						}
 					}
 					else if (mainPlayer.character != null) {
-						if (mainPlayer.hasAllX3Armor() && !mainPlayer.hasChip(3)) {
-							mainPlayer.setChipNum(3, remove: false);
-							Global.playSound("ching");
-						}  else if (xGame == 14 && !mainPlayer.character.hasOverclock(ArmorP.Arm)) {
-							tryPurchaseOverclock(ArmorP.Arm);
-						}
+						EquipUpgrade(ArmorP.Arm);
 					}
 				}
 				if (selectArrowPosY != 3)
@@ -265,12 +258,7 @@ public class UpgradeArmorMenu : IMainMenu
 					}
 				}
 				else if (mainPlayer.character != null) {
-					if (mainPlayer.hasAllX3Armor() && !mainPlayer.hasChip(0)) {
-						mainPlayer.setChipNum(0, remove: false);
-						Global.playSound("ching");
-					} else if (xGame == 14 && !mainPlayer.character.hasOverclock(ArmorP.Boots)) {
-						tryPurchaseOverclock(ArmorP.Boots);
-					}
+					EquipUpgrade(ArmorP.Boots);
 				}
 			}
 			else
@@ -305,7 +293,7 @@ public class UpgradeArmorMenu : IMainMenu
 				{
 					if (mainPlayer.hasAllX3Armor() && mainPlayer.hasChip(3))
 					{
-						mainPlayer.setChipNum(2, remove: true);
+						mainPlayer.setChipNum(3, remove: true);
 					}
 					else
 					{
@@ -517,16 +505,16 @@ public class UpgradeArmorMenu : IMainMenu
 		drawArmorDescription(XMenuStr.armorText[xGame,2], 2, ArmorP.Arm);
 		drawArmorDescription(XMenuStr.armorText[xGame,3], 3, ArmorP.Boots);
 
-		if (mainPlayer.hasChip(2)) {
+		if (mainPlayer.hasChip(ArmorP.Helm)) {
 				Global.sprites["menu_chip"].drawToHUD(0, 216f, defOptionPos[0].y);
 		}
-		if (mainPlayer.hasChip(3)) {
+		if (mainPlayer.hasChip(ArmorP.Body)) {
 				Global.sprites["menu_chip"].drawToHUD(0, 216f, defOptionPos[1].y);
 		}
-		if (mainPlayer.hasChip(1)) {
+		if (mainPlayer.hasChip(ArmorP.Arm)) {
 				Global.sprites["menu_chip"].drawToHUD(0, 182f, defOptionPos[2].y);
 		}
-		if (mainPlayer.hasChip(0)) {
+		if (mainPlayer.hasChip(ArmorP.Boots)) {
 				Global.sprites["menu_chip"].drawToHUD(0, 192f, defOptionPos[3].y);
 		}
 
@@ -626,8 +614,9 @@ public class UpgradeArmorMenu : IMainMenu
 		
 		string priceTag = "";
 		if (mainPlayer.character != null) {
-			if (hasChip) priceTag = " (Overclocked)";
-			else priceTag = " (" + overclockPrice() + " scrap)";
+			if (hasChip) priceTag = " (Enabled)";
+			else if (mainPlayer.character.chipPucrashed[(int)armor]) priceTag = " (Bought)";
+			else priceTag = " (" + chipPrice() + " scrap)";
 		}
 		Helpers.drawTextStd(TCat.Option, "ENHANCEMENT CHIP" + priceTag,
 			defOptionPos[option].x + 5f, defOptionPos[option].y + 11f,

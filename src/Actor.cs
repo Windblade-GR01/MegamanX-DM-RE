@@ -1343,6 +1343,11 @@ public class Actor : GameObject
 				args.Add((byte)(flag.pickedUpOnce ? 1 : 0));
 				args.Add((byte)(int)flag.timeDropped);
 			}
+			// Extra HyperDM flags.
+			if (this is Character chara) {
+				args.Add(chara.overclockByte());
+			}
+
 			Global.serverClient?.rpc(RPC.updateActor, args.ToArray());
 			lastPos = pos;
 			lastSpriteIndex = spriteIndex;

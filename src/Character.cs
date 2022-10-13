@@ -347,6 +347,8 @@ public class Character : Actor, IDamagable
 	
 	public float lastStandDamageStacks = 0;
 
+	private bool sharpnelSoundPlayedYet = false;
+
 	public const float frozenCastlePercent = 0.125f;
 
 	public const float speedDevilRunSpeed = 110f;
@@ -381,8 +383,8 @@ public class Character : Actor, IDamagable
 	}
 
 	public void overclockNetUpdate(byte arg) {
-		bool[] status = new bool[4];
-		new BitArray(new int[] { arg }).CopyTo(status, 0);
+		bool[] status = new bool[8];
+		new BitArray(new byte[] { arg }).CopyTo(status, 0);
 
 		for (int i = 0; i < 4; i++) {
 			if (status[i]) { overclockTime[i] = Int32.MaxValue; }
@@ -446,6 +448,8 @@ public class Character : Actor, IDamagable
 	public int totalChipHealAmount;
 
 	public const int maxTotalChipHealAmount = 32;
+
+	public bool[] chipPucrashed = new bool[4];
 
 	public bool stockedCharge;
 
@@ -833,6 +837,7 @@ public class Character : Actor, IDamagable
 		{
 			int index = player.weapon.index;
 			palette = xPaletteShader;
+			if (armorPiece >= 0) palette = xPaletteShaderSub[armorPiece];;
 
 			if (index >= 25)
 			{
@@ -842,12 +847,17 @@ public class Character : Actor, IDamagable
 			{
 				index = player.weapons[player.hyperChargeSlot].index;
 			}
+			if (player.hasAnyChip()) {
+				index = 26;
+				if (armorPiece >= 0 && player.hasChip(armorPiece)) {
+					index = 27;
+				}
+			}
 			if (hasAnyOverclock()) {
 				if (armorPiece >= 0 && hasOverclock((ArmorP)armorPiece)) {
-					palette = xPaletteShaderSub[armorPiece];
-					index = 27;
+					index = 29;
 				} else {
-					index = 26;
+					index = 28;
 				}
 			}
 			if (hasUltimateArmorBS.getValue())
@@ -1399,6 +1409,7 @@ public class Character : Actor, IDamagable
 		insideCharacter = false;
 		changedStateInFrame = false;
 		pushedByTornadoInFrame = false;
+		sharpnelSoundPlayedYet = false;
 		lastXDir = xDir;
 	}
 
@@ -1762,7 +1773,7 @@ public class Character : Actor, IDamagable
 			}
 		}
 		if (player.isVile && charState is not VileRevive) {
-			if (isLastStand) {
+			if (isLastStand && !Global.level.isHyperDM()) {
 				if (musicSource == null) addMusicSource("vile", getCenterPos(), moveWithActor: true);
 			} else {
 				destroyMusicSource();
@@ -3487,16 +3498,13 @@ public class Character : Actor, IDamagable
 		}
 
 		// Release Red Sharpnel on LastStand damage.
-		lastStandDamageStacks += damage; 
 		if (player.isVile && isLastStand && ownedByLocalPlayer
 			&& attacker != player && attacker != null
-			&& lastStandDamageStacks >= 3
 		) {
-			bool soundNotPlayedYet = true;
+			lastStandDamageStacks += damage; 
 			while(lastStandDamageStacks >= 3) {
 				lastStandDamageStacks -= 3;
-				releaseSharpnel(1, 0, soundNotPlayedYet);
-				soundNotPlayedYet = false;
+				releaseSharpnel(1, 0);
 			}
 		}
 
@@ -3521,11 +3529,12 @@ public class Character : Actor, IDamagable
 	public int getScrapModifier()
 	{
 		int modifier = 1;
+		if (Global.level.isHyperDM()) { return modifier; }
 		if (player.maxHealth >= 24f && isHyperSigmaBS.getValue())
 		{
 			modifier = 2;
 		}
-		if (isCCImmuneHyperMode() || hasUltimateArmorBS.getValue() || hasAnyOverclock())
+		if (isCCImmuneHyperMode() || hasUltimateArmorBS.getValue())
 		{
 			modifier *= 3;
 		}
@@ -3680,6 +3689,10 @@ public class Character : Actor, IDamagable
 		{
 			factor = 2f;
 		}
+		if (player.isVile && isLastStand)
+		{
+			factor = 2f;
+		}
 		chargeTime += Global.spf * factor;
 	}
 
@@ -3766,9 +3779,12 @@ public class Character : Actor, IDamagable
 		{
 			player.setUltimateArmor(addOrRemove: false);
 		}
-		if (player.isX && player.hasGoldenArmor())
-		{
-			player.setGoldenArmor(addOrRemove: false);
+		if (player.isX && player.hasAllX3Armor()) {
+			for (int i = 0; i < 4; i++) {
+				if (player.hasChip(i)) {
+					player.setChipNum(i, remove: true);
+				}
+			}
 		}
 		head?.explode();
 		leftHand?.destroySelf();
@@ -6243,16 +6259,16 @@ public class Character : Actor, IDamagable
 		return player.frozenCastle;
 	}
 
-	public void releaseSharpnel(byte type, byte hitTime, bool sound) {
+	public void releaseSharpnel(byte type, byte hitTime) {
 		Actor enemyPos = null; 
 		if (type != 0) {
-			enemyPos = Global.level.getClosestTarget(new Point (pos.x, pos.y -23), player.alliance, checkWalls: false, 110);
+			enemyPos = Global.level.getClosestTarget(new Point (pos.x, pos.y -23), player.alliance, checkWalls: false, 80);
 		}
 
 		Point spawnPoint;
 		if (enemyPos != null) {
 			spawnPoint.x = enemyPos.pos.x + Helpers.randomRange(-12, 12);
-			spawnPoint.y = enemyPos.pos.y + Helpers.randomRange(-38, -25);
+			spawnPoint.y = enemyPos.pos.y + Helpers.randomRange(-38, -10);
 		}
 		else {
 			spawnPoint = new Point(
@@ -6261,9 +6277,10 @@ public class Character : Actor, IDamagable
 			);
 		}
 		new VileSharpnel(spawnPoint, type, hitTime, player, lastStandSharpnelNum, player.getNextActorNetId(), sendRpc: true);
-		if (sound)
+		if (sharpnelSoundPlayedYet == false) {
 			playSound("explosion", sendRpc: true);
-
+			sharpnelSoundPlayedYet = true;
+		}
 		lastStandSharpnelNum++;
 		if (lastStandSharpnelNum > 20)
 			lastStandSharpnelNum = 0;
@@ -6288,7 +6305,7 @@ public class Character : Actor, IDamagable
 				lastStandDamageCooldown += Global.spf;
 			if (lastStandDamageCooldown > lastStandTimer) {
 				lastStandDamageCooldown = -lastStandTimer;
-				releaseSharpnel(0, 1, true);
+				releaseSharpnel(0, 1);
 				applyDamage(null, null, 1f, null);
 			}
 		}
@@ -6303,11 +6320,13 @@ public class Character : Actor, IDamagable
 			usedAmmoLastFrame = false;
 		}
 		else if ((isLastStand || !isShootingLongshotGizmo) && !isShootingVulcan)
-		{
-			player.vileAmmo += Global.spf * 15f;
-
-			if (isLastStand && !isShootingLongshotGizmo)
-				player.vileAmmo += Global.spf * 10f;
+		{	
+			if (!isShootingLongshotGizmo) {
+				player.vileAmmo += Global.spf * 15f;
+				if (isLastStand) player.vileAmmo += Global.spf * 5f;
+			} else if (isLastStand) {
+				player.vileAmmo += Global.spf;
+			}
 
 			if (player.vileAmmo > player.vileMaxAmmo)
 			{

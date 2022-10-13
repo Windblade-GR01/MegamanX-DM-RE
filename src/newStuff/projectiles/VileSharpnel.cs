@@ -9,7 +9,7 @@ public class VileSharpnel : Projectile {
 			damager.flinch = 0;
 		} else if (type == 2) {
 			damager.flinch = hitTime;
-			damager.damage = 0;
+			damager.damage = 0.125f;
 		}
 		reflectable = false;
 		maxTime = 16f / 60f;
@@ -27,8 +27,8 @@ public class VileSharpnel : Projectile {
 
 	private static string getSpr(byte type) {
 		return type switch {
-			1 => "vile_proj_sharpnel_red",
-			2 => "vile_proj_sharpnel_blue",
+			2 => "vile_proj_sharpnel_red",
+			1 => "vile_proj_sharpnel_blue",
 			_ => "vile_proj_sharpnel"
 		};
 	}

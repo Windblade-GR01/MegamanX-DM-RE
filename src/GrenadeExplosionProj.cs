@@ -99,10 +99,10 @@ public class GrenadeExplosionProj : Projectile
 			{
 				character.xSwingVel += dirTo.x * 10f * distFactor;
 				float damage = damager.damage;
-				if (character.isWhiteAxl())
+				/*if (character.isWhiteAxl())
 				{
 					damage = 0f;
-				}
+				}*/
 				return new DamagerMessage
 				{
 					damage = damage,

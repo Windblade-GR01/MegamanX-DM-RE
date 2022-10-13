@@ -633,7 +633,7 @@ public class Sprite
 					extraW = 5f;
 				}
 			}
-			List<Shader> x3ArmShaders = new List<Shader>(armors[3] == 14 ? armorShaders[3] : shaders);
+			List<Shader> x3ArmShaders = new List<Shader>(armorShaders[3]);
 			if (armors[3] == 3 && hyperBusterReady && Global.isOnFrameCycle(5) && Global.shaders.ContainsKey("hit"))
 			{
 				x3ArmShaders.Add(Global.shaders["hit"]);
@@ -647,7 +647,7 @@ public class Sprite
 					x + frameOffsetX, y + frameOffsetY - 1,
 					zIndex, cx, cy, xDirArg, yDirArg,
 					angle, alpha,
-					armors[2] == 14 ? armorShaders[2] : shaders
+					armorShaders[2]
 				);
 			}
 			if (armors[0] > 0 && armors[0] < 15)
@@ -659,7 +659,7 @@ public class Sprite
 					x + frameOffsetX, y + frameOffsetY,
 					zIndex, cx, cy, xDirArg, yDirArg,
 					angle, alpha,
-					armors[0] == 14 ? armorShaders[0] : shaders
+					armorShaders[0]
 				);
 			}
 			if (armors[1] > 0 && armors[1] < 15)
@@ -672,7 +672,7 @@ public class Sprite
 					zIndex, cx, cy,
 					xDirArg, yDirArg,
 					angle, alpha,
-					armors[1] == 14 ? armorShaders[1] : shaders
+					armorShaders[1]
 				);
 			}
 			if (armors[3] > 0 && armors[3] < 15)

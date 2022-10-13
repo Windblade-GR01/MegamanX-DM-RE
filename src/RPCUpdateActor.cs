@@ -282,6 +282,10 @@ public class RPCUpdateActor : RPC
 			}
 			actor.lastNetUpdate = Global.time;
 		}
+		if (actor is Character chara) {
+			byte overclockStatus = arguments[i++];
+			chara.overclockNetUpdate(overclockStatus);
+		}
 		if (actor == null)
 		{
 			int? playerId = Player.getPlayerIdFromCharNetId(netId);
