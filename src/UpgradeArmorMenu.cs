@@ -637,12 +637,12 @@ public class UpgradeArmorMenu : IMainMenu
 
 		string priceTag = "";
 		if (mainPlayer.character != null) {
-			if (hasOverclock) priceTag = " (Overclocked)";
+			if (hasOverclock) priceTag = " (Fused)";
 			else if (mainPlayer.character.overclockTime[(int)armor] > 0)
 				priceTag = " (Cooldown: " + mainPlayer.character.overclockTime[(int)armor].ToString("00.0") + "s)";
 			else priceTag = " (" + overclockPrice() + " scrap)";
 		}
-		Helpers.drawTextStd(TCat.Option, "Overclock" + priceTag,
+		Helpers.drawTextStd(TCat.Option, "DNA Soul" + priceTag,
 			defOptionPos[option].x + 5f, defOptionPos[option].y + offset,
 			Alignment.Left, outline: true,
 			18u, color,

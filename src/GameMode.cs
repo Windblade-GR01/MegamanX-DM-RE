@@ -612,7 +612,10 @@ public class GameMode
 				DrawWrappers.DrawCircle(charPos.x, charPos.y, p.zoomRange, filled: false, Color.Red, 1f, 1000000L, isWorldPos: true, Color.Red, 250u);
 				if (!c.isZoomingIn && !c.isZoomingOut)
 				{
-					DrawWrappers.DrawText(MathF.Round(c.zoomCharge * 100f) + "%", cursorPos.x + 5f, cursorPos.y + 5f, Alignment.Left, outline: true, 0.75f / (float)Global.viewSize, Color.White, Color.Black, Text.Styles.Regular, 1f, isWorldPos: false, 1000000L);
+					DrawWrappers.DrawText(MathF.Round(c.zoomCharge * 100f) + "%",
+					cursorPos.x + 5f, cursorPos.y + 5f,
+					Alignment.Left, outline: true, 0.75f / (float)Global.viewSize,
+					Color.White, Color.Black, Text.Styles.Regular, 1f, isWorldPos: false, 1000000L);
 				}
 				Helpers.decrementTime(ref flashCooldown);
 				if (c.renderEffects.ContainsKey(RenderEffectType.Hit) && flashTime == 0f && flashCooldown == 0f)
@@ -642,11 +645,20 @@ public class GameMode
 			if (!Global.level.is1v1())
 			{
 				Global.sprites["hud_scrap"].drawToHUD(0, 4f, 138f);
-				Helpers.drawTextStd(TCat.HUD, "x" + Global.level.mainPlayer.scrap, 17f, 140f, Alignment.Left, outline: true, 24u);
+				Helpers.drawTextStd(TCat.HUD, "x" + Global.level.mainPlayer.scrap, 17f, 139, Alignment.Left, outline: true, 32u);
 			}
 			if (level.mainPlayer.weapons.Count > 1)
 			{
 				drawWeaponSwitchHUD();
+			}
+			if (mainPlayer.character != null && mainPlayer.isAxl && mainPlayer.axlBulletType != 0) {
+				Global.sprites["nhud_axl_ammo"].drawToHUD(0, 4f, 151f);
+				Helpers.drawTextStd(TCat.HUD, "x" + mainPlayer.axlBulletAmmo[mainPlayer.axlBulletType],
+					17f, 152f,
+
+					Alignment.Left, outline: true,
+					32u
+				);
 			}
 		}
 		if (!Global.level.is1v1())

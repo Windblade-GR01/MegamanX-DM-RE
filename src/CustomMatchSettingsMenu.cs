@@ -41,7 +41,7 @@ public class CustomMatchSettingsMenu : IMainMenu
 		}));
 		menuOptions.Add(new MenuOption(30, currentY += 10, delegate
 		{
-			Helpers.menuLeftRightInc(ref savedMatchSettings.customMatchSettings.startScrap, 0, 9999, wrap: true);
+			Helpers.menuLeftRightInc(ref savedMatchSettings.customMatchSettings.startScrap, 0, Global.maxScrap, wrap: true);
 		}, delegate(Point pos, int index)
 		{
 			string textStr9 = "Start scrap: " + savedMatchSettings.customMatchSettings.startScrap;

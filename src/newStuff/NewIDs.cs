@@ -3,6 +3,7 @@ namespace MMXOnline;
 public enum NewWeaponIds {
 	MegaCrush = 200,
 	EnemyTracer,
+	Gadoken,
 	vileSharpnel = 248
 }
 
@@ -11,5 +12,7 @@ public enum NewProjIds {
 	MegaCrush = 1100,
 	MegaCrushOverclock,
 	EnemyTracer,
-	EnemyTracerOverclock
+	EnemyTracerOverclock,
+	Gadoken,
+	GadokenOverclock,	
 } 

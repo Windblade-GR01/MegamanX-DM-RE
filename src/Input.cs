@@ -631,11 +631,10 @@ public class Input
 		return true;
 	}
 
-	public bool checkDragonPunch(Player player, int xDir, string triggerBtn)
+	public bool checkDragonPunch(Player player, string triggerBtn)
 	{
-		if (xDir == -1)
-		{
-			return checkShoryukenHelper("left", player, triggerBtn);
+		if (!checkShoryukenHelper("left", player, triggerBtn)) {
+			return false;
 		}
 		return checkShoryukenHelper("right", player, triggerBtn);
 	}

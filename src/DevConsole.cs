@@ -185,7 +185,7 @@ public class DevConsole
 	{
 		if (args[0] == "max")
 		{
-			args[0] = "9999";
+			args[0] = Global.maxScrap.ToString();
 		}
 		int scrap = int.Parse(args[0]);
 		Global.level.mainPlayer.scrap = scrap;

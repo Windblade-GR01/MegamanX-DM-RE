@@ -6,6 +6,7 @@ namespace MMXOnline;
 
 public class MegaCrush : Weapon {
 	public static float stunTime = 1.5f;
+	public static float stunTimeOverclock = 2.5f;
 
 	public MegaCrush() {
 		shootSounds = new List<string> { "gigaCrush", "gigaCrush", "gigaCrush", "gigaCrush" };

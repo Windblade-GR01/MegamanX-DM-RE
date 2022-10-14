@@ -227,13 +227,19 @@ public class Damager
 				damagerMessage = onStunShotDamage(MegaCrush.stunTime, false, damagable, owner);
 				break;
 			case (int)NewProjIds.MegaCrushOverclock:
-				damagerMessage = onStunShotDamage(MegaCrush.stunTime*2, false, damagable, owner);
+				damagerMessage = onStunShotDamage(MegaCrush.stunTimeOverclock, false, damagable, owner);
 				break;
 			case (int)NewProjIds.EnemyTracer:
 				damagerMessage = onTracerDamage(false, damagable, owner);
 				break;
 			case (int)NewProjIds.EnemyTracerOverclock:
 				damagerMessage = onTracerDamage(true, damagable, owner);
+				break;
+			case (int)NewProjIds.Gadoken:
+				damagerMessage = onStunShotDamage(Gadoken.stunTime, false, damagable, owner);
+				break;
+			case (int)NewProjIds.GadokenOverclock:
+				damagerMessage = onStunShotDamage(Gadoken.stunTimeOverclock, false, damagable, owner);
 				break;
 			}
 			if (damagerMessage != null && damagerMessage.flinch.HasValue)

@@ -28,6 +28,10 @@ public class Player
 
 	public int[] axlBulletAmmo = new int[7];
 
+	public int[] axlBulletAmmoPerShot = {1, 1, 5, 2, 1, 1, 2};
+
+	public int axlBulletDefaultAmmo = 96;
+
 	public int lastDNACoreIndex;
 
 	public DNACore lastDNACore;
@@ -526,6 +530,9 @@ public class Player
 		set
 		{
 			charScrap[isDisguisedAxl ? 3 : charNum] = value;
+			if (charScrap[isDisguisedAxl ? 3 : charNum] > Global.maxScrap) {
+				charScrap[isDisguisedAxl ? 3 : charNum] = Global.maxScrap;
+			}
 		}
 	}
 
@@ -861,7 +868,7 @@ public class Player
 	{
 		if (Global.level.levelData.isTraining() || Global.anyQuickStart)
 		{
-			return 9999;
+			return Global.maxScrap;
 		}
 		if (Global.level?.server?.customMatchSettings != null)
 		{
@@ -1450,7 +1457,7 @@ public class Player
 			if (Global.level.isHyperMatch())
 			{
 				if (!isX && Global.level.isHyper1v1()) {
-					scrap = 9999;
+					scrap = Global.maxScrap;
 				}
 				if (isX)
 				{
@@ -1658,6 +1665,15 @@ public class Player
 		if (bodyArmorNum > 0 && bootsArmorNum > 0 && armArmorNum > 0)
 		{
 			return helmetArmorNum > 0;
+		}
+		return false;
+	}
+
+	public bool hasAllArmor(ArmorID armor) {
+		if (bodyArmorNum == (int)armor && bootsArmorNum == (int)armor
+		&& armArmorNum == (int)armor && helmetArmorNum == (int)armor
+		) {
+			return true;
 		}
 		return false;
 	}
@@ -2103,14 +2119,14 @@ public class Player
 		{
 			return;
 		}
-		if (isAxl)
+		/*if (isAxl)
 		{
 			axlBulletTypeBought[6] = false;
 			if (axlBulletType == 6)
 			{
 				axlBulletType = 0;
 			}
-		}
+		}*/
 		if (isZero && awakenedScrapEnd.HasValue && scrap >= awakenedScrapEnd)
 		{
 			scrap = awakenedScrapEnd.Value;
@@ -2544,14 +2560,22 @@ public class Player
 
 	public bool hasAnyArmorEquipped()
 	{
-		if (helmetArmorNum == 0
-			&& bodyArmorNum == 0
-			&& armArmorNum == 0
-			&& bootsArmorNum == 0
+		if (helmetArmorNum == 0 && bodyArmorNum == 0
+			&& armArmorNum == 0 && bootsArmorNum == 0
 		) {
 			return false;
 		}
 		return true;
+	}
+
+	public bool hasAnyArmorEquipped(ArmorID armor)
+	{
+		if (helmetArmorNum == (int)armor || bodyArmorNum == (int)armor
+			|| armArmorNum == (int)armor || bootsArmorNum == (int)armor
+		) {
+			return true;
+		}
+		return false;
 	}
 
 	public void press(string inputMapping)

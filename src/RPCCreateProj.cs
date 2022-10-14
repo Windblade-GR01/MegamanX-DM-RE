@@ -504,6 +504,10 @@ public class RPCCreateProj : RPC
 			return new EnemyTracerProj(false ,new EnemyTracer(), pos, xDir, player, netID);
 		} else if (projId == (int)NewProjIds.EnemyTracerOverclock) {
 			return new EnemyTracerProj(false ,new EnemyTracer(), pos, xDir, player, netID);
+		} else if (projId == (int)NewProjIds.Gadoken) {
+			return new GadokenProj(false , Gadoken.defaultObj, pos, xDir, player, netID);
+		} else if (projId == (int)NewProjIds.GadokenOverclock) {
+			return new GadokenProj(true , Gadoken.defaultObj, pos, xDir, player, netID);
 		}
 		return null;
 	}

@@ -848,12 +848,13 @@ public class Character : Actor, IDamagable
 				index = player.weapons[player.hyperChargeSlot].index;
 			}
 			if (player.hasAnyChip()) {
-				index = 26;
 				if (armorPiece >= 0 && player.hasChip(armorPiece)) {
 					index = 27;
+				} else if (armorPiece == -1) {
+					index = 26;
 				}
 			}
-			if (hasAnyOverclock()) {
+			if (hasAnyOverclock() && player.hasAnyArmorEquipped(ArmorID.Xtreme)) {
 				if (armorPiece >= 0 && hasOverclock((ArmorP)armorPiece)) {
 					index = 29;
 				} else {
@@ -866,7 +867,9 @@ public class Character : Actor, IDamagable
 			}
 			if (player.hasGoldenArmor())
 			{
-				index = 25;
+				if (armorPiece >= 0 || (armorPiece == -1 && (index >= 25 || index == 0))) {
+					index = 25;
+				}
 			}
 			if (!isCStingInvisible())
 			{

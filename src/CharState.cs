@@ -413,16 +413,39 @@ public class CharState
 			{
 				return;
 			}
-			if (player.isX && !character.isInvulnerableAttack() && character.chargedRollingShieldProj == null && !character.isInvisibleBS.getValue() && !Global.level.is1v1() && (player.hasAllItems() || player.scrap >= 3) && player.hasArmArmor(1) && player.hasBootsArmor(1) && player.hasHelmetArmor(1) && player.hasBodyArmor(1) && character.hadoukenCooldownTime == 0f && player.weapon is Buster && player.input.checkQCF(player, "shoot") && player.health >= player.maxHealth)
-			{
+			
+			bool usedQCF = false;
+			bool usedDP = false;
+			if (player.isX) {
+				usedQCF = player.input.checkQCF(player, "shoot");
+				usedDP = player.input.checkDragonPunch(player, "shoot");
+			}
+
+
+			if (player.isX && player.hasAllArmor(ArmorID.Xtreme) && usedQCF
+			&& !character.isInvisibleBS.getValue()
+			) {
+				character.changeState(new GadokenState(), true); 
+			}
+
+			if (player.isX && !character.isInvulnerableAttack() && character.chargedRollingShieldProj == null
+			&& !character.isInvisibleBS.getValue() && !Global.level.is1v1()
+			&& (player.hasAllItems() || player.scrap >= 3) && player.hasAllArmor(ArmorID.Ligth)
+			&& character.hadoukenCooldownTime == 0f && player.weapon is Buster && usedQCF
+			&& player.health >= player.maxHealth
+			) {
 				if (!player.hasAllItems())
 				{
 					player.scrap -= 3;
 				}
 				character.changeState(new Hadouken(), forceChange: true);
 			}
-			else if (player.isX && !character.isInvulnerableAttack() && character.chargedRollingShieldProj == null && !character.isInvisibleBS.getValue() && !Global.level.is1v1() && (player.hasAllItems() || player.scrap >= 3) && player.hasArmArmor(2) && player.hasBootsArmor(2) && player.hasHelmetArmor(2) && player.hasBodyArmor(2) && character.shoryukenCooldownTime == 0f && player.weapon is Buster && player.input.checkDragonPunch(player, character.xDir, "shoot") && player.health >= player.maxHealth)
-			{
+			else if (player.isX && !character.isInvulnerableAttack() && character.chargedRollingShieldProj == null
+			&& !character.isInvisibleBS.getValue() && !Global.level.is1v1()
+			&& (player.hasAllItems() || player.scrap >= 3) && player.hasAllArmor(ArmorID.Giga)
+			&& character.shoryukenCooldownTime == 0f && player.weapon is Buster && usedDP
+			&& player.health >= player.maxHealth
+			) {
 				if (!player.hasAllItems())
 				{
 					player.scrap -= 3;

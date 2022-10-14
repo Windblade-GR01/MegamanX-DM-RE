@@ -198,4 +198,9 @@ public class AxlBullet : AxlWeapon
 			RPC.axlShoot.sendRpc(player.id, bullet.projId, netId, bulletPos, xDir, angle);
 		}
 	}
+
+	public override void axlShoot(Player player, AxlBulletType bulletType = 0, int? chargeLevel = null) {
+		base.axlShoot(player, bulletType, chargeLevel);
+		axlUseAmmo(player);
+	}
 }
