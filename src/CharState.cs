@@ -238,7 +238,9 @@ public class CharState
 			bool usedDP = player.input.checkDragonPunch(player, player.character.xDir, "shoot"); ;
 
 			if (character.grounded) {
-				if (usedQCF && player.hasAllArmor(ArmorID.Xtreme) && !character.isInvisibleBS.getValue()) {
+				if (usedQCF && character.hadoukenCooldownTime == 0f
+					&& player.hasAllArmor(ArmorID.Xtreme) && !character.isInvisibleBS.getValue()
+				) {
 					character.changeState(new GadokenState(), true);
 				}
 

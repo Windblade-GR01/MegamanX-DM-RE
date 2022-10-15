@@ -327,7 +327,7 @@ public class EnemyTracer : Weapon {
 
 	public override void getProjectile(Point pos, int xDir, Player player, float chargeLevel, ushort netProjId) {
 		if (player?.character != null && player.character.ownedByLocalPlayer) {
-			player.character.scannerCooldown = 1f;
+			player.character.scannerCooldown = 1.5f;
 			player.character.playSound("itemTracer", forcePlay: false, sendRpc: true);
 			new EnemyTracerProj(player.character.hasOverclock(ArmorP.Helm) ,this, pos, xDir, player, netProjId, rpc: true);
 		}

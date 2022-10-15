@@ -400,7 +400,6 @@ public class Character : Actor, IDamagable
 	public void overclockNetUpdate(byte armor, byte blink) {
 		bool[] status = new bool[8];
 		new BitArray(new byte[] { armor }).CopyTo(status, 0);
-		new BitArray(new byte[] { blink }).CopyTo(status, 0);
 
 		for (int i = 0; i < 4; i++) {
 			if (status[i]) { overclockTime[i] = Int32.MaxValue; }
@@ -481,9 +480,13 @@ public class Character : Actor, IDamagable
 
 	public float maxHadoukenCooldownTime = 1f;
 
+	public float maxGadoukenCooldownTime = 1f;
+
 	public float shoryukenCooldownTime;
 
 	public float maxShoryukenCooldownTime = 1f;
+
+	public float maxKoryukenCooldownTime = 1f;
 
 	public Shader xPaletteShader;
 
@@ -883,7 +886,7 @@ public class Character : Actor, IDamagable
 
 				if (armorPiece >= 0 && hasOverclock((ArmorP)armorPiece)) {
 					index = targetColor+1;
-				} else {
+				} else if (index >= 25 || index == 0) {
 					index = targetColor;
 				}
 			}
