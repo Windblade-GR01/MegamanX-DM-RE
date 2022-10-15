@@ -55,6 +55,10 @@ public class Character : Actor, IDamagable
 
 	public float netSubtankHealAmount;
 
+	public float subTankCooldown;
+
+	public const float subTankCooldownMax = 3f;
+
 	public bool playHealSound;
 
 	public float healTime;
@@ -1480,6 +1484,8 @@ public class Character : Actor, IDamagable
 	{
 		Helpers.decrementTime(ref limboRACheckCooldown);
 		Helpers.decrementTime(ref dropFlagCooldown);
+		Helpers.decrementTime(ref subTankCooldown);
+
 		if (flag != null)
 		{
 			if (MathF.Abs(xPushVel) > 75f)

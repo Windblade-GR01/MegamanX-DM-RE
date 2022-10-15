@@ -19,9 +19,10 @@ public class Die : CharState
 	{
 		base.onEnter(oldState);
 
-		if (character.ownedByLocalPlayer)
+		if (character.ownedByLocalPlayer) {
 			isLastStand = character.isLastStand;
-
+		}
+		
 		character.useGravity = false;
 		character.stopMoving();
 		character.stopCharge();

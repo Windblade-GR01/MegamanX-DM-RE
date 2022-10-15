@@ -283,9 +283,12 @@ public class Damager
 				weakness = true;
 				flinch = 26;
 			}
-			if (damage > 0 && damagable is Character character1 && character1.scannerDamageStacks > 0) {
-				character1.scannerDamageStacks -= 1;
-				damage += 1;
+			if (damage > 0 && damagable is Character chara && damagable != owner) {
+				if (chara.scannerDamageStacks > 0) {
+					chara.scannerDamageStacks -= 1;
+					damage += 1;
+				}
+				chara.subTankCooldown = Character.subTankCooldownMax;
 			}
 		}
 		bool spiked = false;

@@ -67,7 +67,7 @@ public class RPCPlayerToggle : RPC
 				player.reviveVileNonOwner();
 				break;
 			case RPCToggleType.ResistDeathVile:
-				player.reviveVileNonOwner();
+				player.resistDeathVileNonOwner();
 				break;
 			case RPCToggleType.ReviveX:
 				player.reviveXNonOwner();

@@ -65,11 +65,13 @@ public class Hurt : CharState
 		}
 		// Release Blue Sharpnel on LastStand flinch.
 		if (player.isVile && player.character.isLastStand && character.ownedByLocalPlayer) {
-			byte hitTime = 1;
+			byte hitTime = 0;
 			if (!isMiniFlinch() && baseFlinchFrames > 2) {
-				hitTime = (byte)System.Math.Ceiling(baseFlinchFrames / 2.0);
+				hitTime = (byte)System.Math.Floor(baseFlinchFrames / 2.0);
 			}
-			player.character.releaseSharpnel(2, hitTime);
+			if (hitTime > 0) {
+				player.character.releaseSharpnel(2, hitTime);
+			}
 		}
 	}
 

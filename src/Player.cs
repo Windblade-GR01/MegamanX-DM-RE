@@ -1984,7 +1984,7 @@ public class Player
 			weapons.Add(new MechMenuWeapon());
 		}
 		character.changeState(new VileRevive(), forceChange: true);
-		RPC.playerToggle.sendRpc(id, RPCToggleType.ResistDeathVile);
+		RPC.playerToggle.sendRpc(id, RPCToggleType.ReviveVile);
 	}
 
 	public void reviveVileNonOwner()
@@ -1998,7 +1998,7 @@ public class Player
 			explodeDieEffect.destroySelf();
 			explodeDieEffect = null;
 		}
-		character.changeState(new ResistDeathVile(), forceChange: true);
+		character.changeState(new VileRevive(), forceChange: true);
 	}
 
 	public void resistDeathVile()
@@ -2015,7 +2015,7 @@ public class Player
 		}
 		limboChar = null;
 		character.changeState(new ResistDeathVile(), forceChange: true);
-		RPC.playerToggle.sendRpc(id, RPCToggleType.ReviveVile);
+		RPC.playerToggle.sendRpc(id, RPCToggleType.ResistDeathVile);
 	}
 
 	public void resistDeathVileNonOwner()
@@ -2028,7 +2028,7 @@ public class Player
 			explodeDieEffect.destroySelf();
 			explodeDieEffect = null;
 		}
-		character.changeState(new VileRevive(), forceChange: true);
+		character.changeState(new ResistDeathVile(), forceChange: true);
 	}
 
 	public void reviveSigma()
@@ -2895,6 +2895,8 @@ public class Player
 			return false;
 		}
 		if (character.isLastStand)
+			return false;
+		if (character.subTankCooldown > 0)
 			return false;
 		return true;
 	}
