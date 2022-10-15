@@ -947,7 +947,7 @@ public class Helpers
 		}
 		if (!string.IsNullOrEmpty(myDocumentsPath))
 		{
-			string fullPath = myDocumentsPath + "/MMXOD/";
+			string fullPath = myDocumentsPath + "/MMXOD_HDM/";
 			if (Directory.Exists(fullPath))
 			{
 				return fullPath;

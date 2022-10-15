@@ -60,15 +60,15 @@ public class UpgradeMenu : IMainMenu
 	{
 		return Global.level.mainPlayer.heartTanks switch
 		{
-			0 => 2, 
-			1 => 2, 
-			2 => 2, 
-			3 => 2, 
-			4 => 2, 
-			5 => 2, 
-			6 => 2, 
-			7 => 2, 
-			_ => 2, 
+			0 => 1, 
+			1 => 1, 
+			2 => 1, 
+			3 => 1, 
+			4 => 1, 
+			5 => 1, 
+			6 => 1, 
+			7 => 1, 
+			_ => 1, 
 		};
 	}
 
@@ -147,7 +147,9 @@ public class UpgradeMenu : IMainMenu
 		{
 			if (selectArrowPosY == 0)
 			{
-				if (mainPlayer.heartTanks < 8 && mainPlayer.scrap >= getHeartTankCost())
+				if (mainPlayer.character != null && mainPlayer.health > 0
+					&& mainPlayer.heartTanks < 8 && mainPlayer.scrap >= getHeartTankCost()
+				)
 				{
 					mainPlayer.scrap -= getHeartTankCost();
 					mainPlayer.heartTanks++;

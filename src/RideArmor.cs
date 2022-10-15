@@ -104,7 +104,7 @@ public class RideArmor : Actor, IDamagable
 		{
 			maxHealth = 32f;
 		}
-		if (raNum == 4)
+		if (raNum == 4 && !Global.level.isHyperDM())
 		{
 			goliathHealth = 32f;
 		}

@@ -109,6 +109,8 @@ public class Options
 
 	public bool showRollCooldown;
 
+	public bool smallBars;
+
 	public AxlLoadout axlLoadout = new AxlLoadout();
 
 	public int sigmaWeaponSlot;

@@ -1423,6 +1423,7 @@ public class Player
 		{
 			RPC.spawnCharacter.sendRpc(pos, xDir, id, charNetId);
 		}
+		heartTanks = getStartHeartTanks();
 		if (Global.level.gameMode.isTeamMode)
 		{
 			alliance = newAlliance;
@@ -1796,10 +1797,8 @@ public class Player
 	{
 		Character obj = character;
 		if (!Global.level.isHyperDM())
-		if ((obj != null && obj.isCCImmuneHyperMode()) ||
-			(character != null && character.rideArmor != null && character.charState is InRideArmor
-				&& character.rideArmor.raNum == 4)
-			|| (isX && hasUltimateArmor())
+		if (obj == null || obj.isCCImmuneHyperMode()
+			|| (obj.charState is InRideArmor && obj.rideArmor.raNum == 4)
 			|| Global.level.is1v1()
 		) {
 			return;
@@ -1815,7 +1814,10 @@ public class Player
 		}
 		if (isX) {
 			fillSubtank(4f);
-			if (hasUltimateArmor()) fillSubtank(4f);
+			if (hasUltimateArmor()) {
+				fillSubtank(4f);
+				return;
+			}
 		}
 		if (Global.level.isElimination())
 		{
@@ -2437,8 +2439,8 @@ public class Player
 		if (addOrRemove)
 		{
 			ultimateArmor = true;
-			addNovaStrike();
-			weapons.FirstOrDefault((Weapon w) => w is Buster);
+			if (!Global.level.isHyperDM()) addNovaStrike();
+			//weapons.FirstOrDefault((Weapon w) => w is Buster);
 		}
 		else
 		{
@@ -2449,7 +2451,9 @@ public class Player
 	public bool hasUltimateArmor()
 	{
 		if (Global.level.isHyperMatch()) {
-			if (bodyArmorNum != 14 && helmetArmorNum != 14 && bootsArmorNum != 14 && armArmorNum != 14) {
+			if (bodyArmorNum != 14 && helmetArmorNum != 14 && bootsArmorNum != 14 && armArmorNum != 14
+				&& !hasChip(0) && !hasChip(1) && !hasChip(2) && !hasChip(3)
+			) {
 				return true;
 			}
 			return false;
@@ -3254,9 +3258,10 @@ public class Player
 
 	public void configureWeapons()
 	{
-		weapons?.Find((Weapon w) => w is GigaCrush);
-		weapons?.Find((Weapon w) => w is MegaCrush);
-		weapons?.Find((Weapon w) => w is HyperBuster);
+		//weapons?.Find((Weapon w) => w is GigaCrush);
+		//weapons?.Find((Weapon w) => w is MegaCrush);
+		//weapons?.Find((Weapon w) => w is HyperBuster);
+		//weapons?.Find((Weapon w) => w is NovaStrike);
 		List<Weapon> oldWeapons = weapons;
 		weapons = new List<Weapon>();
 		if (ownedByLocalPlayer)
@@ -3554,6 +3559,16 @@ public class Player
 			weapons.Add(new NovaStrike(this));
 		}
 	}
+
+	public void removeNovaStrike()
+	{
+		if (weapon is NovaStrike)
+		{
+			weaponSlot = 0;
+		}
+		weapons.RemoveAll((Weapon w) => w is NovaStrike);
+	}
+
 
 	public void removeHyperCharge()
 	{

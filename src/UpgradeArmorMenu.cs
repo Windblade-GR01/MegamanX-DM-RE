@@ -59,6 +59,7 @@ public class UpgradeArmorMenu : IMainMenu
 	}
 
 	private int chipPrice() {
+		if (Global.level.isHyperDM()) { return 0; }
 		int chipCount = 0;
 		for (int i = 0; i < 4; i++) {
 			if (mainPlayer.character.chipPucrashed[i]) chipCount++;
@@ -177,6 +178,7 @@ public class UpgradeArmorMenu : IMainMenu
 					else if (mainPlayer.character != null) {
 						EquipUpgrade(ArmorP.Helm);
 					}
+					extraArmorChecks(mainPlayer, xGame);
 				}
 				if (selectArrowPosY == 1)
 				{
@@ -204,6 +206,7 @@ public class UpgradeArmorMenu : IMainMenu
 					else if (mainPlayer.character != null) {
 						EquipUpgrade(ArmorP.Body);
 					}
+					extraArmorChecks(mainPlayer, xGame);
 				}
 				if (selectArrowPosY == 2)
 				{
@@ -231,6 +234,7 @@ public class UpgradeArmorMenu : IMainMenu
 					else if (mainPlayer.character != null) {
 						EquipUpgrade(ArmorP.Arm);
 					}
+					extraArmorChecks(mainPlayer, xGame);
 				}
 				if (selectArrowPosY != 3)
 				{
@@ -260,6 +264,7 @@ public class UpgradeArmorMenu : IMainMenu
 				else if (mainPlayer.character != null) {
 					EquipUpgrade(ArmorP.Boots);
 				}
+				extraArmorChecks(mainPlayer, xGame);
 			}
 			else
 			{
@@ -381,6 +386,15 @@ public class UpgradeArmorMenu : IMainMenu
 	public static void upgradeBootsArmor(Player player, int type)
 	{
 		player.bootsArmorNum = type;
+	}
+
+	public static void extraArmorChecks(Player player, int type) {
+		if (player == null) return;
+		if (!player.hasUltimateArmor()) {
+			player.removeNovaStrike();
+		} else {
+			player.addNovaStrike();
+		}
 	}
 
 	public void purchaseBootsArmor(Player player, int type)

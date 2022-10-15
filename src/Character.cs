@@ -868,10 +868,10 @@ public class Character : Actor, IDamagable
 			{
 				index = player.weapons[player.hyperChargeSlot].index;
 			}
-			if (player.hasAnyChip()) {
+			if (player.hasAnyChip() && !player.hasGoldenArmor()) {
 				if (armorPiece >= 0 && player.hasChip(armorPiece)) {
 					index = 27;
-				} else if (armorPiece == -1) {
+				} else if (armorPiece == -1 && (index >= 25 || index == 0)) {
 					index = 26;
 				}
 			}
@@ -884,7 +884,9 @@ public class Character : Actor, IDamagable
 					targetColor =  ((Global.frameCount % (blinkRate * 2) >= blinkRate) ? 28 : ogColor);
 				}
 
-				if (armorPiece >= 0 && hasOverclock((ArmorP)armorPiece)) {
+				if (armorPiece >= 0 && hasOverclock((ArmorP)armorPiece)
+					&& Player.getArmorNum(player.armorFlag, armorPiece) == 14
+				) {
 					index = targetColor+1;
 				} else if (index >= 25 || index == 0) {
 					index = targetColor;
@@ -2138,7 +2140,7 @@ public class Character : Actor, IDamagable
 		}
 		// The other hyper modes can in HyperDM.
 		// Outside of it they cant.
-		if (!Global.level.isHyperMatch() && !isCCImmuneHyperMode()) {
+		if (!Global.level.isHyperMatch() || isCCImmuneHyperMode()) {
 			return false;
 		}
 		return true;
@@ -3563,7 +3565,6 @@ public class Character : Actor, IDamagable
 	public int getScrapModifier()
 	{
 		int modifier = 1;
-		if (Global.level.isHyperDM()) { return modifier; }
 		if (player.maxHealth >= 24f && isHyperSigmaBS.getValue())
 		{
 			modifier = 2;
@@ -3576,6 +3577,7 @@ public class Character : Actor, IDamagable
 		{
 			modifier *= 2;
 		}
+		if (Global.level.isHyperDM()) { return 2; }
 		return modifier;
 	}
 

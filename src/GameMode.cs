@@ -1125,8 +1125,13 @@ public class GameMode
 			if (i < MathF.Ceiling(health))
 			{
 				Character character = player.character;
-				bool isHyperX = (character != null && character.isHyperX) || player.character?.charState is XRevive;
-				Global.sprites["hud_health_full"].drawToHUD(isHyperX ? 1 : 0, baseX, baseY);
+				int hpColor = 0;
+				if (character != null) {
+					if (character.isHyperX || player.character.charState is XRevive) hpColor = 1;
+					if (character.isLastStand) hpColor = 2;
+				}
+				
+				Global.sprites["hud_health_full"].drawToHUD(hpColor, baseX, baseY);
 			}
 			else
 			{
@@ -1208,12 +1213,17 @@ public class GameMode
 		baseY += 25f;
 		Global.sprites["hud_weapon_base"].drawToHUD(weapon.weaponBarBaseIndex, baseX, baseY);
 		baseY -= 16f;
-		for (int i = 0; i < MathF.Ceiling(weapon.maxAmmo); i++)
+
+		float ammoDisplayMultiplier = 1;
+		if (Options.main.smallBars) {
+			ammoDisplayMultiplier = 0.5f;
+		}
+		for (int i = 0; i < MathF.Ceiling(weapon.maxAmmo * ammoDisplayMultiplier); i++)
 		{
-			double floorOrCeiling = Math.Ceiling(weapon.ammo);
+			double floorOrCeiling = Math.Ceiling(weapon.ammo * ammoDisplayMultiplier);
 			if (weapon is RekkohaWeapon || weapon is GigaCrush || weapon is MegaCrush)
 			{
-				floorOrCeiling = Math.Floor(weapon.ammo);
+				floorOrCeiling = Math.Floor(weapon.ammo * ammoDisplayMultiplier);
 			}
 			if ((double)i < floorOrCeiling)
 			{
