@@ -622,21 +622,24 @@ public class Input
 		return afterGapFound;
 	}
 
-	public bool checkQCF(Player player, string triggerBtn)
+	public bool checkQCF(Player player, int xDir, string triggerBtn)
 	{
-		if (!checkHadokenHelper("left", player, triggerBtn))
-		{
+		if (xDir == 1) {
 			return checkHadokenHelper("right", player, triggerBtn);
+		} else if (xDir == -1) {
+			return checkHadokenHelper("left", player, triggerBtn);
 		}
-		return true;
+		return false;
 	}
 
-	public bool checkDragonPunch(Player player, string triggerBtn)
+	public bool checkDragonPunch(Player player, int xDir, string triggerBtn)
 	{
-		if (!checkShoryukenHelper("left", player, triggerBtn)) {
-			return false;
+		if (xDir == 1) {
+			return checkShoryukenHelper("right", player, triggerBtn);
+		} else if (xDir == -1) {
+			return checkShoryukenHelper("left", player, triggerBtn);
 		}
-		return checkShoryukenHelper("right", player, triggerBtn);
+		return false;
 	}
 
 	private Dictionary<string, int[]> commandList = new(){
@@ -648,7 +651,7 @@ public class Input
 	private bool checkHadokenHelper(string forwardDir, Player player, string triggerBtn)
 	{
 		int[] command = commandList["Hadoken"];
-		int time = 12;
+		int time = 30;
 		bool completed = false;
 
 		if (command[2] > 0) {
@@ -662,7 +665,7 @@ public class Input
 		}
 		if (command[1] > 0) {
 			if (!isHeld("down", player) && isHeld(forwardDir, player)) {
-				command[2] = command[1] + time;
+				command[2] = command[1];
 				command[1] = 0;
 			}
 			else {
@@ -671,7 +674,7 @@ public class Input
 		}
 		if (command[0] > 0) {
 			if (isHeld("down", player) && isHeld(forwardDir, player)) {
-				command[1] = command[0] + time;
+				command[1] = command[0];
 				command[0] = 0;
 			}
 			else {
@@ -688,7 +691,7 @@ public class Input
 	private bool checkShoryukenHelper(string forwardDir, Player player, string triggerBtn)
 	{
 		int[] command = commandList["Shoryuken"];
-		int time = 12;
+		int time = 30;
 		bool completed = false;
 
 		if (command[2] > 0)	{
@@ -702,7 +705,7 @@ public class Input
 		}
 		if (command[1] > 0) {
 			if (isHeld("down", player) && isHeld(forwardDir, player)) {
-				command[2] = command[1] + time;
+				command[2] = command[1];
 				command[1] = 0;
 			}
 			else {
@@ -711,7 +714,7 @@ public class Input
 		}
 		if (command[0] > 0) {
 			if (isHeld("down", player) && !isHeld(forwardDir, player)) {
-				command[1] = command[0] + time;
+				command[1] = command[0];
 				command[0] = 0;
 			}
 			else {

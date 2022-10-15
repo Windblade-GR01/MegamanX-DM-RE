@@ -51,7 +51,7 @@ public class MegaCrushCharState : CharState {
 
 	public override void update() {
 		base.update();
-		if (character.frameIndex == 4 && !fired) {
+		if (character.frameIndex == 4 && !fired && character.ownedByLocalPlayer) {
 			fired = true;
 			proj = new MegaCrushProj(player.character.hasOverclock(ArmorP.Body),
 				new MegaCrush(), character.getCenterPos(),
@@ -341,14 +341,14 @@ public class EnemyTracerProj : Projectile {
 
 	public static int overclockStacks = 4;
 
-	public EnemyTracerProj(bool overlock ,Weapon weapon, Point pos, int xDir, Player player, ushort netProjId, bool rpc = false)
-		: base(weapon, pos, xDir, 300f, 0f, player, "itemscan_proj", 0, 3f, netProjId, player.ownedByLocalPlayer) {
+	public EnemyTracerProj(bool overclock ,Weapon weapon, Point pos, int xDir, Player player, ushort netProjId, bool rpc = false)
+		: base(weapon, pos, xDir, 150f, 0f, player, "itemscan_proj", 0, 3f, netProjId, player.ownedByLocalPlayer) {
 		maxTime = 1f;
 		destroyOnHit = false;
 		shouldShieldBlock = false;
 		base.frameSpeed = 0f;
 		projId = (int)NewProjIds.EnemyTracer;
-		if (overlock)
+		if (overclock)
 			projId = (int)NewProjIds.EnemyTracerOverclock;
 		if (rpc) {
 			rpcCreate(pos, player, netProjId, xDir);

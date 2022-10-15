@@ -369,9 +369,20 @@ public class Character : Actor, IDamagable
 
 	public float[] overclockTime = new float[4];
 
+	public byte overclockBlink = 0;
+
 	public bool hasOverclock(ArmorP arg) {
 		if (Global.level.isHyperMatch()) { return true; }
 		return overclockTime[(int)arg] > overclockCooldownTime;
+	}
+
+	public bool hasFullOverclock() {
+		if (Global.level.isHyperMatch()) { return true; }
+		if (hasOverclock(ArmorP.Boots) && hasOverclock(ArmorP.Body)
+			&& hasOverclock(ArmorP.Helm) &&  hasOverclock(ArmorP.Arm)) {
+			return true;
+		}
+		return false;
 	}
 
 	public byte overclockByte() {
@@ -382,13 +393,16 @@ public class Character : Actor, IDamagable
 		return flag;
 	}
 
-	public void overclockNetUpdate(byte arg) {
+	public void overclockNetUpdate(byte armor, byte blink) {
 		bool[] status = new bool[8];
-		new BitArray(new byte[] { arg }).CopyTo(status, 0);
+		new BitArray(new byte[] { armor }).CopyTo(status, 0);
+		new BitArray(new byte[] { blink }).CopyTo(status, 0);
 
 		for (int i = 0; i < 4; i++) {
 			if (status[i]) { overclockTime[i] = Int32.MaxValue; }
+			else { overclockTime[i] = 0; }
 		}
+		overclockBlink = blink;
 	}
 
 	public bool hasAnyOverclock() {
@@ -855,10 +869,18 @@ public class Character : Actor, IDamagable
 				}
 			}
 			if (hasAnyOverclock() && player.hasAnyArmorEquipped(ArmorID.Xtreme)) {
+				int ogColor = index;
+				int targetColor = 28;
+				float blinkRate =  MathF.Ceiling(overclockBlink / 30f);
+
+				if (blinkRate > 0) {
+					targetColor =  ((Global.frameCount % (blinkRate * 2) >= blinkRate) ? 28 : ogColor);
+				}
+
 				if (armorPiece >= 0 && hasOverclock((ArmorP)armorPiece)) {
-					index = 29;
+					index = targetColor+1;
 				} else {
-					index = 28;
+					index = targetColor;
 				}
 			}
 			if (hasUltimateArmorBS.getValue())
@@ -4001,7 +4023,11 @@ public class Character : Actor, IDamagable
 		}
 		else if (player.isX && sprite.name.Contains("shoryuken") && damagable != null && damagable.canBeDamaged(player.alliance, player.id, null))
 		{
-			new ShoryukenWeapon(player).applyDamage(damagable, weakness: false, this, 76);
+			if (charState is Shoryuken) {
+				new ShoryukenWeapon(player).applyDamage(damagable, weakness: false, this, 76);
+			} else {
+				new KoryukennWeapon(player).applyDamage(damagable, false, this, 76);
+			}
 		}
 		else if (player.isX && sprite.name.Contains("unpo_grab_dash") && damagable != null && damagable.canBeDamaged(player.alliance, player.id, null) && damagable is Character upGrabbedChar && upGrabbedChar.grabInvulnTime == 0f)
 		{
@@ -6702,6 +6728,23 @@ public class Character : Actor, IDamagable
 		Helpers.decrementTime(ref overclockTime[1]);
 		Helpers.decrementTime(ref overclockTime[2]);
 		Helpers.decrementTime(ref overclockTime[3]);
+
+		if (ownedByLocalPlayer) {
+			double tempRate = 9000;
+			for (int i = 0; i < 4; i++) {
+				if (overclockTime[i] > overclockCooldownTime
+					&& overclockTime[i] <= overclockCooldownTime + 3
+					&& overclockTime[i] < tempRate
+				) {
+					tempRate = overclockTime[i];
+				}
+				if (tempRate < 9000) {
+					overclockBlink = (byte)((tempRate-overclockCooldownTime) * 60);
+				} else {
+					overclockBlink = 0;
+				}
+			}
+		}
 
 		if (player.weapon.ammo >= player.weapon.maxAmmo)
 		{

@@ -38,7 +38,7 @@ public class UpgradeArmorMenu : IMainMenu
 				mainPlayer.character.chipPucrashed[(int)armor] = true;
 				mainPlayer.scrap -= chipPrice();
 			}
-		} else if (xGame == 14 && !mainPlayer.character.hasOverclock(ArmorP.Helm)) {
+		} else if (xGame == 14 && !mainPlayer.character.hasOverclock(armor)) {
 			if (mainPlayer.canOverclock(armor)) {
 				mainPlayer.character.enableOverclock((int)armor);
 				mainPlayer.scrap -= mainPlayer.overclockPrice();

@@ -1346,6 +1346,7 @@ public class Actor : GameObject
 			// Extra HyperDM flags.
 			if (this is Character chara) {
 				args.Add(chara.overclockByte());
+				args.Add(chara.overclockBlink);
 			}
 
 			Global.serverClient?.rpc(RPC.updateActor, args.ToArray());

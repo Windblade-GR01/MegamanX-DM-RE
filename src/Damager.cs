@@ -236,10 +236,11 @@ public class Damager
 				damagerMessage = onTracerDamage(true, damagable, owner);
 				break;
 			case (int)NewProjIds.Gadoken:
-				damagerMessage = onStunShotDamage(Gadoken.stunTime, false, damagable, owner);
+				damagerMessage = onStunShotDamage(damagable, owner);
 				break;
 			case (int)NewProjIds.GadokenOverclock:
-				damagerMessage = onStunShotDamage(Gadoken.stunTimeOverclock, false, damagable, owner);
+				damagerMessage = onStunShotDamage(damagable, owner);
+				character.addBurnTime(owner, Gadoken.defaultObj, 1f);
 				break;
 			}
 			if (damagerMessage != null && damagerMessage.flinch.HasValue)

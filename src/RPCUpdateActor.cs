@@ -284,7 +284,8 @@ public class RPCUpdateActor : RPC
 		}
 		if (actor is Character chara) {
 			byte overclockStatus = arguments[i++];
-			chara.overclockNetUpdate(overclockStatus);
+			byte overclockBlinkStatus = arguments[i++];
+			chara.overclockNetUpdate(overclockStatus, overclockBlinkStatus);
 		}
 		if (actor == null)
 		{
