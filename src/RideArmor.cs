@@ -70,10 +70,15 @@ public class RideArmor : Actor, IDamagable
 
 	public bool isNeutral => neutralId != 0;
 
+	public bool isPilotRide = false;
+
+	private bool maxHPSet = false;
+
 	public RideArmor(Player owner, Point pos, int raNum, int neutralId, ushort? netId, bool ownedByLocalPlayer, bool sendRpc = false)
 		: base(null, pos, netId, ownedByLocalPlayer, dontAddToLevel: true)
 	{
 		netOwner = owner;
+		if (owner.isMechPilot() && owner.isVile) isPilotRide = true;
 		setRaNum(raNum);
 		health = maxHealth;
 		this.neutralId = neutralId;
@@ -92,23 +97,31 @@ public class RideArmor : Actor, IDamagable
 
 	public void setMaxHealth()
 	{
-		if (raNum == 2)
-		{
-			maxHealth = 24f + Helpers.clampMax(netOwner.heartTanks * netOwner.getHeartTankModifier(), 8f);
-		}
-		else if (raNum == 3)
-		{
-			maxHealth = 24f + Helpers.clampMax(netOwner.heartTanks * netOwner.getHeartTankModifier(), 8f);
+		float extraHP = 0;
+		//if (!isPilotRide) {extraHP = 4;}
+		goliathHealth = 0;
+
+		if (raNum == 2 || raNum == 3) {
+			maxHealth = 16 + extraHP;
+			if (netOwner.disguise != null) { maxHealth = 12; }
 		}
 		else
 		{
-			maxHealth = 32f;
+			maxHealth = 24 + extraHP;
+			if (netOwner.disguise != null) { maxHealth = 16; }
 		}
-		if (raNum == 4 && !Global.level.isHyperDM())
-		{
-			goliathHealth = 32f;
+
+		if (isPilotRide && netOwner.disguise == null) {
+			goliathHealth = netOwner.heartTanks * netOwner.getHeartTankModifier();
 		}
+		if (raNum == 4) {
+			goliathHealth = maxHealth;
+		}
+
 		maxHealth *= netOwner.getHealthModifier();
+		goliathHealth *= netOwner.getHealthModifier();
+
+		maxHPSet = true;
 	}
 
 	public void setRaNum(int raNum)
@@ -816,20 +829,20 @@ public class RideArmor : Actor, IDamagable
 		}
 		if (raNum == 2)
 		{
-			return 80f;
+			return 75f; // 80
 		}
 		if (raNum == 1)
 		{
-			return 70f;
+			return 55f;  // 70
 		}
-		return 80f;
+		return 60f;  // 80
 	}
 
 	public float getJumpPower()
 	{
 		if (raNum == 0 || raNum == 4)
 		{
-			return 316.25f;
+			return 275f; // 316.25
 		}
 		return 275f;
 	}

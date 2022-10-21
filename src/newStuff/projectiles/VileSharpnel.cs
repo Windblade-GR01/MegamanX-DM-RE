@@ -3,7 +3,7 @@ namespace MMXOnline;
 public class VileSharpnel : Projectile {
 
 	public VileSharpnel(Point pos, byte type, byte hitTime, Player player, int idOffset, ushort netProjId, bool sendRpc = false) :
-		  base(VileSharpnelWP.obj, pos, 1, 0, 1, player, getSpr(type), 1, 16f / 60f, netProjId, player.ownedByLocalPlayer)
+		  base(VileSharpnelWP.obj, pos, 1, 0, 1, player, getSpr(type), 1, 18.2f / 60f, netProjId, player.ownedByLocalPlayer)
 	{
 		if (type == 1) {
 			damager.flinch = 0;
@@ -12,7 +12,7 @@ public class VileSharpnel : Projectile {
 			damager.damage = 0.125f;
 		}
 		reflectable = false;
-		maxTime = 16f / 60f;
+		maxTime = 18f / 60f;
 		projId = (int)NewProjIds.vileSharpnel;
 		destroyOnHit = false;
 		shouldShieldBlock = false;

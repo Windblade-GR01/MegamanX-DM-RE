@@ -3,6 +3,7 @@ namespace MMXOnline;
 
 public class ResistDeathVile : CharState {
 	private bool once;
+	private float hpTimer = 0;
 
 	public ResistDeathVile() : base("die") {
 		invincible = true;
@@ -22,6 +23,14 @@ public class ResistDeathVile : CharState {
 			character.addHealth(base.player.maxHealth);
 			once = true;
 		}
+		/*if (stateTime > 2 && player.shieldHealth < player.getShieldlMaxHealth()) {
+			if (hpTimer > 0.05) {
+				player.shieldHealth += player.getHealthModifier();
+				hpTimer = 0;
+			} else {
+				hpTimer += Global.spf;
+			}
+		}*/
 		if (stateTime > 3) {
 			character.isLastStand = true;
 			character.changeState(new Fall(), forceChange: true);

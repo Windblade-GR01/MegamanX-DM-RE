@@ -282,11 +282,26 @@ public class RPCUpdateActor : RPC
 			}
 			actor.lastNetUpdate = Global.time;
 		}
+
+		// HyperDM flags.
 		if (actor is Character chara) {
 			byte overclockStatus = arguments[i++];
 			byte overclockBlinkStatus = arguments[i++];
+			byte lastStandByte = arguments[i++];
+			byte shieldHP = arguments[i++];
 			chara.overclockNetUpdate(overclockStatus, overclockBlinkStatus);
+			chara.isLastStand = lastStandByte == 1 ? true : false;
+			chara.player.shieldHealth = shieldHP;
 		}
+		if (actor is Maverick mboss) {
+			byte shieldHP = arguments[i++];
+			mboss.shieldHealth = shieldHP;
+		}
+		if (actor is RideArmor rarmor) {
+			byte shieldHP = arguments[i++];
+			rarmor.goliathHealth = shieldHP;
+		}
+
 		if (actor == null)
 		{
 			int? playerId = Player.getPlayerIdFromCharNetId(netId);

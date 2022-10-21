@@ -93,6 +93,8 @@ public class Player
 
 	public float maxHealth;
 
+	public float shieldHealth;
+
 	public const float armorHealth = 16f;
 
 	public float respawnTime;
@@ -508,6 +510,8 @@ public class Player
 			charSubTanks[isDisguisedAxl ? 3 : charNum] = value;
 		}
 	}
+
+	public const int maxHeartTanks = 4;
 
 	public int heartTanks
 	{
@@ -962,6 +966,7 @@ public class Player
 		}
 		maxHealth = getMaxHealth();
 		health = maxHealth;
+		shieldHealth = getShieldlMaxHealth();
 		aiArmorPath = new List<int> { 1, 2, 3 }.GetRandomItem();
 		aiArmorUpgradeOrder = new List<int> { 0, 1, 2, 3 }.Shuffle();
 		this.serverPlayer = serverPlayer;
@@ -1003,9 +1008,10 @@ public class Player
 		}
 		if (isTagTeam())
 		{
-			return 16 + heartTanks * getHeartTankModifier();
+			//return 16 + heartTanks * getHeartTankModifier();
+			return 16 * getHeartTankModifier();
 		}
-		return 32f;
+		return 32f * getHealthModifier();
 	}
 
 	public bool hasAllItems()
@@ -1058,7 +1064,18 @@ public class Player
 
 	public float getMaxHealth()
 	{
-		return (float)(16 + heartTanks * getHeartTankModifier()) * getHealthModifier();
+		if (isVile && isMechPilot()) {
+			return (float)12f * getHealthModifier();
+		}
+		return 16f * getHealthModifier();
+	}
+
+	public float getShieldlMaxHealth() {
+		return heartTanks * getHeartTankModifier() * getHealthModifier();
+	}
+
+	public float getShieldlHealth() {
+		return  getHeartTankModifier() * getHealthModifier();
 	}
 
 	public void creditHealing(float healAmount)
@@ -1423,7 +1440,6 @@ public class Player
 		{
 			RPC.spawnCharacter.sendRpc(pos, xDir, id, charNetId);
 		}
-		heartTanks = getStartHeartTanks();
 		if (Global.level.gameMode.isTeamMode)
 		{
 			alliance = newAlliance;
@@ -1446,6 +1462,7 @@ public class Player
 		configureWeapons();
 		maxHealth = getMaxHealth();
 		health = maxHealth;
+		shieldHealth = getShieldlMaxHealth();
 		assassinHitPos = null;
 		if (character == null)
 		{
@@ -1515,6 +1532,10 @@ public class Player
 
 	public void transformAxl(DNACore dnaCore)
 	{
+		if (ownedByLocalPlayer && character.vileStartRideArmor != null) {
+			character.vileStartRideArmor.selfDestructTime = Global.spf;
+			RPC.actorToggle.sendRpc(character.vileStartRideArmor.netId, RPCActorToggleType.StartMechSelfDestruct);
+		}
 		disguise = new Disguise(dnaCore.name);
 		charNum = dnaCore.charNum;
 		oldArmorFlag = armorFlag;
@@ -1586,10 +1607,14 @@ public class Player
 	public void revertToAxl()
 	{
 		disguise = null;
+		RideArmor tempRide = null;
 		if (ownedByLocalPlayer)
 		{
 			string json = JsonConvert.SerializeObject(new RPCAxlDisguiseJson(id, ""));
 			Global.serverClient?.rpc(RPC.axlDisguise, json);
+			if (character.vileStartRideArmor != null) {
+				tempRide = character.vileStartRideArmor;
+			}
 		}
 		Point oldPos = character.pos;
 		int oldDir = character.xDir;
@@ -1619,6 +1644,9 @@ public class Player
 			}
 		}
 		character.changeSpriteFromName("idle", resetFrame: true);
+		if (ownedByLocalPlayer && tempRide != null) {
+			character.vileStartRideArmor = tempRide;
+		}
 	}
 
 	public void revertToAxlDeath()
@@ -1628,6 +1656,10 @@ public class Player
 		{
 			string json = JsonConvert.SerializeObject(new RPCAxlDisguiseJson(id, ""));
 			Global.serverClient?.rpc(RPC.axlDisguise, json);
+			if (character.vileStartRideArmor != null) {
+				character.vileStartRideArmor.selfDestructTime = Global.spf;
+				RPC.actorToggle.sendRpc(character.vileStartRideArmor.netId, RPCActorToggleType.StartMechSelfDestruct);
+			}
 		}
 		preTransformedAxl = null;
 		charNum = 3;
@@ -2859,6 +2891,22 @@ public class Player
 		return false;
 	}
 
+	public bool isMechPilot() {
+		if (loadout?.vileLoadout != null)
+		{
+			return loadout.vileLoadout.core == 1;
+		}
+		return false;
+	}
+
+	public bool isGunner() {
+		if (loadout?.vileLoadout != null)
+		{
+			return loadout.vileLoadout.core == 0;
+		}
+		return false;
+	}
+
 	public bool hasSubtankCapacity()
 	{
 		List<SubTank> subtanks = this.subtanks;
@@ -3481,6 +3529,9 @@ public class Player
 		vileCutterWeapon = new VileCutter((VileCutterType)loadout.vileLoadout.cutter);
 		vileFlamethrowerWeapon = new VileFlamethrower((VileFlamethrowerType)loadout.vileLoadout.flamethrower);
 		vileLaserWeapon = new VileLaser((VileLaserType)loadout.vileLoadout.laser);
+		if (loadout.vileLoadout.core == 1) {
+			vileLaserWeapon = new VileLaser(VileLaserType.NecroBurst);
+		}
 		axlHyperMode = loadout.axlLoadout.hyperMode;
 		sigmaBallWeapon = new SigmaBallWeapon();
 		sigmaSlashWeapon = new SigmaSlashWeapon();

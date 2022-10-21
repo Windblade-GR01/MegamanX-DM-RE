@@ -6,6 +6,8 @@ public class RADropIn : RideArmorState
 
 	public Point spawnPos;
 
+	public float basepos;
+
 	public float yVel;
 
 	public RADropIn()
@@ -27,8 +29,10 @@ public class RADropIn : RideArmorState
 		rideArmor.frameSpeed = 1f;
 		yVel += Global.level.gravity * Global.spf;
 		float yInc = Global.spf * yVel;
-		rideArmor.incPos(new Point(0f, yInc));
-		if (rideArmor.pos.y >= spawnPos.y)
+		basepos += yInc;
+		rideArmor.pos.y = basepos;
+		rideArmor.pos.x = spawnPos.x;
+		if (basepos >= spawnPos.y)
 		{
 			rideArmor.shakeCamera(sendRpc: true);
 			rideArmor.playCrashSound();
@@ -44,6 +48,7 @@ public class RADropIn : RideArmorState
 		spawnPos = rideArmor.pos;
 		yVel = 0f;
 		rideArmor.incPos(new Point(0f, -150f));
+		basepos = rideArmor.pos.y;
 	}
 
 	public override void onExit(RideArmorState newState)

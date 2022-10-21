@@ -4,6 +4,8 @@ public enum NewWeaponIds {
 	MegaCrush = 200,
 	EnemyTracer,
 	Gadoken,
+	VileCore,
+	VileRideCore,
 	vileSharpnel = 248
 }
 

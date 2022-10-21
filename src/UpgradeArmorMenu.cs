@@ -429,7 +429,7 @@ public class UpgradeArmorMenu : IMainMenu
 			string rigthText = " ";
 
 			if (xGame == 1) {
-				leftText = "Items";
+				leftText = "  " + "Item ";
 				rigthText = "X2";
 			} else if (xGame == 2) {
 				leftText = "X1";
@@ -439,7 +439,7 @@ public class UpgradeArmorMenu : IMainMenu
 				rigthText = "XTR";
 			} else if (xGame == 14) {
 				leftText = "X3";
-				rigthText = "Items";
+				rigthText = "Items" + "  ";
 			}
 
 			Helpers.drawTextStd(TCat.Option, ">", 284f, Global.halfScreenH, Alignment.Center, outline: true, 32u);

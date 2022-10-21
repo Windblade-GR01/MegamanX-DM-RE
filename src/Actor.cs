@@ -1347,6 +1347,14 @@ public class Actor : GameObject
 			if (this is Character chara) {
 				args.Add(chara.overclockByte());
 				args.Add(chara.overclockBlink);
+				args.Add(chara.isLastStand ? (byte)1 : (byte)0);
+				args.Add((byte)Math.Ceiling(chara.player.shieldHealth));
+			}
+			if (this is Maverick mboss) {
+				args.Add((byte)MathF.Ceiling(mboss.shieldHealth));
+			}
+			if (this is RideArmor rarmor) {
+				args.Add((byte)MathF.Ceiling(rarmor.goliathHealth));
 			}
 
 			Global.serverClient?.rpc(RPC.updateActor, args.ToArray());

@@ -52,7 +52,7 @@ public class CustomMatchSettingsMenu : IMainMenu
 		}));
 		menuOptions.Add(new MenuOption(30, currentY += 10, delegate
 		{
-			Helpers.menuLeftRightInc(ref savedMatchSettings.customMatchSettings.startHeartTanks, 0, 8, wrap: true);
+			Helpers.menuLeftRightInc(ref savedMatchSettings.customMatchSettings.startHeartTanks, 0, Player.maxHeartTanks, wrap: true);
 		}, delegate(Point pos, int index)
 		{
 			string textStr8 = "Start heart tanks: " + savedMatchSettings.customMatchSettings.startHeartTanks;

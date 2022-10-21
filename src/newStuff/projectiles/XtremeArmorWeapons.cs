@@ -50,6 +50,7 @@ public class MegaCrushCharState : CharState {
 	}
 
 	public override void update() {
+		character.subTankCooldown = Character.subTankCooldownMax;
 		base.update();
 		if (character.frameIndex == 4 && !fired && character.ownedByLocalPlayer) {
 			fired = true;

@@ -1090,10 +1090,12 @@ public class GameMode
 		string spriteName = "hud_health_base";
 		float health = player.health;
 		float maxHealth = player.maxHealth;
+		float twoLayerHealth = player.shieldHealth;
 		if (player.currentMaverick != null)
 		{
 			health = player.currentMaverick.health;
 			maxHealth = player.currentMaverick.maxHealth;
+			twoLayerHealth = player.currentMaverick.shieldHealth;
 		}
 		int frameIndex = player.charNum;
 		if (player.isDisguisedAxl)
@@ -1103,7 +1105,6 @@ public class GameMode
 		Point hUDHealthPosition = getHUDHealthPosition(position, isHealth: true);
 		float baseX = hUDHealthPosition.x;
 		float baseY = hUDHealthPosition.y;
-		float twoLayerHealth = 0f;
 		if (isMech && player.character?.rideArmor != null)
 		{
 			spriteName = "hud_health_base_mech";
@@ -1126,11 +1127,10 @@ public class GameMode
 			{
 				Character character = player.character;
 				int hpColor = 0;
-				if (character != null) {
+				if (character != null && !mechBarExists) {
 					if (character.isHyperX || player.character.charState is XRevive) hpColor = 1;
-					if (character.isLastStand) hpColor = 2;
+					if (character.isLastStand || player.character.charState is ResistDeathVile) hpColor = 1;
 				}
-				
 				Global.sprites["hud_health_full"].drawToHUD(hpColor, baseX, baseY);
 			}
 			else
@@ -1152,6 +1152,12 @@ public class GameMode
 		Point hUDHealthPosition = getHUDHealthPosition(position, isHealth: false);
 		float baseX = hUDHealthPosition.x;
 		float baseY = hUDHealthPosition.y;
+
+		float ammoDisplayMultiplier = 1;
+		if (Options.main.smallBars) {
+			ammoDisplayMultiplier = 0.5f;
+		}
+
 		if (player.isSigma)
 		{
 			if (!player.isMainPlayer || !(player.currentMaverick is StormEagle se) || !(se.flightMeter < 32f))
@@ -1161,9 +1167,10 @@ public class GameMode
 			baseY += 25f;
 			Global.sprites["hud_weapon_base"].drawToHUD(44, baseX, baseY);
 			baseY -= 16f;
-			for (int k = 0; k < MathF.Ceiling(32f); k++)
+			
+			for (int k = 0; k < MathF.Ceiling(32f*ammoDisplayMultiplier); k++)
 			{
-				if ((double)k < Math.Ceiling(se.flightMeter))
+				if ((double)k < Math.Ceiling(se.flightMeter*ammoDisplayMultiplier))
 				{
 					Global.sprites["hud_weapon_full"].drawToHUD(38, baseX, baseY);
 				}
@@ -1181,9 +1188,9 @@ public class GameMode
 			baseY += 25f;
 			Global.sprites["hud_weapon_base"].drawToHUD(39, baseX, baseY);
 			baseY -= 16f;
-			for (int j = 0; j < MathF.Ceiling(player.vileMaxAmmo); j++)
+			for (int j = 0; j < MathF.Ceiling(player.vileMaxAmmo * ammoDisplayMultiplier); j++)
 			{
-				if ((double)j < Math.Ceiling(player.vileAmmo))
+				if ((double)j < Math.Ceiling(player.vileAmmo * ammoDisplayMultiplier))
 				{
 					Global.sprites["hud_weapon_full"].drawToHUD(32, baseX, baseY);
 				}
@@ -1214,10 +1221,6 @@ public class GameMode
 		Global.sprites["hud_weapon_base"].drawToHUD(weapon.weaponBarBaseIndex, baseX, baseY);
 		baseY -= 16f;
 
-		float ammoDisplayMultiplier = 1;
-		if (Options.main.smallBars) {
-			ammoDisplayMultiplier = 0.5f;
-		}
 		for (int i = 0; i < MathF.Ceiling(weapon.maxAmmo * ammoDisplayMultiplier); i++)
 		{
 			double floorOrCeiling = Math.Ceiling(weapon.ammo * ammoDisplayMultiplier);
@@ -2018,7 +2021,8 @@ public class GameMode
 		int labelTextY = num + 2;
 		int line2Y = num + 12;
 		int topPlayerY = line2Y + 2;
-		DrawWrappers.DrawRect(padding, padding, 298L - (long)padding, 224L - (long)padding, filled: true, Helpers.MenuBgColor, 0f, 1000000L, isWorldPos: false);
+		DrawWrappers.DrawTextureHUD(Global.textures["pausemenu"], 0f, 0f);
+		//DrawWrappers.DrawRect(padding, padding, 298L - (long)padding, 224L - (long)padding, filled: true, Helpers.MenuBgColor, 0f, 1000000L, isWorldPos: false);
 		if (this is FFADeathMatch)
 		{
 			Helpers.drawTextStd(TCat.HUD, $"Mode: Deathmatch(to {playingTo.ToString()})", padding + 10, top, Alignment.Left, outline: true, (uint)fontSize);

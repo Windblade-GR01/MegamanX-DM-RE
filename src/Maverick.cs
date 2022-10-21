@@ -12,6 +12,8 @@ public class Maverick : Actor, IDamagable
 
 	public float maxHealth;
 
+	public float shieldHealth;
+
 	public float width;
 
 	public float height;
@@ -123,6 +125,7 @@ public class Maverick : Actor, IDamagable
 		}
 		maxHealth = player.getMaverickMaxHp();
 		health = maxHealth;
+		shieldHealth = player.heartTanks * player.getHeartTankModifier();
 		splashable = true;
 		changeState(new MEnter(destPos));
 		_input = new Input(isAI: true);
@@ -535,7 +538,17 @@ public class Maverick : Actor, IDamagable
 
 	public void applyDamage(Player owner, int? weaponIndex, float damage, int? projId)
 	{
-		health -= damage;
+		// Damage happens here.
+		if (shieldHealth > 0) {
+			shieldHealth -= damage;
+			if (shieldHealth < 0) {
+				health += shieldHealth;
+				shieldHealth = 0;
+			}
+		} else {
+			health -= damage;
+		}
+
 		if (owner != null && weaponIndex.HasValue)
 		{
 			damageHistory.Add(new DamageEvent(owner, weaponIndex.Value, projId, envKillOnly: false, Global.time));
@@ -753,21 +766,26 @@ public class Maverick : Actor, IDamagable
 		Color color = default(Color);
 		float healthPct = health / maxHealth;
 		float width = Helpers.clampMax(MathF.Ceiling(healthBarInnerWidth * healthPct), healthBarInnerWidth);
+		float shieldWidth = ((shieldHealth / maxHealth) * healthBarInnerWidth);
 		if ((double)healthPct > 0.66)
 		{
-			color = Color.Green;
+			color = new Color(64, 255, 64);
 		}
 		else if ((double)healthPct <= 0.66 && (double)healthPct >= 0.33)
 		{
-			color = Color.Yellow;
+			color = new Color(255, 216, 64);
 		}
 		else if ((double)healthPct < 0.33)
 		{
-			color = Color.Red;
+			color = new Color(255, 64, 64);
 		}
 		float yOff = height + 5f;
 		DrawWrappers.DrawRect(pos.x - 16f, pos.y - 5f - yOff, pos.x + 16f, pos.y - yOff, filled: true, Color.Black, 0f, 999999L, isWorldPos: true, Color.White);
 		DrawWrappers.DrawRect(pos.x - 15f, pos.y - 4f - yOff, pos.x - 15f + width, pos.y - 1f - yOff, filled: true, color, 0f, 999999L);
+		if (shieldHealth > 0) {
+			var shieldColor = new Color(128, 128, 255);
+			DrawWrappers.DrawRect(pos.x - 15f, pos.y - 4f - yOff, pos.x - 15f + shieldWidth, pos.y - 1f - yOff, filled: true, shieldColor, 0f, 999999L);
+		}
 	}
 
 	public void drawName(string overrideName = "", Color? overrideColor = null, Color? overrideTextColor = null)

@@ -16,6 +16,7 @@ public class NovaStrikeState : CharState
 
 	public override void update()
 	{
+		character.subTankCooldown = Character.subTankCooldownMax;
 		base.update();
 		CollideData hit;
 		if (sprite == "nova_strike_start")

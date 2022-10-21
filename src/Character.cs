@@ -57,7 +57,7 @@ public class Character : Actor, IDamagable
 
 	public float subTankCooldown;
 
-	public const float subTankCooldownMax = 3f;
+	public const float subTankCooldownMax = 2.5f;
 
 	public bool playHealSound;
 
@@ -719,6 +719,14 @@ public class Character : Actor, IDamagable
 		muzzleFlash = new Anim(default(Point), "axl_pistol_flash", xDir, null, destroyOnEnd: false);
 		muzzleFlash.visible = false;
 		muzzleFlash.pixelPerfectRotation = true;
+		// Vile Ride code:
+		if (player.isVile && ownedByLocalPlayer && player.isMechPilot() && vileStartRideArmor == null) {
+			rideArmor = new RideArmor(player, pos, player.loadout.vileLoadout.ride, 0, player.getNextActorNetId(), ownedByLocalPlayer: true, sendRpc: true);
+			vileStartRideArmor = rideArmor;
+			rideArmor.character = this;
+			changeState(new InRideArmor(), true);
+			rideArmor.changeState(new RADropIn(), true);
+		}
 	}
 
 	public override void onStart()
@@ -965,7 +973,7 @@ public class Character : Actor, IDamagable
 			igShader?.SetUniform("igFreezeProgress", igFreezeProgress / 4f);
 			shaders.Add(igShader);
 		}
-		else if (player.isVile && isFrozenCastleActiveBS.getValue())
+		else if (player.isVile && isFrozenCastleActiveBS.getValue() && !isLastStand)
 		{
 			shaders.Add(frozenCastleShader);
 		}
@@ -1290,7 +1298,7 @@ public class Character : Actor, IDamagable
 			}
 			return 100f;
 		}
-		if (player.isVile && player.speedDevil)
+		if (player.isVile && player.speedDevil && !player.isMechPilot() && !isLastStand)
 		{
 			return 110f;
 		}
@@ -1490,6 +1498,10 @@ public class Character : Actor, IDamagable
 		Helpers.decrementTime(ref limboRACheckCooldown);
 		Helpers.decrementTime(ref dropFlagCooldown);
 		Helpers.decrementTime(ref subTankCooldown);
+
+		if (isCStingInvisible()) {
+			subTankCooldown = subTankCooldownMax;
+		}
 
 		if (flag != null)
 		{
@@ -2140,10 +2152,10 @@ public class Character : Actor, IDamagable
 		}
 		// The other hyper modes can in HyperDM.
 		// Outside of it they cant.
-		if (!Global.level.isHyperMatch() || isCCImmuneHyperMode()) {
-			return false;
+		if (Global.level.isHyperMatch() || !isCCImmuneHyperMode()) {
+			return true;
 		}
-		return true;
+		return false;
 	}
 
 	public bool isNonCCImmuneHyperMode()
@@ -2782,7 +2794,7 @@ public class Character : Actor, IDamagable
 		{
 			removeRenderEffect(RenderEffectType.Trail);
 		}
-		if (player.isVile && (isSpeedDevilActiveBS.getValue() || isLastStand))
+		if (player.isVile && ((isSpeedDevilActiveBS.getValue() && !player.isMechPilot()) || isLastStand))
 		{
 			addRenderEffect(RenderEffectType.SpeedDevilTrail);
 		}
@@ -3365,27 +3377,38 @@ public class Character : Actor, IDamagable
 		Color color = default(Color);
 		float healthPct = player.health / player.maxHealth;
 		float width = Helpers.clampMax(MathF.Ceiling(healthBarInnerWidth * healthPct), healthBarInnerWidth);
+		float shieldWidth = ((player.shieldHealth / player.maxHealth) * healthBarInnerWidth);
 		if ((double)healthPct > 0.66)
 		{
-			color = Color.Green;
+			color = new Color(64, 255, 64);
 		}
 		else if ((double)healthPct <= 0.66 && (double)healthPct >= 0.33)
 		{
-			color = Color.Yellow;
+			color = new Color(255, 216, 64);
 		}
 		else if ((double)healthPct < 0.33)
 		{
-			color = Color.Red;
+			color = new Color(255, 64, 64);
 		}
 		getHealthNameOffsets(out var offY, out var shieldDrawn, ref healthPct);
 		DrawWrappers.DrawRect(pos.x - 16f, pos.y - 47f + offY, pos.x + 16f, pos.y - 42f + offY, filled: true, Color.Black, 0f, 999999L, isWorldPos: true, Color.White);
 		DrawWrappers.DrawRect(pos.x - 15f, pos.y - 46f + offY, pos.x - 15f + width, pos.y - 43f + offY, filled: true, color, 0f, 999999L);
+		if (player.shieldHealth > 0) {
+			var shieldColor = new Color(128, 128, 255);
+			DrawWrappers.DrawRect(pos.x - 15f, pos.y - 46f + offY, pos.x - 15f + shieldWidth, pos.y - 43f + offY, filled: true, shieldColor, 0f, 999999L);
+		}
 		if (shieldDrawn)
 		{
+			var rideColor = new Color(64, 64, 255);
 			width = Helpers.clampMax(MathF.Ceiling(healthBarInnerWidth * healthPct), healthBarInnerWidth);
 			float shieldOffY = 4f;
 			DrawWrappers.DrawRect(pos.x - 16f, pos.y - 47f - shieldOffY + offY, pos.x + 16f, pos.y - 42f - shieldOffY + offY, filled: true, Color.Black, 0f, 999999L, isWorldPos: true, Color.White);
-			DrawWrappers.DrawRect(pos.x - 15f, pos.y - 46f - shieldOffY + offY, pos.x - 15f + width, pos.y - 43f - shieldOffY + offY, filled: true, Color.Blue, 0f, 999999L);
+			DrawWrappers.DrawRect(pos.x - 15f, pos.y - 46f - shieldOffY + offY, pos.x - 15f + width, pos.y - 43f - shieldOffY + offY, filled: true, rideColor, 0f, 999999L);
+			if (player.character.rideArmor.goliathHealth > 0) {
+				shieldWidth = ((player.character.rideArmor.goliathHealth / player.character.rideArmor.maxHealth) * healthBarInnerWidth);
+				var shieldColor = new Color(150, 64, 255);
+				DrawWrappers.DrawRect(pos.x - 15f, pos.y - 46f - shieldOffY + offY, pos.x - 15f + shieldWidth, pos.y - 43f - shieldOffY + offY, filled: true, shieldColor, 0f, 999999L);
+			}
 		}
 	}
 
@@ -3493,7 +3516,18 @@ public class Character : Actor, IDamagable
 		{
 			damage = 0f;
 		}
-		player.health -= damage;
+
+		// Damage happens here.
+		if (player.shieldHealth > 0) {
+			player.shieldHealth -= damage;
+			if (player.shieldHealth < 0) {
+				player.health += player.shieldHealth;
+				player.shieldHealth = 0;
+			}
+		} else {
+			player.health -= damage;
+		}
+
 		if (player.showTrainingDps && player.health > 0f && damage > 0f)
 		{
 			if (player.trainingDpsStartTime == 0f)
@@ -3815,7 +3849,7 @@ public class Character : Actor, IDamagable
 		{
 			player.setUltimateArmor(addOrRemove: false);
 		}
-		if (player.isX && player.hasAllX3Armor()) {
+		if (player.isX && player.hasAllX3Armor() && !Global.level.isHyperMatch()) {
 			for (int i = 0; i < 4; i++) {
 				if (player.hasChip(i)) {
 					player.setChipNum(i, remove: true);
@@ -6339,14 +6373,14 @@ public class Character : Actor, IDamagable
 			vileAmmoRechargeCooldown = 0;
 			usedAmmoLastFrame = false;
 
-			float lastStandTimer = 11.2f / player.getMaxHealth();
+			float lastStandTimer = 5f / player.getMaxHealth(); // 20 seconds
 
 			if (sprite.name != "vilemk2_grab")
 				lastStandDamageCooldown += Global.spf;
 			if (lastStandDamageCooldown > lastStandTimer) {
 				lastStandDamageCooldown = -lastStandTimer;
 				releaseSharpnel(0, 1);
-				applyDamage(null, null, 1f, null);
+				applyDamage(null, null, 0.5f, null);
 			}
 		}
 
@@ -6488,7 +6522,7 @@ public class Character : Actor, IDamagable
 				}
 				else if (charState is Jump || charState is Fall)
 				{
-					if (!player.input.isHeld("down", player))
+					if (!player.input.isHeld("down", player) || player.isMechPilot())
 					{
 						player.vileBallWeapon.vileShoot(this);
 					}
@@ -6499,7 +6533,11 @@ public class Character : Actor, IDamagable
 				}
 				else if (charState is Idle || charState is Dash || charState is Run || charState is RocketPunchAttack)
 				{
-					if ((player.input.isHeld("left", player) || player.input.isHeld("right", player)) && !player.input.isHeld("up", player))
+					if (player.isMechPilot())
+					{
+						player.vileMissileWeapon.vileShoot(this);
+					}
+					else if ((player.input.isHeld("left", player) || player.input.isHeld("right", player)) && !player.input.isHeld("up", player))
 					{
 						player.vileRocketPunchWeapon.vileShoot(this);
 					}

@@ -73,13 +73,14 @@ public class SelectVileArmorMenu : IMainMenu
 	{
 		Player mainPlayer = Global.level.mainPlayer;
 		_ = Global.level.gameMode;
-		DrawWrappers.DrawRect(5f, 5f, 293f, 219f, filled: true, Helpers.MenuBgColor, 0f, 1000200L, isWorldPos: false);
+		DrawWrappers.DrawTextureHUD(Global.textures["pausemenu"], 0f, 0f);
+		//DrawWrappers.DrawRect(5f, 5f, 293f, 219f, filled: true, Helpers.MenuBgColor, 0f, 1000200L, isWorldPos: false);
 		Global.sprites["menu_viledefault"].drawToHUD(0, 230f, 115f);
 		if (Global.frameCount % 60 < 30)
 		{
 			Helpers.drawTextStd(TCat.Option, "<", 14f, Global.halfScreenH, Alignment.Center, outline: true, 32u);
-			Helpers.drawTextStd(TCat.Option, "Items", 14f, Global.halfScreenH + 15, Alignment.Center, outline: true, 20u);
-		}
+			Helpers.drawTextStd(TCat.Option, "  Items", 14f, Global.halfScreenH + 15, Alignment.Center, outline: true, 20u);
+		} 
 		if (mainPlayer.speedDevil)
 		{
 			Global.sprites["menu_vilespeeddevil"].drawToHUD(0, 230f, 115f);
