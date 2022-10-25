@@ -1115,6 +1115,20 @@ public class GameMode
 			baseX = getHUDHealthPosition(position, isHealth: false).x;
 			mechBarExists = true;
 		}
+		if (player.isHunters) {
+			frameIndex = 0;
+			spriteName = "hud_health_hunter";
+			
+			if (player.character?.maverickHunters?[player.character.selectedHunter] == null) {
+				health = 0;
+				maxHealth = 10;
+				twoLayerHealth = 0;
+			} else {
+				health = (float)player.character.maverickHunters[player.character.selectedHunter].health;
+				maxHealth = (float)player.character.maverickHunters[player.character.selectedHunter].maxHealth;
+				twoLayerHealth = (float)player.character.maverickHunters[player.character.selectedHunter].shieldHealth;
+			}
+		}
 		maxHealth /= player.getHealthModifier();
 		health /= player.getHealthModifier();
 		baseY += 25f;
@@ -1149,6 +1163,8 @@ public class GameMode
 
 	public void renderWeapon(Player player, HUDHealthPosition position)
 	{
+		if (player.isHunters) return;
+
 		Point hUDHealthPosition = getHUDHealthPosition(position, isHealth: false);
 		float baseX = hUDHealthPosition.x;
 		float baseY = hUDHealthPosition.y;

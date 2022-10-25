@@ -375,6 +375,10 @@ public class Character : Actor, IDamagable
 
 	public byte overclockBlink = 0;
 
+	public Hunter[] maverickHunters;
+
+	public int selectedHunter;
+
 	public bool hasOverclock(ArmorP arg) {
 		if (Global.level.isHyperMatch()) { return true; }
 		return overclockTime[(int)arg] > overclockCooldownTime;
@@ -721,11 +725,23 @@ public class Character : Actor, IDamagable
 		muzzleFlash.pixelPerfectRotation = true;
 		// Vile Ride code:
 		if (player.isVile && ownedByLocalPlayer && player.isMechPilot() && vileStartRideArmor == null) {
-			rideArmor = new RideArmor(player, pos, player.loadout.vileLoadout.ride, 0, player.getNextActorNetId(), ownedByLocalPlayer: true, sendRpc: true);
+			rideArmor = new RideArmor(player, pos, player.loadout.vileLoadout.ride, 0, player.getNextActorNetId(), true, true);
 			vileStartRideArmor = rideArmor;
 			rideArmor.character = this;
 			changeState(new InRideArmor(), true);
 			rideArmor.changeState(new RADropIn(), true);
+		}
+		if (player.isHunters && ownedByLocalPlayer) {
+			maverickHunters = new Hunter[4];
+			maverickHunters[0] = new SnowRider(player, new Point(pos.x, pos.y), player.getNextActorNetId(), true, true);
+			maverickHunters[1] = new SnowRider(player, new Point(pos.x+30, pos.y), player.getNextActorNetId(), true, true);
+			maverickHunters[2] = new SnowRider(player, new Point(pos.x+30, pos.y), player.getNextActorNetId(), true, true);
+			maverickHunters[3] = new SnowRider(player, new Point(pos.x+30, pos.y), player.getNextActorNetId(), true, true);
+			maverickHunters[0].slotNumber = 0;
+			maverickHunters[1].slotNumber = 1;
+			maverickHunters[2].slotNumber = 2;
+			maverickHunters[3].slotNumber = 3;
+			changeState(new PlayerLimboState(), true);
 		}
 	}
 
@@ -1457,6 +1473,7 @@ public class Character : Actor, IDamagable
 
 	public override void onCollision(CollideData other)
 	{
+		if (player.isHunters) return;
 		base.onCollision(other);
 		if (other.gameObject is KillZone killZone)
 		{
@@ -2409,8 +2426,7 @@ public class Character : Actor, IDamagable
 		return pos.addxy(0f, yOff);
 	}
 
-	public Point getCamCenterPos(bool ignoreZoom = false)
-	{
+	public Point getCamCenterPos(bool ignoreZoom = false) {
 		if (player.isSigma)
 		{
 			Maverick maverick = player.currentMaverick;
@@ -3404,7 +3420,7 @@ public class Character : Actor, IDamagable
 			float shieldOffY = 4f;
 			DrawWrappers.DrawRect(pos.x - 16f, pos.y - 47f - shieldOffY + offY, pos.x + 16f, pos.y - 42f - shieldOffY + offY, filled: true, Color.Black, 0f, 999999L, isWorldPos: true, Color.White);
 			DrawWrappers.DrawRect(pos.x - 15f, pos.y - 46f - shieldOffY + offY, pos.x - 15f + width, pos.y - 43f - shieldOffY + offY, filled: true, rideColor, 0f, 999999L);
-			if (player.character.rideArmor.goliathHealth > 0) {
+			if (rideArmor != null && rideArmor.goliathHealth > 0) {
 				shieldWidth = ((player.character.rideArmor.goliathHealth / player.character.rideArmor.maxHealth) * healthBarInnerWidth);
 				var shieldColor = new Color(150, 64, 255);
 				DrawWrappers.DrawRect(pos.x - 15f, pos.y - 46f - shieldOffY + offY, pos.x - 15f + shieldWidth, pos.y - 43f - shieldOffY + offY, filled: true, shieldColor, 0f, 999999L);
@@ -3657,7 +3673,7 @@ public class Character : Actor, IDamagable
 			assister.addKill();
 			assister.awardScrap(getScrapModifier());
 		}
-		bool isSuicide = killer == null || killer == player;
+		bool isSuicide = (killer == null || killer == player) && !player.isHunters;
 		player.addDeath(isSuicide);
 		if (isSuicide && Global.isHost && Global.level.gameMode is TeamDeathMatch)
 		{

@@ -150,7 +150,8 @@ public class Player
 		{
 			4,
 			new List<SubTank>()
-		}
+		},
+		{ 105, new List<SubTank>() }
 	};
 
 	public Dictionary<int, int> charHeartTanks = new Dictionary<int, int>
@@ -159,7 +160,8 @@ public class Player
 		{ 1, 0 },
 		{ 2, 0 },
 		{ 3, 0 },
-		{ 4, 0 }
+		{ 4, 0 },
+		{ 105, 0 }
 	};
 
 	public Dictionary<int, int> charScrap = new Dictionary<int, int>();
@@ -458,6 +460,8 @@ public class Player
 	public bool isAxl => charNum == 3;
 
 	public bool isSigma => charNum == 4;
+
+	public bool isHunters => charNum == 105;
 
 	public bool isDead
 	{
@@ -932,7 +936,7 @@ public class Player
 		{
 			charNum = getSameCharNum();
 		}
-		if (charNum > 4)
+		if (charNum > 4 && charNum < 100)
 		{
 			maverick1v1 = charNum - 5;
 			charNum = 4;
@@ -950,6 +954,10 @@ public class Player
 			armArmorNum = xArmor1v1;
 		}
 		for (int j = 0; j < 5; j++)
+		{
+			charScrap[j] = getStartScrap();
+		}
+		for (int j = 105; j < 106; j++)
 		{
 			charScrap[j] = getStartScrap();
 		}

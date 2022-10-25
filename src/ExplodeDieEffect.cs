@@ -18,6 +18,8 @@ public class ExplodeDieEffect : Effect
 
 	public bool silent;
 
+	public bool isHunter;
+
 	public Actor host;
 
 	public ExplodeDieEffect(Player owner, Point centerPos, Point animPos, string spriteName, int xDir, long zIndex, bool isExploderVisible, int radius, float maxTime, bool isMaverick)
@@ -71,7 +73,7 @@ public class ExplodeDieEffect : Effect
 			{
 				new Anim(randomPos, "explosion", 1, owner.getNextActorNetId(), destroyOnEnd: true, sendRpc: true);
 			}
-			if (!exploder.maverickFade && !silent)
+			if ((!exploder.maverickFade && !silent) || isHunter)
 			{
 				exploder.playSound("explosion", forcePlay: false, sendRpc: true);
 			}

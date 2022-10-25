@@ -160,6 +160,13 @@ public class UpgradeMenu : IMainMenu
 					else if (mainPlayer.isSigma && mainPlayer.currentMaverick != null)
 					{
 						mainPlayer.currentMaverick.shieldHealth += mainPlayer.getShieldlHealth();
+					} else if (mainPlayer.isHunters) {
+						for(int i = 0; i < 4; i++) {
+							if (mainPlayer.character.maverickHunters?[i] != null
+							&& mainPlayer.character.maverickHunters[i].health > 0) {
+								mainPlayer.character.maverickHunters[i].shieldHealth++;
+							}
+						}
 					}
 				}
 			}
