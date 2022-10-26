@@ -1476,7 +1476,9 @@ public class Actor : GameObject
 	public void move(Point amount, bool useDeltaTime = true, bool pushIncline = true, bool useIce = true)
 	{
 		float times = (useDeltaTime ? Global.spf : 1f);
-		if (grounded && groundedIce && useIce && this is Character)
+		if (grounded && groundedIce && useIce &&
+			(this is Character || this is RideArmor || this is Maverick || this is Hunter)
+		)
 		{
 			if (amount.x > 0f)
 			{

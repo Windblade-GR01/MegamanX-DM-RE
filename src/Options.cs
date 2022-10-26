@@ -39,7 +39,10 @@ public class Options
 
 	public bool showMashProgress;
 
-	public bool useOptimizedAssets;
+	public bool useOptimizedAssets {
+		get { return false; }
+		set {}
+	}
 
 	public bool killOnLoadoutChange = true;
 

@@ -152,7 +152,7 @@ public class AddBotMenu : IMainMenu
 		}
 		else if (botCharNum == 5)
 		{
-			botCharStr = "Maverick Hunters";
+			botCharStr = "Hunters";
 		}
 		string textStr = "Character: " + botCharStr;
 		float x = optionPoses[0].x;

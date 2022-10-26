@@ -31,6 +31,7 @@ public class Hunter : Actor, IDamagable {
 	bool wasInWater = false;
 	public bool canFall = false;
 	public bool canDoubleJump = false;
+	int checkLadderDownTime = 0;
 
 	// Ai and control.
 	public int slotNumber = -1;
@@ -143,7 +144,11 @@ public class Hunter : Actor, IDamagable {
 		if (hunterState?.ctrl == true) {
 			if (grounded) {
 				if (player.input.isPressed("jump", player)) {
-					changeState(new HtJumpState(this, false));
+					if (player.input.isHeld("down", player)) {
+						checkLadderDownTime = 10;
+					} else {
+						changeState(new HtJumpState(this, false));
+					}
 				}
 				else if ((player.input.isHeld("left", player) ^ player.input.isHeld("right", player))) {
 					changeState(new HtWalkState(this));
@@ -155,7 +160,6 @@ public class Hunter : Actor, IDamagable {
 					canDoubleJump = false;
 				}
 			}
-
 			if (canFall && !grounded && (vel.y / 60) < 0 && !player.input.isHeld("jump", player)) {
 				vel.y *= 0.5f;
 			}
@@ -175,6 +179,8 @@ public class Hunter : Actor, IDamagable {
 				}
 			}
 		}
+		checkLadderDown = checkLadderDownTime > 0;
+		if (checkLadderDownTime > 0) checkLadderDownTime--;
 	}
 
 	// ---------------------------------------------------------------------------------
@@ -325,7 +331,10 @@ public class Hunter : Actor, IDamagable {
 	public override void onCollision(CollideData other) {
 		base.onCollision(other);
 		if (other.gameObject is KillZone) {
-			applyDamage(null, null, (float)(shieldHealth+health), null);
+			applyDamage(null, null, (float)(shieldHealth + health), null);
+		}
+		if (other.gameObject is Ladder) {
+			canDoubleJump = true;
 		}
 	}
 
