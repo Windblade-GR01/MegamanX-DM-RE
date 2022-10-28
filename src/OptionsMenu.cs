@@ -262,7 +262,23 @@ public class OptionsMenu : IMainMenu
 					Color? color3 = optionsMenu.getVideoSettingColor();
 					bool selected37 = optionsMenu.selectedArrowPosY == index;
 					Helpers.drawTextStd(TCat.Option, textStr37, x37, y37, Alignment.Left, outline: true, 20u, color3, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected37, isWorldPos: false, 26);
-				}, "Set the particle effect quality.\nLower quality results in faster performance.")
+				}, "Set the particle effect quality.\nLower quality results in faster performance."),
+				new MenuOption(
+					30, startY,
+					delegate { Helpers.menuLeftRightBool(ref Options.main.smallBars); },
+					delegate(Point pos, int index) {
+						Helpers.drawTextStd(TCat.Option,
+							"ENABLE SMALL ENERGY BARS: " + Helpers.boolYesNo(Options.main.smallBars),
+							pos.x, pos.y,
+							Alignment.Left, outline: true, 20u,
+							null, null, Text.Styles.Regular,
+							null, 1f, 2f, VAlignment.Top,
+							optionsMenu.selectedArrowPosY == index,
+							isWorldPos: false, 26
+						);
+					},
+					"Makes the energy bars smaller."
+				)
 			};
 		}
 		else if (!charNum.HasValue)
@@ -962,10 +978,10 @@ public class OptionsMenu : IMainMenu
 			if (selectedArrowPosY < 0)
 			{
 				selectedArrowPosY = menuOptions.Count - 1;
-				if (isGraphics && Options.main.graphicsPreset < 3)
-				{
-					selectedArrowPosY = 5;
-				}
+			}
+			if (isGraphics && Options.main.graphicsPreset < 3 && selectedArrowPosY > 5 && selectedArrowPosY < 9)
+			{
+				selectedArrowPosY = 5;
 			}
 			Global.playSound("menu");
 		}
@@ -976,9 +992,9 @@ public class OptionsMenu : IMainMenu
 			{
 				selectedArrowPosY = 0;
 			}
-			if (isGraphics && Options.main.graphicsPreset < 3 && selectedArrowPosY > 5)
+			if (isGraphics && Options.main.graphicsPreset < 3 && selectedArrowPosY > 5 && selectedArrowPosY < 9)
 			{
-				selectedArrowPosY = 0;
+				selectedArrowPosY = 9;
 			}
 			Global.playSound("menu");
 		}
@@ -1041,7 +1057,7 @@ public class OptionsMenu : IMainMenu
 	public void render()
 	{
 		float cursorPos = 20f;
-		if (isGraphics && selectedArrowPosY > 5)
+		if (isGraphics && selectedArrowPosY > 5 && selectedArrowPosY < 9)
 		{
 			cursorPos = 32f;
 		}

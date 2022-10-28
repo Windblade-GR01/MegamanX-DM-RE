@@ -1135,6 +1135,11 @@ public class GameMode
 		Point hUDHealthPosition = getHUDHealthPosition(position, isHealth: false);
 		float baseX = hUDHealthPosition.x;
 		float baseY = hUDHealthPosition.y;
+
+		float ammoDisplayMultiplier = 1;
+		if (Options.main.smallBars) {
+			ammoDisplayMultiplier = 0.5f;
+		}
 		if (player.isSigma)
 		{
 			if (!player.isMainPlayer || !(player.currentMaverick is StormEagle se) || !(se.flightMeter < 32f))
@@ -1144,9 +1149,9 @@ public class GameMode
 			baseY += 25f;
 			Global.sprites["hud_weapon_base"].drawToHUD(44, baseX, baseY);
 			baseY -= 16f;
-			for (int k = 0; k < MathF.Ceiling(32f); k++)
+			for (int k = 0; k < MathF.Ceiling(32f*ammoDisplayMultiplier); k++)
 			{
-				if ((double)k < Math.Ceiling(se.flightMeter))
+				if ((double)k < Math.Ceiling(se.flightMeter*ammoDisplayMultiplier))
 				{
 					Global.sprites["hud_weapon_full"].drawToHUD(38, baseX, baseY);
 				}
@@ -1164,9 +1169,9 @@ public class GameMode
 			baseY += 25f;
 			Global.sprites["hud_weapon_base"].drawToHUD(39, baseX, baseY);
 			baseY -= 16f;
-			for (int j = 0; j < MathF.Ceiling(player.vileMaxAmmo); j++)
+			for (int j = 0; j < MathF.Ceiling(player.vileMaxAmmo*ammoDisplayMultiplier); j++)
 			{
-				if ((double)j < Math.Ceiling(player.vileAmmo))
+				if ((double)j < Math.Ceiling(player.vileAmmo*ammoDisplayMultiplier))
 				{
 					Global.sprites["hud_weapon_full"].drawToHUD(32, baseX, baseY);
 				}
@@ -1196,12 +1201,12 @@ public class GameMode
 		baseY += 25f;
 		Global.sprites["hud_weapon_base"].drawToHUD(weapon.weaponBarBaseIndex, baseX, baseY);
 		baseY -= 16f;
-		for (int i = 0; i < MathF.Ceiling(weapon.maxAmmo); i++)
+		for (int i = 0; i < MathF.Ceiling(weapon.maxAmmo * ammoDisplayMultiplier); i++)
 		{
-			double floorOrCeiling = Math.Ceiling(weapon.ammo);
+			double floorOrCeiling = Math.Ceiling(weapon.ammo * ammoDisplayMultiplier);
 			if (weapon is RekkohaWeapon || weapon is GigaCrush)
 			{
-				floorOrCeiling = Math.Floor(weapon.ammo);
+				floorOrCeiling = Math.Floor(weapon.ammo * ammoDisplayMultiplier);
 			}
 			if ((double)i < floorOrCeiling)
 			{
