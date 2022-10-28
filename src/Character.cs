@@ -377,7 +377,29 @@ public class Character : Actor, IDamagable
 
 	public Hunter[] maverickHunters;
 
-	public int selectedHunter;
+	public int selectedHunter {
+		get;
+		private set;
+	}
+
+	public void changeHunter(int newLeader) {
+		selectedHunter = newLeader;
+		int hunterCount = 0;
+		for (int i = newLeader; i < maverickHunters.Length+newLeader; i++) {
+			if (ownedByLocalPlayer) {
+				maverickHunters[i%4].zIndex = -1000001L;
+			}
+			if (maverickHunters[i%4] != null && maverickHunters[i%4].health > 0 && !maverickHunters[i%4].destroyed) {
+				maverickHunters[i%4].currentOffset = hunterCount;
+				hunterCount++;
+			} else {
+				maverickHunters[i%4].currentOffset = 10;
+			}
+		}
+		if (ownedByLocalPlayer) {
+			maverickHunters[newLeader].zIndex = -1000000L;
+		}
+	}
 
 	public bool hasOverclock(ArmorP arg) {
 		if (Global.level.isHyperMatch()) { return true; }
@@ -733,14 +755,15 @@ public class Character : Actor, IDamagable
 		}
 		if (player.isHunters && ownedByLocalPlayer) {
 			maverickHunters = new Hunter[4];
-			maverickHunters[0] = new SnowRider(player, new Point(pos.x, pos.y), player.getNextActorNetId(), true, true);
-			maverickHunters[1] = new SnowRider(player, new Point(pos.x+30, pos.y), player.getNextActorNetId(), true, true);
-			maverickHunters[2] = new SnowRider(player, new Point(pos.x+30, pos.y), player.getNextActorNetId(), true, true);
-			maverickHunters[3] = new SnowRider(player, new Point(pos.x+30, pos.y), player.getNextActorNetId(), true, true);
+			maverickHunters[0] = new Hoganmer(player, new Point(pos.x+6, pos.y), player.getNextActorNetId(), true, true);
+			maverickHunters[1] = new SnowRider(player, new Point(pos.x+2, pos.y), player.getNextActorNetId(), true, true);
+			maverickHunters[2] = new HeadGunner(player, new Point(pos.x-2, pos.y), player.getNextActorNetId(), true, true);
+			maverickHunters[3] = new HangedReploid(player, new Point(pos.x-6, pos.y), player.getNextActorNetId(), true, true);
 			maverickHunters[0].slotNumber = 0;
 			maverickHunters[1].slotNumber = 1;
 			maverickHunters[2].slotNumber = 2;
 			maverickHunters[3].slotNumber = 3;
+			changeHunter(0);
 			changeState(new PlayerLimboState(), true);
 		}
 	}
@@ -1919,7 +1942,7 @@ public class Character : Actor, IDamagable
 				}
 			}
 		}
-		if (pos.y > Global.level.killY && !isWarpIn() && !(charState is WarpOut))
+		if (pos.y > Global.level.killY && !isWarpIn() && !(charState is WarpOut) && !player.isHunters)
 		{
 			if (charState is WolfSigmaRevive wsr)
 			{
@@ -2216,6 +2239,9 @@ public class Character : Actor, IDamagable
 		}
 		if (charState is WolfSigmaRevive)
 		{
+			return true;
+		}
+		if (charState is PlayerLimboState) {
 			return true;
 		}
 		return false;

@@ -2038,6 +2038,17 @@ public class Actor : GameObject
 		return null;
 	}
 
+	public Point? getPoiNum(int arg)
+	{
+		Sprite obj = sprite;
+		if (obj != null && obj.getCurrentFrame()?.POIs?.Count > arg)
+		{
+			Point poi = sprite.getCurrentFrame().POIs[arg];
+			return pos.addxy(poi.x * (float)xDir, poi.y);
+		}
+		return null;
+	}
+
 	public Point? getFirstPOIOffsetOnly()
 	{
 		Sprite obj = sprite;

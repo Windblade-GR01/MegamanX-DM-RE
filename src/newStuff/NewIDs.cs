@@ -16,5 +16,7 @@ public enum NewProjIds {
 	EnemyTracer,
 	EnemyTracerOverclock,
 	Gadoken,
-	GadokenOverclock,	
+	GadokenOverclock,
+	SnowRiderProj,
+	HeadGunnerMissile,
 } 

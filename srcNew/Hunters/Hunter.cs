@@ -14,7 +14,11 @@ public class Hunter : Actor, IDamagable {
 	public double maxHealth = 10;
 	public double shieldHealth = 0;
 	public double mercyFrames = 0;
-	public float walkSpeed = 1.6f;
+	public double healAmount = 0;
+	public double healTime = 0;
+
+	// Movement variables.
+	public float walkSpeed = 1.5f;
 	public float jumpSpeed = -5f;
 	public float gravity {
 		get {
@@ -35,11 +39,16 @@ public class Hunter : Actor, IDamagable {
 
 	// Ai and control.
 	public int slotNumber = -1;
+	public int currentOffset;
 	public bool isAI => player.character.selectedHunter != slotNumber;
 	public Hunter leader => player.character.maverickHunters[player.character.selectedHunter];
 	public Hunter[] team => player.character.maverickHunters;
 	public Character character => player.character;
+	public int hpBarPos = 40;
+	public int aiCooldown = 0;
+	public int maxAiCooldown = 45;
 
+	// Creation function.
 	public Hunter(Player owner, Point pos, ushort? netId, bool ownedByLocalPlayer, bool sendRpc = false)
 	: base("hoganmer_idle", pos, netId, ownedByLocalPlayer, false) {
 		this.player = owner;
@@ -48,16 +57,15 @@ public class Hunter : Actor, IDamagable {
 		useGravity = false;
 		canFall = true;
 		hunterState = new HtStandState(this);
+
+		if (this.player != Global.level.mainPlayer) {
+			zIndex = ++Global.level.autoIncCharZIndex;
+		} else {
+			zIndex = -1000000L;
+		}
 	}
 
 	// -------------------------------------------------------------------------------------
-	public int getOffset() {
-		if (slotNumber - character.selectedHunter < 0)
-			return 4 + (slotNumber - character.selectedHunter);
-		else
-			return slotNumber - character.selectedHunter;
-	}
-
 	public override Collider getGlobalCollider() {
 		return new Collider(
 			new Rect(0f, 0f, 18f, 34f).getPoints(),
@@ -71,16 +79,27 @@ public class Hunter : Actor, IDamagable {
 	}
 
 	// -------------------------------------------------------------------------------------
-	// Main char
+	// Main charcurrentOffset
 	// -------------------------------------------------------------------------------------
 	public override void preUpdate() {
 		base.preUpdate();
 		hunterState?.preUpdate();
 
-		if (player.health == 0) {
+		if (player.health == 0 && health > 0) {
 			health = 0;
 			shieldHealth = 0;
+			
 			changeState(new HtDeathState(this, true));
+			int? assisterProjId = null;
+			int? assisterWeaponId = null;
+			Player killer = null;
+			Player assister = null;
+			int? weaponIndex = null;
+			getKillerAndAssister(
+				ref killer, ref assister, ref weaponIndex,
+				ref assisterProjId, ref assisterWeaponId
+			);
+			creditHunterKill(killer, assister, weaponIndex);
 		}
 	}
 
@@ -107,6 +126,10 @@ public class Hunter : Actor, IDamagable {
 		}
 		base.update();
 		hunterState?.update();
+
+		if (pos.y > Global.level.killY && health > 0) {
+			applyDamage(null, null, (float)(shieldHealth + health), null);
+		}
 	}
 
 	public void walk() {
@@ -115,8 +138,8 @@ public class Hunter : Actor, IDamagable {
 			return;
 		}
 		int movedir = 0;
-		if (player.input.isHeld("left", player)) movedir -= 1;
-		if (player.input.isHeld("right", player)) movedir += 1;
+		if (inputHeld("left")) movedir -= 1;
+		if (inputHeld("right")) movedir += 1;
 
 		if (movedir != 0) {
 			xDir = movedir;
@@ -127,6 +150,9 @@ public class Hunter : Actor, IDamagable {
 	public override void postUpdate() {
 		base.postUpdate();
 		hunterState?.postUpdate();
+		if (ownedByLocalPlayer && slotNumber == character.selectedHunter) {
+			changeRootPos();
+		}
 	}
 
 	public void changeState(HunterState newState) {
@@ -143,39 +169,43 @@ public class Hunter : Actor, IDamagable {
 	public virtual void inputUpdate() {
 		if (hunterState?.ctrl == true) {
 			if (grounded) {
-				if (player.input.isPressed("jump", player)) {
-					if (player.input.isHeld("down", player)) {
+				if (inputPressed("jump")) {
+					if (inputHeld("down")) {
 						checkLadderDownTime = 10;
 					} else {
 						changeState(new HtJumpState(this, false));
 					}
 				}
-				else if ((player.input.isHeld("left", player) ^ player.input.isHeld("right", player))) {
+				else if ((inputHeld("left") ^ inputHeld("right")) && hunterState is not HtWalkState) {
 					changeState(new HtWalkState(this));
 				}
 			}
 			if (!grounded) {
-				if (player.input.isPressed("jump", player) && canDoubleJump) {
+				if (inputPressed("jump") && canDoubleJump) {
 					changeState(new HtJumpState(this, true));
 					canDoubleJump = false;
 				}
 			}
-			if (canFall && !grounded && (vel.y / 60) < 0 && !player.input.isHeld("jump", player)) {
+			if (canFall && !grounded && (vel.y / 60) < 0 && !inputHeld("jump")) {
 				vel.y *= 0.5f;
 			}
 
-			if (player.input.isPressed("weaponright", player)) {
-				if (player.input.isHeld("left", player) && team[0]?.health > 0) {
-					character.selectedHunter = 0;
+			if (inputPressed("weaponright")) {
+				if (character.selectedHunter != 0 && inputHeld("left")
+				&& team[0] != null && team[0].health > 0 && !team[0].destroyed) {
+					character.changeHunter(0);
 				}
-				else if (player.input.isHeld("right", player) && team[1]?.health > 0) {
-					character.selectedHunter = 1;
+				else if (character.selectedHunter != 1 && inputHeld("right")
+				&& team[1] != null && team[1].health > 0 && !team[1].destroyed) {
+					character.changeHunter(1);
 				}
-				else if (player.input.isHeld("up", player) && team[2]?.health > 0) {
-					character.selectedHunter = 2;
+				else if (character.selectedHunter != 2 && inputHeld("up")
+				&& team[2] != null && team[2].health > 0 && !team[2].destroyed) {
+					character.changeHunter(2);
 				}
-				else if (player.input.isHeld("down", player) && team[3]?.health > 0) {
-					character.selectedHunter = 3;
+				else if (character.selectedHunter != 3 && inputHeld("down")
+				&& team[3] != null && team[3].health > 0 && !team[3].destroyed) {
+					character.changeHunter(3);
 				}
 			}
 		}
@@ -184,22 +214,55 @@ public class Hunter : Actor, IDamagable {
 	}
 
 	// ---------------------------------------------------------------------------------
+	// Input check
+	public bool inputHeld(string button) {
+		return player.input.isHeld(button, player);
+	}
+
+	public bool inputPressed(string button) {
+		return player.input.isPressed(button, player);
+	}
+
+	// ---------------------------------------------------------------------------------
 	// AI Stuff
 	public virtual void aiUpdate() {
-		if (MathF.Abs(leader.pos.x - pos.x) > followDistance() + 2) {
+		if (aiCooldown > 0 && hunterState.ctrl) {
+			aiCooldown--;
+		}
+		if (aiCooldown <= 0 && hunterState.ctrl) {
+			Actor target = Global.level.getClosestTarget(
+				colliderCenterPos,
+				player.alliance, true,
+				null, true
+			);
+			if (target != null) {
+				if (pickAiAttack()) {
+					float dist = target.pos.x - pos.x;
+					if (dist < 0) xDir = -1;
+					else if (dist > 0) xDir = 1;
+					aiCooldown = maxAiCooldown;
+					return;
+				}
+			}
+		}
+		if (hunterState.ctrl && MathF.Abs(leader.pos.x - pos.x) > followDistance() + 2) {
 			if (Global.level.getTriggerList(this, 0f, 0f, null, typeof(JumpZone)).Count > 0) {
 				if (grounded) {
 					changeState(new HtJumpState(this, false));
 				}
-				else if (canDoubleJump && vel.y >= 0) {
+				else if (canDoubleJump && vel.y >= 3) {
 					canDoubleJump = false;
 					changeState(new HtJumpState(this, false));
 				}
 			}
-			else if (grounded) {
+			else if (grounded && hunterState is not HtWalkState) {
 				changeState(new HtWalkState(this));
 			}
 		}
+	}
+
+	public virtual bool pickAiAttack() {
+		return false;
 	}
 
 	public virtual void walkAI() {
@@ -217,10 +280,26 @@ public class Hunter : Actor, IDamagable {
 	}
 
 	public int followDistance() {
-		if (grounded)
-			return getOffset() * 31;
-		else
-			return getOffset() * 10;
+		if (grounded) {
+			return currentOffset * 32;
+		} else {
+			return currentOffset * 10;
+		}
+	}
+
+	public void changeRootPos() {
+		float[] dist = {pos.x - character.pos.x, pos.y - character.pos.y };
+
+		if (MathF.Abs(dist[0]) > 4) {
+			character.pos.x += 4 * MathF.Sign(dist[0]);
+		} else {
+			character.pos.x = pos.x;
+		}
+		if (MathF.Abs(dist[1]) > 4) {
+			character.pos.y += 4 * MathF.Sign(dist[1]);
+		} else {
+			character.pos.y = pos.y;
+		}
 	}
 
 	// -------------------------------------------------------------------------------------
@@ -232,7 +311,7 @@ public class Hunter : Actor, IDamagable {
 		shieldHealth = player.heartTanks * hpMul;
 	}
 
-	public void applyDamage(Player owner, int? weaponIndex, float damage, int? projId) {
+	public void applyDamage(Player attacker, int? weaponIndex, float damage, int? projId) {
 		if (!ownedByLocalPlayer) {
 			return;
 		}
@@ -247,6 +326,10 @@ public class Hunter : Actor, IDamagable {
 			else {
 				health -= damage;
 			}
+
+			if (attacker != null && weaponIndex.HasValue) {
+				damageHistory.Add(new DamageEvent(attacker, weaponIndex.Value, projId, envKillOnly: false, Global.time));
+			}
 		}
 
 		if (health <= 0f && ownedByLocalPlayer) {
@@ -254,8 +337,8 @@ public class Hunter : Actor, IDamagable {
 			var isLastHunter = true;
 			if (hunterState is not HtDeathState) {
 				for (int i = character.selectedHunter + 1; i < character.selectedHunter + 4; i++) {
-					if (team[(i % 4)].health > 0) {
-						character.selectedHunter = (i % 4);
+					if (team[(i % 4)] != null && team[(i % 4)].health > 0 && !team[(i % 4)].destroyed) {
+						character.changeHunter(i % 4);
 						isLastHunter = false;
 						break;
 					}
@@ -264,7 +347,7 @@ public class Hunter : Actor, IDamagable {
 					character.killPlayer(null, null, null, null);
 				}
 
-				changeState(new HtDeathState(this, false));
+				changeState(new HtDeathState(this, !isLastHunter));
 				int? assisterProjId = null;
 				int? assisterWeaponId = null;
 				Player killer = null;
@@ -293,11 +376,41 @@ public class Hunter : Actor, IDamagable {
 		return (health > 0 && health < maxHealth);
 	}
 
-	public void heal(float healAmount, bool allowStacking = true) {
-		health += healAmount;
+	public void heal(float amount, bool allowStacking = true) {
+		healAmount += amount;
+	}
+
+	public void addHealth(float amount, bool fillSubtank) {
+		healAmount += amount;
+	}
+
+	public void updateHeal() {
+		if (health >= maxHealth) {
+			healAmount = 0f;
+			healTime = 0;
+		}
+		if (healAmount > 0f && health > 0f)
+		{
+			healTime += (double)Global.spf;
+			if (healTime > 0.05)
+			{
+				healTime = 0f;
+				healAmount--;
+				health++;
+				if (health > maxHealth) health = maxHealth;
+				if (player == Global.level.mainPlayer) {
+					playSound("heal");
+				}
+			}
+		}
 	}
 
 	public override void changeSprite(string spriteName, bool resetFrame) {
+		if (resetFrame) {
+			frameIndex = 0;
+			frameTime = 0f;
+			animTime = 0f;
+		}
 		base.changeSprite(maverickSpriteName + "_" + spriteName, resetFrame);
 	}
 
@@ -371,8 +484,8 @@ public class Hunter : Actor, IDamagable {
 
 	public void drawHPBar() {
 		float healthPct = (float)(health / maxHealth);
-		float width = healthPct * 30f;
-		float shieldWidth = (float)(shieldHealth / maxHealth) * 30f;
+		float width = healthPct * 20f;
+		float shieldWidth = (float)(shieldHealth / maxHealth) * 20f;
 		Color color = new Color(64, 255, 64);
 
 		if (healthPct <= 0.66 && healthPct >= 0.33) {
@@ -382,12 +495,11 @@ public class Hunter : Actor, IDamagable {
 			color = new Color(255, 64, 64);
 		}
 
-		float yOff = 40f;
-		DrawWrappers.DrawRect(pos.x - 16f, pos.y - 5f - yOff, pos.x + 16f, pos.y - yOff, filled: true, Color.Black, 0f, 999999L, isWorldPos: true, Color.White);
-		DrawWrappers.DrawRect(pos.x - 15f, pos.y - 4f - yOff, pos.x - 15f + width, pos.y - 1f - yOff, filled: true, color, 0f, 999999L);
+		DrawWrappers.DrawRect(pos.x - 11f, pos.y - 5f - hpBarPos, pos.x + 11f, pos.y - hpBarPos, filled: true, Color.Black, 0f, 999999L, isWorldPos: true, Color.White);
+		DrawWrappers.DrawRect(pos.x - 10f, pos.y - 4f - hpBarPos, pos.x - 10f + width, pos.y - 1f - hpBarPos, filled: true, color, 0f, 999999L);
 		if (shieldHealth > 0) {
 			var shieldColor = new Color(128, 128, 255);
-			DrawWrappers.DrawRect(pos.x - 15f, pos.y - 4f - yOff, pos.x - 15f + shieldWidth, pos.y - 1f - yOff, filled: true, shieldColor, 0f, 999999L);
+			DrawWrappers.DrawRect(pos.x - 10f, pos.y - 4f - hpBarPos, pos.x - 10f + shieldWidth, pos.y - 1f - hpBarPos, filled: true, shieldColor, 0f, 999999L);
 		}
 	}
 }

@@ -411,7 +411,7 @@ public class Damager
 				character.addIgFreezeProgress(4f, 2);
 				break;
 			case 172:
-				character.addIgFreezeProgress(2f, 2);
+				character.addIgFreezeProgress(0.85f, 3);
 				break;
 			case 189:
 				if (damagingActor != null)
@@ -433,6 +433,9 @@ public class Damager
 					character.vel.y += 300f;
 					spiked = true;
 				}
+				break;
+			case (int)NewProjIds.SnowRiderProj:
+				character.addIgFreezeProgress(1.75f, 4);
 				break;
 			default:
 				if (weaponIndex == 7 || weaponIndex == 153)

@@ -501,8 +501,9 @@ public class OptionsMenu : IMainMenu
 					float y23 = pos.y;
 					bool selected23 = optionsMenu.selectedArrowPosY == index;
 					Helpers.drawTextStd(TCat.Option, textStr23, x23, y23, Alignment.Left, outline: true, 20u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected23, isWorldPos: false, 26);
-				}, "If enabled, press BACKQUOTE to open the dev-console in-match.\nSee the game website for a list of commands."),
-
+				},
+				"If enabled, press BACKQUOTE to open the dev-console in-match.\nSee the game website for a list of commands."
+				),
 				new MenuOption(
 					30, startY,
 					delegate { Helpers.menuLeftRightBool(ref Options.main.smallBars); },
@@ -517,7 +518,8 @@ public class OptionsMenu : IMainMenu
 							isWorldPos: false, 26
 						);
 					},
-					"Makes the energy bars smaller.")
+					"Makes the energy bars smaller."
+				)
 			};
 		}
 		else if (charNum == 0)

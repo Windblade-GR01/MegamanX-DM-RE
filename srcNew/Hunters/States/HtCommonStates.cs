@@ -7,28 +7,6 @@ public class PlayerLimboState : CharState {
 
 	}
 
-
-	public override void update() {
-		float[] hunterPos = {
-			character.maverickHunters[character.selectedHunter].pos.x,
-			character.maverickHunters[character.selectedHunter].pos.y
-		};
-
-		float[] dist = { hunterPos[0] - character.pos.x, hunterPos[1] - character.pos.y };
-
-		
-		if (MathF.Abs(dist[0]) > 5) {
-			character.pos.x += 5 * MathF.Sign(dist[0]);
-		} else {
-			character.pos.x = hunterPos[0];
-		}
-		if (MathF.Abs(dist[1]) > 5) {
-			character.pos.y += 5 * MathF.Sign(dist[1]);
-		} else {
-			character.pos.y = hunterPos[1];
-		}
-	}
-
 	public override void onEnter(CharState oldState) {
 		base.onEnter(oldState);
 		character.stopMoving();
@@ -62,6 +40,7 @@ public class HtJumpState : HunterState {
 	public override void onEnter(HunterState oldState) {
 		base.onEnter(oldState);
 		hunter.vel.y = hunter.jumpSpeed * 60f;
+		hunter.playSound("jump", false, false);
 	}
 
 	public override void update() {
@@ -130,7 +109,7 @@ public class HtWalkState : HunterState {
 		base.update();
 		hunter.walk();
 
-		if (!hunter.isAI && (!(player.input.isHeld("left", player) ^ player.input.isHeld("right", player)))) {
+		if (!hunter.isAI && (!(hunter.inputHeld("left") ^ hunter.inputHeld("right")))) {
 			hunter.changeState(new HtStandState(hunter));
 		}
 		if (hunter.isAI && MathF.Abs(hunter.leader.pos.x - hunter.pos.x) <= hunter.followDistance()) {

@@ -2,10 +2,13 @@ namespace MMXOnline;
 
 public class HunterState {
 	public string sprite;
+	public string airSprite = null;
+	public string groundSprite = null;
 	public Hunter hunter;
 	public float stateTime;
 	public Player player => hunter?.player;
 	public bool ctrl = false;
+	public bool ctrlAlt = false;
 
 	public HunterState() {
 
@@ -25,7 +28,13 @@ public class HunterState {
 	}
 
 	public virtual void airTrasition() {
-
+		if (airSprite != null && !hunter.grounded && sprite != airSprite) {
+			sprite = airSprite;
+			hunter.changeSprite(sprite, false);
+		} else if (groundSprite != null && hunter.grounded && sprite != groundSprite) {
+			sprite = groundSprite;
+			hunter.changeSprite(sprite, false);
+		}
 	}
 
 	public virtual void onExit(HunterState newState) {

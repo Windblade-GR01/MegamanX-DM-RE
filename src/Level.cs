@@ -2800,7 +2800,8 @@ public class Level
 		List<Type> filters = new List<Type>
 		{
 			typeof(Character),
-			typeof(Maverick)
+			typeof(Maverick),
+			typeof(Hunter)
 		};
 		List<Actor> targets = getTargets(pos, alliance, checkWalls, aMaxDist, isRequesterAI);
 		for (int i = 0; i < targets.Count; i++)
