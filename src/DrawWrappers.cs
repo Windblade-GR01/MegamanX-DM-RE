@@ -279,7 +279,7 @@ public class DrawWrappers
 
 	public static void initHUD()
 	{
-		hudView = new View(new Vector2f(Global.halfScreenW, Global.halfScreenH), new Vector2f(298f, 224f));
+		hudView = new View(new Vector2f(Global.hudHalfScreenW, Global.halfScreenH), new Vector2f((float)Global.hudScreenW, (float)Global.screenH));
 		font = new Font(Global.assetPath + "assets/fonts/Mega Man X.ttf");
 	}
 

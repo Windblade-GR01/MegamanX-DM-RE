@@ -642,7 +642,7 @@ public class GameMode
 			if (!Global.level.is1v1())
 			{
 				Global.sprites["hud_scrap"].drawToHUD(0, 4f, 138f);
-				Helpers.drawTextStd(TCat.HUD, "x" + Global.level.mainPlayer.scrap, 17f, 140f, Alignment.Left, outline: true, 24u);
+				Helpers.drawTextStd(TCat.HUD, "x" + Global.level.mainPlayer.scrap, 17f, 139f, Alignment.Left, outline: true, 32u);
 			}
 			if (level.mainPlayer.weapons.Count > 1)
 			{

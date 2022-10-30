@@ -278,6 +278,22 @@ public class OptionsMenu : IMainMenu
 						);
 					},
 					"Makes the energy bars smaller."
+				),
+				new MenuOption(
+					30, startY,
+					delegate { Helpers.menuLeftRightBool(ref Options.main.integerFullscreen); },
+					delegate(Point pos, int index) {
+						Helpers.drawTextStd(TCat.Option,
+							"INTEGER FULLSCREEN SCALING: " + Helpers.boolYesNo(Options.main.integerFullscreen),
+							pos.x, pos.y,
+							Alignment.Left, outline: true, 20u,
+							null, null, Text.Styles.Regular,
+							null, 1f, 2f, VAlignment.Top,
+							optionsMenu.selectedArrowPosY == index,
+							isWorldPos: false, 26
+						);
+					},
+					"Makes the fullscreen be pixel perfect."
 				)
 			};
 		}
