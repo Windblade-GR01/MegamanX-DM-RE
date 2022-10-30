@@ -342,13 +342,16 @@ public class Global
 
 	public static View backgroundView;
 
-	public const uint screenW = 298u;
+	public static uint screenW = 298;
 
-	public const uint screenH = 224u;
+	public static uint hudScreenW = 298;
+	public static uint hudHalfScreenW = 298/2;
 
-	public static uint halfScreenW = 149u;
+	public static uint screenH = 224;
 
-	public static uint halfScreenH = 112u;
+	public static uint halfScreenW = screenW/2;
+
+	public static uint halfScreenH = screenH/2;
 
 	public static uint windowW;
 
@@ -547,9 +550,9 @@ public class Global
 		}
 	}
 
-	public static uint viewScreenW => (uint)(298 * viewSize);
+	public static uint viewScreenW => (uint)(screenW * viewSize);
 
-	public static uint viewScreenH => (uint)(224 * viewSize);
+	public static uint viewScreenH => (uint)(screenH * viewSize);
 
 	public static uint halfViewScreenW => viewScreenW / 2u;
 
@@ -744,8 +747,8 @@ public class Global
 
 	public static void changeWindowSize(uint windowScale)
 	{
-		windowW = 298 * windowScale;
-		windowH = 224 * windowScale;
+		windowW = screenW * windowScale;
+		windowH = screenH * windowScale;
 		if (window != null)
 		{
 			window.Size = new Vector2u(windowW, windowH);
@@ -756,13 +759,13 @@ public class Global
 	{
 		fullscreen = options.fullScreen;
 		changeWindowSize(options.windowScale);
-		renderTexture = new RenderTexture(298u, 224u);
-		screenRenderTextureS = new RenderTexture(298u, 224u);
-		srtBuffer1S = new RenderTexture(298u, 224u);
-		srtBuffer2S = new RenderTexture(298u, 224u);
-		screenRenderTextureL = new RenderTexture(596u, 448u);
-		srtBuffer1L = new RenderTexture(596u, 448u);
-		srtBuffer2L = new RenderTexture(596u, 448u);
+		renderTexture = new RenderTexture(screenW, screenH);
+		screenRenderTextureS = new RenderTexture(screenW, screenH);
+		srtBuffer1S = new RenderTexture(screenW, screenH);
+		srtBuffer2S = new RenderTexture(screenW, screenH);
+		screenRenderTextureL = new RenderTexture(screenW*2, screenH*2);
+		srtBuffer1L = new RenderTexture(screenW*2, screenH*2);
+		srtBuffer2L = new RenderTexture(screenW*2, screenH*2);
 		FloatRect viewPort = new FloatRect(0f, 0f, 1f, 1f);
 		if (!fullscreen)
 		{
@@ -782,7 +785,7 @@ public class Global
 		}
 		Image image = new Image(assetPath + "assets/menu/icon.png");
 		window.SetIcon(image.Size.X, image.Size.Y, image.Pixels);
-		view = new View(new Vector2f(0f, 0f), new Vector2f(298f, 224f));
+		view = new View(new Vector2f(0f, 0f), new Vector2f((float)screenW, (float)screenH));
 		view.Viewport = viewPort;
 		DrawWrappers.initHUD();
 		DrawWrappers.hudView.Viewport = viewPort;
@@ -801,8 +804,18 @@ public class Global
 	public static FloatRect getFullScreenViewPort()
 	{
 		float desktopWidth = VideoMode.DesktopMode.Width;
-		float heightMultiple = (float)VideoMode.DesktopMode.Height / 224f;
-		float extraWidthPercent = (desktopWidth - 298f * heightMultiple) / desktopWidth;
-		return new FloatRect(extraWidthPercent / 2f, 0f, 1f - extraWidthPercent, 1f);
+		float desktopHeight = VideoMode.DesktopMode.Height;
+		float heightMultiple = (float)VideoMode.DesktopMode.Height / (float)screenH;
+		if (Options.main.integerFullscreen) {
+			heightMultiple = MathF.Floor((float)VideoMode.DesktopMode.Height / (float)screenH);
+		}
+		float extraWidthPercent = (desktopWidth - (float)screenW * heightMultiple) / desktopWidth;
+		float extraHeightPercent = (desktopHeight - (float)screenH * heightMultiple) / desktopHeight;
+		return new FloatRect(
+			extraWidthPercent / 2f,
+			extraHeightPercent / 2f,
+			1f - extraWidthPercent,
+			1f - extraHeightPercent
+		);
 	}
 }

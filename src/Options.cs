@@ -114,6 +114,8 @@ public class Options
 
 	public bool smallBars;
 
+	public bool integerFullscreen;
+
 	public AxlLoadout axlLoadout = new AxlLoadout();
 
 	public int sigmaWeaponSlot;

@@ -1810,7 +1810,7 @@ public class Actor : GameObject
 	public void shakeCamera(bool sendRpc = false)
 	{
 		float dist = Global.level.getSoundListenerOrigin().distanceTo(pos);
-		float distFactor = (ownedByLocalPlayer ? 298f : 74.5f);
+		float distFactor = (ownedByLocalPlayer ? (float)Global.screenW : 74.5f);
 		float percent = Helpers.clamp01(1f - dist / distFactor);
 		Global.level.shakeY = percent * 0.2f;
 		if (sendRpc)
@@ -1826,7 +1826,7 @@ public class Actor : GameObject
 			return 100f * Options.main.soundVolume;
 		}
 		float dist = Global.level.getSoundListenerOrigin().distanceTo(pos);
-		return Helpers.clamp((1f - dist / 298f) * 100f * Options.main.soundVolume, 0f, 100f);
+		return Helpers.clamp((1f - dist / (float)Global.screenW) * 100f * Options.main.soundVolume, 0f, 100f);
 	}
 
 	public Point getSoundPos()

@@ -2977,18 +2977,21 @@ public class Character : Actor, IDamagable
 		{
 			if (!drawStatusProgress() && !drewSubtankHealing && player.isAxl)
 			{
+				bool showRoll = true;
 				if (Options.main.aimKeyToggle)
 				{
 					if (player.input.isAimingBackwards(player))
 					{
 						Global.sprites["hud_axl_aim"].draw(0, pos.x, pos.y - 50f, xDir, 1, null, 1f, 1f, 1f, 1000000L);
+						showRoll = false;
 					}
 					else if (player.input.isPositionLocked(player))
 					{
 						Global.sprites["hud_axl_aim"].draw(1, pos.x, pos.y - 50f, 1, 1, null, 1f, 1f, 1f, 1000000L);
+						showRoll = false;
 					}
 				}
-				else if (Options.main.showRollCooldown && dodgeRollCooldown > 0f)
+				if (showRoll && Options.main.showRollCooldown && dodgeRollCooldown > 0f)
 				{
 					drawSpinner(Helpers.progress(dodgeRollCooldown, 1.5f));
 				}

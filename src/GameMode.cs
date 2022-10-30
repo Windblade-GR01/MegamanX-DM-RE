@@ -645,7 +645,7 @@ public class GameMode
 			if (!Global.level.is1v1())
 			{
 				Global.sprites["hud_scrap"].drawToHUD(0, 4f, 138f);
-				Helpers.drawTextStd(TCat.HUD, "x" + Global.level.mainPlayer.scrap, 17f, 139, Alignment.Left, outline: true, 32u);
+				Helpers.drawTextStd(TCat.HUD, "x" + Global.level.mainPlayer.scrap, 17f, 139f, Alignment.Left, outline: true, 32u);
 			}
 			if (level.mainPlayer.weapons.Count > 1)
 			{
@@ -1173,7 +1173,6 @@ public class GameMode
 		if (Options.main.smallBars) {
 			ammoDisplayMultiplier = 0.5f;
 		}
-
 		if (player.isSigma)
 		{
 			if (!player.isMainPlayer || !(player.currentMaverick is StormEagle se) || !(se.flightMeter < 32f))
@@ -1183,7 +1182,7 @@ public class GameMode
 			baseY += 25f;
 			Global.sprites["hud_weapon_base"].drawToHUD(44, baseX, baseY);
 			baseY -= 16f;
-			
+
 			for (int k = 0; k < MathF.Ceiling(32f*ammoDisplayMultiplier); k++)
 			{
 				if ((double)k < Math.Ceiling(se.flightMeter*ammoDisplayMultiplier))
@@ -1204,9 +1203,9 @@ public class GameMode
 			baseY += 25f;
 			Global.sprites["hud_weapon_base"].drawToHUD(39, baseX, baseY);
 			baseY -= 16f;
-			for (int j = 0; j < MathF.Ceiling(player.vileMaxAmmo * ammoDisplayMultiplier); j++)
+			for (int j = 0; j < MathF.Ceiling(player.vileMaxAmmo*ammoDisplayMultiplier); j++)
 			{
-				if ((double)j < Math.Ceiling(player.vileAmmo * ammoDisplayMultiplier))
+				if ((double)j < Math.Ceiling(player.vileAmmo*ammoDisplayMultiplier))
 				{
 					Global.sprites["hud_weapon_full"].drawToHUD(32, baseX, baseY);
 				}
