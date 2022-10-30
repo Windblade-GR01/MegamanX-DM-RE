@@ -663,7 +663,7 @@ public class Input
 		}
 		if (command[1] > 0) {
 			if (!isHeld("down", player) && isHeld(forwardDir, player)) {
-				command[2] = time;
+				command[2] = command[1];
 				command[1] = 0;
 			}
 			else {
@@ -672,7 +672,7 @@ public class Input
 		}
 		if (command[0] > 0) {
 			if (isHeld("down", player) && isHeld(forwardDir, player)) {
-				command[1] = time;
+				command[1] = command[0];
 				command[0] = 0;
 			}
 			else {
@@ -703,7 +703,7 @@ public class Input
 		}
 		if (command[1] > 0) {
 			if (isHeld("down", player) && isHeld(forwardDir, player)) {
-				command[2] = time;
+				command[2] = command[1];
 				command[1] = 0;
 			}
 			else {
@@ -712,7 +712,7 @@ public class Input
 		}
 		if (command[0] > 0) {
 			if (isHeld("down", player) && !isHeld(forwardDir, player)) {
-				command[1] = time;
+				command[1] = command[0];
 				command[0] = 0;
 			}
 			else {
