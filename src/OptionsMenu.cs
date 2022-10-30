@@ -535,22 +535,6 @@ public class OptionsMenu : IMainMenu
 					Helpers.drawTextStd(TCat.Option, textStr23, x23, y23, Alignment.Left, outline: true, 20u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected23, isWorldPos: false, 26);
 				},
 				"If enabled, press BACKQUOTE to open the dev-console in-match.\nSee the game website for a list of commands."
-				),
-				new MenuOption(
-					30, startY,
-					delegate { Helpers.menuLeftRightBool(ref Options.main.smallBars); },
-					delegate(Point pos, int index) {
-						Helpers.drawTextStd(TCat.Option,
-							"ENABLE SMALL ENERGY BARS: " + Helpers.boolYesNo(Options.main.smallBars),
-							pos.x, pos.y,
-							Alignment.Left, outline: true, 20u,
-							null, null, Text.Styles.Regular,
-							null, 1f, 2f, VAlignment.Top,
-							optionsMenu.selectedArrowPosY == index,
-							isWorldPos: false, 26
-						);
-					},
-					"Makes the energy bars smaller."
 				)
 			};
 		}
