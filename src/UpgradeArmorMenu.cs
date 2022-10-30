@@ -326,7 +326,8 @@ public class UpgradeArmorMenu : IMainMenu
 	public void render()
 	{
 		_ = level.gameMode;
-		DrawWrappers.DrawRect(5f, 5f, 293f, 219f, filled: true, Helpers.MenuBgColor, 0f, 1000200L, isWorldPos: false);
+		DrawWrappers.DrawTextureHUD(Global.textures["pausemenu"], 0f, 0f);
+		//DrawWrappers.DrawRect(5f, 5f, 293f, 219f, filled: true, Helpers.MenuBgColor, 0f, 1000200L, isWorldPos: false);
 		Helpers.drawTextStd(TCat.Title, $"Upgrade Armor(MMX{xGame})", 149f, 8f, Alignment.Center, outline: true, 48u);
 		Helpers.drawTextStd("Scrap: " + mainPlayer.scrap, 149f, 25f, Alignment.Center, outline: true, 24u);
 		if (Global.frameCount % 60 < 30)

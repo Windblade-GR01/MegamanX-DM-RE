@@ -1996,7 +1996,8 @@ public class GameMode
 		int labelTextY = num + 2;
 		int line2Y = num + 12;
 		int topPlayerY = line2Y + 2;
-		DrawWrappers.DrawRect(padding, padding, 298L - (long)padding, 224L - (long)padding, filled: true, Helpers.MenuBgColor, 0f, 1000000L, isWorldPos: false);
+		DrawWrappers.DrawTextureHUD(Global.textures["pausemenu"], 0f, 0f);
+		//DrawWrappers.DrawRect(padding, padding, 298L - (long)padding, 224L - (long)padding, filled: true, Helpers.MenuBgColor, 0f, 1000000L, isWorldPos: false);
 		if (this is FFADeathMatch)
 		{
 			Helpers.drawTextStd(TCat.HUD, $"Mode: Deathmatch(to {playingTo.ToString()})", padding + 10, top, Alignment.Left, outline: true, (uint)fontSize);

@@ -118,7 +118,9 @@ public class InGameMainMenu : IMainMenu
 				{
 					Global._quickStart = false;
 					Global.leaveMatchSignal = new LeaveMatchSignal(LeaveMatchScenario.LeftManually, null, null);
-				}));
+				},
+				true
+				));
 			}
 		}
 		else if (Global.input.isPressedMenu("menuback"))
@@ -167,7 +169,8 @@ public class InGameMainMenu : IMainMenu
 
 	public void render()
 	{
-		DrawWrappers.DrawRect(5f, 5f, 293f, 219f, filled: true, Helpers.MenuBgColor, 0f, 1000200L, isWorldPos: false);
+		DrawWrappers.DrawTextureHUD(Global.textures["pausemenu"], 0f, 0f);
+		//DrawWrappers.DrawRect(5f, 5f, 293f, 219f, filled: true, Helpers.MenuBgColor, 0f, 1000200L, isWorldPos: false);
 		Helpers.drawTextStd(TCat.Title, "Menu", 149f, 20f, Alignment.Center, outline: true, 48u);
 		Global.sprites["cursor"].drawToHUD(0, 82f, optionPos1.y + 6f + (float)(selectY * 20));
 		float y = optionPos1.y;

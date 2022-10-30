@@ -267,7 +267,7 @@ public class MatchOptionsMenu : IMainMenu
 						{
 							Global.serverClient?.rpc(RPC.reportPlayerRequest, playerToReport.name);
 							Menu.change(this);
-						}));
+						}, true));
 					}
 				}
 			}, delegate(Point pos, int index)
@@ -390,7 +390,7 @@ public class MatchOptionsMenu : IMainMenu
 					{
 						Global.level.gameMode.noContest = true;
 						Menu.exit();
-					}));
+					}, true));
 				}
 			}, delegate(Point pos, int index)
 			{
@@ -441,7 +441,8 @@ public class MatchOptionsMenu : IMainMenu
 
 	public void render()
 	{
-		DrawWrappers.DrawRect(5f, 5f, 293f, 219f, filled: true, Helpers.MenuBgColor, 0f, 1000200L, isWorldPos: false);
+		DrawWrappers.DrawTextureHUD(Global.textures["pausemenu"], 0f, 0f);
+		//DrawWrappers.DrawRect(5f, 5f, 293f, 219f, filled: true, Helpers.MenuBgColor, 0f, 1000200L, isWorldPos: false);
 		Helpers.drawTextStd(TCat.Title, "Match Options", 149f, 20f, Alignment.Center, outline: true, 48u);
 		Global.sprites["cursor"].drawToHUD(0, 80f, 63 + selectY * 10);
 		int i = 0;

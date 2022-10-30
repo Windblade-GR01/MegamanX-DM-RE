@@ -410,7 +410,8 @@ public class SelectAxlWeaponMenu : IMainMenu
 		}
 		else
 		{
-			DrawWrappers.DrawRect(5f, 5f, 293f, 219f, filled: true, Helpers.MenuBgColor, 0f, 1000200L, isWorldPos: false);
+			DrawWrappers.DrawTextureHUD(Global.textures["pausemenu"], 0f, 0f);
+			//DrawWrappers.DrawRect(5f, 5f, 293f, 219f, filled: true, Helpers.MenuBgColor, 0f, 1000200L, isWorldPos: false);
 		}
 		Helpers.drawTextStd(TCat.Title, "AXL LOADOUT", 149f, 12f, Alignment.Center, outline: true, 48u);
 		Color outlineColor = (inGame ? Color.White : Helpers.LoadoutBorderColor);
