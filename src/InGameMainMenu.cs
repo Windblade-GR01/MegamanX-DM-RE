@@ -118,7 +118,9 @@ public class InGameMainMenu : IMainMenu
 				{
 					Global._quickStart = false;
 					Global.leaveMatchSignal = new LeaveMatchSignal(LeaveMatchScenario.LeftManually, null, null);
-				}));
+				},
+				true
+				));
 			}
 		}
 		else if (Global.input.isPressedMenu("menuback"))

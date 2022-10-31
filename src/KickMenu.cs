@@ -96,7 +96,7 @@ public class KickMenu : IMainMenu
 					VoteKick.initiate(player, kickDuration, kickReasons[kickReasonIndex]);
 					Menu.exit();
 				}
-			}));
+			}, true));
 		}
 		else if (Global.input.isPressedMenu("menuback"))
 		{

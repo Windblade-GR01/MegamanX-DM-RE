@@ -130,7 +130,7 @@ public class WaitMenu : IMainMenu
 					Menu.change(new ConfirmLeaveMenu(this, "More than four combatants. Proceed anyway?", delegate
 					{
 						onCreate();
-					}, 20u));
+					}, false, 20u));
 				}
 				else if (Global.level.is1v1() && server.players.Count((ServerPlayer p) => !p.isSpectator) < 2)
 				{
@@ -149,7 +149,7 @@ public class WaitMenu : IMainMenu
 					Global.serverClient.disconnect("Host cancelled before starting.");
 					Global.serverClient = null;
 					Menu.change(previous);
-				}));
+				}, false));
 			}
 			Helpers.menuUpDown(ref selCursorY, 0, server.players.Count - 1);
 			if (Global.input.isPressedMenu("menuleft") || Global.input.isPressedMenu("menuright"))
