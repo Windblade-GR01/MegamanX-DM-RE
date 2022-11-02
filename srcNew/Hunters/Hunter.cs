@@ -18,8 +18,12 @@ public class Hunter : Actor, IDamagable {
 	public double healTime = 0;
 
 	// Movement variables.
-	public float walkSpeed = 1.5f;
+	public float walkSpeed = 1.6f;
 	public float jumpSpeed = -5f;
+	public float wallJumpSpeed = 2f;
+	public float wallJumpTime = 0;
+	public int wallJumpDir = 1;
+	public float maxWallJumpTime = 4f;
 	public float gravity {
 		get {
 			if (isUnderwater()) return 0.125f;
@@ -124,6 +128,10 @@ public class Hunter : Actor, IDamagable {
 				}
 			}
 		}
+		if (wallJumpTime > 0) {
+			move(new Point(wallJumpSpeed * wallJumpDir * 60f, 0), true);
+			wallJumpTime--;
+		}
 		base.update();
 		hunterState?.update();
 
@@ -141,7 +149,7 @@ public class Hunter : Actor, IDamagable {
 		if (inputHeld("left")) movedir -= 1;
 		if (inputHeld("right")) movedir += 1;
 
-		if (movedir != 0) {
+		if (movedir != 0 && wallJumpTime <= 0) {
 			xDir = movedir;
 			move(new Point(movedir * walkSpeed * 60, 0));
 		}
@@ -167,6 +175,9 @@ public class Hunter : Actor, IDamagable {
 	}
 
 	public virtual void inputUpdate() {
+		bool wallJump = false;
+		if (isNearWall() && vel.y >= 1) { wallJump = true; }
+
 		if (hunterState?.ctrl == true) {
 			if (grounded) {
 				if (inputPressed("jump")) {
@@ -181,9 +192,19 @@ public class Hunter : Actor, IDamagable {
 				}
 			}
 			if (!grounded) {
-				if (inputPressed("jump") && canDoubleJump) {
+				if (inputPressed("jump") && (canDoubleJump || wallJump)) {
+					if (wallJump) {
+						wallJumpTime = maxWallJumpTime;
+						wallJumpDir = -xDir;
+						new Anim(
+							pos.addxy(9 * xDir, -2f), "wall_sparks",
+							xDir, player.getNextActorNetId(),
+							destroyOnEnd: true, sendRpc: true
+						);
+					} else {
+						canDoubleJump = false;
+					}
 					changeState(new HtJumpState(this, true));
-					canDoubleJump = false;
 				}
 			}
 			if (canFall && !grounded && (vel.y / 60) < 0 && !inputHeld("jump")) {
@@ -213,6 +234,25 @@ public class Hunter : Actor, IDamagable {
 		if (checkLadderDownTime > 0) checkLadderDownTime--;
 	}
 
+	public virtual bool isNearWall() {
+		int movedir = 0;
+		if (!isAI) {
+			if (inputHeld("left")) movedir -= 1;
+			if (inputHeld("right")) movedir += 1;
+		} else {
+			movedir = xDir;
+		}
+		if (movedir != 0) {
+			List<CollideData> hits = Global.level.checkCollisionsActor(this, movedir, 0);
+			foreach (CollideData colObj in hits) {
+				if (colObj.gameObject is Wall wall && wall.collider.isClimbable) {
+					return true;
+				}
+			}
+		}
+		return false;
+	}
+
 	// ---------------------------------------------------------------------------------
 	// Input check
 	public bool inputHeld(string button) {
@@ -226,6 +266,9 @@ public class Hunter : Actor, IDamagable {
 	// ---------------------------------------------------------------------------------
 	// AI Stuff
 	public virtual void aiUpdate() {
+		bool wallJump = false;
+		if (isNearWall() && vel.y >= 3) { wallJump = true; }
+
 		if (aiCooldown > 0 && hunterState.ctrl) {
 			aiCooldown--;
 		}
@@ -250,8 +293,18 @@ public class Hunter : Actor, IDamagable {
 				if (grounded) {
 					changeState(new HtJumpState(this, false));
 				}
-				else if (canDoubleJump && vel.y >= 3) {
-					canDoubleJump = false;
+				else if ((canDoubleJump || wallJump) && vel.y >= 0) {
+					if (wallJump) {
+						wallJumpTime = maxWallJumpTime;
+						wallJumpDir = -xDir;
+						new Anim(
+							pos.addxy(9 * xDir, -2f), "wall_sparks",
+							xDir, player.getNextActorNetId(),
+							destroyOnEnd: true, sendRpc: true
+						);
+					} else {
+						canDoubleJump = false;
+					}
 					changeState(new HtJumpState(this, false));
 				}
 			}

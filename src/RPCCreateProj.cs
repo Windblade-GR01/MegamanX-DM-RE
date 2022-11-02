@@ -508,6 +508,8 @@ public class RPCCreateProj : RPC
 			return new GadokenProj(false , Gadoken.defaultObj, pos, xDir, player, netID);
 		} else if (projId == (int)NewProjIds.GadokenOverclock) {
 			return new GadokenProj(true , Gadoken.defaultObj, pos, xDir, player, netID);
+		} else if (projId == (int)NewProjIds.RideStomp) {
+			return new RideStompProj(pos, xDir, extraData[0], player, netID);
 		}
 		return null;
 	}

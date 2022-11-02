@@ -52,6 +52,10 @@ public class RideArmor : Actor, IDamagable
 
 	private float punchCooldown;
 
+	private float hawkAirGrenadeCooldown;
+
+	private float maxPunchCooldownHawk = 35f/60f;
+
 	private float missileCooldown;
 
 	public float chainSoundTime;
@@ -98,19 +102,21 @@ public class RideArmor : Actor, IDamagable
 	public void setMaxHealth()
 	{
 		float extraHP = 0;
-		//if (!isPilotRide) {extraHP = 4;}
+		if (!isPilotRide || isNeutral) {extraHP = 2;}
 		goliathHealth = 0;
 
-		if (raNum == 2 || raNum == 3) {
+		if (raNum == 2) {
+			maxHealth = 18 + extraHP;
+			if (netOwner.disguise != null) { maxHealth = 14; }
+		}
+		else if (raNum == 3) {
 			maxHealth = 16 + extraHP;
 			if (netOwner.disguise != null) { maxHealth = 12; }
 		}
-		else
-		{
+		else {
 			maxHealth = 24 + extraHP;
 			if (netOwner.disguise != null) { maxHealth = 16; }
 		}
-
 		if (isPilotRide && netOwner.disguise == null) {
 			goliathHealth = netOwner.heartTanks * netOwner.getHeartTankModifier();
 		}
@@ -311,6 +317,10 @@ public class RideArmor : Actor, IDamagable
 				punchCooldown = 0f;
 			}
 		}
+		if (hawkAirGrenadeCooldown > 0) {
+			hawkAirGrenadeCooldown -= Global.spf;
+			if (hawkAirGrenadeCooldown < 0) hawkAirGrenadeCooldown = 0;
+		}
 		if (enterCooldown >= 0f)
 		{
 			enterCooldown -= Global.spf;
@@ -364,7 +374,7 @@ public class RideArmor : Actor, IDamagable
 			bool isBombDrop = sprite.name.EndsWith("down2");
 			if (raNum == 2)
 			{
-				missileCooldown = 0.75f;
+				missileCooldown = maxPunchCooldownHawk;
 				for (int j = 0; j < base.currentFrame.POIs.Count; j++)
 				{
 					Point poi2 = base.currentFrame.POIs[j];
@@ -421,21 +431,28 @@ public class RideArmor : Actor, IDamagable
 			{
 				punchCooldown = 0.8f;
 			}
+			else if (raNum == 2) 
+				punchCooldown = maxPunchCooldownHawk;
 			else
 			{
 				punchCooldown = 0.56f;
 			}
 			string attackSprite = rideArmorState.attackSprite;
-			if (raNum == 2 && character.player.input.isHeld("down", character.player) && !rideArmorState.inTransition())
+			if (raNum == 2 && character.player.input.isHeld("down", character.player) && !grounded && !rideArmorState.inTransition())
 			{
 				attackSprite = "hawk_attack_air_down";
 			}
 			changeSprite(attackSprite, resetFrame: false);
 		}
-		else if (canAttack() && player.isVile && player.input.isPressed("special1", player) && punchCooldown == 0f && player.input.isHeld("down", player) && raNum == 2 && player.vileNapalmWeapon.shootTime == 0f && !rideArmorState.inTransition())
+		else if (canAttack() && player.isVile
+			&& player.input.isPressed("special1", player) && punchCooldown == 0f
+			&& player.input.isHeld("down", player) && raNum == 2
+			&& hawkAirGrenadeCooldown <= 0f && !grounded && !rideArmorState.inTransition()
+		)
 		{
-			character.setVileShootTime(player.vileNapalmWeapon, 2f);
-			punchCooldown = 0.56f;
+			//character.setVileShootTime(player.vileNapalmWeapon, 2f);
+			hawkAirGrenadeCooldown = player.vileNapalmWeapon.rateOfFire;
+			punchCooldown = maxPunchCooldownHawk;
 			changeSprite("hawk_attack_air_down2", resetFrame: false);
 		}
 		if (isAttacking() && isAnimOver())
@@ -483,7 +500,7 @@ public class RideArmor : Actor, IDamagable
 			return false;
 		}
 		bool ignoreRideArmorHide = true;
-		if (raNum == 2 || raNum == 3)
+		if (raNum == 3)
 		{
 			ignoreRideArmorHide = false;
 		}
@@ -596,25 +613,9 @@ public class RideArmor : Actor, IDamagable
 		{
 			float? overrideDamage = (sprite.name.EndsWith("groundpound") ? new float?(4f) : null);
 			int overrideProjId = (sprite.name.EndsWith("groundpound") ? 142 : 141);
-			if (raNum == 0)
-			{
-				player.mechStompWeapon.applyDamage(damagable, weakness: false, this, 141);
-			}
-			if (raNum == 1)
-			{
-				player.mechKStompWeapon.applyDamage(damagable, weakness: false, this, 141);
-			}
-			if (raNum == 2)
-			{
-				player.mechHStompWeapon.applyDamage(damagable, weakness: false, this, 141);
-			}
 			if (raNum == 3)
 			{
 				player.mechFStompWeapon.applyDamage(damagable, weakness: false, this, overrideProjId, overrideDamage);
-			}
-			if (raNum == 4)
-			{
-				player.mechGStompWeapon.applyDamage(damagable, weakness: false, this, 141);
 			}
 		}
 	}
@@ -829,7 +830,9 @@ public class RideArmor : Actor, IDamagable
 		}
 		if (raNum == 2)
 		{
-			return 75f; // 80
+			if (rideArmorState is not RARun)
+				return 100f;
+			return 90f; // 80
 		}
 		if (raNum == 1)
 		{

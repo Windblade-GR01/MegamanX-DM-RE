@@ -25,7 +25,7 @@ public class RAFall : RideArmorState
 		if (base.player != null)
 		{
 			airCode();
-			if (rideArmor.raNum == 0 || rideArmor.raNum == 4) {
+			if (rideArmor.raNum == 0 || rideArmor.raNum == 1 || rideArmor.raNum == 4) {
 				defaultHoverCode();
 			}
 			if (rideArmor.raNum == 2)
@@ -66,8 +66,13 @@ public class RAFall : RideArmorState
 		if (hovering)
 		{
 			hoverExhaust.visible = true;
-			hoverTime += Global.spf;
-			rideArmor.vel.y = getHoverVelY(-53f);
+			if (rideArmor.raNum != 1) {
+				hoverTime += Global.spf;
+				rideArmor.vel.y = getHoverVelY(-53f);
+			} else {
+				hoverTime += Global.spf * 1.5f;
+				rideArmor.vel.y = getHoverVelY(-53f);
+			}
 			if (hoverTime > 1f)
 			{
 				hovering = false;

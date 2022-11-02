@@ -152,17 +152,25 @@ public class UpgradeMenu : IMainMenu
 					mainPlayer.scrap -= getHeartTankCost();
 					mainPlayer.heartTanks++;
 					Global.playSound("upgrade");
-					mainPlayer.shieldHealth += mainPlayer.getShieldlHealth();
-					if (mainPlayer.isVile && mainPlayer.isMechPilot() && mainPlayer.character?.vileStartRideArmor != null)
+					if (mainPlayer.health > 0) {
+						mainPlayer.shieldHealth += mainPlayer.getShieldlHealth();
+					}
+					if (mainPlayer.isVile
+						&& mainPlayer.isMechPilot() && mainPlayer.character?.vileStartRideArmor != null
+						&& mainPlayer.character.vileStartRideArmor.health > 0)
 					{
 						mainPlayer.character.vileStartRideArmor.goliathHealth += mainPlayer.getShieldlHealth();
 					}
-					else if (mainPlayer.isSigma && mainPlayer.currentMaverick != null)
+					else if (mainPlayer.isSigma
+						&& mainPlayer.currentMaverick != null
+						&& mainPlayer.currentMaverick.health > 0)
 					{
 						mainPlayer.currentMaverick.shieldHealth += mainPlayer.getShieldlHealth();
-					} else if (mainPlayer.isHunters) {
-						for(int i = 0; i < 4; i++) {
-							if (mainPlayer.character.maverickHunters?[i] != null
+					} else if (mainPlayer.isHunters
+						&& mainPlayer.character?.maverickHunters != null
+					) {
+						for(int i = 0; i < mainPlayer.character.maverickHunters.Length; i++) {
+							if (mainPlayer.character.maverickHunters[i] != null
 							&& mainPlayer.character.maverickHunters[i].health > 0) {
 								mainPlayer.character.maverickHunters[i].shieldHealth++;
 							}

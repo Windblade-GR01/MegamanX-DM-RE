@@ -351,6 +351,10 @@ public class Character : Actor, IDamagable
 	
 	public float lastStandDamageStacks = 0;
 
+	public float lastStandStacksCooldown = 0;
+
+	public float lastStandStacksMaxCooldown = 6;
+
 	private bool sharpnelSoundPlayedYet = false;
 
 	public const float frozenCastlePercent = 0.125f;
@@ -763,7 +767,9 @@ public class Character : Actor, IDamagable
 			maverickHunters[1].slotNumber = 1;
 			maverickHunters[2].slotNumber = 2;
 			maverickHunters[3].slotNumber = 3;
-			changeHunter(0);
+			maverickHunters[0].destroySelf();
+			maverickHunters[3].destroySelf();
+			changeHunter(1);
 			changeState(new PlayerLimboState(), true);
 		}
 	}
@@ -1329,19 +1335,28 @@ public class Character : Actor, IDamagable
 
 	public float getRunSpeed(bool isAirDash = false)
 	{
+		float runSpeed = 100;
+
 		if (player.isX)
 		{
 			if (charState is XHover)
 			{
-				return 125f;
+				runSpeed = 125f;
 			}
-			return 100f;
 		}
 		if (player.isVile && player.speedDevil && !player.isMechPilot() && !isLastStand)
 		{
-			return 110f;
+			runSpeed = 110f;
 		}
-		float runSpeed = (isBlackZero() ? 120f : ((!player.isAxl || !(shootTime > 0f)) ? 100f : (100f - getAimBackwardsAmount() * 25f)));
+		//float runSpeed = (isBlackZero() ? 120f : ((!player.isAxl || !(shootTime > 0f)) ? 100f : (100f - getAimBackwardsAmount() * 25f)));
+
+		if (player.isZero) {
+			if (isBlackZero()) runSpeed = 120;
+		}
+		if (player.isAxl && shootTime > 0) {
+			runSpeed = (100f - getAimBackwardsAmount() * 25f);
+		}
+
 		if (slowdownTime > 0f)
 		{
 			runSpeed *= 0.75f;
@@ -3617,10 +3632,7 @@ public class Character : Actor, IDamagable
 			&& attacker != player && attacker != null
 		) {
 			lastStandDamageStacks += damage; 
-			while(lastStandDamageStacks >= 3) {
-				lastStandDamageStacks -= 3;
-				releaseSharpnel(1, 0);
-			}
+			if (lastStandDamageStacks > 30) { lastStandDamageStacks = 30; }
 		}
 
 		if (player.health <= 0f)
@@ -6378,7 +6390,7 @@ public class Character : Actor, IDamagable
 		return player.frozenCastle;
 	}
 
-	public void releaseSharpnel(byte type, byte hitTime) {
+	public void releaseSharpnel(byte type, byte hitTime, bool playSfx = true) {
 		Actor enemyPos = null; 
 		if (type != 0) {
 			enemyPos = Global.level.getClosestTarget(new Point (pos.x, pos.y -23), player.alliance, checkWalls: false, 80);
@@ -6396,12 +6408,12 @@ public class Character : Actor, IDamagable
 			);
 		}
 		new VileSharpnel(spawnPoint, type, hitTime, player, lastStandSharpnelNum, player.getNextActorNetId(), sendRpc: true);
-		if (sharpnelSoundPlayedYet == false) {
+		if (sharpnelSoundPlayedYet == false && playSfx) {
 			playSound("explosion", sendRpc: true);
 			sharpnelSoundPlayedYet = true;
 		}
 		lastStandSharpnelNum++;
-		if (lastStandSharpnelNum > 20)
+		if (lastStandSharpnelNum > 30)
 			lastStandSharpnelNum = 0;
 	}
 
@@ -6411,7 +6423,7 @@ public class Character : Actor, IDamagable
 
 		// Last Stand HP reduction.
 		if (ownedByLocalPlayer && isLastStand
-			&& !(charState is Hurt) && !(charState is WarpIn)
+			&& !(charState is WarpIn)
 			&& !(charState is WarpOut) && !(charState is ResistDeathVile)
 			&& !(charState is ResistDeathVile) && !(charState is Grabbed)
 		) {
@@ -6426,6 +6438,14 @@ public class Character : Actor, IDamagable
 				lastStandDamageCooldown = -lastStandTimer;
 				releaseSharpnel(0, 1);
 				applyDamage(null, null, 0.5f, null);
+			}
+
+			if (lastStandDamageStacks >= 3 && lastStandStacksCooldown <= 0) {
+				lastStandDamageStacks -= 3;
+				releaseSharpnel(1, 0, false);
+				lastStandStacksCooldown = lastStandStacksMaxCooldown;
+			} else if (lastStandStacksCooldown > 0) {
+				lastStandStacksCooldown--;
 			}
 		}
 
@@ -6680,15 +6700,9 @@ public class Character : Actor, IDamagable
 	}
 
 	int getRideArmorCost() {
-		if (Global.level.isHyperDM()) {
-			if (player.selectedRAIndex == 4)
-				return 5;
-			return 0;
-		} else {
-			if (player.selectedRAIndex == 4)
-				return 10;
-			return 5;
-		}
+		if (player.selectedRAIndex == 4)
+			return 10;
+		return 5;
 	}
 
 	private void buyRideArmor()

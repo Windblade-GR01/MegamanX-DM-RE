@@ -1926,6 +1926,8 @@ public class Player
 		{
 			return 7;
 		}
+		if (Global.level.isHyperDM())
+			return 3;
 		return 5;
 	}
 
