@@ -28,7 +28,7 @@ public class Player
 
 	public int[] axlBulletAmmo = new int[7];
 
-	public int[] axlBulletAmmoPerShot = {1, 1, 5, 2, 1, 1, 2};
+	public int[] axlBulletAmmoPerShot = {1, 1, 5, 2, 1, 1, 1};
 
 	public int axlBulletDefaultAmmo = 96;
 
@@ -251,7 +251,15 @@ public class Player
 		{ 4, 0 }
 	};
 
-	public int hyperChargeSlot;
+	private int hyperChargeSlotInternal;
+
+	public int hyperChargeSlot {
+		get { return hyperChargeSlotInternal; }
+		set {
+			if (value < 4) hyperChargeSlotInternal = value;
+			else hyperChargeSlotInternal = 1;
+		}
+	}
 
 	public int xArmor1v1;
 
@@ -1072,8 +1080,20 @@ public class Player
 
 	public float getMaxHealth()
 	{
-		if (isVile && isMechPilot()) {
-			return (float)12f * getHealthModifier();
+		if (isVile && isMechPilot() && !(character != null && character.isVileMK2)) {
+			return 12f * getHealthModifier();
+		}
+		if (isSigma && isPuppeteer()) {
+			float mavericksSummoned = 0;
+			var weaponsTemp = weapons;
+			foreach (Weapon weapon in weapons) {
+				if (weapon is MaverickWeapon tempMaverickWeapon
+				&& tempMaverickWeapon.summonedOnce == true
+				) {
+					mavericksSummoned += 2;
+				}
+			}
+			return (18f + mavericksSummoned) * getHealthModifier();
 		}
 		return 16f * getHealthModifier();
 	}
@@ -1836,12 +1856,13 @@ public class Player
 	public void awardScrap(int scrapModifier)
 	{
 		Character obj = character;
-		if (!Global.level.isHyperDM())
+		if (!Global.level.isHyperDM()) {
 		if (obj == null || obj.isCCImmuneHyperMode()
 			|| (obj.charState is InRideArmor && obj.rideArmor.raNum == 4)
 			|| Global.level.is1v1()
 		) {
 			return;
+		}
 		}
 		if (isZero || isVile) {
 			fillSubtank(2f);
@@ -1854,10 +1875,6 @@ public class Player
 		}
 		if (isX) {
 			fillSubtank(4f);
-			if (hasUltimateArmor()) {
-				fillSubtank(4f);
-				return;
-			}
 		}
 		if (Global.level.isElimination())
 		{
@@ -2017,6 +2034,7 @@ public class Player
 		character = limboChar;
 		character.alreadySummonedNewMech = false;
 		character.visible = true;
+		maxHealth = 16f * getHealthModifier();
 		if (explodeDieEffect != null)
 		{
 			explodeDieEffect.destroySelf();
@@ -2026,6 +2044,11 @@ public class Player
 		if (!weapons.Any((Weapon w) => w is MechMenuWeapon))
 		{
 			weapons.Add(new MechMenuWeapon());
+		}
+		if (isMechPilot() && character.vileStartRideArmor != null) {
+			character.vileStartRideArmor.isPilotRide = false;
+			character.vileStartRideArmor.setMaxHealth();
+			character.vileStartRideArmor.health = character.vileStartRideArmor.maxHealth;
 		}
 		character.changeState(new VileRevive(), forceChange: true);
 		RPC.playerToggle.sendRpc(id, RPCToggleType.ReviveVile);
@@ -2037,10 +2060,16 @@ public class Player
 		respawnTime = 0f;
 		character.alreadySummonedNewMech = false;
 		character.visible = true;
+		maxHealth = 16f * getHealthModifier();
 		if (explodeDieEffect != null)
 		{
 			explodeDieEffect.destroySelf();
 			explodeDieEffect = null;
+		}
+		if (isMechPilot() && character.vileStartRideArmor != null) {
+			character.vileStartRideArmor.isPilotRide = false;
+			character.vileStartRideArmor.setMaxHealth();
+			character.vileStartRideArmor.health = character.vileStartRideArmor.maxHealth;
 		}
 		character.changeState(new VileRevive(), forceChange: true);
 	}
@@ -2052,6 +2081,7 @@ public class Player
 		character = limboChar;
 		character.alreadySummonedNewMech = true;
 		character.visible = true;
+		maxHealth = (16f * getHealthModifier()) + getShieldlMaxHealth();
 		if (explodeDieEffect != null)
 		{
 			explodeDieEffect.destroySelf();
@@ -2067,6 +2097,7 @@ public class Player
 		respawnTime = 0f;
 		character.alreadySummonedNewMech = true;
 		character.visible = true;
+		maxHealth = (16f * getHealthModifier()) + getShieldlMaxHealth();
 		if (explodeDieEffect != null)
 		{
 			explodeDieEffect.destroySelf();

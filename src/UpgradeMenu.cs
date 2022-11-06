@@ -161,11 +161,15 @@ public class UpgradeMenu : IMainMenu
 					{
 						mainPlayer.character.vileStartRideArmor.goliathHealth += mainPlayer.getShieldlHealth();
 					}
-					else if (mainPlayer.isSigma
-						&& mainPlayer.currentMaverick != null
-						&& mainPlayer.currentMaverick.health > 0)
-					{
-						mainPlayer.currentMaverick.shieldHealth += mainPlayer.getShieldlHealth();
+					else if (mainPlayer.isSigma && mainPlayer.isTagTeam()) {
+						foreach (Weapon weapon in mainPlayer.weapons) {
+							if (weapon is MaverickWeapon maverickWeapon
+							&& maverickWeapon.maverick != null 
+							&& maverickWeapon.maverick.health > 0
+							) {
+								mainPlayer.currentMaverick.shieldHealth += mainPlayer.getShieldlHealth();
+							}
+						}
 					} else if (mainPlayer.isHunters
 						&& mainPlayer.character?.maverickHunters != null
 					) {

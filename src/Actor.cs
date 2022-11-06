@@ -1345,9 +1345,13 @@ public class Actor : GameObject
 			}
 			// Extra HyperDM flags.
 			if (this is Character chara) {
-				args.Add(chara.overclockByte());
-				args.Add(chara.overclockBlink);
-				args.Add(chara.isLastStand ? (byte)1 : (byte)0);
+				if (chara.player.isX) {
+					args.Add(chara.overclockByte());
+					args.Add(chara.overclockBlink);
+				}
+				else if (chara.player.isVile) {
+					args.Add(chara.isLastStand ? (byte)1 : (byte)0);
+				}
 				args.Add((byte)Math.Ceiling(chara.player.shieldHealth));
 			}
 			if (this is Maverick mboss) {

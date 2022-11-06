@@ -542,9 +542,18 @@ public class Damager
 		}
 		else if (rideArmor != null)
 		{
-			if (weaponKillFeedIndex == 18 && owner.character != null)
-			{
-				rideArmor.xPushVel = owner.character.xDir * 200;
+			if (flinch > 0) {
+				float pushDirection = -victim.xDir;
+				if (owner != null) {
+					if (victim.pos.x > owner.character.pos.x) pushDirection = 1;
+					if (victim.pos.x < owner.character.pos.x) pushDirection = -1;
+				}
+				rideArmor.xPushVel = pushDirection * 240f * ((float)flinch/26f);
+				if (rideArmor.raNum == 2) {
+					rideArmor.hawkSlowTime = 1 * (float)flinch / 26f;
+				} else if (rideArmor.raNum == 4) {
+					rideArmor.xPushVel *= 0.5f;
+				}
 			}
 			if (projId == 176)
 			{

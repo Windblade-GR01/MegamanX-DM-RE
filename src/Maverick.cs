@@ -125,7 +125,9 @@ public class Maverick : Actor, IDamagable
 		}
 		maxHealth = player.getMaverickMaxHp();
 		health = maxHealth;
-		shieldHealth = player.heartTanks * player.getHeartTankModifier();
+		if (player.isTagTeam() || (Global.level != null && Global.level.is1v1())) {
+			shieldHealth = player.heartTanks * player.getHeartTankModifier();
+		}
 		splashable = true;
 		changeState(new MEnter(destPos));
 		_input = new Input(isAI: true);

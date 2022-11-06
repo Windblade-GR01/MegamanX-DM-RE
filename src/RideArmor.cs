@@ -70,6 +70,8 @@ public class RideArmor : Actor, IDamagable
 
 	public float flyTime;
 
+	public float hawkSlowTime = 0;
+
 	public Player player => character?.player;
 
 	public bool isNeutral => neutralId != 0;
@@ -78,11 +80,11 @@ public class RideArmor : Actor, IDamagable
 
 	private bool maxHPSet = false;
 
-	public RideArmor(Player owner, Point pos, int raNum, int neutralId, ushort? netId, bool ownedByLocalPlayer, bool sendRpc = false)
+	public RideArmor(Player owner, Point pos, int raNum, int neutralId, ushort? netId, bool ownedByLocalPlayer, bool sendRpc = false, bool isPilotRide = false)
 		: base(null, pos, netId, ownedByLocalPlayer, dontAddToLevel: true)
 	{
+		this.isPilotRide = isPilotRide;
 		netOwner = owner;
-		if (owner.isMechPilot() && owner.isVile) isPilotRide = true;
 		setRaNum(raNum);
 		health = maxHealth;
 		this.neutralId = neutralId;
@@ -102,22 +104,22 @@ public class RideArmor : Actor, IDamagable
 	public void setMaxHealth()
 	{
 		float extraHP = 0;
-		if (!isPilotRide || isNeutral) {extraHP = 2;}
+		if (!isPilotRide || isNeutral) {extraHP = 4;}
 		goliathHealth = 0;
 
 		if (raNum == 2) {
-			maxHealth = 18 + extraHP;
+			maxHealth = 16 + extraHP;
 			if (netOwner.disguise != null) { maxHealth = 14; }
 		}
 		else if (raNum == 3) {
-			maxHealth = 16 + extraHP;
-			if (netOwner.disguise != null) { maxHealth = 12; }
+			maxHealth = 18 + extraHP;
+			if (netOwner.disguise != null) { maxHealth = 14; }
 		}
 		else {
 			maxHealth = 24 + extraHP;
-			if (netOwner.disguise != null) { maxHealth = 16; }
+			if (netOwner.disguise != null) { maxHealth = 18; }
 		}
-		if (isPilotRide && netOwner.disguise == null) {
+		if (netOwner != null && netOwner.isMechPilot() && netOwner?.disguise == null) {
 			goliathHealth = netOwner.heartTanks * netOwner.getHeartTankModifier();
 		}
 		if (raNum == 4) {
@@ -125,6 +127,7 @@ public class RideArmor : Actor, IDamagable
 		}
 
 		maxHealth *= netOwner.getHealthModifier();
+		health = maxHealth;
 		goliathHealth *= netOwner.getHealthModifier();
 
 		maxHPSet = true;
@@ -186,6 +189,10 @@ public class RideArmor : Actor, IDamagable
 	public override void update()
 	{
 		base.update();
+		if (hawkSlowTime > 0) {
+			hawkSlowTime -= Global.spf;
+			if (hawkSlowTime < 0) hawkSlowTime = 0;
+		}
 		if (raNum == 4 && character != null && musicSource == null
 		&& !Global.level.isHyperDM() && character.musicSource == null
 		) {
@@ -661,18 +668,19 @@ public class RideArmor : Actor, IDamagable
 		{
 			MathF.Clamp(0f, damage, player.maxHealth);
 		}
-		if (goliathHealth > 0f)
-		{
+
+		// Damage happens here.
+		if (goliathHealth > 0) {
 			goliathHealth -= damage;
-			if (goliathHealth < 0f)
-			{
-				goliathHealth = 0f;
+			if (goliathHealth < 0) {
+				// Only Goliath has the IK shield damage mitiagtion.
+				if (raNum != 4) { health += goliathHealth; }
+				goliathHealth = 0;
 			}
-		}
-		else
-		{
+		} else {
 			health -= damage;
 		}
+
 		if (health <= 0f)
 		{
 			health = 0f;
@@ -820,25 +828,31 @@ public class RideArmor : Actor, IDamagable
 
 	public float getRunSpeed()
 	{
-		if (raNum == 3)
-		{
-			if (isSwimming)
-			{
-				return 150f;
+		float runSpeed = 60f; //80
+		if (raNum == 3) {
+			if (isSwimming) {
+				runSpeed = 150f;
 			}
-			return 120f;
+			runSpeed = 120f;
 		}
-		if (raNum == 2)
-		{
-			if (rideArmorState is not RARun)
-				return 100f;
-			return 90f; // 80
+		else if (raNum == 2) {
+			runSpeed = 80f; //80
+			if (hawkSlowTime > 0 && xPushVel != 0) {
+				runSpeed *= 0.5f;
+			}
 		}
-		if (raNum == 1)
-		{
-			return 55f;  // 70
+		else if (raNum == 1) {
+			runSpeed = 54f;  //70
 		}
-		return 60f;  // 80
+		if (xPushVel != 0) {
+			return runSpeed * 0.25f;
+		}
+		else if (raNum != 2 && raNum != 3
+			&& rideArmorState is RAFall jumpState && jumpState.hovering
+		) {
+			return runSpeed * 0.5f;
+		}
+		return runSpeed;
 	}
 
 	public float getJumpPower()

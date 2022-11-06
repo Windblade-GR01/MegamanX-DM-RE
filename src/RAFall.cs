@@ -51,12 +51,12 @@ public class RAFall : RideArmorState
 	private void defaultHoverCode()
 	{
 		updateHoverExhaustPos();
-		if (base.player.input.isHeld("jump", base.player))
+		if (base.player.input.isPressed("jump", base.player)
+			|| ((hovering || (player != null && player.isAI)) && base.player.input.isHeld("jump", base.player)))
 		{
 			if (!hoveredOnce)
 			{
 				hovering = true;
-				hoveredOnce = true;
 			}
 		}
 		else
@@ -66,16 +66,17 @@ public class RAFall : RideArmorState
 		if (hovering)
 		{
 			hoverExhaust.visible = true;
-			if (rideArmor.raNum != 1) {
-				hoverTime += Global.spf;
-				rideArmor.vel.y = getHoverVelY(-53f);
+			if (rideArmor.raNum != 0) {
+				hoverTime += Global.spf * 2;
+				rideArmor.vel.y = getHoverVelY(-95f);
 			} else {
-				hoverTime += Global.spf * 1.5f;
-				rideArmor.vel.y = getHoverVelY(-53f);
+				hoverTime += Global.spf * 4f;
+				rideArmor.vel.y = getHoverVelY(-135f);
 			}
 			if (hoverTime > 1f)
 			{
 				hovering = false;
+				hoveredOnce = true;
 			}
 		}
 		else

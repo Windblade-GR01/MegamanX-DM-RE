@@ -751,7 +751,7 @@ public class Character : Actor, IDamagable
 		muzzleFlash.pixelPerfectRotation = true;
 		// Vile Ride code:
 		if (player.isVile && ownedByLocalPlayer && player.isMechPilot() && vileStartRideArmor == null) {
-			rideArmor = new RideArmor(player, pos, player.loadout.vileLoadout.ride, 0, player.getNextActorNetId(), true, true);
+			rideArmor = new RideArmor(player, pos, player.loadout.vileLoadout.ride, 0, player.getNextActorNetId(), true, true, true);
 			vileStartRideArmor = rideArmor;
 			rideArmor.character = this;
 			changeState(new InRideArmor(), true);
@@ -2244,7 +2244,7 @@ public class Character : Actor, IDamagable
 		{
 			return true;
 		}
-		if (sprite.name == "axl_roll" && base.frameIndex > 0 && base.frameIndex < 4)
+		if (sprite.name == "axl_roll")
 		{
 			return true;
 		}
@@ -2801,8 +2801,8 @@ public class Character : Actor, IDamagable
 	{
 		// For drawing the growing aura that LastStand and Eigengrau Zero uses.
 		if (visible && (
-			player.isZero && isEigengrauZero()
-			|| player.isVile && isLastStand && !(charState is ResistDeathVile)
+			(player.isZero && isEigengrauZero())
+			|| (player.isVile && isLastStand && !(charState is ResistDeathVile))
 		)) {
 			// Position to draw the sprite to.
 			float auraSize = 1 + omegaAura.twitch + omegaAura.grow;
@@ -6076,6 +6076,10 @@ public class Character : Actor, IDamagable
 					{
 						return;
 					}
+					if (isPuppeteer && !mw3.summonedOnce) {
+						player.maxHealth += 2;
+						player.health += 2;
+					}
 					buyMaverick(mw3);
 					Maverick maverick = player.maverickWeapon.summon(player, pos.addxy(0f, -112f), pos, xDir);
 					if (isStriker)
@@ -6404,8 +6408,13 @@ public class Character : Actor, IDamagable
 		else {
 			spawnPoint = new Point(
 				pos.x + Helpers.randomRange(-18, 18),
-				pos.y + Helpers.randomRange(-42, -20)
+				pos.y + Helpers.randomRange(-42, -10)
 			);
+			if (charState is Crouch)  {
+				spawnPoint.y = pos.y + Helpers.randomRange(-30, -10);
+			} else if (charState is InRideArmor) {
+				spawnPoint.y = pos.y + Helpers.randomRange(-20, 5);
+			}
 		}
 		new VileSharpnel(spawnPoint, type, hitTime, player, lastStandSharpnelNum, player.getNextActorNetId(), sendRpc: true);
 		if (sharpnelSoundPlayedYet == false && playSfx) {
@@ -6663,7 +6672,7 @@ public class Character : Actor, IDamagable
 				}
 				buyRideArmor();
 				mmw.isMenuOpened = false;
-				vileStartRideArmor = new RideArmor(player, pos, player.selectedRAIndex, 0, player.getNextActorNetId(), ownedByLocalPlayer: true, sendRpc: true);
+				vileStartRideArmor = new RideArmor(player, pos, player.selectedRAIndex, 0, player.getNextActorNetId(), ownedByLocalPlayer: true, sendRpc: true, isPilotRide: true);
 				changeState(new CallDownMech(vileStartRideArmor, isNew: true), forceChange: true);
 			}
 			else

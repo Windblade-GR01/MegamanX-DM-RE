@@ -4,6 +4,7 @@ namespace MMXOnline;
 public class ResistDeathVile : CharState {
 	private bool once;
 	private float hpTimer = 0;
+	private bool enterRide = false;
 
 	public ResistDeathVile() : base("die") {
 		invincible = true;
@@ -31,9 +32,29 @@ public class ResistDeathVile : CharState {
 				hpTimer += Global.spf;
 			}
 		}*/
+		if (!enterRide && character.ownedByLocalPlayer && stateTime > 2.5) {
+			if (player.isMechPilot() && character.vileStartRideArmor == null) {
+				character.vileStartRideArmor = new RideArmor(
+					player, character.pos, player.loadout.vileLoadout.ride, 0,
+					player.getNextActorNetId(), ownedByLocalPlayer: true,
+					sendRpc: true
+				);
+				character.vileStartRideArmor.changeState(new RACalldownMK2(character.pos.clone()), true);
+				character.vileStartRideArmor.xDir = character.xDir;
+				enterRide = true;
+			}
+		}
 		if (stateTime > 3) {
 			character.isLastStand = true;
-			character.changeState(new Fall(), forceChange: true);
+
+			if (character.ownedByLocalPlayer && enterRide) {
+				character.vileStartRideArmor.character = character;
+				character.rideArmor = character.vileStartRideArmor;
+				character.changeState(new InRideArmor(), true);
+				character.vileStartRideArmor.changeState(new RAFall(), true);
+			} else {
+				character.changeState(new Fall(), forceChange: true);
+			}
 		}
 	}
 
@@ -43,6 +64,10 @@ public class ResistDeathVile : CharState {
 	}
 
 	public override void onExit(CharState newState) {
+		if (character.vileStartRideArmor != null && !enterRide) {
+			character.vileStartRideArmor.isPilotRide = false;
+			character.vileStartRideArmor.setMaxHealth();
+		}
 		base.onExit(newState);
 		character.useGravity = true;
 		character.isLastStand = true;

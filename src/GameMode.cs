@@ -1091,21 +1091,27 @@ public class GameMode
 		float health = player.health;
 		float maxHealth = player.maxHealth;
 		float twoLayerHealth = player.shieldHealth;
-		if (player.currentMaverick != null)
+		bool isMaverick = false;
+		Point hUDHealthPosition = getHUDHealthPosition(position, isHealth: true);
+		float baseX = hUDHealthPosition.x;
+		float baseY = hUDHealthPosition.y;
+
+		if (player.currentMaverick != null && (isMech || player.isTagTeam()))
 		{
 			health = player.currentMaverick.health;
 			maxHealth = player.currentMaverick.maxHealth;
 			twoLayerHealth = player.currentMaverick.shieldHealth;
+			if (!player.isTagTeam()) {
+				baseX = getHUDHealthPosition(position, isHealth: false).x;
+				isMaverick = true;
+			}
 		}
 		int frameIndex = player.charNum;
 		if (player.isDisguisedAxl)
 		{
 			frameIndex = 3;
 		}
-		Point hUDHealthPosition = getHUDHealthPosition(position, isHealth: true);
-		float baseX = hUDHealthPosition.x;
-		float baseY = hUDHealthPosition.y;
-		if (isMech && player.character?.rideArmor != null)
+		if (isMech && !isMaverick && player.character?.rideArmor != null)
 		{
 			spriteName = "hud_health_base_mech";
 			health = player.character.rideArmor.health;
@@ -1168,9 +1174,25 @@ public class GameMode
 		Point hUDHealthPosition = getHUDHealthPosition(position, isHealth: false);
 		float baseX = hUDHealthPosition.x;
 		float baseY = hUDHealthPosition.y;
+		bool forceSmallBarsOff = false;
+		if (player.currentMaverick != null && !player.isTagTeam()) {
+			switch (position) {
+				case HUDHealthPosition.TopRight:
+				case HUDHealthPosition.BotRight:
+				case HUDHealthPosition.Right:
+					hUDHealthPosition.x -= 15;
+					baseX -= 15;
+					break;
+				default:
+					hUDHealthPosition.x += 15;
+					baseX += 15;
+					break;
+			}
+			forceSmallBarsOff = true;
+		}
 
 		float ammoDisplayMultiplier = 1;
-		if (Options.main.smallBars) {
+		if (Options.main.smallBars && !forceSmallBarsOff) {
 			ammoDisplayMultiplier = 0.5f;
 		}
 		if (player.isSigma)

@@ -285,12 +285,16 @@ public class RPCUpdateActor : RPC
 
 		// HyperDM flags.
 		if (actor is Character chara) {
-			byte overclockStatus = arguments[i++];
-			byte overclockBlinkStatus = arguments[i++];
-			byte lastStandByte = arguments[i++];
+			if (chara.player.isX) {
+				byte overclockStatus = arguments[i++];
+				byte overclockBlinkStatus = arguments[i++];
+				chara.overclockNetUpdate(overclockStatus, overclockBlinkStatus);
+			}
+			else if (chara.player.isVile) {
+				byte lastStandByte = arguments[i++];
+				chara.isLastStand = lastStandByte == 1 ? true : false;
+			}
 			byte shieldHP = arguments[i++];
-			chara.overclockNetUpdate(overclockStatus, overclockBlinkStatus);
-			chara.isLastStand = lastStandByte == 1 ? true : false;
 			chara.player.shieldHealth = shieldHP;
 		}
 		if (actor is Maverick mboss) {
