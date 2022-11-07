@@ -6,5 +6,8 @@ public class HangedReploid : Hunter {
 		maverickSpriteName = "hanged";
 		changeSprite("idle", resetFrame: true);
 		this.setMaxHealth();
+
+		netActorCreateId = NetActorCreateId.HangedReploid;
+		if (sendRpc) { createActorRpc(owner.id); }
 	}
 }

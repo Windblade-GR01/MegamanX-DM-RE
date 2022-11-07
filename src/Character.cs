@@ -751,7 +751,10 @@ public class Character : Actor, IDamagable
 		muzzleFlash.pixelPerfectRotation = true;
 		// Vile Ride code:
 		if (player.isVile && ownedByLocalPlayer && player.isMechPilot() && vileStartRideArmor == null) {
-			rideArmor = new RideArmor(player, pos, player.loadout.vileLoadout.ride, 0, player.getNextActorNetId(), true, true, true);
+			rideArmor = new RideArmor(
+				player, pos, player.loadout.vileLoadout.ride,
+				0, player.getNextActorNetId(),
+				sendRpc: true, ownedByLocalPlayer: true, isPilotRide: true);
 			vileStartRideArmor = rideArmor;
 			rideArmor.character = this;
 			changeState(new InRideArmor(), true);
@@ -767,8 +770,6 @@ public class Character : Actor, IDamagable
 			maverickHunters[1].slotNumber = 1;
 			maverickHunters[2].slotNumber = 2;
 			maverickHunters[3].slotNumber = 3;
-			maverickHunters[0].destroySelf();
-			maverickHunters[3].destroySelf();
 			changeHunter(1);
 			changeState(new PlayerLimboState(), true);
 		}
@@ -6426,9 +6427,29 @@ public class Character : Actor, IDamagable
 			lastStandSharpnelNum = 0;
 	}
 
+	public void releaseRideSharpnel() {
+		if (vileStartRideArmor == null) {
+			return;
+		}
+		Point spawnPoint;
+
+		spawnPoint = new Point(
+			vileStartRideArmor.pos.x + Helpers.randomRange(-35, 35),
+			vileStartRideArmor.pos.y + Helpers.randomRange(-50, -10)
+		);
+
+		if (vileStartRideArmor.rideArmorState is RADeactive) {
+			spawnPoint.y = vileStartRideArmor.pos.y + Helpers.randomRange(-35, -10);
+		}
+		new VileSharpnel(spawnPoint, 0, 1, player, lastStandSharpnelNum, player.getNextActorNetId(), sendRpc: true);
+		lastStandSharpnelNum++;
+		if (lastStandSharpnelNum > 30)
+			lastStandSharpnelNum = 0;
+	}
+
 	public void updateVile()
 	{
-		bool isShootingVulcan = sprite.name.EndsWith("shoot") && player.weapon is Vulcan;
+		bool isShootingVulcan = vulcanLingerTime <= 0.1 && player.weapon is Vulcan;
 
 		// Last Stand HP reduction.
 		if (ownedByLocalPlayer && isLastStand
@@ -6446,7 +6467,15 @@ public class Character : Actor, IDamagable
 			if (lastStandDamageCooldown > lastStandTimer) {
 				lastStandDamageCooldown = -lastStandTimer;
 				releaseSharpnel(0, 1);
-				applyDamage(null, null, 0.5f, null);
+				if(player.isMechPilot()) {
+					applyDamage(null, null, 0.75f, null);
+					if (vileStartRideArmor != null) {
+						releaseRideSharpnel();
+						vileStartRideArmor.applyDamage(null, null, 1, null);
+					}
+				} else {
+					applyDamage(null, null, 0.5f, null);
+				}
 			}
 
 			if (lastStandDamageStacks >= 3 && lastStandStacksCooldown <= 0) {
@@ -6497,10 +6526,10 @@ public class Character : Actor, IDamagable
 				playSound("heal", forcePlay: true);
 			}
 		}
-		if (sprite.name.EndsWith("shoot") && player.weapon.shootTime == 0f)
+		if (vulcanLingerTime <= 0.1f && player.weapon.shootTime == 0f)
 		{
 			vulcanLingerTime += Global.spf;
-			if (vulcanLingerTime > 0.1f)
+			if (vulcanLingerTime > 0.1f && sprite.name.EndsWith("shoot"))
 			{
 				changeSpriteFromName(charState.sprite, resetFrame: false);
 			}
@@ -6672,7 +6701,11 @@ public class Character : Actor, IDamagable
 				}
 				buyRideArmor();
 				mmw.isMenuOpened = false;
-				vileStartRideArmor = new RideArmor(player, pos, player.selectedRAIndex, 0, player.getNextActorNetId(), ownedByLocalPlayer: true, sendRpc: true, isPilotRide: true);
+				vileStartRideArmor = new RideArmor(
+					player, pos, player.selectedRAIndex,
+					0, player.getNextActorNetId(), ownedByLocalPlayer: true,
+					sendRpc: true, isPilotRide: false
+				);
 				changeState(new CallDownMech(vileStartRideArmor, isNew: true), forceChange: true);
 			}
 			else

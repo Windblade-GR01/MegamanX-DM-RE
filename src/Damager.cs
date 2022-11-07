@@ -542,18 +542,36 @@ public class Damager
 		}
 		else if (rideArmor != null)
 		{
-			if (flinch > 0) {
+			float tempPush = 0;
+			if (flinch > 0 && rideArmor.ownedByLocalPlayer && owner != null) {
+				tempPush = 240f * ((float)flinch/26f);
+				if (rideArmor.raNum == 4) {
+					rideArmor.xPushVel *= 0.5f;
+				}
+				if (rideArmor.raNum == 2) {
+					float tempSlow = 1.5f * ((float)flinch / 26f);
+					if (tempSlow > rideArmor.hawkSlowTime) {
+						rideArmor.hawkSlowTime = tempSlow;
+					}
+				}
+			}
+			if (damage > 1 && rideArmor.ownedByLocalPlayer && rideArmor.raNum == 2 && owner != null) {
+				float tempPush2 = 80f * (damage / 5f);
+				if (tempPush2 > tempPush && tempPush2 > Math.Abs(rideArmor.xPushVel)) {
+					tempPush = tempPush2;
+				}
+				float tempSlow = 1.5f * (damage / 5f);
+				if (tempSlow > rideArmor.hawkSlowTime) {
+					rideArmor.hawkSlowTime = tempSlow;
+				}
+			}
+			if (tempPush > 0) {
 				float pushDirection = -victim.xDir;
 				if (owner != null) {
 					if (victim.pos.x > owner.character.pos.x) pushDirection = 1;
 					if (victim.pos.x < owner.character.pos.x) pushDirection = -1;
 				}
-				rideArmor.xPushVel = pushDirection * 240f * ((float)flinch/26f);
-				if (rideArmor.raNum == 2) {
-					rideArmor.hawkSlowTime = 1 * (float)flinch / 26f;
-				} else if (rideArmor.raNum == 4) {
-					rideArmor.xPushVel *= 0.5f;
-				}
+				rideArmor.xPushVel = pushDirection * tempPush;
 			}
 			if (projId == 176)
 			{
@@ -563,6 +581,7 @@ public class Damager
 			{
 				victim.playSound("hurt");
 			}
+			
 		}
 		else if (maverick != null)
 		{

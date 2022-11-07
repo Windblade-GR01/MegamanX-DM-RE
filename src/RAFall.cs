@@ -118,6 +118,7 @@ public class RAFall : RideArmorState
 				rideArmor.changeSprite("hawk_hover", resetFrame: true);
 			}
 			rideArmor.vel.y = getHoverVelY(-106f);
+			if (rideArmor.hawkSlowTime > 0 ) rideArmor.vel.y /= 2;
 		}
 		else if (rideArmor.raNum == 3 && rideArmor.sprite.name.Contains("hover"))
 		{

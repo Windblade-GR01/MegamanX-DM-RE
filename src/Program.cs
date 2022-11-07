@@ -626,20 +626,29 @@ internal class Program
 
 	private static void loadImages()
 	{
+		// Get normal sprites.
 		string spritesheetPath = "assets/spritesheets";
-		if (Options.main.shouldUseOptimizedAssets())
-		{
-			spritesheetPath += "_optimized";
-		}
-		List<string> spritesheets = Helpers.getFiles(Global.assetPath + spritesheetPath, false, "png", "psd");
+		List<string> spritesheets = Helpers.getFiles(Global.assetPath + spritesheetPath, true, "png", "psd");
 		List<string> menuImages = Helpers.getFiles(Global.assetPath + "assets/menu", true, "png", "psd");
 		spritesheets.AddRange(menuImages);
-		for (int i = 0; i < spritesheets.Count; i++)
-		{
+		for (int i = 0; i < spritesheets.Count; i++) {
 			string path = spritesheets[i];
 			Texture texture = new Texture(path);
 			Global.textures[Path.GetFileNameWithoutExtension(path)] = texture;
 		}
+
+		// Get optimized textures or spritemods and override those that exist.
+		spritesheetPath += "_visualmods";
+		if (Options.main.shouldUseOptimizedAssets()) {
+			spritesheetPath += "_optimized";
+		}
+
+		spritesheets = Helpers.getFiles(Global.assetPath + spritesheetPath, true, "png", "psd");
+		for (int i = 0; i < spritesheets.Count; i++) {
+			Texture texture = new Texture(spritesheets[i]);
+			Global.textures[Path.GetFileNameWithoutExtension(spritesheets[i])] = texture;
+		}
+
 		foreach (string mapSpriteImage in Helpers.getFiles(Global.assetPath + "assets/maps_custom", true, "png", "psd"))
 		{
 			if (mapSpriteImage.EndsWith("/sprites/spritesheet.png"))
@@ -650,6 +659,12 @@ internal class Program
 				Global.textures[mapName + ":spritesheet"] = texture2;
 			}
 		}
+
+		// This genereates A LOT of thrash in memory.
+		// So we manually call the GC.
+		// PS: This is a expensive and slow process. Please do it only sepecialized edge cases.
+		System.GC.Collect();
+		System.GC.WaitForPendingFinalizers();
 	}
 
 	private static void addToFileChecksumBlob(Dictionary<string, string> fileNamesToContents)
@@ -724,7 +739,7 @@ internal class Program
 	private static void loadSprites()
 	{
 		string spritePath = "assets/sprites";
-		List<string> files = Helpers.getFiles(Global.assetPath + spritePath, false, "json");
+		List<string> files = Helpers.getFiles(Global.assetPath + spritePath, true, "json");
 		if (files.Count > 65536)
 		{
 			throw new Exception("Exceeded max sprite limit of 65536. Fix actor.cs netUpdate() to support more sprites.");
@@ -743,7 +758,7 @@ internal class Program
 		{
 			overrideSpriteSource = "assets/sprites_optimized";
 		}
-		foreach (string file in Helpers.getFiles(Global.assetPath + overrideSpriteSource, false, "json"))
+		foreach (string file in Helpers.getFiles(Global.assetPath + overrideSpriteSource, true, "json"))
 		{
 			Sprite sprite2 = new Sprite(name: Path.GetFileNameWithoutExtension(file), spriteJsonStr: File.ReadAllText(file), customMapName: null);
 			Global.sprites[sprite2.name].overrideSprite(sprite2);

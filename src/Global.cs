@@ -127,7 +127,7 @@ public class Global
 
 	public static bool disableShaderOverride = false;
 
-	public static bool? useOptimizedAssetsOverride = false;
+	public static bool? useOptimizedAssetsOverride;
 
 	public static bool useLocalIp = true;
 
@@ -206,7 +206,7 @@ public class Global
 
 	private static MatchmakingQuerier _matchmakingQuerier;
 
-	public static string exeModDisplayName = "hyperDm v0.6.8g";
+	public static string exeModDisplayName = "hyperDm v0.7";
 	public static string exeModName {
 		get { return "[" + exeModDisplayName + "] ";}
 	}

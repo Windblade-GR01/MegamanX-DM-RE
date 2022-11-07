@@ -20,4 +20,4 @@ public enum NewProjIds {
 	RideStomp,
 	SnowRiderProj,
 	HeadGunnerMissile,
-} 
+}

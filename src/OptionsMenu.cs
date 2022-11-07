@@ -173,7 +173,7 @@ public class OptionsMenu : IMainMenu
 				{
 					if (!inGame)
 					{
-						//Helpers.menuLeftRightBool(ref Options.main.useOptimizedAssets);
+						Helpers.menuLeftRightBool(ref Options.main.useOptimizedAssets);
 					}
 				}, delegate(Point pos, int index)
 				{

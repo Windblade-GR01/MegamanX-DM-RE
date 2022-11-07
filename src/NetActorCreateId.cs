@@ -19,5 +19,10 @@ public enum NetActorCreateId
 	LargeHealth,
 	SmallHealth,
 	LargeAmmo,
-	SmallAmmo
+	SmallAmmo,
+
+	Hoganmer = 150,
+	SnowRider,
+	HeadGunner,
+	HangedReploid,
 }

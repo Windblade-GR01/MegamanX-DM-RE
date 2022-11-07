@@ -8,5 +8,8 @@ public class Hoganmer: Hunter {
 		maverickSpriteName = "hoganmer";
 		changeSprite("idle", resetFrame: true);
 		this.setMaxHealth();
+
+		netActorCreateId = NetActorCreateId.Hoganmer;
+		if (sendRpc) { createActorRpc(owner.id); }
 	}
 }

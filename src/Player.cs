@@ -1080,7 +1080,9 @@ public class Player
 
 	public float getMaxHealth()
 	{
-		if (isVile && isMechPilot() && !(character != null && character.isVileMK2)) {
+		if (isVile && isMechPilot() && disguise == null
+			&& !(character != null && character.isVileMK2 && !Global.level.isHyperMatch())
+		) {
 			return 12f * getHealthModifier();
 		}
 		if (isSigma && isPuppeteer()) {
@@ -1579,7 +1581,9 @@ public class Player
 			string json = JsonConvert.SerializeObject(new RPCAxlDisguiseJson(id, disguise.targetName));
 			Global.serverClient?.rpc(RPC.axlDisguise, json);
 		}
-		maxHealth = dnaCore.maxHealth + (float)(heartTanks * getHeartTankModifier());
+		float targetHealth = dnaCore.maxHealth;
+		if (targetHealth < 16) targetHealth = 16;
+		maxHealth = targetHealth + (float)(heartTanks * getHeartTankModifier());
 		oldAxlLoadout = loadout;
 		loadout = dnaCore.loadout;
 		oldWeapons = weapons;
@@ -2048,7 +2052,8 @@ public class Player
 		if (isMechPilot() && character.vileStartRideArmor != null) {
 			character.vileStartRideArmor.isPilotRide = false;
 			character.vileStartRideArmor.setMaxHealth();
-			character.vileStartRideArmor.health = character.vileStartRideArmor.maxHealth;
+			character.vileStartRideArmor.health += 4; 
+			character.vileStartRideArmor.goliathHealth += 2 + getHealthModifier();
 		}
 		character.changeState(new VileRevive(), forceChange: true);
 		RPC.playerToggle.sendRpc(id, RPCToggleType.ReviveVile);
@@ -2065,11 +2070,6 @@ public class Player
 		{
 			explodeDieEffect.destroySelf();
 			explodeDieEffect = null;
-		}
-		if (isMechPilot() && character.vileStartRideArmor != null) {
-			character.vileStartRideArmor.isPilotRide = false;
-			character.vileStartRideArmor.setMaxHealth();
-			character.vileStartRideArmor.health = character.vileStartRideArmor.maxHealth;
 		}
 		character.changeState(new VileRevive(), forceChange: true);
 	}

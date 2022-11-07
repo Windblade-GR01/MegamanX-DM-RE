@@ -7,6 +7,9 @@ public class HeadGunner: Hunter {
 		changeSprite("idle", resetFrame: true);
 		this.setMaxHealth();
 		hpBarPos = 48;
+
+		netActorCreateId = NetActorCreateId.HeadGunner;
+		if (sendRpc) { createActorRpc(owner.id); }
 	}
 
 	public override void inputUpdate() {

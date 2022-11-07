@@ -40,6 +40,8 @@ public class RPCCreateActor : RPC
 			return;
 		}
 		Actor actor = Global.level.getActorByNetId(netProjByte);
+
+		
 		if ((actor == null || actor.netActorCreateId != (NetActorCreateId)createId) && !Global.level.recentlyDestroyedNetActors.ContainsKey(netProjByte))
 		{
 			Point pos = new Point(xPos, yPos);
@@ -96,7 +98,20 @@ public class RPCCreateActor : RPC
 			case 17:
 				new SmallAmmoPickup(player, pos, netProjByte, ownedByLocalPlayer: false);
 				break;
-			}
+
+			case (int)NetActorCreateId.Hoganmer:
+				new Hoganmer(player, pos, netProjByte, false);
+				break;
+			case (int)NetActorCreateId.SnowRider:
+				new SnowRider(player, pos, netProjByte, false);
+				break;
+			case (int)NetActorCreateId.HeadGunner:
+				new HeadGunner(player, pos, netProjByte, false);
+				break;
+			case (int)NetActorCreateId.HangedReploid:
+				new HangedReploid(player, pos, netProjByte, false);
+				break;
+			}			
 		}
 	}
 }

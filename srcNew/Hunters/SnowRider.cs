@@ -1,6 +1,6 @@
 namespace MMXOnline;
 
-public class SnowRider: Hunter {
+public class SnowRider : Hunter {
 	public bool canDoubleShoot = false;
 
 	public SnowRider(Player owner, Point pos, ushort? netId, bool ownedByLocalPlayer, bool sendRpc = false)
@@ -8,6 +8,9 @@ public class SnowRider: Hunter {
 		maverickSpriteName = "snow_rider";
 		changeSprite("idle", resetFrame: true);
 		this.setMaxHealth();
+
+		netActorCreateId = NetActorCreateId.SnowRider;
+		if (sendRpc) { createActorRpc(owner.id); }
 	}
 
 	public override void inputUpdate() {
@@ -25,7 +28,7 @@ public class SnowRider: Hunter {
 
 public class HtSrShoot : HunterState {
 	bool hasShoot = false;
-	
+
 	public HtSrShoot(Hunter owner) {
 		sprite = "shoot";
 		groundSprite = "shoot";
@@ -43,7 +46,7 @@ public class HtSrShoot : HunterState {
 		if (hunter.ownedByLocalPlayer) {
 			if (!hasShoot && stateTime > 4) {
 				new SnowRiderProj(
-					hunter.getFirstPOI() ?? new Point(hunter.pos.x, hunter.pos.y-21),
+					hunter.getFirstPOI() ?? new Point(hunter.pos.x, hunter.pos.y - 21),
 					hunter.xDir, hunter
 				);
 				hasShoot = true;
@@ -71,11 +74,11 @@ public class SnowRiderProj : Projectile {
 	public Hunter hunter;
 
 	public SnowRiderProj(
-		Point pos, int xDir, 
+		Point pos, int xDir,
 		Hunter hunter, bool sendRpc = false
 	) : base(
 		SnowRiderWeapon.obj, pos, xDir, 350f, damage: 1,
-		hunter.player, "snow_rider_proj", flinch: 0, hitCooldown: 2f/60f,
+		hunter.player, "snow_rider_proj", flinch: 0, hitCooldown: 2f / 60f,
 		hunter.player.getNextActorNetId(), hunter.player.ownedByLocalPlayer
 	) {
 		this.hunter = hunter;

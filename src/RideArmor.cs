@@ -54,7 +54,7 @@ public class RideArmor : Actor, IDamagable
 
 	private float hawkAirGrenadeCooldown;
 
-	private float maxPunchCooldownHawk = 35f/60f;
+	private float maxPunchCooldownHawk = 40f/60f;
 
 	private float missileCooldown;
 
@@ -105,30 +105,35 @@ public class RideArmor : Actor, IDamagable
 	{
 		float extraHP = 0;
 		if (!isPilotRide || isNeutral) {extraHP = 4;}
-		goliathHealth = 0;
 
+		if (raNum == 1) {
+			maxHealth = 28 + extraHP;
+			if (netOwner.disguise != null) { maxHealth = 18; }
+		}
 		if (raNum == 2) {
 			maxHealth = 16 + extraHP;
 			if (netOwner.disguise != null) { maxHealth = 14; }
 		}
 		else if (raNum == 3) {
-			maxHealth = 18 + extraHP;
+			maxHealth = 16 + extraHP;
 			if (netOwner.disguise != null) { maxHealth = 14; }
 		}
 		else {
 			maxHealth = 24 + extraHP;
-			if (netOwner.disguise != null) { maxHealth = 18; }
+			if (netOwner.disguise != null) { maxHealth = 16; }
 		}
-		if (netOwner != null && netOwner.isMechPilot() && netOwner?.disguise == null) {
+		if (!maxHPSet && netOwner != null && isPilotRide && netOwner?.disguise == null) {
 			goliathHealth = netOwner.heartTanks * netOwner.getHeartTankModifier();
 		}
-		if (raNum == 4) {
+		if (!maxHPSet && raNum == 4) {
 			goliathHealth = maxHealth;
 		}
 
 		maxHealth *= netOwner.getHealthModifier();
-		health = maxHealth;
-		goliathHealth *= netOwner.getHealthModifier();
+		if (!maxHPSet) {
+			health = maxHealth;
+			goliathHealth *= netOwner.getHealthModifier();
+		}
 
 		maxHPSet = true;
 	}
@@ -210,7 +215,7 @@ public class RideArmor : Actor, IDamagable
 		updateProjectileCooldown();
 		if (grounded && flyTime > 0f)
 		{
-			flyTime -= Global.spf * 6f;
+			flyTime -= Global.spf * 3f;
 			if (flyTime < 0f)
 			{
 				flyTime = 0f;
@@ -836,16 +841,16 @@ public class RideArmor : Actor, IDamagable
 			runSpeed = 120f;
 		}
 		else if (raNum == 2) {
-			runSpeed = 80f; //80
-			if (hawkSlowTime > 0 && xPushVel != 0) {
-				runSpeed *= 0.5f;
+			runSpeed = 80.4f; //80
+			if (hawkSlowTime > 0 && xPushVel == 0) {
+				return 27f;
 			}
 		}
 		else if (raNum == 1) {
 			runSpeed = 54f;  //70
 		}
 		if (xPushVel != 0) {
-			return runSpeed * 0.25f;
+			return 15f;
 		}
 		else if (raNum != 2 && raNum != 3
 			&& rideArmorState is RAFall jumpState && jumpState.hovering
