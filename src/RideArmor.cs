@@ -110,7 +110,7 @@ public class RideArmor : Actor, IDamagable
 			maxHealth = 28 + extraHP;
 			if (netOwner.disguise != null) { maxHealth = 18; }
 		}
-		if (raNum == 2) {
+		else if (raNum == 2) {
 			maxHealth = 16 + extraHP;
 			if (netOwner.disguise != null) { maxHealth = 14; }
 		}
@@ -122,7 +122,8 @@ public class RideArmor : Actor, IDamagable
 			maxHealth = 24 + extraHP;
 			if (netOwner.disguise != null) { maxHealth = 16; }
 		}
-		if (!maxHPSet && netOwner != null && isPilotRide && netOwner?.disguise == null) {
+		
+		if (!maxHPSet && netOwner != null && netOwner.isMechPilot() && netOwner?.disguise == null) {
 			goliathHealth = netOwner.heartTanks * netOwner.getHeartTankModifier();
 		}
 		if (!maxHPSet && raNum == 4) {

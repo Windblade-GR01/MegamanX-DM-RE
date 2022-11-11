@@ -633,14 +633,23 @@ internal class Program
 		spritesheets.AddRange(menuImages);
 		for (int i = 0; i < spritesheets.Count; i++) {
 			string path = spritesheets[i];
-			Texture texture = new Texture(path);
-			Global.textures[Path.GetFileNameWithoutExtension(path)] = texture;
+			try {
+				Texture texture = new Texture(path);
+				Global.textures[Path.GetFileNameWithoutExtension(path)] = texture;
+			} catch (SFML.LoadingFailedException exception) {
+				if (!Options.main.shouldUseOptimizedAssets()) {
+					Options.main.useOptimizedAssets = true;
+					Options.main.saveToFile();
+					throw exception;
+				}
+			}
 		}
 
 		// Get optimized textures or spritemods and override those that exist.
-		spritesheetPath += "_visualmods";
 		if (Options.main.shouldUseOptimizedAssets()) {
 			spritesheetPath += "_optimized";
+		} else {
+			spritesheetPath += "_visualmods";
 		}
 
 		spritesheets = Helpers.getFiles(Global.assetPath + spritesheetPath, true, "png", "psd");

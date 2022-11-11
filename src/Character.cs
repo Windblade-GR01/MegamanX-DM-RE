@@ -2800,6 +2800,21 @@ public class Character : Actor, IDamagable
 
 	public override void render(float x, float y)
 	{
+		// Skip
+		Point alignOffset = sprite.getAlignOffset(frameIndex, xDir, yDir);
+		float rx = pos.x + ((float)xDir * currentFrame.offset.x) + alignOffset.x;
+		float ry = pos.y + ((float)yDir * currentFrame.offset.y) + alignOffset.y;
+		Rect rect = new Rect(rx, ry, rx + currentFrame.rect.w(), ry + currentFrame.rect.h());
+		Rect camRect = new Rect(
+			Global.level.camX - 50f,
+			Global.level.camY - 50f,
+			Global.level.camX + (float)Global.viewScreenW + 50f,
+			Global.level.camY + (float)Global.viewScreenH + 50f
+		);
+		if (!rect.overlaps(camRect)) {
+			return;
+		}
+
 		// For drawing the growing aura that LastStand and Eigengrau Zero uses.
 		if (visible && (
 			(player.isZero && isEigengrauZero())

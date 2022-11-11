@@ -37,8 +37,9 @@ public class ResistDeathVile : CharState {
 				character.vileStartRideArmor = new RideArmor(
 					player, character.pos, player.loadout.vileLoadout.ride, 0,
 					player.getNextActorNetId(), ownedByLocalPlayer: true,
-					sendRpc: true
+					sendRpc: true, isPilotRide: true
 				);
+				character.vileStartRideArmor.goliathHealth = 0;
 				character.vileStartRideArmor.changeState(new RACalldownMK2(character.pos.clone()), true);
 				character.vileStartRideArmor.xDir = character.xDir;
 				enterRide = true;
