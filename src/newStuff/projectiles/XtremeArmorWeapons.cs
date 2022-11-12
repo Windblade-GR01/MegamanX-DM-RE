@@ -275,8 +275,6 @@ public class XtremeChargeShot : CharState {
 }
 
 public class XtremeDash : Dash {
-	private HashSet<RenderEffectType> effect = new() { RenderEffectType.Trail };
-
 	public XtremeDash(string initialDashButton) : base(initialDashButton) {
 
 	}
@@ -284,34 +282,35 @@ public class XtremeDash : Dash {
 	public override void onEnter(CharState oldState) {
 		base.onEnter(oldState);
 		character.xtremeDashCooldown = character.xtremeDashMaxCooldown;
-		character.visible = false;
-		invincible = true;
+		character.isInXtremeDash = true;
 	}
 
 	public override void onExit(CharState newState) {
-		invincible = false;
-		character.visible = true;
 		base.onExit(newState);
+		character.isInXtremeDash = false;
 	}
 
 	public override void render(float x, float y) {
 		base.render(x, y);
+		if (character.ownedByLocalPlayer) {
+			renderOverlay(character);
+		}
+	}
 
-		character.visible = true;
+	public static void renderOverlay(Character character) {
 		character.sprite.draw(
 			character.frameIndex,
-			character.pos.x + x + (float)character.xDir * character.currentFrame.offset.x,
-			character.pos.y + y + (float)character.yDir * character.currentFrame.offset.y,
+			character.pos.x + (float)character.xDir * character.currentFrame.offset.x,
+			character.pos.y + (float)character.yDir * character.currentFrame.offset.y,
 			character.xDir, character.yDir,
-			effect, 0.25f,
+			null, 0.25f,
 			character.xScale, character.yScale,
-			character.zIndex,
+			character.zIndex+1,
 			null,//character.getShadersArmor(),
 			character.angle.GetValueOrDefault(),
 			character,
 			null//character.getShadersArmor()
 		);
-		character.visible = false;
 	}
 }
 
@@ -338,12 +337,14 @@ public class EnemyTracer : Weapon {
 public class EnemyTracerProj : Projectile {
 	public Character scannedChar;
 
+	public Actor targetChar;
+
 	public static int normalStacks = 2;
 
 	public static int overclockStacks = 4;
 
 	public EnemyTracerProj(bool overclock ,Weapon weapon, Point pos, int xDir, Player player, ushort netProjId, bool rpc = false)
-		: base(weapon, pos, xDir, 150f, 0f, player, "itemscan_proj", 0, 3f, netProjId, player.ownedByLocalPlayer) {
+		: base(weapon, pos, xDir, 225f, 0f, player, "itemscan_proj", 0, 3f, netProjId, player.ownedByLocalPlayer) {
 		maxTime = 1f;
 		destroyOnHit = false;
 		shouldShieldBlock = false;
@@ -359,8 +360,8 @@ public class EnemyTracerProj : Projectile {
 	public override void update() {
 		base.update();
 		if (ownedByLocalPlayer) {
-			if (scannedChar != null) {
-				changePos(scannedChar.getCenterPos());
+			if (scannedChar != null && targetChar != null) {
+				changePos(targetChar.getCenterPos());
 			}
 			if (isAnimOver()) {
 				destroySelf();
@@ -370,12 +371,23 @@ public class EnemyTracerProj : Projectile {
 
 	public override void onHitDamagable(IDamagable damagable) {
 		base.onHitDamagable(damagable);
-		if (ownedByLocalPlayer) {
-			Character chr = damagable as Character;
-			if (scannedChar != null || chr == null || chr.isStealthy(damager.owner.alliance)) {
-				return;
-			}
+		if (damagable == null && scannedChar != null && !ownedByLocalPlayer) {
+			return;
+		}
+		if (damagable is Character chr) {
+			if (chr.isStealthy(damager.owner.alliance)) { return; }
 			scannedChar = chr;
+			targetChar = chr;
+		}
+		else if (damagable is RideArmor ride) {
+			scannedChar = ride.character;
+			targetChar = ride;
+		}
+		else if (damagable is Maverick mvrk) {
+			scannedChar = mvrk.player.character;
+			targetChar = mvrk;
+		}
+		if (scannedChar != null) {
 			if (damager.owner == Global.level.mainPlayer) {
 				if (scannedChar.player.scanned) {
 					foreach (Player player in Global.level.players) {

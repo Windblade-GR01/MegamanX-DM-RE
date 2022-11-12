@@ -57,7 +57,7 @@ public class Character : Actor, IDamagable
 
 	public float subTankCooldown;
 
-	public const float subTankCooldownMax = 2.5f;
+	public const float subTankCooldownMax = 2f;
 
 	public bool playHealSound;
 
@@ -446,7 +446,7 @@ public class Character : Actor, IDamagable
 		return false;
 	}
 
-	public const float overclockActiveTime = 20;
+	public const float overclockActiveTime = 40;
 
 	public const float overclockCooldownTime = 20;
 
@@ -457,6 +457,8 @@ public class Character : Actor, IDamagable
 	public float xtremeDashCooldown = 0f;
 
 	public float xtremeDashMaxCooldown = 2f;
+
+	public bool isInXtremeDash = false;
 
 	public int scannerDamageStacks = 0;
 
@@ -2859,7 +2861,7 @@ public class Character : Actor, IDamagable
 			updateOmegaAura();
 		}
 
-		if (blackZeroTime > 0f)
+		if (blackZeroTime > 0f || (isInXtremeDash))
 		{
 			addRenderEffect(RenderEffectType.Trail);
 		}
@@ -2942,6 +2944,9 @@ public class Character : Actor, IDamagable
 		if (charState != null)
 		{
 			charState.render(x, y);
+			if (!ownedByLocalPlayer && isInXtremeDash) {
+				XtremeDash.renderOverlay(this);
+			}
 		}
 		if (chargeEffect != null)
 		{
@@ -6464,7 +6469,7 @@ public class Character : Actor, IDamagable
 
 	public void updateVile()
 	{
-		bool isShootingVulcan = vulcanLingerTime <= 0.1 && player.weapon is Vulcan;
+		bool isShootingVulcan = vulcanLingerTime <= player.vileVulcanWeapon.lingerTime;
 
 		// Last Stand HP reduction.
 		if (ownedByLocalPlayer && isLastStand
@@ -6541,14 +6546,15 @@ public class Character : Actor, IDamagable
 				playSound("heal", forcePlay: true);
 			}
 		}
-		if (vulcanLingerTime <= 0.1f && player.weapon.shootTime == 0f)
-		{
+
+		// Vulcan energy cooldown.
+		if (vulcanLingerTime <= player.vileVulcanWeapon.lingerTime && player.weapon.shootTime == 0f) {
 			vulcanLingerTime += Global.spf;
-			if (vulcanLingerTime > 0.1f && sprite.name.EndsWith("shoot"))
-			{
+			if (vulcanLingerTime > 0.1f && sprite.name.EndsWith("shoot")) {
 				changeSpriteFromName(charState.sprite, resetFrame: false);
 			}
 		}
+
 		player.vileStunShotWeapon.update();
 		player.vileMissileWeapon.update();
 		player.vileRocketPunchWeapon.update();
@@ -6736,10 +6742,6 @@ public class Character : Actor, IDamagable
 
 	public bool tryUseVileAmmo(float ammo)
 	{
-		if (player.weapon is Vulcan)
-		{
-			usedAmmoLastFrame = true;
-		}
 		if (player.vileAmmo > ammo - 0.1f)
 		{
 			usedAmmoLastFrame = true;

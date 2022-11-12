@@ -180,6 +180,8 @@ public class Player
 
 	public int deaths;
 
+	public decimal halfKills = 0.25m;
+
 	public ushort curMaxNetId;
 
 	public bool warpedIn;
@@ -1861,12 +1863,15 @@ public class Player
 	{
 		Character obj = character;
 		if (!Global.level.isHyperDM()) {
-		if (obj == null || obj.isCCImmuneHyperMode()
-			|| (obj.charState is InRideArmor && obj.rideArmor.raNum == 4)
+		if (obj != null
+			&& (obj.isCCImmuneHyperMode() || (obj.charState is InRideArmor && obj.rideArmor.raNum == 4))
 			|| Global.level.is1v1()
 		) {
 			return;
 		}
+		}
+		if (isHunters) {
+			fillSubtank(6f);
 		}
 		if (isZero || isVile) {
 			fillSubtank(2f);

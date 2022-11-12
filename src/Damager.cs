@@ -283,12 +283,27 @@ public class Damager
 				weakness = true;
 				flinch = 26;
 			}
-			if (damage > 0 && damagable is Character chara && damagable != owner) {
-				if (chara.scannerDamageStacks > 0) {
-					chara.scannerDamageStacks -= 1;
+
+			if (character != null && damage > 0 && damagable != owner) {
+				if (character.scannerDamageStacks > 0) {
+					character.scannerDamageStacks -= 1;
 					damage += 1;
 				}
-				chara.subTankCooldown = Character.subTankCooldownMax;
+				character.subTankCooldown = Character.subTankCooldownMax;
+			}
+			if (maverick != null && damage > 0 && damagable != owner) {
+				if (maverick.scannerDamageStacks > 0) {
+					maverick.scannerDamageStacks -= 1;
+					damage += 1;
+				}
+				maverick.subTankCooldown = Maverick.subTankCooldownMax;
+			}
+			if (rideArmor != null && damage > 0 && damagable != owner) {
+				if (rideArmor.scannerDamageStacks > 0) {
+					rideArmor.scannerDamageStacks -= 1;
+					damage += 1;
+				}
+				rideArmor.subTankCooldown = RideArmor.subTankCooldownMax;
 			}
 		}
 		bool spiked = false;
@@ -411,7 +426,7 @@ public class Damager
 				character.addIgFreezeProgress(4f, 2);
 				break;
 			case 172:
-				character.addIgFreezeProgress(0.85f, 3);
+				character.addIgFreezeProgress(1f, 3); // Sea Dragon.
 				break;
 			case 189:
 				if (damagingActor != null)
@@ -836,6 +851,12 @@ public class Damager
 		
 		if (damagable is Character character && character.scannerDamageStacks < stacks) {
 			character.scannerDamageStacks = stacks;
+		}
+		if (damagable is Maverick maverick && maverick.scannerDamageStacks < stacks) {
+			maverick.scannerDamageStacks = stacks;
+		}
+		if (damagable is RideArmor ride && ride.scannerDamageStacks < stacks) {
+			ride.scannerDamageStacks = stacks;
 		}
 		return null;
 	}

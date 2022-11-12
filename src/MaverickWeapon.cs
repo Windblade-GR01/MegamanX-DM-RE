@@ -139,11 +139,9 @@ public class MaverickWeapon : Weapon
 		return maverick;
 	}
 
-	public bool canUseSubtank(SubTank subtank)
-	{
-		if (maverick != null)
-		{
-			return maverick.health < maverick.maxHealth;
+	public bool canUseSubtank(SubTank subtank) {
+		if (maverick != null && maverick.health < maverick.maxHealth && maverick.subTankCooldown <= 0) {
+			return true;
 		}
 		return false;
 	}

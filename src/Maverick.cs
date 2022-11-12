@@ -14,6 +14,12 @@ public class Maverick : Actor, IDamagable
 
 	public float shieldHealth;
 
+	public float subTankCooldown = 0;
+
+	public const float subTankCooldownMax = 2f;
+
+	public int scannerDamageStacks = 0;
+
 	public float width;
 
 	public float height;

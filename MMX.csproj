@@ -6,7 +6,7 @@
 		<TargetFramework>net6.0-windows</TargetFramework>
 		<ImplicitUsings>false</ImplicitUsings>
 		<SelfContained>false</SelfContained>
-		<OutDir>C:\Games\MMXOD_HyperDM</OutDir>
+		<!--OutDir>C:\Games\MMXOD_HyperDM</OutDir-->
 		<RunWorkingDirectory>C:\Games\MMXOD_HyperDM</RunWorkingDirectory>
 		<ApplicationIcon>app.ico</ApplicationIcon>
 		<Version>17.3</Version>

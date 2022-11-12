@@ -8,6 +8,8 @@ public class Vulcan : Weapon
 
 	public string projSprite;
 
+	public float lingerTime = 0.1f;
+
 	public Vulcan(VulcanType vulcanType)
 	{
 		index = 105;
@@ -38,8 +40,9 @@ public class Vulcan : Weapon
 			break;
 		case VulcanType.BuckshotDance:
 			rateOfFire = 0.1f;
+			lingerTime = 0.15f;
 			displayName = "Buckshot Dance";
-			vileAmmoUsage = 0.3f;
+			vileAmmoUsage = 0.4f;
 			muzzleSprite = "vulcan_bd_muzzle";
 			projSprite = "vulcan_bd_proj";
 			killFeedIndex = 89;

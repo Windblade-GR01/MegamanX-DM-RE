@@ -76,8 +76,12 @@ public class RPC
 		(logWeaponKills = new RPCLogWeaponKills()),
 		(checkRAEnter = new RPCCheckRAEnter()),
 		(raEnter = new RPCRAEnter()),
-		(useSubtank = new RPCUseSubTank())
+		(hdmCustomRPC = new HdmCustomRPC()) //(useSubtank = new RPCUseSubTank()),
 	};
+
+	public static HdmCustomRPC hdmCustomRPC;
+
+	public static RPC_CreditKillOther creditKillOther = new RPC_CreditKillOther();
 
 	public static RPCSendString sendString;
 
@@ -199,7 +203,7 @@ public class RPC
 
 	public static RPCRAEnter raEnter;
 
-	public static RPCUseSubTank useSubtank;
+	public static RPCUseSubTank useSubtank = new RPCUseSubTank();
 
 	public virtual void invoke(params byte[] arguments)
 	{

@@ -4,13 +4,19 @@ using SFML.Graphics;
 
 namespace MMXOnline;
 
-public class RideArmor : Actor, IDamagable
+public class RideArmor : Actor, IDamagable 
 {
 	public float health = 32f;
 
 	public float maxHealth = 32f;
 
 	public float goliathHealth;
+
+	public float subTankCooldown = 0;
+
+	public const float subTankCooldownMax = 2f;
+
+	public int scannerDamageStacks = 0;
 
 	public float healAmount;
 
@@ -687,6 +693,10 @@ public class RideArmor : Actor, IDamagable
 			health -= damage;
 		}
 
+		if (owner != null && weaponIndex.HasValue) {
+			damageHistory.Add(new DamageEvent(owner, weaponIndex.Value, projId, envKillOnly: false, Global.time));
+		}
+
 		if (health <= 0f)
 		{
 			health = 0f;
@@ -697,8 +707,65 @@ public class RideArmor : Actor, IDamagable
 			{
 				character.invulnTime = 1f;
 			}
+
+			if (ownedByLocalPlayer) {
+				// Award scrap to the killer.
+				int? assisterProjId = null;
+				int? assisterWeaponId = null;
+				Player killer = null;
+				Player assister = null;
+				getKillerAndAssister(
+					ref killer, ref assister, ref weaponIndex,
+					ref assisterProjId, ref assisterWeaponId
+				);
+				byte scrapReward = 2;
+				if (!isPilotRide || (character != null && character.isLastStand)) {
+					scrapReward = 3;
+				}
+				creditRideKill(scrapReward, player, killer, assister, weaponIndex);
+				RPC.creditKillOther.sendRpc(0, 0, scrapReward, player, killer, assister, weaponIndex);
+			}
+
 			explode();
 		}
+	}
+
+	// ------------------------------------------------
+	// Death state
+	public static void creditRideKill(
+		int scrapReward, Player victim, Player killer,
+		Player assister, int? weaponIndex
+	) {
+		if (killer != null && killer != victim) {
+			killer.addAssist();
+			killer.halfKills += 0.75m;
+			if (killer.halfKills >= 1) {
+				killer.addKill();
+				killer.halfKills -= 1;
+				if (Global.level.gameMode is TeamDeathMatch && Global.isHost) {
+					if (killer.alliance == 1) {
+						Global.level.gameMode.bluePoints++;
+					}
+					if (killer.alliance == 0) {
+						Global.level.gameMode.redPoints++;
+					}
+					Global.level.gameMode.syncTeamScores();
+				}
+			}
+			killer.awardScrap(scrapReward);
+		}
+		if (assister != null && assister != victim) {
+			assister.addAssist();
+			assister.halfKills += 0.75m;
+			if (assister.halfKills >= 1) {
+				assister.addKill();
+				assister.halfKills -= 1;
+			}
+			assister.awardScrap(scrapReward);
+		}
+		Global.level.gameMode.addKillFeedEntry(
+			new KillFeedEntry(killer, assister, victim, weaponIndex, specialVictim: 1)
+		);
 	}
 
 	public void explode(bool shrapnel = false)

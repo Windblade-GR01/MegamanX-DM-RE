@@ -37,7 +37,8 @@ public class RPCUseSubTank : RPC
 		if (netId.HasValue)
 		{
 			byte[] netIdBytes = BitConverter.GetBytes(netId.Value);
-			Global.serverClient?.rpc(this, netIdBytes[0], netIdBytes[1], (byte)subtankHealAmount);
+			//Global.serverClient?.rpc(this, netIdBytes[0], netIdBytes[1], (byte)subtankHealAmount);
+			RPC.hdmCustomRPC.sendRpc(0, new Byte[] { netIdBytes[0], netIdBytes[1], (byte)subtankHealAmount });
 		}
 	}
 }

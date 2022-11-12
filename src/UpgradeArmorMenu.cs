@@ -64,7 +64,7 @@ public class UpgradeArmorMenu : IMainMenu
 		for (int i = 0; i < 4; i++) {
 			if (mainPlayer.character.chipPucrashed[i]) chipCount++;
 		}
-		if (chipCount >= 3) return 2;
+		if (chipCount >= 4) return 2;
 		return 1;
 	}
 

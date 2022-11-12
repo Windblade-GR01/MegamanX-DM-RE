@@ -315,7 +315,7 @@ public class CharState
 			{
 				ts = "dropkick_land";
 			}
-			character.player.vileBallWeapon.shootTime = 0f;
+			//character.player.vileBallWeapon.shootTime = 0f;
 			character.quakeBlazerBounces = 0;
 			character.dashedInAir = 0;
 			changeToIdle(ts);

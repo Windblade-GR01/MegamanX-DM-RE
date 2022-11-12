@@ -114,11 +114,13 @@ public class ArmoredARollState : MaverickState
 	{
 		base.onEnter(oldState);
 		rollDir = new Point(maverick.xDir, 0f);
+		maverick.ignoreIce = true;
 	}
 
 	public override void onExit(MaverickState newState)
 	{
 		base.onExit(newState);
 		(maverick as ArmoredArmadillo).rollCooldown = 4f;
+		maverick.ignoreIce = false;
 	}
 }

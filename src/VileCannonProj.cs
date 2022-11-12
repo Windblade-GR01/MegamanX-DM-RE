@@ -1,7 +1,7 @@
 namespace MMXOnline;
 
 public class VileCannonProj : Projectile
-{
+{ 
 	public VileCannonProj(VileCannon weapon, Point pos, int xDir, int gizmoNum, Player player, ushort netProjId, Point? vel = null, bool rpc = false)
 		: base(weapon, pos, xDir, 300f, 3f, player, weapon.projSprite, 0, 0f, netProjId, player.ownedByLocalPlayer)
 	{
@@ -9,20 +9,21 @@ public class VileCannonProj : Projectile
 		projId = 144;
 		maxTime = 0.5f;
 		destroyOnHit = true;
-		if (weapon.type == 0)
+		if (weapon.type == (int)VileCannonType.FrontRunner)
 		{
 			xScale = 0.75f * (float)xDir;
 			yScale = 0.75f;
 		}
-		else if (weapon.type == 1)
+		else if (weapon.type == (int)VileCannonType.FatBoy)
 		{
 			xScale = xDir;
 			damager.damage = 4f;
 			damager.flinch = 26;
 			projId = 146;
 			maxTime = 0.35f;
+			fadeOnAutoDestroy = true;
 		}
-		else if (weapon.type == 2)
+		else if (weapon.type == (int)VileCannonType.LongshotGizmo)
 		{
 			xScale = 0.75f * (float)xDir;
 			yScale = 0.75f;

@@ -17,16 +17,21 @@ public class KillFeedEntry
 	public int customMessageAlliance;
 
 	public float time;
+	
+	public int specialVictim = 0;
 
 	public int? maverickKillFeedIndex;
 
-	public KillFeedEntry(Player killer, Player assister, Player victim, int? weaponIndex, int? maverickKillFeedIndex = null)
-	{
+	public KillFeedEntry(
+		Player killer, Player assister, Player victim, int? weaponIndex,
+		int? maverickKillFeedIndex = null, int specialVictim = 0
+	) {
 		this.killer = killer;
 		this.assister = assister;
 		this.victim = victim;
 		this.weaponIndex = weaponIndex;
 		this.maverickKillFeedIndex = maverickKillFeedIndex;
+		this.specialVictim = specialVictim;
 	}
 
 	public KillFeedEntry(string message, int alliance, Player player = null)

@@ -375,8 +375,7 @@ public class Hunter : Actor, IDamagable {
 					health += shieldHealth;
 					shieldHealth = 0;
 				}
-			}
-			else {
+			} else {
 				health -= damage;
 			}
 

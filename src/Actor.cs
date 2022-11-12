@@ -53,6 +53,8 @@ public class Actor : GameObject
 
 	public bool groundedIce;
 
+	public bool ignoreIce;
+
 	public Collider globalCollider;
 
 	public HashSet<Collider> collidedInFrame;
@@ -1348,6 +1350,7 @@ public class Actor : GameObject
 				if (chara.player.isX) {
 					args.Add(chara.overclockByte());
 					args.Add(chara.overclockBlink);
+					args.Add(chara.isInXtremeDash ? (byte)1 : (byte)0);
 				}
 				else if (chara.player.isVile) {
 					args.Add(chara.isLastStand ? (byte)1 : (byte)0);
@@ -1359,6 +1362,7 @@ public class Actor : GameObject
 			}
 			if (this is RideArmor rarmor) {
 				args.Add((byte)MathF.Ceiling(rarmor.goliathHealth));
+				args.Add(rarmor.isPilotRide ? (byte)1 : (byte)0);
 			}
 
 			Global.serverClient?.rpc(RPC.updateActor, args.ToArray());
@@ -1480,7 +1484,7 @@ public class Actor : GameObject
 	public void move(Point amount, bool useDeltaTime = true, bool pushIncline = true, bool useIce = true)
 	{
 		float times = (useDeltaTime ? Global.spf : 1f);
-		if (grounded && groundedIce && useIce &&
+		if (grounded && groundedIce && useIce && !ignoreIce &&
 			(this is Character || this is RideArmor || this is Maverick || this is Hunter)
 		)
 		{
