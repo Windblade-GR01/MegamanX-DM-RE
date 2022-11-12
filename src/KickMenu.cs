@@ -96,7 +96,7 @@ public class KickMenu : IMainMenu
 					VoteKick.initiate(player, kickDuration, kickReasons[kickReasonIndex]);
 					Menu.exit();
 				}
-			}));
+			}, true));
 		}
 		else if (Global.input.isPressedMenu("menuback"))
 		{
@@ -106,7 +106,8 @@ public class KickMenu : IMainMenu
 
 	public void render()
 	{
-		DrawWrappers.DrawRect(5f, 5f, 293f, 219f, filled: true, Helpers.MenuBgColor, 0f, 1000200L, isWorldPos: false);
+		DrawWrappers.DrawTextureHUD(Global.textures["pausemenu"], 0f, 0f);
+		//DrawWrappers.DrawRect(5f, 5f, 293f, 219f, filled: true, Helpers.MenuBgColor, 0f, 1000200L, isWorldPos: false);
 		Global.sprites["cursor"].drawToHUD(0, 15f, optionPoses[selectArrowPosY].y + 5f);
 		string voteKickPrefix = "";
 		if (!hasDirectKickPower())

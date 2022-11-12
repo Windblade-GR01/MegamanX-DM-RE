@@ -92,7 +92,8 @@ public class PreOptionsMenu : IMainMenu
 		}
 		else
 		{
-			DrawWrappers.DrawRect(5f, 5f, 293f, 219f, filled: true, Helpers.MenuBgColor, 0f, 1000200L, isWorldPos: false);
+			DrawWrappers.DrawTextureHUD(Global.textures["pausemenu"], 0f, 0f);
+			//DrawWrappers.DrawRect(5f, 5f, 293f, 219f, filled: true, Helpers.MenuBgColor, 0f, 1000200L, isWorldPos: false);
 			Global.sprites["cursor"].drawToHUD(0, startX - 10f, 73 + selectY * 15);
 		}
 		Helpers.drawTextStd(TCat.Title, "SELECT SETTINGS TO CONFIGURE", 149f, 20f, Alignment.Center, outline: true, 32u);

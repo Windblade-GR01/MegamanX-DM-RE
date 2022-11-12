@@ -204,7 +204,8 @@ public class UpgradeMenu : IMainMenu
 	{
 		Player mainPlayer = Global.level.mainPlayer;
 		_ = Global.level.gameMode;
-		DrawWrappers.DrawRect(5f, 5f, 293f, 219f, filled: true, Helpers.MenuBgColor, 0f, 1000200L, isWorldPos: false);
+		DrawWrappers.DrawTextureHUD(Global.textures["pausemenu"], 0f, 0f);
+		//DrawWrappers.DrawRect(5f, 5f, 293f, 219f, filled: true, Helpers.MenuBgColor, 0f, 1000200L, isWorldPos: false);
 		Global.sprites["cursor"].drawToHUD(0, optionPositions[0].x - 8f, optionPositions[selectArrowPosY].y + 4f);
 		Helpers.drawTextStd(TCat.Title, "Upgrade Menu", 149f, 8f, Alignment.Center, outline: true, 48u);
 		Helpers.drawTextStd("Scrap: " + mainPlayer.scrap, 149f, 25f, Alignment.Center, outline: true, 24u);

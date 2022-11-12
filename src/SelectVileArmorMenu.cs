@@ -59,7 +59,8 @@ public class SelectVileArmorMenu : IMainMenu
 	{
 		Player mainPlayer = Global.level.mainPlayer;
 		_ = Global.level.gameMode;
-		DrawWrappers.DrawRect(5f, 5f, 293f, 219f, filled: true, Helpers.MenuBgColor, 0f, 1000200L, isWorldPos: false);
+		DrawWrappers.DrawTextureHUD(Global.textures["pausemenu"], 0f, 0f);
+		//DrawWrappers.DrawRect(5f, 5f, 293f, 219f, filled: true, Helpers.MenuBgColor, 0f, 1000200L, isWorldPos: false);
 		Global.sprites["menu_viledefault"].drawToHUD(0, 230f, 115f);
 		if (!Global.level.server.disableHtSt && Global.frameCount % 60 < 30)
 		{

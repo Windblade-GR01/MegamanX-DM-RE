@@ -21,8 +21,12 @@ public class ConfirmLeaveMenu : IMainMenu
 
 	public uint fontSize;
 
-	public ConfirmLeaveMenu(IMainMenu prevMenu, string message, Action yesAction, uint fontSize = 30u)
-	{
+	public bool inGame;
+
+	public ConfirmLeaveMenu(
+		IMainMenu prevMenu, string message, Action yesAction,
+		bool inGame, uint fontSize = 30u
+	) {
 		this.prevMenu = prevMenu;
 		this.message = message;
 		this.yesAction = yesAction;
@@ -51,7 +55,15 @@ public class ConfirmLeaveMenu : IMainMenu
 
 	public void render()
 	{
-		DrawWrappers.DrawRect(5f, 5f, 293f, 219f, filled: true, Helpers.MenuBgColor, 0f, 1000200L, isWorldPos: false);
+		if (inGame) {
+			DrawWrappers.DrawTextureHUD(Global.textures["pausemenu"], 0f, 0f);
+		} else {
+			DrawWrappers.DrawRect(
+				5f, 5f, 293f, 219f,
+				filled: true, Helpers.MenuBgColor,
+				0f, 1000200L, isWorldPos: false
+			);
+		}
 		if (message.Contains("\n"))
 		{
 			string[] array = message.Split('\n');
