@@ -2,14 +2,15 @@
 	<PropertyGroup>
 		<AssemblyName>MMX</AssemblyName>
 		<OutputType>WinExe</OutputType>
-		<UseWindowsForms>True</UseWindowsForms>
+		<UseWindowsForms>true</UseWindowsForms>
 		<TargetFramework>net6.0-windows</TargetFramework>
 		<ImplicitUsings>false</ImplicitUsings>
-		<SelfContained>False</SelfContained>
-
+		<SelfContained>false</SelfContained>
+		<!--OutDir>C:\Games\MMXOD_HyperDM</OutDir-->
+		<!--RunWorkingDirectory>C:\Games\MMXOD_HyperDM</RunWorkingDirectory-->
 		<ApplicationIcon>app.ico</ApplicationIcon>
-		<Version>16.6</Version>
-		<AssemblyVersion>16.6</AssemblyVersion>
+		<Version>18.0</Version>
+		<AssemblyVersion>18.0</AssemblyVersion>
 	</PropertyGroup>
 	<ItemGroup>
 		<PackageReference Include="protobuf-net" Version="3.1.17" />
