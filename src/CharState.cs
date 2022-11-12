@@ -234,6 +234,40 @@ public class CharState
 			character.sprite.frameIndex = oldFrameIndex;
 			character.sprite.frameTime = oldFrameTime;
 		}
+		
+		if (player.isX) {
+			bool usedQCF = player.input.checkQCF(player, player.character.xDir, "shoot"); ;
+			bool usedDP = player.input.checkDragonPunch(player, player.character.xDir, "shoot"); ;
+
+			if (character.isAttacking()) {
+				return;
+			}
+
+			if (character.grounded) {
+				if (usedQCF && player.hasAllArmor(ArmorID.Ligth) && (player.hasAllItems() || player.scrap >= 3)
+				&& character.hadoukenCooldownTime == 0f && player.weapon is Buster 
+				&& player.health >= player.maxHealth
+				&& !character.isInvulnerableAttack() && character.chargedRollingShieldProj == null
+				&& !character.isInvisibleBS.getValue() && !Global.level.is1v1()
+				) {
+					if (!player.hasAllItems()) {
+						player.scrap -= 3;
+					}
+					character.changeState(new Hadouken(), forceChange: true);
+				}
+				if (usedDP && player.hasAllArmor(ArmorID.Giga) && (player.hasAllItems() || player.scrap >= 3)
+				&& character.shoryukenCooldownTime == 0f && player.weapon is Buster
+				&& player.health >= player.maxHealth
+				&& !character.isInvulnerableAttack() && character.chargedRollingShieldProj == null
+				&& !character.isInvisibleBS.getValue() && !Global.level.is1v1()
+				) {
+					if (!player.hasAllItems()) {
+						player.scrap -= 3;
+					}
+					character.changeState(new Shoryuken(character.isUnderwater()), forceChange: true);
+				}
+			}
+		}
 	}
 
 	public void airCode()
@@ -414,22 +448,6 @@ public class CharState
 			if (character.isAttacking())
 			{
 				return;
-			}
-			if (player.isX && !character.isInvulnerableAttack() && character.chargedRollingShieldProj == null && !character.isInvisibleBS.getValue() && !Global.level.is1v1() && (player.hasAllItems() || player.scrap >= 3) && player.hasArmArmor(1) && player.hasBootsArmor(1) && player.hasHelmetArmor(1) && player.hasBodyArmor(1) && character.hadoukenCooldownTime == 0f && player.weapon is Buster && player.input.checkQCF(player, "shoot") && player.health >= player.maxHealth)
-			{
-				if (!player.hasAllItems())
-				{
-					player.scrap -= 3;
-				}
-				character.changeState(new Hadouken(), forceChange: true);
-			}
-			else if (player.isX && !character.isInvulnerableAttack() && character.chargedRollingShieldProj == null && !character.isInvisibleBS.getValue() && !Global.level.is1v1() && (player.hasAllItems() || player.scrap >= 3) && player.hasArmArmor(2) && player.hasBootsArmor(2) && player.hasHelmetArmor(2) && player.hasBodyArmor(2) && character.shoryukenCooldownTime == 0f && player.weapon is Buster && player.input.checkDragonPunch(player, character.xDir, "shoot") && player.health >= player.maxHealth)
-			{
-				if (!player.hasAllItems())
-				{
-					player.scrap -= 3;
-				}
-				character.changeState(new Shoryuken(character.isUnderwater()), forceChange: true);
 			}
 			else if (player.input.isPressed("jump", player) && character.canJump())
 			{

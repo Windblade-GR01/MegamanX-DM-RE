@@ -608,6 +608,112 @@ public class Input
 		return false;
 	}
 
+	public bool checkQCF(Player player, int xDir, string triggerBtn)
+	{
+		if (xDir == 1) {
+			return checkHadokenHelper("right", player, triggerBtn);
+		} else if (xDir == -1) {
+			return checkHadokenHelper("left", player, triggerBtn);
+		}
+		return false;
+	}
+
+	public bool checkDragonPunch(Player player, int xDir, string triggerBtn)
+	{
+		if (xDir == 1) {
+			return checkShoryukenHelper("right", player, triggerBtn);
+		} else if (xDir == -1) {
+			return checkShoryukenHelper("left", player, triggerBtn);
+		}
+		return false;
+	}
+
+	private int[][] commandList = {
+		new int[3],
+		new int[3]
+	};
+
+	// TODO: Un-hardcode the input check.
+	private bool checkHadokenHelper(string forwardDir, Player player, string triggerBtn)
+	{
+		int[] command = commandList[0];
+		int time = 30;
+		bool completed = false;
+
+		if (command[2] > 0) {
+			if (isPressed(triggerBtn, player)) {
+				command[2] = 0;
+				completed = true;
+			}
+			else {
+				command[2]--;
+			}
+		}
+		if (command[1] > 0) {
+			if (!isHeld("down", player) && isHeld(forwardDir, player)) {
+				command[2] = command[1];
+				command[1] = 0;
+			}
+			else {
+				command[1]--;
+			}
+		}
+		if (command[0] > 0) {
+			if (isHeld("down", player) && isHeld(forwardDir, player)) {
+				command[1] = command[0];
+				command[0] = 0;
+			}
+			else {
+				command[0]--;
+			}
+		}
+		if (isHeld("down", player) && !isHeld(forwardDir, player)) {
+			command[0] = time;
+		}
+
+		return completed;
+	}
+
+	private bool checkShoryukenHelper(string forwardDir, Player player, string triggerBtn)
+	{
+		int[] command = commandList[1];
+		int time = 30;
+		bool completed = false;
+
+		if (command[2] > 0)	{
+			if (isPressed(triggerBtn, player)) {
+				command[2] = 0;
+				completed = true;
+			}
+			else {
+				command[2]--;
+			}
+		}
+		if (command[1] > 0) {
+			if (isHeld("down", player) && isHeld(forwardDir, player)) {
+				command[2] = command[1];
+				command[1] = 0;
+			}
+			else {
+				command[1]--;
+			}
+		}
+		if (command[0] > 0) {
+			if (isHeld("down", player) && !isHeld(forwardDir, player)) {
+				command[1] = command[0];
+				command[0] = 0;
+			}
+			else {
+				command[0]--;
+			}
+		}
+		if (!isHeld("down", player) && isHeld(forwardDir, player)) {
+			command[0] = time;
+		}
+
+		return completed;
+	}
+
 	public bool checkDoubleTap2(string control)
 	{
 		bool gapFound = false;
@@ -626,22 +732,98 @@ public class Input
 		return afterGapFound;
 	}
 
-	public bool checkQCF(Player player, string triggerBtn)
+	private bool checkQCFHelper(string forwardDir, Player player, string triggerBtn)
 	{
-		if (!checkQCFHelper("left", player, triggerBtn))
+		List<int> downIndices = new List<int>();
+		List<int> downForwardIndices = new List<int>();
+		List<int> shootIndices = new List<int>();
+		for (int i = 20; i >= 0; i--)
 		{
-			return checkQCFHelper("right", player, triggerBtn);
+			if (frameToHeldControls[i].Contains("down") && !frameToHeldControls[i].Contains(forwardDir))
+			{
+				downIndices.Add(i);
+			}
+			if (frameToHeldControls[i].Contains("down") && frameToHeldControls[i].Contains(forwardDir))
+			{
+				downForwardIndices.Add(i);
+			}
+			if (frameToPressedControls[i].Contains(triggerBtn))
+			{
+				shootIndices.Add(i);
+			}
 		}
-		return true;
+		bool detected = false;
+		foreach (int downIndex in downIndices)
+		{
+			if (downForwardIndices.Any((int dfi) => dfi < downIndex))
+			{
+				detected = true;
+			}
+		}
+		if (!detected)
+		{
+			return false;
+		}
+		if (!shootIndices.Any((int si) => si < 10))
+		{
+			return false;
+		}
+		if (shootIndices.Any((int si) => si > 10))
+		{
+			return false;
+		}
+		if (isHeld(forwardDir, player) && !isHeld("down", player))
+		{
+			return true;
+		}
+		return false;
 	}
 
-	public bool checkDragonPunch(Player player, int xDir, string triggerBtn)
+	private bool checkDragonPunchHelper(string forwardDir, Player player, string triggerBtn)
 	{
-		if (xDir == -1)
+		List<int> downIndices = new List<int>();
+		List<int> downForwardIndices = new List<int>();
+		List<int> shootIndices = new List<int>();
+		for (int i = 20; i >= 0; i--)
 		{
-			return checkDragonPunchHelper("left", player, triggerBtn);
+			if (frameToHeldControls[i].Contains(forwardDir) && !frameToHeldControls[i].Contains("down"))
+			{
+				downIndices.Add(i);
+			}
+			if (frameToHeldControls[i].Contains("down") && !frameToHeldControls[i].Contains(forwardDir))
+			{
+				downForwardIndices.Add(i);
+			}
+			if (frameToPressedControls[i].Contains(triggerBtn))
+			{
+				shootIndices.Add(i);
+			}
 		}
-		return checkDragonPunchHelper("right", player, triggerBtn);
+		bool detected = false;
+		foreach (int downIndex in downIndices)
+		{
+			if (downForwardIndices.Any((int dfi) => dfi < downIndex))
+			{
+				detected = true;
+			}
+		}
+		if (!detected)
+		{
+			return false;
+		}
+		if (!shootIndices.Any((int si) => si < 10))
+		{
+			return false;
+		}
+		if (shootIndices.Any((int si) => si > 10))
+		{
+			return false;
+		}
+		if (isHeld(forwardDir, player) && isHeld("down", player))
+		{
+			return true;
+		}
+		return false;
 	}
 
 	public bool isPressedMenu(string inputName)

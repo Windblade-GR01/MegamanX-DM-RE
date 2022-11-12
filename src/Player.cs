@@ -1812,6 +1812,15 @@ public class Player
 		return false;
 	}
 
+	public bool hasAllArmor(ArmorID armor) {
+		if (bodyArmorNum == (int)armor && bootsArmorNum == (int)armor
+		&& armArmorNum == (int)armor && helmetArmorNum == (int)armor
+		) {
+			return true;
+		}
+		return false;
+	}
+
 	public bool hasAllX3Armor()
 	{
 		if (bodyArmorNum >= 3 && bootsArmorNum >= 3 && armArmorNum >= 3)
