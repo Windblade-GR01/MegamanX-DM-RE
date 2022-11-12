@@ -3,7 +3,7 @@ namespace MMXOnline;
 public class SpinWheelProjCharged : Projectile
 {
 	public SpinWheelProjCharged(Weapon weapon, Point pos, int xDir, int yDir, Player player, ushort netProjId, bool rpc = false)
-		: base(weapon, pos, xDir, 200f, 1f, player, "spinwheel_charged", 26, 0f, netProjId, player.ownedByLocalPlayer)
+		: base(weapon, pos, xDir, 200f, 2f, player, "spinwheel_charged", 26, 0f, netProjId, player.ownedByLocalPlayer)
 	{
 		projId = 35;
 		maxTime = 0.75f;
@@ -15,6 +15,7 @@ public class SpinWheelProjCharged : Projectile
 		}
 		else if (yDir != 0)
 		{
+			damager.damage = 1f;
 			changeSprite("spinwheel_charged_diag", resetFrame: true);
 		}
 		if (xDir != 0 && yDir != 0)

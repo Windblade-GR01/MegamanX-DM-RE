@@ -9,6 +9,8 @@ public class Geometry : GameObject
 
 	public Collider collider { get; set; }
 
+	public Collider triggerCollider => collider;
+
 	public Geometry(string name, List<Point> points)
 	{
 		this.name = name;

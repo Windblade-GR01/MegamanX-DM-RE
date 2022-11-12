@@ -36,9 +36,25 @@ public class MWallSlide : MaverickState
 		}
 		if (base.input.isPressed("dash", base.player))
 		{
-			maverick.vel.y = (0f - maverick.getJumpPower()) * 0.75f;
-			maverick.xDir *= -1;
-			maverick.changeState(new VelGPounceState());
+			if (maverick is Velguarder)
+			{
+				maverick.changeState(new VelGPounceState());
+				maverick.vel.y = (0f - maverick.getJumpPower()) * 0.75f;
+				maverick.xDir *= -1;
+			}
+			else if (maverick is FlameStag)
+			{
+				maverick.changeState(new FStagWallDashState());
+				if (!base.input.isHeld("down", base.player))
+				{
+					maverick.vel.y = (0f - maverick.getJumpPower()) * 1.5f;
+				}
+				else
+				{
+					maverick.incPos(new Point(-wallDir * 5, 0f));
+				}
+				maverick.xDir *= -1;
+			}
 			return;
 		}
 		maverick.useGravity = false;

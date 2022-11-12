@@ -1,0 +1,158 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using SFML.Graphics;
+
+namespace MMXOnline;
+
+public class MagnaCTeleportState : MaverickState
+{
+	private int state;
+
+	private Actor clone;
+
+	private bool inverted;
+
+	public MagnaCTeleportState()
+		: base("teleport_out", "")
+	{
+		enterSound = "magnacTeleportOut";
+	}
+
+	public override void update()
+	{
+		base.update();
+		if (state == 0)
+		{
+			Point dir = new Point(0f, 0f);
+			if (base.input.isPressed("up", base.player))
+			{
+				dir.y = -1f;
+			}
+			else if (base.input.isPressed("down", base.player))
+			{
+				dir.y = 1f;
+			}
+			if (base.input.isHeld("left", base.player))
+			{
+				dir.x = -1f;
+			}
+			else if (base.input.isHeld("right", base.player))
+			{
+				dir.x = 1f;
+			}
+			float moveAmount = dir.x * 300f * Global.spf;
+			if (dir.x != 0f)
+			{
+				clone.xDir = MathF.Round(dir.x);
+			}
+			if (dir.y == -1f && !inverted)
+			{
+				CollideData hit4 = Global.level.raycastAllSorted(clone.getCenterPos(), clone.getCenterPos().addxy(0f, -200f), new List<Type> { typeof(Wall) }).FirstOrDefault();
+				if (hit4 != null && hit4.gameObject is Wall wall4 && !wall4.topWall)
+				{
+					clone.visible = true;
+					inverted = true;
+					clone.yScale = -1f;
+					clone.changePos(hit4.getHitPointSafe().addxy(0f, 50f));
+				}
+			}
+			if (dir.y == 1f && inverted)
+			{
+				CollideData hit3 = Global.level.raycastAllSorted(clone.getCenterPos(), clone.getCenterPos().addxy(0f, 200f), new List<Type> { typeof(Wall) }).FirstOrDefault();
+				if (hit3 != null && hit3.gameObject is Wall wall3 && !wall3.topWall)
+				{
+					clone.visible = true;
+					inverted = false;
+					clone.yScale = 1f;
+					clone.changePos(hit3.getHitPointSafe());
+				}
+			}
+			clone.move(new Point(moveAmount, 0f), useDeltaTime: false);
+			if (MathF.Abs(moveAmount) > 0f)
+			{
+				clone.visible = true;
+			}
+			if (!canChangePos())
+			{
+				if (inverted)
+				{
+					CollideData hit2 = Global.level.raycastAllSorted(clone.getCenterPos(), clone.getCenterPos().addxy(0f, -200f), new List<Type> { typeof(Wall) }).FirstOrDefault();
+					if (hit2 != null && hit2.gameObject is Wall wall2 && !wall2.topWall)
+					{
+						clone.changePos(hit2.getHitPointSafe().addxy(0f, 50f));
+					}
+				}
+				else
+				{
+					CollideData hit = Global.level.raycastAllSorted(clone.getCenterPos(), clone.getCenterPos().addxy(0f, 200f), new List<Type> { typeof(Wall) }).FirstOrDefault();
+					if (hit != null && hit.gameObject is Wall wall && !wall.topWall)
+					{
+						clone.changePos(hit.getHitPointSafe());
+					}
+				}
+			}
+			if (!canChangePos())
+			{
+				Point redXPos = clone.getCenterPos();
+				DrawWrappers.DrawLine(redXPos.x - 10f, redXPos.y - 10f, redXPos.x + 10f, redXPos.y + 10f, Color.Red, 2f, 1000000L);
+				DrawWrappers.DrawLine(redXPos.x - 10f, redXPos.y + 10f, redXPos.x + 10f, redXPos.y - 10f, Color.Red, 2f, 1000000L);
+			}
+			if (!maverick.isAnimOver())
+			{
+				return;
+			}
+			state = 1;
+			clone.visible = false;
+			maverick.changeSpriteFromName("teleport_in", resetFrame: true);
+			if (canChangePos())
+			{
+				if ((inverted && !maverick.reversedGravity) || (!inverted && maverick.reversedGravity))
+				{
+					maverick.reverseGravity();
+				}
+				maverick.changePos(clone.pos);
+				maverick.xDir = clone.xDir;
+			}
+			maverick.playSound("magnacTeleportIn", forcePlay: false, sendRpc: true);
+		}
+		else if (state == 1 && maverick.isAnimOver())
+		{
+			maverick.changeToIdleOrFall();
+		}
+	}
+
+	public bool canChangePos()
+	{
+		float yDir = (inverted ? (-5) : 5);
+		return Global.level.checkCollisionActor(clone, 0f, yDir) != null;
+	}
+
+	public override void onEnter(MaverickState oldState)
+	{
+		base.onEnter(oldState);
+		clone = new Actor("empty", maverick.pos, null, ownedByLocalPlayer: true, dontAddToLevel: false);
+		Rect rect = new Rect(0f, 0f, maverick.width, maverick.height);
+		clone.spriteToCollider["teleport_out"] = new Collider(rect.getPoints(), isTrigger: false, clone, isClimbable: false, isStatic: false, 0, new Point(0f, 0f));
+		clone.spriteToCollider["notail_teleport_out"] = new Collider(rect.getPoints(), isTrigger: false, clone, isClimbable: false, isStatic: false, 0, new Point(0f, 0f));
+		clone.changeSprite((maverick as MagnaCentipede).noTail ? "magnac_notail_teleport_out" : "magnac_teleport_out", resetFrame: false);
+		clone.frameSpeed = 0f;
+		clone.alpha = 0.5f;
+		clone.xDir = maverick.xDir;
+		clone.visible = false;
+		clone.useGravity = false;
+		maverick.useGravity = false;
+		if (maverick.reversedGravity)
+		{
+			inverted = true;
+			clone.yScale = -1f;
+		}
+	}
+
+	public override void onExit(MaverickState newState)
+	{
+		base.onExit(newState);
+		maverick.useGravity = true;
+		clone.destroySelf();
+	}
+}

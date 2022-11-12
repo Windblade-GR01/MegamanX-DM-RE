@@ -15,6 +15,7 @@ public class Idle : CharState
 			sprite = "weak";
 			character.changeSpriteFromName("weak", resetFrame: true);
 		}
+		character.dashedInAir = 0;
 	}
 
 	public override void update()

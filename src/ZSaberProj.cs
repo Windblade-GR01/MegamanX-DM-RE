@@ -6,7 +6,7 @@ public class ZSaberProj : Projectile
 		: base(weapon, pos, xDir, 300f, 4f, player, "zsaber_shot", 0, 0f, netProjId, player.ownedByLocalPlayer)
 	{
 		reflectable = true;
-		projId = 83;
+		projId = 84;
 		if (rpc)
 		{
 			rpcCreate(pos, player, netProjId, xDir);

@@ -10,7 +10,7 @@ public class ZBuster2Proj : Projectile
 		fadeSprite = "buster2_fade";
 		reflectable = true;
 		maxTime = 0.5f;
-		projId = 110;
+		projId = 111;
 		hyorogaCode(this, player);
 		if (rpc)
 		{
@@ -25,7 +25,6 @@ public class ZBuster2Proj : Projectile
 		{
 			proj.xDir = 1;
 			proj.angle = 90f;
-			proj.pixelPerfectRotation = true;
 			proj.incPos(new Point(0f, 10f));
 			proj.vel.y = Math.Abs(proj.vel.x);
 			proj.vel.x = 0f;

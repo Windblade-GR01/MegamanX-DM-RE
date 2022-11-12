@@ -22,10 +22,10 @@ public class MExit : MaverickState
 		base.update();
 		maverick.alpha = Helpers.clamp01(1f - stateTime * 2f);
 		maverick.incPos(new Point(0f, maverick.vel.y * Global.spf));
-		maverick.vel.y += 800f * Global.spf;
-		if (maverick.pos.y < destY)
+		maverick.vel.y += 800f * Global.spf * maverick.getYMod();
+		if ((maverick.getYMod() == 1f && maverick.pos.y < destY) || (maverick.getYMod() == -1f && maverick.pos.y > destY))
 		{
-			maverick.changePos(destPos.addxy(0f, -164f));
+			maverick.changePos(destPos.addxy(0f, -164f * maverick.getYMod()));
 			if (!isRecall)
 			{
 				maverick.changeState(new MEnter(destPos));
@@ -42,13 +42,14 @@ public class MExit : MaverickState
 		base.onEnter(oldState);
 		maverick.useGravity = false;
 		maverick.vel.x = 0f;
-		maverick.vel.y = -400f;
-		destY = maverick.pos.y - 164f;
+		maverick.vel.y = -400f * maverick.getYMod();
+		destY = maverick.pos.y - 164f * maverick.getYMod();
 	}
 
 	public override void onExit(MaverickState newState)
 	{
 		base.onExit(newState);
+		maverick.alpha = 1f;
 		maverick.useGravity = true;
 		maverick.vel = default(Point);
 	}

@@ -58,17 +58,24 @@ public class Weapon
 
 	public int spriteIndex => index;
 
-	public Weapon clone()
-	{
-		return MemberwiseClone() as Weapon;
-	}
-
 	public Weapon()
 	{
 		ammo = 32f;
 		maxAmmo = 32f;
 		rateOfFire = 0.15f;
 		shootSounds = new List<string> { "", "", "", "" };
+	}
+
+	public Weapon(WeaponIds index, int killFeedIndex, Damager damager = null)
+	{
+		this.index = (int)index;
+		this.killFeedIndex = killFeedIndex;
+		this.damager = damager;
+	}
+
+	public Weapon clone()
+	{
+		return MemberwiseClone() as Weapon;
 	}
 
 	public static List<Weapon> getAllSwitchableWeapons(AxlLoadout axlLoadout)
@@ -88,21 +95,37 @@ public class Weapon
 		return list;
 	}
 
-	public static List<Weapon> getAllSigmaWeapons(Player player)
+	public static List<Weapon> getAllSigmaWeapons(Player player, int? sigmaForm = null)
 	{
-		return new List<Weapon>
+		List<Weapon> weapons = new List<Weapon>
 		{
-			new SigmaMenuWeapon(),
-			new ChillPenguinWeapon(player),
-			new SparkMandrillWeapon(player),
-			new ArmoredArmadilloWeapon(player),
-			new LaunchOctopusWeapon(player),
-			new BoomerKuwangerWeapon(player),
-			new StingChameleonWeapon(player),
-			new StormEagleWeapon(player),
-			new FlameMammothWeapon(player),
-			new VelguarderWeapon(player)
+			new SigmaMenuWeapon()
 		};
+		if (!sigmaForm.HasValue || sigmaForm == 0)
+		{
+			weapons.Add(new ChillPenguinWeapon(player));
+			weapons.Add(new SparkMandrillWeapon(player));
+			weapons.Add(new ArmoredArmadilloWeapon(player));
+			weapons.Add(new LaunchOctopusWeapon(player));
+			weapons.Add(new BoomerKuwangerWeapon(player));
+			weapons.Add(new StingChameleonWeapon(player));
+			weapons.Add(new StormEagleWeapon(player));
+			weapons.Add(new FlameMammothWeapon(player));
+			weapons.Add(new VelguarderWeapon(player));
+		}
+		if (!sigmaForm.HasValue || sigmaForm == 1)
+		{
+			weapons.Add(new WireSpongeWeapon(player));
+			weapons.Add(new WheelGatorWeapon(player));
+			weapons.Add(new BubbleCrabWeapon(player));
+			weapons.Add(new FlameStagWeapon(player));
+			weapons.Add(new MorphMothWeapon(player));
+			weapons.Add(new MagnaCentipedeWeapon(player));
+			weapons.Add(new CrystalSnailWeapon(player));
+			weapons.Add(new OverdriveOstrichWeapon(player));
+			weapons.Add(new FakeZeroWeapon(player));
+		}
+		return weapons;
 	}
 
 	public static List<Weapon> getAllXWeapons()
@@ -346,7 +369,7 @@ public class Weapon
 		}
 		if (player.character.ownedByLocalPlayer)
 		{
-			float ammoUsage = ((player.character.isInvisibleBS.getValue() && chargeLevel != 3) ? 8f : ((this is FireWave) ? ((chargeLevel == 3) ? 8f : ((!(player.character.chargeTime < 1f)) ? (Global.spf * 20f) : (Global.spf * 10f))) : ((!(this is BubbleSplash)) ? getAmmoUsage(chargeLevel) : ((chargeLevel == 3) ? 8f : ((!(player.character.chargeTime < 0.75f)) ? (Global.spf * 30f) : (Global.spf * 15f))))));
+			float ammoUsage = ((player.character.isInvisibleBS.getValue() && chargeLevel != 3) ? 4f : ((this is FireWave) ? ((chargeLevel == 3) ? 8f : ((!(player.character.chargeTime < 1f)) ? (Global.spf * 20f) : (Global.spf * 10f))) : ((this is BubbleSplash) ? ((chargeLevel == 3) ? 8f : ((!(player.character.chargeTime < 0.75f)) ? (Global.spf * 30f) : (Global.spf * 15f))) : ((!(this is Buster)) ? getAmmoUsage(chargeLevel) : ((!player.character.isHyperX) ? 0f : ((float)(chargeLevel * 2)))))));
 			addAmmo(0f - ammoUsage, player);
 		}
 	}

@@ -36,4 +36,6 @@ public class HostMenuSettings
 	public int timeLimit;
 
 	public bool fixedCamera;
+
+	public bool disableHtSt;
 }

@@ -96,6 +96,51 @@ public class RPCCreateActor : RPC
 			case 17:
 				new SmallAmmoPickup(player, pos, netProjByte, ownedByLocalPlayer: false);
 				break;
+			case 21:
+				new WireSponge(player, pos, pos, xDir, netProjByte, ownedByLocalPlayer: false);
+				break;
+			case 22:
+				new WheelGator(player, pos, pos, xDir, netProjByte, ownedByLocalPlayer: false);
+				break;
+			case 23:
+				new BubbleCrab(player, pos, pos, xDir, netProjByte, ownedByLocalPlayer: false);
+				break;
+			case 24:
+				new FlameStag(player, pos, pos, xDir, netProjByte, ownedByLocalPlayer: false);
+				break;
+			case 25:
+				new MorphMoth(player, pos, pos, xDir, netProjByte, ownedByLocalPlayer: false, isHatch: false);
+				break;
+			case 26:
+				new MorphMothCocoon(player, pos, pos, xDir, netProjByte, ownedByLocalPlayer: false);
+				break;
+			case 27:
+				new MagnaCentipede(player, pos, pos, xDir, netProjByte, ownedByLocalPlayer: false);
+				break;
+			case 28:
+				new CrystalSnail(player, pos, pos, xDir, netProjByte, ownedByLocalPlayer: false);
+				break;
+			case 29:
+				new OverdriveOstrich(player, pos, pos, xDir, netProjByte, ownedByLocalPlayer: false);
+				break;
+			case 30:
+				new FakeZero(player, pos, pos, xDir, netProjByte, ownedByLocalPlayer: false);
+				break;
+			case 32:
+				new CrystalSnailShell(pos, xDir, null, player, netProjByte, sendRpc: false, ownedByLocalPlayer: false);
+				break;
+			case 31:
+				new CrystalHunterCharged(pos, player, netProjByte, ownedByLocalPlayer: false, 2f);
+				break;
+			case 18:
+				new Mechaniloid(pos, player, xDir, new MechaniloidWeapon(player, MechaniloidType.Tank), MechaniloidType.Tank, netProjByte, ownedByLocalPlayer: false);
+				break;
+			case 20:
+				new Mechaniloid(pos, player, xDir, new MechaniloidWeapon(player, MechaniloidType.Hopper), MechaniloidType.Hopper, netProjByte, ownedByLocalPlayer: false);
+				break;
+			case 19:
+				new Mechaniloid(pos, player, xDir, new MechaniloidWeapon(player, MechaniloidType.Fish), MechaniloidType.Fish, netProjByte, ownedByLocalPlayer: false);
+				break;
 			}
 		}
 	}

@@ -15,6 +15,10 @@ public class Input
 
 	public Dictionary<int, bool> buttonPressed = new Dictionary<int, bool>();
 
+	public Dictionary<string, bool> possessedControlHeld = new Dictionary<string, bool>();
+
+	public Dictionary<string, bool> possessedControlPressed = new Dictionary<string, bool>();
+
 	public List<List<string>> frameToHeldControls = new List<List<string>>();
 
 	public List<List<string>> frameToPressedControls = new List<List<string>>();
@@ -864,6 +868,10 @@ public class Input
 
 	public bool isHeld(string inputName, Player player)
 	{
+		if (possessedControlHeld.ContainsKey(inputName))
+		{
+			return possessedControlHeld[inputName];
+		}
 		if (player != null && !player.canControl)
 		{
 			return false;
@@ -916,14 +924,14 @@ public class Input
 				return true;
 			}
 		}
-		int? keyboardKey = Control.getKeyboardMapping(player?.realCharNum() ?? (-1), Options.main.axlAimMode).GetValueOrDefault(inputName);
+		int? keyboardKey = Control.getKeyboardMapping(player?.realCharNum ?? (-1), Options.main.axlAimMode).GetValueOrDefault(inputName);
 		if (keyboardKey.HasValue && isHeld((Keyboard.Key)keyboardKey.Value))
 		{
 			return true;
 		}
 		if (Control.isJoystick())
 		{
-			Dictionary<string, int?> controllerMapping = Control.getControllerMapping(player?.realCharNum() ?? (-1), Options.main.axlAimMode);
+			Dictionary<string, int?> controllerMapping = Control.getControllerMapping(player?.realCharNum ?? (-1), Options.main.axlAimMode);
 			if (!controllerMapping.ContainsKey(inputName))
 			{
 				return false;
@@ -936,6 +944,10 @@ public class Input
 
 	public bool isPressed(string inputName, Player player)
 	{
+		if (possessedControlPressed.ContainsKey(inputName))
+		{
+			return possessedControlPressed[inputName];
+		}
 		if (player != null && !player.canControl)
 		{
 			return false;
@@ -972,7 +984,7 @@ public class Input
 				return true;
 			}
 		}
-		int? keyboardKey = Control.getKeyboardMapping(player?.realCharNum() ?? (-1), Options.main.axlAimMode).GetValueOrDefault(inputName);
+		int? keyboardKey = Control.getKeyboardMapping(player?.realCharNum ?? (-1), Options.main.axlAimMode).GetValueOrDefault(inputName);
 		if (player?.character != null && player.gridModeHeld)
 		{
 			switch (inputName)
@@ -990,7 +1002,7 @@ public class Input
 		}
 		if (Control.isJoystick())
 		{
-			int? buttonKey2 = Control.getControllerMapping(player?.realCharNum() ?? (-1), Options.main.axlAimMode).GetValueOrDefault(inputName);
+			int? buttonKey2 = Control.getControllerMapping(player?.realCharNum ?? (-1), Options.main.axlAimMode).GetValueOrDefault(inputName);
 			return isPressed(buttonKey2);
 		}
 		return false;
@@ -1088,6 +1100,19 @@ public class Input
 		if (mouseHeld.ContainsKey(button))
 		{
 			return mouseHeld[button];
+		}
+		return false;
+	}
+
+	public bool isXDirHeld(int xDir, Player player)
+	{
+		if (xDir == 1 && isHeld("right", player))
+		{
+			return true;
+		}
+		if (xDir == -1 && isHeld("left", player))
+		{
+			return true;
 		}
 		return false;
 	}

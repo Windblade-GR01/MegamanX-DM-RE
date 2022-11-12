@@ -22,7 +22,8 @@ public class RPCPlaySound : RPC
 		if (actor != null && Global.soundNames.InRange(soundIndex))
 		{
 			string sound = Global.soundNames[soundIndex];
-			actor.playSound(sound);
+			SoundWrapper soundWrapper = actor.playSound(sound);
+			actor.netSounds[soundIndex] = soundWrapper;
 		}
 	}
 

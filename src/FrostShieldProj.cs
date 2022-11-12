@@ -14,7 +14,7 @@ public class FrostShieldProj : Projectile
 		: base(weapon, pos, xDir, 3f, 2f, player, "frostshield_start", 0, 0f, netProjId, player.ownedByLocalPlayer)
 	{
 		maxTime = 3f;
-		projId = 66;
+		projId = 67;
 		destroyOnHit = true;
 		exhaust = new Anim(pos, "frostshield_exhaust", xDir, null, destroyOnEnd: false);
 		iceShield = true;

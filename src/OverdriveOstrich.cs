@@ -1,0 +1,185 @@
+using System;
+
+namespace MMXOnline;
+
+public class OverdriveOstrich : Maverick
+{
+	public float dashDist;
+
+	public float baseSpeed;
+
+	public float accSpeed;
+
+	public int lastDirX;
+
+	public float dustSpeed => 350f;
+
+	public float skidSpeed => 350f;
+
+	public float damageSpeed => 300f;
+
+	public float wallSkidSpeed => 300f;
+
+	public static Weapon getWeapon()
+	{
+		return new Weapon(WeaponIds.OverdriveOGeneric, 149);
+	}
+
+	public OverdriveOstrich(Player player, Point pos, Point destPos, int xDir, ushort? netId, bool ownedByLocalPlayer, bool sendRpc = false)
+		: base(player, pos, destPos, xDir, netId, ownedByLocalPlayer)
+	{
+		stateCooldowns.Add(typeof(OverdriveOShootState), new MaverickStateCooldown(isGlobal: false, startOnEnter: true, 0.75f));
+		stateCooldowns.Add(typeof(OverdriveOShoot2State), new MaverickStateCooldown(isGlobal: false, startOnEnter: true, 1.5f));
+		weapon = getWeapon();
+		awardWeaponId = WeaponIds.SonicSlicer;
+		weakWeaponId = WeaponIds.CrystalHunter;
+		weakMaverickWeaponId = WeaponIds.CrystalSnail;
+		netActorCreateId = NetActorCreateId.OverdriveOstrich;
+		netOwner = player;
+		if (sendRpc)
+		{
+			createActorRpc(player.id);
+		}
+	}
+
+	public override void update()
+	{
+		base.update();
+		if (!ownedByLocalPlayer)
+		{
+			return;
+		}
+		if (lastDirX != xDir)
+		{
+			accSpeed = 0f;
+			dashDist = 0f;
+		}
+		lastDirX = xDir;
+		if (state is MRun)
+		{
+			dashDist += accSpeed * Global.spf;
+			accSpeed += Global.spf * 800f;
+			if (accSpeed > 350f)
+			{
+				accSpeed = 350f;
+			}
+		}
+		else if (!(state is MJumpStart) && !(state is MJump) && !(state is MFall) && !(state is MLand) && !(state is OverdriveOSkidState) && !(state is OverdriveOJumpKickState) && !(state is OverdriveOShootState) && !(state is OverdriveOShoot2State))
+		{
+			accSpeed = 0f;
+		}
+		if (state is OverdriveOShootState || state is OverdriveOShoot2State || state is MRun || state is MFall)
+		{
+			Point inputDir = base.input.getInputDir(player);
+			if (state is OverdriveOShootState || inputDir.x != (float)xDir)
+			{
+				accSpeed = Helpers.lerp(accSpeed, 0f, Global.spf * 5f);
+			}
+		}
+		if (state is OverdriveOShootState || state is OverdriveOShoot2State)
+		{
+			Point moveAmount = new Point(getRunSpeed() * (float)xDir, 0f);
+			if (moveAmount.magnitude > 0f)
+			{
+				move(moveAmount);
+			}
+		}
+		if (aiBehavior != MaverickAIBehavior.Control)
+		{
+			return;
+		}
+		if (state is MIdle || state is MRun)
+		{
+			if (base.input.isPressed("shoot", player))
+			{
+				changeState(new OverdriveOShootState());
+			}
+			else if (base.input.isPressed("special1", player))
+			{
+				changeState(new OverdriveOShoot2State());
+			}
+			else if (base.input.isPressed("dash", player))
+			{
+				changeState(new OverdriveOJumpKickState());
+			}
+		}
+		else if (state is MJump || state is MFall)
+		{
+			if (base.input.isPressed("shoot", player))
+			{
+				changeState(new OverdriveOShootState());
+			}
+			else if (base.input.isPressed("special1", player))
+			{
+				changeState(new OverdriveOShoot2State());
+			}
+		}
+	}
+
+	public override float getRunSpeed()
+	{
+		float speed = baseSpeed + accSpeed;
+		if (state is MRun || state is OverdriveOSkidState || state is OverdriveOShootState || state is OverdriveOShoot2State)
+		{
+			return speed;
+		}
+		return Math.Max(100f, speed);
+	}
+
+	public override float getDashSpeed()
+	{
+		if (getRunSpeed() > 150f)
+		{
+			return 1f;
+		}
+		return dashSpeed;
+	}
+
+	public override string getMaverickPrefix()
+	{
+		return "overdriveo";
+	}
+
+	public override MaverickState[] aiAttackStates()
+	{
+		return new MaverickState[3]
+		{
+			new OverdriveOShootState(),
+			new OverdriveOShoot2State(),
+			new OverdriveOJumpKickState()
+		};
+	}
+
+	public override MaverickState getRandomAttackState()
+	{
+		return aiAttackStates().GetRandomItem();
+	}
+
+	public override Projectile getProjFromHitbox(Collider hitbox, Point centerPoint)
+	{
+		if (sprite.name.Contains("skip"))
+		{
+			return new GenericMeleeProj(weapon, centerPoint, ProjIds.OverdriveOMelee, player, 4f, 26, 1f);
+		}
+		if (sprite.name.EndsWith("_run") && MathF.Abs(deltaPos.x) > damageSpeed * Global.spf)
+		{
+			return new GenericMeleeProj(weapon, centerPoint, ProjIds.OverdriveOMelee, player, 4f, 26, 1f);
+		}
+		return null;
+	}
+
+	public override void updateProjFromHitbox(Projectile proj)
+	{
+		if (sprite.name.EndsWith("_run"))
+		{
+			if (MathF.Abs(deltaPos.x) >= damageSpeed * Global.spf)
+			{
+				proj.damager.damage = 4f;
+			}
+			else
+			{
+				proj.damager.damage = 0f;
+			}
+		}
+	}
+}

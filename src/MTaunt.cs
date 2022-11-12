@@ -27,5 +27,9 @@ public class MTaunt : MaverickState
 		{
 			maverick.playSound("velgHowl", forcePlay: false, sendRpc: true);
 		}
+		else if (maverick is OverdriveOstrich)
+		{
+			maverick.playSound("overdriveoTaunt", forcePlay: false, sendRpc: true);
+		}
 	}
 }

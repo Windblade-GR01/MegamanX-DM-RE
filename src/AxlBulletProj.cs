@@ -6,8 +6,7 @@ public class AxlBulletProj : Projectile
 		: base(weapon, pos, 1, 600f, 1f, player, "axl_bullet", 0, 0f, netProjId, player.ownedByLocalPlayer)
 	{
 		fadeSprite = "axl_bullet_fade";
-		projId = 174;
-		pixelPerfectRotation = true;
+		projId = 175;
 		base.angle = bulletDir.angle;
 		vel.x = bulletDir.x * speed;
 		vel.y = bulletDir.y * speed;

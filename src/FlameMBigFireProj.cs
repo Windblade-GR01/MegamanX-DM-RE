@@ -5,10 +5,9 @@ public class FlameMBigFireProj : Projectile
 	public FlameMBigFireProj(Weapon weapon, Point pos, int xDir, float angle, Player player, ushort netProjId, bool rpc = false)
 		: base(weapon, pos, xDir, 0f, 2f, player, "flamem_proj_bigfire", 26, 0.15f, netProjId, player.ownedByLocalPlayer)
 	{
-		projId = 251;
+		projId = 252;
 		maxTime = 8f;
 		base.angle = angle;
-		pixelPerfectRotation = true;
 		destroyOnHit = false;
 		shouldShieldBlock = false;
 		shouldVortexSuck = false;

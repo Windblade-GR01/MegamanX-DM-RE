@@ -2,11 +2,12 @@ namespace MMXOnline;
 
 public class Crystalized : CharState
 {
-	public float crystalizedTime = 2f;
+	public float crystalizedTime;
 
-	public Crystalized()
+	public Crystalized(int crystalizedTime)
 		: base("idle")
 	{
+		this.crystalizedTime = crystalizedTime;
 	}
 
 	public override bool canEnter(Character character)

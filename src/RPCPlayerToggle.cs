@@ -69,9 +69,6 @@ public class RPCPlayerToggle : RPC
 			case RPCToggleType.ReviveX:
 				player.reviveXNonOwner();
 				break;
-			case RPCToggleType.ReviveSigma:
-				player.reviveSigmaNonOwner();
-				break;
 			case RPCToggleType.StartRev:
 				player.character.isNonOwnerRev = true;
 				break;

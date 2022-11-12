@@ -118,7 +118,7 @@ public class WaitMenu : IMainMenu
 				{
 					if (server.players.Count > 1)
 					{
-						Logger.logEvent("host_2ormore", Logger.getMatchLabel(server.region.name, server.level, server.gameMode), server.players.Count);
+						Logger.logEvent("host_2ormore", Logger.getMatchLabel(server.level, server.gameMode), server.players.Count);
 					}
 					Global.level.startLevel(server, joinedLate: false);
 					RPCStartLevelJson value = new RPCStartLevelJson(server);

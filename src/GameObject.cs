@@ -6,6 +6,8 @@ public interface GameObject
 
 	Collider collider { get; }
 
+	Collider triggerCollider { get; }
+
 	void onStart();
 
 	void preUpdate();

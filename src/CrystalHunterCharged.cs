@@ -16,11 +16,18 @@ public class CrystalHunterCharged : Actor
 
 	public float drawAlpha = 64f;
 
-	public CrystalHunterCharged(Point pos, Player owner, ushort? netId, bool ownedByLocalPlayer)
+	public bool isSnails;
+
+	private float maxTime = 4f;
+
+	private float soundTime;
+
+	public CrystalHunterCharged(Point pos, Player owner, ushort? netId, bool ownedByLocalPlayer, float? overrideTime = null, bool sendRpc = false)
 		: base("empty", pos, netId, ownedByLocalPlayer, dontAddToLevel: false)
 	{
 		useGravity = false;
 		this.owner = owner;
+		isSnails = overrideTime.HasValue;
 		try
 		{
 			if (Options.main.enablePostProcessing)
@@ -32,6 +39,16 @@ public class CrystalHunterCharged : Actor
 		{
 		}
 		Global.level.chargedCrystalHunters.Add(this);
+		if (isSnails)
+		{
+			maxTime = overrideTime.Value;
+			netOwner = owner;
+			netActorCreateId = NetActorCreateId.CrystalHunterCharged;
+			if (sendRpc)
+			{
+				createActorRpc(owner.id);
+			}
+		}
 	}
 
 	public override void update()
@@ -39,6 +56,15 @@ public class CrystalHunterCharged : Actor
 		base.update();
 		Point screenCoords = new Point(pos.x - Global.level.camX, pos.y - Global.level.camY);
 		Point normalizedCoords = new Point(screenCoords.x / (float)Global.viewScreenW, 1f - screenCoords.y / (float)Global.viewScreenH);
+		if (isSnails)
+		{
+			Helpers.decrementTime(ref soundTime);
+			if (soundTime == 0f)
+			{
+				playSound("csnailSlowLoop");
+				soundTime = 1.09f;
+			}
+		}
 		if (timeSlowShader != null)
 		{
 			timeSlowShader.SetUniform("x", normalizedCoords.x);
@@ -58,10 +84,13 @@ public class CrystalHunterCharged : Actor
 			drawRadius = 120f + 0.5f * MathF.Sin(Global.time * 10f);
 			drawAlpha = 64f + 32f * MathF.Sin(Global.time * 10f);
 		}
-		time += Global.spf;
-		if (time > 4f)
+		if (ownedByLocalPlayer)
 		{
-			destroySelf();
+			time += Global.spf;
+			if (time > maxTime)
+			{
+				destroySelf();
+			}
 		}
 	}
 

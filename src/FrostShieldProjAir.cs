@@ -6,7 +6,7 @@ public class FrostShieldProjAir : Projectile
 		: base(weapon, pos, xDir, 100f, 0f, player, "frostshield_air", 0, 0f, netProjId, player.ownedByLocalPlayer)
 	{
 		maxTime = 3f;
-		projId = 67;
+		projId = 68;
 		useGravity = true;
 		destroyOnHit = false;
 		base.collider.wallOnly = true;

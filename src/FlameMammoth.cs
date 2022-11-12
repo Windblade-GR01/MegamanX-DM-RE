@@ -11,7 +11,6 @@ public class FlameMammoth : Maverick
 		stompWeapon = new FlameMStompWeapon(player);
 		stateCooldowns.Add(typeof(FlameMOilState), new MaverickStateCooldown(isGlobal: false, startOnEnter: true, 0.5f));
 		isHeavy = true;
-		useHitboxes = true;
 		awardWeaponId = WeaponIds.FireWave;
 		weakWeaponId = WeaponIds.Tornado;
 		weakMaverickWeaponId = WeaponIds.StormEagle;
@@ -86,10 +85,9 @@ public class FlameMammoth : Maverick
 		}.GetRandomItem();
 	}
 
-	public override void onHitboxHit(Collider attackHitbox, CollideData collideData)
+	public override Projectile getProjFromHitbox(Collider hitbox, Point centerPoint)
 	{
-		IDamagable damagable = collideData.gameObject as IDamagable;
-		if (sprite.name.Contains("fall") && damagable != null && damagable.canBeDamaged(player.alliance, player.id, null))
+		if (sprite.name.Contains("fall"))
 		{
 			float damage = 0f;
 			if (deltaPos.y > 100f * Global.spf)
@@ -106,8 +104,9 @@ public class FlameMammoth : Maverick
 			}
 			if (damage > 0f)
 			{
-				stompWeapon.applyDamage(damagable, weakness: false, this, 247, damage);
+				return new GenericMeleeProj(stompWeapon, centerPoint, ProjIds.FlameMStomp, player, damage);
 			}
 		}
+		return null;
 	}
 }

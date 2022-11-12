@@ -5,7 +5,7 @@ public class FlameMOilProj : Projectile
 	public FlameMOilProj(Weapon weapon, Point pos, int xDir, Player player, ushort netProjId, bool rpc = false)
 		: base(weapon, pos, xDir, 175f, 0f, player, "flamem_proj_oilball", 0, 0.01f, netProjId, player.ownedByLocalPlayer)
 	{
-		projId = 249;
+		projId = 250;
 		maxTime = 0.75f;
 		useGravity = true;
 		vel.y = -150f;

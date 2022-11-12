@@ -10,7 +10,6 @@ public class Velguarder : Maverick
 		stateCooldowns.Add(typeof(MShoot), new MaverickStateCooldown(isGlobal: false, startOnEnter: true, 0.75f));
 		meleeWeapon = new VelGMeleeWeapon(player);
 		canClimbWall = true;
-		useHitboxes = true;
 		awardWeaponId = WeaponIds.Buster;
 		weakWeaponId = WeaponIds.ShotgunIce;
 		weakMaverickWeaponId = WeaponIds.ChillPenguin;
@@ -90,12 +89,12 @@ public class Velguarder : Maverick
 		}.GetRandomItem();
 	}
 
-	public override void onHitboxHit(Collider attackHitbox, CollideData collideData)
+	public override Projectile getProjFromHitbox(Collider hitbox, Point centerPoint)
 	{
-		IDamagable damagable = collideData.gameObject as IDamagable;
-		if (sprite.name.Contains("pounce") && damagable != null && damagable.canBeDamaged(player.alliance, player.id, null))
+		if (sprite.name.Contains("pounce"))
 		{
-			meleeWeapon.applyDamage(damagable, weakness: false, this, 254);
+			return new GenericMeleeProj(meleeWeapon, centerPoint, ProjIds.VelGMelee, player);
 		}
+		return null;
 	}
 }

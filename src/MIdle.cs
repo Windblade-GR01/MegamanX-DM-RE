@@ -27,7 +27,19 @@ public class MIdle : MaverickState
 			{
 				maverick.xDir = 1;
 			}
-			maverick.changeState(new MRun());
+			bool changeToRun = true;
+			if (maverick is OverdriveOstrich)
+			{
+				CollideData collideData = Global.level.checkCollisionActor(maverick, maverick.xDir, -2f);
+				if (collideData != null && collideData.isSideWallHit())
+				{
+					changeToRun = false;
+				}
+			}
+			if (changeToRun)
+			{
+				maverick.changeState(new MRun());
+			}
 		}
 		groundCode();
 		if (Global.level.gameMode.isOver && base.player != null && maverick != null && Global.level.gameMode.playerWon(base.player))

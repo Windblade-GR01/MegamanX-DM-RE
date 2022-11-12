@@ -13,7 +13,6 @@ public class StormEagle : Maverick
 		stateCooldowns.Add(typeof(StormEEggState), new MaverickStateCooldown(isGlobal: false, startOnEnter: true, 1.5f));
 		stateCooldowns.Add(typeof(StormEGustState), new MaverickStateCooldown(isGlobal: false, startOnEnter: true, 0.75f));
 		stateCooldowns.Add(typeof(StormEDiveState), new MaverickStateCooldown(isGlobal: false, startOnEnter: false, 1f));
-		useHitboxes = true;
 		canFly = true;
 		awardWeaponId = WeaponIds.Tornado;
 		weakWeaponId = WeaponIds.Sting;
@@ -106,12 +105,12 @@ public class StormEagle : Maverick
 		}.GetRandomItem();
 	}
 
-	public override void onHitboxHit(Collider attackHitbox, CollideData collideData)
+	public override Projectile getProjFromHitbox(Collider hitbox, Point centerPoint)
 	{
-		IDamagable damagable = collideData.gameObject as IDamagable;
-		if (sprite.name.Contains("dive") && damagable != null && damagable.canBeDamaged(player.alliance, player.id, null))
+		if (sprite.name.Contains("dive"))
 		{
-			diveWeapon.applyDamage(damagable, weakness: false, this, 242);
+			return new GenericMeleeProj(diveWeapon, centerPoint, ProjIds.StormEDive, player);
 		}
+		return null;
 	}
 }

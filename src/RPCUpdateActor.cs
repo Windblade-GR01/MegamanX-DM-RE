@@ -146,6 +146,10 @@ public class RPCUpdateActor : RPC
 				{
 					character.player.vileAmmo = ammo;
 				}
+				else if (character.player.isSigma)
+				{
+					character.player.sigmaAmmo = ammo;
+				}
 				character.player.charNum = charIndex;
 				character.player.alliance = alliance;
 				character.netCharState1 = (byte)netCharState1;
@@ -198,8 +202,8 @@ public class RPCUpdateActor : RPC
 				}
 				if (charMaskBools[5])
 				{
-					byte chargeTime = arguments[i++];
-					character.chargeTime = (float)(int)chargeTime / 20f;
+					byte chargeTime2 = arguments[i++];
+					character.chargeTime = (float)(int)chargeTime2 / 20f;
 				}
 				else
 				{
@@ -227,11 +231,59 @@ public class RPCUpdateActor : RPC
 			else if (actor is Maverick maverick)
 			{
 				byte alpha = arguments[i++];
-				byte invisibleTime = arguments[i++];
 				byte health2 = arguments[i++];
+				byte invulnTime = arguments[i++];
 				maverick.alpha = (float)(int)alpha / 100f;
-				maverick.invisibleTime = (float)(int)invisibleTime / 20f;
 				maverick.health = (int)health2;
+				maverick.invulnTime = (float)(int)invulnTime / 20f;
+				if (actor is StingChameleon sc)
+				{
+					byte isInvisible = arguments[i++];
+					sc.isInvisible = isInvisible == 1;
+				}
+				else if (actor is WireSponge ws)
+				{
+					float chargeTime = BitConverter.ToSingle(new byte[4]
+					{
+						arguments[i],
+						arguments[i + 1],
+						arguments[i + 2],
+						arguments[i + 3]
+					}, 0);
+					i += 4;
+					ws.chargeTime = chargeTime;
+				}
+				else if (actor is WheelGator wg)
+				{
+					int damageEaten = arguments[i++];
+					wg.damageEaten = (float)damageEaten / 10f;
+				}
+				else if (actor is MorphMothCocoon mmc)
+				{
+					int scrapAbsorbed = arguments[i++];
+					mmc.scrapAbsorbed = scrapAbsorbed;
+					float latchPosX = BitConverter.ToSingle(new byte[4]
+					{
+						arguments[i],
+						arguments[i + 1],
+						arguments[i + 2],
+						arguments[i + 3]
+					}, 0);
+					i += 4;
+					float latchPosY = BitConverter.ToSingle(new byte[4]
+					{
+						arguments[i],
+						arguments[i + 1],
+						arguments[i + 2],
+						arguments[i + 3]
+					}, 0);
+					i += 4;
+					mmc.latchPos = new Point(latchPosX, latchPosY);
+				}
+				else if (actor is MagnaCentipede ms && arguments[i++] == 1 != ms.reversedGravity)
+				{
+					ms.reverseGravity();
+				}
 			}
 			else if (actor is RideArmor ra)
 			{
@@ -279,6 +331,85 @@ public class RPCUpdateActor : RPC
 				flag.nonOwnerHasUpdraft = hasUpdraftByte == 1;
 				flag.pickedUpOnce = pickedUpOnce == 1;
 				flag.timeDropped = timeDropped;
+			}
+			else if (actor is WSpongeSideChainProj sideChain)
+			{
+				float originX2 = BitConverter.ToSingle(new byte[4]
+				{
+					arguments[i],
+					arguments[i + 1],
+					arguments[i + 2],
+					arguments[i + 3]
+				}, 0);
+				i += 4;
+				float originY2 = BitConverter.ToSingle(new byte[4]
+				{
+					arguments[i],
+					arguments[i + 1],
+					arguments[i + 2],
+					arguments[i + 3]
+				}, 0);
+				i += 4;
+				sideChain.netOrigin = new Point(originX2, originY2);
+			}
+			else if (actor is WSpongeUpChainProj upChain)
+			{
+				float originX = BitConverter.ToSingle(new byte[4]
+				{
+					arguments[i],
+					arguments[i + 1],
+					arguments[i + 2],
+					arguments[i + 3]
+				}, 0);
+				i += 4;
+				float originY = BitConverter.ToSingle(new byte[4]
+				{
+					arguments[i],
+					arguments[i + 1],
+					arguments[i + 2],
+					arguments[i + 3]
+				}, 0);
+				i += 4;
+				upChain.netOrigin = new Point(originX, originY);
+			}
+			else if (actor is BCrabShieldProj || actor is BCrabSummonBubbleProj)
+			{
+				int xScale = arguments[i++];
+				int yScale = arguments[i++];
+				actor.xScale = (float)xScale / 20f;
+				actor.yScale = (float)yScale / 20f;
+			}
+			else if (actor is MorphMBeamProj beamProj)
+			{
+				float x = BitConverter.ToSingle(new byte[4]
+				{
+					arguments[i],
+					arguments[i + 1],
+					arguments[i + 2],
+					arguments[i + 3]
+				}, 0);
+				i += 4;
+				float y = BitConverter.ToSingle(new byte[4]
+				{
+					arguments[i],
+					arguments[i + 1],
+					arguments[i + 2],
+					arguments[i + 3]
+				}, 0);
+				i += 4;
+				beamProj.endPos = new Point(x, y);
+			}
+			else if (actor is ViralSigmaBeamProj vsBeamProj)
+			{
+				float botY = BitConverter.ToSingle(new byte[4]
+				{
+					arguments[i],
+					arguments[i + 1],
+					arguments[i + 2],
+					arguments[i + 3]
+				}, 0);
+				i += 4;
+				vsBeamProj.bottomY = botY;
 			}
 			actor.lastNetUpdate = Global.time;
 		}

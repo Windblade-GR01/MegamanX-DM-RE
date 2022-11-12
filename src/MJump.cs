@@ -2,7 +2,9 @@ namespace MMXOnline;
 
 public class MJump : MaverickState
 {
-	private int jumpFramesHeld;
+	private new int jumpFramesHeld;
+
+	public bool fromCling;
 
 	public MJump()
 		: base("jump", "")
@@ -19,9 +21,9 @@ public class MJump : MaverickState
 		if (base.player.input.isHeld("jump", base.player) && jumpFramesHeld < 6)
 		{
 			jumpFramesHeld++;
-			maverick.vel.y -= Global.spf * 1250f;
+			maverick.vel.y -= Global.spf * 1250f * maverick.getYMod();
 		}
-		if (maverick.vel.y > 0f)
+		if (maverick.vel.y * maverick.getYMod() > 0f)
 		{
 			maverick.changeState(new MFall());
 		}

@@ -66,9 +66,9 @@ public class Logger
 		}
 	}
 
-	public static string getMatchLabel(string regionName, string selectedLevel, string gameMode)
+	public static string getMatchLabel(string selectedLevel, string gameMode)
 	{
-		return regionName + ":" + selectedLevel + ":" + gameMode;
+		return selectedLevel + ":" + gameMode;
 	}
 
 	public static bool throttleLogging()

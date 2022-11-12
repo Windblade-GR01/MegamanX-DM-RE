@@ -8,7 +8,7 @@ public class FrostShieldProjGround : Projectile, IDamagable
 		: base(weapon, pos, xDir, 0f, 2f, player, "frostshield_ground_start", 0, 0.5f, netProjId, player.ownedByLocalPlayer)
 	{
 		maxTime = 5f;
-		projId = 68;
+		projId = 69;
 		destroyOnHit = true;
 		iceShield = true;
 		playSound("frostShield");
@@ -43,7 +43,7 @@ public class FrostShieldProjGround : Projectile, IDamagable
 		return false;
 	}
 
-	public void heal(float healAmount, bool allowStacking = true)
+	public void heal(Player healer, float healAmount, bool allowStacking = true, bool drawHealText = false)
 	{
 	}
 

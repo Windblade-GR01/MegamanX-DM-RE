@@ -251,7 +251,7 @@ internal class Program
 		{
 			if (Global.debug)
 			{
-				cheats();
+				Global.cheats();
 			}
 			if (Options.main.isDeveloperConsoleEnabled() && Menu.chatMenu != null && Global.input.isPressed(Keyboard.Key.Tilde))
 			{
@@ -303,84 +303,6 @@ internal class Program
 			Helpers.drawTextStd(Global.debugString3, 20f, 60f);
 		}
 		DevConsole.drawConsole();
-	}
-
-	private static void cheats()
-	{
-		Global.input.isPressed(Keyboard.Key.F1);
-		Global.input.isPressed(Keyboard.Key.F1);
-		if (Global.input.isPressed(Keyboard.Key.F2))
-		{
-			Global.showHitboxes = !Global.showHitboxes;
-		}
-		if (Global.input.isPressed(Keyboard.Key.F3))
-		{
-			Global.showGridHitboxes = !Global.showGridHitboxes;
-		}
-		if (Global.input.isPressed(Keyboard.Key.F4))
-		{
-			Global.level?.mainPlayer?.forceKill();
-		}
-		if (Global.input.isPressed(Keyboard.Key.F5))
-		{
-			Global.showDiagnostics = !Global.showDiagnostics;
-		}
-		if (Global.input.isPressed(Keyboard.Key.F6))
-		{
-			Global.level.mainPlayer.scrap = 100;
-		}
-		if (Global.input.isPressed(Keyboard.Key.F7))
-		{
-			Global.level?.mainPlayer?.character?.setHurt(1, 26, 0f, spiked: false);
-		}
-		if (Global.input.isPressed(Keyboard.Key.F8))
-		{
-			Global.leaveMatchSignal = new LeaveMatchSignal(LeaveMatchScenario.LeftManually, null, null);
-		}
-		if (Global.input.isPressed(Keyboard.Key.F9))
-		{
-			if (AI.trainingBehavior == AITrainingBehavior.Default)
-			{
-				AI.trainingBehavior = AITrainingBehavior.Idle;
-			}
-			else if (AI.trainingBehavior == AITrainingBehavior.Idle)
-			{
-				AI.trainingBehavior = AITrainingBehavior.Attack;
-			}
-			else if (AI.trainingBehavior == AITrainingBehavior.Attack)
-			{
-				AI.trainingBehavior = AITrainingBehavior.Jump;
-			}
-			else if (AI.trainingBehavior == AITrainingBehavior.Jump)
-			{
-				AI.trainingBehavior = AITrainingBehavior.Default;
-			}
-		}
-		if (Global.input.isPressed(Keyboard.Key.F10))
-		{
-			Player aiPlayer = Global.level.players[1];
-			if (aiPlayer?.character != null)
-			{
-				if (Global.level.mainPlayer.input == Global.input)
-				{
-					Global.level.mainPlayer.input = new Input(isAI: true);
-					aiPlayer.isAI = false;
-					aiPlayer.character.ai = null;
-					aiPlayer.input = Global.input;
-				}
-				else
-				{
-					Global.level.mainPlayer.input = Global.input;
-					aiPlayer.character.ai = new AI(aiPlayer.character);
-					aiPlayer.isAI = true;
-					aiPlayer.input = new Input(isAI: true);
-				}
-			}
-		}
-		if (Global.input.isPressed(Keyboard.Key.F11))
-		{
-			Global.level.players.Where((Player p) => p != Global.level.mainPlayer).FirstOrDefault().character.applyDamage(null, null, 1000f, null);
-		}
 	}
 
 	private static void onClosed(object sender, EventArgs e)
@@ -452,7 +374,6 @@ internal class Program
 			}
 			else if (!Global.level.mainPlayer.isAI)
 			{
-				AI.trainingBehavior = AITrainingBehavior.Default;
 				Global.level.mainPlayer.aiTakeover = true;
 				Global.level.mainPlayer.isAI = true;
 				Global.level.mainPlayer.character?.addAI();
@@ -565,7 +486,7 @@ internal class Program
 		int threshold = 70;
 		int rawAxisNum = (int)e.Axis;
 		int axisNum = 1000 + rawAxisNum;
-		Dictionary<string, int?> cMap = Control.getControllerMapping(obj?.realCharNum() ?? (-1), Options.main.axlAimMode);
+		Dictionary<string, int?> cMap = Control.getControllerMapping(obj?.realCharNum ?? (-1), Options.main.axlAimMode);
 		if (cMap != null)
 		{
 			int? rightAxis = cMap.GetValueOrDefault("aimright");
@@ -774,8 +695,12 @@ internal class Program
 			string alias = Global.spriteAliases.GetValueOrDefault(spriteName);
 			if (!string.IsNullOrEmpty(alias))
 			{
-				Global.sprites[alias] = Global.sprites[spriteName].clone();
-				Global.sprites[alias].name = alias;
+				string[] array = alias.Split(',');
+				foreach (string piece in array)
+				{
+					Global.sprites[piece] = Global.sprites[spriteName].clone();
+					Global.sprites[piece].name = piece;
+				}
 			}
 		}
 	}
@@ -783,9 +708,9 @@ internal class Program
 	private static void loadSounds()
 	{
 		List<string> soundNames = Helpers.getFiles(Global.assetPath + "assets/sounds", true, "ogg", "wav");
-		if (soundNames.Count > 255)
+		if (soundNames.Count > 65535)
 		{
-			throw new Exception("Cannot have more than 255 sounds.");
+			throw new Exception("Cannot have more than 65535 sounds.");
 		}
 		Dictionary<string, string> fileChecksumDict = new Dictionary<string, string>();
 		for (int k = 0; k < soundNames.Count; k++)

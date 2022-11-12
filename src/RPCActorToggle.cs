@@ -64,6 +64,9 @@ public class RPCActorToggle : RPC
 		case RPCActorToggleType.AddGoliathMusicSource:
 			actor.addMusicSource("goliath", actor.getCenterPos(), moveWithActor: true);
 			return;
+		case RPCActorToggleType.AddViralSigmaMusicSource:
+			actor.addMusicSource("viralsigma", actor.getCenterPos(), moveWithActor: true);
+			return;
 		case RPCActorToggleType.StartMechSelfDestruct:
 			if (actor is RideArmor ra)
 			{
@@ -94,6 +97,12 @@ public class RPCActorToggle : RPC
 			if (actor is Character chr)
 			{
 				chr.player.scrap += 5;
+			}
+			break;
+		case RPCActorToggleType.MorphMothCocoonSelfDestruct:
+			if (actor is MorphMothCocoon mmc)
+			{
+				mmc.selfDestructTime = 0.1f;
 			}
 			break;
 		}

@@ -14,5 +14,5 @@ public interface IDamagable
 
 	bool canBeHealed(int healerAlliance);
 
-	void heal(float healAmount, bool allowStacking = true);
+	void heal(Player healer, float healAmount, bool allowStacking = true, bool drawHealText = false);
 }

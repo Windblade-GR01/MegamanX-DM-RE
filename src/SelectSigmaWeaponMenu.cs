@@ -32,6 +32,7 @@ public class SelectSigmaWeaponMenu : IMainMenu
 		cursors = new List<SigmaWeaponCursor>();
 		cursors.Add(new SigmaWeaponCursor(Options.main.sigmaLoadout.maverick1));
 		cursors.Add(new SigmaWeaponCursor(Options.main.sigmaLoadout.maverick2));
+		cursors.Add(new SigmaWeaponCursor(Options.main.sigmaLoadout.sigmaForm));
 		cursors.Add(new SigmaWeaponCursor(Options.main.sigmaLoadout.commandMode));
 	}
 
@@ -47,13 +48,58 @@ public class SelectSigmaWeaponMenu : IMainMenu
 		}
 		if (selCursorIndex < 2)
 		{
-			Helpers.menuLeftRightInc(ref cursors[selCursorIndex].index, 0, 8, wrap: false, playSound: true);
+			if (Global.input.isPressedMenu("menuleft"))
+			{
+				cursors[selCursorIndex].index--;
+				if (cursors[selCursorIndex].index == -1)
+				{
+					cursors[selCursorIndex].index = 17;
+				}
+				else if (cursors[selCursorIndex].index == 8)
+				{
+					cursors[selCursorIndex].index = 8;
+				}
+				else if (cursors[selCursorIndex].index == 17)
+				{
+					cursors[selCursorIndex].index = 17;
+				}
+				Global.playSound("menu");
+			}
+			else if (Global.input.isPressedMenu("menuright"))
+			{
+				cursors[selCursorIndex].index++;
+				if (cursors[selCursorIndex].index == 9)
+				{
+					cursors[selCursorIndex].index = 9;
+				}
+				else if (cursors[selCursorIndex].index == 18)
+				{
+					cursors[selCursorIndex].index = 0;
+				}
+				else if (cursors[selCursorIndex].index == 27)
+				{
+					cursors[selCursorIndex].index = 0;
+				}
+				Global.playSound("menu");
+			}
+			if (Global.input.isPressedMenu("weaponleft"))
+			{
+				cursors[selCursorIndex].cycleLeft();
+			}
+			else if (Global.input.isPressedMenu("weaponright"))
+			{
+				cursors[selCursorIndex].cycleRight();
+			}
 		}
 		else if (selCursorIndex == 2)
 		{
-			Helpers.menuLeftRightInc(ref cursors[2].index, 0, 3, wrap: false, playSound: true);
+			Helpers.menuLeftRightInc(ref cursors[2].index, 0, 1, wrap: false, playSound: true);
 		}
-		Helpers.menuUpDown(ref selCursorIndex, 0, 2);
+		else if (selCursorIndex == 3)
+		{
+			Helpers.menuLeftRightInc(ref cursors[3].index, 0, 3, wrap: false, playSound: true);
+		}
+		Helpers.menuUpDown(ref selCursorIndex, 0, 3);
 		bool backPressed = Global.input.isPressedMenu("menuback");
 		if (Global.input.isPressedMenu("menuselectprimary") || (backPressed && !inGame))
 		{
@@ -62,11 +108,12 @@ public class SelectSigmaWeaponMenu : IMainMenu
 				error = "Cannot select same maverick more than once!";
 				return;
 			}
-			if (cursors[0].index != Options.main.sigmaLoadout.maverick1 || cursors[1].index != Options.main.sigmaLoadout.maverick2 || cursors[2].index != Options.main.sigmaLoadout.commandMode)
+			if (cursors[0].index != Options.main.sigmaLoadout.maverick1 || cursors[1].index != Options.main.sigmaLoadout.maverick2 || cursors[2].index != Options.main.sigmaLoadout.sigmaForm || cursors[3].index != Options.main.sigmaLoadout.commandMode)
 			{
 				Options.main.sigmaLoadout.maverick1 = cursors[0].index;
 				Options.main.sigmaLoadout.maverick2 = cursors[1].index;
-				Options.main.sigmaLoadout.commandMode = cursors[2].index;
+				Options.main.sigmaLoadout.sigmaForm = cursors[2].index;
+				Options.main.sigmaLoadout.commandMode = cursors[3].index;
 				Options.main.saveToFile();
 				if (inGame)
 				{
@@ -113,26 +160,51 @@ public class SelectSigmaWeaponMenu : IMainMenu
 		int startX2 = 120;
 		int wepW = 18;
 		int wepH = 20;
+		float rightArrowPos = 278f;
+		float leftArrowPos = startX2 - 12;
 		Global.sprites["cursor"].drawToHUD(0, startX, startY + selCursorIndex * wepH);
-		for (int i = 0; i < 3; i++)
+		for (int i = 0; i < 4; i++)
 		{
 			float yPos = startY - 4 + i * wepH;
 			bool selected;
-			if (i == 2)
+			switch (i)
+			{
+			case 2:
+			{
+				Color? color3 = Color.White;
+				selected = selCursorIndex == i;
+				Helpers.drawTextStd(TCat.Option, "Sigma Form: ", 40f, yPos, Alignment.Left, outline: true, 24u, color3, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected);
+				string form = "Commander Sigma (X1)";
+				if (cursors[i].index == 1)
+				{
+					form = "Neo Sigma (X2)";
+				}
+				if (cursors[i].index == 2)
+				{
+					form = "Doppler Sigma (X3)";
+				}
+				string textStr2 = form;
+				float x2 = startX2 - 6;
+				Color? color4 = Color.White;
+				selected = selCursorIndex == i;
+				Helpers.drawTextStd(TCat.Option, textStr2, x2, yPos, Alignment.Left, outline: true, 24u, color4, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected);
+				continue;
+			}
+			case 3:
 			{
 				Color? color = Color.White;
 				selected = selCursorIndex == i;
 				Helpers.drawTextStd(TCat.Option, "Command Mode: ", 40f, yPos, Alignment.Left, outline: true, 24u, color, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected);
 				string commandModeStr = "Summoner";
-				if (cursors[2].index == 1)
+				if (cursors[i].index == 1)
 				{
 					commandModeStr = "Puppeteer";
 				}
-				if (cursors[2].index == 2)
+				if (cursors[i].index == 2)
 				{
 					commandModeStr = "Striker";
 				}
-				if (cursors[2].index == 3)
+				if (cursors[i].index == 3)
 				{
 					commandModeStr = "Tag Team";
 				}
@@ -141,11 +213,21 @@ public class SelectSigmaWeaponMenu : IMainMenu
 				Color? color2 = Color.White;
 				selected = selCursorIndex == i;
 				Helpers.drawTextStd(TCat.Option, textStr, x, yPos, Alignment.Left, outline: true, 24u, color2, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected);
-				break;
+				continue;
 			}
-			string textStr2 = "Maverick " + (i + 1);
+			}
+			string textStr3 = "Maverick " + (i + 1);
 			selected = selCursorIndex == i;
-			Helpers.drawTextStd(TCat.Option, textStr2, 40f, yPos, Alignment.Left, outline: true, 24u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected);
+			Helpers.drawTextStd(TCat.Option, textStr3, 40f, yPos, Alignment.Left, outline: true, 24u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected);
+			if (Global.frameCount % 60 < 30)
+			{
+				float y = yPos - 2f;
+				selected = selCursorIndex == i;
+				Helpers.drawTextStd(TCat.Option, ">", rightArrowPos, y, Alignment.Center, outline: true, 32u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected);
+				float y2 = yPos - 2f;
+				selected = selCursorIndex == i;
+				Helpers.drawTextStd(TCat.Option, "<", leftArrowPos, y2, Alignment.Center, outline: true, 32u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected);
+			}
 			for (int l = 0; l < cursors[i].numWeapons(); l++)
 			{
 				int jIndex = l + cursors[i].startOffset();
@@ -160,15 +242,16 @@ public class SelectSigmaWeaponMenu : IMainMenu
 				}
 			}
 		}
-		int wsy = 135;
+		int wsy = 160;
 		if (selCursorIndex < 2)
 		{
+			wsy = 150;
 			int wi = cursors[selCursorIndex].index;
 			int[] strongAgainstIndices = getStrongAgainstFrameIndices(wi);
 			int[] weakAgainstIndices = getWeakAgainstFrameIndices(wi);
 			DrawWrappers.DrawRect(25f, wsy - 22, 268f, wsy + 30, filled: true, new Color(0, 0, 0, 100), 0.5f, 1000000L, isWorldPos: false, outlineColor);
 			Helpers.drawTextStd(TCat.Title, getMaverickName(wi), startX + 56, wsy - 17);
-			Helpers.drawTextStd("Strong against: ", 200f, wsy, Alignment.Right, outline: true, 30u, null, null, Text.Styles.Italic);
+			Helpers.drawTextStd("Strong against: ", 199f, wsy, Alignment.Right, outline: true, 30u, null, null, Text.Styles.Italic);
 			Global.sprites["hud_maverick"].drawToHUD(wi, startX - 1, wsy - 18);
 			for (int j = 0; j < strongAgainstIndices.Length; j++)
 			{
@@ -186,31 +269,50 @@ public class SelectSigmaWeaponMenu : IMainMenu
 				}
 			}
 		}
-		else
+		else if (selCursorIndex == 2)
 		{
 			DrawWrappers.DrawRect(25f, wsy - 5 - 17, 268f, wsy + 30 - 17, filled: true, new Color(0, 0, 0, 100), 0.5f, 1000000L, isWorldPos: false, outlineColor);
 			if (cursors[2].index == 0)
 			{
+				Helpers.drawTextStd("Balanced in melee/range and offense/defense.", 40f, wsy + 5 - 17, Alignment.Left, outline: true, 18u, null, null, Text.Styles.Italic);
+				Helpers.drawTextStd("Hyper Mode: Wolf Sigma", 40f, wsy + 15 - 17, Alignment.Left, outline: true, 18u, null, null, Text.Styles.Italic);
+			}
+			if (cursors[2].index == 1)
+			{
+				Helpers.drawTextStd("Highly offensive with short range.", 40f, wsy + 5 - 17, Alignment.Left, outline: true, 18u, null, null, Text.Styles.Italic);
+				Helpers.drawTextStd("Hyper Mode: Viral Sigma", 40f, wsy + 15 - 17, Alignment.Left, outline: true, 18u, null, null, Text.Styles.Italic);
+			}
+			if (cursors[2].index == 2)
+			{
+				Helpers.drawTextStd("Highly defensive with ranged attacks.", 40f, wsy + 5 - 17, Alignment.Left, outline: true, 18u, null, null, Text.Styles.Italic);
+				Helpers.drawTextStd("Hyper Mode: Kaiser Sigma", 40f, wsy + 15 - 17, Alignment.Left, outline: true, 18u, null, null, Text.Styles.Italic);
+			}
+		}
+		else if (selCursorIndex == 3)
+		{
+			DrawWrappers.DrawRect(25f, wsy - 5 - 17, 268f, wsy + 30 - 17, filled: true, new Color(0, 0, 0, 100), 0.5f, 1000000L, isWorldPos: false, outlineColor);
+			if (cursors[3].index == 0)
+			{
 				Helpers.drawTextStd("Once purchased, Mavericks will attack on their own.", 40f, wsy + 5 - 17, Alignment.Left, outline: true, 18u, null, null, Text.Styles.Italic);
 				Helpers.drawTextStd("Mavericks cost 3 scrap in this mode.", 40f, wsy + 15 - 17, Alignment.Left, outline: true, 18u, null, null, Text.Styles.Italic);
 			}
-			if (cursors[2].index == 1)
+			if (cursors[3].index == 1)
 			{
 				Helpers.drawTextStd("Once purchased, Mavericks can be controlled directly.", 40f, wsy + 5 - 17, Alignment.Left, outline: true, 18u, null, null, Text.Styles.Italic);
 				Helpers.drawTextStd("Mavericks cost 3 scrap in this mode.", 40f, wsy + 15 - 17, Alignment.Left, outline: true, 18u, null, null, Text.Styles.Italic);
 			}
-			if (cursors[2].index == 2)
+			if (cursors[3].index == 2)
 			{
 				Helpers.drawTextStd("Mavericks will come in, do one attack, then leave.", 40f, wsy + 5 - 17, Alignment.Left, outline: true, 18u, null, null, Text.Styles.Italic);
 				Helpers.drawTextStd("Mavericks don't cost scrap in this mode.", 40f, wsy + 15 - 17, Alignment.Left, outline: true, 18u, null, null, Text.Styles.Italic);
 			}
-			if (cursors[2].index == 3)
+			if (cursors[3].index == 3)
 			{
 				Helpers.drawTextStd("Once purchased, the Maverick will swap out with Sigma.", 40f, wsy + 5 - 17, Alignment.Left, outline: true, 18u, null, null, Text.Styles.Italic);
-				Helpers.drawTextStd("Mavericks cost 3 scrap in this mode.", 40f, wsy + 15 - 17, Alignment.Left, outline: true, 18u, null, null, Text.Styles.Italic);
+				Helpers.drawTextStd("Mavericks cost 6 scrap in this mode.", 40f, wsy + 15 - 17, Alignment.Left, outline: true, 18u, null, null, Text.Styles.Italic);
 			}
 		}
-		Helpers.drawTextStd(Helpers.menuControlText("Left/Right: Change Weapon"), 149f, 200f + botOffY, Alignment.Center, outline: true, 18u);
+		Helpers.drawTextStd(Helpers.menuControlText("Left/Right: Change Weapon/Mode"), 149f, 200f + botOffY, Alignment.Center, outline: true, 18u);
 		Helpers.drawTextStd(Helpers.menuControlText("Up/Down: Change Slot"), 149f, 205f + botOffY, Alignment.Center, outline: true, 18u);
 		string helpText = Helpers.menuControlText("[Z]: Back, [X]: Confirm");
 		if (!inGame)
@@ -240,6 +342,15 @@ public class SelectSigmaWeaponMenu : IMainMenu
 			6 => "Storm Eagle", 
 			7 => "Flame Mammoth", 
 			8 => "Velguarder", 
+			9 => "Wire Sponge", 
+			10 => "Wheel Gator", 
+			11 => "Bubble Crab", 
+			12 => "Flame Stag", 
+			13 => "Morph Moth", 
+			14 => "Magna Centipede", 
+			15 => "Crystal Snail", 
+			16 => "Overdrive Ostrich", 
+			17 => "Fake Zero", 
 			_ => "", 
 		};
 	}
@@ -293,6 +404,51 @@ public class SelectSigmaWeaponMenu : IMainMenu
 				new ChillPenguinWeapon(null).weaponSlotIndex,
 				new ShotgunIce().weaponSlotIndex
 			}, 
+			9 => new int[2]
+			{
+				new OverdriveOstrichWeapon(null).weaponSlotIndex,
+				new SonicSlicer().weaponSlotIndex
+			}, 
+			10 => new int[2]
+			{
+				new WireSpongeWeapon(null).weaponSlotIndex,
+				new StrikeChain().weaponSlotIndex
+			}, 
+			11 => new int[2]
+			{
+				new WheelGatorWeapon(null).weaponSlotIndex,
+				new SpinWheel().weaponSlotIndex
+			}, 
+			12 => new int[2]
+			{
+				new BubbleCrabWeapon(null).weaponSlotIndex,
+				new BubbleSplash().weaponSlotIndex
+			}, 
+			13 => new int[2]
+			{
+				new FlameStagWeapon(null).weaponSlotIndex,
+				new SpeedBurner(null).weaponSlotIndex
+			}, 
+			14 => new int[2]
+			{
+				new MorphMothWeapon(null).weaponSlotIndex,
+				new SilkShot().weaponSlotIndex
+			}, 
+			15 => new int[2]
+			{
+				new MagnaCentipedeWeapon(null).weaponSlotIndex,
+				new MagnetMine().weaponSlotIndex
+			}, 
+			16 => new int[2]
+			{
+				new CrystalSnailWeapon(null).weaponSlotIndex,
+				new CrystalHunter().weaponSlotIndex
+			}, 
+			17 => new int[2]
+			{
+				new FlameStagWeapon(null).weaponSlotIndex,
+				new SpeedBurner(null).weaponSlotIndex
+			}, 
 			_ => new int[1], 
 		};
 	}
@@ -340,6 +496,47 @@ public class SelectSigmaWeaponMenu : IMainMenu
 			{
 				new ChillPenguinWeapon(null).weaponSlotIndex,
 				new ShotgunIce().weaponSlotIndex
+			}, 
+			9 => new int[2]
+			{
+				new WheelGatorWeapon(null).weaponSlotIndex,
+				new SpinWheel().weaponSlotIndex
+			}, 
+			10 => new int[2]
+			{
+				new BubbleCrabWeapon(null).weaponSlotIndex,
+				new BubbleSplash().weaponSlotIndex
+			}, 
+			11 => new int[2]
+			{
+				new FlameStagWeapon(null).weaponSlotIndex,
+				new SpeedBurner(null).weaponSlotIndex
+			}, 
+			12 => new int[3]
+			{
+				new MorphMothWeapon(null).weaponSlotIndex,
+				new SilkShot().weaponSlotIndex,
+				new FakeZeroWeapon(null).weaponSlotIndex
+			}, 
+			13 => new int[2]
+			{
+				new MagnaCentipedeWeapon(null).weaponSlotIndex,
+				new MagnetMine().weaponSlotIndex
+			}, 
+			14 => new int[2]
+			{
+				new CrystalSnailWeapon(null).weaponSlotIndex,
+				new CrystalHunter().weaponSlotIndex
+			}, 
+			15 => new int[2]
+			{
+				new OverdriveOstrichWeapon(null).weaponSlotIndex,
+				new SonicSlicer().weaponSlotIndex
+			}, 
+			16 => new int[2]
+			{
+				new WireSpongeWeapon(null).weaponSlotIndex,
+				new StrikeChain().weaponSlotIndex
 			}, 
 			_ => new int[1], 
 		};

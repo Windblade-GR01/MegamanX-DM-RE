@@ -2,8 +2,8 @@ namespace MMXOnline;
 
 public class MFall : MaverickState
 {
-	public MFall()
-		: base("fall", "")
+	public MFall(string transitionSprite = "")
+		: base("fall", transitionSprite)
 	{
 	}
 

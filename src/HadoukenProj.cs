@@ -8,7 +8,7 @@ public class HadoukenProj : Projectile
 		fadeSprite = "hadouken_fade";
 		reflectable = true;
 		destroyOnHit = true;
-		projId = 75;
+		projId = 76;
 		if (rpc)
 		{
 			rpcCreate(pos, player, netProjId, xDir);

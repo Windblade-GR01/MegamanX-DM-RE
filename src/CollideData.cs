@@ -1,3 +1,5 @@
+using SFML.Graphics;
+
 namespace MMXOnline;
 
 public class CollideData
@@ -69,5 +71,29 @@ public class CollideData
 			}
 		}
 		return false;
+	}
+
+	public bool isGroundHit()
+	{
+		if (gameObject is Wall)
+		{
+			HitData obj = hitData;
+			if (obj != null && obj.normal.HasValue)
+			{
+				return hitData.normal.Value.isGroundNormal();
+			}
+		}
+		return false;
+	}
+
+	public void drawNormal()
+	{
+		Point origin = getHitPointSafe();
+		Point normal = getNormalSafe();
+		Global.level.debugDrawCalls.Add(delegate
+		{
+			DrawWrappers.DrawDebugDot(origin.x, origin.y, Color.Red);
+			DrawWrappers.DrawLine(origin.x, origin.y, origin.x + normal.x * 10f, origin.y + normal.y * 10f, Color.Red, 1f, 1000000L);
+		});
 	}
 }

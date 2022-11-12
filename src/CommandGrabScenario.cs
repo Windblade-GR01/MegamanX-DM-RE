@@ -10,5 +10,12 @@ public enum CommandGrabScenario
 	WhirlpoolGrab,
 	WhirlpoolGrabRelease,
 	DeadLiftGrab,
-	DeadLiftGrabRelease
+	DeadLiftGrabRelease,
+	WSpongeChain,
+	WheelGGrab,
+	WheelGGrabRelease,
+	FStagGrab,
+	FStagGrabRelease,
+	MagnaCGrab,
+	MagnaCGrabRelease
 }

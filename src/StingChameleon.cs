@@ -11,15 +11,17 @@ public class StingChameleon : Maverick
 
 	public StingCSpikeWeapon specialWeapon = new StingCSpikeWeapon();
 
-	public const float maxInvisibleTime = 8f;
-
-	public int cloakUses;
-
 	public bool uncloakSoundPlayed;
 
 	public float invisibleCooldown;
 
 	public const float maxInvisibleCooldown = 2f;
+
+	public bool isInvisible;
+
+	public float cloakTransitionTime;
+
+	public float uncloakTransitionTime;
 
 	public StingChameleon(Player player, Point pos, Point destPos, int xDir, ushort? netId, bool ownedByLocalPlayer, bool sendRpc = false)
 		: base(player, pos, destPos, xDir, netId, ownedByLocalPlayer)
@@ -30,7 +32,6 @@ public class StingChameleon : Maverick
 		stateCooldowns.Add(typeof(StingCClimbTongueState), new MaverickStateCooldown(isGlobal: false, startOnEnter: true, 1f));
 		stateCooldowns.Add(typeof(StingCHangState), new MaverickStateCooldown(isGlobal: false, startOnEnter: false, 2f));
 		canClimb = true;
-		useHitboxes = true;
 		invisibleShader = Helpers.cloneShaderSafe("invisible");
 		awardWeaponId = WeaponIds.Sting;
 		weakWeaponId = WeaponIds.Boomerang;
@@ -43,20 +44,11 @@ public class StingChameleon : Maverick
 		}
 	}
 
-	public bool isInvisible()
-	{
-		return invisibleTime > 0f;
-	}
-
 	public bool isCloakTransition()
 	{
-		if (!(invisibleTime > 0f) || !(invisibleTime < 1f))
+		if (!(cloakTransitionTime > 0f))
 		{
-			if (invisibleTime > 8f)
-			{
-				return invisibleTime < 9f;
-			}
-			return false;
+			return uncloakTransitionTime > 0f;
 		}
 		return true;
 	}
@@ -65,29 +57,35 @@ public class StingChameleon : Maverick
 	{
 		base.update();
 		Helpers.decrementTime(ref invisibleCooldown);
-		if (invisibleTime > 0f)
+		if (!isCloakTransition())
 		{
-			alpha = Helpers.clamp01(1f - invisibleTime);
-			invisibleTime += Global.spf;
-			if (invisibleTime > 8f)
+			if (isInvisible)
 			{
-				if (!uncloakSoundPlayed)
+				drainAmmo(4f);
+				if (ammo <= 0f)
 				{
-					uncloakSoundPlayed = true;
+					uncloakTransitionTime = 1f;
 					playSound("stingcCloak", forcePlay: false, sendRpc: true);
 				}
-				alpha = Helpers.clamp01(invisibleTime - 8f);
 			}
-			if (invisibleTime > 9f)
+			else
 			{
-				uncloakSoundPlayed = false;
-				invisibleCooldown = 2f;
-				decloak();
+				rechargeAmmo(1f);
 			}
 		}
-		else
+		if (uncloakTransitionTime > 0f)
 		{
-			alpha = 1f;
+			Helpers.decrementTime(ref uncloakTransitionTime);
+			alpha = Helpers.clamp01(1f - uncloakTransitionTime);
+			if (uncloakTransitionTime == 0f)
+			{
+				isInvisible = false;
+			}
+		}
+		else if (cloakTransitionTime > 0f)
+		{
+			Helpers.decrementTime(ref cloakTransitionTime);
+			alpha = Helpers.clamp01(cloakTransitionTime);
 		}
 		if (aiBehavior != MaverickAIBehavior.Control || isCloakTransition())
 		{
@@ -95,7 +93,7 @@ public class StingChameleon : Maverick
 		}
 		if (state is MIdle || state is MRun)
 		{
-			if (shootPressed() && !isInvisible())
+			if (shootPressed() && !isInvisible)
 			{
 				Point inputDir = base.input.getInputDir(player);
 				int type = 0;
@@ -109,68 +107,73 @@ public class StingChameleon : Maverick
 				}
 				changeState(new StingCTongueState(type));
 			}
-			else if (specialPressed() && !isInvisible())
+			else if (specialPressed() && !isInvisible)
 			{
 				changeState(getShootState(isAI: false));
 			}
-			else if (base.input.isPressed("dash", player) && cloakUses < 4 && invisibleCooldown == 0f)
+			else if (base.input.isPressed("dash", player))
 			{
-				if (invisibleTime == 0f)
-				{
-					invisibleTime = Global.spf;
-					playSound("stingcCloak", forcePlay: false, sendRpc: true);
-				}
-				else
-				{
-					invisibleTime = 8f;
-				}
+				cloakOrUncloak();
 			}
 		}
 		else if (state is MJump || state is MFall)
 		{
-			if (base.input.isHeld("special1", player) && !isInvisible())
+			if (base.input.isHeld("special1", player) && !isInvisible)
 			{
 				CollideData hit = Global.level.raycast(pos, pos.addxy(0f, -105f), new List<Type> { typeof(Wall) });
-				if (vel.y < 100f && hit != null)
+				if (vel.y < 100f && hit?.gameObject is Wall wall && !wall.topWall)
 				{
 					changeState(new StingCHangState(hit.getHitPointSafe().y));
 				}
 			}
 		}
-		else
+		else if (state is StingCClimb)
 		{
-			if (!(state is StingCClimb))
-			{
-				return;
-			}
-			if (base.input.isPressed("shoot", player) && !isInvisible())
+			if (base.input.isPressed("shoot", player) && !isInvisible)
 			{
 				Point inputDir2 = base.input.getInputDir(player);
 				changeState(new StingCClimbTongueState(inputDir2));
 			}
-			else if (base.input.isPressed("special1", player) && !isInvisible())
+			else if (base.input.isPressed("special1", player) && !isInvisible)
 			{
 				changeState(new StingCClingShootState());
 			}
 			else if (base.input.isPressed("dash", player))
 			{
-				if (invisibleTime == 0f)
-				{
-					invisibleTime = Global.spf;
-					playSound("stingcCloak", forcePlay: false, sendRpc: true);
-				}
-				else
-				{
-					invisibleTime = 8f;
-				}
+				cloakOrUncloak();
 			}
 		}
 	}
 
 	public void decloak()
 	{
-		invisibleTime = 0f;
-		cloakUses++;
+		isInvisible = false;
+		cloakTransitionTime = 0f;
+		uncloakTransitionTime = 0f;
+		alpha = 1f;
+	}
+
+	public void cloakOrUncloak()
+	{
+		if (isCloakTransition())
+		{
+			return;
+		}
+		if (!isInvisible)
+		{
+			if (ammo >= 8f)
+			{
+				deductAmmo(8);
+				isInvisible = true;
+				cloakTransitionTime = 1f;
+				playSound("stingcCloak", forcePlay: false, sendRpc: true);
+			}
+		}
+		else
+		{
+			uncloakTransitionTime = 1f;
+			playSound("stingcCloak", forcePlay: false, sendRpc: true);
+		}
 	}
 
 	public override string getMaverickPrefix()
@@ -212,12 +215,12 @@ public class StingChameleon : Maverick
 		}.GetRandomItem();
 	}
 
-	public override void onHitboxHit(Collider attackHitbox, CollideData collideData)
+	public override Projectile getProjFromHitbox(Collider hitbox, Point centerPoint)
 	{
-		IDamagable damagable = collideData.gameObject as IDamagable;
-		if (sprite.name.Contains("tongue") && damagable != null && damagable.canBeDamaged(player.alliance, player.id, null))
+		if (sprite.name.Contains("tongue"))
 		{
-			tongueWeapon.applyDamage(damagable, weakness: false, this, 239);
+			return new GenericMeleeProj(tongueWeapon, centerPoint, ProjIds.StingCTongue, player);
 		}
+		return null;
 	}
 }

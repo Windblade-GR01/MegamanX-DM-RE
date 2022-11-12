@@ -29,20 +29,9 @@ public class UpgradeArmorMenu : IMainMenu
 
 	public void update()
 	{
-		if (Global.input.isPressedMenu("special1"))
+		if (updateHyperArmorUpgrades(mainPlayer))
 		{
-			if (mainPlayer.canUpgradeUltimateX())
-			{
-				mainPlayer.scrap -= 10;
-				mainPlayer.setUltimateArmor(addOrRemove: true);
-				Global.playSound("ching");
-			}
-			else if (mainPlayer.canUpgradeGoldenX())
-			{
-				mainPlayer.scrap -= 5;
-				mainPlayer.setGoldenArmor(addOrRemove: true);
-				Global.playSound("ching");
-			}
+			return;
 		}
 		Helpers.menuUpDown(ref selectArrowPosY, 0, 3);
 		if (Global.input.isPressedMenu("menuleft"))
@@ -51,9 +40,12 @@ public class UpgradeArmorMenu : IMainMenu
 			if (xGame < 1)
 			{
 				xGame = 1;
-				UpgradeMenu.onUpgradeMenu = true;
-				Menu.change(new UpgradeMenu(prevMenu));
-				return;
+				if (!Global.level.server.disableHtSt)
+				{
+					UpgradeMenu.onUpgradeMenu = true;
+					Menu.change(new UpgradeMenu(prevMenu));
+					return;
+				}
 			}
 		}
 		else if (Global.input.isPressedMenu("menuright"))
@@ -62,9 +54,12 @@ public class UpgradeArmorMenu : IMainMenu
 			if (xGame > 3)
 			{
 				xGame = 3;
-				UpgradeMenu.onUpgradeMenu = true;
-				Menu.change(new UpgradeMenu(prevMenu));
-				return;
+				if (!Global.level.server.disableHtSt)
+				{
+					UpgradeMenu.onUpgradeMenu = true;
+					Menu.change(new UpgradeMenu(prevMenu));
+					return;
+				}
 			}
 		}
 		if (Global.input.isPressedMenu("menuback"))
@@ -335,8 +330,11 @@ public class UpgradeArmorMenu : IMainMenu
 			{
 				Helpers.drawTextStd(TCat.Option, ">", 279f, Global.halfScreenH, Alignment.Center, outline: true, 32u);
 				Helpers.drawTextStd(TCat.Option, "X2", 279f, Global.halfScreenH + 15, Alignment.Center, outline: true, 20u);
-				Helpers.drawTextStd(TCat.Option, "<", 12f, Global.halfScreenH, Alignment.Center, outline: true, 32u);
-				Helpers.drawTextStd(TCat.Option, "Items", 12f, Global.halfScreenH + 15, Alignment.Center, outline: true, 20u);
+				if (!Global.level.server.disableHtSt)
+				{
+					Helpers.drawTextStd(TCat.Option, "<", 12f, Global.halfScreenH, Alignment.Center, outline: true, 32u);
+					Helpers.drawTextStd(TCat.Option, "Items", 12f, Global.halfScreenH + 15, Alignment.Center, outline: true, 20u);
+				}
 			}
 			else if (xGame == 2)
 			{
@@ -349,8 +347,11 @@ public class UpgradeArmorMenu : IMainMenu
 			{
 				Helpers.drawTextStd(TCat.Option, "<", 12f, Global.halfScreenH, Alignment.Center, outline: true, 32u);
 				Helpers.drawTextStd(TCat.Option, "X2", 12f, Global.halfScreenH + 15, Alignment.Center, outline: true, 20u);
-				Helpers.drawTextStd(TCat.Option, ">", 279f, Global.halfScreenH, Alignment.Center, outline: true, 32u);
-				Helpers.drawTextStd(TCat.Option, "Items", 279f, Global.halfScreenH + 15, Alignment.Center, outline: true, 20u);
+				if (!Global.level.server.disableHtSt)
+				{
+					Helpers.drawTextStd(TCat.Option, ">", 279f, Global.halfScreenH, Alignment.Center, outline: true, 32u);
+					Helpers.drawTextStd(TCat.Option, "Items", 279f, Global.halfScreenH + 15, Alignment.Center, outline: true, 20u);
+				}
 			}
 		}
 		Global.sprites["menu_xdefault"].drawToHUD(0, 220f, 120f);
@@ -584,23 +585,92 @@ public class UpgradeArmorMenu : IMainMenu
 		{
 			Global.sprites["menu_chip"].drawToHUD(0, 192f, optionPos4.y);
 		}
-		string specialText = "";
-		if (mainPlayer.canUpgradeUltimateX() && mainPlayer.isX && !mainPlayer.isDisguisedAxl)
-		{
-			specialText = "[D]: Ultimate Armor (10 scrap)";
-		}
-		else if (mainPlayer.canUpgradeGoldenX() && mainPlayer.isX && !mainPlayer.isDisguisedAxl)
-		{
-			specialText = "[D]: Gold Armor (5 scrap)";
-		}
-		if (!string.IsNullOrEmpty(specialText))
-		{
-			float yPos = Global.halfScreenH + 25;
-			DrawWrappers.DrawRect(5f, yPos, 293f, yPos + 30f, filled: true, Helpers.MenuBgColor, 0f, 1000200L, isWorldPos: false);
-			Helpers.drawTextStd(TCat.Option, Helpers.controlText(specialText).ToUpperInvariant(), Global.halfScreenW, yPos + 11f, Alignment.Center, outline: true, 24u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected: true);
-		}
+		drawHyperArmorUpgrades(mainPlayer);
 		Helpers.drawTextStd(Helpers.menuControlText("Left/Right: Change Armor Set"), Global.halfScreenW, 208f, Alignment.Center, outline: true, 16u);
 		Helpers.drawTextStd(Helpers.menuControlText("[X]: Upgrade, [C]: Unupgrade, [Z]: Back"), Global.halfScreenW, 214f, Alignment.Center, outline: true, 16u);
+	}
+
+	public static bool updateHyperArmorUpgrades(Player mainPlayer)
+	{
+		if (mainPlayer.character == null)
+		{
+			return false;
+		}
+		if (mainPlayer.character.charState is NovaStrikeState)
+		{
+			return false;
+		}
+		if (Global.input.isPressedMenu("special1"))
+		{
+			if (mainPlayer.canUpgradeUltimateX())
+			{
+				if (!mainPlayer.character.boughtUltimateArmorOnce)
+				{
+					mainPlayer.scrap -= 10;
+					mainPlayer.character.boughtUltimateArmorOnce = true;
+				}
+				mainPlayer.setUltimateArmor(addOrRemove: true);
+				Global.playSound("ching");
+				return true;
+			}
+			if (mainPlayer.canUpgradeGoldenX())
+			{
+				if (!mainPlayer.character.boughtGoldenArmorOnce)
+				{
+					mainPlayer.scrap -= 5;
+					mainPlayer.character.boughtGoldenArmorOnce = true;
+				}
+				mainPlayer.setGoldenArmor(addOrRemove: true);
+				Global.playSound("ching");
+				return true;
+			}
+		}
+		else if (Global.input.isPressedMenu("menuselectsecondary"))
+		{
+			if (mainPlayer.hasUltimateArmor())
+			{
+				mainPlayer.setUltimateArmor(addOrRemove: false);
+				return true;
+			}
+			if (mainPlayer.hasGoldenArmor())
+			{
+				mainPlayer.setGoldenArmor(addOrRemove: false);
+				return true;
+			}
+		}
+		return false;
+	}
+
+	public static void drawHyperArmorUpgrades(Player mainPlayer)
+	{
+		if (mainPlayer.character != null && !(mainPlayer.character.charState is NovaStrikeState))
+		{
+			string specialText = "";
+			if (mainPlayer.canUpgradeUltimateX() && mainPlayer.isX && !mainPlayer.isDisguisedAxl)
+			{
+				specialText = "[D]: Ultimate Armor" + (mainPlayer.character.boughtUltimateArmorOnce ? "" : " (10 scrap)");
+			}
+			else if (mainPlayer.canUpgradeGoldenX() && mainPlayer.isX && !mainPlayer.isDisguisedAxl)
+			{
+				specialText = "[D]: Gold Armor" + (mainPlayer.character.boughtGoldenArmorOnce ? "" : " (5 scrap)");
+			}
+			if (mainPlayer.hasUltimateArmor())
+			{
+				specialText += "\n[C]: Take Off Ultimate Armor";
+			}
+			else if (mainPlayer.hasGoldenArmor())
+			{
+				specialText += "\n[C]: Take Off Golden Armor";
+			}
+			if (!string.IsNullOrEmpty(specialText))
+			{
+				specialText = specialText.TrimStart('\n');
+				float yOff = (specialText.Contains('\n') ? (-3) : 0);
+				float yPos = Global.halfScreenH + 25;
+				DrawWrappers.DrawRect(5f, yPos, 293f, yPos + 30f, filled: true, Helpers.MenuBgColor, 0f, 1000200L, isWorldPos: false);
+				Helpers.drawTextStd(TCat.OptionNoSplit, Helpers.controlText(specialText).ToUpperInvariant(), Global.halfScreenW, yPos + 11f + yOff, Alignment.Center, outline: true, 24u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected: true);
+			}
+		}
 	}
 
 	public string getHeadArmorMessage()

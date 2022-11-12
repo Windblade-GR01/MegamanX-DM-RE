@@ -4,7 +4,7 @@ public class StrikeChainHooked : CharState
 {
 	private float stunTime;
 
-	private StrikeChainProj scp;
+	private Projectile scp;
 
 	private Point lastScpPos;
 
@@ -12,7 +12,7 @@ public class StrikeChainHooked : CharState
 
 	private bool flinch;
 
-	public StrikeChainHooked(StrikeChainProj scp, bool flinch)
+	public StrikeChainHooked(Projectile scp, bool flinch)
 		: base(flinch ? "hurt" : "fall", flinch ? "" : "fall_shoot", flinch ? "" : "fall_attack")
 	{
 		this.scp = scp;
@@ -39,7 +39,7 @@ public class StrikeChainHooked : CharState
 
 	public override bool canExit(Character character, CharState newState)
 	{
-		if (newState is Hurt || newState is Die)
+		if (newState is Die)
 		{
 			return true;
 		}
@@ -63,7 +63,7 @@ public class StrikeChainHooked : CharState
 	{
 		base.update();
 		Character scpChar = scp.damager?.owner?.character;
-		if (scpChar != null)
+		if (scp is StrikeChainProj && scpChar != null)
 		{
 			if (scpChar.getShootXDir() == 1 && character.pos.x < scpChar.pos.x + 15f)
 			{

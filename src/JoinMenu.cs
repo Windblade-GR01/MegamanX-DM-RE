@@ -380,16 +380,12 @@ public class JoinMenu : IMainMenu
 			Menu.change(new ErrorMenu(new string[2] { error, "Please try rejoining." }, new JoinMenu(serverToJoin.isLAN)));
 			return;
 		}
-		List<ServerPlayer> players = joinServerResponse.server.players;
+		_ = joinServerResponse.server.players;
 		Server server = joinServerResponse.server;
 		if (Global.serverClient.serverPlayer.joinedLate)
 		{
 			Global.level = new Level(server.getLevelData(), SelectCharacterMenu.playerData, server.extraCpuCharData, joinedLate: true);
 			Global.level.startLevel(joinServerResponse.server, joinedLate: true);
-			if (players.Count > 1)
-			{
-				Logger.logEvent("joinlate_2ormore", Logger.getMatchLabel(server.region.name, server.level, server.gameMode), players.Count);
-			}
 		}
 		else
 		{

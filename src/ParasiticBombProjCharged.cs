@@ -60,7 +60,7 @@ public class ParasiticBombProjCharged : Projectile, IDamagable
 		return false;
 	}
 
-	public void heal(float healAmount, bool allowStacking = true)
+	public void heal(Player healer, float healAmount, bool allowStacking = true, bool drawHealText = false)
 	{
 	}
 }

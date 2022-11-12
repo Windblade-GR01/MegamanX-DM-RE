@@ -1419,18 +1419,18 @@ public class Level
 		{
 			foreach (GameObject go3 in gos)
 			{
-				if (isTimeSlowed(go3))
+				if (isTimeSlowed(go3, out var slowType3))
 				{
-					Global.crystalSlow = true;
+					Global.crystalSlow = slowType3;
 				}
 				go3.preUpdate();
-				Global.crystalSlow = false;
+				Global.crystalSlow = 0;
 			}
 			foreach (GameObject go2 in gos)
 			{
-				if (isTimeSlowed(go2))
+				if (isTimeSlowed(go2, out var slowType2))
 				{
-					Global.crystalSlow = true;
+					Global.crystalSlow = slowType2;
 				}
 				go2.update();
 				if (isNon1v1Elimination && gameMode.virusStarted > 0 && go2 is Actor actor2 && actor2.ownedByLocalPlayer && go2 is IDamagable damagable)
@@ -1461,22 +1461,22 @@ public class Level
 						}
 					}
 				}
-				Global.crystalSlow = false;
+				Global.crystalSlow = 0;
 			}
 			foreach (GameObject go in gos)
 			{
-				if (isTimeSlowed(go))
+				if (isTimeSlowed(go, out var slowType))
 				{
-					Global.crystalSlow = true;
+					Global.crystalSlow = slowType;
 				}
 				go.postUpdate();
-				Global.crystalSlow = false;
+				Global.crystalSlow = 0;
 				go.netUpdate();
 			}
 		}
 		finally
 		{
-			Global.crystalSlow = false;
+			Global.crystalSlow = 0;
 		}
 		if (camPlayer.character != null)
 		{
@@ -1664,8 +1664,9 @@ public class Level
 		Global.music.updateVolume();
 	}
 
-	public bool isTimeSlowed(GameObject go)
+	public bool isTimeSlowed(GameObject go, out int slowType)
 	{
+		slowType = 1;
 		if (!(go is Actor actor))
 		{
 			return false;
@@ -1694,6 +1695,10 @@ public class Level
 				}
 				if ((!(go is RideArmor mech) || mech.player == null || mech.player.alliance != cch.owner.alliance) && cch.pos.distanceTo(actor.colliderCenterPos) < 120f)
 				{
+					if (cch.isSnails)
+					{
+						slowType = 2;
+					}
 					return true;
 				}
 			}
@@ -2430,6 +2435,10 @@ public class Level
 			}
 			return true;
 		}
+		if (actor is Character chr3 && chr3.player.isViralSigma() && gameObject is Ladder)
+		{
+			return true;
+		}
 		if (!actor.collider.isTrigger && gameObject is Ladder && actor.pos.y < gameObject.collider.shape.getRect().y1 && intersection.y > 0f && !actor.checkLadderDown)
 		{
 			return false;
@@ -2606,11 +2615,15 @@ public class Level
 		return hitDatas;
 	}
 
-	public CollideData checkCollisionActor(Actor actor, float incX, float incY, Point? vel = null)
+	public CollideData checkCollisionActor(Actor actor, float incX, float incY, Point? vel = null, bool autoVel = false)
 	{
 		if (actor.collider == null || actor.collider.isTrigger)
 		{
 			return null;
+		}
+		if (autoVel && !vel.HasValue)
+		{
+			vel = new Point(incX, incY);
 		}
 		Shape actorShape = actor.collider.shape.clone(incX, incY);
 		foreach (GameObject go in getGameObjectsInSameCell(actorShape))
@@ -2662,24 +2675,24 @@ public class Level
 	public List<CollideData> getTriggerList(Actor actor, float incX, float incY, Point? vel = null, params Type[] classTypes)
 	{
 		List<CollideData> triggers = new List<CollideData>();
-		if (actor.collider == null)
+		if (actor.triggerCollider == null)
 		{
 			return triggers;
 		}
-		Shape actorShape = actor.collider.shape.clone(incX, incY);
-		foreach (GameObject go in getGameObjectsInSameCell(actor.collider.shape))
+		Shape actorShape = actor.triggerCollider.shape.clone(incX, incY);
+		foreach (GameObject go in getGameObjectsInSameCell(actor.triggerCollider.shape))
 		{
-			if (go == actor || go.collider == null || (classTypes.Length != 0 && !classTypes.Contains(go.GetType())))
+			if (go == actor || go.triggerCollider == null || (classTypes.Length != 0 && !classTypes.Contains(go.GetType())))
 			{
 				continue;
 			}
 			bool isTrigger = shouldTrigger(actor, go, new Point(incX, incY));
 			if (isTrigger)
 			{
-				HitData hitData = actorShape.intersectsShape(go.collider.shape, vel);
+				HitData hitData = actorShape.intersectsShape(go.triggerCollider.shape, vel);
 				if (hitData != null)
 				{
-					triggers.Add(new CollideData(go.collider, vel, isTrigger, go, hitData));
+					triggers.Add(new CollideData(go.triggerCollider, vel, isTrigger, go, hitData));
 				}
 			}
 		}
@@ -2691,17 +2704,17 @@ public class Level
 		List<CollideData> triggers = new List<CollideData>();
 		foreach (GameObject go in getGameObjectsInSameCell(shape))
 		{
-			if (go.collider == null || (classTypes.Length != 0 && !isOfClass(go, classTypes.ToList())))
+			if (go.triggerCollider == null || (classTypes.Length != 0 && !isOfClass(go, classTypes.ToList())))
 			{
 				continue;
 			}
-			bool isTrigger = go.collider.isTrigger;
+			bool isTrigger = go.triggerCollider.isTrigger;
 			if (isTrigger)
 			{
-				HitData hitData = shape.intersectsShape(go.collider.shape);
+				HitData hitData = shape.intersectsShape(go.triggerCollider.shape);
 				if (hitData != null)
 				{
-					triggers.Add(new CollideData(go.collider, null, isTrigger, go, hitData));
+					triggers.Add(new CollideData(go.triggerCollider, null, isTrigger, go, hitData));
 				}
 			}
 		}
@@ -2778,7 +2791,7 @@ public class Level
 		return best;
 	}
 
-	public List<Actor> getTargets(Point pos, int alliance, bool checkWalls, float? aMaxDist = null, bool isRequesterAI = false)
+	public List<Actor> getTargets(Point pos, int alliance, bool checkWalls, float? aMaxDist = null, bool isRequesterAI = false, bool includeAllies = false, Actor callingActor = null)
 	{
 		float maxDist = aMaxDist ?? 223.5f;
 		List<Actor> targets = new List<Actor>();
@@ -2787,7 +2800,7 @@ public class Level
 		{
 			IDamagable damagable = hit.gameObject as IDamagable;
 			Actor actor2 = damagable?.actor();
-			if (actor2 != null && !(actor2.pos.distanceTo(pos) > maxDist) && (!checkWalls || noWallsInBetween(pos, actor2.pos)) && (!(hit.gameObject is Character character) || (!(character.charState is Die) && character.player.alliance != alliance && (character.player.alliance == alliance || !character.player.isDisguisedAxl || !gameMode.isTeamMode || (isRequesterAI && character.disguiseCoverBlown)) && !character.isInvisibleBS.getValue())) && damagable.canBeDamaged(alliance, null, null))
+			if (actor2 != null && !(actor2.pos.distanceTo(pos) > maxDist) && (!checkWalls || noWallsInBetween(pos, actor2.pos)) && actor2 != callingActor && (!(hit.gameObject is Character character) || (!(character.charState is Die) && (includeAllies || character.player.alliance != alliance) && (character.player.alliance == alliance || !character.player.isDisguisedAxl || !gameMode.isTeamMode || (isRequesterAI && character.disguiseCoverBlown)) && !character.isInvisibleBS.getValue())) && (includeAllies || damagable.canBeDamaged(alliance, null, null)))
 			{
 				targets.Add(actor2);
 			}
@@ -2795,14 +2808,14 @@ public class Level
 		return targets.OrderBy((Actor actor) => actor.pos.distanceTo(pos)).ToList();
 	}
 
-	public Actor getClosestTarget(Point pos, int alliance, bool checkWalls, float? aMaxDist = null, bool isRequesterAI = false)
+	public Actor getClosestTarget(Point pos, int alliance, bool checkWalls, float? aMaxDist = null, bool isRequesterAI = false, bool includeAllies = false, Actor callingActor = null)
 	{
 		List<Type> filters = new List<Type>
 		{
 			typeof(Character),
 			typeof(Maverick)
 		};
-		List<Actor> targets = getTargets(pos, alliance, checkWalls, aMaxDist, isRequesterAI);
+		List<Actor> targets = getTargets(pos, alliance, checkWalls, aMaxDist, isRequesterAI, includeAllies, callingActor);
 		for (int i = 0; i < targets.Count; i++)
 		{
 			if (isOfClass(targets[i], filters))

@@ -17,11 +17,11 @@ namespace MMXOnline;
 
 public class Global
 {
-	public static int quickStartCharNum = 1;
+	public static int quickStartCharNum = 2;
 
 	public static int quickStartBotCharNum = 0;
 
-	public static bool _quickStart = false;
+	public static bool _quickStart = true;
 
 	public static string quickStartMap = "training";
 
@@ -29,13 +29,15 @@ public class Global
 
 	public static int quickStartTrainingBotCount = 1;
 
-	public static string quickStartTrainingGameMode = "ctf";
+	public static string quickStartTrainingGameMode = "deathmatch";
 
-	public static bool spawnTrainingHealth = true;
+	public static bool spawnTrainingHealth = false;
 
 	public static bool underwaterTraining = false;
 
 	public static bool spawnTrainingRideArmor = false;
+
+	public static bool quickStartTrainingLoadout = true;
 
 	public static string quickStartGameMode = "deathmatch";
 
@@ -65,19 +67,19 @@ public class Global
 
 	public static int quickStartNetcodePing = 500;
 
-	public static int quickStartOnlineHostCharNum = 3;
+	public static int quickStartOnlineHostCharNum = 4;
 
-	public static int quickStartOnlineClientCharNum = 2;
+	public static int quickStartOnlineClientCharNum = 0;
 
-	public static int quickStartOnlineHostSound = 1;
+	public static int quickStartOnlineHostSound = 0;
 
-	public static int quickStartOnlineHostMusic = 1;
+	public static int quickStartOnlineHostMusic = 0;
 
 	public static int quickStartOnlineClientSound = 1;
 
 	public static int quickStartOnlineClientMusic = 1;
 
-	public static int quickStartOnlineBotCount = 0;
+	public static int quickStartOnlineBotCount = 1;
 
 	public static float simulatedLatency = 0.1f;
 
@@ -90,6 +92,8 @@ public class Global
 	public static int? overrideAimMode = null;
 
 	public static bool? autoFire = false;
+
+	public static bool quickStartDisableHtSt = false;
 
 	public static bool debug = false;
 
@@ -131,7 +135,9 @@ public class Global
 
 	public static bool testDocumentsInDebug;
 
-	public static decimal version = 17.3m;
+	public static int? fontTypeOverride = null;
+
+	public static decimal version = 18.0m;
 
 	public static bool hideMouse = false;
 
@@ -199,7 +205,37 @@ public class Global
 		{ "flamem_die", "flamem_hurt" },
 		{ "velg_fall", "velg_enter" },
 		{ "velg_jump", "velg_exit" },
-		{ "velg_die", "velg_hurt" }
+		{ "velg_die", "velg_hurt" },
+		{ "sigma2_viral_enter", "sigma2_viral_tackle,sigma2_viral_possess,sigma2_viral_exit" },
+		{ "wsponge_fall", "wsponge_enter" },
+		{ "wsponge_jump", "wsponge_exit" },
+		{ "wsponge_die", "wsponge_hurt" },
+		{ "wheelg_fall", "wheelg_enter" },
+		{ "wheelg_jump", "wheelg_exit" },
+		{ "wheelg_die", "wheelg_hurt" },
+		{ "bcrab_fall", "bcrab_enter" },
+		{ "bcrab_jump", "bcrab_exit" },
+		{ "bcrab_die", "bcrab_hurt" },
+		{ "fstag_fall", "fstag_enter" },
+		{ "fstag_jump", "fstag_exit" },
+		{ "fstag_die", "fstag_hurt" },
+		{ "morphm_fall", "morphm_enter" },
+		{ "morphm_jump", "morphm_exit" },
+		{ "morphm_die", "morphm_hurt" },
+		{ "morphmc_fall", "morphmc_enter" },
+		{ "morphmc_jump", "morphmc_exit" },
+		{ "morphmc_die", "morphmc_hurt" },
+		{ "morphmc_idle", "morphmc_latch" },
+		{ "magnac_fall", "magnac_enter" },
+		{ "magnac_jump", "magnac_exit" },
+		{ "csnail_fall", "csnail_enter" },
+		{ "csnail_jump", "csnail_exit" },
+		{ "overdriveo_fall", "overdriveo_enter" },
+		{ "overdriveo_jump", "overdriveo_exit" },
+		{ "overdriveo_die", "overdriveo_hurt" },
+		{ "fakezero_fall", "fakezero_enter" },
+		{ "fakezero_jump", "fakezero_exit" },
+		{ "fakezero_die", "fakezero_hurt" }
 	};
 
 	private static MatchmakingQuerier _matchmakingQuerier;
@@ -208,7 +244,7 @@ public class Global
 
 	public static string checksum = "";
 
-	public static string prodChecksum = "0FC534EFB0100CB92E46C82F76ECEFC2";
+	public static string prodChecksum = "6D53BC606BC7763DC02A9A07AAD959FD";
 
 	public static string assetPath = "./";
 
@@ -224,7 +260,7 @@ public class Global
 
 	public static float currentFPS = 60f;
 
-	public static bool crystalSlow;
+	public static int crystalSlow;
 
 	private static float _spf = 1f / 60f;
 
@@ -407,11 +443,15 @@ public class Global
 	{
 		get
 		{
-			if (!crystalSlow)
+			if (crystalSlow == 1)
 			{
-				return _spf;
+				return _spf * 0.75f;
 			}
-			return _spf * 0.75f;
+			if (crystalSlow == 2)
+			{
+				return _spf * 0.5f;
+			}
+			return _spf;
 		}
 		set
 		{
@@ -566,6 +606,95 @@ public class Global
 			disableShaderOverride = false;
 			useOptimizedAssetsOverride = null;
 			useLocalIp = false;
+			quickStartTrainingLoadout = false;
+			quickStartDisableHtSt = false;
+			fontTypeOverride = 0;
+		}
+	}
+
+	public static void cheats()
+	{
+		input.isPressed(Keyboard.Key.F1);
+		input.isPressed(Keyboard.Key.F1);
+		if (input.isPressed(Keyboard.Key.F2))
+		{
+			showHitboxes = !showHitboxes;
+		}
+		if (input.isPressed(Keyboard.Key.F3))
+		{
+			showGridHitboxes = !showGridHitboxes;
+		}
+		if (input.isPressed(Keyboard.Key.F4))
+		{
+			level?.mainPlayer?.forceKill();
+		}
+		if (input.isPressed(Keyboard.Key.F5))
+		{
+			showDiagnostics = !showDiagnostics;
+		}
+		if (input.isPressed(Keyboard.Key.F6))
+		{
+			level.mainPlayer.scrap = 100;
+		}
+		if (input.isPressed(Keyboard.Key.F7))
+		{
+			level?.mainPlayer?.character?.setHurt(1, 26, 0f, spiked: false);
+		}
+		if (input.isPressed(Keyboard.Key.F8))
+		{
+			leaveMatchSignal = new LeaveMatchSignal(LeaveMatchScenario.LeftManually, null, null);
+		}
+		if (input.isPressed(Keyboard.Key.F9))
+		{
+			if (AI.trainingBehavior == AITrainingBehavior.Default)
+			{
+				AI.trainingBehavior = AITrainingBehavior.Idle;
+			}
+			else if (AI.trainingBehavior == AITrainingBehavior.Idle)
+			{
+				AI.trainingBehavior = AITrainingBehavior.Attack;
+			}
+			else if (AI.trainingBehavior == AITrainingBehavior.Attack)
+			{
+				AI.trainingBehavior = AITrainingBehavior.Jump;
+			}
+			else if (AI.trainingBehavior == AITrainingBehavior.Jump)
+			{
+				AI.trainingBehavior = AITrainingBehavior.Default;
+			}
+		}
+		if (input.isPressed(Keyboard.Key.F10))
+		{
+			Player aiPlayer = level.players[1];
+			if (aiPlayer?.character != null)
+			{
+				if (level.mainPlayer.input == input)
+				{
+					level.mainPlayer.input = new Input(isAI: true);
+					aiPlayer.isAI = false;
+					aiPlayer.character.ai = null;
+					aiPlayer.input = input;
+				}
+				else
+				{
+					level.mainPlayer.input = input;
+					aiPlayer.character.ai = new AI(aiPlayer.character);
+					aiPlayer.isAI = true;
+					aiPlayer.input = new Input(isAI: true);
+				}
+			}
+		}
+		if (input.isPressed(Keyboard.Key.F11))
+		{
+			MusicWrapper ms = level.musicSources.FirstOrDefault();
+			if (ms != null)
+			{
+				ms.setNearEnd();
+			}
+			else
+			{
+				music.setNearEnd();
+			}
 		}
 	}
 

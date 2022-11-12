@@ -34,13 +34,14 @@ public class TorpedoProj : Projectile, IDamagable
 			projId = 9;
 			break;
 		case 3:
-			projId = 233;
+			projId = 234;
 			changeSprite("launcho_proj_ht", resetFrame: true);
 			break;
 		}
 		maxTime = 2f;
 		fadeOnAutoDestroy = true;
 		reflectable2 = true;
+		customAngleRendering = true;
 		switch (type)
 		{
 		case 1:
@@ -208,7 +209,7 @@ public class TorpedoProj : Projectile, IDamagable
 		return false;
 	}
 
-	public void heal(float healAmount, bool allowStacking = true)
+	public void heal(Player healer, float healAmount, bool allowStacking = true, bool drawHealText = false)
 	{
 	}
 }

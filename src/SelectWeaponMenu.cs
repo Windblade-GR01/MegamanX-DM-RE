@@ -125,7 +125,7 @@ public class SelectWeaponMenu : IMainMenu
 		}
 		else if (isMeleeEnabled())
 		{
-			Helpers.menuLeftRightInc(ref cursors[selCursorIndex].index, 0, 1, wrap: false, playSound: true);
+			Helpers.menuLeftRightInc(ref cursors[selCursorIndex].index, 0, 2, wrap: false, playSound: true);
 		}
 		Helpers.menuUpDown(ref selCursorIndex, 0, 3);
 		for (int i = 0; i < 3; i++)
@@ -140,13 +140,23 @@ public class SelectWeaponMenu : IMainMenu
 				error = "Cannot select same weapon more than once!";
 				return;
 			}
-			if (!areWeaponArrSame(selectedWeaponIndices, Options.main.xLoadout.getXWeaponIndices()) || cursors[3].index != Options.main.xLoadout.melee)
+			bool shouldSave = false;
+			if (cursors[3].index != Options.main.xLoadout.melee)
+			{
+				Options.main.xLoadout.melee = cursors[3].index;
+				if (Global.level?.mainPlayer != null)
+				{
+					Global.level.mainPlayer.loadout.xLoadout.melee = cursors[3].index;
+					Global.level.mainPlayer.syncLoadout();
+				}
+				shouldSave = true;
+			}
+			if (!areWeaponArrSame(selectedWeaponIndices, Options.main.xLoadout.getXWeaponIndices()))
 			{
 				Options.main.xLoadout.weapon1 = selectedWeaponIndices[0];
 				Options.main.xLoadout.weapon2 = selectedWeaponIndices[1];
 				Options.main.xLoadout.weapon3 = selectedWeaponIndices[2];
-				Options.main.xLoadout.melee = cursors[3].index;
-				Options.main.saveToFile();
+				shouldSave = true;
 				if (inGame)
 				{
 					if (Options.main.killOnLoadoutChange)
@@ -158,6 +168,10 @@ public class SelectWeaponMenu : IMainMenu
 						Global.level.gameMode.setHUDErrorMessage(Global.level.mainPlayer, "Change will apply on next death", playSound: false);
 					}
 				}
+			}
+			if (shouldSave)
+			{
+				Options.main.saveToFile();
 			}
 			if (inGame)
 			{
@@ -203,10 +217,18 @@ public class SelectWeaponMenu : IMainMenu
 			{
 				Color? color = (isMeleeEnabled() ? Color.White : Helpers.Gray);
 				selected = selCursorIndex == i;
-				Helpers.drawTextStd(TCat.Option, "Melee ", 40f, yPos, Alignment.Left, outline: true, 36u, color, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected);
-				for (int k = 0; k < 2; k++)
+				Helpers.drawTextStd(TCat.Option, "Special ", 40f, yPos, Alignment.Left, outline: true, 36u, color, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected);
+				for (int k = 0; k < 3; k++)
 				{
-					Global.sprites["hud_weapon_icon"].drawToHUD(101 + k, startX2 + k * wepW, startY + i * wepH);
+					if (k < 2)
+					{
+						Global.sprites["hud_weapon_icon"].drawToHUD(101 + k, startX2 + k * wepW, startY + i * wepH);
+					}
+					else
+					{
+						Global.sprites["hud_weapon_icon"].drawToHUD(0, startX2 + k * wepW, startY + i * wepH);
+						Helpers.drawWeaponSlotSymbol(startX2 + k * wepW - 8, startY + i * wepH - 8, "S");
+					}
 					if (cursors[3].index == k)
 					{
 						DrawWrappers.DrawRectWH(startX2 + k * wepW - 7, startY + i * wepH - 7, 14f, 14f, filled: false, Helpers.DarkGreen, 1, 1000000L, isWorldPos: false);
@@ -248,18 +270,24 @@ public class SelectWeaponMenu : IMainMenu
 		DrawWrappers.DrawRect(25f, wsy - 42, 273f, wsy - 24, filled: true, new Color(0, 0, 0, 100), 0.5f, 1000000L, isWorldPos: false, outlineColor);
 		if (selCursorIndex >= 3)
 		{
-			Helpers.drawTextStd(TCat.Title, "Melee Weapon", Global.halfScreenW, 124f, Alignment.Center, outline: true, 32u);
+			Helpers.drawTextStd(TCat.Title, "Special Key", Global.halfScreenW, 124f, Alignment.Center, outline: true, 32u);
+			if (cursors[3].index == 0)
+			{
+				Helpers.drawTextStd(TCat.Option, "Default", Global.halfScreenW, 144f, Alignment.Center, outline: true, 36u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected: true);
+				Helpers.drawTextStd("SPECIAL will activate armor abilities", Global.halfScreenW, wsy, Alignment.Center, outline: true, 24u, null, null, Text.Styles.Italic);
+				Helpers.drawTextStd("purchased in the upgrade menu.", Global.halfScreenW, wsy + 14, Alignment.Center, outline: true, 24u, null, null, Text.Styles.Italic);
+			}
 			if (cursors[3].index == 1)
 			{
 				Helpers.drawTextStd(TCat.Option, "Beam Saber", Global.halfScreenW, 144f, Alignment.Center, outline: true, 36u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected: true);
-				Helpers.drawTextStd("Swing with SPECIAL button.", Global.halfScreenW, wsy, Alignment.Center, outline: true, 24u, null, null, Text.Styles.Italic);
-				Helpers.drawTextStd("If equipped, X can't upgrade armors.", Global.halfScreenW, wsy + 14, Alignment.Center, outline: true, 24u, null, null, Text.Styles.Italic);
+				Helpers.drawTextStd("SPECIAL will swing a beam saber.", Global.halfScreenW, wsy, Alignment.Center, outline: true, 24u, null, null, Text.Styles.Italic);
+				Helpers.drawTextStd("Incompatible with armor upgrades.", Global.halfScreenW, wsy + 14, Alignment.Center, outline: true, 24u, null, null, Text.Styles.Italic);
 			}
-			else
+			if (cursors[3].index == 2)
 			{
-				Helpers.drawTextStd(TCat.Option, "None", Global.halfScreenW, 144f, Alignment.Center, outline: true, 36u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected: true);
-				Helpers.drawTextStd("Without a melee weapon equipped,", Global.halfScreenW, wsy, Alignment.Center, outline: true, 24u, null, null, Text.Styles.Italic);
-				Helpers.drawTextStd("X can upgrade his armor.", Global.halfScreenW, wsy + 14, Alignment.Center, outline: true, 24u, null, null, Text.Styles.Italic);
+				Helpers.drawTextStd(TCat.Option, "X Buster", Global.halfScreenW, 144f, Alignment.Center, outline: true, 36u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected: true);
+				Helpers.drawTextStd("SPECIAL will fire the X Buster.", Global.halfScreenW, wsy, Alignment.Center, outline: true, 24u, null, null, Text.Styles.Italic);
+				Helpers.drawTextStd("Incompatible with armor upgrades.", Global.halfScreenW, wsy + 14, Alignment.Center, outline: true, 24u, null, null, Text.Styles.Italic);
 			}
 		}
 		else
@@ -324,6 +352,14 @@ public class SelectWeaponMenu : IMainMenu
 			6 => new ChillPenguinWeapon(null).weaponSlotIndex, 
 			7 => new LaunchOctopusWeapon(null).weaponSlotIndex, 
 			8 => new FlameMammothWeapon(null).weaponSlotIndex, 
+			14 => new OverdriveOstrichWeapon(null).weaponSlotIndex, 
+			12 => new WireSpongeWeapon(null).weaponSlotIndex, 
+			10 => new WheelGatorWeapon(null).weaponSlotIndex, 
+			16 => new BubbleCrabWeapon(null).weaponSlotIndex, 
+			11 => new FlameStagWeapon(null).weaponSlotIndex, 
+			15 => new MorphMothWeapon(null).weaponSlotIndex, 
+			9 => new MagnaCentipedeWeapon(null).weaponSlotIndex, 
+			13 => new CrystalSnailWeapon(null).weaponSlotIndex, 
 			_ => 0, 
 		};
 	}
@@ -344,6 +380,18 @@ public class SelectWeaponMenu : IMainMenu
 				new SparkMandrillWeapon(null).weaponSlotIndex,
 				new VelguarderWeapon(null).weaponSlotIndex
 			}, 
+			14 => new int[1] { new WheelGatorWeapon(null).weaponSlotIndex }, 
+			12 => new int[1] { new BubbleCrabWeapon(null).weaponSlotIndex }, 
+			10 => new int[1] { new FlameStagWeapon(null).weaponSlotIndex }, 
+			16 => new int[2]
+			{
+				new MorphMothWeapon(null).weaponSlotIndex,
+				new FakeZeroWeapon(null).weaponSlotIndex
+			}, 
+			11 => new int[1] { new MagnaCentipedeWeapon(null).weaponSlotIndex }, 
+			15 => new int[1] { new CrystalSnailWeapon(null).weaponSlotIndex }, 
+			9 => new int[1] { new OverdriveOstrichWeapon(null).weaponSlotIndex }, 
+			13 => new int[1] { new WireSpongeWeapon(null).weaponSlotIndex }, 
 			_ => new int[1], 
 		};
 	}
@@ -352,7 +400,7 @@ public class SelectWeaponMenu : IMainMenu
 	{
 		if (Global.level?.mainPlayer != null)
 		{
-			return !Global.level.mainPlayer.hasAnyArmorPurchased();
+			return !Global.level.mainPlayer.hasAnyArmor();
 		}
 		return true;
 	}

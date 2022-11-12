@@ -16,6 +16,33 @@ public class WhirlpoolGrabbed : CharState
 		this.grabber = grabber;
 	}
 
+	public override void update()
+	{
+		base.update();
+		Sprite obj = grabber.sprite;
+		if (obj != null && obj.name.EndsWith("_drain"))
+		{
+			float offset = 22f;
+			if (base.player.charNum == 1 || base.player.charNum == 2)
+			{
+				offset = 28f;
+			}
+			Point newPos = grabber.pos.addxy(0f, offset);
+			Point incVec = Point.lerp(character.pos, newPos, 0.25f);
+			if (Global.level.checkCollisionActor(character, incVec.x, incVec.y)?.gameObject is Wall)
+			{
+				character.changeState(new Idle(), forceChange: true);
+				return;
+			}
+			character.changePos(incVec);
+		}
+		grabTime -= base.player.mashValue();
+		if (grabTime <= 0f)
+		{
+			character.changeToIdleOrFall();
+		}
+	}
+
 	public override bool canEnter(Character character)
 	{
 		if (!base.canEnter(character))
@@ -45,32 +72,5 @@ public class WhirlpoolGrabbed : CharState
 		character.grabInvulnTime = 2f;
 		character.useGravity = true;
 		character.setzIndex(savedZIndex);
-	}
-
-	public override void update()
-	{
-		base.update();
-		Sprite obj = grabber.sprite;
-		if (obj != null && obj.name.EndsWith("_drain"))
-		{
-			float offset = 22f;
-			if (base.player.charNum == 1 || base.player.charNum == 2)
-			{
-				offset = 28f;
-			}
-			Point newPos = grabber.pos.addxy(0f, offset);
-			Point incVec = Point.lerp(character.pos, newPos, 0.25f);
-			if (Global.level.checkCollisionActor(character, incVec.x, incVec.y)?.gameObject is Wall)
-			{
-				character.changeState(new Idle(), forceChange: true);
-				return;
-			}
-			character.changePos(incVec);
-		}
-		grabTime -= base.player.mashValue();
-		if (grabTime <= 0f)
-		{
-			character.changeToIdleOrFall();
-		}
 	}
 }

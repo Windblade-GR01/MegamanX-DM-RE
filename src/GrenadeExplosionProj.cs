@@ -21,7 +21,7 @@ public class GrenadeExplosionProj : Projectile
 		this.directHitXDir = directHitXDir;
 		this.type = type;
 		destroyOnHit = false;
-		projId = 184;
+		projId = 185;
 		playSound("grenadeExplode");
 		shouldShieldBlock = false;
 		rands = new List<int>();

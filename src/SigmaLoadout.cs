@@ -21,7 +21,7 @@ public class SigmaLoadout
 
 	private int startMaverick => 36;
 
-	private int endMaverick => 8;
+	private int endMaverick => 17;
 
 	public List<int> getWeaponIndices()
 	{
@@ -48,6 +48,8 @@ public class SigmaLoadout
 			maverick1 = 0;
 			maverick2 = 1;
 		}
+		commandMode = Helpers.clamp(commandMode, 0, 3);
+		sigmaForm = Helpers.clamp(sigmaForm, 0, 1);
 	}
 
 	public List<Weapon> getWeaponsFromLoadout(Player player, int sigmaWeaponSlot)

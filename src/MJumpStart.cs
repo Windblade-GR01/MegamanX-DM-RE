@@ -2,25 +2,28 @@ namespace MMXOnline;
 
 public class MJumpStart : MaverickState
 {
-	private float jumpFramesHeld;
+	private new float jumpFramesHeld;
 
 	private float preJumpFramesHeld;
 
 	private const float maxPreJumpFrames = 4f;
 
-	private const float maxJumpFrames = 2f;
+	private new const float maxJumpFrames = 2f;
 
-	public MJumpStart()
+	private float additionalJumpPower;
+
+	public MJumpStart(float additionalJumpPower = 1f)
 		: base("jump_start", "")
 	{
+		this.additionalJumpPower = additionalJumpPower;
 	}
 
 	public override void update()
 	{
 		base.update();
-		if (maverick is BoomerKuwanger)
+		if (maverick is BoomerKuwanger || (maverick is OverdriveOstrich oo && oo.deltaPos.magnitude > 100f * Global.spf))
 		{
-			maverick.vel.y = (0f - maverick.getJumpPower()) * getJumpModifier();
+			maverick.vel.y = (0f - maverick.getJumpPower()) * getJumpModifier() * maverick.getYMod();
 			maverick.changeState(new MJump());
 			return;
 		}
@@ -38,18 +41,18 @@ public class MJumpStart : MaverickState
 			}
 			if (maverick.isAnimOver())
 			{
-				maverick.vel.y = (0f - maverick.getJumpPower()) * getJumpModifier();
+				maverick.vel.y = (0f - maverick.getJumpPower()) * getJumpModifier() * maverick.getYMod() * additionalJumpPower;
 				maverick.changeState(new MJump());
 			}
 		}
 		else
 		{
-			maverick.vel.y = (0f - maverick.getJumpPower()) * getJumpModifier();
+			maverick.vel.y = (0f - maverick.getJumpPower()) * getJumpModifier() * maverick.getYMod() * additionalJumpPower;
 			maverick.changeState(new MJump());
 		}
 	}
 
-	public float getJumpModifier()
+	public new float getJumpModifier()
 	{
 		float minHeight = 1f;
 		float maxHeight = 1.25f;

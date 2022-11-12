@@ -19,5 +19,20 @@ public enum NetActorCreateId
 	LargeHealth,
 	SmallHealth,
 	LargeAmmo,
-	SmallAmmo
+	SmallAmmo,
+	MechaniloidTank,
+	MechaniloidFish,
+	MechaniloidHopper,
+	WireSponge,
+	WheelGator,
+	BubbleCrab,
+	FlameStag,
+	MorphMoth,
+	MorphMothCocoon,
+	MagnaCentipede,
+	CrystalSnail,
+	OverdriveOstrich,
+	FakeZero,
+	CrystalHunterCharged,
+	CrystalSnailShell
 }

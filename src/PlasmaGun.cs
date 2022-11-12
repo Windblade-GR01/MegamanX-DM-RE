@@ -49,7 +49,6 @@ public class PlasmaGun : AxlWeapon
 			{
 				new Anim(bulletPos, "plasmagun_effect", 1, player.getNextActorNetId(), destroyOnEnd: true, sendRpc: true)
 				{
-					pixelPerfectRotation = true,
 					angle = angle,
 					host = player.character
 				};

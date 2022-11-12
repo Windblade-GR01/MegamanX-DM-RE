@@ -15,7 +15,7 @@ public class NecroBurstProj : Projectile
 		destroyOnHit = false;
 		shouldShieldBlock = false;
 		vel = default(Point);
-		projId = 165;
+		projId = 166;
 		shouldVortexSuck = false;
 		if (rpc)
 		{

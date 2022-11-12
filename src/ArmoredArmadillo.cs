@@ -12,12 +12,9 @@ public class ArmoredArmadillo : Maverick
 
 	public bool noArmor;
 
-	public float rollCooldown;
-
 	public ArmoredArmadillo(Player player, Point pos, Point destPos, int xDir, ushort? netId, bool ownedByLocalPlayer, bool sendRpc = false)
 		: base(player, pos, destPos, xDir, netId, ownedByLocalPlayer)
 	{
-		useHitboxes = true;
 		rollWeapon = new ArmoredARollWeapon(player);
 		stateCooldowns.Add(typeof(MShoot), new MaverickStateCooldown(isGlobal: false, startOnEnter: true, 0.75f));
 		stateCooldowns.Add(typeof(ArmoredARollEnterState), new MaverickStateCooldown(isGlobal: false, startOnEnter: false, 4f));
@@ -63,7 +60,14 @@ public class ArmoredArmadillo : Maverick
 		{
 			return;
 		}
-		Helpers.decrementTime(ref rollCooldown);
+		if (state is ArmoredARollState)
+		{
+			drainAmmo(4f);
+		}
+		else if (!(state is ArmoredARollEnterState) && !(state is ArmoredARollExitState))
+		{
+			rechargeAmmo(2f);
+		}
 		if (aiBehavior == MaverickAIBehavior.Control)
 		{
 			if (state is MIdle || state is MRun)
@@ -76,8 +80,9 @@ public class ArmoredArmadillo : Maverick
 				{
 					changeState(new ArmoredAGuardState());
 				}
-				else if (base.input.isPressed("dash", player) && rollCooldown == 0f)
+				else if (base.input.isPressed("dash", player) && ammo > 8f)
 				{
+					deductAmmo(8);
 					changeState(new ArmoredARollEnterState());
 				}
 			}
@@ -157,12 +162,12 @@ public class ArmoredArmadillo : Maverick
 		return shootState;
 	}
 
-	public override void onHitboxHit(Collider attackHitbox, CollideData collideData)
+	public override Projectile getProjFromHitbox(Collider hitbox, Point centerPoint)
 	{
-		IDamagable damagable = collideData.gameObject as IDamagable;
-		if (sprite.name.EndsWith("roll") && damagable != null && damagable.canBeDamaged(player.alliance, player.id, null))
+		if (sprite.name.Contains("roll"))
 		{
-			rollWeapon.applyDamage(damagable, weakness: false, this, 230, hasNoArmor() ? 2 : 3);
+			return new GenericMeleeProj(rollWeapon, centerPoint, ProjIds.ArmoredARoll, player, hasNoArmor() ? 2 : 3);
 		}
+		return null;
 	}
 }

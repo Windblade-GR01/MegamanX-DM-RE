@@ -27,6 +27,12 @@ public class MDie : MaverickState
 			maverick.visible = false;
 			new VelGDeathAnim(deathPos, maverick.xDir, base.player, base.player.getNextActorNetId(), sendRpc: true);
 		}
+		else if (maverick is FakeZero)
+		{
+			maverick.visible = false;
+			Anim.createGibEffect("fakezero_piece", maverick.getCenterPos(), base.player, GibPattern.SemiCircle, 100f, 200f, 0f, 25f, sendRpc: true);
+			maverick.playSound("explosion", forcePlay: false, sendRpc: true);
+		}
 		if (isEnvDeath)
 		{
 			maverick.lastGroundedPos = null;
@@ -45,14 +51,18 @@ public class MDie : MaverickState
 		{
 			maxTime = 0.5f;
 		}
+		else if (maverick is FakeZero)
+		{
+			maxTime = 0f;
+		}
 		if (!(stateTime > maxTime) || once)
 		{
 			return;
 		}
 		once = true;
-		if (!(maverick is Velguarder))
+		if (!(maverick is Velguarder) && !(maverick is FakeZero))
 		{
-			ExplodeDieEffect dieEffect = ExplodeDieEffect.createFromActor(maverick.player, maverick, 20, 5.5f, isMaverick: true);
+			ExplodeDieEffect dieEffect = ExplodeDieEffect.createFromActor(maverick.player, maverick, 20, 5.5f, isMaverick: true, maverick.pos);
 			Global.level.addEffect(dieEffect);
 		}
 		if (base.player.maverick1v1.HasValue)

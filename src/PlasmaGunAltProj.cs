@@ -19,11 +19,11 @@ public class PlasmaGunAltProj : Projectile
 	public PlasmaGunAltProj(Weapon weapon, Point pos, Point cursorPos, int xDir, Player player, ushort netProjId, bool sendRpc = false)
 		: base(weapon, pos, xDir, 0f, 1f, player, "plasmagun_alt_proj", 1, 0.25f, netProjId, player.ownedByLocalPlayer)
 	{
-		projId = 201;
+		projId = 202;
 		Character character = player.character;
 		if (character != null && character.isWhiteAxl())
 		{
-			projId = 202;
+			projId = 203;
 		}
 		destroyOnHit = false;
 		shouldVortexSuck = false;

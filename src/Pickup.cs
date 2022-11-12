@@ -47,7 +47,7 @@ public class Pickup : Actor
 					destroySelf(null, null, rpc: false, doRpcEvenIfNotOwned: true);
 				}
 			}
-			else if (pickupType == PickupType.Ammo && (chr.player.isZero || chr.player.isVile || (chr.player.weapon != null && !(chr.player.weapon.ammo >= chr.player.weapon.maxAmmo))) && (!chr.player.isVile || !(chr.player.vileAmmo >= chr.player.vileMaxAmmo)))
+			else if (pickupType == PickupType.Ammo && (chr.player.isZero || chr.player.isVile || chr.player.isSigma || (chr.player.weapon != null && !(chr.player.weapon.ammo >= chr.player.weapon.maxAmmo))) && (!chr.player.isVile || !(chr.player.vileAmmo >= chr.player.vileMaxAmmo)) && !chr.isHyperSigmaBS.getValue() && (!chr.player.isSigma || !(chr.player.sigmaAmmo >= chr.player.sigmaMaxAmmo)))
 			{
 				chr.addAmmo(healAmount);
 				destroySelf(null, null, rpc: false, doRpcEvenIfNotOwned: true);
@@ -82,10 +82,18 @@ public class Pickup : Actor
 				_ = 1;
 			}
 		}
-		else if (other.gameObject is Maverick maverick && maverick.ownedByLocalPlayer && pickupType == PickupType.Health && (maverick.health < maverick.maxHealth || maverick.netOwner.hasSubtankCapacity()))
+		else if (other.gameObject is Maverick maverick && maverick.ownedByLocalPlayer)
 		{
-			maverick.addHealth(healAmount, fillSubtank: true);
-			destroySelf(null, null, rpc: false, doRpcEvenIfNotOwned: true);
+			if (pickupType == PickupType.Health && (maverick.health < maverick.maxHealth || maverick.netOwner.hasSubtankCapacity()))
+			{
+				maverick.addHealth(healAmount, fillSubtank: true);
+				destroySelf(null, null, rpc: false, doRpcEvenIfNotOwned: true);
+			}
+			else if (pickupType == PickupType.Ammo && maverick.ammo < maverick.maxAmmo)
+			{
+				maverick.addAmmo(healAmount);
+				destroySelf(null, null, rpc: false, doRpcEvenIfNotOwned: true);
+			}
 		}
 	}
 }

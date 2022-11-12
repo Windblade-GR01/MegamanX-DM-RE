@@ -25,10 +25,12 @@ public class BoomerangProjCharged : Projectile
 	{
 		projId = 22;
 		maxTime = 1.2f;
+		customAngleRendering = true;
 		base.angle = angle;
 		this.type = type;
 		shouldShieldBlock = false;
 		this.twin = twin;
+		destroyOnHit = false;
 		if (lerpToPos.HasValue)
 		{
 			lerpOffset = lerpToPos.Value.subtract(pos);

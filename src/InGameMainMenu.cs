@@ -22,6 +22,8 @@ public class InGameMainMenu : IMainMenu
 
 	public const float startX = 92f;
 
+	public Player mainPlayer => Global.level.mainPlayer;
+
 	public void update()
 	{
 		Helpers.menuUpDown(ref selectY, 0, 6);
@@ -31,19 +33,19 @@ public class InGameMainMenu : IMainMenu
 			{
 				if (!isSelWepDisabled())
 				{
-					if (Global.level.mainPlayer.newCharNum == 4)
+					if (Global.level.mainPlayer.realCharNum == 4)
 					{
 						Menu.change(new SelectSigmaWeaponMenu(this, inGame: true));
 					}
-					else if (Global.level.mainPlayer.newCharNum == 3)
+					else if (Global.level.mainPlayer.realCharNum == 3)
 					{
 						Menu.change(new SelectAxlWeaponMenu(this, inGame: true));
 					}
-					else if (Global.level.mainPlayer.newCharNum == 2)
+					else if (Global.level.mainPlayer.realCharNum == 2)
 					{
 						Menu.change(new SelectVileWeaponMenu(this, inGame: true));
 					}
-					else if (Global.level.mainPlayer.newCharNum == 1)
+					else if (Global.level.mainPlayer.realCharNum == 1)
 					{
 						Menu.change(new SelectZeroWeaponMenu(this, inGame: true));
 					}
@@ -59,30 +61,22 @@ public class InGameMainMenu : IMainMenu
 				{
 					return;
 				}
-				if (Global.level.mainPlayer.newCharNum == 0 || Global.level.mainPlayer.newCharNum == 2)
+				if (Global.level.mainPlayer.realCharNum == 0 || Global.level.mainPlayer.realCharNum == 2)
 				{
-					if (UpgradeMenu.onUpgradeMenu)
+					if (UpgradeMenu.onUpgradeMenu && !Global.level.server.disableHtSt)
 					{
 						Menu.change(new UpgradeMenu(this));
 					}
-					else if (Global.level.mainPlayer.newCharNum == 0)
+					else if (Global.level.mainPlayer.realCharNum == 0)
 					{
-						if (!Global.level.mainPlayer.canUpgradeXArmor())
-						{
-							UpgradeMenu.onUpgradeMenu = true;
-							Menu.change(new UpgradeMenu(this));
-						}
-						else
-						{
-							Menu.change(new UpgradeArmorMenu(this));
-						}
+						Menu.change(new UpgradeArmorMenu(this));
 					}
-					else if (Global.level.mainPlayer.newCharNum == 2)
+					else if (Global.level.mainPlayer.realCharNum == 2)
 					{
 						Menu.change(new SelectVileArmorMenu(this));
 					}
 				}
-				else
+				else if (!Global.level.server.disableHtSt)
 				{
 					Menu.change(new UpgradeMenu(this));
 				}
@@ -137,6 +131,22 @@ public class InGameMainMenu : IMainMenu
 		if (Global.level.is1v1())
 		{
 			return true;
+		}
+		if (mainPlayer.realCharNum == 2)
+		{
+			return false;
+		}
+		if (Global.level.server.disableHtSt)
+		{
+			if (mainPlayer.realCharNum != 0)
+			{
+				return Global.level.server.disableHtSt;
+			}
+			if (mainPlayer.canUpgradeXArmor())
+			{
+				return false;
+			}
+			return Global.level.server.disableHtSt;
 		}
 		return false;
 	}
@@ -196,44 +206,5 @@ public class InGameMainMenu : IMainMenu
 		selected = selectY == 6;
 		Helpers.drawTextStd(TCat.Option, "Leave Match", 92f, y7, Alignment.Left, outline: true, 36u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected);
 		Helpers.drawTextStd(TCat.BotHelp, "[X]: Choose, [ESC]: Cancel", Global.halfScreenW, 200f, Alignment.Center, outline: true, 24u);
-	}
-
-	public bool isNonDisguisedX()
-	{
-		if (Global.level.mainPlayer.isDead || !Global.level.mainPlayer.isX || Global.level.mainPlayer.isDisguisedAxl)
-		{
-			if (Global.level.mainPlayer.isDead)
-			{
-				return Global.level.mainPlayer.newCharNum == 0;
-			}
-			return false;
-		}
-		return true;
-	}
-
-	public bool isNonDisguisedAxl()
-	{
-		if (Global.level.mainPlayer.isDead || !Global.level.mainPlayer.isAxl || Global.level.mainPlayer.isDisguisedAxl)
-		{
-			if (Global.level.mainPlayer.isDead)
-			{
-				return Global.level.mainPlayer.newCharNum == 3;
-			}
-			return false;
-		}
-		return true;
-	}
-
-	public bool isNonDisguisedVile()
-	{
-		if (Global.level.mainPlayer.isDead || !Global.level.mainPlayer.isVile || Global.level.mainPlayer.isDisguisedAxl)
-		{
-			if (Global.level.mainPlayer.isDead)
-			{
-				return Global.level.mainPlayer.newCharNum == 2;
-			}
-			return false;
-		}
-		return true;
 	}
 }

@@ -51,6 +51,18 @@ public class ChargeEffect
 		active = false;
 	}
 
+	public void reset()
+	{
+		chargeParts[0].time = 0f;
+		chargeParts[1].time = 3f;
+		chargeParts[2].time = 0f;
+		chargeParts[3].time = 1.5f;
+		chargeParts[4].time = -1.5f;
+		chargeParts[5].time = -3f;
+		chargeParts[6].time = -1.5f;
+		chargeParts[7].time = -1.5f;
+	}
+
 	public void update(float chargeLevel)
 	{
 		active = true;

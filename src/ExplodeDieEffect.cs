@@ -36,9 +36,9 @@ public class ExplodeDieEffect : Effect
 		}
 	}
 
-	public static ExplodeDieEffect createFromActor(Player owner, Actor actor, int radius, float maxTime, bool isMaverick)
+	public static ExplodeDieEffect createFromActor(Player owner, Actor actor, int radius, float maxTime, bool isMaverick, Point? overrideCenterPos = null)
 	{
-		return new ExplodeDieEffect(owner, actor.getCenterPos(), actor.pos, actor.sprite.name, actor.xDir, actor.zIndex, isExploderVisible: true, radius, maxTime, isMaverick);
+		return new ExplodeDieEffect(owner, overrideCenterPos ?? actor.getCenterPos(), actor.pos, actor.sprite.name, actor.xDir, actor.zIndex, isExploderVisible: true, radius, maxTime, isMaverick);
 	}
 
 	public override void update()
@@ -76,6 +76,11 @@ public class ExplodeDieEffect : Effect
 				exploder.playSound("explosion", forcePlay: false, sendRpc: true);
 			}
 		}
+	}
+
+	public void changeSprite(string newSprite)
+	{
+		exploder?.changeSprite(newSprite, resetFrame: true);
 	}
 
 	public override void destroySelf()

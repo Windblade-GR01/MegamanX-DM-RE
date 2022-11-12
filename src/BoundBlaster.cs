@@ -27,7 +27,7 @@ public class BoundBlaster : AxlWeapon
 	{
 		if (chargeLevel == 0)
 		{
-			return 0.5f;
+			return 1f;
 		}
 		if (altFire == 0)
 		{

@@ -45,6 +45,10 @@ public class WolfSigmaHand : Actor, IDamagable
 
 	public const float maxDistFromHeadY = 596f;
 
+	public float offScreenTime;
+
+	public float maxOffscreenTime = 16f;
+
 	public WolfSigmaHandWall wall;
 
 	public WolfSigmaHandWeapon weapon;
@@ -80,8 +84,8 @@ public class WolfSigmaHand : Actor, IDamagable
 		this.isLeft = isLeft;
 		base.frameSpeed = 0f;
 		fadeinShader = new WolfSigmaFadeInShader();
-		useHitboxes = true;
 		startMoving = true;
+		useFrameProjs = true;
 		netOwner = player;
 		netActorCreateId = NetActorCreateId.WolfSigmaHand;
 		if (rpc)
@@ -112,6 +116,22 @@ public class WolfSigmaHand : Actor, IDamagable
 		if (!ownedByLocalPlayer || !startMoving)
 		{
 			return;
+		}
+		if (pos.distanceTo(owner.character.getCenterPos()) > 298f)
+		{
+			offScreenTime += Global.spf;
+			if (offScreenTime > maxOffscreenTime)
+			{
+				offScreenTime = maxOffscreenTime;
+			}
+		}
+		else if (offScreenTime < maxOffscreenTime)
+		{
+			offScreenTime -= Global.spf * 2.5f;
+			if (offScreenTime < 0f)
+			{
+				offScreenTime = 0f;
+			}
 		}
 		if (lungeTime > 0f)
 		{
@@ -156,8 +176,8 @@ public class WolfSigmaHand : Actor, IDamagable
 			{
 				playSound("sparkmSpark", forcePlay: false, sendRpc: true);
 				beamShot = true;
-				new WolfSigmaBeam(new WolfSigmaBeamWeapon(), pos.addxy(0f, -10f), 1, -1, owner, owner.getNextActorNetId(), rpc: true);
-				new WolfSigmaBeam(new WolfSigmaBeamWeapon(), pos.addxy(0f, 10f), 1, 1, owner, owner.getNextActorNetId(), rpc: true);
+				new WolfSigmaBeam(new WolfSigmaBeamWeapon(), pos.addxy(0f, -10f), 1, -1, 0, owner, owner.getNextActorNetId(), rpc: true);
+				new WolfSigmaBeam(new WolfSigmaBeamWeapon(), pos.addxy(0f, 10f), 1, 1, 0, owner, owner.getNextActorNetId(), rpc: true);
 			}
 			if (beamTime > 1f)
 			{
@@ -168,7 +188,7 @@ public class WolfSigmaHand : Actor, IDamagable
 				beamLetGo = false;
 			}
 		}
-		else if (isControlling)
+		else if (isControlling && offScreenTime < maxOffscreenTime)
 		{
 			if (owner.input.isPressed("shoot", owner))
 			{
@@ -239,6 +259,7 @@ public class WolfSigmaHand : Actor, IDamagable
 				changePos(origPos);
 				movedOnce = false;
 				moveAngle = 0f;
+				offScreenTime = 0f;
 			}
 		}
 		else
@@ -253,11 +274,20 @@ public class WolfSigmaHand : Actor, IDamagable
 		}
 	}
 
-	public override void onHitboxHit(Collider attackHitbox, CollideData collideData)
+	public override Projectile getProjFromHitbox(Collider hitbox, Point centerPoint)
 	{
-		if (collideData.gameObject is IDamagable damagable && damagable.canBeDamaged(owner.alliance, owner.id, null) && canHandDamage())
+		return new GenericMeleeProj(weapon ?? new WolfSigmaHandWeapon(owner, this), centerPoint, ProjIds.SigmaHand, owner);
+	}
+
+	public override void updateProjFromHitbox(Projectile proj)
+	{
+		if (canHandDamage())
 		{
-			(weapon ?? new WolfSigmaHandWeapon(owner, this)).applyDamage(damagable, weakness: false, this, 219);
+			proj.damager.damage = weapon.damager.damage;
+		}
+		else
+		{
+			proj.damager.damage = 0f;
 		}
 	}
 
@@ -307,7 +337,7 @@ public class WolfSigmaHand : Actor, IDamagable
 		return false;
 	}
 
-	public void heal(float healAmount, bool allowStacking = true)
+	public void heal(Player healer, float healAmount, bool allowStacking = true, bool drawHealText = false)
 	{
 	}
 
@@ -316,7 +346,16 @@ public class WolfSigmaHand : Actor, IDamagable
 		base.render(x, y);
 		if (isControlling)
 		{
-			Global.sprites["cursorchar"].draw(0, pos.x + x, pos.y + y - 20f, 1, 1, null, 1f, 1f, 1f, 1000000L);
+			Global.sprites["cursorchar"].draw(0, pos.x + x, pos.y + y - 25f, 1, 1, null, 1f, 1f, 1f, 1000000L);
+		}
+		if (offScreenTime > 0f)
+		{
+			float width = Helpers.progress(offScreenTime, maxOffscreenTime) * 30f;
+			float offY = -15f;
+			Point topLeft = new Point(pos.x - 16f, pos.y - 5f + offY);
+			Point botRight = new Point(pos.x + 16f, pos.y + offY);
+			DrawWrappers.DrawRect(topLeft.x, topLeft.y, botRight.x, botRight.y, filled: true, Color.Black, 0f, 999999L, isWorldPos: true, Color.White);
+			DrawWrappers.DrawRect(topLeft.x + 1f, topLeft.y + 1f, topLeft.x + 1f + width, botRight.y - 1f, filled: true, Color.Yellow, 0f, 999999L);
 		}
 	}
 }

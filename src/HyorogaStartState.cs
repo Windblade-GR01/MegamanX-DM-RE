@@ -7,6 +7,24 @@ public class HyorogaStartState : CharState
 	{
 	}
 
+	public override void update()
+	{
+		base.update();
+		if (character.sprite.name == "zero_hyoroga_rise")
+		{
+			if (character.deltaPos.isCloseToZero())
+			{
+				character.changeSprite("zero_hyoroga_start", resetFrame: true);
+				character.gravityModifier = -1f;
+				character.useGravity = true;
+			}
+		}
+		else if (character.sprite.name == "zero_hyoroga_start" && character.isAnimOver())
+		{
+			character.changeState(new HyorogaState(), forceChange: true);
+		}
+	}
+
 	public override void onEnter(CharState oldState)
 	{
 		base.onEnter(oldState);
@@ -21,24 +39,5 @@ public class HyorogaStartState : CharState
 		character.useGravity = true;
 		character.gravityModifier = 1f;
 		base.onExit(newState);
-	}
-
-	public override void update()
-	{
-		base.update();
-		if (character.sprite.name == "zero_hyoroga_rise")
-		{
-			CollideData collideData = Global.level.checkCollisionActor(character, 0f, -1f);
-			if (collideData != null && collideData.isCeilingHit())
-			{
-				character.changeSprite("zero_hyoroga_start", resetFrame: true);
-				character.gravityModifier = -1f;
-				character.useGravity = true;
-			}
-		}
-		else if (character.sprite.name == "zero_hyoroga_start" && character.isAnimOver())
-		{
-			character.changeState(new HyorogaState(), forceChange: true);
-		}
 	}
 }

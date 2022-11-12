@@ -17,14 +17,4 @@ public class SparkMPunchState : MaverickState
 			maverick.changeState(new MIdle());
 		}
 	}
-
-	public override void onEnter(MaverickState oldState)
-	{
-		base.onEnter(oldState);
-	}
-
-	public override void onExit(MaverickState newState)
-	{
-		base.onExit(newState);
-	}
 }

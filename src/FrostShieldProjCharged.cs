@@ -8,7 +8,7 @@ public class FrostShieldProjCharged : Projectile
 		: base(weapon, pos, xDir, 300f, 2f, player, "frostshield_charged_start", 26, 1f, netProjId, player.ownedByLocalPlayer)
 	{
 		maxTime = 5f;
-		projId = 66;
+		projId = 67;
 		destroyOnHit = false;
 		shouldVortexSuck = false;
 		character = player.character;

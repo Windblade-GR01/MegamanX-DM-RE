@@ -102,6 +102,13 @@ public class Server
 	[ProtoMember(29)]
 	public string ip;
 
+	[ProtoMember(30)]
+	public bool disableHtSt;
+
+	public int redScore;
+
+	public int blueScore;
+
 	public int nonSpecPlayerCountOnStart;
 
 	public const byte sendStringRPCByte = 0;
@@ -146,7 +153,7 @@ public class Server
 	{
 	}
 
-	public Server(decimal gameVersion, Region region, string name, string level, string shortLevelName, string gameMode, int playTo, int botCount, int maxPlayers, int timeLimit, bool fixedCamera, bool hidden, NetcodeModel netcodeModel, int netcodeModelPing, bool isLAN, bool mirrored, bool useLoadout, string gameChecksum, string customMapChecksum, string customMapUrl, ExtraCpuCharData extra1v1CpuCharData, CustomMatchSettings customMatchSettings)
+	public Server(decimal gameVersion, Region region, string name, string level, string shortLevelName, string gameMode, int playTo, int botCount, int maxPlayers, int timeLimit, bool fixedCamera, bool hidden, NetcodeModel netcodeModel, int netcodeModelPing, bool isLAN, bool mirrored, bool useLoadout, string gameChecksum, string customMapChecksum, string customMapUrl, ExtraCpuCharData extra1v1CpuCharData, CustomMatchSettings customMatchSettings, bool disableHtSt)
 	{
 		this.gameVersion = gameVersion;
 		this.region = region;
@@ -170,6 +177,7 @@ public class Server
 		this.customMapUrl = customMapUrl;
 		extraCpuCharData = extra1v1CpuCharData;
 		this.customMatchSettings = customMatchSettings;
+		this.disableHtSt = disableHtSt;
 		players = new List<ServerPlayer>();
 		port = getNextAvailablePort();
 	}
@@ -286,6 +294,14 @@ public class Server
 				else if (Global.debug)
 				{
 					serverPlayer.alliance = 0;
+				}
+				else if (redScore > blueScore)
+				{
+					serverPlayer.alliance = 0;
+				}
+				else if (redScore < blueScore)
+				{
+					serverPlayer.alliance = 1;
 				}
 				else
 				{
@@ -830,6 +846,11 @@ public class Server
 						addWeaponKillStat(projId, weaponIndex);
 					}
 				}
+			}
+			if ((gameMode == "ctf" || gameMode == "team deathmatch") && rpcIndexByte == RPC.templates.IndexOf(RPC.syncTeamScores))
+			{
+				redScore = bytes[0];
+				blueScore = bytes[1];
 			}
 		}
 		else

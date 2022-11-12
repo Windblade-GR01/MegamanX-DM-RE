@@ -39,9 +39,8 @@ public class SpiralMagnumProj : Projectile
 		reflectable = false;
 		vel.x = bulletDir.x * 1000f;
 		vel.y = bulletDir.y * 1000f;
-		pixelPerfectRotation = true;
 		base.angle = bulletDir.angle;
-		projId = 193;
+		projId = 194;
 		this.player = player;
 		this.headshotChar = headshotChar;
 		isHyper = player.character?.isWhiteAxl() ?? false;
@@ -54,7 +53,7 @@ public class SpiralMagnumProj : Projectile
 		}
 		if (isScoped)
 		{
-			projId = 194;
+			projId = 195;
 			maxDist = player.adjustedZoomRange;
 			dist = jumpDist;
 			damager.damage += MathF.Round(6f * player.character.zoomCharge);
@@ -237,7 +236,7 @@ public class SpiralMagnumProj : Projectile
 			}
 			if (damageChanged)
 			{
-				sendChangeDamageRpc();
+				updateDamager();
 			}
 			if (powerDecrements > 2)
 			{

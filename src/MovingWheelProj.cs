@@ -15,7 +15,7 @@ public class MovingWheelProj : Projectile
 	public MovingWheelProj(Weapon weapon, Point pos, int xDir, Player player, ushort netProjId, bool rpc = false)
 		: base(weapon, pos, xDir, 0f, 3f, player, "movingwheel_proj", 26, 1f, netProjId, player.ownedByLocalPlayer)
 	{
-		projId = 199;
+		projId = 200;
 		Character character = player.character;
 		if (character != null && character.isWhiteAxl())
 		{
@@ -30,7 +30,6 @@ public class MovingWheelProj : Projectile
 		destroyOnHit = true;
 		xScale = 0.75f;
 		yScale = 0.75f;
-		pixelPerfectRotation = true;
 		base.angle = 0f;
 		if (rpc)
 		{
@@ -53,7 +52,7 @@ public class MovingWheelProj : Projectile
 				damager.damage = 1f;
 				damager.flinch = 0;
 			}
-			sendChangeDamageRpc();
+			updateDamager();
 			_ = hitCount;
 			_ = 3;
 		}
@@ -81,7 +80,7 @@ public class MovingWheelProj : Projectile
 				destroyOnHit = false;
 				maxTime = startMaxTime;
 				speed = 250f;
-				sendChangeDamageRpc();
+				updateDamager();
 			}
 		}
 		if (started != 1)

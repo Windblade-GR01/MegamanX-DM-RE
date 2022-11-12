@@ -19,7 +19,6 @@ public enum RPCToggleType
 	SetWhiteAxl,
 	ReviveVile,
 	ReviveX,
-	ReviveSigma,
 	StartRev,
 	StopRev
 }

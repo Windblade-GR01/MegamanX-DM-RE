@@ -11,7 +11,6 @@ public class SparkMandrill : Maverick
 	public SparkMandrill(Player player, Point pos, Point destPos, int xDir, ushort? netId, bool ownedByLocalPlayer, bool sendRpc = false)
 		: base(player, pos, destPos, xDir, netId, ownedByLocalPlayer)
 	{
-		useHitboxes = true;
 		isHeavy = true;
 		punchWeapon = new SparkMPunchWeapon(player);
 		sparkWeapon = new SparkMSparkWeapon(player);
@@ -56,7 +55,7 @@ public class SparkMandrill : Maverick
 		else if ((state is MJump || state is MFall) && base.input.isHeld("up", player))
 		{
 			CollideData hit = Global.level.checkCollisionActor(this, 0f, -15f);
-			if (vel.y < 0f && hit != null)
+			if (vel.y < 0f && hit?.gameObject is Wall wall && !wall.topWall)
 			{
 				changeState(new SparkMClimbState(hit.getHitPointSafe()));
 			}
@@ -98,18 +97,17 @@ public class SparkMandrill : Maverick
 		}.GetRandomItem();
 	}
 
-	public override void onHitboxHit(Collider attackHitbox, CollideData collideData)
+	public override Projectile getProjFromHitbox(Collider hitbox, Point centerPoint)
 	{
-		IDamagable damagable = collideData.gameObject as IDamagable;
-		if (sprite.name.Contains("punch") && damagable != null && damagable.canBeDamaged(player.alliance, player.id, null))
+		if (sprite.name.Contains("punch"))
 		{
-			punchWeapon.applyDamage(damagable, weakness: false, this, 226);
+			return new GenericMeleeProj(punchWeapon, centerPoint, ProjIds.SparkMPunch, player);
 		}
-		if (sprite.name.Contains("shoot") && damagable != null && damagable.canBeDamaged(player.alliance, player.id, null))
+		if (sprite.name.Contains("shoot"))
 		{
-			sparkWeapon.applyDamage(damagable, weakness: false, this, 228);
+			return new GenericMeleeProj(sparkWeapon, centerPoint, ProjIds.SparkMSpark, player);
 		}
-		if (sprite.name.Contains("fall") && damagable != null && damagable.canBeDamaged(player.alliance, player.id, null))
+		if (sprite.name.Contains("fall"))
 		{
 			float damagePercent = 0f;
 			if (deltaPos.y > 100f * Global.spf)
@@ -126,8 +124,9 @@ public class SparkMandrill : Maverick
 			}
 			if (damagePercent > 0f)
 			{
-				stompWeapon.applyDamage(damagable, weakness: false, this, 227, stompWeapon.damager.damage * damagePercent);
+				return new GenericMeleeProj(stompWeapon, centerPoint, ProjIds.SparkMStomp, player, stompWeapon.damager.damage * damagePercent);
 			}
 		}
+		return null;
 	}
 }

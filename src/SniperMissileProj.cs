@@ -32,8 +32,7 @@ public class SniperMissileProj : Projectile, IDamagable
 		}
 		vel.x = bulletDir.x * speed;
 		vel.y = bulletDir.y * speed;
-		projId = 195;
-		pixelPerfectRotation = true;
+		projId = 196;
 		xScale = 0.75f;
 		yScale = 0.75f;
 		blinkTime = maxBlinkTime;
@@ -177,7 +176,7 @@ public class SniperMissileProj : Projectile, IDamagable
 		return base.owner.alliance == healerAlliance;
 	}
 
-	public void heal(float healAmount, bool allowStacking = true)
+	public void heal(Player healer, float healAmount, bool allowStacking = true, bool drawHealText = false)
 	{
 		health += healAmount;
 		if (health > maxHealth)

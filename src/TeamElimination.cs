@@ -25,16 +25,16 @@ public class TeamElimination : GameMode
 			draw1v1TopHUD();
 			return;
 		}
-		List<Player> list = level.players.Where((Player p) => !p.isSpectator && p.deaths < playingTo && p.alliance == 1).ToList();
+		List<Player> redPlayersStillAlive = level.players.Where((Player p) => !p.isSpectator && p.deaths < playingTo && p.alliance == 1).ToList();
 		List<Player> bluePlayersStillAlive = level.players.Where((Player p) => !p.isSpectator && p.deaths < playingTo && p.alliance == 0).ToList();
 		Helpers.drawTextStd(TCat.HUD, "Lives: " + (playingTo - level.mainPlayer.deaths), 5f, 5f, Alignment.Left, outline: true, 32u);
 		Helpers.drawTextStd(TCat.HUD, "Alive: ", 5f, 15f, Alignment.Left, outline: true, 32u);
-		string textStr = list.Count.ToString();
+		string textStr = redPlayersStillAlive.Count.ToString();
 		Color? outlineColor = Helpers.DarkRed;
-		Helpers.drawTextStd(textStr, 62f, 15f, Alignment.Left, outline: true, 32u, null, outlineColor);
+		Helpers.drawTextStd(TCat.HUDColored, textStr, 62f, 15f, Alignment.Left, outline: true, 32u, null, outlineColor);
 		string textStr2 = "/" + bluePlayersStillAlive.Count;
 		outlineColor = Helpers.DarkBlue;
-		Helpers.drawTextStd(textStr2, 70f, 15f, Alignment.Left, outline: true, 32u, null, outlineColor);
+		Helpers.drawTextStd(TCat.HUDColored, textStr2, 70f, 15f, Alignment.Left, outline: true, 32u, null, outlineColor);
 		if (virusStarted != 1)
 		{
 			drawTimeIfSet(40);

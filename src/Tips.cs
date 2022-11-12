@@ -130,8 +130,9 @@ public class Tips
 		new string[2] { "As Sigma, you can aim your energy balls with", "the arrow keys." },
 		new string[2] { "As Sigma, press DOWN to guard and deflect", "projectiles and beam saber attacks." },
 		new string[3] { "As Sigma, control your Mavericks in various ways", "by changing the Command Mode in the loadout menu.", "Some are more useful in certain situations." },
-		new string[2] { "As Sigma, you can play as Mavericks directly", "by using the \"Tag-Team\" Command Mode." },
+		new string[2] { "As Sigma, you can play as Mavericks directly", "by using the \"Tag Team\" Command Mode." },
 		new string[2] { "As Chill Penguin, activate blizzards", "by pressing SPECIAL when near a ceiling." },
+		new string[3] { "As Chill Penguin, destroy your own statues", "by holding TAUNT and pressing UP or DOWN, or", "LEFT / RIGHT to break left / right statue." },
 		new string[2] { "As Spark Mandrill, climb ceilings", "by pressing UP when near a ceiling." },
 		new string[2] { "As Armored Armadillo, hold JUMP when hitting", "a wall when using Rolling Shield to gain height." },
 		new string[2] { "As Launch Octopus, the whirpool attack can only", "be used a minimum distance above the ground." },
@@ -145,7 +146,10 @@ public class Tips
 		new string[2] { "Velguarder is the only Maverick that", "can climb walls." },
 		new string[3] { "Wolf Sigma cannot be activated in certain spots,", "such as too close to a map boundary or next to", "another Wolf Sigma." },
 		new string[3] { "Chill Penguin is highly effective underwater", "as his weakness, the Fire Wave, does not work", "in that environment." },
-		new string[3] { "As Summoner or Striker Sigma, you can change", "the first attack the summoned Maverick does", "by pressing SPECIAL or ATTACK+SPECIAL." }
+		new string[3] { "As Summoner or Striker Sigma, you can change", "the first attack the summoned Maverick does", "by pressing SPECIAL or ATTACK+SPECIAL." },
+		new string[3] { "As Viral Sigma, possess foes by holding JUMP", "when near them to take control of them!", "Note: ATTACK and SPECIAL will be disabled." },
+		new string[3] { "As Viral Sigma, when possessing an enemy, you", "can stop possessing by pressing ATTACK or", "SPECIAL, to save yourself if they fall in a pit." },
+		new string[3] { "As Viral Sigma, when possessing an enemy,", "have them run into your own Mechaniloids", "for maximum damage!" }
 	};
 
 	public static List<string[]> tipsPool = new List<string[]>

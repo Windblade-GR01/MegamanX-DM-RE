@@ -78,7 +78,7 @@ public class RideArmor : Actor, IDamagable
 		health = maxHealth;
 		this.neutralId = neutralId;
 		changeState(new RADeactive(""));
-		useHitboxes = true;
+		useFrameProjs = true;
 		splashable = true;
 		Global.level.addGameObject(this);
 		spriteToCollider["deact*"] = getLowCollider();
@@ -94,11 +94,11 @@ public class RideArmor : Actor, IDamagable
 	{
 		if (raNum == 2)
 		{
-			maxHealth = 24f + Helpers.clampMax(netOwner.heartTanks * netOwner.getHeartTankModifier(), 8f);
+			maxHealth = 32f;
 		}
 		else if (raNum == 3)
 		{
-			maxHealth = 24f + Helpers.clampMax(netOwner.heartTanks * netOwner.getHeartTankModifier(), 8f);
+			maxHealth = 32f;
 		}
 		else
 		{
@@ -120,6 +120,7 @@ public class RideArmor : Actor, IDamagable
 	public override void render(float x, float y)
 	{
 		base.render(x, y);
+		renderDamageText(35f);
 		if (player == null || !player.isMainPlayer || !(flyTime > 0f))
 		{
 			return;
@@ -553,56 +554,54 @@ public class RideArmor : Actor, IDamagable
 		putCharInRideArmor(chr);
 	}
 
-	public override void onHitboxHit(Collider attackHitbox, CollideData collideData)
+	public override Projectile getProjFromHitbox(Collider hitbox, Point centerPoint)
 	{
-		if (player == null || !(collideData?.gameObject is IDamagable damagable) || !damagable.canBeDamaged(player.alliance, player.id, null))
-		{
-			return;
-		}
+		Projectile proj = null;
 		if (sprite.name.Contains("attack"))
 		{
 			if (raNum == 0)
 			{
-				player.mechPunchWeapon.applyDamage(damagable, weakness: false, this, 140);
+				proj = new GenericMeleeProj(player.mechPunchWeapon, centerPoint, ProjIds.MechPunch, player);
 			}
 			else if (raNum == 1)
 			{
-				player.mechKPunchWeapon.applyDamage(damagable, weakness: false, this, 140);
+				proj = new GenericMeleeProj(player.mechKPunchWeapon, centerPoint, ProjIds.MechPunch, player);
 			}
 			else if (raNum == 4)
 			{
-				player.mechGPunchWeapon.applyDamage(damagable, weakness: false, this, 140);
+				proj = new GenericMeleeProj(player.mechGPunchWeapon, centerPoint, ProjIds.MechPunch, player);
 			}
 		}
 		else if (sprite.name.Contains("charge"))
 		{
-			new MechChainChargeWeapon(player).applyDamage(damagable, weakness: false, this, 147);
+			proj = new GenericMeleeProj(new MechChainChargeWeapon(player), centerPoint, ProjIds.MechChain, player);
 		}
-		else if (attackHitbox.flag == 3 && (sprite.name.EndsWith("fall") || sprite.name.EndsWith("groundpound") || sprite.name.EndsWith("hover")) && deltaPos.y > 150f * Global.spf && character != null && !character.isInvulnBS.getValue())
+		else if (hitbox.flag == 3 && (sprite.name.EndsWith("fall") || sprite.name.EndsWith("groundpound") || sprite.name.EndsWith("hover")) && deltaPos.y > 150f * Global.spf && character != null && !character.isInvulnBS.getValue())
 		{
 			float? overrideDamage = (sprite.name.EndsWith("groundpound") ? new float?(4f) : null);
-			int overrideProjId = (sprite.name.EndsWith("groundpound") ? 142 : 141);
+			ProjIds overrideProjId = (sprite.name.EndsWith("groundpound") ? ProjIds.MechFrogGroundPound : ProjIds.MechStomp);
 			if (raNum == 0)
 			{
-				player.mechStompWeapon.applyDamage(damagable, weakness: false, this, 141);
+				proj = new GenericMeleeProj(player.mechStompWeapon, centerPoint, ProjIds.MechStomp, player);
 			}
 			if (raNum == 1)
 			{
-				player.mechKStompWeapon.applyDamage(damagable, weakness: false, this, 141);
+				proj = new GenericMeleeProj(player.mechKStompWeapon, centerPoint, ProjIds.MechStomp, player);
 			}
 			if (raNum == 2)
 			{
-				player.mechHStompWeapon.applyDamage(damagable, weakness: false, this, 141);
+				proj = new GenericMeleeProj(player.mechHStompWeapon, centerPoint, ProjIds.MechStomp, player);
 			}
 			if (raNum == 3)
 			{
-				player.mechFStompWeapon.applyDamage(damagable, weakness: false, this, overrideProjId, overrideDamage);
+				proj = new GenericMeleeProj(player.mechFStompWeapon, centerPoint, overrideProjId, player, overrideDamage);
 			}
 			if (raNum == 4)
 			{
-				player.mechGStompWeapon.applyDamage(damagable, weakness: false, this, 141);
+				proj = new GenericMeleeProj(player.mechGStompWeapon, centerPoint, ProjIds.MechStomp, player);
 			}
 		}
+		return proj;
 	}
 
 	public void putCharInRideArmor(Character chr)
@@ -614,7 +613,7 @@ public class RideArmor : Actor, IDamagable
 		if (!healedOnEnter && raNum == 4 && character.ownedByLocalPlayer && character.vileStartRideArmor == this)
 		{
 			healedOnEnter = true;
-			character.addHealth(character.player.maxHealth);
+			character.fillHealthToMax();
 		}
 	}
 
@@ -642,9 +641,9 @@ public class RideArmor : Actor, IDamagable
 		{
 			return;
 		}
-		if (damage > 0f && owner != null && owner.isMainPlayer)
+		if (damage > 0f && owner != null)
 		{
-			MathF.Clamp(0f, damage, player.maxHealth);
+			addDamageTextHelper(owner, damage, maxHealth, sendRpc: true);
 		}
 		if (goliathHealth > 0f)
 		{
@@ -762,10 +761,11 @@ public class RideArmor : Actor, IDamagable
 		return false;
 	}
 
-	public void heal(float healAmount, bool allowStacking = true)
+	public void heal(Player healer, float healAmount, bool allowStacking = true, bool drawHealText = false)
 	{
 		if (allowStacking || !(this.healAmount > 0f))
 		{
+			commonHealLogic(healer, healAmount, health, maxHealth, drawHealText);
 			this.healAmount = healAmount;
 		}
 	}

@@ -17,7 +17,7 @@ public class MusicWrapper
 
 	public string name;
 
-	public static bool debugLoop;
+	public bool debugLoop;
 
 	private float _volume = 100f;
 

@@ -46,9 +46,9 @@ public class MHurt : MaverickState
 
 	public bool shouldKnockUp()
 	{
-		if (!(maverick is StingChameleon))
+		if (!(maverick is StingChameleon) && !(maverick is Velguarder) && !(maverick is WireSponge))
 		{
-			return maverick is Velguarder;
+			return maverick is ChillPenguin;
 		}
 		return true;
 	}

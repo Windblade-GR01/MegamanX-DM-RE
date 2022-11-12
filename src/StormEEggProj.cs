@@ -5,7 +5,7 @@ public class StormEEggProj : Projectile
 	public StormEEggProj(Weapon weapon, Point pos, int xDir, Player player, ushort netProjId, bool rpc = false)
 		: base(weapon, pos, xDir, 100f, 2f, player, "storme_proj_egg", 0, 0.5f, netProjId, player.ownedByLocalPlayer)
 	{
-		projId = 241;
+		projId = 242;
 		maxTime = 0.75f;
 		useGravity = true;
 		vel.y = -100f;

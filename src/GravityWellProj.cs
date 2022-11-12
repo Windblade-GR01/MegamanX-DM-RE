@@ -23,7 +23,7 @@ public class GravityWellProj : Projectile
 	{
 		maxActiveTime = 2f;
 		maxTime = maxActiveTime + 5f;
-		projId = 64;
+		projId = 65;
 		shouldShieldBlock = false;
 		destroyOnHit = false;
 		velX = 300 * xDir;
@@ -183,7 +183,7 @@ public class GravityWellProj : Projectile
 
 	public void applyDamage(Player owner, int? weaponIndex, float damage, int? projId)
 	{
-		if (projId == 60 || projId == 62)
+		if (projId == 61 || projId == 63)
 		{
 			damage *= 2f;
 		}

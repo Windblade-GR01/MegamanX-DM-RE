@@ -45,7 +45,8 @@ public class RPCCommandGrabPlayer : RPC
 			}
 			if (!isDefenderFavored)
 			{
-				if (Global.level.getActorByNetId(grabberNetId) is StrikeChainProj scp2)
+				Projectile scp2 = Global.level.getActorByNetId(grabberNetId) as Projectile;
+				if (scp2 is StrikeChainProj || scp2 is WSpongeSideChainProj)
 				{
 					victimChar.hook(scp2);
 				}
@@ -134,6 +135,66 @@ public class RPCCommandGrabPlayer : RPC
 			break;
 		case CommandGrabScenario.DeadLiftGrabRelease:
 			victimChar?.releaseDeadLiftGrab();
+			break;
+		case CommandGrabScenario.WheelGGrab:
+			if (!(grabber is WheelGator wheelg) || victimChar == null || victimChar.grabInvulnTime > 0f)
+			{
+				break;
+			}
+			if (!isDefenderFavored)
+			{
+				if (victimChar.ownedByLocalPlayer && !(victimChar.charState is WheelGGrabbed))
+				{
+					victimChar.changeState(new WheelGGrabbed(wheelg), forceChange: true);
+				}
+			}
+			else if (wheelg.ownedByLocalPlayer && wheelg.state is WheelGUpBiteState upBiteState)
+			{
+				upBiteState.victim = victimChar;
+			}
+			break;
+		case CommandGrabScenario.WheelGGrabRelease:
+			victimChar?.releaseWheelGGrab();
+			break;
+		case CommandGrabScenario.FStagGrab:
+			if (!(grabber is FlameStag flameStag) || victimChar == null || victimChar.grabInvulnTime > 0f)
+			{
+				break;
+			}
+			if (!isDefenderFavored)
+			{
+				if (victimChar.ownedByLocalPlayer && !(victimChar.charState is FStagGrabbed))
+				{
+					victimChar.changeState(new FStagGrabbed(flameStag), forceChange: true);
+				}
+			}
+			else if (flameStag.ownedByLocalPlayer && flameStag.state is FStagGrabState grabState)
+			{
+				grabState.victim = victimChar;
+			}
+			break;
+		case CommandGrabScenario.FStagGrabRelease:
+			victimChar?.releaseFStagGrab();
+			break;
+		case CommandGrabScenario.MagnaCGrab:
+			if (!(grabber is MagnaCentipede magnac) || victimChar == null || victimChar.grabInvulnTime > 0f)
+			{
+				break;
+			}
+			if (!isDefenderFavored)
+			{
+				if (victimChar.ownedByLocalPlayer && !(victimChar.charState is MagnaCDrainGrabbed))
+				{
+					victimChar.changeState(new MagnaCDrainGrabbed(magnac), forceChange: true);
+				}
+			}
+			else if (magnac.ownedByLocalPlayer)
+			{
+				magnac.changeState(new MagnaCDrainState(victimChar));
+			}
+			break;
+		case CommandGrabScenario.MagnaCGrabRelease:
+			victimChar?.releaseMagnaCGrab();
 			break;
 		}
 	}

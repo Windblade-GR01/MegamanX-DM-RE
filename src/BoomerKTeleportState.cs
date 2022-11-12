@@ -1,12 +1,15 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using SFML.Graphics;
+
 namespace MMXOnline;
 
 public class BoomerKTeleportState : MaverickState
 {
-	private bool onceTeleportInSound;
+	public bool onceTeleportInSound;
 
 	private bool isInvisible;
-
-	private bool onceMoved;
 
 	private bool phasedThruWall;
 
@@ -27,28 +30,62 @@ public class BoomerKTeleportState : MaverickState
 			Rect rect = new Rect(0f, 0f, maverick.width, maverick.height);
 			clone.spriteToCollider["teleport"] = new Collider(rect.getPoints(), isTrigger: false, clone, isClimbable: false, isStatic: false, 0, new Point(0f, 0f));
 			clone.changeSprite("boomerk_teleport", resetFrame: false);
+			clone.alpha = 0.5f;
+			clone.xDir = maverick.xDir;
 			clone.visible = false;
+			clone.useGravity = false;
+			maverick.useGravity = false;
 		}
 		if (isInvisible && stateTime > 0.4f)
 		{
 			isInvisible = false;
-			maverick.changePos(clone.pos);
+			if (canChangePos())
+			{
+				maverick.changePos(clone.pos);
+			}
 			clone.destroySelf();
 			clone = null;
 		}
-		if (isInvisible && !phasedThruWall)
+		if (isInvisible)
 		{
-			Point inputDir = base.input.getInputDir(base.player);
-			float moveAmount = inputDir.x * 300f * Global.spf;
-			float wallClipAmount = inputDir.x * 75f;
-			if (Global.level.checkCollisionActor(clone, moveAmount, 0f) != null && Global.level.checkCollisionActor(clone, wallClipAmount, 0f) == null && clone.pos.x + wallClipAmount > 0f && clone.pos.x + wallClipAmount < (float)Global.level.width)
+			Point dir = base.input.getInputDir(base.player);
+			float moveAmount = dir.x * 300f * Global.spf;
+			CollideData hitWall = Global.level.checkCollisionActor(clone, moveAmount, -2f);
+			if (hitWall != null && hitWall.getNormalSafe().y == 0f)
 			{
-				clone.incPos(new Point(wallClipAmount, 0f));
-				phasedThruWall = true;
+				float rectW = hitWall.collider.shape.getRect().w();
+				if (rectW < 75f)
+				{
+					float wallClipAmount = moveAmount + dir.x * (rectW + maverick.width);
+					if (Global.level.checkCollisionActor(clone, wallClipAmount, -2f) == null && clone.pos.x + wallClipAmount > 0f && clone.pos.x + wallClipAmount < (float)Global.level.width)
+					{
+						clone.incPos(new Point(wallClipAmount, 0f));
+						clone.visible = true;
+					}
+				}
 			}
 			else
 			{
+				if (MathF.Abs(moveAmount) > 0f)
+				{
+					clone.visible = true;
+				}
 				clone.move(new Point(moveAmount, 0f), useDeltaTime: false);
+			}
+			if (!canChangePos())
+			{
+				CollideData hit = Global.level.raycastAllSorted(clone.getCenterPos(), clone.getCenterPos().addxy(0f, 200f), new List<Type> { typeof(Wall) }).FirstOrDefault();
+				if (hit != null)
+				{
+					clone.visible = true;
+					clone.changePos(hit.getHitPointSafe());
+				}
+			}
+			if (!canChangePos())
+			{
+				Point redXPos = clone.getCenterPos();
+				DrawWrappers.DrawLine(redXPos.x - 10f, redXPos.y - 10f, redXPos.x + 10f, redXPos.y + 10f, Color.Red, 2f, 1000000L);
+				DrawWrappers.DrawLine(redXPos.x - 10f, redXPos.y + 10f, redXPos.x + 10f, redXPos.y - 10f, Color.Red, 2f, 1000000L);
 			}
 		}
 		if (stateTime < 0.25f)
@@ -58,9 +95,6 @@ public class BoomerKTeleportState : MaverickState
 		else if (stateTime >= 0.2f && stateTime < 0.4f)
 		{
 			maverick.visible = false;
-			if (stateTime >= 0.3f && onceMoved)
-			{
-			}
 		}
 		else if (stateTime > 0.6f)
 		{
@@ -87,6 +121,7 @@ public class BoomerKTeleportState : MaverickState
 	{
 		base.onExit(newState);
 		maverick.visible = true;
+		maverick.useGravity = true;
 		if (maverick is BoomerKuwanger bk)
 		{
 			bk.setTeleportCooldown();
@@ -95,5 +130,10 @@ public class BoomerKTeleportState : MaverickState
 		{
 			clone.destroySelf();
 		}
+	}
+
+	public bool canChangePos()
+	{
+		return Global.level.checkCollisionActor(clone, 0f, 5f) != null;
 	}
 }

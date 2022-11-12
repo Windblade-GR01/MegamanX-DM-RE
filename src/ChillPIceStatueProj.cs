@@ -9,7 +9,7 @@ public class ChillPIceStatueProj : Projectile, IDamagable
 	public ChillPIceStatueProj(Weapon weapon, Point pos, int xDir, Player player, ushort netProjId, bool sendRpc = false)
 		: base(weapon, pos, xDir, 0f, 2f, player, "chillp_proj_statue", 0, 0f, netProjId, player.ownedByLocalPlayer)
 	{
-		projId = 223;
+		projId = 224;
 		fadeSound = "iceBreak";
 		shouldShieldBlock = false;
 		destroyOnHit = true;
@@ -39,11 +39,6 @@ public class ChillPIceStatueProj : Projectile, IDamagable
 		}
 	}
 
-	public override void preUpdate()
-	{
-		base.preUpdate();
-	}
-
 	public override void onCollision(CollideData other)
 	{
 		base.onCollision(other);
@@ -54,7 +49,7 @@ public class ChillPIceStatueProj : Projectile, IDamagable
 		if (other.gameObject is Wall)
 		{
 			HitData hitData = other.hitData;
-			if (hitData != null && hitData.normal.HasValue && other.hitData.normal.Value.isSideways() && !deltaPos.isZero())
+			if (hitData != null && hitData.normal.HasValue && other.hitData.normal.Value.isSideways() && !deltaPos.isZero() && MathF.Abs(deltaPos.x) > 0.1f)
 			{
 				destroySelf();
 				return;
@@ -96,7 +91,7 @@ public class ChillPIceStatueProj : Projectile, IDamagable
 		return false;
 	}
 
-	public void heal(float healAmount, bool allowStacking = true)
+	public void heal(Player healer, float healAmount, bool allowStacking = true, bool drawHealText = false)
 	{
 	}
 }

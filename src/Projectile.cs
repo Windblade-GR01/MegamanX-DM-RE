@@ -17,6 +17,10 @@ public class Projectile : Actor
 
 	public bool fadeOnAutoDestroy;
 
+	public float moveDistance;
+
+	public float maxDistance = float.MaxValue;
+
 	public Weapon weapon;
 
 	public bool destroyOnHit = true;
@@ -39,9 +43,21 @@ public class Projectile : Actor
 
 	public bool shouldVortexSuck = true;
 
+	private bool damagedOnce;
+
+	private const float leeway = 500f;
+
 	private bool acidFadeOnce;
 
+	public float shieldBounceTimeX;
+
+	public float shieldBounceTimeY;
+
+	public float shieldBounceMaxTime = 0.25f;
+
 	public Player owner => damager.owner;
+
+	public float halfShieldBounceMaxTime => shieldBounceMaxTime / 2f;
 
 	public Projectile(Weapon weapon, Point pos, int xDir, float speed, float damage, Player player, string sprite, int flinch, float hitCooldown, ushort? netId, bool ownedByLocalPlayer)
 		: base(sprite, pos, netId, ownedByLocalPlayer, dontAddToLevel: false)
@@ -65,6 +81,13 @@ public class Projectile : Actor
 		}
 	}
 
+	public void setIndestructableProperties()
+	{
+		destroyOnHit = false;
+		shouldVortexSuck = false;
+		shouldShieldBlock = false;
+	}
+
 	public float getSpeed()
 	{
 		return vel.magnitude;
@@ -83,8 +106,8 @@ public class Projectile : Actor
 	{
 		base.update();
 		time += Global.spf;
-		int leeway = 500;
-		if (time > maxTime || pos.x > (float)(Global.level.width + leeway) || pos.x < (float)(-leeway) || pos.y > (float)(Global.level.height + leeway) || pos.y < (float)(-leeway))
+		moveDistance += deltaPos.magnitude;
+		if (time > maxTime || moveDistance > maxDistance || pos.x > (float)Global.level.width + 500f || pos.x < -500f || pos.y > (float)Global.level.height + 500f || pos.y < -500f)
 		{
 			if (fadeOnAutoDestroy)
 			{
@@ -94,14 +117,6 @@ public class Projectile : Actor
 			{
 				destroySelfNoEffect();
 			}
-		}
-	}
-
-	public void sendChangeDamageRpc()
-	{
-		if (netId.HasValue)
-		{
-			RPC.changeDamage.sendRpc(netId.Value, damager.damage, damager.flinch);
 		}
 	}
 
@@ -167,9 +182,9 @@ public class Projectile : Actor
 			}
 			grenade.vel = Point.createFromAngle(reflectAngle).times(grenade.speed);
 		}
-		else if (!pixelPerfectRotation)
+		else if (customAngleRendering)
 		{
-			pixelPerfectRotation = true;
+			customAngleRendering = false;
 			xDir = 1;
 			base.angle = reflectAngle;
 			vel = Point.createFromAngle(reflectAngle).times(vel.magnitude);
@@ -265,13 +280,17 @@ public class Projectile : Actor
 		{
 			return true;
 		}
+		if (this is WSpongeChainSpinProj)
+		{
+			return true;
+		}
 		if (this is GenericMeleeProj gmp)
 		{
 			if (gmp.isZSaber())
 			{
 				return true;
 			}
-			if (gmp.projId == 93)
+			if (gmp.projId == 94)
 			{
 				return true;
 			}
@@ -281,7 +300,7 @@ public class Projectile : Actor
 
 	public bool canClangChar()
 	{
-		if (this is GenericMeleeProj otherGmp && (otherGmp.projId == 93 || otherGmp.projId == 215 || otherGmp.isZSaber()))
+		if (this is GenericMeleeProj otherGmp && (otherGmp.projId == 94 || otherGmp.projId == 216 || otherGmp.isZSaber()))
 		{
 			return true;
 		}
@@ -295,6 +314,10 @@ public class Projectile : Actor
 			return;
 		}
 		Projectile otherProj = other.gameObject as Projectile;
+		if (otherProj != null && ((Damager.isSonicSlicer(projId) && otherProj.projId == 272) || (Damager.isSonicSlicer(otherProj.projId) && projId == 272)))
+		{
+			return;
+		}
 		if (this is GenericMeleeProj gmp && gmp.isZSaber())
 		{
 			Character character2 = owner.character;
@@ -327,7 +350,7 @@ public class Projectile : Actor
 			RollingShieldProjCharged otherRsc = other.gameObject as RollingShieldProjCharged;
 			if ((otherRs != null || otherRsc != null) && damager.owner.alliance != otherProj.damager.owner.alliance)
 			{
-				if (this is ElectricSparkProj || this is ElectricSparkProjCharged || this is PlasmaGunProj || projId == 228)
+				if (this is ElectricSparkProj || this is ElectricSparkProjCharged || this is PlasmaGunProj || projId == 229)
 				{
 					otherRs?.destroySelf(null, null, rpc: false, doRpcEvenIfNotOwned: true);
 					otherRsc?.destroySelf(null, null, rpc: false, doRpcEvenIfNotOwned: true);
@@ -353,7 +376,7 @@ public class Projectile : Actor
 				reflect(otherProj.owner, playDingSound: false);
 				playSound("ding", forcePlay: false, sendRpc: true);
 			}
-			if (otherProj != null && otherProj.projId == 215 && reflectable && damager.owner.alliance != otherProj.damager.owner.alliance)
+			if (otherProj != null && otherProj.projId == 216 && reflectable && damager.owner.alliance != otherProj.damager.owner.alliance)
 			{
 				playSound("ding", forcePlay: false, sendRpc: true);
 				destroySelf(fadeSprite, fadeSound);
@@ -378,7 +401,7 @@ public class Projectile : Actor
 					return;
 				}
 			}
-			if (otherProj != null && otherProj is FrostShieldProj && projId == 120)
+			if (otherProj != null && otherProj is FrostShieldProj && projId == 121)
 			{
 				otherProj.destroySelf(null, null, rpc: false, doRpcEvenIfNotOwned: true);
 			}
@@ -409,7 +432,9 @@ public class Projectile : Actor
 			}
 		}
 		Character character = other.gameObject as Character;
-		if (other.gameObject is IDamagable damagable)
+		IDamagable damagable = other.gameObject as IDamagable;
+		Actor damagableActor = damagable as Actor;
+		if (damagable != null && !damagedOnce)
 		{
 			if (damagable.canBeDamaged(damager.owner.alliance, damager.owner.id, projId))
 			{
@@ -435,7 +460,7 @@ public class Projectile : Actor
 				{
 					weakness = true;
 				}
-				if (owner.ownedByLocalPlayer && projId == 180 && character != null)
+				if (owner.ownedByLocalPlayer && projId == 181 && character != null)
 				{
 					owner.copyShotDamageEvents.Add(new CopyShotDamageEvent(character));
 				}
@@ -455,15 +480,17 @@ public class Projectile : Actor
 				}
 				onHitDamagable(damagable);
 			}
-			if (ownedByLocalPlayer && damagable != damager.owner.character && damagable.canBeHealed(damager.owner.alliance) && healAmount > 0)
+			bool isMaverickHealProj = projId == 300 || projId == 296;
+			if (ownedByLocalPlayer && (damagable != damager.owner.character || isMaverickHealProj) && !damager.owner.mavericks.Contains(damagable as Maverick) && damagable.canBeHealed(damager.owner.alliance) && healAmount > 0)
 			{
-				damagable.heal(healAmount, allowStacking: false);
-				if (Global.serverClient != null)
+				if (Global.serverClient == null || damagableActor.ownedByLocalPlayer)
 				{
-					Global.level.mainPlayer.healTeammateAmount = healAmount;
-					RPC.heal.sendRpc((damagable as Actor).netId.Value, healAmount);
+					damagable.heal(owner, healAmount, allowStacking: false, drawHealText: true);
 				}
-				damager.owner.creditHealing(healAmount);
+				else
+				{
+					RPC.heal.sendRpc(owner, damagableActor.netId.Value, healAmount);
+				}
 				onHitDamagable(damagable);
 			}
 		}
@@ -482,6 +509,7 @@ public class Projectile : Actor
 	{
 		if (destroyOnHit)
 		{
+			damagedOnce = true;
 			destroySelf(fadeSprite, fadeSound, rpc: false, doRpcEvenIfNotOwned: false, isDefenderFavoredAndOwner());
 		}
 	}
@@ -489,6 +517,19 @@ public class Projectile : Actor
 	public virtual DamagerMessage onDamage(IDamagable damagable, Player attacker)
 	{
 		return null;
+	}
+
+	public void updateDamager(float? damage = null, int? flinch = null)
+	{
+		if (damager != null)
+		{
+			damager.damage = damage ?? damager.damage;
+			damager.flinch = flinch ?? damager.flinch;
+			if (ownedByLocalPlayer && netId.HasValue)
+			{
+				RPC.changeDamage.sendRpc(netId.Value, damager.damage, damager.flinch);
+			}
+		}
 	}
 
 	public virtual void onHitWall(CollideData other)
@@ -588,6 +629,65 @@ public class Projectile : Actor
 			new AcidBurstProjSmall(weapon, hitPoint.addxy(-5 * xDir, 0f), 1, new Point(-xDir * 20, -75f), owner, owner.getNextActorNetId(), rpc: true);
 			new AcidBurstProjSmall(weapon, hitPoint.addxy(-5 * xDir, 0f), 1, new Point(-xDir * 30, -35f), owner, owner.getNextActorNetId(), rpc: true);
 			new AcidBurstProjSmall(weapon, hitPoint.addxy(-5 * xDir, 0f), 1, new Point(-xDir * 40, 0f), owner, owner.getNextActorNetId(), rpc: true);
+		}
+	}
+
+	public void updateBubbleBounce()
+	{
+		if (shieldBounceTimeY > 0f)
+		{
+			shieldBounceTimeY += Global.spf;
+			if (shieldBounceTimeY > shieldBounceMaxTime)
+			{
+				shieldBounceTimeY = 0f;
+				xScale = 1f;
+				yScale = 1f;
+			}
+			else
+			{
+				float progress2 = shieldBounceTimeY / halfShieldBounceMaxTime;
+				if (progress2 > 1f)
+				{
+					progress2 = 2f - progress2;
+				}
+				yScale = 1f - progress2 * 0.5f;
+				xScale = 1f + progress2 * 0.5f;
+			}
+		}
+		if (!(shieldBounceTimeX > 0f))
+		{
+			return;
+		}
+		shieldBounceTimeX += Global.spf;
+		if (shieldBounceTimeX > shieldBounceMaxTime)
+		{
+			shieldBounceTimeX = 0f;
+			xScale = 1f;
+			yScale = 1f;
+			return;
+		}
+		float progress = shieldBounceTimeX / halfShieldBounceMaxTime;
+		if (progress > 1f)
+		{
+			progress = 2f - progress;
+		}
+		xScale = 1f - progress * 0.5f;
+		yScale = 1f + progress * 0.5f;
+	}
+
+	public void startShieldBounceX()
+	{
+		if (shieldBounceTimeX == 0f)
+		{
+			shieldBounceTimeX = Global.spf;
+		}
+	}
+
+	public void startShieldBounceY()
+	{
+		if (shieldBounceTimeY == 0f)
+		{
+			shieldBounceTimeY = Global.spf;
 		}
 	}
 }

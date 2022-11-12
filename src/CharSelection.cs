@@ -16,16 +16,18 @@ public class CharSelection
 
 	public int frameIndex;
 
-	public static List<CharSelection> selections = new List<CharSelection>
+	public static int sigmaIndex => (Options.main?.sigmaLoadout?.sigmaForm).GetValueOrDefault();
+
+	public static List<CharSelection> selections => new List<CharSelection>
 	{
 		new CharSelection("X", 0, 1, 0, "menu_megaman", 0),
 		new CharSelection("Zero", 1, 1, 0, "menu_zero", 0),
 		new CharSelection("Vile", 2, 1, 0, "menu_vile", 0),
 		new CharSelection("Axl", 3, 1, 0, "menu_axl", 0),
-		new CharSelection("Sigma", 4, 1, 0, "menu_sigma", 0)
+		new CharSelection("Sigma", 4, 1, 0, "menu_sigma", sigmaIndex)
 	};
 
-	public static List<CharSelection> selections1v1 = new List<CharSelection>
+	public static List<CharSelection> selections1v1 => new List<CharSelection>
 	{
 		new CharSelection("X(X1)", 0, 1, 0, "menu_megaman", 1),
 		new CharSelection("X(X2)", 0, 2, 0, "menu_megaman", 2),
@@ -33,7 +35,7 @@ public class CharSelection
 		new CharSelection("Zero", 1, 1, 0, "menu_zero", 0),
 		new CharSelection("Vile", 2, 1, 0, "menu_vile", 0),
 		new CharSelection("Axl", 3, 1, 0, "menu_axl", 0),
-		new CharSelection("Sigma", 4, 1, 0, "menu_sigma", 0),
+		new CharSelection("Sigma", 4, 1, 0, "menu_sigma", sigmaIndex),
 		new CharSelection("C.Penguin", 5, 1, 0, "chillp_idle", 0),
 		new CharSelection("S.Mandrill", 6, 1, 1, "sparkm_idle", 0),
 		new CharSelection("A.Armadillo", 7, 1, 2, "armoreda_idle", 0),

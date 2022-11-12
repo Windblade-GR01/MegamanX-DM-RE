@@ -11,7 +11,7 @@ public class SniperMissileExplosionProj : Projectile
 	{
 		base.xDir = xDir;
 		destroyOnHit = false;
-		projId = 196;
+		projId = 197;
 		playSound("grenadeExplode");
 		shouldShieldBlock = false;
 		if (ownedByLocalPlayer)

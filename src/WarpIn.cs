@@ -22,6 +22,8 @@ public class WarpIn : CharState
 
 	public bool addInvulnFrames;
 
+	public bool sigma2Once;
+
 	public bool isSigma => base.player.isSigma;
 
 	public WarpIn(bool addInvulnFrames = true)
@@ -46,13 +48,18 @@ public class WarpIn : CharState
 		{
 			character.visible = true;
 			character.frameSpeed = 1f;
-			if (isSigma && character.sprite.frameIndex >= 2 && !decloaked)
+			if (isSigma && base.player.isSigma1() && character.sprite.frameIndex >= 2 && !decloaked)
 			{
 				decloaked = true;
 				Anim anim = new Anim(character.getFirstPOI() ?? character.getCenterPos(), "sigma_cloak", character.xDir, base.player.getNextActorNetId(), destroyOnEnd: true);
 				anim.vel = new Point(-25 * character.xDir, -10f);
 				anim.fadeOut = true;
 				anim.setzIndex(character.zIndex - 1);
+			}
+			if (isSigma && base.player.isSigma2() && character.sprite.frameIndex >= 4 && !sigma2Once)
+			{
+				sigma2Once = true;
+				character.playSound("sigma2start", forcePlay: false, sendRpc: true);
 			}
 			if (character.isAnimOver())
 			{
@@ -119,7 +126,7 @@ public class WarpIn : CharState
 		character.frameSpeed = 0f;
 		destY = character.pos.y;
 		startY = character.pos.y;
-		if (base.player.warpedInOnce)
+		if (base.player.warpedInOnce || Global.debug)
 		{
 			sigmaRounds = 10;
 		}

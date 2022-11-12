@@ -1,0 +1,205 @@
+namespace MMXOnline;
+
+public class CrystalSnail : Maverick
+{
+	public CrystalSnailShell shell;
+
+	public CrystalHunterCharged chargedCrystalHunter;
+
+	private float ammoTime;
+
+	public bool noShell => shell != null;
+
+	public static Weapon getWeapon()
+	{
+		return new Weapon(WeaponIds.CSnailGeneric, 148);
+	}
+
+	public CrystalSnail(Player player, Point pos, Point destPos, int xDir, ushort? netId, bool ownedByLocalPlayer, bool sendRpc = false)
+		: base(player, pos, destPos, xDir, netId, ownedByLocalPlayer)
+	{
+		stateCooldowns.Add(typeof(CSnailShootState), new MaverickStateCooldown(isGlobal: false, startOnEnter: false, 0.75f));
+		spriteToCollider.Add("shell", getShellCollider());
+		spriteToCollider.Add("shell_spin", getShellCollider());
+		spriteToCollider.Add("shell_dash", getShellCollider());
+		weapon = getWeapon();
+		awardWeaponId = WeaponIds.CrystalHunter;
+		weakWeaponId = WeaponIds.MagnetMine;
+		weakMaverickWeaponId = WeaponIds.MagnetMine;
+		netActorCreateId = NetActorCreateId.CrystalSnail;
+		netOwner = player;
+		if (sendRpc)
+		{
+			createActorRpc(player.id);
+		}
+	}
+
+	public override void update()
+	{
+		base.update();
+		if (!ownedByLocalPlayer)
+		{
+			return;
+		}
+		if (chargedCrystalHunter != null)
+		{
+			if (chargedCrystalHunter.destroyed)
+			{
+				chargedCrystalHunter = null;
+			}
+			else
+			{
+				chargedCrystalHunter.incPos(deltaPos);
+			}
+		}
+		Helpers.decrementTime(ref ammoTime);
+		if (state is CSnailShellState)
+		{
+			if (ammoTime == 0f)
+			{
+				ammoTime = 0.5f;
+				ammo -= 1f;
+				if (ammo <= 0f)
+				{
+					ammo = 32f;
+					changeState(new CSnailWeaknessState(wasMagnetMine: false));
+				}
+			}
+		}
+		else if (!isInShell() && ammoTime == 0f)
+		{
+			ammoTime = 0.25f;
+			ammo += 1f;
+			if (ammo >= 32f)
+			{
+				ammo = 32f;
+			}
+		}
+		if (aiBehavior != MaverickAIBehavior.Control)
+		{
+			return;
+		}
+		if (state is MIdle || state is MRun)
+		{
+			if (base.input.isPressed("shoot", player))
+			{
+				changeState(new CSnailShootState());
+			}
+			else if (base.input.isPressed("dash", player))
+			{
+				if (noShell)
+				{
+					changeState(new CSnailDashState());
+				}
+				else
+				{
+					changeState(new CSnailShellState(isFirstTime: true));
+				}
+			}
+		}
+		else if (!(state is MJump))
+		{
+			_ = state is MFall;
+		}
+	}
+
+	public bool isInShell()
+	{
+		if (!(state is CSnailShellState) && !(state is CSnailShellSpinDashState))
+		{
+			return state is CSnailShellSpinSlowState;
+		}
+		return true;
+	}
+
+	public override string getMaverickPrefix()
+	{
+		return "csnail";
+	}
+
+	public override float getRunSpeed()
+	{
+		return noShell ? 100 : 75;
+	}
+
+	public override MaverickState[] aiAttackStates()
+	{
+		if (noShell)
+		{
+			return new MaverickState[1]
+			{
+				new CSnailShootState()
+			};
+		}
+		return new MaverickState[2]
+		{
+			new CSnailShootState(),
+			new CSnailShellState(isFirstTime: true)
+		};
+	}
+
+	public override MaverickState getRandomAttackState()
+	{
+		return aiAttackStates().GetRandomItem();
+	}
+
+	public Collider getShellCollider()
+	{
+		return new Collider(new Rect(0f, 0f, width, height * 0.7f).getPoints(), isTrigger: false, this, isClimbable: false, isStatic: false, 0, new Point(0f, 0f));
+	}
+
+	public override Projectile getProjFromHitbox(Collider hitbox, Point centerPoint)
+	{
+		Projectile proj = null;
+		if (sprite.name.EndsWith("shell_dash"))
+		{
+			proj = new GenericMeleeProj(weapon, centerPoint, ProjIds.CSnailMelee, player, 3f, 26, 0.5f);
+		}
+		return proj;
+	}
+
+	public override void onCollision(CollideData other)
+	{
+		base.onCollision(other);
+		if (ownedByLocalPlayer)
+		{
+			if (other.gameObject == shell && !(state is MHurt) && !(state is CSnailWeaknessState))
+			{
+				enterShell();
+			}
+			Character character = other.gameObject as Character;
+			if (state is CSnailDashState && character != null && character.isCrystalized && character.player.alliance != player.alliance)
+			{
+				Damager.applyDamage(player, 3f, 1f, 26, character, weakness: false, 9, 20, player.character, 27);
+			}
+		}
+	}
+
+	public void removeShell()
+	{
+		if (!noShell)
+		{
+			shell = new CrystalSnailShell(getCenterPos(), xDir, this, player, player.getNextActorNetId(), sendRpc: true);
+			shell.vel = new Point(-xDir * 150, -150f);
+			shell.setzIndex(zIndex - 1);
+			changeSpriteFromName(sprite.name.RemovePrefix(getMaverickPrefix() + "_"), resetFrame: false);
+		}
+	}
+
+	public void enterShell()
+	{
+		if (noShell)
+		{
+			shell.destroySelf();
+			shell = null;
+			changeSpriteFromName(sprite.name.RemovePrefix(getMaverickPrefix() + "_noshell_"), resetFrame: false);
+		}
+	}
+
+	public override void onDestroy()
+	{
+		base.onDestroy();
+		chargedCrystalHunter?.destroySelf();
+		shell?.destroySelf();
+	}
+}

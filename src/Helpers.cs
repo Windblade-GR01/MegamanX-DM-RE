@@ -167,7 +167,7 @@ public class Helpers
 
 	public static bool shouldUseVectorFont(TCat textCategory)
 	{
-		if ((textCategory == TCat.HUD || textCategory == TCat.Chat) && Options.main.fontType != 0)
+		if ((textCategory == TCat.HUD || textCategory == TCat.Chat || textCategory == TCat.HUDColored) && Options.main.fontType != 0)
 		{
 			return true;
 		}
@@ -185,6 +185,11 @@ public class Helpers
 			return true;
 		}
 		return false;
+	}
+
+	public static float getWorldTextFontSize()
+	{
+		return 0.75f;
 	}
 
 	public static void drawTextStd(string textStr, float x, float y, Alignment alignment = Alignment.Left, bool outline = true, uint fontSize = 36u, Color? color = null, Color? outlineColor = null, Text.Styles style = Text.Styles.Regular, float? outlineThickness = null, float alpha = 1f, float lineMargin = 2f, VAlignment vAlignment = VAlignment.Top, bool selected = false, bool useVectorFont = false, bool isWorldPos = false)
@@ -281,6 +286,11 @@ public class Helpers
 				textStr = textStr.ToUpperInvariant();
 			}
 		}
+		if (textCategory == TCat.OptionNoSplit)
+		{
+			font = MMXFont.Menu;
+			textStr = textStr.ToUpperInvariant();
+		}
 		if (textCategory == TCat.BotHelp)
 		{
 			textStr = menuControlText(textStr);
@@ -318,13 +328,8 @@ public class Helpers
 		DrawWrappers.DrawText(textStr, x, y, alignment, outline, (float)fontSize / 8f, color, outlineColor, style, outlineThickness.Value, isWorldPos, 0L, font, vAlignment, lineMargin, alpha);
 	}
 
-	public static Point measureTextStd(TCat textCategory, string textStr, bool outline = true, uint fontSize = 36u)
+	public static Point measureTextStd(TCat textCategory, string textStr, bool outline = true, uint fontSize = 36u, float outlineThickness = 0f)
 	{
-		if (shouldUseVectorFont(textCategory))
-		{
-			fontSize = normalizeFontSizeFont(fontSize);
-			return DrawWrappers.measureTextStdFont(textStr, outline, fontSize);
-		}
 		fontSize = normalizeFontSize(fontSize);
 		return DrawWrappers.measureTextStd(textStr, outline, fontSize);
 	}
@@ -393,12 +398,6 @@ public class Helpers
 			outlineColor = getAllianceColor();
 		}
 		DrawWrappers.DrawTextFont(textStr, x, y, alignment, outline, fontSize, color, outlineColor, style, outlineThickness.Value, isWorldPos, 0L);
-	}
-
-	public static Point measureTextStdFont(string textStr, bool outline = true, uint fontSize = 36u, uint? lowQualityFontSize = null)
-	{
-		fontSize = normalizeFontSizeFont(fontSize);
-		return DrawWrappers.measureTextStdFont(textStr, outline, fontSize);
 	}
 
 	public static uint normalizeFontSizeFont(uint fontSize)
@@ -551,9 +550,14 @@ public class Helpers
 		return MathF.Cos(degrees * (float)Math.PI / 180f);
 	}
 
-	public static float moveTo(float num, float dest, float inc)
+	public static float moveTo(float num, float dest, float inc, bool snap = false)
 	{
-		inc *= (float)MathF.Sign(dest - num);
+		float diff = dest - num;
+		inc *= (float)MathF.Sign(diff);
+		if (snap && MathF.Abs(diff) < MathF.Abs(inc * 2f))
+		{
+			return dest;
+		}
 		num += inc;
 		return num;
 	}
@@ -590,7 +594,7 @@ public class Helpers
 		return num + (dest - num) * timeScale;
 	}
 
-	public static float moveAngle(float angle, float destAngle, float timeScale)
+	public static float moveAngle(float angle, float destAngle, float timeScale, bool snap = false)
 	{
 		int dir = 1;
 		if (MathF.Abs(destAngle - angle) > 180f)
@@ -598,6 +602,10 @@ public class Helpers
 			dir = -1;
 		}
 		angle += (float)(dir * MathF.Sign(destAngle - angle)) * timeScale;
+		if (snap && MathF.Abs(destAngle - angle) < timeScale * 2f)
+		{
+			angle = destAngle;
+		}
 		return to360(angle);
 	}
 
@@ -701,6 +709,7 @@ public class Helpers
 		text = text.Replace("[D]", Control.getKeyOrButtonName("special1", isController));
 		text = text.Replace("[ESC]", Control.getKeyOrButtonName("menuenter", isController));
 		text = text.Replace("[TAB]", Control.getKeyOrButtonName("scoreboard", isController));
+		text = text.Replace("[JUMP]", Control.getKeyOrButtonName("jump", isController));
 		text = text.Replace("[WeaponL]", Control.getKeyOrButtonName("weaponleft", isController));
 		text = text.Replace("[WeaponR]", Control.getKeyOrButtonName("weaponright", isController));
 		return text;
@@ -1013,6 +1022,27 @@ public class Helpers
 		}
 		bits[index] = (value ? '1' : '0');
 		byteValue = Convert.ToByte(string.Join("", bits), 2);
+	}
+
+	public static byte boolArrayToByte(bool[] boolArray)
+	{
+		string bitString = "";
+		for (int i = 0; i < 8; i++)
+		{
+			bitString += (boolArray[i] ? '1' : '0');
+		}
+		return Convert.ToByte(string.Join("", bitString), 2);
+	}
+
+	public static bool[] byteToBoolArray(byte byteValue)
+	{
+		List<bool> bits = (from s in Convert.ToString(byteValue, 2)
+			select s != '0').ToList();
+		while (bits.Count < 8)
+		{
+			bits.Insert(0, item: false);
+		}
+		return bits.ToArray();
 	}
 
 	public static Point? getClosestHitPoint(List<CollideData> hits, Point pos, params Type[] types)

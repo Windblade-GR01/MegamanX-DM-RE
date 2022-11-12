@@ -42,7 +42,7 @@ public class DeadLiftGrabbed : CharState
 		}
 		if (launched && character.stopCeiling())
 		{
-			new BoomerKDeadLiftWeapon(grabber.player).applyDamage(character, weakness: false, character, 237);
+			new BoomerKDeadLiftWeapon(grabber.player).applyDamage(character, weakness: false, character, 238);
 		}
 		if (stateTime > 1f)
 		{

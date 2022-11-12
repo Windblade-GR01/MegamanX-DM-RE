@@ -16,10 +16,6 @@ public class FlamethrowerProj : Projectile
 			vel.y = 225f;
 		}
 		base.angle = vel.angle;
-		if (!Options.main.lowQualityParticles())
-		{
-			pixelPerfectRotation = true;
-		}
 		if (sendRpc)
 		{
 			rpcCreate(pos, player, netProjId, xDir);

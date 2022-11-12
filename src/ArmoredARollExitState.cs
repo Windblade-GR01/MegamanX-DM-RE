@@ -17,7 +17,6 @@ public class ArmoredARollExitState : MaverickState
 	public override void onExit(MaverickState newState)
 	{
 		base.onExit(newState);
-		(maverick as ArmoredArmadillo).rollCooldown = 4f;
 	}
 
 	public override void update()

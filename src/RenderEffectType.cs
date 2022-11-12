@@ -15,5 +15,6 @@ public enum RenderEffectType
 	BoomerKTrail,
 	SpeedDevilTrail,
 	StealthModeBlue,
-	StealthModeRed
+	StealthModeRed,
+	Shake
 }

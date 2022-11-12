@@ -29,8 +29,7 @@ public class BoundBlasterProj : Projectile
 		{
 			maxTime = 3f;
 		}
-		pixelPerfectRotation = true;
-		projId = 197;
+		projId = 198;
 		updateAngle();
 		if (rpc)
 		{
@@ -114,8 +113,7 @@ public class BoundBlasterProj : Projectile
 	public void increasePower()
 	{
 		speed += 50f;
-		damager.damage += 0.5f;
-		sendChangeDamageRpc();
+		updateDamager(damager.damage + 0.5f);
 	}
 
 	public override void render(float x, float y)

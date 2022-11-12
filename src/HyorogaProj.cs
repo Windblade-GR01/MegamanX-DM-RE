@@ -5,7 +5,7 @@ public class HyorogaProj : Projectile
 	public HyorogaProj(Weapon weapon, Point pos, Point vel, Player player, ushort netProjId, bool sendRpc = false)
 		: base(weapon, pos, 1, 0f, 3f, player, "hyoroga_proj", 0, 0.15f, netProjId, player.ownedByLocalPlayer)
 	{
-		projId = 116;
+		projId = 117;
 		destroyOnHit = true;
 		base.vel = vel.times(250f);
 		maxTime = 0.4f;

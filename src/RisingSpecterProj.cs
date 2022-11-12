@@ -18,7 +18,7 @@ public class RisingSpecterProj : Projectile
 		destroyOnHit = false;
 		shouldShieldBlock = false;
 		vel = default(Point);
-		projId = 167;
+		projId = 168;
 		shouldVortexSuck = false;
 		float destX = xDir * 150;
 		float destY = -100f;

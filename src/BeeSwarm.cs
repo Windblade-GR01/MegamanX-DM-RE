@@ -92,10 +92,6 @@ public class BeeSwarm
 		{
 			return true;
 		}
-		if (!(character.player.weapon is ParasiticBomb) && !(character.player.weapon is HyperBuster))
-		{
-			return true;
-		}
 		if (character.player.weapon is ParasiticBomb && character.player.weapon.ammo == 0f)
 		{
 			return true;

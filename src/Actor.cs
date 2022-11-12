@@ -9,8 +9,6 @@ public class Actor : GameObject
 {
 	public Sprite sprite;
 
-	public bool useHitboxes;
-
 	public bool useFrameProjs;
 
 	public Dictionary<string, List<Projectile>> spriteFrameToProjs = new Dictionary<string, List<Projectile>>();
@@ -37,6 +35,10 @@ public class Actor : GameObject
 
 	public float landingVelY;
 
+	public Dictionary<int, SoundWrapper> netSounds = new Dictionary<int, SoundWrapper>();
+
+	public string startSound;
+
 	public bool isStatic;
 
 	public bool isMovementStopped;
@@ -45,9 +47,11 @@ public class Actor : GameObject
 
 	public float? _angle;
 
-	public bool pixelPerfectRotation;
+	public bool customAngleRendering;
 
 	public bool useGravity;
+
+	public bool canBeGrounded = true;
 
 	public bool grounded;
 
@@ -74,6 +78,8 @@ public class Actor : GameObject
 	public float yScale = 1f;
 
 	public float gravityModifier = 1f;
+
+	public bool reversedGravity;
 
 	public float gravityWellModifier = 1f;
 
@@ -306,15 +312,44 @@ public class Actor : GameObject
 		}
 	}
 
+	public Collider triggerCollider
+	{
+		get
+		{
+			if (globalCollider != null && globalCollider.isTrigger)
+			{
+				return globalCollider;
+			}
+			if (sprite?.hitboxes != null && sprite.hitboxes.Count > 0)
+			{
+				Collider hit2 = sprite.hitboxes.FirstOrDefault((Collider h) => h.isTrigger);
+				if (hit2 != null)
+				{
+					return hit2;
+				}
+			}
+			List<Collider> currentFrameHitboxes = sprite?.getCurrentFrame()?.hitboxes;
+			if (currentFrameHitboxes != null && currentFrameHitboxes.Count > 0)
+			{
+				Collider hit = currentFrameHitboxes.FirstOrDefault((Collider h) => h.isTrigger);
+				if (hit != null)
+				{
+					return hit;
+				}
+			}
+			return collider;
+		}
+	}
+
 	public Point colliderCenterPos
 	{
 		get
 		{
-			if (globalCollider == null)
+			if (collider == null)
 			{
 				return pos;
 			}
-			Rect? rect = globalCollider.shape.getNullableRect();
+			Rect? rect = collider.shape.getNullableRect();
 			if (!rect.HasValue)
 			{
 				return pos;
@@ -335,6 +370,11 @@ public class Actor : GameObject
 	public bool isUnderwater()
 	{
 		float colliderHeight = ((globalCollider != null) ? (globalCollider.shape.maxY - globalCollider.shape.minY) : 10f);
+		Sprite obj = sprite;
+		if (obj != null && obj.name?.Contains("sigma2_viral_") == true)
+		{
+			colliderHeight = 50f;
+		}
 		foreach (Rect waterRect in Global.level.waterRects)
 		{
 			if (pos.x > waterRect.x1 && pos.x < waterRect.x2 && pos.y - colliderHeight > waterRect.y1 && pos.y < waterRect.y2)
@@ -521,7 +561,7 @@ public class Actor : GameObject
 			}, 1.75f));
 			return;
 		}
-		if (!(spriteName != "sigma_die"))
+		if (!(spriteName != "sigma_die") || !(spriteName != "sigma2_die") || !(spriteName != "sigma3_die"))
 		{
 			if (!visible)
 			{
@@ -539,7 +579,8 @@ public class Actor : GameObject
 	public void playOverrideVoice(string spriteName)
 	{
 		int charNum = ((this is Character chr) ? chr.player.charNum : 4);
-		spriteName = spriteName.Replace("_na_", "_").Replace("_bald_", "_").Replace("tongue2", "tongue")
+		spriteName = spriteName.Replace("_na_", "_").Replace("_bald_", "_").Replace("_notail_", "_")
+			.Replace("tongue2", "tongue")
 			.Replace("tongue3", "tongue")
 			.Replace("tongue4", "tongue")
 			.Replace("tongue5", "tongue")
@@ -562,6 +603,10 @@ public class Actor : GameObject
 
 	public virtual void onStart()
 	{
+		if (!string.IsNullOrEmpty(startSound))
+		{
+			playSound(startSound);
+		}
 	}
 
 	public virtual void preUpdate()
@@ -578,22 +623,27 @@ public class Actor : GameObject
 		{
 			spriteKey = sprite.name + "_" + sprite.frameIndex;
 			List<Collider> hitboxes = sprite.getCurrentFrame().hitboxes.FindAll((Collider h) => h.flag > 0);
+			hitboxes.AddRange(sprite.hitboxes.FindAll((Collider h) => h.flag > 0));
 			if (spriteFrameToProjs.ContainsKey(spriteKey) && spriteFrameToProjs[spriteKey] != null)
 			{
-				foreach (Projectile item in spriteFrameToProjs[spriteKey])
+				foreach (Projectile proj4 in spriteFrameToProjs[spriteKey])
 				{
-					item.incPos(deltaPos);
+					proj4.incPos(deltaPos);
+					updateProjFromHitbox(proj4);
 				}
 			}
 			else if (hitboxes != null)
 			{
-				spriteFrameToProjs[spriteKey] = new List<Projectile>();
 				foreach (Collider hitbox in hitboxes)
 				{
-					Projectile proj2 = getProjFromHitbox(hitbox);
-					if (proj2 != null)
+					Projectile proj3 = getProjFromHitboxBase(hitbox);
+					if (proj3 != null)
 					{
-						spriteFrameToProjs[spriteKey].Add(proj2);
+						if (!spriteFrameToProjs.ContainsKey(spriteKey) || spriteFrameToProjs[spriteKey] == null)
+						{
+							spriteFrameToProjs[spriteKey] = new List<Projectile>();
+						}
+						spriteFrameToProjs[spriteKey].Add(proj3);
 					}
 				}
 			}
@@ -606,16 +656,17 @@ public class Actor : GameObject
 			}
 			if (spriteFrameToProjs[key] != null)
 			{
-				foreach (Projectile item2 in spriteFrameToProjs[key])
+				foreach (Projectile item in spriteFrameToProjs[key])
 				{
-					item2.destroySelf();
+					item.destroySelf();
 				}
 			}
 			spriteFrameToProjs.Remove(key);
 		}
-		foreach (Projectile globalProj in globalProjs)
+		foreach (Projectile proj2 in globalProjs)
 		{
-			globalProj.incPos(deltaPos);
+			proj2.incPos(deltaPos);
+			updateProjFromHitbox(proj2);
 		}
 		List<Projectile> projectiles = getGlobalProjs(globalProjs.Select((Projectile p) => p.projId).ToList());
 		int i;
@@ -642,13 +693,39 @@ public class Actor : GameObject
 		return new List<Projectile>();
 	}
 
-	public virtual Projectile getProjFromHitbox(Collider hitbox)
+	public virtual Projectile getProjFromHitboxBase(Collider hitbox)
+	{
+		if (hitbox.flag == 0)
+		{
+			return null;
+		}
+		Point centerPoint = hitbox.shape.getRect().center();
+		Projectile proj = getProjFromHitbox(hitbox, centerPoint);
+		if (proj != null)
+		{
+			proj.globalCollider = hitbox.clone();
+		}
+		return proj;
+	}
+
+	public virtual Projectile getProjFromHitbox(Collider hitbox, Point centerPoint)
 	{
 		return null;
 	}
 
+	public virtual void updateProjFromHitbox(Projectile proj)
+	{
+	}
+
 	public virtual void update()
 	{
+		foreach (int key in netSounds.Keys.ToList())
+		{
+			if (!Global.sounds.Contains(netSounds[key]))
+			{
+				netSounds.Remove(key);
+			}
+		}
 		if (!startMethodCalled)
 		{
 			onStart();
@@ -772,13 +849,16 @@ public class Actor : GameObject
 				{
 					xSwingVel = 0f;
 				}
-				if (chr.charState is UpDash || chr.charState is Hover)
+				if (chr != null)
 				{
-					xSwingVel = 0f;
-				}
-				if (chr.charState is Dash || chr.charState is AirDash)
-				{
-					xSwingVel = 0f;
+					if (chr.charState is UpDash || chr.charState is Hover)
+					{
+						xSwingVel = 0f;
+					}
+					if (chr.charState is Dash || chr.charState is AirDash)
+					{
+						xSwingVel = 0f;
+					}
 				}
 			}
 			if (!grounded)
@@ -809,19 +889,21 @@ public class Actor : GameObject
 			{
 				move(vel.addxy(xIceVel + xPushVel + xSwingVel, 0f), useDeltaTime: true, pushIncline: true, useIce: false);
 			}
+			float yMod = ((!reversedGravity) ? 1 : (-1));
 			if (chr?.charState is Grabbed)
 			{
 				grounded = false;
 			}
-			else if (collider != null && !collider.isTrigger && !isStatic)
+			else if (collider != null && !collider.isTrigger && !isStatic && (canBeGrounded || useGravity))
 			{
 				float yDist = 1f;
 				if (grounded)
 				{
 					yDist = 300f * Global.spf;
 				}
+				yDist *= yMod;
 				CollideData collideData = Global.level.checkCollisionActor(this, 0f, yDist);
-				if (collideData != null && vel.y >= 0f)
+				if (collideData != null && vel.y * yMod >= 0f)
 				{
 					grounded = true;
 					landingVelY = vel.y;
@@ -836,7 +918,7 @@ public class Actor : GameObject
 					{
 						groundedIce = true;
 					}
-					if (Global.level.checkCollisionActor(this, 0f, 0.05f) == null)
+					if (Global.level.checkCollisionActor(this, 0f, 0.05f * yMod) == null)
 					{
 						Point yVel = new Point(0f, yDist);
 						Point? mtv = Global.level.getMtvDir(this, 0f, yDist, yVel, pushIncline: false, new List<CollideData> { collideData });
@@ -943,10 +1025,6 @@ public class Actor : GameObject
 			{
 				registerCollision(trigger);
 			}
-			if (useHitboxes)
-			{
-				checkHitboxHits();
-			}
 		}
 		for (int i = damageHistory.Count - 1; i >= 0; i--)
 		{
@@ -955,6 +1033,23 @@ public class Actor : GameObject
 				damageHistory.RemoveAt(i);
 			}
 		}
+	}
+
+	public float getYMod()
+	{
+		if (reversedGravity)
+		{
+			return -1f;
+		}
+		return 1f;
+	}
+
+	public void reverseGravity()
+	{
+		vel = new Point(0f, 0f);
+		gravityModifier *= -1f;
+		reversedGravity = !reversedGravity;
+		yScale *= -1f;
 	}
 
 	public bool shouldDraw()
@@ -978,6 +1073,10 @@ public class Actor : GameObject
 				return false;
 			}
 		}
+		if (this is Maverick maverick && maverick.invulnTime > 0f && Global.level.frameCount % 4 < 2)
+		{
+			return false;
+		}
 		return true;
 	}
 
@@ -985,11 +1084,11 @@ public class Actor : GameObject
 	{
 		if (damageHistory.Count > 0)
 		{
-			for (int i = damageHistory.Count - 1; i >= 0; i--)
+			for (int j = damageHistory.Count - 1; j >= 0; j--)
 			{
-				if (!damageHistory[i].envKillOnly || !weaponIndex.HasValue)
+				if (!damageHistory[j].envKillOnly || !weaponIndex.HasValue)
 				{
-					DamageEvent lastAttacker = damageHistory[i];
+					DamageEvent lastAttacker = damageHistory[j];
 					if (!(Global.time - lastAttacker.time > 10f))
 					{
 						killer = lastAttacker.attacker;
@@ -1003,12 +1102,12 @@ public class Actor : GameObject
 		{
 			return;
 		}
-		for (int j = damageHistory.Count - 2; j >= 0; j--)
+		for (int i = damageHistory.Count - 2; i >= 0; i--)
 		{
-			if (!damageHistory[j].envKillOnly || !weaponIndex.HasValue)
+			if (!damageHistory[i].envKillOnly || !weaponIndex.HasValue)
 			{
-				DamageEvent secondLastAttacker = damageHistory[j];
-				if (secondLastAttacker.attacker != killer && secondLastAttacker.projId != 255 && !(Global.time - secondLastAttacker.time > 2f))
+				DamageEvent secondLastAttacker = damageHistory[i];
+				if (secondLastAttacker.attacker != killer && !Damager.unassistable(secondLastAttacker.projId) && !(Global.time - secondLastAttacker.time > 2f))
 				{
 					assister = secondLastAttacker.attacker;
 					assisterProjId = secondLastAttacker.projId;
@@ -1074,54 +1173,6 @@ public class Actor : GameObject
 			return false;
 		}
 		return true;
-	}
-
-	public void checkHitboxHits()
-	{
-		foreach (Collider attackHitbox in getAttackColliders())
-		{
-			foreach (CollideData collideData in Global.level.checkCollisionsShape(attackHitbox.shape, new List<GameObject> { this }))
-			{
-				onHitboxHit(attackHitbox, collideData);
-			}
-		}
-	}
-
-	public virtual void onHitboxHit(Collider attackHitbox, CollideData collideData)
-	{
-	}
-
-	public virtual List<Collider> getAttackColliders()
-	{
-		List<Collider> attackColliders = new List<Collider>();
-		foreach (Collider hitbox2 in currentFrame.hitboxes)
-		{
-			if (hitbox2.flag != 0)
-			{
-				attackColliders.Add(hitbox2);
-			}
-		}
-		foreach (Collider hitbox in sprite.hitboxes)
-		{
-			if (hitbox.flag != 0)
-			{
-				attackColliders.Add(hitbox);
-			}
-		}
-		if (isGlobalColliderAttack() && globalCollider != null)
-		{
-			attackColliders.Add(globalCollider);
-		}
-		return attackColliders;
-	}
-
-	public bool isGlobalColliderAttack()
-	{
-		if (this is Character chr && chr.isAwakenedZeroBS.getValue())
-		{
-			return true;
-		}
-		return false;
 	}
 
 	public virtual Collider getGlobalCollider()
@@ -1192,24 +1243,17 @@ public class Actor : GameObject
 			if (mask[0])
 			{
 				byte[] xBytes = BitConverter.GetBytes(pos.x);
-				args.Add(xBytes[0]);
-				args.Add(xBytes[1]);
-				args.Add(xBytes[2]);
-				args.Add(xBytes[3]);
+				args.AddRange(xBytes);
 			}
 			if (mask[1])
 			{
 				byte[] yBytes = BitConverter.GetBytes(pos.y);
-				args.Add(yBytes[0]);
-				args.Add(yBytes[1]);
-				args.Add(yBytes[2]);
-				args.Add(yBytes[3]);
+				args.AddRange(yBytes);
 			}
 			if (mask[2])
 			{
 				byte[] spriteBytes = BitConverter.GetBytes((ushort)spriteIndex);
-				args.Add(spriteBytes[0]);
-				args.Add(spriteBytes[1]);
+				args.AddRange(spriteBytes);
 			}
 			if (mask[3])
 			{
@@ -1218,10 +1262,7 @@ public class Actor : GameObject
 			if (mask[4])
 			{
 				byte[] angleBytes = BitConverter.GetBytes(angle.Value);
-				args.Add(angleBytes[0]);
-				args.Add(angleBytes[1]);
-				args.Add(angleBytes[2]);
-				args.Add(angleBytes[3]);
+				args.AddRange(angleBytes);
 			}
 			if (this is Character character)
 			{
@@ -1262,6 +1303,10 @@ public class Actor : GameObject
 				{
 					ammo = (int)character.player.vileAmmo;
 				}
+				if (character.player.isSigma)
+				{
+					ammo = (int)character.player.sigmaAmmo;
+				}
 				if (character.player.isVile && character.rideArmor != null)
 				{
 					ammo = MathF.Ceiling(character.rideArmor.health);
@@ -1278,22 +1323,19 @@ public class Actor : GameObject
 				if (charMask[0])
 				{
 					byte[] armorBytes = BitConverter.GetBytes(character.player.armorFlag);
-					args.Add(armorBytes[0]);
-					args.Add(armorBytes[1]);
+					args.AddRange(armorBytes);
 				}
 				if (charMask[1])
 				{
 					byte[] raNetIdBytes = BitConverter.GetBytes((character.rideArmor?.netId).GetValueOrDefault());
-					args.Add(raNetIdBytes[0]);
-					args.Add(raNetIdBytes[1]);
+					args.AddRange(raNetIdBytes);
 				}
 				if (charMask[2])
 				{
 					byte axlArmAngle = Helpers.angleToByte(character.netArmAngle);
 					args.Add(axlArmAngle);
 					byte[] netAxlArmSpriteIndexBytes = BitConverter.GetBytes((ushort)Global.spriteNames.IndexOf(character.getAxlArmSpriteName()));
-					args.Add(netAxlArmSpriteIndexBytes[0]);
-					args.Add(netAxlArmSpriteIndexBytes[1]);
+					args.AddRange(netAxlArmSpriteIndexBytes);
 					args.Add((byte)character.player.axlBulletType);
 				}
 				if (charMask[3])
@@ -1320,8 +1362,33 @@ public class Actor : GameObject
 			else if (this is Maverick maverick)
 			{
 				args.Add((byte)(int)(maverick.alpha * 100f));
-				args.Add((byte)(int)(maverick.invisibleTime * 20f));
 				args.Add((byte)MathF.Ceiling(maverick.health));
+				args.Add((byte)(int)(maverick.invulnTime * 20f));
+				if (this is StingChameleon sc)
+				{
+					args.Add((byte)(sc.isInvisible ? 1u : 0u));
+				}
+				else if (this is WireSponge ws)
+				{
+					byte[] chargeTime = BitConverter.GetBytes(ws.chargeTime);
+					args.AddRange(chargeTime);
+				}
+				else if (this is WheelGator wg)
+				{
+					args.Add((byte)(int)(wg.damageEaten * 10f));
+				}
+				else if (this is MorphMothCocoon mmc)
+				{
+					args.Add((byte)mmc.scrapAbsorbed);
+					byte[] xBytes5 = BitConverter.GetBytes(mmc.latchPos.x);
+					args.AddRange(xBytes5);
+					byte[] yBytes5 = BitConverter.GetBytes(mmc.latchPos.y);
+					args.AddRange(yBytes5);
+				}
+				else if (this is MagnaCentipede ms)
+				{
+					args.Add((byte)(ms.reversedGravity ? 1u : 0u));
+				}
 			}
 			else if (this is RideArmor ra)
 			{
@@ -1333,11 +1400,43 @@ public class Actor : GameObject
 			else if (this is Flag flag)
 			{
 				byte[] chrNetIdBytes = BitConverter.GetBytes((flag.chr?.netId).GetValueOrDefault());
-				args.Add(chrNetIdBytes[0]);
-				args.Add(chrNetIdBytes[1]);
+				args.AddRange(chrNetIdBytes);
 				args.Add((byte)(flag.hasUpdraft() ? 1 : 0));
 				args.Add((byte)(flag.pickedUpOnce ? 1 : 0));
 				args.Add((byte)(int)flag.timeDropped);
+			}
+			else if (this is WSpongeSideChainProj sideChain)
+			{
+				byte[] xBytes4 = BitConverter.GetBytes(sideChain.netOrigin.x);
+				args.AddRange(xBytes4);
+				byte[] yBytes4 = BitConverter.GetBytes(sideChain.netOrigin.y);
+				args.AddRange(yBytes4);
+			}
+			else if (this is WSpongeUpChainProj upChain)
+			{
+				byte[] xBytes3 = BitConverter.GetBytes(upChain.netOrigin.x);
+				args.AddRange(xBytes3);
+				byte[] yBytes3 = BitConverter.GetBytes(upChain.netOrigin.y);
+				args.AddRange(yBytes3);
+			}
+			else if (this is BCrabShieldProj || this is BCrabSummonBubbleProj)
+			{
+				byte xScaleByte = (byte)(int)(xScale * 20f);
+				byte yScaleByte = (byte)(int)(yScale * 20f);
+				args.Add(xScaleByte);
+				args.Add(yScaleByte);
+			}
+			else if (this is MorphMBeamProj beamProj)
+			{
+				byte[] xBytes2 = BitConverter.GetBytes(beamProj.endPos.x);
+				args.AddRange(xBytes2);
+				byte[] yBytes2 = BitConverter.GetBytes(beamProj.endPos.y);
+				args.AddRange(yBytes2);
+			}
+			else if (this is ViralSigmaBeamProj vsBeamProj)
+			{
+				byte[] botY = BitConverter.GetBytes(vsBeamProj.bottomY);
+				args.AddRange(botY);
 			}
 			Global.serverClient?.rpc(RPC.updateActor, args.ToArray());
 			lastPos = pos;
@@ -1444,6 +1543,24 @@ public class Actor : GameObject
 		move(pos.directionToNorm(dest).times(speed));
 	}
 
+	public void moveToXPos(Point dest, float speed)
+	{
+		Point dir = pos.directionToNorm(dest);
+		dir.y = 0f;
+		move(dir.times(speed));
+	}
+
+	public bool tryMoveExact(Point amount, out CollideData hit)
+	{
+		hit = Global.level.checkCollisionActor(this, amount.x, amount.y);
+		if (hit != null)
+		{
+			return false;
+		}
+		move(amount, useDeltaTime: false);
+		return true;
+	}
+
 	public bool tryMove(Point amount, out CollideData hit)
 	{
 		hit = Global.level.checkCollisionActor(this, amount.x * Global.spf * 2f, amount.y * Global.spf * 2f);
@@ -1455,7 +1572,22 @@ public class Actor : GameObject
 		return true;
 	}
 
-	public void move(Point amount, bool useDeltaTime = true, bool pushIncline = true, bool useIce = true)
+	public void moveMaxDist(Point amount, Point origin, float maxDist)
+	{
+		move(amount);
+		float xDiff = pos.x - origin.x;
+		float yDiff = pos.y - origin.y;
+		if (MathF.Abs(xDiff) > maxDist)
+		{
+			changePos(new Point(origin.x + maxDist * (float)MathF.Sign(xDiff), pos.y));
+		}
+		if (MathF.Abs(yDiff) > maxDist)
+		{
+			changePos(new Point(pos.x, origin.y + maxDist * (float)MathF.Sign(yDiff)));
+		}
+	}
+
+	public void move(Point amount, bool useDeltaTime = true, bool pushIncline = true, bool useIce = true, MoveClampMode clampMode = MoveClampMode.None)
 	{
 		float times = (useDeltaTime ? Global.spf : 1f);
 		if (grounded && groundedIce && useIce && this is Character)
@@ -1472,6 +1604,11 @@ public class Actor : GameObject
 				xIceVel += amount.x * Global.spf * 5f;
 			}
 			return;
+		}
+		if (clampMode != 0)
+		{
+			_ = pos.add(amount.times(times)).x;
+			_ = 0f;
 		}
 		if (collider == null)
 		{
@@ -1534,13 +1671,13 @@ public class Actor : GameObject
 		}
 		float drawX = pos.x + x + offsetX;
 		float drawY = pos.y + y + offsetY;
-		if (!angle.HasValue || pixelPerfectRotation)
+		if (customAngleRendering)
 		{
-			sprite.draw(frameIndex, drawX, drawY, xDir, yDir, getRenderEffectSet(), alpha, xScale, yScale, zIndex, getShaders(), angle.GetValueOrDefault(), this);
+			renderFromAngle(x, y);
 		}
 		else
 		{
-			renderFromAngle(x, y);
+			sprite.draw(frameIndex, drawX, drawY, xDir, yDir, getRenderEffectSet(), alpha, xScale, yScale, zIndex, getShaders(), angle.GetValueOrDefault(), this);
 		}
 		if (!Global.showHitboxes || collider == null)
 		{
@@ -1548,7 +1685,27 @@ public class Actor : GameObject
 		}
 		foreach (Collider allCollider in getAllColliders())
 		{
-			DrawWrappers.DrawPolygon(color: new Color(173, 216, 230, 128), points: allCollider.shape.points, fill: true, depth: zIndex + 1);
+			Color hitboxColor = new Color(173, 216, 230, 128);
+			if (allCollider.flag == 1)
+			{
+				hitboxColor = new Color(byte.MaxValue, 0, 0, 128);
+			}
+			DrawWrappers.DrawPolygon(allCollider.shape.points, hitboxColor, fill: true, zIndex + 1);
+		}
+	}
+
+	public void commonHealLogic(Player healer, float healAmount, float currentHealth, float maxHealth, bool drawHealText)
+	{
+		if (drawHealText && ownedByLocalPlayer)
+		{
+			float reportAmount = Helpers.clampMax(healAmount, maxHealth - currentHealth);
+			if (reportAmount == 0f)
+			{
+				RPC.playSound.sendRpc("subtankFill", netId);
+				return;
+			}
+			healer.creditHealing(reportAmount);
+			addDamageTextHelper(healer, 0f - reportAmount, 16f, sendRpc: true);
 		}
 	}
 
@@ -1556,7 +1713,7 @@ public class Actor : GameObject
 	{
 		if (attacker != null)
 		{
-			float reportDamage = MathF.Clamp(0f, damage, maxHealth);
+			float reportDamage = Helpers.clampMax(damage, maxHealth);
 			if (attacker.isMainPlayer)
 			{
 				addDamageText(reportDamage);
@@ -1608,7 +1765,7 @@ public class Actor : GameObject
 				col = new Color(32, byte.MaxValue, 32, (byte)(255f - dt.time * 0f * 255f));
 				outlineCol = new Color(Helpers.DarkBlue.R, Helpers.DarkBlue.G, Helpers.DarkBlue.B, (byte)(255f - dt.time * 0f * 255f));
 			}
-			DrawWrappers.DrawText(dt.text, dt.offset.x + textPosX, dt.offset.y + textPosY, Alignment.Center, outline: true, 0.75f / (float)Global.viewSize, col, outlineCol, Text.Styles.Regular, 1f, isWorldPos: true, 1000000L);
+			DrawWrappers.DrawText(dt.text, dt.offset.x + textPosX, dt.offset.y + textPosY, Alignment.Center, outline: true, 0.75f, col, outlineCol, Text.Styles.Regular, 1f, isWorldPos: true, 1000000L);
 		}
 	}
 
@@ -1743,13 +1900,12 @@ public class Actor : GameObject
 		Global.level.removeGameObject(this);
 		if (spriteName != null)
 		{
-			Anim anim = new Anim(pos, spriteName, xDir, null, destroyOnEnd: true);
+			Anim anim = new Anim(getCenterPos(), spriteName, xDir, null, destroyOnEnd: true);
 			if (spriteName != "explosion")
 			{
 				anim.angle = angle;
 				if (anim.angle.HasValue)
 				{
-					anim.pixelPerfectRotation = true;
 					anim.xDir = 1;
 				}
 			}
@@ -1767,7 +1923,7 @@ public class Actor : GameObject
 			{
 				speed = deltaPos.magnitude / Global.spf;
 			}
-			RPC.destroyActor.sendRpc(netId.Value, (ushort)Global.spriteNames.IndexOf(spriteName), (byte)Global.soundNames.IndexOf(fadeSound), pos, favorDefenderProjDestroy, speed);
+			RPC.destroyActor.sendRpc(netId.Value, (ushort)Global.spriteNames.IndexOf(spriteName), (ushort)Global.soundNames.IndexOf(fadeSound), pos, favorDefenderProjDestroy, speed);
 		}
 		if (_waterWade != null)
 		{
@@ -1991,39 +2147,82 @@ public class Actor : GameObject
 		return false;
 	}
 
-	public Point getPOIPos(Point poi)
+	public Point getPoiOrigin()
 	{
-		return pos.addxy(poi.x * (float)xDir, poi.y);
+		if (!reversedGravity)
+		{
+			return pos;
+		}
+		if (this is MagnaCentipede ms)
+		{
+			return pos.addxy(0f, 0f - ms.height);
+		}
+		return pos;
 	}
 
-	public Point getFirstPOIOrDefault()
+	public Point getPOIPos(Point poi)
+	{
+		return getPoiOrigin().addxy(poi.x * (float)xDir * xScale, poi.y * yScale);
+	}
+
+	public Point getFirstPOIOrDefault(int index = 0)
 	{
 		Sprite obj = sprite;
 		if (obj != null && obj.getCurrentFrame()?.POIs?.Count > 0)
 		{
-			Point poi = sprite.getCurrentFrame().POIs[0];
-			return pos.addxy(poi.x * (float)xDir, poi.y);
+			Point poi = sprite.getCurrentFrame().POIs[index];
+			return getPoiOrigin().addxy(poi.x * (float)xDir * xScale, poi.y * yScale);
 		}
 		return getCenterPos();
 	}
 
-	public Point? getFirstPOI()
+	public Point getFirstPOIOrDefault(string tag)
 	{
 		Sprite obj = sprite;
 		if (obj != null && obj.getCurrentFrame()?.POIs?.Count > 0)
 		{
-			Point poi = sprite.getCurrentFrame().POIs[0];
-			return pos.addxy(poi.x * (float)xDir, poi.y);
+			int poiIndex = sprite.getCurrentFrame().POITags.FindIndex((string t) => t == tag);
+			if (poiIndex >= 0)
+			{
+				Point poi = sprite.getCurrentFrame().POIs[poiIndex];
+				return getPoiOrigin().addxy(poi.x * (float)xDir * xScale, poi.y * yScale);
+			}
+		}
+		return getCenterPos();
+	}
+
+	public Point? getFirstPOI(int index = 0)
+	{
+		Sprite obj = sprite;
+		if (obj != null && obj.getCurrentFrame()?.POIs?.Count > 0)
+		{
+			Point poi = sprite.getCurrentFrame().POIs[index];
+			return getPoiOrigin().addxy(poi.x * (float)xDir * xScale, poi.y * yScale);
 		}
 		return null;
 	}
 
-	public Point? getFirstPOIOffsetOnly()
+	public Point? getFirstPOI(string tag)
 	{
 		Sprite obj = sprite;
 		if (obj != null && obj.getCurrentFrame()?.POIs?.Count > 0)
 		{
-			return sprite.getCurrentFrame().POIs[0];
+			int poiIndex = sprite.getCurrentFrame().POITags.FindIndex((string t) => t == tag);
+			if (poiIndex >= 0)
+			{
+				Point poi = sprite.getCurrentFrame().POIs[poiIndex];
+				return getPoiOrigin().addxy(poi.x * (float)xDir * xScale, poi.y * yScale);
+			}
+		}
+		return null;
+	}
+
+	public Point? getFirstPOIOffsetOnly(int index = 0)
+	{
+		Sprite obj = sprite;
+		if (obj != null && obj.getCurrentFrame()?.POIs?.Count > 0)
+		{
+			return sprite.getCurrentFrame().POIs[index];
 		}
 		return null;
 	}
@@ -2075,6 +2274,14 @@ public class Actor : GameObject
 		if (globalCollider != null)
 		{
 			globalCollider.isTrigger = boolValue;
+		}
+	}
+
+	public void stopOnCeilingHit()
+	{
+		if (vel.y < 0f && Global.level.checkCollisionActor(this, 0f, -1f) != null)
+		{
+			vel.y = 0f;
 		}
 	}
 }

@@ -303,7 +303,7 @@ public class Sprite
 		}
 	}
 
-	public void draw(int frameIndex, float x, float y, int flipX, int flipY, HashSet<RenderEffectType> renderEffects, float alpha, float scaleX, float scaleY, long zIndex, List<Shader> shaders = null, float angle = 0f, Actor actor = null)
+	public void draw(int frameIndex, float x, float y, int flipX, int flipY, HashSet<RenderEffectType> renderEffects, float alpha, float scaleX, float scaleY, long zIndex, List<Shader> shaders = null, float angle = 0f, Actor actor = null, bool useFrameOffsets = false)
 	{
 		if (!visible || (actor != null && !actor.shouldDraw()))
 		{
@@ -406,10 +406,19 @@ public class Sprite
 		cy *= currentFrame.rect.h();
 		cx += alignOffX;
 		cy += alignOffY;
+		if (scaleY == -1f && (actor is MagnaCentipede || name.Contains("magnac_teleport") || name.Contains("magnac_notail_teleport")))
+		{
+			cy -= 50f;
+		}
 		cx = MathF.Floor(cx);
 		cy = MathF.Floor(cy);
 		float frameOffsetX = 0f;
 		float frameOffsetY = 0f;
+		if (useFrameOffsets)
+		{
+			frameOffsetX = currentFrame.offset.x * (float)flipX;
+			frameOffsetY = currentFrame.offset.y * (float)flipY;
+		}
 		if (shaders == null)
 		{
 			shaders = new List<Shader>();
@@ -453,6 +462,11 @@ public class Sprite
 			if (shader != null)
 			{
 				shaders.Add(shader);
+			}
+			if (renderEffects.Contains(RenderEffectType.Shake))
+			{
+				frameOffsetX += Helpers.randomRange(-1, 1);
+				frameOffsetY += Helpers.randomRange(-1, 1);
 			}
 		}
 		float xDirArg = (float)flipX * scaleX;

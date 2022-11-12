@@ -43,14 +43,4 @@ public class SparkMDashPunchState : MaverickState
 			new Anim(maverick.pos.addxy(0f, -4f), "dust", maverick.xDir, base.player.getNextActorNetId(), destroyOnEnd: true, sendRpc: true);
 		}
 	}
-
-	public override void onEnter(MaverickState oldState)
-	{
-		base.onEnter(oldState);
-	}
-
-	public override void onExit(MaverickState newState)
-	{
-		base.onExit(newState);
-	}
 }

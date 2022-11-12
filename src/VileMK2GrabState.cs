@@ -53,7 +53,7 @@ public class VileMK2GrabState : CharState
 		{
 			leechTime = 0f;
 			character.addHealth(1f);
-			new Damager(base.player, 1f, 0, 0f).applyDamage(victim, weakness: false, new VileMK2Grab(), character, 164);
+			new Damager(base.player, 1f, 0, 0f).applyDamage(victim, weakness: false, new VileMK2Grab(), character, 165);
 		}
 		if (base.player.input.isPressed("special1", base.player))
 		{

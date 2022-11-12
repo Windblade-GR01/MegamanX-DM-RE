@@ -80,7 +80,7 @@ public class CharState
 
 	public virtual void onExit(CharState newState)
 	{
-		if (!(newState is Jump) && !(newState is Fall) && !(newState is WallKick) && !(newState is Dash) && !(newState is X2ChargeShot) && !(newState is VulcanCharState) && !(newState is StrikeChainPullToWall) && !(newState is SigmaSlashState) && !(newState is SigmaWallDashState) && !(newState is X6SaberState))
+		if (!(newState is Jump) && !(newState is Fall) && !(newState is WallKick) && !(newState is Dash) && !(newState is X2ChargeShot) && !(newState is VulcanCharState) && !(newState is StrikeChainPullToWall) && !(newState is SigmaSlashState) && !(newState is SigmaClawState) && !(newState is SigmaWallDashState) && !(newState is X6SaberState))
 		{
 			if (character.isDashing && newState is AirDash)
 			{
@@ -118,7 +118,7 @@ public class CharState
 	{
 		if (!string.IsNullOrEmpty(enterSound))
 		{
-			character.playSound(enterSound);
+			character.playSound(enterSound, forcePlay: false, sendRpc: true);
 		}
 	}
 
@@ -127,6 +127,14 @@ public class CharState
 		if (character.charState is InRideArmor && !(this is Die) && !(this is Idle) && !(this is Jump) && !(this is Fall) && !(this is StrikeChainHooked) && !(this is ParasiteCarry) && !(this is Grabbed) && !(this is NecroBurstAttack) && !(this is UPGrabbed) && !(this is WhirlpoolGrabbed) && !(this is DeadLiftGrabbed))
 		{
 			return false;
+		}
+		if (character.player.isViralSigma())
+		{
+			if (!(this is ViralSigmaBeamState) && !(this is ViralSigmaIdle) && !(this is ViralSigmaTaunt) && !(this is ViralSigmaShoot) && !(this is ViralSigmaTackle) && !(this is ViralSigmaPossessStart) && !(this is ViralSigmaPossess))
+			{
+				return this is Die;
+			}
+			return true;
 		}
 		if (character.charState is WarpOut && !(this is WarpIn))
 		{
@@ -137,7 +145,7 @@ public class CharState
 
 	public virtual bool canExit(Character character, CharState newState)
 	{
-		if (character.charState is Die && !(newState is VileRevive) && !(newState is WolfSigmaRevive) && !(newState is XReviveStart))
+		if (character.charState is Die && !(newState is VileRevive) && !(newState is WolfSigmaRevive) && !(newState is ViralSigmaRevive) && !(newState is XReviveStart))
 		{
 			return false;
 		}
@@ -277,7 +285,7 @@ public class CharState
 		{
 			if (character.gravityWellModifier < 0f && character.vel.y < -300f)
 			{
-				Damager.applyDamage(character.lastGravityWellDamager, 4f, 0.5f, 13, character, weakness: false, 22, 45, character, 65);
+				Damager.applyDamage(character.lastGravityWellDamager, 4f, 0.5f, 13, character, weakness: false, 22, 45, character, 66);
 			}
 			character.vel.y = 0f;
 			if (this is Hyouretsuzan || this is DropKickState)
@@ -285,7 +293,7 @@ public class CharState
 				character.changeState(new Fall(), forceChange: true);
 			}
 		}
-		if (this is Hyouretsuzan || this is DropKickState)
+		if (this is Hyouretsuzan || this is DropKickState || this is SigmaUpDownSlashState)
 		{
 			return;
 		}

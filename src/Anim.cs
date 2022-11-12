@@ -29,6 +29,8 @@ public class Anim : Actor
 
 	public Shader fadeBlackShader;
 
+	public Shader viralSigmaShader;
+
 	public Anim(Point pos, string spriteName, int xDir, ushort? netId, bool destroyOnEnd, bool sendRpc = false, bool ownedByLocalPlayer = true, Actor host = null)
 		: base(spriteName, new Point(pos.x, pos.y), netId, ownedByLocalPlayer, dontAddToLevel: true)
 	{
@@ -49,22 +51,23 @@ public class Anim : Actor
 		}
 		if (spriteName.StartsWith("cannon_muzzle"))
 		{
-			pixelPerfectRotation = true;
 			base.angle = 0f;
 			setzIndex(1000000L);
 		}
 		if (spriteName == "risingspecter_muzzle")
 		{
-			pixelPerfectRotation = true;
 			xScale = 1f;
 			yScale = 1f;
 			setzIndex(2000000L);
+		}
+		if (spriteName == "csnail_shell_spin")
+		{
+			base.angle = 0f;
 		}
 		if (!ownedByLocalPlayer)
 		{
 			if (spriteName == "spiralmagnum_shell" || spriteName == "plasmagun_effect")
 			{
-				pixelPerfectRotation = true;
 				base.angle = 0f;
 			}
 			if (spriteName == "spiralmagnum_shell")
@@ -84,7 +87,12 @@ public class Anim : Actor
 
 	private bool isMaverickDeathAnim(string spriteName)
 	{
-		return new string[10] { "chillp_die", "sparkm_die", "armoreda_die", "armoreda_na_die", "launcho_die", "boomerk_die", "boomerk_bald_die", "stingc_die", "storme_die", "flamem_die" }.Any((string s) => s == spriteName);
+		return new string[21]
+		{
+			"chillp_die", "sparkm_die", "armoreda_die", "armoreda_na_die", "launcho_die", "boomerk_die", "boomerk_bald_die", "stingc_die", "storme_die", "flamem_die",
+			"wsponge_die", "wheelg_die", "bcrab_die", "fstag_die", "morphmc_die", "morphm_die", "magnac_die", "magnac_notail_die", "csnail_die", "overdriveo_die",
+			"fakezero_die"
+		}.Any((string s) => s == spriteName);
 	}
 
 	public override void update()
@@ -179,6 +187,16 @@ public class Anim : Actor
 				fadeBlackShader = Helpers.cloneShader("fadeBlack");
 			}
 			return new List<Shader> { fadeBlackShader };
+		}
+		if (sprite.name.Contains("sigma2_viral_") && Global.shaders.ContainsKey("viralsigma"))
+		{
+			if (viralSigmaShader == null)
+			{
+				viralSigmaShader = Helpers.cloneShader("viralsigma");
+			}
+			viralSigmaShader?.SetUniform("palette", 6);
+			viralSigmaShader?.SetUniform("paletteTexture", Global.textures["paletteViralSigma"]);
+			return new List<Shader> { viralSigmaShader };
 		}
 		return base.getShaders();
 	}

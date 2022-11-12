@@ -117,7 +117,7 @@ public class MainMenu : IMainMenu
 				Menu.change(new HostMenu(this, null, isOffline: false, isLAN: false));
 				Options.main.soundVolume = Global.quickStartOnlineHostSound;
 				Options.main.musicVolume = Global.quickStartOnlineHostMusic;
-				Server serverData2 = new Server(Global.version, Options.main.getRegion(), "testserver", Global.quickStartOnlineMap, Global.quickStartOnlineMap, Global.quickStartOnlineGameMode, 100, Global.quickStartOnlineBotCount, 2, 300, fixedCamera: false, hidden: false, Global.quickStartNetcodeModel, Global.quickStartNetcodePing, isLAN: true, Global.quickStartMirrored, useLoadout: false, Global.checksum, null, null, SavedMatchSettings.mainOffline.extraCpuCharData, null);
+				Server serverData2 = new Server(Global.version, Options.main.getRegion(), "testserver", Global.quickStartOnlineMap, Global.quickStartOnlineMap, Global.quickStartOnlineGameMode, 100, Global.quickStartOnlineBotCount, 2, 300, fixedCamera: false, hidden: false, Global.quickStartNetcodeModel, Global.quickStartNetcodePing, isLAN: true, Global.quickStartMirrored, Global.quickStartTrainingLoadout, Global.checksum, null, null, SavedMatchSettings.mainOffline.extraCpuCharData, null, Global.quickStartDisableHtSt);
 				HostMenu.createServer(Global.quickStartOnlineHostCharNum, serverData2, null, isRecreate: false, new MainMenu(), out errorMessage);
 			}
 			else
@@ -132,7 +132,7 @@ public class MainMenu : IMainMenu
 		{
 			Global.skipCharWepSel = true;
 			Menu.change(new HostMenu(this, null, isOffline: false, isLAN: false));
-			Server serverData = new Server(Global.version, Options.main.getRegion(), "testserver", Global.quickStartOnlineMap, Global.quickStartOnlineMap, Global.quickStartOnlineGameMode, 100, Global.quickStartOnlineBotCount, 2, 300, fixedCamera: false, hidden: false, Global.quickStartNetcodeModel, Global.quickStartNetcodePing, isLAN: true, Global.quickStartMirrored, useLoadout: false, Global.checksum, null, null, SavedMatchSettings.mainOffline.extraCpuCharData, null);
+			Server serverData = new Server(Global.version, Options.main.getRegion(), "testserver", Global.quickStartOnlineMap, Global.quickStartOnlineMap, Global.quickStartOnlineGameMode, 100, Global.quickStartOnlineBotCount, 2, 300, fixedCamera: false, hidden: false, Global.quickStartNetcodeModel, Global.quickStartNetcodePing, isLAN: true, Global.quickStartMirrored, Global.quickStartTrainingLoadout, Global.checksum, null, null, SavedMatchSettings.mainOffline.extraCpuCharData, null, Global.quickStartDisableHtSt);
 			HostMenu.createServer(Global.quickStartCharNum, serverData, null, isRecreate: false, new MainMenu(), out errorMessage);
 		}
 		else if (Global.input.isPressed(Keyboard.Key.Num2))
@@ -163,7 +163,7 @@ public class MainMenu : IMainMenu
 			}
 			string gameMode = ((selectedLevel.name == "training") ? Global.quickStartTrainingGameMode : Global.quickStartGameMode);
 			int botCount = ((selectedLevel.name == "training") ? Global.quickStartTrainingBotCount : Global.quickStartBotCount);
-			Server localServer = new Server(Global.version, null, null, selectedLevel.name, selectedLevel.shortName, gameMode, Global.quickStartPlayTo, botCount, selectedLevel.maxPlayers, 0, fixedCamera: false, hidden: false, NetcodeModel.FavorAttacker, 200, isLAN: true, Global.quickStartMirrored, useLoadout: false, Global.checksum, selectedLevel.checksum, selectedLevel.customMapUrl, SavedMatchSettings.mainOffline.extraCpuCharData, null);
+			Server localServer = new Server(Global.version, null, null, selectedLevel.name, selectedLevel.shortName, gameMode, Global.quickStartPlayTo, botCount, selectedLevel.maxPlayers, 0, fixedCamera: false, hidden: false, NetcodeModel.FavorAttacker, 200, isLAN: true, Global.quickStartMirrored, Global.quickStartTrainingLoadout, Global.checksum, selectedLevel.checksum, selectedLevel.customMapUrl, SavedMatchSettings.mainOffline.extraCpuCharData, null, Global.quickStartDisableHtSt);
 			localServer.players = new List<ServerPlayer> { me };
 			Global.level = new Level(localServer.getLevelData(), SelectCharacterMenu.playerData, localServer.extraCpuCharData, joinedLate: false);
 			Global.level.startLevel(localServer, joinedLate: false);

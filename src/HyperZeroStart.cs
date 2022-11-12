@@ -39,7 +39,7 @@ public class HyperZeroStart : CharState
 				RPC.setHyperZeroTime.sendRpc(character.player.id, character.awakenedZeroTime, 2);
 			}
 			character.playSound("ching");
-			character.addHealth(character.player.maxHealth);
+			character.fillHealthToMax();
 		}
 		else
 		{

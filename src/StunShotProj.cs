@@ -6,7 +6,7 @@ public class StunShotProj : Projectile
 		: base(weapon, pos, xDir, 150f, 0f, player, (type == 0) ? "vile_stun_shot" : "vile_ebomb_start", 0, 0.15f, netProjId, player.ownedByLocalPlayer)
 	{
 		fadeSprite = "vile_stun_shot_fade";
-		projId = 129;
+		projId = 130;
 		maxTime = 0.75f;
 		destroyOnHit = true;
 		if (vel.HasValue)

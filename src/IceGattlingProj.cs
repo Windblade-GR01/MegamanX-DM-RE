@@ -11,13 +11,12 @@ public class IceGattlingProj : Projectile
 		reflectable = true;
 		vel.x = bulletDir.x * speed;
 		vel.y = bulletDir.y * speed;
-		pixelPerfectRotation = true;
-		projId = 205;
+		projId = 206;
 		updateAngle();
 		Character character = player.character;
 		if (character != null && character.isWhiteAxl())
 		{
-			projId = 207;
+			projId = 208;
 		}
 	}
 

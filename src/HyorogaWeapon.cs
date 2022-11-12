@@ -16,7 +16,7 @@ public class HyorogaWeapon : Weapon
 	{
 		for (int i = 1; i <= 4; i++)
 		{
-			CollideData collideData = Global.level.checkCollisionActor(character, 0f, -10 * i);
+			CollideData collideData = Global.level.checkCollisionActor(character, 0f, -10 * i, null, autoVel: true);
 			if (collideData != null && collideData.gameObject is Wall wall && !wall.isMoving && !wall.topWall && collideData.isCeilingHit())
 			{
 				character.changeState(new HyorogaStartState(), forceChange: true);

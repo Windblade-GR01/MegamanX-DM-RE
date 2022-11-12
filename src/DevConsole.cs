@@ -9,10 +9,20 @@ public class DevConsole
 {
 	public static bool showConsole = false;
 
+	private static bool showLogOnly = false;
+
 	public static List<string> consoleLog = new List<string>();
 
 	public static List<Command> commands = new List<Command>
 	{
+		new Command("log", delegate
+		{
+			toggleShowLogOnly();
+		}),
+		new Command("moth", delegate
+		{
+			becomeMoth();
+		}),
 		new Command("hitbox", delegate(string[] args)
 		{
 			showOrHideHitboxes(args);
@@ -24,10 +34,6 @@ public class DevConsole
 		new Command("dumpkillfeed", delegate
 		{
 			Helpers.WriteToFile("killFeedDump.txt", string.Join(Environment.NewLine, Global.level.gameMode.killFeedHistory));
-		}),
-		new Command("1morekill", delegate
-		{
-			Global.level.mainPlayer.kills = Global.level.gameMode.playingTo - 1;
 		}),
 		new Command("invuln", delegate
 		{
@@ -68,6 +74,11 @@ public class DevConsole
 		new Command("subtank", delegate(string[] args)
 		{
 			fillSubtank(args);
+		}),
+		new Command("subtest", delegate(string[] args)
+		{
+			fillSubtank(args);
+			setHealth(new string[1] { "1" });
 		}),
 		new Command("aiattack", delegate
 		{
@@ -131,7 +142,7 @@ public class DevConsole
 		consoleLog.Add(prefix + message);
 		if (showConsole)
 		{
-			show();
+			showLogOnly = true;
 		}
 	}
 
@@ -156,12 +167,20 @@ public class DevConsole
 	public static void hide()
 	{
 		showConsole = false;
+		showLogOnly = false;
 		Menu.chatMenu.closeChat();
+	}
+
+	public static void toggleShowLogOnly()
+	{
+		hide();
+		showLogOnly = true;
+		consoleLog.Clear();
 	}
 
 	public static void drawConsole()
 	{
-		if (showConsole)
+		if (showConsole || showLogOnly)
 		{
 			DrawWrappers.DrawRect(10f, 10f, 288f, 214f, filled: true, new Color(32, 32, 32, 128), 0f, 1000200L, isWorldPos: false);
 			for (int i = 0; i < consoleLog.Count; i++)
@@ -243,6 +262,38 @@ public class DevConsole
 	public static void showOrHideHitboxes(string[] args)
 	{
 		Global.showHitboxes = !Global.showHitboxes;
+	}
+
+	public static void becomeMoth()
+	{
+		if (Global.level?.mainPlayer?.currentMaverick is MorphMothCocoon mmc)
+		{
+			mmc.selfDestructTime = Global.spf;
+		}
+	}
+
+	public static void win()
+	{
+		if (Global.level.gameMode is FFADeathMatch)
+		{
+			Global.level.mainPlayer.kills = Global.level.gameMode.playingTo;
+		}
+		else if (Global.level.gameMode is TeamDeathMatch)
+		{
+			Global.level.gameMode.bluePoints = Global.level.gameMode.playingTo;
+		}
+	}
+
+	public static void lose()
+	{
+		if (Global.level.gameMode is FFADeathMatch)
+		{
+			Global.level.otherPlayer.kills = Global.level.gameMode.playingTo;
+		}
+		else if (Global.level.gameMode is TeamDeathMatch)
+		{
+			Global.level.gameMode.redPoints = Global.level.gameMode.playingTo;
+		}
 	}
 
 	public static void runCommand(string commandStr)

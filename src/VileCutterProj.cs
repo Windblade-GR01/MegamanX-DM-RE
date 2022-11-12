@@ -43,6 +43,8 @@ public class VileCutterProj : Projectile
 			destroyOnHit = false;
 			maxAngleDist = 45f;
 			returnTime = 0f;
+			damager.damage = 1f;
+			damager.hitCooldown = 0.33f;
 		}
 		base.vel.y = 50f;
 		angle2 = 0f;

@@ -12,7 +12,7 @@ public class MechBusterProj2 : Projectile
 		: base(weapon, pos, xDir, 200f, 4f, player, "goliath_proj2", 26, 0.25f, netProjId, player.ownedByLocalPlayer)
 	{
 		maxTime = 0.75f;
-		projId = 149;
+		projId = 150;
 		startY = pos.y;
 		this.type = type;
 		if (rpc)

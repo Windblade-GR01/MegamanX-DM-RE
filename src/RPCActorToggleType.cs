@@ -14,5 +14,7 @@ public enum RPCActorToggleType
 	ShakeCamera,
 	ReverseRocketPunch,
 	DropFlagManual,
-	AwardScrap
+	AwardScrap,
+	AddViralSigmaMusicSource,
+	MorphMothCocoonSelfDestruct
 }

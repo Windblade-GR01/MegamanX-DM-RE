@@ -55,7 +55,7 @@ public class StormEDiveState : MaverickState
 			maverick.changeState(new MIdle());
 			return;
 		}
-		CollideData hit = Global.level.checkCollisionActor(maverick, finalDiveVel.x * Global.spf, finalDiveVel.y * Global.spf);
+		CollideData hit = checkCollisionNormal(finalDiveVel.x * Global.spf, finalDiveVel.y * Global.spf);
 		if (hit != null && !hit.getNormalSafe().isGroundNormal())
 		{
 			maverick.changeState(new MFall());

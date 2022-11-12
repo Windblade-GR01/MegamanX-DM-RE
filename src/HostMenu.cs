@@ -263,6 +263,18 @@ public class HostMenu : IMainMenu
 		}
 	}
 
+	public bool disableHtSt
+	{
+		get
+		{
+			return savedMatchSettings.hostMenuSettings.disableHtSt;
+		}
+		set
+		{
+			savedMatchSettings.hostMenuSettings.disableHtSt = value;
+		}
+	}
+
 	public string selectedMapSize
 	{
 		get
@@ -481,11 +493,11 @@ public class HostMenu : IMainMenu
 				}
 			}, delegate(Point pos, int index)
 			{
-				string textStr16 = "MATCH NAME: " + serverName;
-				float x16 = pos.x;
-				float y16 = pos.y;
-				bool selected16 = index == selectArrowPosY;
-				Helpers.drawTextStd(TCat.Option, textStr16, x16, y16, Alignment.Left, outline: true, 24u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected16);
+				string textStr17 = "MATCH NAME: " + serverName;
+				float x17 = pos.x;
+				float y17 = pos.y;
+				bool selected17 = index == selectArrowPosY;
+				Helpers.drawTextStd(TCat.Option, textStr17, x17, y17, Alignment.Left, outline: true, 24u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected17);
 			}, "Change Name"));
 		}
 		menuOptions.Add(new MenuOption(20, 45, delegate
@@ -507,11 +519,11 @@ public class HostMenu : IMainMenu
 			}
 		}, delegate(Point pos, int index)
 		{
-			string textStr15 = "MAP POOL: " + (isCustomMapPool ? "Custom" : "Official");
-			float x15 = pos.x;
-			float y15 = pos.y;
-			bool selected15 = index == selectArrowPosY;
-			Helpers.drawTextStd(TCat.Option, textStr15, x15, y15, Alignment.Left, outline: true, 24u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected15);
+			string textStr16 = "MAP POOL: " + (isCustomMapPool ? "Custom" : "Official");
+			float x16 = pos.x;
+			float y16 = pos.y;
+			bool selected16 = index == selectArrowPosY;
+			Helpers.drawTextStd(TCat.Option, textStr16, x16, y16, Alignment.Left, outline: true, 24u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected16);
 		}));
 		menuOptions.Add(new MenuOption(20, 45, delegate
 		{
@@ -525,11 +537,11 @@ public class HostMenu : IMainMenu
 			}
 		}, delegate(Point pos, int index)
 		{
-			string textStr14 = "MAP SIZE: " + selectedMapSize;
-			float x14 = pos.x;
-			float y14 = pos.y;
-			bool selected14 = index == selectArrowPosY;
-			Helpers.drawTextStd(TCat.Option, textStr14, x14, y14, Alignment.Left, outline: true, 24u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected14);
+			string textStr15 = "MAP SIZE: " + selectedMapSize;
+			float x15 = pos.x;
+			float y15 = pos.y;
+			bool selected15 = index == selectArrowPosY;
+			Helpers.drawTextStd(TCat.Option, textStr15, x15, y15, Alignment.Left, outline: true, 24u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected15);
 		}));
 		menuOptions.Add(new MenuOption(20, 45, delegate
 		{
@@ -558,11 +570,11 @@ public class HostMenu : IMainMenu
 			}
 		}, delegate(Point pos, int index)
 		{
-			string textStr13 = "MAP: " + (isMapSelected ? selectedLevel.displayName : "[Select]");
-			float x13 = pos.x;
-			float y13 = pos.y;
-			bool selected13 = index == selectArrowPosY;
-			Helpers.drawTextStd(TCat.Option, textStr13, x13, y13, Alignment.Left, outline: true, 24u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected13);
+			string textStr14 = "MAP: " + (isMapSelected ? selectedLevel.displayName : "[Select]");
+			float x14 = pos.x;
+			float y14 = pos.y;
+			bool selected14 = index == selectArrowPosY;
+			Helpers.drawTextStd(TCat.Option, textStr14, x14, y14, Alignment.Left, outline: true, 24u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected14);
 		}, "Random Map"));
 		if (isTraining)
 		{
@@ -578,12 +590,12 @@ public class HostMenu : IMainMenu
 				}
 			}, delegate(Point pos, int index)
 			{
-				string textStr12 = "USE LOADOUT: " + Helpers.boolYesNo(useLoadout);
-				float x12 = pos.x;
-				float y12 = pos.y;
-				Color? color9 = Color.White;
-				bool selected12 = index == selectArrowPosY;
-				Helpers.drawTextStd(TCat.Option, textStr12, x12, y12, Alignment.Left, outline: true, 24u, color9, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected12);
+				string textStr13 = "USE LOADOUT: " + Helpers.boolYesNo(useLoadout);
+				float x13 = pos.x;
+				float y13 = pos.y;
+				Color? color10 = Color.White;
+				bool selected13 = index == selectArrowPosY;
+				Helpers.drawTextStd(TCat.Option, textStr13, x13, y13, Alignment.Left, outline: true, 24u, color10, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected13);
 			}));
 		}
 		if (!isTraining)
@@ -602,12 +614,12 @@ public class HostMenu : IMainMenu
 				}
 			}, delegate(Point pos, int index)
 			{
-				string textStr11 = "MODE: " + selectedGameMode;
-				float x11 = pos.x;
-				float y11 = pos.y;
-				Color? color8 = Color.White;
-				bool selected11 = index == selectArrowPosY;
-				Helpers.drawTextStd(TCat.Option, textStr11, x11, y11, Alignment.Left, outline: true, 24u, color8, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected11);
+				string textStr12 = "MODE: " + selectedGameMode;
+				float x12 = pos.x;
+				float y12 = pos.y;
+				Color? color9 = Color.White;
+				bool selected12 = index == selectArrowPosY;
+				Helpers.drawTextStd(TCat.Option, textStr12, x12, y12, Alignment.Left, outline: true, 24u, color9, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected12);
 			}));
 		}
 		if (changeTeamEnabled())
@@ -627,12 +639,12 @@ public class HostMenu : IMainMenu
 				}
 			}, delegate(Point pos, int index)
 			{
-				string textStr10 = "TEAM: " + GameMode.getTeamName(team);
-				float x10 = pos.x;
-				float y10 = pos.y;
-				Color? color7 = (changeTeamEnabled() ? Color.White : Helpers.Gray);
-				bool selected10 = index == selectArrowPosY;
-				Helpers.drawTextStd(TCat.Option, textStr10, x10, y10, Alignment.Left, outline: true, 24u, color7, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected10);
+				string textStr11 = "TEAM: " + GameMode.getTeamName(team);
+				float x11 = pos.x;
+				float y11 = pos.y;
+				Color? color8 = (changeTeamEnabled() ? Color.White : Helpers.Gray);
+				bool selected11 = index == selectArrowPosY;
+				Helpers.drawTextStd(TCat.Option, textStr11, x11, y11, Alignment.Left, outline: true, 24u, color8, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected11);
 			}));
 		}
 		if (playToSupported())
@@ -659,12 +671,12 @@ public class HostMenu : IMainMenu
 				{
 					text2 = "Lives: ";
 				}
-				string textStr9 = text2 + playTo;
-				float x9 = pos.x;
-				float y9 = pos.y;
-				Color? color6 = (playToSupported() ? Color.White : Helpers.Gray);
-				bool selected9 = index == selectArrowPosY;
-				Helpers.drawTextStd(TCat.Option, textStr9, x9, y9, Alignment.Left, outline: true, 24u, color6, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected9);
+				string textStr10 = text2 + playTo;
+				float x10 = pos.x;
+				float y10 = pos.y;
+				Color? color7 = (playToSupported() ? Color.White : Helpers.Gray);
+				bool selected10 = index == selectArrowPosY;
+				Helpers.drawTextStd(TCat.Option, textStr10, x10, y10, Alignment.Left, outline: true, 24u, color7, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected10);
 			}));
 		}
 		menuOptions.Add(new MenuOption(20, 45, delegate
@@ -685,11 +697,11 @@ public class HostMenu : IMainMenu
 			}
 		}, delegate(Point pos, int index)
 		{
-			string textStr8 = "CPU COUNT: " + botCount;
-			float x8 = pos.x;
-			float y8 = pos.y;
-			bool selected8 = index == selectArrowPosY;
-			Helpers.drawTextStd(TCat.Option, textStr8, x8, y8, Alignment.Left, outline: true, 24u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected8);
+			string textStr9 = "CPU COUNT: " + botCount;
+			float x9 = pos.x;
+			float y9 = pos.y;
+			bool selected9 = index == selectArrowPosY;
+			Helpers.drawTextStd(TCat.Option, textStr9, x9, y9, Alignment.Left, outline: true, 24u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected9);
 		}, "Configure CPUs"));
 		if (!isTraining)
 		{
@@ -720,11 +732,11 @@ public class HostMenu : IMainMenu
 				}
 			}, delegate(Point pos, int index)
 			{
-				string textStr7 = "TIME LIMIT: " + ((timeLimit > 0) ? (timeLimit + " minutes") : "None");
-				float x7 = pos.x;
-				float y7 = pos.y;
-				bool selected7 = index == selectArrowPosY;
-				Helpers.drawTextStd(TCat.Option, textStr7, x7, y7, Alignment.Left, outline: true, 24u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected7);
+				string textStr8 = "TIME LIMIT: " + ((timeLimit > 0) ? (timeLimit + " minutes") : "None");
+				float x8 = pos.x;
+				float y8 = pos.y;
+				bool selected8 = index == selectArrowPosY;
+				Helpers.drawTextStd(TCat.Option, textStr8, x8, y8, Alignment.Left, outline: true, 24u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected8);
 			}));
 		}
 		if (selectedLevel.canChangeMirror(selectedGameMode))
@@ -744,12 +756,12 @@ public class HostMenu : IMainMenu
 				}
 			}, delegate(Point pos, int index)
 			{
-				string textStr6 = "MIRRORED: " + Helpers.boolYesNo(mirrored);
-				float x6 = pos.x;
-				float y6 = pos.y;
-				Color? color5 = (selectedLevel.canChangeMirror(selectedGameMode) ? Color.White : Helpers.Gray);
-				bool selected6 = index == selectArrowPosY;
-				Helpers.drawTextStd(TCat.Option, textStr6, x6, y6, Alignment.Left, outline: true, 24u, color5, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected6);
+				string textStr7 = "MIRRORED: " + Helpers.boolYesNo(mirrored);
+				float x7 = pos.x;
+				float y7 = pos.y;
+				Color? color6 = (selectedLevel.canChangeMirror(selectedGameMode) ? Color.White : Helpers.Gray);
+				bool selected7 = index == selectArrowPosY;
+				Helpers.drawTextStd(TCat.Option, textStr7, x7, y7, Alignment.Left, outline: true, 24u, color6, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected7);
 			}));
 		}
 		if (selectedLevel.supportsLargeCam)
@@ -769,14 +781,33 @@ public class HostMenu : IMainMenu
 				}
 			}, delegate(Point pos, int index)
 			{
-				string textStr5 = "LARGE CAMERA: " + (fixedCamera ? "yes" : "no");
-				float x5 = pos.x;
-				float y5 = pos.y;
-				Color? color4 = (selectedLevel.supportsLargeCam ? Color.White : Helpers.Gray);
-				bool selected5 = index == selectArrowPosY;
-				Helpers.drawTextStd(TCat.Option, textStr5, x5, y5, Alignment.Left, outline: true, 24u, color4, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected5);
+				string textStr6 = "LARGE CAMERA: " + (fixedCamera ? "yes" : "no");
+				float x6 = pos.x;
+				float y6 = pos.y;
+				Color? color5 = (selectedLevel.supportsLargeCam ? Color.White : Helpers.Gray);
+				bool selected6 = index == selectArrowPosY;
+				Helpers.drawTextStd(TCat.Option, textStr6, x6, y6, Alignment.Left, outline: true, 24u, color5, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected6);
 			}));
 		}
+		menuOptions.Add(new MenuOption(20, 45, delegate
+		{
+			if (Global.input.isPressedMenu("menuleft"))
+			{
+				disableHtSt = false;
+			}
+			else if (Global.input.isPressedMenu("menuright"))
+			{
+				disableHtSt = true;
+			}
+		}, delegate(Point pos, int index)
+		{
+			string textStr5 = "HEART/SUB TANKS: " + (disableHtSt ? "Disabled" : "Enabled");
+			float x5 = pos.x;
+			float y5 = pos.y;
+			Color? color4 = Color.White;
+			bool selected5 = index == selectArrowPosY;
+			Helpers.drawTextStd(TCat.Option, textStr5, x5, y5, Alignment.Left, outline: true, 24u, color4, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected5);
+		}));
 		if (!isOffline)
 		{
 			menuOptions.Add(new MenuOption(20, 45, delegate
@@ -1014,12 +1045,12 @@ public class HostMenu : IMainMenu
 		if (inGame)
 		{
 			Server oldServer = Global.level.server;
-			Server server = new Server(oldServer.gameVersion, oldServer.region, serverName, selectedLevel.name, selectedLevel.shortName, selectedGameMode, playTo, botCount, oldServer.maxPlayers, timeLimit, fixedCamera, hidden, (NetcodeModel)netcodeModel, netcodeModelUnderPing, isLAN, mirrored, useLoadout, Global.checksum, selectedLevel.checksum, selectedLevel.customMapUrl, savedMatchSettings.extraCpuCharData, getCustomMatchSettings());
+			Server server = new Server(oldServer.gameVersion, oldServer.region, serverName, selectedLevel.name, selectedLevel.shortName, selectedGameMode, playTo, botCount, oldServer.maxPlayers, timeLimit, fixedCamera, hidden, (NetcodeModel)netcodeModel, netcodeModelUnderPing, isLAN, mirrored, useLoadout, Global.checksum, selectedLevel.checksum, selectedLevel.customMapUrl, savedMatchSettings.extraCpuCharData, getCustomMatchSettings(), disableHtSt);
 			Global.leaveMatchSignal = new LeaveMatchSignal(LeaveMatchScenario.Recreate, server, null);
 		}
 		else if (!isOffline)
 		{
-			Server serverData = new Server(region: (!isLAN) ? Options.main.getRegion() : new Region("LAN", localIPAddress), gameVersion: Global.version, name: serverName, level: selectedLevel.name, shortLevelName: selectedLevel.shortName, gameMode: selectedGameMode, playTo: playTo, botCount: botCount, maxPlayers: 10, timeLimit: timeLimit, fixedCamera: fixedCamera, hidden: hidden, netcodeModel: (NetcodeModel)netcodeModel, netcodeModelPing: netcodeModelUnderPing, isLAN: isLAN, mirrored: mirrored, useLoadout: useLoadout, gameChecksum: Global.checksum, customMapChecksum: selectedLevel.checksum, customMapUrl: selectedLevel.customMapUrl, extra1v1CpuCharData: savedMatchSettings.extraCpuCharData, customMatchSettings: getCustomMatchSettings());
+			Server serverData = new Server(region: (!isLAN) ? Options.main.getRegion() : new Region("LAN", localIPAddress), gameVersion: Global.version, name: serverName, level: selectedLevel.name, shortLevelName: selectedLevel.shortName, gameMode: selectedGameMode, playTo: playTo, botCount: botCount, maxPlayers: 10, timeLimit: timeLimit, fixedCamera: fixedCamera, hidden: hidden, netcodeModel: (NetcodeModel)netcodeModel, netcodeModelPing: netcodeModelUnderPing, isLAN: isLAN, mirrored: mirrored, useLoadout: useLoadout, gameChecksum: Global.checksum, customMapChecksum: selectedLevel.checksum, customMapUrl: selectedLevel.customMapUrl, extra1v1CpuCharData: savedMatchSettings.extraCpuCharData, customMatchSettings: getCustomMatchSettings(), disableHtSt: disableHtSt);
 			createServer(SelectCharacterMenu.playerData.charNum, serverData, team, isRecreate: false, previous, out errorMessage);
 		}
 		else
@@ -1074,14 +1105,13 @@ public class HostMenu : IMainMenu
 		{
 			me.alliance = team;
 		}
-		Logger.logEvent("createoffline", Logger.getMatchLabel("offline", selectedLevel.name, selectedGameMode), 0L);
 		string gameMode = selectedGameMode;
 		if (selectedLevel.isTraining())
 		{
 			playTo = 9999;
 			gameMode = "deathmatch";
 		}
-		Server localServer = new Server(Global.version, null, null, selectedLevel.name, selectedLevel.shortName, gameMode, playTo, botCount, selectedLevel.maxPlayers, timeLimit, fixedCamera, hidden: false, (NetcodeModel)netcodeModel, netcodeModelUnderPing, isLAN, mirrored, useLoadout, Global.checksum, selectedLevel.checksum, selectedLevel.customMapUrl, savedMatchSettings.extraCpuCharData, getCustomMatchSettings());
+		Server localServer = new Server(Global.version, null, null, selectedLevel.name, selectedLevel.shortName, gameMode, playTo, botCount, selectedLevel.maxPlayers, timeLimit, fixedCamera, hidden: false, (NetcodeModel)netcodeModel, netcodeModelUnderPing, isLAN, mirrored, useLoadout, Global.checksum, selectedLevel.checksum, selectedLevel.customMapUrl, savedMatchSettings.extraCpuCharData, getCustomMatchSettings(), disableHtSt);
 		localServer.players = new List<ServerPlayer> { me };
 		Global.level = new Level(localServer.getLevelData(), SelectCharacterMenu.playerData, localServer.extraCpuCharData, joinedLate: false);
 		Global.level.startLevel(localServer, joinedLate: false);

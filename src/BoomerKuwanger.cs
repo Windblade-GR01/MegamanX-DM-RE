@@ -8,18 +8,16 @@ public class BoomerKuwanger : Maverick
 
 	public bool bald;
 
-	public float teleportCooldown;
-
-	public float maxTeleportCooldown;
-
 	public float dashSoundCooldown;
+
+	public float teleportCooldown;
 
 	public BoomerKuwanger(Player player, Point pos, Point destPos, int xDir, ushort? netId, bool ownedByLocalPlayer, bool sendRpc = false)
 		: base(player, pos, destPos, xDir, netId, ownedByLocalPlayer)
 	{
 		stateCooldowns.Add(typeof(MShoot), new MaverickStateCooldown(isGlobal: false, startOnEnter: true, 0.75f));
+		stateCooldowns.Add(typeof(DeadLiftGrabbed), new MaverickStateCooldown(isGlobal: false, startOnEnter: true, 0.75f));
 		deadLiftWeapon = new BoomerKDeadLiftWeapon(player);
-		useHitboxes = true;
 		gravityModifier = 1.25f;
 		awardWeaponId = WeaponIds.Boomerang;
 		weakWeaponId = WeaponIds.Torpedo;
@@ -36,17 +34,10 @@ public class BoomerKuwanger : Maverick
 	{
 		base.update();
 		Helpers.decrementTime(ref dashSoundCooldown);
-		if (teleportCooldown > 0f)
+		Helpers.decrementTime(ref teleportCooldown);
+		if (!(state is BoomerKTeleportState))
 		{
-			Helpers.decrementTime(ref teleportCooldown);
-		}
-		else if (!(state is BoomerKTeleportState))
-		{
-			Helpers.decrementTime(ref maxTeleportCooldown);
-			if (maxTeleportCooldown < 0.15f)
-			{
-				maxTeleportCooldown = 0.15f;
-			}
+			rechargeAmmo(4f);
 		}
 		if (sprite.name == "boomerk_catch" && sprite.isAnimOver())
 		{
@@ -80,14 +71,15 @@ public class BoomerKuwanger : Maverick
 				{
 					changeState(new BoomerKDeadLiftState());
 				}
-				else if (player.dashPressed(out dashControl) && !bald && teleportCooldown <= 0f)
+				else if (player.dashPressed(out dashControl) && teleportCooldown == 0f && !bald && ammo >= 8f)
 				{
+					deductAmmo(8);
 					changeState(new BoomerKTeleportState());
 				}
 			}
-			else if (!(state is MJump))
+			else if (state is BoomerKTeleportState teleportState && teleportState.onceTeleportInSound && specialPressed() && !bald)
 			{
-				_ = state is MFall;
+				changeState(new BoomerKDeadLiftState());
 			}
 		}
 		else
@@ -167,41 +159,17 @@ public class BoomerKuwanger : Maverick
 		}.GetRandomItem();
 	}
 
-	public override void onHitboxHit(Collider attackHitbox, CollideData collideData)
+	public override Projectile getProjFromHitbox(Collider hitbox, Point centerPoint)
 	{
-		IDamagable damagable = collideData.gameObject as IDamagable;
-		if (!(sprite.name == "boomerk_deadlift") || damagable == null || !damagable.canBeDamaged(player.alliance, player.id, null) || !(damagable is Character chr) || chr.grabInvulnTime != 0f || chr.charState is DeadLiftGrabbed || chr.isCCImmuneHyperMode())
+		if (sprite.name.Contains("boomerk_deadlift"))
 		{
-			return;
+			return new GenericMeleeProj(deadLiftWeapon, centerPoint, ProjIds.BoomerKDeadLift, player, 0f, 0, 0f, this);
 		}
-		if (!player.isDefenderFavored)
-		{
-			if (ownedByLocalPlayer && state is BoomerKDeadLiftState deadliftState)
-			{
-				deadliftState.grabbedChar = chr;
-				if (Global.isOffline)
-				{
-					chr.changeState(new DeadLiftGrabbed(this), forceChange: true);
-				}
-				else
-				{
-					RPC.commandGrabPlayer.sendRpc(netId, chr.netId, CommandGrabScenario.DeadLiftGrab, isDefenderFavored: false);
-				}
-			}
-		}
-		else if (chr.ownedByLocalPlayer && !(chr.charState is DeadLiftGrabbed))
-		{
-			chr.changeState(new DeadLiftGrabbed(this));
-			if (chr.charState is DeadLiftGrabbed)
-			{
-				RPC.commandGrabPlayer.sendRpc(netId, chr.netId, CommandGrabScenario.DeadLiftGrab, isDefenderFavored: true);
-			}
-		}
+		return null;
 	}
 
 	public void setTeleportCooldown()
 	{
-		teleportCooldown = maxTeleportCooldown;
-		maxTeleportCooldown += 0.15f;
+		teleportCooldown = 0.15f;
 	}
 }

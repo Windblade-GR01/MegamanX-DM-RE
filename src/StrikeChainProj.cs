@@ -59,7 +59,6 @@ public class StrikeChainProj : Projectile
 			maxDist /= 2;
 		}
 		this.upOrDown = upOrDown;
-		pixelPerfectRotation = true;
 		switch (upOrDown)
 		{
 		case 0:
@@ -264,7 +263,7 @@ public class StrikeChainProj : Projectile
 		}
 		Wall wall = other.gameObject as Wall;
 		Actor actor = other.gameObject as Actor;
-		if (wall != null && wall.collider.isClimbable)
+		if (wall != null && wall.collider.isClimbable && !wall.topWall)
 		{
 			reverseDir();
 			state = 2;
@@ -296,18 +295,28 @@ public class StrikeChainProj : Projectile
 			}
 			Character chr = actor as Character;
 			Pickup pickup = actor as Pickup;
-			if ((chr == null && pickup == null) || (chr != null && (!chr.canBeDamaged(player.alliance, player.id, projId) || isDefenderFavored())))
+			if (chr == null && pickup == null)
 			{
-				return;
-			}
-			hookActor(actor);
-			if (chr != null && chr.canBeDamaged(player.alliance, player.id, projId))
-			{
-				if (Global.serverClient != null)
+				if (actor is Maverick || actor is RideArmor)
 				{
-					RPC.commandGrabPlayer.sendRpc(netId, chr.netId, CommandGrabScenario.StrikeChain, isDefenderFavored: false);
+					hookActor(null);
 				}
-				chr.hook(this);
+			}
+			else
+			{
+				if (chr != null && (!chr.canBeDamaged(player.alliance, player.id, projId) || isDefenderFavored()))
+				{
+					return;
+				}
+				hookActor(actor);
+				if (chr != null && chr.canBeDamaged(player.alliance, player.id, projId))
+				{
+					if (Global.serverClient != null)
+					{
+						RPC.commandGrabPlayer.sendRpc(netId, chr.netId, CommandGrabScenario.StrikeChain, isDefenderFavored: false);
+					}
+					chr.hook(this);
+				}
 			}
 		}
 	}

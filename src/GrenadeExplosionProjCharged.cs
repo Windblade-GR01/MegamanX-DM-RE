@@ -13,10 +13,9 @@ public class GrenadeExplosionProjCharged : Projectile
 		base.angle = angle;
 		this.directHit = directHit;
 		this.directHitXDir = directHitXDir;
-		pixelPerfectRotation = true;
 		destroyOnHit = false;
 		playSound("rocketExplode");
-		projId = 186;
+		projId = 187;
 		shouldShieldBlock = false;
 		if (ownedByLocalPlayer)
 		{

@@ -23,7 +23,7 @@ public class TriadThunderProjCharged : Projectile
 		if (type == 1)
 		{
 			maxTime = 1f;
-			projId = 228;
+			projId = 229;
 			changeSprite("sparkm_proj_spark", resetFrame: true);
 		}
 		else

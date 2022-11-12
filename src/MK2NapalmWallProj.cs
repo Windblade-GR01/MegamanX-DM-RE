@@ -6,7 +6,7 @@ public class MK2NapalmWallProj : Projectile
 		: base(weapon, pos, xDir, 0f, 2f, player, "napalm2_wall", 0, 0.5f, netProjId, player.ownedByLocalPlayer)
 	{
 		maxTime = 1f;
-		projId = 162;
+		projId = 163;
 		vel = new Point(0f, -200f);
 		destroyOnHit = false;
 		shouldShieldBlock = false;

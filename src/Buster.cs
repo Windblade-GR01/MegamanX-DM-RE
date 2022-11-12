@@ -17,11 +17,6 @@ public class Buster : Weapon
 		rateOfFire = 0.15f;
 	}
 
-	public override float getAmmoUsage(int chargeLevel)
-	{
-		return 0f;
-	}
-
 	public override bool canShoot(int chargeLevel, Player player)
 	{
 		if (!base.canShoot(chargeLevel, player))

@@ -20,7 +20,7 @@ public class MaverickWeapon : Weapon
 
 	public SavedMaverickData smd;
 
-	private Maverick _maverick;
+	protected Maverick _maverick;
 
 	public int selCommandIndex = 2;
 
@@ -33,6 +33,8 @@ public class MaverickWeapon : Weapon
 	public const float scrapHUDMaxAnimTime = 0.75f;
 
 	public float scrapGainCooldown;
+
+	public bool isMoth;
 
 	public Maverick maverick
 	{
@@ -92,7 +94,7 @@ public class MaverickWeapon : Weapon
 		}
 	}
 
-	public Maverick summon(Player player, Point pos, Point destPos, int xDir)
+	public Maverick summon(Player player, Point pos, Point destPos, int xDir, bool isMothHatch = false)
 	{
 		if (this is ChillPenguinWeapon)
 		{
@@ -129,6 +131,49 @@ public class MaverickWeapon : Weapon
 		else if (this is VelguarderWeapon)
 		{
 			maverick = new Velguarder(player, pos, destPos, xDir, player.getNextActorNetId(), ownedByLocalPlayer: true, sendRpc: true);
+		}
+		else if (this is WireSpongeWeapon)
+		{
+			maverick = new WireSponge(player, pos, destPos, xDir, player.getNextActorNetId(), ownedByLocalPlayer: true, sendRpc: true);
+		}
+		else if (this is WheelGatorWeapon)
+		{
+			maverick = new WheelGator(player, pos, destPos, xDir, player.getNextActorNetId(), ownedByLocalPlayer: true, sendRpc: true);
+		}
+		else if (this is BubbleCrabWeapon)
+		{
+			maverick = new BubbleCrab(player, pos, destPos, xDir, player.getNextActorNetId(), ownedByLocalPlayer: true, sendRpc: true);
+		}
+		else if (this is FlameStagWeapon)
+		{
+			maverick = new FlameStag(player, pos, destPos, xDir, player.getNextActorNetId(), ownedByLocalPlayer: true, sendRpc: true);
+		}
+		else if (this is MorphMothWeapon mmw)
+		{
+			if (mmw.isMoth)
+			{
+				maverick = new MorphMoth(player, pos, destPos, xDir, player.getNextActorNetId(), ownedByLocalPlayer: true, isMothHatch, sendRpc: true);
+			}
+			else
+			{
+				maverick = new MorphMothCocoon(player, pos, destPos, xDir, player.getNextActorNetId(), ownedByLocalPlayer: true, sendRpc: true);
+			}
+		}
+		else if (this is MagnaCentipedeWeapon)
+		{
+			maverick = new MagnaCentipede(player, pos, destPos, xDir, player.getNextActorNetId(), ownedByLocalPlayer: true, sendRpc: true);
+		}
+		else if (this is CrystalSnailWeapon)
+		{
+			maverick = new CrystalSnail(player, pos, destPos, xDir, player.getNextActorNetId(), ownedByLocalPlayer: true, sendRpc: true);
+		}
+		else if (this is OverdriveOstrichWeapon)
+		{
+			maverick = new OverdriveOstrich(player, pos, destPos, xDir, player.getNextActorNetId(), ownedByLocalPlayer: true, sendRpc: true);
+		}
+		else if (this is FakeZeroWeapon)
+		{
+			maverick = new FakeZero(player, pos, destPos, xDir, player.getNextActorNetId(), ownedByLocalPlayer: true, sendRpc: true);
 		}
 		if (maverick != null)
 		{

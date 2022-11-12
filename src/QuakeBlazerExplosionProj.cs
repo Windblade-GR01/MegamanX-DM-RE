@@ -6,7 +6,7 @@ public class QuakeBlazerExplosionProj : Projectile
 		: base(weapon, pos, xDir, 0f, 2f, player, "quakeblazer_explosion", 0, 0.5f, netProjId, player.ownedByLocalPlayer)
 	{
 		destroyOnHit = false;
-		projId = 102;
+		projId = 103;
 		shouldShieldBlock = false;
 		xScale = 1f;
 		yScale = 1f;

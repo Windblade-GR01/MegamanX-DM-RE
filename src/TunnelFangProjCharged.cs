@@ -9,7 +9,7 @@ public class TunnelFangProjCharged : Projectile
 	public TunnelFangProjCharged(Weapon weapon, Point pos, int xDir, Player player, ushort netProjId, bool rpc = false)
 		: base(weapon, pos, xDir, 300f, 1f, player, "tunnelfang_charged", 26, 0.125f, netProjId, player.ownedByLocalPlayer)
 	{
-		projId = 71;
+		projId = 72;
 		destroyOnHit = false;
 		shouldShieldBlock = false;
 		shouldVortexSuck = false;

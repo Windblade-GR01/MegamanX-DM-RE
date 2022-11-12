@@ -22,6 +22,8 @@ public class Collider
 
 	public bool disabled;
 
+	public bool isHurtBox;
+
 	public Shape shape
 	{
 		get

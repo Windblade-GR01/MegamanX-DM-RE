@@ -1,0 +1,317 @@
+using System.Linq;
+using SFML.Graphics;
+
+namespace MMXOnline;
+
+public class MorphMothCocoon : Maverick
+{
+	public float scrapRegenTime;
+
+	public Point latchPos;
+
+	public float latchLen;
+
+	public int scrapAbsorbed;
+
+	public float smokeTime;
+
+	public float selfDestructTime;
+
+	private float crashCooldown;
+
+	public bool isBurned => sprite.name.Contains("_burn");
+
+	public static Weapon getWeapon()
+	{
+		return new Weapon(WeaponIds.MorphMCGeneric, 145);
+	}
+
+	public MorphMothCocoon(Player player, Point pos, Point destPos, int xDir, ushort? netId, bool ownedByLocalPlayer, bool sendRpc = false)
+		: base(player, pos, destPos, xDir, netId, ownedByLocalPlayer)
+	{
+		stateCooldowns.Add(typeof(MShoot), new MaverickStateCooldown(isGlobal: false, startOnEnter: true, 0.75f));
+		stateCooldowns.Add(typeof(MorphMCThreadState), new MaverickStateCooldown(isGlobal: false, startOnEnter: true, 0.75f));
+		weapon = getWeapon();
+		base.angle = 0f;
+		ammo = 0f;
+		awardWeaponId = WeaponIds.SilkShot;
+		weakWeaponId = WeaponIds.SpeedBurner;
+		weakMaverickWeaponId = WeaponIds.FlameStag;
+		netActorCreateId = NetActorCreateId.MorphMothCocoon;
+		netOwner = player;
+		if (sendRpc)
+		{
+			createActorRpc(player.id);
+		}
+	}
+
+	public override void update()
+	{
+		base.update();
+		Helpers.decrementTime(ref crashCooldown);
+		zIndex = -3000001L;
+		if (selfDestructTime > 0f)
+		{
+			addRenderEffect(RenderEffectType.Shake);
+			addRenderEffect(RenderEffectType.Hit);
+		}
+		if (!ownedByLocalPlayer)
+		{
+			return;
+		}
+		xScale = 1f + (float)scrapAbsorbed / 64f;
+		yScale = 1f + (float)scrapAbsorbed / 64f;
+		scrapRegenTime += Global.spf;
+		if (scrapRegenTime > 0.5f)
+		{
+			scrapRegenTime = 0f;
+			ammo += 1f;
+			if (ammo > maxAmmo)
+			{
+				ammo = maxAmmo;
+			}
+		}
+		if (isBurned)
+		{
+			Helpers.decrementTime(ref smokeTime);
+			if (smokeTime == 0f)
+			{
+				smokeTime = 0.2f;
+				new Anim(getCenterPos().addxy(0f, -10f).addRand(10, 10), "dust", 1, null, destroyOnEnd: true).vel = new Point(0f, -50f);
+			}
+			if (isAnimOver() && state is MorphMCHangState)
+			{
+				changeSpriteFromName(state.sprite, resetFrame: true);
+			}
+		}
+		if (!(state is MorphMCHangState) && !(state is MFall))
+		{
+			base.angle = 0f;
+		}
+		if (((health < maxHealth * 0.5f && health > 0f) || scrapAbsorbed >= 32) && selfDestructTime == 0f)
+		{
+			selfDestructTime = 0.1f;
+			playSound("morphmMorph", forcePlay: false, sendRpc: true);
+			RPC.actorToggle.sendRpc(netId, RPCActorToggleType.MorphMothCocoonSelfDestruct);
+		}
+		if (selfDestructTime > 0f)
+		{
+			selfDestructTime += Global.spf;
+			if (selfDestructTime > 1.1f && player.weapons.FirstOrDefault((Weapon w) => w is MorphMothWeapon) is MorphMothWeapon mmw)
+			{
+				bool num = player.currentMaverick == this;
+				mmw.isMoth = true;
+				Point spawnPos = getCenterPos().addxy(0f, 0f);
+				mmw.summon(player, spawnPos, spawnPos, xDir, isMothHatch: true);
+				mmw.maverick.invulnTime = 0.5f;
+				mmw.maverick.health = health;
+				if (num)
+				{
+					player.character?.becomeMaverick(mmw.maverick);
+				}
+				playSound("morphmHatch", forcePlay: false, sendRpc: true);
+				new Anim(getCenterPos().addxy(0f, 0f), "morphmc_part_left", 1, player.getNextActorNetId(), destroyOnEnd: false, sendRpc: true)
+				{
+					vel = new Point(-100f, 100f),
+					ttl = 1f,
+					xScale = xScale,
+					yScale = yScale
+				};
+				new Anim(getCenterPos().addxy(0f, 0f), "morphmc_part_right", 1, player.getNextActorNetId(), destroyOnEnd: false, sendRpc: true)
+				{
+					vel = new Point(100f, 100f),
+					ttl = 1f,
+					xScale = xScale,
+					yScale = yScale
+				};
+				destroySelf();
+			}
+		}
+		else
+		{
+			if (aiBehavior != MaverickAIBehavior.Control)
+			{
+				return;
+			}
+			if (state is MIdle || state is MRun)
+			{
+				if (base.input.isPressed("special1", player))
+				{
+					changeState(new MorphMCThreadState());
+				}
+				else if (base.input.isPressed("dash", player) || base.input.isPressed("shoot", player))
+				{
+					changeState(new MorphMCSpinState());
+				}
+			}
+			else if ((state is MJump || state is MFall) && (base.input.isPressed("dash", player) || base.input.isPressed("shoot", player)))
+			{
+				changeState(new MorphMCSpinState());
+			}
+		}
+	}
+
+	public override string getMaverickPrefix()
+	{
+		return "morphmc";
+	}
+
+	public override Point getCenterPos()
+	{
+		return pos.addxy(0f, height * yScale / 2f);
+	}
+
+	public override MaverickState[] aiAttackStates()
+	{
+		return new MaverickState[1]
+		{
+			new MorphMCSpinState()
+		};
+	}
+
+	public override MaverickState getRandomAttackState()
+	{
+		return aiAttackStates().GetRandomItem();
+	}
+
+	public void updateGlobalCollider()
+	{
+		if (state is MorphMCHangState)
+		{
+			globalCollider = getHangingCollider();
+		}
+		else
+		{
+			globalCollider = getGlobalCollider();
+		}
+	}
+
+	public override Collider getGlobalCollider()
+	{
+		return new Collider(Rect.createFromWH(0f, 0f, 16f * xScale, 14f * yScale).getPoints(), isTrigger: false, this, isClimbable: false, isStatic: false, 0, new Point(0f, 0f));
+	}
+
+	public Collider getHangingCollider()
+	{
+		return new Collider(Rect.createFromWH(0f, 0f, 16f * xScale, 23f * yScale).getPoints(), isTrigger: false, this, isClimbable: false, isStatic: false, 0, new Point(0f, 0f));
+	}
+
+	public override Projectile getProjFromHitbox(Collider hitbox, Point centerPoint)
+	{
+		if (sprite.name.Contains("spin"))
+		{
+			return new GenericMeleeProj(weapon, centerPoint, ProjIds.MorphMCSpin, player, 1f, 0, 0.5f);
+		}
+		if (sprite.name.Contains("hang"))
+		{
+			return new GenericMeleeProj(weapon, centerPoint, ProjIds.MorphMCSwing, player, 0f, 26, 0.5f);
+		}
+		return null;
+	}
+
+	public override void updateProjFromHitbox(Projectile proj)
+	{
+		if (proj.projId == 297)
+		{
+			float damage = 1f;
+			int flinch = 0;
+			if (deltaPos.magnitude > 300f * Global.spf * Helpers.progress(scrapAbsorbed, 32f))
+			{
+				damage = 4f;
+				flinch = 26;
+			}
+			else if (deltaPos.magnitude > 200f * Global.spf * Helpers.progress(scrapAbsorbed, 32f))
+			{
+				damage = 2f;
+				flinch = 13;
+			}
+			proj.damager.damage = damage;
+			proj.damager.flinch = flinch;
+		}
+		else if (proj.projId == 298)
+		{
+			if (deltaPos.magnitude > 250f * Global.spf)
+			{
+				proj.damager.damage = 4f;
+			}
+			else
+			{
+				proj.damager.damage = 0f;
+			}
+		}
+	}
+
+	public override void onCollision(CollideData other)
+	{
+		base.onCollision(other);
+		if (other.gameObject is Wall && sprite.name.Contains("spin") && deltaPos.magnitude > 200f * Global.spf && deltaPos.angleWith(other.getNormalSafe()) > 135f)
+		{
+			crash();
+		}
+	}
+
+	public void crash()
+	{
+		if (crashCooldown == 0f)
+		{
+			playSound("morphmCrash");
+			shakeCamera();
+			crashCooldown = 0.25f;
+		}
+	}
+
+	public void setLatchPos(Point pos)
+	{
+		latchPos = pos;
+	}
+
+	public void setLatchLen()
+	{
+		latchLen = pos.y - latchPos.y;
+	}
+
+	public override void render(float x, float y)
+	{
+		base.render(x, y);
+		if (sprite.name.Contains("latch") || sprite.name.Contains("hang"))
+		{
+			Point origin = getFirstPOIOrDefault();
+			DrawWrappers.DrawLine(origin.x, origin.y, latchPos.x, latchPos.y, Color.Black, 3f, -3000100L);
+			DrawWrappers.DrawLine(origin.x, origin.y, latchPos.x, latchPos.y, Color.White, 1f, -3000100L);
+		}
+	}
+
+	public void absorbScrap()
+	{
+		scrapAbsorbed++;
+		if (scrapAbsorbed > 32)
+		{
+			scrapAbsorbed = 32;
+		}
+		updateGlobalCollider();
+	}
+
+	public MaverickState burn()
+	{
+		if (isBurned)
+		{
+			return null;
+		}
+		if (isUnderwater())
+		{
+			return null;
+		}
+		playSound("morphmBurn", forcePlay: false, sendRpc: true);
+		if (state is MorphMCHangState)
+		{
+			changeSpriteFromName("burn_hang", resetFrame: true);
+			return null;
+		}
+		return new MorphMCBurnState();
+	}
+
+	public Actor getHealTarget()
+	{
+		return Global.level.getTargets(pos, player.alliance, checkWalls: true, 20f, isRequesterAI: true, includeAllies: true, this).FirstOrDefault((Actor t) => t is Character character && (character.player.alliance != player.alliance || character.player.health < character.player.maxHealth));
+	}
+}

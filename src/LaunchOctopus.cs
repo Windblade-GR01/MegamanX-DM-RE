@@ -17,7 +17,6 @@ public class LaunchOctopus : Maverick
 		stateCooldowns.Add(typeof(MShoot), new MaverickStateCooldown(isGlobal: false, startOnEnter: true, 1f));
 		stateCooldowns.Add(typeof(LaunchOHomingTorpedoState), new MaverickStateCooldown(isGlobal: false, startOnEnter: true, 1.5f));
 		stateCooldowns.Add(typeof(LaunchOWhirlpoolState), new MaverickStateCooldown(isGlobal: false, startOnEnter: false, 2f));
-		useHitboxes = true;
 		awardWeaponId = WeaponIds.Torpedo;
 		weakWeaponId = WeaponIds.RollingShield;
 		weakMaverickWeaponId = WeaponIds.ArmoredArmadillo;
@@ -99,35 +98,12 @@ public class LaunchOctopus : Maverick
 		}.GetRandomItem();
 	}
 
-	public override void onHitboxHit(Collider attackHitbox, CollideData collideData)
+	public override Projectile getProjFromHitbox(Collider hitbox, Point centerPoint)
 	{
-		IDamagable damagable = collideData.gameObject as IDamagable;
-		if (!sprite.name.Contains("launcho_spin") || damagable == null || !damagable.canBeDamaged(player.alliance, player.id, null) || !(damagable is Character chr) || chr.grabInvulnTime != 0f || chr.isCCImmuneHyperMode())
+		if (sprite.name.Contains("launcho_spin"))
 		{
-			return;
+			return new GenericMeleeProj(meleeWeapon, centerPoint, ProjIds.LaunchODrain, player, 0f, 0, 0f, this);
 		}
-		if (!player.isDefenderFavored)
-		{
-			if (ownedByLocalPlayer)
-			{
-				changeState(new LaunchODrainState(chr));
-				if (Global.isOffline)
-				{
-					chr.changeState(new WhirlpoolGrabbed(this), forceChange: true);
-				}
-				else
-				{
-					RPC.commandGrabPlayer.sendRpc(netId, chr.netId, CommandGrabScenario.WhirlpoolGrab, isDefenderFavored: false);
-				}
-			}
-		}
-		else if (chr.ownedByLocalPlayer && !(chr.charState is WhirlpoolGrabbed))
-		{
-			chr.changeState(new WhirlpoolGrabbed(this));
-			if (chr.charState is WhirlpoolGrabbed)
-			{
-				RPC.commandGrabPlayer.sendRpc(netId, chr.netId, CommandGrabScenario.WhirlpoolGrab, isDefenderFavored: true);
-			}
-		}
+		return null;
 	}
 }

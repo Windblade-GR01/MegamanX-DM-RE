@@ -12,20 +12,29 @@ public class RPCAddDamageText : RPC
 
 	public override void invoke(params byte[] arguments)
 	{
-		ushort netId = BitConverter.ToUInt16(arguments, 0);
-		ushort damage = BitConverter.ToUInt16(new byte[2]
+		ushort netId = BitConverter.ToUInt16(new byte[2]
+		{
+			arguments[0],
+			arguments[1]
+		}, 0);
+		short damage = BitConverter.ToInt16(new byte[2]
 		{
 			arguments[2],
 			arguments[3]
 		}, 0);
 		int attackerId = arguments[4];
-		if (Global.level?.mainPlayer != null && Global.level.mainPlayer.id == attackerId)
+		if (Global.level?.mainPlayer == null || Global.level.mainPlayer.id != attackerId)
 		{
-			Actor actor = Global.level.getActorByNetId(netId);
-			if (actor != null)
+			return;
+		}
+		Actor actor = Global.level.getActorByNetId(netId);
+		if (actor != null)
+		{
+			float floatDamage = (float)damage / 10f;
+			actor.addDamageText(floatDamage);
+			if (floatDamage < 0f)
 			{
-				float floatDamage = (float)(int)damage / 10f;
-				actor.addDamageText(floatDamage);
+				Global.level.mainPlayer.creditHealing(0f - floatDamage);
 			}
 		}
 	}

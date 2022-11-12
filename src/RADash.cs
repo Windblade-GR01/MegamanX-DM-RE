@@ -54,7 +54,7 @@ public class RADash : RideArmorState
 				rideArmor.changeState(new RAIdle());
 				if (draggedChar != null)
 				{
-					new MechGoliathPunchWeapon(base.player).applyDamage(draggedChar, weakness: false, rideArmor, 140);
+					new MechGoliathPunchWeapon(base.player).applyDamage(draggedChar, weakness: false, rideArmor, 141);
 				}
 				return;
 			}

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -13,6 +14,8 @@ public class MaverickState
 
 	public float stateTime;
 
+	public int stateFrame;
+
 	public float framesJumpNotHeld;
 
 	public float flySoundTime;
@@ -25,6 +28,8 @@ public class MaverickState
 
 	public bool useGravity = true;
 
+	public bool superArmor;
+
 	public Collider lastLeftWallCollider;
 
 	public Collider lastRightWallCollider;
@@ -36,6 +41,10 @@ public class MaverickState
 	public Maverick maverick;
 
 	public MaverickStateConsecutiveData consecutiveData;
+
+	public int jumpFramesHeld;
+
+	public const int maxJumpFrames = 10;
 
 	public bool hitLadder;
 
@@ -53,6 +62,63 @@ public class MaverickState
 		this.transitionSprite = transitionSprite;
 		defaultSprite = sprite;
 		stateTime = 0f;
+	}
+
+	public virtual void update()
+	{
+		if (inTransition())
+		{
+			maverick.frameSpeed = 1f;
+			if (maverick.isAnimOver() && !Global.level.gameMode.isOver)
+			{
+				sprite = defaultSprite;
+				maverick.changeSpriteFromName(sprite, resetFrame: true);
+			}
+		}
+		stateTime += Global.spf;
+		stateFrame++;
+		if (!maverick.canClimbWall)
+		{
+			return;
+		}
+		CollideData lastLeftWallData = Global.level.checkCollisionActor(maverick, (0f - Global.spf) * 60f, 0f);
+		lastLeftWallCollider = lastLeftWallData?.collider;
+		if (lastLeftWallCollider != null && !lastLeftWallCollider.isClimbable)
+		{
+			lastLeftWallCollider = null;
+		}
+		lastLeftWall = lastLeftWallData?.gameObject as Wall;
+		CollideData lastRightWallData = Global.level.checkCollisionActor(maverick, Global.spf * 60f, 0f);
+		lastRightWallCollider = lastRightWallData?.collider;
+		if (lastRightWallCollider != null && !lastRightWallCollider.isClimbable)
+		{
+			lastRightWallCollider = null;
+		}
+		lastRightWall = lastRightWallData?.gameObject as Wall;
+		if (Global.level.movingPlatforms.Count <= 0)
+		{
+			return;
+		}
+		CollideData leftWallPlat = Global.level.checkCollisionActor(maverick, (0f - Global.spf) * 300f, 0f);
+		if (leftWallPlat?.gameObject is Wall)
+		{
+			Wall wall2 = leftWallPlat.gameObject as Wall;
+			if (wall2.isMoving)
+			{
+				maverick.move(wall2.deltaMove);
+				lastLeftWallCollider = wall2.collider;
+			}
+		}
+		CollideData rightWallPlat = Global.level.checkCollisionActor(maverick, Global.spf * 300f, 0f);
+		if (rightWallPlat?.gameObject is Wall)
+		{
+			Wall wall = rightWallPlat.gameObject as Wall;
+			if (wall.isMoving)
+			{
+				maverick.move(wall.deltaMove);
+				lastRightWallCollider = wall.collider;
+			}
+		}
 	}
 
 	public virtual bool canEnter(Maverick maverick)
@@ -105,59 +171,70 @@ public class MaverickState
 		return false;
 	}
 
-	public virtual void update()
+	public float getJumpModifier()
 	{
-		if (inTransition())
+		if (jumpFramesHeld == 1)
 		{
-			maverick.frameSpeed = 1f;
-			if (maverick.isAnimOver() && !Global.level.gameMode.isOver)
-			{
-				sprite = defaultSprite;
-				maverick.changeSpriteFromName(sprite, resetFrame: true);
-			}
+			return 1f;
 		}
-		stateTime += Global.spf;
-		if (!maverick.canClimbWall)
+		if (jumpFramesHeld == 2)
+		{
+			return 1f;
+		}
+		if (jumpFramesHeld == 3)
+		{
+			return 1.01f;
+		}
+		if (jumpFramesHeld == 4)
+		{
+			return 1.015f;
+		}
+		if (jumpFramesHeld == 5)
+		{
+			return 1.02f;
+		}
+		if (jumpFramesHeld == 6)
+		{
+			return 1.025f;
+		}
+		if (jumpFramesHeld == 7)
+		{
+			return 1.05f;
+		}
+		if (jumpFramesHeld == 8)
+		{
+			return 1.1f;
+		}
+		if (jumpFramesHeld == 9)
+		{
+			return 1.25f;
+		}
+		if (jumpFramesHeld >= 10)
+		{
+			return 1.5f;
+		}
+		return 0f;
+	}
+
+	public void genericJumpCode()
+	{
+		if (!maverick.grounded)
 		{
 			return;
 		}
-		CollideData lastLeftWallData = Global.level.checkCollisionActor(maverick, (0f - Global.spf) * 60f, 0f);
-		lastLeftWallCollider = lastLeftWallData?.collider;
-		if (lastLeftWallCollider != null && !lastLeftWallCollider.isClimbable)
+		bool jumpHeld = input.isHeld("jump", player);
+		if (jumpHeld)
 		{
-			lastLeftWallCollider = null;
-		}
-		lastLeftWall = lastLeftWallData?.gameObject as Wall;
-		CollideData lastRightWallData = Global.level.checkCollisionActor(maverick, Global.spf * 60f, 0f);
-		lastRightWallCollider = lastRightWallData?.collider;
-		if (lastRightWallCollider != null && !lastRightWallCollider.isClimbable)
-		{
-			lastRightWallCollider = null;
-		}
-		lastRightWall = lastRightWallData?.gameObject as Wall;
-		if (Global.level.movingPlatforms.Count <= 0)
-		{
-			return;
-		}
-		CollideData leftWallPlat = Global.level.checkCollisionActor(maverick, (0f - Global.spf) * 300f, 0f);
-		if (leftWallPlat?.gameObject is Wall)
-		{
-			Wall wall2 = leftWallPlat.gameObject as Wall;
-			if (wall2.isMoving)
+			jumpFramesHeld++;
+			if (jumpFramesHeld > 10)
 			{
-				maverick.move(wall2.deltaMove);
-				lastLeftWallCollider = wall2.collider;
+				jumpHeld = false;
 			}
 		}
-		CollideData rightWallPlat = Global.level.checkCollisionActor(maverick, Global.spf * 300f, 0f);
-		if (rightWallPlat?.gameObject is Wall)
+		if (!jumpHeld && jumpFramesHeld > 0)
 		{
-			Wall wall = rightWallPlat.gameObject as Wall;
-			if (wall.isMoving)
-			{
-				maverick.move(wall.deltaMove);
-				lastRightWallCollider = wall.collider;
-			}
+			maverick.vel.y = (0f - maverick.getJumpPower()) * getJumpModifier();
+			jumpFramesHeld = 0;
 		}
 	}
 
@@ -187,7 +264,7 @@ public class MaverickState
 			landingCode();
 			return;
 		}
-		if (Global.level.checkCollisionActor(maverick, 0f, -1f) != null && maverick.vel.y < 0f)
+		if (Global.level.checkCollisionActor(maverick, 0f, 0f - maverick.getYMod()) != null && maverick.vel.y * maverick.getYMod() < 0f)
 		{
 			maverick.vel.y = 0f;
 		}
@@ -209,7 +286,7 @@ public class MaverickState
 		flySoundCode();
 		if (maverick.canFly)
 		{
-			if (maverick.flightMeter > 0f)
+			if (maverick.ammo > 0f)
 			{
 				if (input.isHeld("up", player))
 				{
@@ -302,12 +379,20 @@ public class MaverickState
 			return;
 		}
 		flySoundTime -= Global.spf;
-		if (flySoundTime < 0f)
+		if (!(flySoundTime < 0f))
 		{
-			flySoundTime = 0.5f;
-			if (!maverick.isUnderwater())
+			return;
+		}
+		flySoundTime = 0.5f;
+		if (!maverick.isUnderwater())
+		{
+			if (maverick is StormEagle)
 			{
 				maverick.playSound("stormeFlap", forcePlay: false, sendRpc: true);
+			}
+			else if (maverick is MorphMoth)
+			{
+				maverick.playSound("morphmFlap", forcePlay: false, sendRpc: true);
 			}
 		}
 	}
@@ -387,5 +472,59 @@ public class MaverickState
 		{
 			climbIfCheckClimbTrue();
 		}
+	}
+
+	public void morphMothBeam(Point shootPos, bool isGround)
+	{
+		maverick.playSound("morphmBeam", forcePlay: false, sendRpc: true);
+		Point inputDir = input.getInputDir(player);
+		Point shootDir = (inputDir.isZero() ? (isGround ? new Point(maverick.xDir, 0f) : new Point(0f, 1f)) : ((inputDir.x != 0f || inputDir.y != -1f) ? inputDir : new Point(maverick.xDir, -1f)));
+		if (shootDir.x != 0f)
+		{
+			shootDir.x = maverick.xDir;
+		}
+		new MorphMBeamProj(maverick.weapon, shootPos, shootPos.add(shootDir.normalize().times(150f)), maverick.xDir, player, player.getNextActorNetId(), rpc: true);
+	}
+
+	public CollideData checkCollision(float x, float y, bool autoVel = false)
+	{
+		Level level = Global.level;
+		Maverick actor = maverick;
+		bool autoVel2 = autoVel;
+		return level.checkCollisionActor(actor, x, y, null, autoVel2);
+	}
+
+	public CollideData checkCollisionSlide(float x, float y)
+	{
+		CollideData hitWall = Global.level.checkCollisionActor(maverick, x, y, null, autoVel: true);
+		if (maverick.deltaPos.isCloseToZero() && stateFrame > 1)
+		{
+			return hitWall;
+		}
+		return null;
+	}
+
+	public CollideData checkCollisionNormal(float x, float y)
+	{
+		CollideData hitWall = checkCollisionSlide(x, y);
+		if (hitWall == null)
+		{
+			return null;
+		}
+		Point hitPoint = hitWall.getHitPointSafe();
+		IOrderedEnumerable<Point> orderedEnumerable = from p in maverick.collider.shape.getRect().getPoints()
+			orderby p.distanceTo(hitPoint)
+			select p;
+		Point raycastDir = new Point(x, y).normalize().times(25f);
+		foreach (Point origin in orderedEnumerable)
+		{
+			CollideData hitWall2 = Global.level.raycast(origin, origin.add(raycastDir), new List<Type> { typeof(Wall) });
+			if (hitWall2?.gameObject == hitWall.gameObject)
+			{
+				hitWall.hitData = hitWall2.hitData;
+				return hitWall;
+			}
+		}
+		return hitWall;
 	}
 }

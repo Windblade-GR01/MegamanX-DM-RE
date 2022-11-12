@@ -12,12 +12,11 @@ public class GrenadeProjCharged : Projectile
 		this.target = target;
 		vel.x = speed * bulletDir.x;
 		vel.y = speed * bulletDir.y;
-		pixelPerfectRotation = true;
 		base.collider.wallOnly = true;
 		destroyOnHit = false;
 		base.xDir = xDir;
 		base.angle = MathF.Atan2(vel.y, vel.x) * 180f / (float)Math.PI;
-		projId = 185;
+		projId = 186;
 		maxTime = 0.35f;
 		shouldShieldBlock = false;
 	}

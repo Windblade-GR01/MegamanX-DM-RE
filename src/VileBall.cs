@@ -30,7 +30,8 @@ public class VileBall : Weapon
 			break;
 		case VileBallType.PeaceOutRoller:
 			displayName = "Peace Out Roller";
-			vileAmmoUsage = 24f;
+			vileAmmoUsage = 16f;
+			rateOfFire = 1.25f;
 			description = new string[2] { "This electric ball splits into two upon", "upon contact with the ground." };
 			killFeedIndex = 80;
 			break;

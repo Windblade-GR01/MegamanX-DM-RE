@@ -10,7 +10,7 @@ public class ZBuster4Proj : Projectile
 		fadeSprite = "buster4_fade";
 		reflectable = true;
 		maxTime = 0.5f;
-		projId = 112;
+		projId = 113;
 		ZBuster2Proj.hyorogaCode(this, player);
 		if (rpc)
 		{

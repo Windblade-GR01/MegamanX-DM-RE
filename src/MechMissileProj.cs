@@ -11,12 +11,11 @@ public class MechMissileProj : Projectile, IDamagable
 	public MechMissileProj(Weapon weapon, Point pos, int xDir, bool isDown, Player player, ushort netProjId, bool rpc = false)
 		: base(weapon, pos, xDir, 400f, 2f, player, "hawk_missile", 0, 0f, netProjId, player.ownedByLocalPlayer)
 	{
-		projId = 148;
+		projId = 149;
 		maxTime = 0.5f;
 		fadeOnAutoDestroy = true;
 		fadeSprite = "explosion";
 		fadeSound = "explosion";
-		pixelPerfectRotation = true;
 		reflectable2 = true;
 		this.isDown = isDown;
 		if (isDown)
@@ -67,7 +66,7 @@ public class MechMissileProj : Projectile, IDamagable
 		return false;
 	}
 
-	public void heal(float healAmount, bool allowStacking = true)
+	public void heal(Player healer, float healAmount, bool allowStacking = true, bool drawHealText = false)
 	{
 	}
 }

@@ -5,7 +5,7 @@ public class MK2NapalmGrenadeProj : Projectile
 	public MK2NapalmGrenadeProj(Weapon weapon, Point pos, int xDir, Player player, ushort netProjId, Point? vel = null, bool rpc = false)
 		: base(weapon, pos, xDir, 150f, 1f, player, "napalm_grenade2", 0, 0.2f, netProjId, player.ownedByLocalPlayer)
 	{
-		projId = 157;
+		projId = 158;
 		base.vel = new Point(speed * (float)xDir, -200f);
 		useGravity = true;
 		base.collider.wallOnly = true;

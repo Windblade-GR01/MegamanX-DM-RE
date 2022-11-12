@@ -45,10 +45,10 @@ public class RakuhouhaProj : Projectile
 			destroyOnHit = false;
 		}
 		reflectable = true;
-		projId = 106;
+		projId = 107;
 		if (isCFlasher)
 		{
-			projId = 108;
+			projId = 109;
 		}
 		vel.x = xVel * 300f;
 		vel.y = yVel * 300f;

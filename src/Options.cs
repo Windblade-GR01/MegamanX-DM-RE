@@ -119,6 +119,8 @@ public class Options
 
 	public bool maverickStartFollow;
 
+	public bool puppeteerCancel;
+
 	public bool startAllowFullSpriteMods;
 
 	private static Options _main;
@@ -146,12 +148,12 @@ public class Options
 					}
 				}
 				_main.validate();
-				_main.fontType = 0;
 				if (Global.debug)
 				{
 					_main.axlAimMode = Global.overrideAimMode ?? _main.axlAimMode;
 					_main.fullScreen = Global.overrideFullscreen ?? _main.fullScreen;
 					_main.maxFPS = MathF.Clamp(_main.maxFPS, 30, 60);
+					_main.fontType = Global.fontTypeOverride ?? _main.fontType;
 				}
 			}
 			return _main;
@@ -193,6 +195,9 @@ public class Options
 		}
 		playerName = Helpers.censor(playerName);
 		playerName = Regex.Replace(playerName, "[^\\u0000-\\u007F]+", "?");
+		hyperChargeSlot = Helpers.clamp(hyperChargeSlot, 0, 2);
+		sigmaWeaponSlot = Helpers.clamp(sigmaWeaponSlot, 0, 2);
+		preferredCharacter = Helpers.clamp(preferredCharacter, 0, 4);
 		xLoadout.validate();
 		zeroLoadout.validate();
 		vileLoadout.validate();

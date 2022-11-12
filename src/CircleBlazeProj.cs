@@ -9,13 +9,11 @@ public class CircleBlazeProj : Projectile
 	public CircleBlazeProj(Weapon weapon, Point pos, int xDir, Player player, Point bulletDir, ushort netProjId, bool sendRpc = false)
 		: base(weapon, pos, 1, 250f, 0f, player, "circleblaze_proj", 0, 0.2f, netProjId, player.ownedByLocalPlayer)
 	{
-		projId = 212;
+		projId = 213;
 		fadeSound = "circleBlazeExplosion";
 		maxTime = 0.5f;
 		vel.x = bulletDir.x * speed;
 		vel.y = bulletDir.y * speed;
-		pixelPerfectRotation = true;
-		base.collider.wallOnly = true;
 		base.angle = vel.angle;
 		if (isUnderwater())
 		{

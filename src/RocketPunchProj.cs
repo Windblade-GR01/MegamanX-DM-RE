@@ -35,7 +35,7 @@ public class RocketPunchProj : Projectile
 	public RocketPunchProj(RocketPunch weapon, Point pos, int xDir, Player player, ushort netProjId, bool rpc = false)
 		: base(weapon, pos, xDir, getSpeed(weapon.type), 3f, player, weapon.projSprite, 26, 0.5f, netProjId, player.ownedByLocalPlayer)
 	{
-		projId = 137;
+		projId = 138;
 		this.player = player;
 		shooter = player.character;
 		if (rpc)
@@ -62,11 +62,11 @@ public class RocketPunchProj : Projectile
 			damager.hitCooldown = 0.1f;
 			maxTime = 0.25f;
 			destroyOnHit = true;
-			projId = 138;
+			projId = 139;
 		}
 		else if (weapon.type == 2)
 		{
-			projId = 139;
+			projId = 140;
 		}
 	}
 

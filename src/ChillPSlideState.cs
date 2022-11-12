@@ -42,12 +42,13 @@ public class ChillPSlideState : MaverickState
 		}
 		slideTime += Global.spf;
 		Point moveAmount = new Point((float)maverick.xDir * slideSpeed, 0f);
-		CollideData collideData = Global.level.checkCollisionActor(maverick, moveAmount.x * Global.spf * 2f, -2f);
+		CollideData collideData = checkCollisionSlide(moveAmount.x * Global.spf * 2f, -2f);
 		if (collideData != null && collideData.isSideWallHit())
 		{
 			maverick.xDir *= -1;
 			moveAmount.x *= -1f;
 		}
+		maverick.move(moveAmount);
 		Point inputDir = base.input.getInputDir(base.player);
 		if (inputDir.x != 0f && MathF.Sign(inputDir.x) != MathF.Sign(maverick.xDir))
 		{
@@ -70,7 +71,6 @@ public class ChillPSlideState : MaverickState
 				maverick.changeState(new MIdle());
 			}
 		}
-		maverick.move(moveAmount);
 	}
 
 	public bool canDamageOrJump()

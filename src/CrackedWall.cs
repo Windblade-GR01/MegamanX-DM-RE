@@ -65,19 +65,19 @@ public class CrackedWall : Actor, IDamagable
 		}
 		switch (projId)
 		{
-		case 72:
-			return 12f;
-		case 106:
+		case 73:
 			return 12f;
 		case 107:
 			return 12f;
-		case 140:
-			return null;
+		case 108:
+			return 12f;
 		case 141:
 			return null;
-		case 147:
+		case 142:
 			return null;
 		case 148:
+			return null;
+		case 149:
 			return null;
 		case 7:
 			return null;
@@ -87,25 +87,25 @@ public class CrackedWall : Actor, IDamagable
 			return null;
 		case 40:
 			return null;
+		case 187:
+			return null;
 		case 186:
-			return null;
-		case 185:
-			return null;
-		case 183:
 			return null;
 		case 184:
 			return null;
+		case 185:
+			return null;
 		case 33:
 			return 1f;
-		case 69:
-			return null;
 		case 70:
 			return null;
 		case 71:
 			return null;
+		case 72:
+			return null;
 		case 58:
 			return null;
-		case 78:
+		case 79:
 			if (cw != null && cw.flag == 1)
 			{
 				return 12f;
@@ -114,27 +114,31 @@ public class CrackedWall : Actor, IDamagable
 		}
 		switch (projId)
 		{
-		case 131:
-			return null;
 		case 132:
 			return null;
 		case 133:
 			return null;
-		case 232:
+		case 134:
 			return null;
 		case 233:
 			return null;
-		case 165:
+		case 234:
+			return null;
+		case 166:
 			return 12f;
-		case 226:
-			return 12f;
-		case 120:
+		case 227:
 			return 12f;
 		case 121:
 			return 12f;
 		case 122:
+			return 12f;
 		case 123:
+		case 124:
 			return null;
+		case 277:
+			return 3f;
+		case 276:
+			return 3f;
 		default:
 			return 0f;
 		}
@@ -206,7 +210,7 @@ public class CrackedWall : Actor, IDamagable
 		return false;
 	}
 
-	public void heal(float healAmount, bool allowStacking = true)
+	public void heal(Player healer, float healAmount, bool allowStacking = true, bool drawHealText = false)
 	{
 	}
 }

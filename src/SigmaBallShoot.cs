@@ -65,11 +65,13 @@ public class SigmaBallShoot : CharState
 		{
 			shot = true;
 			Point poi = character.getFirstPOI() ?? character.getCenterPos();
+			base.player.sigmaAmmo -= 1f;
+			character.sigmaAmmoRechargeCooldown = 0.5f;
 			character.playSound("energyBall", forcePlay: false, sendRpc: true);
 			new SigmaBallProj(base.player.sigmaBallWeapon, poi, character.xDir, base.player, base.player.getNextActorNetId(), vel.normalize(), rpc: true);
 			new Anim(poi, "sigma_proj_ball_muzzle", character.xDir, base.player.getNextActorNetId(), destroyOnEnd: true, sendRpc: true);
 		}
-		if (character.sprite.loopCount > 5)
+		if (character.sprite.loopCount > 5 || base.player.sigmaAmmo == 0f)
 		{
 			character.changeState(new Idle(), forceChange: true);
 		}
@@ -79,10 +81,5 @@ public class SigmaBallShoot : CharState
 	{
 		base.onEnter(oldState);
 		character.vel = default(Point);
-	}
-
-	public override void onExit(CharState newState)
-	{
-		base.onExit(newState);
 	}
 }

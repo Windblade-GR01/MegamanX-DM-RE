@@ -47,95 +47,91 @@ public class RPCAxlShoot : RPC
 		}
 		switch (projId)
 		{
-		case 174:
 		case 175:
 		case 176:
 		case 177:
 		case 178:
 		case 179:
+		case 180:
 		{
 			Point pos = new Point(x, y);
 			new Anim(pos, "axl_pistol_flash", 1, null, destroyOnEnd: true)
 			{
 				angle = angle,
-				pixelPerfectRotation = true,
 				frameSpeed = 1f
 			};
 			switch (projId)
 			{
-			case 174:
+			case 175:
 				new AxlBulletProj(new AxlBullet((AxlBulletWeaponType)axlBulletWeaponType), pos, player, Point.createFromAngle(angle), netId);
 				player.character.playSound("axlBullet");
 				break;
-			case 175:
+			case 176:
 				player.character.playSound("mettaurCrash");
 				break;
-			case 176:
+			case 177:
 				player.character.playSound("beastKiller");
 				break;
-			case 177:
+			case 178:
 				player.character.playSound("machineBullets");
 				break;
-			case 178:
+			case 179:
 				player.character.playSound("revolverBarrel");
 				break;
-			case 179:
+			case 180:
 				player.character.playSound("ancientGun3");
 				break;
 			}
 			break;
 		}
-		case 180:
+		case 181:
 		{
 			Point pos8 = new Point(x, y);
 			new CopyShotProj(new AxlBullet(), pos8, 0, player, Point.createFromAngle(angle), netId);
 			new Anim(pos8, "axl_pistol_flash_charged", 1, null, destroyOnEnd: true)
 			{
 				angle = angle,
-				pixelPerfectRotation = true,
 				frameSpeed = 3f
 			};
 			player.character.playSound("axlBulletCharged");
 			break;
 		}
-		case 183:
+		case 184:
 		{
 			Point pos7 = new Point(x, y);
 			new GrenadeProj(new GLauncher(0), pos7, xDir, player, Point.createFromAngle(angle), null, default(Point), 0, netId);
 			new Anim(pos7, "axl_pistol_flash", 1, null, destroyOnEnd: true)
 			{
 				angle = angle,
-				pixelPerfectRotation = true,
 				frameSpeed = 1f
 			};
 			player.character.playSound("grenadeShoot");
 			break;
 		}
-		case 185:
+		case 186:
 		{
 			Point pos6 = new Point(x, y);
 			new GrenadeProjCharged(new GLauncher(0), pos6, xDir, player, Point.createFromAngle(angle), null, netId);
 			new Anim(pos6, "axl_pistol_flash_charged", 1, null, destroyOnEnd: true)
 			{
 				angle = angle,
-				pixelPerfectRotation = true,
 				frameSpeed = 3f
 			};
 			player.character.playSound("rocketShoot");
 			break;
 		}
-		case 187:
 		case 188:
+		case 189:
 		{
 			Point pos2 = new Point(x, y);
 			Point velDir = Point.createFromAngle(angle);
 			switch (projId)
 			{
-			case 187:
+			case 188:
 				new RayGunProj(new RayGun(0), pos2, xDir, player, velDir, netId);
 				player.character.playSound("raygun");
 				break;
-			case 188:
+			case 189:
 				if (!(Global.level.getActorByNetId(netId) is RayGunAltProj))
 				{
 					new RayGunAltProj(new RayGun(0), pos2, pos2, xDir, player, netId);
@@ -147,44 +143,41 @@ public class RPCAxlShoot : RPC
 			anim.xScale = 0.75f;
 			anim.yScale = 0.75f;
 			anim.angle = angle;
-			anim.pixelPerfectRotation = true;
 			anim.frameSpeed = 1f;
 			break;
 		}
-		case 193:
 		case 194:
+		case 195:
 		{
 			Point pos3 = new Point(x, y);
 			SpiralMagnumProj bullet = new SpiralMagnumProj(new SpiralMagnum(0), pos3, 0f, 0, player, Point.createFromAngle(angle), null, null, netId);
-			if (projId == 194)
+			if (projId == 195)
 			{
 				new AssassinBulletTrailAnim(pos3, bullet);
 			}
 			new Anim(pos3, "axl_pistol_flash", 1, null, destroyOnEnd: true)
 			{
 				angle = angle,
-				pixelPerfectRotation = true,
 				frameSpeed = 1f
 			};
 			player.character.playSound("spiralMagnum");
 			break;
 		}
-		case 205:
-		case 207:
+		case 206:
+		case 208:
 		{
 			Point pos4 = new Point(x, y);
 			new IceGattlingProj(new IceGattling(0), pos4, xDir, player, Point.createFromAngle(angle), netId);
 			new Anim(pos4, "axl_pistol_flash", 1, null, destroyOnEnd: true)
 			{
 				angle = angle,
-				pixelPerfectRotation = true,
 				frameSpeed = 1f
 			};
 			player.character.playSound("iceGattling");
 			break;
 		}
-		case 181:
 		case 182:
+		case 183:
 		{
 			Point pos5 = new Point(x, y);
 			AssassinBulletProj bullet2 = new AssassinBulletProj(new AssassinBullet(), pos5, default(Point), xDir, player, null, null, netId);
@@ -192,7 +185,6 @@ public class RPCAxlShoot : RPC
 			new Anim(pos5, "axl_pistol_flash_charged", 1, null, destroyOnEnd: true)
 			{
 				angle = angle,
-				pixelPerfectRotation = true,
 				frameSpeed = 3f
 			};
 			player.character.playSound("assassinate");

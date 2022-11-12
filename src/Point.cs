@@ -33,6 +33,14 @@ public struct Point
 	{
 		get
 		{
+			if (x == 0f)
+			{
+				return MathF.Abs(y);
+			}
+			if (y == 0f)
+			{
+				return MathF.Abs(x);
+			}
 			float root = x * x + y * y;
 			if (root < 0f)
 			{
@@ -100,6 +108,15 @@ public struct Point
 	{
 		float dp = dotProduct(other);
 		return new Point(dp / (other.x * other.x + other.y * other.y) * other.x, dp / (other.x * other.x + other.y * other.y) * other.y);
+	}
+
+	public Point leftOrRightNormal(int dir)
+	{
+		if (dir == 1)
+		{
+			return rightNormal();
+		}
+		return leftNormal();
 	}
 
 	public Point rightNormal()
@@ -186,6 +203,11 @@ public struct Point
 		return false;
 	}
 
+	public bool isCloseToZero()
+	{
+		return magnitude < 0.1f;
+	}
+
 	public Point subtract(Point other)
 	{
 		return new Point(x - other.x, y - other.y);
@@ -212,7 +234,7 @@ public struct Point
 
 	public override string ToString()
 	{
-		return x + "," + y;
+		return x.ToString("0.0") + "," + y.ToString("0.0");
 	}
 
 	public static Point random(float xStart, float xEnd, float yStart, float yEnd)

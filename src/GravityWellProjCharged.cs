@@ -14,7 +14,7 @@ public class GravityWellProjCharged : Projectile, IDamagable
 		: base(weapon, pos, xDir, 0f, 0f, player, "gravitywell_charged", 0, 0f, netProjId, player.ownedByLocalPlayer)
 	{
 		maxTime = 4f;
-		projId = 65;
+		projId = 66;
 		shouldShieldBlock = false;
 		destroyOnHit = false;
 		shouldVortexSuck = false;
@@ -98,7 +98,7 @@ public class GravityWellProjCharged : Projectile, IDamagable
 
 	public void applyDamage(Player owner, int? weaponIndex, float damage, int? projId)
 	{
-		if (projId == 60 || projId == 62)
+		if (projId == 61 || projId == 63)
 		{
 			damage *= 2f;
 		}
@@ -126,7 +126,7 @@ public class GravityWellProjCharged : Projectile, IDamagable
 		return false;
 	}
 
-	public void heal(float healAmount, bool allowStacking = true)
+	public void heal(Player healer, float healAmount, bool allowStacking = true, bool drawHealText = false)
 	{
 	}
 }

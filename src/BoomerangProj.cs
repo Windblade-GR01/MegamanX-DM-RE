@@ -16,6 +16,7 @@ public class BoomerangProj : Projectile
 		: base(weapon, pos, xDir, 250f, 2f, player, "boomerang", 0, 0f, netProjId, player.ownedByLocalPlayer)
 	{
 		projId = 21;
+		customAngleRendering = true;
 		base.angle = 0f;
 		if (xDir == -1)
 		{

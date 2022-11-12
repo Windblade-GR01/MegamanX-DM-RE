@@ -16,12 +16,11 @@ public class GaeaShieldProj : Projectile
 		fadeSound = "explosion";
 		fadeSprite = "explosion";
 		fadeOnAutoDestroy = true;
-		projId = 208;
+		projId = 209;
 		destroyOnHit = false;
 		shouldVortexSuck = false;
 		character = player.character;
 		iceShield = true;
-		pixelPerfectRotation = true;
 		shouldShieldBlock = false;
 		if (rpc)
 		{

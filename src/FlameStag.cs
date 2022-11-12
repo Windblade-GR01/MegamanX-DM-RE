@@ -1,0 +1,206 @@
+namespace MMXOnline;
+
+public class FlameStag : Maverick
+{
+	public Weapon uppercutWeapon;
+
+	public Sprite antler;
+
+	public Sprite antlerDown;
+
+	public Sprite antlerSide;
+
+	public static Weapon getWeapon()
+	{
+		return new Weapon(WeaponIds.FStagGeneric, 144);
+	}
+
+	public static Weapon getUppercutWeapon(Player player)
+	{
+		return new Weapon(WeaponIds.FStagGeneric, 144, new Damager(player, 4f, 26, 0.25f));
+	}
+
+	public FlameStag(Player player, Point pos, Point destPos, int xDir, ushort? netId, bool ownedByLocalPlayer, bool sendRpc = false)
+		: base(player, pos, destPos, xDir, netId, ownedByLocalPlayer)
+	{
+		weapon = getWeapon();
+		uppercutWeapon = getUppercutWeapon(player);
+		canClimbWall = true;
+		width = 20f;
+		antler = Global.sprites["fstag_antler"].clone();
+		antlerDown = Global.sprites["fstag_antler_down"].clone();
+		antlerSide = Global.sprites["fstag_antler_side"].clone();
+		stateCooldowns.Add(typeof(FStagDashChargeState), new MaverickStateCooldown(isGlobal: false, startOnEnter: false, 0.75f));
+		awardWeaponId = WeaponIds.SpeedBurner;
+		weakWeaponId = WeaponIds.BubbleSplash;
+		weakMaverickWeaponId = WeaponIds.BubbleCrab;
+		netActorCreateId = NetActorCreateId.FlameStag;
+		netOwner = player;
+		if (sendRpc)
+		{
+			createActorRpc(player.id);
+		}
+	}
+
+	public override void update()
+	{
+		base.update();
+		if (isUnderwater())
+		{
+			antler.visible = false;
+			antlerDown.visible = false;
+			antlerSide.visible = false;
+		}
+		else
+		{
+			antler.visible = true;
+			antlerDown.visible = true;
+			antlerSide.visible = true;
+		}
+		antler.update();
+		antlerDown.update();
+		antlerSide.update();
+		if (!ownedByLocalPlayer || aiBehavior != MaverickAIBehavior.Control)
+		{
+			return;
+		}
+		if (state is MIdle || state is MRun)
+		{
+			if (base.input.isPressed("shoot", player))
+			{
+				changeState(new FStagShoot(isSecond: false));
+			}
+			else if (base.input.isPressed("special1", player))
+			{
+				changeState(new FStagGrabState(fromDash: false));
+			}
+			else if (base.input.isPressed("dash", player))
+			{
+				changeState(new FStagDashChargeState());
+			}
+		}
+		else if (state is MJump || state is MFall)
+		{
+			if (base.input.getInputDir(player).x != 0f)
+			{
+				if (!sprite.name.EndsWith("wall_dash"))
+				{
+					changeSpriteFromName("wall_dash", resetFrame: true);
+				}
+			}
+			else if (sprite.name.EndsWith("wall_dash"))
+			{
+				changeSpriteFromName("fall", resetFrame: true);
+			}
+		}
+		else
+		{
+			if (!(state is MWallKick mwk))
+			{
+				return;
+			}
+			Point inputDir = base.input.getInputDir(player);
+			if (inputDir.x != 0f && inputDir.x == (float)mwk.kickDir)
+			{
+				if (!sprite.name.EndsWith("wall_dash"))
+				{
+					changeSpriteFromName("wall_dash", resetFrame: true);
+				}
+			}
+			else if (sprite.name.EndsWith("wall_dash"))
+			{
+				changeSpriteFromName("fall", resetFrame: true);
+			}
+		}
+	}
+
+	public override string getMaverickPrefix()
+	{
+		return "fstag";
+	}
+
+	public override MaverickState[] aiAttackStates()
+	{
+		return new MaverickState[3]
+		{
+			new FStagShoot(isSecond: false),
+			new FStagGrabState(fromDash: false),
+			new FStagDashChargeState()
+		};
+	}
+
+	public override MaverickState getRandomAttackState()
+	{
+		return new MaverickState[2]
+		{
+			new FStagShoot(isSecond: false),
+			new FStagGrabState(fromDash: false)
+		}.GetRandomItem();
+	}
+
+	public Point? getAntlerPOI(out string tag)
+	{
+		tag = "";
+		Sprite obj = sprite;
+		if (obj != null && obj.getCurrentFrame()?.POIs?.Count > 0)
+		{
+			for (int i = 0; i < sprite.getCurrentFrame().POITags.Count; i++)
+			{
+				tag = sprite.getCurrentFrame().POITags[i];
+				if (tag == "antler" || tag == "antler_side" || tag == "antler_down")
+				{
+					return getFirstPOIOffsetOnly(i);
+				}
+			}
+		}
+		return null;
+	}
+
+	public override float getRunSpeed()
+	{
+		return 200f;
+	}
+
+	public Point? getAttackPOI()
+	{
+		Sprite obj = sprite;
+		if (obj != null && obj.getCurrentFrame()?.POIs?.Count > 0)
+		{
+			int poiIndex = sprite.getCurrentFrame().POITags.FindIndex((string tag) => tag != "antler" && tag != "antler_side" && tag != "antler_down");
+			if (poiIndex >= 0)
+			{
+				return getFirstPOIOrDefault(poiIndex);
+			}
+		}
+		return null;
+	}
+
+	public override void render(float x, float y)
+	{
+		base.render(x, y);
+		string tag;
+		Point? antlerPOI = getAntlerPOI(out tag);
+		if (antlerPOI.HasValue)
+		{
+			Sprite sprite = antler;
+			if (tag == "antler_side")
+			{
+				sprite = antlerSide;
+			}
+			if (tag == "antler_down")
+			{
+				sprite = antlerDown;
+			}
+			sprite.draw(sprite.frameIndex, pos.x + (float)xDir * antlerPOI.Value.x, pos.y + antlerPOI.Value.y, xDir, 1, null, 1f, 1f, 1f, zIndex + 100, null, 0f, null, useFrameOffsets: true);
+		}
+	}
+
+	public override Projectile getProjFromHitbox(Collider hitbox, Point centerPoint)
+	{
+		if (sprite.name.Contains("dash_grab"))
+		{
+			return new GenericMeleeProj(weapon, centerPoint, ProjIds.FStagUppercut, player, 0f, 0, 0f, this);
+		}
+		return null;
+	}
+}

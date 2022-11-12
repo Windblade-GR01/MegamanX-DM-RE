@@ -165,7 +165,7 @@ public class RaySplasherTurret : Actor, IDamagable
 
 	public bool canBeDamaged(int damagerAlliance, int? damagerPlayerId, int? projId)
 	{
-		if (projId != 63)
+		if (projId != 64)
 		{
 			return netOwner.alliance != damagerAlliance;
 		}
@@ -186,9 +186,13 @@ public class RaySplasherTurret : Actor, IDamagable
 		return false;
 	}
 
-	public void heal(float healAmount, bool allowStacking = true)
+	public void heal(Player healer, float healAmount, bool allowStacking = true, bool drawHealText = false)
 	{
 		health += healAmount;
+		if (drawHealText && healer != netOwner && ownedByLocalPlayer)
+		{
+			addDamageTextHelper(netOwner, 0f - healAmount, 16f, sendRpc: true);
+		}
 		if (health > maxHealth)
 		{
 			health = maxHealth;

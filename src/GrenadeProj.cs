@@ -25,9 +25,8 @@ public class GrenadeProj : Projectile, IDamagable
 		}
 		vel.x = speed * bulletDir.x;
 		vel.y = speed * bulletDir.y;
-		projId = 183;
+		projId = 184;
 		useGravity = true;
-		pixelPerfectRotation = true;
 		base.collider.wallOnly = true;
 		destroyOnHit = false;
 		shouldShieldBlock = false;
@@ -163,7 +162,7 @@ public class GrenadeProj : Projectile, IDamagable
 		return false;
 	}
 
-	public void heal(float healAmount, bool allowStacking = true)
+	public void heal(Player healer, float healAmount, bool allowStacking = true, bool drawHealText = false)
 	{
 	}
 }

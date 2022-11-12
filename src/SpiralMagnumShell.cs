@@ -18,7 +18,6 @@ public class SpiralMagnumShell : Anim
 		vel = new Point(xDir * 75, -150f);
 		base.collider.wallOnly = true;
 		useGravity = true;
-		pixelPerfectRotation = true;
 		base.angle = 0f;
 		if (xDir == -1)
 		{

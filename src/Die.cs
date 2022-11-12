@@ -42,14 +42,29 @@ public class Die : CharState
 		{
 			base.player.destroyCharacter();
 			Global.serverClient?.rpc(RPC.destroyCharacter, (byte)base.player.id);
-			Anim anim = new Anim(character.pos, "sigma_wolf_head_drop", 1, base.player.getNextActorNetId(), destroyOnEnd: false, sendRpc: true);
-			anim.useGravity = true;
-			anim.ttl = 3f;
-			anim.blink = true;
-			anim.collider.wallOnly = true;
-			ExplodeDieEffect ede = new ExplodeDieEffect(base.player, character.pos, character.pos, "empty", 1, character.zIndex, isExploderVisible: false, 20, 3f, isMaverick: false);
-			ede.host = anim;
-			Global.level.addEffect(ede);
+			if (base.player.isSigma1())
+			{
+				Anim anim2 = new Anim(character.pos, "sigma_wolf_head_drop", 1, base.player.getNextActorNetId(), destroyOnEnd: false, sendRpc: true);
+				anim2.useGravity = true;
+				anim2.ttl = 3f;
+				anim2.blink = true;
+				anim2.collider.wallOnly = true;
+				ExplodeDieEffect ede2 = new ExplodeDieEffect(base.player, character.pos, character.pos, "empty", 1, character.zIndex, isExploderVisible: false, 20, 3f, isMaverick: false);
+				ede2.host = anim2;
+				Global.level.addEffect(ede2);
+			}
+			else if (base.player.isSigma2())
+			{
+				Anim anim = new Anim(character.pos, character.lastViralSigmaSprite, 1, base.player.getNextActorNetId(), destroyOnEnd: false, sendRpc: true);
+				anim.ttl = 3f;
+				anim.blink = true;
+				anim.frameIndex = character.lastViralSigmaFrameIndex;
+				anim.frameSpeed = 0f;
+				anim.angle = character.lastViralSigmaAngle;
+				ExplodeDieEffect ede = new ExplodeDieEffect(base.player, character.pos, character.pos, "empty", 1, character.zIndex, isExploderVisible: false, 20, 3f, isMaverick: false);
+				ede.host = anim;
+				Global.level.addEffect(ede);
+			}
 		}
 	}
 

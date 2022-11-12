@@ -9,17 +9,6 @@ public class SparkMFrozenState : MaverickState
 	{
 	}
 
-	public override bool canEnter(Maverick maverick)
-	{
-		return base.canEnter(maverick);
-	}
-
-	public override void onEnter(MaverickState oldState)
-	{
-		base.onEnter(oldState);
-		maverick.stopMoving();
-	}
-
 	public override void update()
 	{
 		base.update();
@@ -35,5 +24,11 @@ public class SparkMFrozenState : MaverickState
 				maverick.changeState(new MIdle());
 			}
 		}
+	}
+
+	public override void onEnter(MaverickState oldState)
+	{
+		base.onEnter(oldState);
+		maverick.stopMoving();
 	}
 }

@@ -54,13 +54,13 @@ public class ArmoredARollState : MaverickState
 		}
 		Point moveAmount = rollDir.times(300f * Global.spf);
 		float moveY = moveAmount.y + maverick.vel.y * Global.spf;
-		CollideData hit = Global.level.checkCollisionActor(maverick, moveAmount.x, moveY - 2f);
+		CollideData hit = Global.level.checkCollisionActor(maverick, moveAmount.x, moveY - 2f, null, autoVel: true);
 		Point? newRollDir = null;
 		bool stopBouncing = false;
 		if (hit != null)
 		{
 			Point normal = hit.getNormalSafe();
-			if (Global.level.checkCollisionActor(maverick, 0f, moveY) != null)
+			if (Global.level.checkCollisionActor(maverick, 0f, moveY, null, autoVel: true) != null)
 			{
 				normal = new Point(0f, 1f);
 			}
@@ -104,7 +104,7 @@ public class ArmoredARollState : MaverickState
 			maverick.move(moveAmount, useDeltaTime: false);
 			rollDirTime += Global.spf;
 		}
-		if (stopBouncing || stateTime > 4f)
+		if (stopBouncing || maverick.ammo <= 0f)
 		{
 			maverick.changeState(new ArmoredARollExitState());
 		}
@@ -119,6 +119,5 @@ public class ArmoredARollState : MaverickState
 	public override void onExit(MaverickState newState)
 	{
 		base.onExit(newState);
-		(maverick as ArmoredArmadillo).rollCooldown = 4f;
 	}
 }

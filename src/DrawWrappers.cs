@@ -280,6 +280,7 @@ public class DrawWrappers
 	public static void initHUD()
 	{
 		hudView = new View(new Vector2f(Global.halfScreenW, Global.halfScreenH), new Vector2f(298f, 224f));
+		font = new Font(Global.assetPath + "assets/fonts/Mega Man X.ttf");
 	}
 
 	private static void drawToHUD(Drawable drawable)
@@ -345,6 +346,7 @@ public class DrawWrappers
 		if (font == MMXFont.White)
 		{
 			DrawText(textStr, x, y, alignment, outline: false, fontSize, outlineColor, null, style, 1f, isWorldPos, depth, MMXFont.Outline, vAlignment, lineMargin, alpha);
+			return;
 		}
 		if (isWorldPos)
 		{
@@ -426,7 +428,7 @@ public class DrawWrappers
 				float yOff = -3f;
 				if (vAlignment == VAlignment.Center)
 				{
-					float percent = 0.5f;
+					float percent = 0f;
 					if (textLines.Length == 2)
 					{
 						percent = twoMarks[j];
@@ -469,6 +471,11 @@ public class DrawWrappers
 
 	public static void DrawTextFont(string textStr, float x, float y, Alignment alignment, bool outline, uint fontSize, Color? color, Color? outlineColor, Text.Styles style, float outlineThickness, bool isWorldPos, long depth)
 	{
+		if (!string.IsNullOrEmpty(textStr) && textStr.Contains("\n"))
+		{
+			textStr = textStr.Replace("\n", "\n\n");
+		}
+		bool deferred = false;
 		if (isWorldPos)
 		{
 			fontSize = (uint)((float)fontSize / (float)Global.viewSize);
@@ -476,6 +483,7 @@ public class DrawWrappers
 			x = (x - Global.level.camX) / (float)Global.viewSize;
 			y = (y - Global.level.camY) / (float)Global.viewSize;
 			isWorldPos = false;
+			deferred = true;
 		}
 		Vector2f scale = new Vector2f(0.25f, 0.25f);
 		float boundsModifier = 1f;
@@ -506,27 +514,24 @@ public class DrawWrappers
 			text.Position = new Vector2f(MathF.Round(x - bounds.Width * boundsModifier), MathF.Round(y));
 			break;
 		}
-		if (isWorldPos)
-		{
-			if (!walDrawObjects.ContainsKey(depth))
-			{
-				walDrawObjects[depth] = new DrawLayer();
-			}
-			walDrawObjects[depth].oneOffs.Add(new DrawableWrapper(null, text));
-		}
-		else
+		if (!deferred)
 		{
 			drawToHUD(text);
+			return;
 		}
+		deferredTextDraws.Add(delegate
+		{
+			drawToHUD(text);
+		});
 	}
 
-	public static Point measureTextStdFont(string textStr, bool outline, uint fontSize)
+	public static Point measureTextStdFont(string textStr, float outlineThickness, uint fontSize)
 	{
 		Text text = new Text(textStr, font, fontSize);
-		if (outline)
+		if (outlineThickness > 0f)
 		{
 			text.OutlineColor = Helpers.DarkBlue;
-			text.OutlineThickness = 1f;
+			text.OutlineThickness = outlineThickness;
 		}
 		FloatRect bounds = text.GetLocalBounds();
 		return new Point(bounds.Width, bounds.Height);

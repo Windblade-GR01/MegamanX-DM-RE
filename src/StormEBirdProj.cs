@@ -9,7 +9,7 @@ public class StormEBirdProj : Projectile, IDamagable
 	public StormEBirdProj(Weapon weapon, Point pos, int xDir, Point startUnitVel, Point afterUnitVel, Player player, ushort netProjId, bool rpc = false)
 		: base(weapon, pos, xDir, 0f, 3f, player, "storme_proj_baby", 0, 0.5f, netProjId, player.ownedByLocalPlayer)
 	{
-		projId = 245;
+		projId = 246;
 		maxTime = 1.5f;
 		fadeSound = "explosion";
 		fadeSprite = "explosion";
@@ -37,7 +37,7 @@ public class StormEBirdProj : Projectile, IDamagable
 		return false;
 	}
 
-	public void heal(float healAmount, bool allowStacking = true)
+	public void heal(Player healer, float healAmount, bool allowStacking = true, bool drawHealText = false)
 	{
 	}
 

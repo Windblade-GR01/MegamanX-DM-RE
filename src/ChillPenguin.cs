@@ -1,3 +1,6 @@
+using System.Collections.Generic;
+using System.Linq;
+
 namespace MMXOnline;
 
 public class ChillPenguin : Maverick
@@ -15,7 +18,6 @@ public class ChillPenguin : Maverick
 	public ChillPenguin(Player player, Point pos, Point destPos, int xDir, ushort? netId, bool ownedByLocalPlayer, bool sendRpc = false)
 		: base(player, pos, destPos, xDir, netId, ownedByLocalPlayer)
 	{
-		useHitboxes = true;
 		slideWeapon = new ChillPSlideWeapon(player);
 		stateCooldowns.Add(typeof(ChillPIceBlowState), new MaverickStateCooldown(isGlobal: false, startOnEnter: false, 2f));
 		stateCooldowns.Add(typeof(ChillPSlideState), new MaverickStateCooldown(isGlobal: false, startOnEnter: false, 0.5f));
@@ -40,6 +42,34 @@ public class ChillPenguin : Maverick
 		{
 			return;
 		}
+		if (state is MTaunt && base.input.isHeld("taunt", player))
+		{
+			if (base.input.isPressed("down", player) || base.input.isPressed("up", player))
+			{
+				player.removeOwnedIceStatues();
+			}
+			else if (base.input.isPressed("left", player) || base.input.isPressed("right", player))
+			{
+				if (player.iceStatues.Count <= 1)
+				{
+					player.removeOwnedIceStatues();
+				}
+				else
+				{
+					List<ChillPIceStatueProj> list = player.iceStatues.OrderBy((ChillPIceStatueProj ic) => ic.pos.x).ToList();
+					ChillPIceStatueProj leftStatue = list[0];
+					ChillPIceStatueProj rightStatue = list[1];
+					if (base.input.isPressed("left", player))
+					{
+						leftStatue.destroySelf();
+					}
+					else
+					{
+						rightStatue.destroySelf();
+					}
+				}
+			}
+		}
 		if (state is MIdle || state is MRun)
 		{
 			if (shootPressed())
@@ -54,14 +84,14 @@ public class ChillPenguin : Maverick
 			{
 				changeState(new ChillPSlideState(isAI: false));
 			}
-			else if (base.input.isPressed("down", player))
-			{
-				player.removeOwnedIceStatues();
-			}
 		}
-		else if ((state is MJump || state is MFall) && base.input.isHeld("special1", player) && vel.y < 0f && Global.level.checkCollisionActor(this, 0f, -65f) != null)
+		else if ((state is MJump || state is MFall) && base.input.isHeld("special1", player))
 		{
-			changeState(new ChillPBlizzardState(isAI: false));
+			CollideData hit = Global.level.checkCollisionActor(this, 0f, -65f);
+			if (vel.y < 0f && hit?.gameObject is Wall wall && !wall.topWall)
+			{
+				changeState(new ChillPBlizzardState(isAI: false));
+			}
 		}
 	}
 
@@ -102,13 +132,14 @@ public class ChillPenguin : Maverick
 		}.GetRandomItem();
 	}
 
-	public override void onHitboxHit(Collider attackHitbox, CollideData collideData)
+	public override Projectile getProjFromHitbox(Collider hitbox, Point centerPoint)
 	{
-		IDamagable damagable = collideData.gameObject as IDamagable;
-		if (isSlidingAndCanDamage() && damagable != null && damagable.canBeDamaged(player.alliance, player.id, null))
+		Projectile proj = null;
+		if (isSlidingAndCanDamage())
 		{
-			slideWeapon.applyDamage(damagable, weakness: false, this, 225);
+			proj = new GenericMeleeProj(slideWeapon, centerPoint, ProjIds.ChillPSlide, player);
 		}
+		return proj;
 	}
 
 	public bool isSlidingAndCanDamage()

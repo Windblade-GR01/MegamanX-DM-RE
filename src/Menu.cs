@@ -24,7 +24,11 @@ public class Menu
 
 	public static void change(IMainMenu newMenu)
 	{
-		mainMenu = newMenu;
+		Level level = Global.level;
+		if (level == null || level.mainPlayer?.isUsingSubTank() != true)
+		{
+			mainMenu = newMenu;
+		}
 	}
 
 	public static void exit()

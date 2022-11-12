@@ -15,29 +15,25 @@ public class SigmaWeaponCursor
 		{
 			return 0;
 		}
-		if (index >= 9 && index <= 16)
+		if (index >= 9 && index <= 17)
 		{
 			return 9;
 		}
-		return 17;
+		return 18;
 	}
 
 	public int numWeapons()
 	{
-		if (index < 9)
-		{
-			return 9;
-		}
-		return 8;
+		return 9;
 	}
 
 	public void cycleLeft()
 	{
-		if (index >= 9 && index <= 16)
+		if (index >= 9 && index <= 17)
 		{
 			index = 0;
 		}
-		else if (index > 16)
+		else if (index > 17)
 		{
 			index = 9;
 		}
@@ -49,9 +45,9 @@ public class SigmaWeaponCursor
 		{
 			index = 9;
 		}
-		else if (index >= 9 && index <= 16)
+		else if (index >= 9 && index <= 17)
 		{
-			index = 17;
+			index = 9;
 		}
 	}
 }

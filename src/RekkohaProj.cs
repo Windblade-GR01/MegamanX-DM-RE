@@ -7,7 +7,7 @@ public class RekkohaProj : Projectile
 	public RekkohaProj(Weapon weapon, Point pos, Player player, ushort netProjId, bool rpc = false)
 		: base(weapon, pos, 1, 0f, 4f, player, "rekkoha_proj", 26, 0.33f, netProjId, player.ownedByLocalPlayer)
 	{
-		projId = 107;
+		projId = 108;
 		vel.y = 400f;
 		maxTime = 1f;
 		destroyOnHit = false;

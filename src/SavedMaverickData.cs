@@ -11,16 +11,11 @@ public class SavedMaverickData
 
 	public Dictionary<Type, MaverickStateCooldown> stateCooldowns;
 
+	public float ammo;
+
 	public SavedMaverickData(Maverick maverick)
 	{
-		if (maverick is StingChameleon sc)
-		{
-			cloakUses = sc.cloakUses;
-		}
-		if (maverick is ArmoredArmadillo aa)
-		{
-			noArmor = aa.noArmor;
-		}
+		ammo = maverick.ammo;
 		stateCooldowns = maverick.stateCooldowns;
 	}
 
@@ -28,18 +23,11 @@ public class SavedMaverickData
 	{
 		if (maverick != null)
 		{
-			if (maverick is StingChameleon sc)
-			{
-				sc.cloakUses = cloakUses;
-			}
-			if (maverick is ArmoredArmadillo aa)
-			{
-				aa.noArmor = noArmor;
-			}
 			if (isPuppeteer)
 			{
 				maverick.stateCooldowns = stateCooldowns;
 			}
+			maverick.ammo = ammo;
 		}
 	}
 }

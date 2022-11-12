@@ -109,6 +109,8 @@ public class GameMode
 
 	private bool hudPositionsAssigned;
 
+	private const int grayAmmoIndex = 30;
+
 	private bool loggedStatsOnce;
 
 	public Point safeZonePoint => level.spawnPoints[safeZoneSpawnIndex].pos;
@@ -375,14 +377,16 @@ public class GameMode
 			}
 		}
 		bool isWarpIn = level.mainPlayer.character != null && level.mainPlayer.character.isWarpIn();
+		Helpers.decrementTime(ref UpgradeMenu.subtankDelay);
 		if (!isOver)
 		{
 			if (!Menu.inMenu && ((level.mainPlayer.warpedIn && !isWarpIn) || Global.level.mainPlayer.isSpectator) && Global.input.isPressedMenu("menuenter") && !chatMenu.recentlyExited)
 			{
 				level.mainPlayer.character?.resetToggle();
+				UpgradeMenu.subtankDelay = 1f;
 				Menu.change(new InGameMainMenu());
 			}
-			else if (Menu.inMenu && Global.input.isPressedMenu("menuenter"))
+			else if (Menu.inMenu && Global.input.isPressedMenu("menuenter") && !mainPlayer.isUsingSubTank())
 			{
 				Menu.exit();
 			}
@@ -612,7 +616,7 @@ public class GameMode
 				DrawWrappers.DrawCircle(charPos.x, charPos.y, p.zoomRange, filled: false, Color.Red, 1f, 1000000L, isWorldPos: true, Color.Red, 250u);
 				if (!c.isZoomingIn && !c.isZoomingOut)
 				{
-					DrawWrappers.DrawText(MathF.Round(c.zoomCharge * 100f) + "%", cursorPos.x + 5f, cursorPos.y + 5f, Alignment.Left, outline: true, 0.75f / (float)Global.viewSize, Color.White, Color.Black, Text.Styles.Regular, 1f, isWorldPos: false, 1000000L);
+					DrawWrappers.DrawText(MathF.Round(c.zoomCharge * 100f) + "%", cursorPos.x + 5f, cursorPos.y + 5f, Alignment.Left, outline: true, 0.75f, Color.White, Color.Black, Text.Styles.Regular, 1f, isWorldPos: false, 1000000L);
 				}
 				Helpers.decrementTime(ref flashCooldown);
 				if (c.renderEffects.ContainsKey(RenderEffectType.Hit) && flashTime == 0f && flashCooldown == 0f)
@@ -686,9 +690,25 @@ public class GameMode
 		{
 			Helpers.drawTextStd(TCat.HUD, Helpers.controlText("Connectivity issues detected."), Global.halfScreenW - 2, 50f, Alignment.Center, outline: true, 24u);
 		}
+		else if (mainPlayer?.character?.possessTarget != null)
+		{
+			Helpers.drawTextStd(TCat.HUD, Helpers.controlText("Hold [JUMP] to possess " + mainPlayer.character.possessTarget.player.name), Global.halfScreenW - 2, 50f, Alignment.Center, outline: true, 24u);
+		}
 		else if (hudErrorMsgTime > 0f)
 		{
 			Helpers.drawTextStd(TCat.HUD, hudErrorMsg, Global.halfScreenW - 2, 50f, Alignment.Center, outline: true, 24u);
+		}
+		else if (mainPlayer?.character?.charState is ViralSigmaPossess vsp && vsp.target != null)
+		{
+			Helpers.drawTextStd(TCat.HUD, "Controlling possessed player " + vsp.target.player.name, Global.halfScreenW - 2, 50f, Alignment.Center, outline: true, 24u);
+		}
+		else
+		{
+			Player player2 = mainPlayer;
+			if (player2 != null && player2.isPossessed() && mainPlayer.possesser != null)
+			{
+				Helpers.drawTextStd(TCat.HUD, mainPlayer.possesser.name + " is possessing you!", Global.halfScreenW - 2, 50f, Alignment.Center, outline: true, 24u);
+			}
 		}
 		if (currentVoteKick != null)
 		{
@@ -782,9 +802,17 @@ public class GameMode
 		}
 	}
 
-	public void setHUDErrorMessage(Player player, string message, bool playSound = true)
+	public void setHUDErrorMessage(Player player, string message, bool playSound = true, bool resetCooldown = false)
 	{
-		if (player == level.mainPlayer && hudErrorMsgTime == 0f)
+		if (player != level.mainPlayer)
+		{
+			return;
+		}
+		if (resetCooldown)
+		{
+			hudErrorMsgTime = 0f;
+		}
+		if (hudErrorMsgTime == 0f)
 		{
 			hudErrorMsg = message;
 			hudErrorMsgTime = 2f;
@@ -1130,6 +1158,33 @@ public class GameMode
 		return mechBarExists;
 	}
 
+	public void renderAmmo(float baseX, ref float baseY, int baseIndex, int barIndex, float ammo, float grayAmmo = 0f)
+	{
+		baseY += 25f;
+		Global.sprites["hud_weapon_base"].drawToHUD(baseIndex, baseX, baseY);
+		baseY -= 16f;
+		for (int i = 0; i < MathF.Ceiling(32f); i++)
+		{
+			if ((double)i < Math.Ceiling(ammo))
+			{
+				if (ammo < grayAmmo)
+				{
+					Global.sprites["hud_weapon_full"].drawToHUD(30, baseX, baseY);
+				}
+				else
+				{
+					Global.sprites["hud_weapon_full"].drawToHUD(barIndex, baseX, baseY);
+				}
+			}
+			else
+			{
+				Global.sprites["hud_health_empty"].drawToHUD(0, baseX, baseY);
+			}
+			baseY -= 2f;
+		}
+		Global.sprites["hud_health_top"].drawToHUD(0, baseX, baseY);
+	}
+
 	public void renderWeapon(Player player, HUDHealthPosition position)
 	{
 		Point hUDHealthPosition = getHUDHealthPosition(position, isHealth: false);
@@ -1137,26 +1192,86 @@ public class GameMode
 		float baseY = hUDHealthPosition.y;
 		if (player.isSigma)
 		{
-			if (!player.isMainPlayer || !(player.currentMaverick is StormEagle se) || !(se.flightMeter < 32f))
+			if (player.character == null || (player.isSigma1() && player.character.isHyperSigmaBS.getValue()))
 			{
 				return;
 			}
-			baseY += 25f;
-			Global.sprites["hud_weapon_base"].drawToHUD(44, baseX, baseY);
-			baseY -= 16f;
-			for (int k = 0; k < MathF.Ceiling(32f); k++)
+			if (player.isMainPlayer && player.currentMaverick is StormEagle se && se.ammo < 32f)
 			{
-				if ((double)k < Math.Ceiling(se.flightMeter))
-				{
-					Global.sprites["hud_weapon_full"].drawToHUD(38, baseX, baseY);
-				}
-				else
-				{
-					Global.sprites["hud_health_empty"].drawToHUD(0, baseX, baseY);
-				}
-				baseY -= 2f;
+				renderAmmo(baseX, ref baseY, 44, 38, player.currentMaverick.ammo);
 			}
-			Global.sprites["hud_health_top"].drawToHUD(0, baseX, baseY);
+			else if (player.isMainPlayer && player.currentMaverick is MorphMoth && player.currentMaverick.ammo < 32f)
+			{
+				renderAmmo(baseX, ref baseY, 53, 42, player.currentMaverick.ammo);
+			}
+			else if (player.isMainPlayer && player.currentMaverick is MorphMothCocoon)
+			{
+				renderAmmo(baseX, ref baseY, 52, 41, player.currentMaverick.ammo);
+			}
+			else if (player.isMainPlayer && player.currentMaverick is CrystalSnail cs && player.currentMaverick.ammo < 32f && !cs.noShell)
+			{
+				renderAmmo(baseX, ref baseY, 54, 43, player.currentMaverick.ammo);
+			}
+			else if (player.isMainPlayer && player.currentMaverick is ArmoredArmadillo)
+			{
+				renderAmmo(baseX, ref baseY, 56, 45, player.currentMaverick.ammo, 8f);
+			}
+			else if (player.isMainPlayer && player.currentMaverick is StingChameleon)
+			{
+				renderAmmo(baseX, ref baseY, 57, 46, player.currentMaverick.ammo, 8f);
+			}
+			else if (player.isMainPlayer && player.currentMaverick is BoomerKuwanger)
+			{
+				renderAmmo(baseX, ref baseY, 58, 47, player.currentMaverick.ammo, 8f);
+			}
+			else if (player.isMainPlayer && player.currentMaverick is MagnaCentipede)
+			{
+				renderAmmo(baseX, ref baseY, 59, 48, player.currentMaverick.ammo, 8f);
+			}
+			else if (player.isMainPlayer && player.currentMaverick is FakeZero)
+			{
+				renderAmmo(baseX, ref baseY, 60, 49, player.currentMaverick.ammo, 2f);
+			}
+			if (player.isSigma2() && player.character.isHyperSigmaBS.getValue() && player.currentMaverick == null)
+			{
+				renderAmmo(baseX, ref baseY, 61, 50, player.sigmaAmmo, player.weapon.getAmmoUsage(0));
+			}
+			else if (player.isMainPlayer && player.currentMaverick is BubbleCrab)
+			{
+				renderAmmo(baseX, ref baseY, 62, 51, player.currentMaverick.ammo, 8f);
+			}
+			else
+			{
+				if (!player.isMainPlayer || player.currentMaverick != null)
+				{
+					return;
+				}
+				int hudWeaponBaseIndex = 50;
+				int hudWeaponFullIndex = 39;
+				int floorOrCeil = MathF.Ceiling(player.sigmaMaxAmmo);
+				if (player.isSigma2())
+				{
+					hudWeaponBaseIndex = 51;
+					hudWeaponFullIndex = ((player.sigmaAmmo < 16f) ? 30 : 40);
+					floorOrCeil = MathF.Floor(player.sigmaMaxAmmo);
+				}
+				baseY += 25f;
+				Global.sprites["hud_weapon_base"].drawToHUD(hudWeaponBaseIndex, baseX, baseY);
+				baseY -= 16f;
+				for (int k = 0; k < floorOrCeil; k++)
+				{
+					if ((double)k < Math.Ceiling(player.sigmaAmmo))
+					{
+						Global.sprites["hud_weapon_full"].drawToHUD(hudWeaponFullIndex, baseX, baseY);
+					}
+					else
+					{
+						Global.sprites["hud_health_empty"].drawToHUD(0, baseX, baseY);
+					}
+					baseY -= 2f;
+				}
+				Global.sprites["hud_health_top"].drawToHUD(0, baseX, baseY);
+			}
 			return;
 		}
 		if (player.isVile)
@@ -1189,7 +1304,8 @@ public class GameMode
 			return;
 		}
 		bool novaStrikeLogic = !(weapon is NovaStrike) || !level.isHyper1v1();
-		if (!(!(weapon is DNACore) && !(weapon is Buster) && !(weapon is AssassinBullet) && !(weapon is UndisguiseWeapon) && novaStrikeLogic))
+		bool busterLogic = !(weapon is Buster) || (player.character?.isHyperX ?? false);
+		if (!(!(weapon is DNACore) && busterLogic && !(weapon is AssassinBullet) && !(weapon is UndisguiseWeapon) && novaStrikeLogic))
 		{
 			return;
 		}
@@ -1302,13 +1418,13 @@ public class GameMode
 				float x = fromRight;
 				float y = fromTop + i * yDist - 5;
 				outlineColor = (isVictimRed ? Helpers.DarkRed : Helpers.DarkBlue);
-				Helpers.drawTextStd(textStr, x, y, Alignment.Right, outline: true, 24u, null, outlineColor);
+				Helpers.drawTextStd(TCat.HUDColored, textStr, x, y, Alignment.Right, outline: true, 24u, null, outlineColor);
 				float victimNameWidth = Helpers.measureTextStd(TCat.Default, victimName, outline: true, 24u).x;
 				string textStr2 = killersMsg;
 				float x2 = (float)fromRight - victimNameWidth;
 				float y2 = fromTop + i * yDist - 5;
 				outlineColor = (isKillerRed ? Helpers.DarkRed : Helpers.DarkBlue);
-				Helpers.drawTextStd(textStr2, x2, y2, Alignment.Right, outline: true, 24u, null, outlineColor);
+				Helpers.drawTextStd(TCat.HUDColored, textStr2, x2, y2, Alignment.Right, outline: true, 24u, null, outlineColor);
 				int weaponIndex = killFeed.weaponIndex.Value;
 				weaponIndex = ((weaponIndex < Global.sprites["hud_killfeed_weapon"].frames.Count) ? weaponIndex : 0);
 				Global.sprites["hud_killfeed_weapon"].drawToHUD(weaponIndex, (float)fromRight - nameLen - 13f, fromTop + i * yDist - 2);
@@ -1323,7 +1439,7 @@ public class GameMode
 				float x3 = fromRight;
 				float y3 = fromTop + i * yDist - 5;
 				outlineColor = ((killFeed.customMessageAlliance == 0) ? Helpers.DarkBlue : Helpers.DarkRed);
-				Helpers.drawTextStd(TCat.HUD, textStr3, x3, y3, Alignment.Right, outline: true, 24u, null, outlineColor);
+				Helpers.drawTextStd(TCat.HUDColored, textStr3, x3, y3, Alignment.Right, outline: true, 24u, null, outlineColor);
 			}
 		}
 	}
@@ -1528,6 +1644,25 @@ public class GameMode
 		{
 			drawWeaponSlotAmmo(x, y, weapon.ammo / weapon.maxAmmo);
 		}
+		if (weapon is MechaniloidWeapon mew)
+		{
+			if (mew.mechaniloidType == MechaniloidType.Tank && level.mainPlayer.tankMechaniloidCount() > 0)
+			{
+				drawWeaponText(x, y, level.mainPlayer.tankMechaniloidCount().ToString());
+			}
+			else if (mew.mechaniloidType == MechaniloidType.Hopper && level.mainPlayer.hopperMechaniloidCount() > 0)
+			{
+				drawWeaponText(x, y, level.mainPlayer.hopperMechaniloidCount().ToString());
+			}
+			else if (mew.mechaniloidType == MechaniloidType.Bird && level.mainPlayer.birdMechaniloidCount() > 0)
+			{
+				drawWeaponText(x, y, level.mainPlayer.birdMechaniloidCount().ToString());
+			}
+			else if (mew.mechaniloidType == MechaniloidType.Fish && level.mainPlayer.fishMechaniloidCount() > 0)
+			{
+				drawWeaponText(x, y, level.mainPlayer.fishMechaniloidCount().ToString());
+			}
+		}
 		if (weapon is MagnetMine && level.mainPlayer.magnetMines.Count > 0)
 		{
 			drawWeaponText(x, y, level.mainPlayer.magnetMines.Count.ToString());
@@ -1615,6 +1750,14 @@ public class GameMode
 					Global.sprites["hud_ice_statue"].drawToHUD(0, x - 3f + (float)(i * 6), y + 10f);
 				}
 			}
+			if (mw is WireSpongeWeapon && level.mainPlayer.seeds.Count > 0)
+			{
+				drawWeaponText(x, y, level.mainPlayer.seeds.Count.ToString());
+			}
+			if (mw is BubbleCrabWeapon && mw.maverick is BubbleCrab bc && bc.crabs.Count > 0)
+			{
+				drawWeaponText(x, y, bc.crabs.Count.ToString());
+			}
 		}
 		if (level.mainPlayer.weapon == weapon && !level.mainPlayer.isSelectingCommand())
 		{
@@ -1654,7 +1797,7 @@ public class GameMode
 		DrawWrappers.DrawRectWH(x - 8f, y - 8f, 16f, 16 - MathF.Floor(16f * val), filled: true, new Color(0, 0, 0, 128), 1, 1000000L, isWorldPos: false);
 	}
 
-	private void drawWeaponSlotCooldown(float x, float y, float val)
+	public static void drawWeaponSlotCooldown(float x, float y, float val)
 	{
 		if (val <= 0f)
 		{
@@ -1725,6 +1868,7 @@ public class GameMode
 		float sy = y - 100f;
 		DrawWrappers.DrawRect(x2, sy, x + 50f, y - 18f, filled: true, new Color(0, 0, 0, 224), 1f, 1000000L, isWorldPos: false);
 		Global.sprites["cursorchar"].drawToHUD(0, x, y - 13f);
+		int sigmaForm = (dnaCore.loadout?.sigmaLoadout?.sigmaForm).GetValueOrDefault();
 		sy += 5f;
 		Helpers.drawTextStd(dnaCore.name, x, sy, Alignment.Center, outline: true, 24u);
 		sy += 30f;
@@ -1842,7 +1986,7 @@ public class GameMode
 		}
 		else if (dnaCore.charNum == 4)
 		{
-			Global.sprites["menu_sigma"].drawToHUD(0, x, sy + 10f);
+			Global.sprites["menu_sigma"].drawToHUD(sigmaForm, x, sy + 10f);
 		}
 		sy += 35f;
 		List<Weapon> weapons = new List<Weapon>();
@@ -1853,6 +1997,27 @@ public class GameMode
 		if (dnaCore.charNum == 1)
 		{
 			weapons.Add(RakuhouhaWeapon.getWeaponFromIndex(null, dnaCore.loadout.zeroLoadout.gigaAttack));
+		}
+		if (dnaCore.charNum == 4)
+		{
+			if (sigmaForm == 0)
+			{
+				weapons.Add(new Weapon
+				{
+					weaponSlotIndex = 111,
+					ammo = dnaCore.rakuhouhaAmmo,
+					maxAmmo = 32f
+				});
+			}
+			if (sigmaForm == 1)
+			{
+				weapons.Add(new Weapon
+				{
+					weaponSlotIndex = 110,
+					ammo = dnaCore.rakuhouhaAmmo,
+					maxAmmo = 32f
+				});
+			}
 		}
 		int counter = 0;
 		float wx = 1f + x - (float)((weapons.Count - 1) * 8);
@@ -2013,7 +2178,7 @@ public class GameMode
 		Helpers.drawTextStd(TCat.HUD, (this is Elimination) ? "Lives" : "Deaths", col4x, labelTextY, Alignment.Left, outline: true, (uint)fontSize);
 		if (Global.serverClient != null)
 		{
-			Helpers.drawTextStd("Ping", col5x, labelTextY, Alignment.Left, outline: true, (uint)fontSize);
+			Helpers.drawTextStd(TCat.HUD, "Ping", col5x, labelTextY, Alignment.Left, outline: true, (uint)fontSize);
 		}
 		DrawWrappers.DrawLine(padding + 10, line2Y, 298L - (long)padding - 10, line2Y, Color.White, 1f, 1000000L, isWorldPos: false);
 		int rowH = 10;
@@ -2027,11 +2192,11 @@ public class GameMode
 				float alpha = getCharAlpha(player);
 				if (Global.serverClient != null && player.serverPlayer.isHost)
 				{
-					Helpers.drawTextStd("H", col1x - 8, 3 + topPlayerY + i * rowH, Alignment.Left, outline: true, 20u, Color.Yellow, null, Text.Styles.Italic);
+					Helpers.drawTextStd(TCat.HUD, "H", col1x - 8, 3 + topPlayerY + i * rowH, Alignment.Left, outline: true, 20u, Color.Yellow, null, Text.Styles.Italic);
 				}
 				else if (Global.serverClient != null && player.serverPlayer.isBot)
 				{
-					Helpers.drawTextStd("B", col1x - 8, 3 + topPlayerY + i * rowH, Alignment.Left, outline: true, 20u, Helpers.Gray, null, Text.Styles.Italic);
+					Helpers.drawTextStd(TCat.HUD, "B", col1x - 8, 3 + topPlayerY + i * rowH, Alignment.Left, outline: true, 20u, Helpers.Gray, null, Text.Styles.Italic);
 				}
 				string name = player.name;
 				float x = col1x;
@@ -2057,7 +2222,7 @@ public class GameMode
 					alpha2 = alpha;
 					Helpers.drawTextStd(TCat.HUD, displayPing, col5x, y4, Alignment.Left, outline: true, (uint)fontSize, color5, null, Text.Styles.Regular, null, alpha2);
 				}
-				Global.sprites[getCharIcon(player)].drawToHUD(player.realCharNum(), col2x + 4f, topPlayerY + i * rowH, alpha);
+				Global.sprites[getCharIcon(player)].drawToHUD(player.realCharNum, col2x + 4f, topPlayerY + i * rowH, alpha);
 				player.eliminated();
 			}
 		}
@@ -2109,7 +2274,7 @@ public class GameMode
 			redPlayersStillAlive = level.players.Where((Player p) => !p.isSpectator && p.deaths < playingTo && p.alliance == 1).Count();
 			bluePlayersStillAlive = level.players.Where((Player p) => !p.isSpectator && p.deaths < playingTo && p.alliance == 0).Count();
 		}
-		bool num = this is TeamElimination;
+		bool isTE = this is TeamElimination;
 		string blueText = "Blue: " + bluePoints;
 		if (this is ControlPoints)
 		{
@@ -2119,7 +2284,7 @@ public class GameMode
 		{
 			blueText = "Blue";
 		}
-		if (num)
+		if (isTE)
 		{
 			blueText = "Alive: " + bluePlayersStillAlive;
 		}
@@ -2127,23 +2292,23 @@ public class GameMode
 		float x = col1x;
 		float y = teamLabelY;
 		Color? outlineColor = Helpers.DarkBlue;
-		Helpers.drawTextStd(textStr, x, y, Alignment.Left, outline: true, 40u, null, outlineColor, Text.Styles.Bold);
+		Helpers.drawTextStd(TCat.HUDColored, textStr, x, y, Alignment.Left, outline: true, 40u, null, outlineColor, Text.Styles.Bold);
 		float x2 = col1x;
 		float y2 = labelY;
 		outlineColor = Helpers.DarkBlue;
-		Helpers.drawTextStd("Player", x2, y2, Alignment.Left, outline: true, fontSize, null, outlineColor);
+		Helpers.drawTextStd(TCat.HUDColored, "Player", x2, y2, Alignment.Left, outline: true, fontSize, null, outlineColor);
 		float y3 = labelY;
 		outlineColor = Helpers.DarkBlue;
-		Helpers.drawTextStd("K", col3x, y3, Alignment.Left, outline: true, fontSize, null, outlineColor);
-		string textStr2 = (num ? "L" : "D");
+		Helpers.drawTextStd(TCat.HUDColored, "K", col3x, y3, Alignment.Left, outline: true, fontSize, null, outlineColor);
+		string textStr2 = (isTE ? "L" : "D");
 		float y4 = labelY;
 		outlineColor = Helpers.DarkBlue;
-		Helpers.drawTextStd(textStr2, col4x, y4, Alignment.Left, outline: true, fontSize, null, outlineColor);
+		Helpers.drawTextStd(TCat.HUDColored, textStr2, col4x, y4, Alignment.Left, outline: true, fontSize, null, outlineColor);
 		if (Global.serverClient != null)
 		{
 			float y5 = labelY;
 			outlineColor = Helpers.DarkBlue;
-			Helpers.drawTextStd("P", col5x, y5, Alignment.Left, outline: true, fontSize, null, outlineColor);
+			Helpers.drawTextStd(TCat.HUDColored, "P", col5x, y5, Alignment.Left, outline: true, fontSize, null, outlineColor);
 		}
 		string redText = "Red: " + redPoints;
 		if (this is ControlPoints)
@@ -2162,26 +2327,26 @@ public class GameMode
 		float x3 = Global.halfScreenW + col1x;
 		float y6 = teamLabelY;
 		outlineColor = Helpers.DarkRed;
-		Helpers.drawTextStd(textStr3, x3, y6, Alignment.Left, outline: true, 40u, null, outlineColor, Text.Styles.Bold);
+		Helpers.drawTextStd(TCat.HUDColored, textStr3, x3, y6, Alignment.Left, outline: true, 40u, null, outlineColor, Text.Styles.Bold);
 		float x4 = Global.halfScreenW + col1x;
 		float y7 = labelY;
 		outlineColor = Helpers.DarkRed;
-		Helpers.drawTextStd("Player", x4, y7, Alignment.Left, outline: true, fontSize, null, outlineColor);
+		Helpers.drawTextStd(TCat.HUDColored, "Player", x4, y7, Alignment.Left, outline: true, fontSize, null, outlineColor);
 		float x5 = (float)Global.halfScreenW + col3x;
 		float y8 = labelY;
 		outlineColor = Helpers.DarkRed;
-		Helpers.drawTextStd("K", x5, y8, Alignment.Left, outline: true, fontSize, null, outlineColor);
-		string textStr4 = (num ? "L" : "D");
+		Helpers.drawTextStd(TCat.HUDColored, "K", x5, y8, Alignment.Left, outline: true, fontSize, null, outlineColor);
+		string textStr4 = (isTE ? "L" : "D");
 		float x6 = (float)Global.halfScreenW + col4x;
 		float y9 = labelY;
 		outlineColor = Helpers.DarkRed;
-		Helpers.drawTextStd(textStr4, x6, y9, Alignment.Left, outline: true, fontSize, null, outlineColor);
+		Helpers.drawTextStd(TCat.HUDColored, textStr4, x6, y9, Alignment.Left, outline: true, fontSize, null, outlineColor);
 		if (Global.serverClient != null)
 		{
 			float x7 = (float)Global.halfScreenW + col5x;
 			float y10 = labelY;
 			outlineColor = Helpers.DarkRed;
-			Helpers.drawTextStd("P", x7, y10, Alignment.Left, outline: true, fontSize, null, outlineColor);
+			Helpers.drawTextStd(TCat.HUDColored, "P", x7, y10, Alignment.Left, outline: true, fontSize, null, outlineColor);
 		}
 		DrawWrappers.DrawLine(hPadding, line2Y, 298L - (long)hPadding, line2Y, Color.White, 1f, 1000000L, isWorldPos: false);
 		List<Player> redPlayers = level.players.Where((Player p) => p.alliance == 1 && !p.isSpectator).ToList();
@@ -2195,11 +2360,11 @@ public class GameMode
 				float alpha2 = getCharAlpha(player2);
 				if (Global.serverClient != null && player2.serverPlayer.isHost)
 				{
-					Helpers.drawTextStd("H", playerNameX - 19, 1 + topPlayerY + i * 10, Alignment.Left, outline: true, 20u, Color.Yellow, null, Text.Styles.Italic);
+					Helpers.drawTextStd(TCat.HUDColored, "H", playerNameX - 19, 1 + topPlayerY + i * 10, Alignment.Left, outline: true, 20u, Color.Yellow, null, Text.Styles.Italic);
 				}
 				else if (Global.serverClient != null && player2.serverPlayer.isBot)
 				{
-					Helpers.drawTextStd("B", playerNameX - 19, 1 + topPlayerY + i * 10, Alignment.Left, outline: true, 20u, Helpers.Gray, null, Text.Styles.Italic);
+					Helpers.drawTextStd(TCat.HUDColored, "B", playerNameX - 19, 1 + topPlayerY + i * 10, Alignment.Left, outline: true, 20u, Helpers.Gray, null, Text.Styles.Italic);
 				}
 				string name = player2.name;
 				float x8 = playerNameX;
@@ -2207,19 +2372,19 @@ public class GameMode
 				Color? color3 = color2;
 				Color? outlineColor2 = Helpers.DarkBlue;
 				float alpha3 = alpha2;
-				Helpers.drawTextStd(name, x8, y11, Alignment.Left, outline: true, 24u, color3, outlineColor2, Text.Styles.Regular, null, alpha3);
+				Helpers.drawTextStd(TCat.HUDColored, name, x8, y11, Alignment.Left, outline: true, 24u, color3, outlineColor2, Text.Styles.Regular, null, alpha3);
 				string textStr5 = player2.kills.ToString();
 				float y12 = topPlayerY + i * 10;
 				Color? color4 = color2;
 				Color? outlineColor3 = Helpers.DarkBlue;
 				alpha3 = alpha2;
-				Helpers.drawTextStd(textStr5, col3x, y12, Alignment.Left, outline: true, 24u, color4, outlineColor3, Text.Styles.Regular, null, alpha3);
+				Helpers.drawTextStd(TCat.HUDColored, textStr5, col3x, y12, Alignment.Left, outline: true, 24u, color4, outlineColor3, Text.Styles.Regular, null, alpha3);
 				string deathScore = player2.getDeathScore();
 				float y13 = topPlayerY + i * 10;
 				Color? color5 = color2;
 				Color? outlineColor4 = Helpers.DarkBlue;
 				alpha3 = alpha2;
-				Helpers.drawTextStd(deathScore, col4x, y13, Alignment.Left, outline: true, 24u, color5, outlineColor4, Text.Styles.Regular, null, alpha3);
+				Helpers.drawTextStd(TCat.HUDColored, deathScore, col4x, y13, Alignment.Left, outline: true, 24u, color5, outlineColor4, Text.Styles.Regular, null, alpha3);
 				if (Global.serverClient != null)
 				{
 					string displayPing = player2.getDisplayPing();
@@ -2227,9 +2392,9 @@ public class GameMode
 					Color? color6 = getPingColor(player2);
 					Color? outlineColor5 = Helpers.DarkBlue;
 					alpha3 = alpha2;
-					Helpers.drawTextStd(displayPing, col5x, y14, Alignment.Left, outline: true, 24u, color6, outlineColor5, Text.Styles.Regular, null, alpha3);
+					Helpers.drawTextStd(TCat.HUDColored, displayPing, col5x, y14, Alignment.Left, outline: true, 24u, color6, outlineColor5, Text.Styles.Regular, null, alpha3);
 				}
-				Global.sprites[getCharIcon(player2)].drawToHUD(player2.realCharNum(), playerNameX - 8, -1 + topPlayerY + i * 10, alpha2);
+				Global.sprites[getCharIcon(player2)].drawToHUD(player2.realCharNum, playerNameX - 8, -1 + topPlayerY + i * 10, alpha2);
 			}
 			if (i < redPlayers.Count)
 			{
@@ -2238,11 +2403,11 @@ public class GameMode
 				float alpha = getCharAlpha(player);
 				if (Global.serverClient != null && player.serverPlayer.isHost)
 				{
-					Helpers.drawTextStd("H", Global.halfScreenW + playerNameX - 19, 1 + topPlayerY + i * 10, Alignment.Left, outline: true, 20u, Color.Yellow, null, Text.Styles.Italic);
+					Helpers.drawTextStd(TCat.HUDColored, "H", Global.halfScreenW + playerNameX - 19, 1 + topPlayerY + i * 10, Alignment.Left, outline: true, 20u, Color.Yellow, null, Text.Styles.Italic);
 				}
 				else if (Global.serverClient != null && player.serverPlayer.isBot)
 				{
-					Helpers.drawTextStd("B", Global.halfScreenW + playerNameX - 19, 1 + topPlayerY + i * 10, Alignment.Left, outline: true, 20u, Helpers.Gray, null, Text.Styles.Italic);
+					Helpers.drawTextStd(TCat.HUDColored, "B", Global.halfScreenW + playerNameX - 19, 1 + topPlayerY + i * 10, Alignment.Left, outline: true, 20u, Helpers.Gray, null, Text.Styles.Italic);
 				}
 				string name2 = player.name;
 				float x9 = Global.halfScreenW + playerNameX;
@@ -2250,21 +2415,21 @@ public class GameMode
 				Color? color7 = color;
 				Color? outlineColor6 = Helpers.DarkRed;
 				float alpha3 = alpha;
-				Helpers.drawTextStd(name2, x9, y15, Alignment.Left, outline: true, 24u, color7, outlineColor6, Text.Styles.Regular, null, alpha3);
+				Helpers.drawTextStd(TCat.HUDColored, name2, x9, y15, Alignment.Left, outline: true, 24u, color7, outlineColor6, Text.Styles.Regular, null, alpha3);
 				string textStr6 = player.kills.ToString();
 				float x10 = (float)Global.halfScreenW + col3x;
 				float y16 = topPlayerY + i * 10;
 				Color? color8 = color;
 				Color? outlineColor7 = Helpers.DarkRed;
 				alpha3 = alpha;
-				Helpers.drawTextStd(textStr6, x10, y16, Alignment.Left, outline: true, 24u, color8, outlineColor7, Text.Styles.Regular, null, alpha3);
+				Helpers.drawTextStd(TCat.HUDColored, textStr6, x10, y16, Alignment.Left, outline: true, 24u, color8, outlineColor7, Text.Styles.Regular, null, alpha3);
 				string deathScore2 = player.getDeathScore();
 				float x11 = (float)Global.halfScreenW + col4x;
 				float y17 = topPlayerY + i * 10;
 				Color? color9 = color;
 				Color? outlineColor8 = Helpers.DarkRed;
 				alpha3 = alpha;
-				Helpers.drawTextStd(deathScore2, x11, y17, Alignment.Left, outline: true, 24u, color9, outlineColor8, Text.Styles.Regular, null, alpha3);
+				Helpers.drawTextStd(TCat.HUDColored, deathScore2, x11, y17, Alignment.Left, outline: true, 24u, color9, outlineColor8, Text.Styles.Regular, null, alpha3);
 				if (Global.serverClient != null)
 				{
 					string displayPing2 = player.getDisplayPing();
@@ -2273,9 +2438,9 @@ public class GameMode
 					Color? color10 = getPingColor(player);
 					Color? outlineColor9 = Helpers.DarkRed;
 					alpha3 = alpha;
-					Helpers.drawTextStd(displayPing2, x12, y18, Alignment.Left, outline: true, 24u, color10, outlineColor9, Text.Styles.Regular, null, alpha3);
+					Helpers.drawTextStd(TCat.HUDColored, displayPing2, x12, y18, Alignment.Left, outline: true, 24u, color10, outlineColor9, Text.Styles.Regular, null, alpha3);
 				}
-				Global.sprites[getCharIcon(player)].drawToHUD(player.realCharNum(), Global.halfScreenW + playerNameX - 8, -1 + topPlayerY + i * 10, alpha);
+				Global.sprites[getCharIcon(player)].drawToHUD(player.realCharNum, Global.halfScreenW + playerNameX - 8, -1 + topPlayerY + i * 10, alpha);
 			}
 		}
 		drawSpectators();
@@ -2391,33 +2556,36 @@ public class GameMode
 			text = matchOverResponse.loseMessage;
 			subtitle = matchOverResponse.loseMessage2;
 		}
-		int endTextIndex = 0;
-		if (text.Contains("You lost!"))
+		float titleY = Global.halfScreenH;
+		float subtitleY = titleY + 20f;
+		Point point = Helpers.measureTextStd(TCat.HUD, " " + text.ToUpperInvariant(), outline: true, 64u);
+		_ = point.x / 2f;
+		float hh = point.y / 2f + 5f;
+		float topOffY = 0f;
+		Point point2 = Helpers.measureTextStd(TCat.HUD, (subtitle ?? "").ToUpperInvariant(), outline: true, 32u);
+		_ = point2.x / 2f;
+		float hh2 = point2.y / 2f + 5f;
+		if (string.IsNullOrEmpty(subtitle))
 		{
-			endTextIndex = 1;
+			hh2 = hh;
+			subtitleY = titleY;
+			topOffY = 2f;
 		}
-		if (text.Contains("Stalemate!"))
+		if (Options.main.fontType == 0)
 		{
-			endTextIndex = 2;
+			DrawWrappers.DrawRect(Global.halfScreenW - 149, titleY - hh + topOffY, Global.halfScreenW + 149, subtitleY + hh2, filled: true, new Color(0, 0, 0, 192), 0f, 1000000L, isWorldPos: false, Color.White);
 		}
-		if (text.Contains("No contest!"))
-		{
-			endTextIndex = 3;
-		}
-		if (text.Contains("Victory!"))
-		{
-			endTextIndex = 4;
-		}
-		string textSprite = "hud_endtext_blue";
-		if (isTeamMode && Global.level.mainPlayer.alliance == 1)
-		{
-			textSprite = "hud_endtext_red";
-		}
-		Global.sprites[textSprite].drawToHUD(endTextIndex, 149f, 112f);
-		string textStr = subtitle;
-		float? outlineThickness = 5f;
+		string textStr = text.ToUpperInvariant();
+		float x = Global.halfScreenW;
+		float? outlineThickness = 6f;
 		Color? outlineColor = Helpers.getAllianceColor();
-		Helpers.drawTextStd(TCat.HUD, textStr, 149f, 127f, Alignment.Center, outline: true, 32u, null, outlineColor, Text.Styles.Regular, outlineThickness);
+		Helpers.drawTextStd(TCat.HUD, textStr, x, titleY, Alignment.Center, outline: true, 64u, null, outlineColor, Text.Styles.Regular, outlineThickness, 1f, 2f, VAlignment.Center);
+		string textStr2 = subtitle;
+		float x2 = Global.halfScreenW;
+		float y = subtitleY;
+		outlineThickness = 5f;
+		outlineColor = Helpers.getAllianceColor();
+		Helpers.drawTextStd(TCat.HUD, textStr2, x2, y, Alignment.Center, outline: true, 32u, null, outlineColor, Text.Styles.Regular, outlineThickness, 1f, 2f, VAlignment.Center);
 		if (overTime >= secondsBeforeLeave && Global.serverClient == null)
 		{
 			Helpers.drawTextStd(TCat.HUD, Helpers.controlText("Press [ESC] to return to menu"), Global.halfScreenW, Global.halfScreenH + 50, Alignment.Center, outline: true, 28u);
@@ -2453,7 +2621,16 @@ public class GameMode
 		else if (level.mainPlayer.canReviveSigma())
 		{
 			Helpers.drawTextStd(TCat.HUD, respawnStr, 149f, 102f, Alignment.Center);
-			string reviveText2 = Helpers.controlText("Press [D] to revive as Wolf Sigma (" + 10 + " scrap)");
+			string hyperType = "Wolf";
+			if (level.mainPlayer.isSigma2())
+			{
+				hyperType = "Viral";
+			}
+			if (level.mainPlayer.isSigma3())
+			{
+				hyperType = "Kaiser";
+			}
+			string reviveText2 = Helpers.controlText("Press [D] to revive as " + hyperType + " Sigma (" + 10 + " scrap)");
 			Helpers.drawTextStd(TCat.HUD, reviveText2, 149f, 122f, Alignment.Center, outline: true, 24u);
 		}
 		else
@@ -2530,32 +2707,54 @@ public class GameMode
 		List<Player> source = Global.level.nonSpecPlayers();
 		int botCount = source.Count((Player p) => p.isBot);
 		int nonBotCount = source.Count((Player p) => !p.isBot);
-		if (botCount < nonBotCount)
+		if (botCount >= nonBotCount)
 		{
-			Player mainPlayer = level.mainPlayer;
-			string mainPlayerCharName = getLoggingCharNum(mainPlayer, is1v1);
-			if (this is FFADeathMatch && !mainPlayer.isSpectator && isFairDeathmatch(mainPlayer))
-			{
-				long val2 = (playerWon(mainPlayer) ? 100 : 0);
-				Logger.logEvent("dm_win_rate", mainPlayerCharName, val2, isServer: false, forceLog: true);
-				Logger.logEvent("dm_unique_win_rate_" + mainPlayerCharName, Global.deviceId + "_" + mainPlayer.name, val2, isServer: false, forceLog: true);
-			}
-			if (is1v1 && !mainPlayer.isSpectator && !isMirrorMatchup())
-			{
-				long val = (playerWon(mainPlayer) ? 100 : 0);
-				Logger.logEvent("1v1_win_rate", mainPlayerCharName, val, isServer: false, forceLog: true);
-			}
-			if (!is1v1 && (mainPlayer.kills > 0 || mainPlayer.deaths > 0 || mainPlayer.assists > 0))
-			{
-				Logger.logEvent("kill_stats_v2", mainPlayerCharName + ":kills", mainPlayer.kills, isServer: false, forceLog: true);
-				Logger.logEvent("kill_stats_v2", mainPlayerCharName + ":deaths", mainPlayer.deaths, isServer: false, forceLog: true);
-				Logger.logEvent("kill_stats_v2", mainPlayerCharName + ":assists", mainPlayer.assists, isServer: false, forceLog: true);
-			}
-			if (!is1v1 && Global.isHost)
-			{
-				RPC.logWeaponKills.sendRpc();
-			}
+			return;
 		}
+		Player mainPlayer = level.mainPlayer;
+		string mainPlayerCharName = getLoggingCharNum(mainPlayer, is1v1);
+		if (this is FFADeathMatch && !mainPlayer.isSpectator && isFairDeathmatch(mainPlayer))
+		{
+			long val3 = (playerWon(mainPlayer) ? 100 : 0);
+			Logger.logEvent("dm_win_rate", mainPlayerCharName, val3, isServer: false, forceLog: true);
+			Logger.logEvent("dm_unique_win_rate_" + mainPlayerCharName, Global.deviceId + "_" + mainPlayer.name, val3, isServer: false, forceLog: true);
+		}
+		if (is1v1 && !mainPlayer.isSpectator && !isMirrorMatchup())
+		{
+			long val2 = (playerWon(mainPlayer) ? 100 : 0);
+			Logger.logEvent("1v1_win_rate", mainPlayerCharName, val2, isServer: false, forceLog: true);
+		}
+		if (!is1v1 && (mainPlayer.kills > 0 || mainPlayer.deaths > 0 || mainPlayer.assists > 0))
+		{
+			Logger.logEvent("kill_stats_v2", mainPlayerCharName + ":kills", mainPlayer.kills, isServer: false, forceLog: true);
+			Logger.logEvent("kill_stats_v2", mainPlayerCharName + ":deaths", mainPlayer.deaths, isServer: false, forceLog: true);
+			Logger.logEvent("kill_stats_v2", mainPlayerCharName + ":assists", mainPlayer.assists, isServer: false, forceLog: true);
+		}
+		if (is1v1 || !Global.isHost)
+		{
+			return;
+		}
+		RPC.logWeaponKills.sendRpc();
+		if (!isTeamMode || level.levelData.isMirrored || (!(this is CTF) && !(this is ControlPoints)))
+		{
+			return;
+		}
+		long val;
+		if (matchOverResponse.winningAlliances.Contains(0))
+		{
+			val = 100L;
+		}
+		else
+		{
+			if (!matchOverResponse.winningAlliances.Contains(1))
+			{
+				Logger.logEvent("map_stalemate_rates", level.levelData.name + ":" + level.server.gameMode, 100L, isServer: false, forceLog: true);
+				return;
+			}
+			val = 0L;
+		}
+		Logger.logEvent("map_win_rates", level.levelData.name + ":" + level.server.gameMode, val, isServer: false, forceLog: true);
+		Logger.logEvent("map_stalemate_rates", level.levelData.name + ":" + level.server.gameMode, 0L, isServer: false, forceLog: true);
 	}
 
 	public bool isMirrorMatchup()
@@ -2578,7 +2777,7 @@ public class GameMode
 
 	public bool isFairDeathmatch(Player mainPlayer)
 	{
-		int kills = mainPlayer.charNumToKills[mainPlayer.realCharNum()];
+		int kills = mainPlayer.charNumToKills[mainPlayer.realCharNum];
 		if (kills < mainPlayer.kills / 2)
 		{
 			return false;
@@ -2593,7 +2792,7 @@ public class GameMode
 	public string getLoggingCharNum(Player player, bool is1v1)
 	{
 		string charName;
-		switch (player.realCharNum())
+		switch (player.realCharNum)
 		{
 		case 0:
 			charName = "X";
@@ -2639,16 +2838,16 @@ public class GameMode
 		if (redPoints >= bluePoints)
 		{
 			Color? outlineColor = Helpers.DarkRed;
-			Helpers.drawTextStd(redText, 5f, 2f, Alignment.Left, outline: true, 32u, null, outlineColor);
+			Helpers.drawTextStd(TCat.HUDColored, redText, 5f, 2f, Alignment.Left, outline: true, 32u, null, outlineColor);
 			outlineColor = Helpers.DarkBlue;
-			Helpers.drawTextStd(blueText, 5f, 12f, Alignment.Left, outline: true, 32u, null, outlineColor);
+			Helpers.drawTextStd(TCat.HUDColored, blueText, 5f, 12f, Alignment.Left, outline: true, 32u, null, outlineColor);
 		}
 		else
 		{
 			Color? outlineColor = Helpers.DarkBlue;
-			Helpers.drawTextStd(blueText, 5f, 2f, Alignment.Left, outline: true, 32u, null, outlineColor);
+			Helpers.drawTextStd(TCat.HUDColored, blueText, 5f, 2f, Alignment.Left, outline: true, 32u, null, outlineColor);
 			outlineColor = Helpers.DarkRed;
-			Helpers.drawTextStd(redText, 5f, 12f, Alignment.Left, outline: true, 32u, null, outlineColor);
+			Helpers.drawTextStd(TCat.HUDColored, redText, 5f, 12f, Alignment.Left, outline: true, 32u, null, outlineColor);
 		}
 		drawTimeIfSet(27);
 	}

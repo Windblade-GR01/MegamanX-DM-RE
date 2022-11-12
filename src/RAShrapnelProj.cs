@@ -9,7 +9,7 @@ public class RAShrapnelProj : Projectile
 	{
 		maxTime = 0.35f;
 		vel = default(Point);
-		projId = 166;
+		projId = 167;
 		globalCollider = new Collider(new Rect(0f, 0f, 10f, 10f).getPoints(), isTrigger: true, this, isClimbable: false, isStatic: false, 0, new Point(0f, 0f));
 		if (rpc)
 		{

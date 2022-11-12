@@ -6,7 +6,7 @@ public class CircleBlazeExplosionProj : Projectile
 		: base(weapon, pos, xDir, 0f, 2f, player, "circleblaze_fade", 0, 0.5f, netProjId, player.ownedByLocalPlayer)
 	{
 		destroyOnHit = false;
-		projId = 213;
+		projId = 214;
 		shouldShieldBlock = false;
 		if (sendRpc)
 		{

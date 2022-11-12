@@ -18,6 +18,19 @@ public class SigmaWallDashState : CharState
 		superArmor = true;
 	}
 
+	public override bool canEnter(Character character)
+	{
+		if (!base.canEnter(character))
+		{
+			return false;
+		}
+		if (character == null)
+		{
+			return false;
+		}
+		return character.player?.isSigma1() == true;
+	}
+
 	public override void onEnter(CharState oldState)
 	{
 		base.onEnter(oldState);
@@ -77,7 +90,7 @@ public class SigmaWallDashState : CharState
 				return;
 			}
 			fired = true;
-			character.saberCooldown = 1f;
+			character.saberCooldown = character.sigmaSaberMaxCooldown;
 			character.playSound("saberShot", forcePlay: false, sendRpc: true);
 			character.changeSpriteFromName("wall_dash_attack", resetFrame: true);
 			Point off = new Point(30f, -20f);

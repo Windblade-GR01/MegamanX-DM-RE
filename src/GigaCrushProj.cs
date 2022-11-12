@@ -13,7 +13,7 @@ public class GigaCrushProj : Projectile
 		destroyOnHit = false;
 		shouldShieldBlock = false;
 		vel = default(Point);
-		projId = 72;
+		projId = 73;
 		shouldVortexSuck = false;
 		if (rpc)
 		{
