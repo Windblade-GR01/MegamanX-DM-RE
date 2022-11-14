@@ -51,7 +51,7 @@ public class Options
 
 	public int? graphicsPreset;
 
-	public uint windowScale = 4u;
+	public uint windowScale = 2u;
 
 	public bool disableShaders;
 
@@ -122,6 +122,10 @@ public class Options
 	public bool puppeteerCancel;
 
 	public bool startAllowFullSpriteMods;
+
+	public bool smallBars;
+
+	public bool integerFullscreen;
 
 	private static Options _main;
 

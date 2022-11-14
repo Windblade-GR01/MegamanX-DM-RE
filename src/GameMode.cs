@@ -1106,21 +1106,28 @@ public class GameMode
 		string spriteName = "hud_health_base";
 		float health = player.health;
 		float maxHealth = player.maxHealth;
-		if (player.currentMaverick != null)
+		float twoLayerHealth = 0f;
+
+		bool isMaverick = false;
+		Point hUDHealthPosition = getHUDHealthPosition(position, isHealth: true);
+		float baseX = hUDHealthPosition.x;
+		float baseY = hUDHealthPosition.y;
+
+		if (player.currentMaverick != null && (isMech || player.isTagTeam()))
 		{
 			health = player.currentMaverick.health;
 			maxHealth = player.currentMaverick.maxHealth;
+			if (!player.isTagTeam()) {
+				baseX = getHUDHealthPosition(position, isHealth: false).x;
+				isMaverick = true;
+			};
 		}
 		int frameIndex = player.charNum;
 		if (player.isDisguisedAxl)
 		{
 			frameIndex = 3;
 		}
-		Point hUDHealthPosition = getHUDHealthPosition(position, isHealth: true);
-		float baseX = hUDHealthPosition.x;
-		float baseY = hUDHealthPosition.y;
-		float twoLayerHealth = 0f;
-		if (isMech && player.character?.rideArmor != null)
+		if (isMech && !isMaverick && player.character?.rideArmor != null)
 		{
 			spriteName = "hud_health_base_mech";
 			health = player.character.rideArmor.health;
@@ -1141,8 +1148,11 @@ public class GameMode
 			if (i < MathF.Ceiling(health))
 			{
 				Character character = player.character;
-				bool isHyperX = (character != null && character.isHyperX) || player.character?.charState is XRevive;
-				Global.sprites["hud_health_full"].drawToHUD(isHyperX ? 1 : 0, baseX, baseY);
+				int hpColor = 0;
+				if (character != null && !mechBarExists) {
+					if (character.isHyperX || player.character.charState is XRevive) hpColor = 1;
+				}
+				Global.sprites["hud_health_full"].drawToHUD(hpColor, baseX, baseY);
 			}
 			else
 			{
@@ -1190,6 +1200,31 @@ public class GameMode
 		Point hUDHealthPosition = getHUDHealthPosition(position, isHealth: false);
 		float baseX = hUDHealthPosition.x;
 		float baseY = hUDHealthPosition.y;
+		bool forceSmallBarsOff = false;
+
+		// Puppeteer energy bars.
+		if (player.currentMaverick != null && !player.isTagTeam()) {
+			switch (position) {
+				case HUDHealthPosition.TopRight:
+				case HUDHealthPosition.BotRight:
+				case HUDHealthPosition.Right:
+					hUDHealthPosition.x -= 15;
+					baseX -= 15;
+					break;
+				default:
+					hUDHealthPosition.x += 15;
+					baseX += 15;
+					break;
+			}
+			forceSmallBarsOff = true;
+		}
+
+		// Small bars option.
+		float ammoDisplayMultiplier = 1;
+		if (Options.main.smallBars && !forceSmallBarsOff) {
+			ammoDisplayMultiplier = 0.5f;
+		}
+
 		if (player.isSigma)
 		{
 			if (player.character == null || (player.isSigma1() && player.character.isHyperSigmaBS.getValue()))
@@ -1248,19 +1283,19 @@ public class GameMode
 				}
 				int hudWeaponBaseIndex = 50;
 				int hudWeaponFullIndex = 39;
-				int floorOrCeil = MathF.Ceiling(player.sigmaMaxAmmo);
+				int floorOrCeil = MathF.Ceiling(player.sigmaMaxAmmo * ammoDisplayMultiplier);
 				if (player.isSigma2())
 				{
 					hudWeaponBaseIndex = 51;
 					hudWeaponFullIndex = ((player.sigmaAmmo < 16f) ? 30 : 40);
-					floorOrCeil = MathF.Floor(player.sigmaMaxAmmo);
+					floorOrCeil = MathF.Floor(player.sigmaMaxAmmo * ammoDisplayMultiplier);
 				}
 				baseY += 25f;
 				Global.sprites["hud_weapon_base"].drawToHUD(hudWeaponBaseIndex, baseX, baseY);
 				baseY -= 16f;
 				for (int k = 0; k < floorOrCeil; k++)
 				{
-					if ((double)k < Math.Ceiling(player.sigmaAmmo))
+					if ((double)k < Math.Ceiling(player.sigmaAmmo * ammoDisplayMultiplier))
 					{
 						Global.sprites["hud_weapon_full"].drawToHUD(hudWeaponFullIndex, baseX, baseY);
 					}
@@ -1279,9 +1314,9 @@ public class GameMode
 			baseY += 25f;
 			Global.sprites["hud_weapon_base"].drawToHUD(39, baseX, baseY);
 			baseY -= 16f;
-			for (int j = 0; j < MathF.Ceiling(player.vileMaxAmmo); j++)
+			for (int j = 0; j < MathF.Ceiling(player.vileMaxAmmo * ammoDisplayMultiplier); j++)
 			{
-				if ((double)j < Math.Ceiling(player.vileAmmo))
+				if ((double)j < Math.Ceiling(player.vileAmmo * ammoDisplayMultiplier))
 				{
 					Global.sprites["hud_weapon_full"].drawToHUD(32, baseX, baseY);
 				}
@@ -1312,12 +1347,12 @@ public class GameMode
 		baseY += 25f;
 		Global.sprites["hud_weapon_base"].drawToHUD(weapon.weaponBarBaseIndex, baseX, baseY);
 		baseY -= 16f;
-		for (int i = 0; i < MathF.Ceiling(weapon.maxAmmo); i++)
+		for (int i = 0; i < MathF.Ceiling(weapon.maxAmmo * ammoDisplayMultiplier); i++)
 		{
-			double floorOrCeiling = Math.Ceiling(weapon.ammo);
+			double floorOrCeiling = Math.Ceiling(weapon.ammo * ammoDisplayMultiplier);
 			if (weapon is RekkohaWeapon || weapon is GigaCrush)
 			{
-				floorOrCeiling = Math.Floor(weapon.ammo);
+				floorOrCeiling = Math.Floor(weapon.ammo * ammoDisplayMultiplier);
 			}
 			if ((double)i < floorOrCeiling)
 			{
@@ -2601,7 +2636,7 @@ public class GameMode
 	{
 		if (level.mainPlayer.character != null && level.mainPlayer.readyTextOver && level.mainPlayer.canReviveX())
 		{
-			Helpers.drawTextStd(TCat.HUD, Helpers.controlText("Press [D] to activate Unlimited Potential"), 149f, 122f, Alignment.Center, outline: true, 21u);
+			Helpers.drawTextStd(TCat.HUD, Helpers.controlText("Press [D] to activate Unlimited Potential"), Global.halfScreenW, Global.halfScreenH+10, Alignment.Center, outline: true, 21u);
 		}
 		if (level.mainPlayer.randomTip == null || level.mainPlayer.isSpectator || level.mainPlayer.character != null || !level.mainPlayer.readyTextOver)
 		{
@@ -2610,18 +2645,18 @@ public class GameMode
 		string respawnStr = ((level.mainPlayer.respawnTime > 0f) ? ("Respawn in " + Math.Round(level.mainPlayer.respawnTime)) : Helpers.controlText("Press [X] to respawn"));
 		if (level.mainPlayer.eliminated())
 		{
-			Helpers.drawTextStd(TCat.HUD, "You were eliminated!", 149f, 97f, Alignment.Center);
-			Helpers.drawTextStd(TCat.HUD, "Spectating in " + Math.Round(level.mainPlayer.respawnTime), 149f, 112f, Alignment.Center);
+			Helpers.drawTextStd(TCat.HUD, "You were eliminated!", Global.halfScreenW, Global.halfScreenH - 15, Alignment.Center);
+			Helpers.drawTextStd(TCat.HUD, "Spectating in " + Math.Round(level.mainPlayer.respawnTime), Global.halfScreenW, Global.halfScreenH, Alignment.Center);
 		}
 		else if (level.mainPlayer.canReviveVile())
 		{
-			Helpers.drawTextStd(TCat.HUD, respawnStr, 149f, 102f, Alignment.Center);
+			Helpers.drawTextStd(TCat.HUD, respawnStr, Global.halfScreenW, Global.halfScreenH-10, Alignment.Center);
 			string reviveText = Helpers.controlText("Press [D] to revive as MK2 Vile (" + 5 + " scrap)");
-			Helpers.drawTextStd(TCat.HUD, reviveText, 149f, 122f, Alignment.Center, outline: true, 24u);
+			Helpers.drawTextStd(TCat.HUD, reviveText, Global.halfScreenW, Global.halfScreenH, Alignment.Center, outline: true, 24u);
 		}
 		else if (level.mainPlayer.canReviveSigma())
 		{
-			Helpers.drawTextStd(TCat.HUD, respawnStr, 149f, 102f, Alignment.Center);
+			Helpers.drawTextStd(TCat.HUD, respawnStr, Global.halfScreenW, Global.halfScreenH - 10, Alignment.Center);
 			string hyperType = "Wolf";
 			if (level.mainPlayer.isSigma2())
 			{
@@ -2632,11 +2667,11 @@ public class GameMode
 				hyperType = "Kaiser";
 			}
 			string reviveText2 = Helpers.controlText("Press [D] to revive as " + hyperType + " Sigma (" + 10 + " scrap)");
-			Helpers.drawTextStd(TCat.HUD, reviveText2, 149f, 122f, Alignment.Center, outline: true, 24u);
+			Helpers.drawTextStd(TCat.HUD, reviveText2, Global.halfScreenW, Global.halfScreenH, Alignment.Center, outline: true, 24u);
 		}
 		else
 		{
-			Helpers.drawTextStd(TCat.HUD, respawnStr, 149f, 112f, Alignment.Center);
+			Helpers.drawTextStd(TCat.HUD, respawnStr, Global.halfScreenW, Global.halfScreenH, Alignment.Center);
 		}
 		if (Menu.inMenu)
 		{
@@ -2650,7 +2685,7 @@ public class GameMode
 			{
 				line = "Tip: " + line;
 			}
-			Helpers.drawTextStd(TCat.HUD, line, 149f, 157L + (long)(12 * i), Alignment.Center, outline: true, 18u);
+			Helpers.drawTextStd(TCat.HUD, line, Global.halfScreenW, (Global.halfScreenH + 45L) + (long)(12 * i), Alignment.Center, outline: true, 18u);
 		}
 	}
 
