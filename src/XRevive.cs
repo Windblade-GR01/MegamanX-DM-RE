@@ -8,6 +8,8 @@ public class XRevive : CharState
 
 	private XReviveAnim reviveAnim;
 
+	private float hpTimer = 0;
+
 	public XRevive()
 		: base("revive_shake")
 	{
@@ -32,6 +34,14 @@ public class XRevive : CharState
 			}
 			once = true;
 			new Anim(character.pos.addxy(0f, -33f), "up_flash", character.xDir, base.player.getNextActorNetId(), destroyOnEnd: true, sendRpc: true).grow = true;
+		}
+		if (once && player.shieldHealth < player.getShieldlMaxHealth()) {
+			if (hpTimer > 0.05) {
+				player.shieldHealth += player.getHealthModifier();
+				hpTimer = 0;
+			} else {
+				hpTimer += Global.spf;
+			}
 		}
 		if (character.isAnimOver())
 		{

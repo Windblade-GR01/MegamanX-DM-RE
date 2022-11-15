@@ -2,7 +2,9 @@ namespace MMXOnline;
 
 public class NovaStrike : Weapon
 {
-	public const float ammoUsage = 16f;
+	public float ammoUsage {
+		get { return getAmmoUsage(0); }
+	}
 
 	public NovaStrike(Player player)
 	{
@@ -26,10 +28,11 @@ public class NovaStrike : Weapon
 
 	public override float getAmmoUsage(int chargeLevel)
 	{
-		Level level = Global.level;
-		if (level != null && level.isHyper1v1())
-		{
+		if (Global.level == null) { return 16f; }
+		if (Global.level.isHyper1v1()) {
 			return 0f;
+		} else if (Global.level.isHyperDM()) {
+			return 8f;
 		}
 		return 16f;
 	}

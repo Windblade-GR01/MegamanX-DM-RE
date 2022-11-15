@@ -17,7 +17,7 @@ public class Options
 
 	public int? regionIndex;
 
-	public bool logTelemetry = true;
+	public bool logTelemetry = false;
 
 	public bool showFPS;
 
@@ -109,6 +109,10 @@ public class Options
 
 	public bool showRollCooldown;
 
+	public bool smallBars;
+
+	public bool integerFullscreen;
+
 	public AxlLoadout axlLoadout = new AxlLoadout();
 
 	public int sigmaWeaponSlot;
@@ -117,7 +121,7 @@ public class Options
 
 	public SigmaLoadout sigmaLoadout = new SigmaLoadout();
 
-	public bool maverickStartFollow;
+	public bool maverickStartFollow = true;
 
 	public bool puppeteerCancel;
 

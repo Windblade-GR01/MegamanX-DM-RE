@@ -60,7 +60,11 @@ public class Buster : Weapon
 		bool hasUltArmor = player.character.hasUltimateArmorBS.getValue();
 		if (player.character.stockedCharge)
 		{
-			player.character.changeState(new X2ChargeShot(1), forceChange: true);
+			if (player.hasArmArmor((int)ArmorID.Xtreme)) {
+				player.character.changeState(new XtremeChargeShot(1), forceChange: true);
+			} else { 
+				player.character.changeState(new X2ChargeShot(1), forceChange: true);
+			}
 		}
 		else if (chargeLevel == 0f)
 		{
@@ -72,7 +76,11 @@ public class Buster : Weapon
 		}
 		else if (chargeLevel == 2f)
 		{
-			new Buster3Proj(this, pos, xDir, 0, player, netProjId);
+			if (player.hasArmArmor((int)ArmorID.Xtreme)) {
+				new Buster3Proj(this, pos, xDir, 5, player, netProjId);
+			} else {
+				new Buster3Proj(this, pos, xDir, 0, player, netProjId);
+			}
 		}
 		else if (chargeLevel == 3f)
 		{
@@ -105,6 +113,10 @@ public class Buster : Weapon
 			else if (player.hasArmArmor(3))
 			{
 				player.character.changeState(new X3ChargeShot(null), forceChange: true);
+			}
+			else if (player.hasArmArmor((int)ArmorID.Xtreme))
+			{
+				player.character.changeState(new XtremeChargeShot(0), forceChange: true);
 			}
 		}
 		if (player != null && player.character?.ownedByLocalPlayer == true)

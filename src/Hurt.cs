@@ -10,6 +10,8 @@ public class Hurt : CharState
 
 	public float miniFlinchTime;
 
+	public int baseFlinchFrames;
+
 	public bool spiked;
 
 	public Hurt(int dir, int flinchFrames, float miniFlinchTime, bool spiked = false)
@@ -21,6 +23,7 @@ public class Hurt : CharState
 			hurtDir = dir;
 			hurtSpeed = dir * 100;
 			flinchTime = (float)flinchFrames * (1f / 60f);
+			baseFlinchFrames = flinchFrames;
 		}
 		else
 		{
@@ -55,6 +58,20 @@ public class Hurt : CharState
 			flinchTime *= 0.75f;
 			sprite = "hurt2";
 			character.changeSpriteFromName("hurt2", resetFrame: true);
+		}
+		if (base.player.isX && base.player.hasBodyArmor((int)ArmorID.Xtreme)) {
+			flinchTime *= 0.85f;
+			
+		}
+		// Release Blue Sharpnel on LastStand flinch.
+		if (player.isVile && player.character.isLastStand && character.ownedByLocalPlayer) {
+			byte hitTime = 0;
+			if (!isMiniFlinch() && baseFlinchFrames > 2) {
+				hitTime = (byte)System.Math.Floor(baseFlinchFrames / 2.0);
+			}
+			if (hitTime > 0) {
+				player.character.releaseSharpnel(2, hitTime);
+			}
 		}
 	}
 

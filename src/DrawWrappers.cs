@@ -325,11 +325,15 @@ public class DrawWrappers
 		bool deferred = false;
 		if (isWorldPos)
 		{
-			if (Options.main.fontType != 0)
+			/*if (Options.main.fontType != 0)
 			{
+				outlineColor = fontColor.col[0];
+				if (font != MMXFont.Outline) {
+					outlineColor = fontColor.col[(int)font];
+				}
 				DrawTextFont(textStr, x, y, alignment, outline, (uint)(fontSize * 8f), color, outlineColor, style, outlineThickness, isWorldPos, depth);
 				return;
-			}
+			}*/
 			Color? color2 = color;
 			Color white = Color.White;
 			if (color2.HasValue && (!color2.HasValue || color2.GetValueOrDefault() == white) && outlineColor == Helpers.DarkBlue)
@@ -501,7 +505,7 @@ public class DrawWrappers
 		text.Scale = scale;
 		if (outline)
 		{
-			text.OutlineColor = outlineColor ?? Helpers.DarkBlue;
+			text.OutlineColor = outlineColor ?? Color.Blue;
 			text.OutlineThickness = outlineThickness;
 		}
 		FloatRect bounds = text.GetLocalBounds();

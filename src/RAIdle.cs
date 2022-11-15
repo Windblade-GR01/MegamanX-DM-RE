@@ -3,10 +3,12 @@ namespace MMXOnline;
 public class RAIdle : RideArmorState
 {
 	private float attackCooldown;
+	private bool isLanding = false;
 
-	public RAIdle(string transitionSprite = "")
+	public RAIdle(string transitionSprite = "", bool isLanding = false)
 		: base("ridearmor_idle", "ridearmor_attack", "ridearmor_carry", transitionSprite)
 	{
+		this.isLanding = isLanding;
 	}
 
 	public override void update()
@@ -121,6 +123,17 @@ public class RAIdle : RideArmorState
 				inRideArmor.setHiding(isHiding: false);
 			}
 			rideArmor.changeState(new RATaunt());
+		}
+	}
+	public override void onEnter(RideArmorState oldState) {
+		base.onEnter(oldState);
+		if (rideArmor.ownedByLocalPlayer == true && isLanding) {
+			new RideStompProj(
+				new Point(rideArmor.pos.x, rideArmor.pos.y), rideArmor.xDir,
+				rideArmor.raNum,
+				rideArmor.player, rideArmor.player.getNextActorNetId(), true
+			);
+			isLanding = false;
 		}
 	}
 }

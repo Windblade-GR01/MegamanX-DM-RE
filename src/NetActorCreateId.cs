@@ -34,5 +34,10 @@ public enum NetActorCreateId
 	OverdriveOstrich,
 	FakeZero,
 	CrystalHunterCharged,
-	CrystalSnailShell
+	CrystalSnailShell,
+
+	Hoganmer = 150,
+	SnowRider,
+	HeadGunner,
+	HangedReploid,
 }

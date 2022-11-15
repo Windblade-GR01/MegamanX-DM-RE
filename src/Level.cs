@@ -2813,7 +2813,8 @@ public class Level
 		List<Type> filters = new List<Type>
 		{
 			typeof(Character),
-			typeof(Maverick)
+			typeof(Maverick),
+			typeof(Hunter)
 		};
 		List<Actor> targets = getTargets(pos, alliance, checkWalls, aMaxDist, isRequesterAI, includeAllies, callingActor);
 		for (int i = 0; i < targets.Count; i++)
@@ -2917,16 +2918,25 @@ public class Level
 		return levelData.is1v1();
 	}
 
-	public bool isHyper1v1()
+	public bool isHyperMatch()
 	{
-		if (is1v1())
+		if (server == null)
 		{
-			Server obj = server;
-			if (obj == null)
-			{
-				return false;
-			}
-			return obj.customMatchSettings?.hyperModeMatch == true;
+			return false;
+		}
+		return server.customMatchSettings?.hyperModeMatch == true;
+	}
+
+	public bool isHyper1v1() {
+		if (is1v1() && isHyperMatch()) {
+			return true;
+		}
+		return false;
+	}
+
+	public bool isHyperDM() {
+		if (!is1v1() && isHyperMatch()) {
+			return true;
 		}
 		return false;
 	}

@@ -17,6 +17,8 @@ namespace MMXOnline;
 
 public class Global
 {
+	public static int maxScrap = 99;
+
 	public static int quickStartCharNum = 4;
 
 	public static int quickStartBotCharNum = 0;
@@ -129,7 +131,7 @@ public class Global
 
 	public static bool disableShaderOverride = false;
 
-	public static bool? useOptimizedAssetsOverride = false;
+	public static bool? useOptimizedAssetsOverride;
 
 	public static bool useLocalIp = true;
 
@@ -240,11 +242,31 @@ public class Global
 
 	private static MatchmakingQuerier _matchmakingQuerier;
 
-	public static string fileChecksumBlob = "";
+	public static string exeModDisplayName = "hyperDm v0.7.3";
+	public static string exeModName {
+		get { return "[" + exeModDisplayName + "] ";}
+	}
 
-	public static string checksum = "";
+	private static string prFileChecksumBlob = "";
 
-	public static string prodChecksum = "6D53BC606BC7763DC02A9A07AAD959FD";
+	public static string fileChecksumBlob {
+		get { return exeModName + prFileChecksumBlob;}
+		set { prFileChecksumBlob = value.Replace(exeModName, ""); }
+	}
+
+	private static string prChecksum = "";
+
+	public static string checksum  {
+		get { return  exeModName + prChecksum;}
+		set { prChecksum = value.Replace(exeModName, ""); }
+	}
+
+	public static string prProdChecksum = "6D53BC606BC7763DC02A9A07AAD959FD";
+
+	public static string prodChecksum {
+		get { return  exeModName + prProdChecksum;}
+		set { prProdChecksum = value.Replace(exeModName, ""); }
+	}
 
 	public static string assetPath = "./";
 
@@ -362,7 +384,9 @@ public class Global
 
 	public static uint halfScreenW = Global.screenW / 2; //149u;
 
-	public static uint halfScreenH = 112u;
+	public static uint halfScreenW = screenW/2;
+
+	public static uint halfScreenH = screenH/2;
 
 	public static uint windowW;
 
@@ -535,10 +559,20 @@ public class Global
 				}
 				else
 				{
-					string text = Helpers.ReadFromFile("region.txt");
+					_regions = new List<Region>
+					{
+						new Region("East US", "52.242.124.168"),
+						new Region("West US", "104.210.60.214"),
+						new Region("Brazil", "191.232.51.156")
+					};
+
+					string text = Helpers.ReadFromFile("./region.txt");
 					if (!string.IsNullOrEmpty(text))
 					{
 						Region region = JsonConvert.DeserializeObject<Region>(text);
+						if (!string.IsNullOrEmpty(region.url)) {
+							region.ip = System.Net.Dns.GetHostAddresses(region.url)[0].ToString();
+						}
 						if (string.IsNullOrEmpty(region.name) || string.IsNullOrEmpty(region.ip))
 						{
 							throw new Exception("region.txt has missing fields.");
@@ -547,16 +581,7 @@ public class Global
 						{
 							throw new Exception("region.txt has invalid ip.");
 						}
-						_regions = new List<Region> { region };
-					}
-					else
-					{
-						_regions = new List<Region>
-						{
-							new Region("East US", "52.242.124.168"),
-							new Region("West US", "104.210.60.214"),
-							new Region("Brazil", "191.232.51.156")
-						};
+						_regions.Add(region);
 					}
 				}
 			}

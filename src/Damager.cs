@@ -80,7 +80,12 @@ public class Damager
 		int newFlinch = (overrideFlinch.HasValue ? overrideFlinch.Value : flinch);
 		if (owner.character != null && owner.character.isBlackZero() && projId != 317)
 		{
-			newFlinch = ((newFlinch < 13) ? 13 : 26);
+			if (!Global.level.isHyperDM() || owner.character.isEigengrauZero()) {
+				if (newFlinch < 13) { newFlinch = 13; }
+				else if (newFlinch < 26) { newFlinch = 26; }
+			} else {
+				if (newFlinch < 2) { newFlinch = 2; }
+			}
 			newDamage = MathF.Ceiling(newDamage * 1.5f);
 		}
 		if (victim is Character chr && chr.isCCImmuneHyperMode())
@@ -225,6 +230,25 @@ public class Damager
 			case 296:
 				damagerMessage = onStunShotDamage(damagable, owner);
 				break;
+			case (int)NewProjIds.MegaCrush:
+				damagerMessage = onStunShotDamage(MegaCrush.stunTime, false, damagable, owner);
+				break;
+			case (int)NewProjIds.MegaCrushOverclock:
+				damagerMessage = onStunShotDamage(MegaCrush.stunTimeOverclock, false, damagable, owner);
+				break;
+			case (int)NewProjIds.EnemyTracer:
+				damagerMessage = onTracerDamage(false, damagable, owner);
+				break;
+			case (int)NewProjIds.EnemyTracerOverclock:
+				damagerMessage = onTracerDamage(true, damagable, owner);
+				break;
+			case (int)NewProjIds.Gadoken:
+				damagerMessage = onStunShotDamage(damagable, owner);
+				break;
+			case (int)NewProjIds.GadokenOverclock:
+				damagerMessage = onStunShotDamage(damagable, owner);
+				character.addBurnTime(owner, Gadoken.defaultObj, 1f);
+				break;
 			}
 			if (damagerMessage != null && damagerMessage.flinch.HasValue)
 			{
@@ -269,6 +293,28 @@ public class Damager
 			if (projId == 306 && character != null && character.isCrystalized)
 			{
 				damage *= 2f;
+			}
+
+			if (character != null && damage > 0 && damagable != owner) {
+				if (character.scannerDamageStacks > 0) {
+					character.scannerDamageStacks -= 1;
+					damage += 1;
+				}
+				character.subTankCooldown = Character.subTankCooldownMax;
+			}
+			if (maverick != null && damage > 0 && damagable != owner) {
+				if (maverick.scannerDamageStacks > 0) {
+					maverick.scannerDamageStacks -= 1;
+					damage += 1;
+				}
+				maverick.subTankCooldown = Maverick.subTankCooldownMax;
+			}
+			if (rideArmor != null && damage > 0 && damagable != owner) {
+				if (rideArmor.scannerDamageStacks > 0) {
+					rideArmor.scannerDamageStacks -= 1;
+					damage += 1;
+				}
+				rideArmor.subTankCooldown = RideArmor.subTankCooldownMax;
 			}
 		}
 		bool spiked = false;
@@ -426,6 +472,9 @@ public class Damager
 					spiked = true;
 				}
 				break;
+			case (int)NewProjIds.SnowRiderProj:
+				character.addIgFreezeProgress(1.75f, 4);
+				break;
 			default:
 				if (weaponIndex == 7 || weaponIndex == 153)
 				{
@@ -520,6 +569,37 @@ public class Damager
 		}
 		else if (rideArmor != null)
 		{
+			float tempPush = 0;
+			if (flinch > 0 && rideArmor.ownedByLocalPlayer && owner != null) {
+				tempPush = 240f * ((float)flinch/26f);
+				if (rideArmor.raNum == 4) {
+					rideArmor.xPushVel *= 0.5f;
+				}
+				if (rideArmor.raNum == 2) {
+					float tempSlow = 1.5f * ((float)flinch / 26f);
+					if (tempSlow > rideArmor.hawkSlowTime) {
+						rideArmor.hawkSlowTime = tempSlow;
+					}
+				}
+			}
+			if (damage > 1 && rideArmor.ownedByLocalPlayer && rideArmor.raNum == 2 && owner != null) {
+				float tempPush2 = 80f * (damage / 5f);
+				if (tempPush2 > tempPush && tempPush2 > Math.Abs(rideArmor.xPushVel)) {
+					tempPush = tempPush2;
+				}
+				float tempSlow = 1.5f * (damage / 5f);
+				if (tempSlow > rideArmor.hawkSlowTime) {
+					rideArmor.hawkSlowTime = tempSlow;
+				}
+			}
+			if (tempPush > 0) {
+				float pushDirection = -victim.xDir;
+				if (owner != null) {
+					if (victim.pos.x > owner.character.pos.x) pushDirection = 1;
+					if (victim.pos.x < owner.character.pos.x) pushDirection = -1;
+				}
+				rideArmor.xPushVel = pushDirection * tempPush;
+			}
 			if (projId == 177 || projId == 180)
 			{
 				damage *= 2f;
@@ -528,6 +608,7 @@ public class Damager
 			{
 				victim.playSound("hurt");
 			}
+			/*
 			if (flinch > 0 && rideArmor.raNum != 4)
 			{
 				int hurtDir2 = -rideArmor.xDir;
@@ -537,6 +618,7 @@ public class Damager
 				}
 				rideArmor.changeState(new RAHurt(hurtDir2, flinch));
 			}
+			*/
 		}
 		else if (maverick != null)
 		{
@@ -816,6 +898,33 @@ public class Damager
 		if (damagable is Character character && !character.isInvulnerable() && !(character.charState is Hurt) && !(character.charState is Die) && character.player.alliance != attacker.alliance && !(character.charState is Stunned))
 		{
 			character.changeState(new Stunned(), forceChange: true);
+		}
+		return null;
+	}
+
+	public static DamagerMessage onStunShotDamage(float time, bool mashEnabled, IDamagable damagable, Player attacker)
+	{
+		if (damagable is Character character && !character.isInvulnerable() && !(character.charState is Hurt) && !(character.charState is Die) && character.player.alliance != attacker.alliance && !(character.charState is Stunned))
+		{
+			character.changeState(new Stunned(time, mashEnabled), forceChange: true);
+		}
+		return null;
+	}
+
+	public static DamagerMessage onTracerDamage(bool isOverclock, IDamagable damagable, Player attacker) {
+		int stacks = EnemyTracerProj.normalStacks;
+		if (isOverclock) {
+			stacks = EnemyTracerProj.overclockStacks;
+		}
+		
+		if (damagable is Character character && character.scannerDamageStacks < stacks) {
+			character.scannerDamageStacks = stacks;
+		}
+		if (damagable is Maverick maverick && maverick.scannerDamageStacks < stacks) {
+			maverick.scannerDamageStacks = stacks;
+		}
+		if (damagable is RideArmor ride && ride.scannerDamageStacks < stacks) {
+			ride.scannerDamageStacks = stacks;
 		}
 		return null;
 	}

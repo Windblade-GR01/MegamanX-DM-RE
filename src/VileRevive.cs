@@ -10,6 +10,8 @@ public class VileRevive : CharState
 
 	private Anim drDopplerAnim;
 
+	private float hpTimer = 0;
+
 	public VileRevive()
 		: base("revive")
 	{
@@ -41,9 +43,17 @@ public class VileRevive : CharState
 		if (character.frameIndex == 7 && !once)
 		{
 			character.playSound("ching");
-			base.player.health = 1f;
+			base.player.health = 1f; 
 			character.addHealth(base.player.maxHealth);
 			once = true;
+		}
+		if (character.frameIndex >= 7 && player.shieldHealth < player.getShieldlMaxHealth()) {
+			if (hpTimer > 0.05) {
+				player.shieldHealth += player.getHealthModifier();
+				hpTimer = 0;
+			} else {
+				hpTimer += Global.spf;
+			}
 		}
 		if (character.ownedByLocalPlayer)
 		{
@@ -64,6 +74,7 @@ public class VileRevive : CharState
 	{
 		base.onEnter(oldState);
 		character.playSound("revive");
+		character.destroyMusicSource();
 		character.addMusicSource("drdoppler", character.getCenterPos(), moveWithActor: false);
 		drDopplerAnim = new Anim(character.pos.addxy(30 * character.xDir, -15f), "drdoppler", -character.xDir, null, destroyOnEnd: false);
 		drDopplerAnim.fadeIn = true;

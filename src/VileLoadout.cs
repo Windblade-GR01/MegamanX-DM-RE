@@ -32,12 +32,23 @@ public class VileLoadout
 
 	[ProtoMember(9)]
 	public int flamethrower;
+	
+	[ProtoMember(10)]
+	public int core;
+	
+	[ProtoMember(11)]
+	public int ride;
 
 	public List<Weapon> getWeaponsFromLoadout(bool includeMech)
 	{
 		List<Weapon> weapons = new List<Weapon>();
-		weapons.Add(new VileCannon((VileCannonType)cannon));
-		weapons.Add(new Vulcan((VulcanType)vulcan));
+		
+		if (core != 1) {
+			weapons.Add(new VileCannon((VileCannonType)cannon));
+			weapons.Add(new Vulcan((VulcanType)vulcan));
+		} else {
+			weapons.Add(new VileCannon((VileCannonType)cannon));
+		}
 		if (includeMech)
 		{
 			weapons.Add(new MechMenuWeapon());
@@ -58,7 +69,9 @@ public class VileLoadout
 			ball = Helpers.randomRange(0, 1),
 			laser = Helpers.randomRange(0, 1),
 			cutter = Helpers.randomRange(0, 3),
-			flamethrower = Helpers.randomRange(0, 2)
+			flamethrower = Helpers.randomRange(0, 2),
+			core = Helpers.randomRange(0, 1),
+			ride = Helpers.randomRange(0, 3)
 		};
 	}
 

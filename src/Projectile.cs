@@ -63,6 +63,10 @@ public class Projectile : Actor
 		: base(sprite, pos, netId, ownedByLocalPlayer, dontAddToLevel: false)
 	{
 		this.weapon = weapon;
+		if (player?.character != null && player.isX
+		&& player.character.hasOverclock(ArmorP.Arm) && player.hasArmArmor(ArmorID.Xtreme)) {
+			speed *= 1.5f;
+		}
 		this.speed = speed;
 		vel = new Point(speed * (float)xDir, 0f);
 		useGravity = false;

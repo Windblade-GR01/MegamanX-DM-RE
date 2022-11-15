@@ -147,12 +147,12 @@ public class HostMenu : IMainMenu
 	{
 		get
 		{
-			return savedMatchSettings.hostMenuSettings.hidden;
+			return !isLAN;//savedMatchSettings.hostMenuSettings.hidden;
 		}
-		set
+		/*set
 		{
 			savedMatchSettings.hostMenuSettings.hidden = value;
-		}
+		}*/
 	}
 
 	public int netcodeModel
@@ -442,7 +442,7 @@ public class HostMenu : IMainMenu
 		if (inGame)
 		{
 			serverName = inGameServer.name;
-			hidden = inGameServer.hidden;
+			//hidden = inGameServer.hidden;
 			botCount = inGameServer.botCount;
 		}
 		else
@@ -470,10 +470,10 @@ public class HostMenu : IMainMenu
 				mapIndex = largeMaps.IndexOf(currentLevelData);
 			}
 		}
-		if (isOffline && botCount == 0)
+		/*if (isOffline && botCount == 0)
 		{
 			botCount = (is1v1 ? 1 : 7);
-		}
+		}*/
 	}
 
 	public void setMenuOptions()
@@ -816,12 +816,12 @@ public class HostMenu : IMainMenu
 				{
 					if (Global.input.isPressedMenu("menuleft"))
 					{
-						hidden = false;
+						//hidden = false;
 						setMenuOptions();
 					}
 					else if (Global.input.isPressedMenu("menuright"))
 					{
-						hidden = true;
+						//hidden = true;
 						setMenuOptions();
 					}
 				}

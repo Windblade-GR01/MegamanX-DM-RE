@@ -8,13 +8,12 @@ public class UpgradeArmorMenu : IMainMenu
 
 	public IMainMenu prevMenu;
 
-	public Point optionPos1 = new Point(25f, 40f);
-
-	public Point optionPos2 = new Point(25f, 80f);
-
-	public Point optionPos3 = new Point(25f, 110f);
-
-	public Point optionPos4 = new Point(25f, 170f);
+	public Point[] defOptionPos = {
+		new Point(25f, 40f),
+		new Point(25f, 80f),
+		new Point(25f, 120f),
+		new Point(25f, 160f)
+	};
 
 	public static int xGame = 1;
 
@@ -27,16 +26,89 @@ public class UpgradeArmorMenu : IMainMenu
 		this.prevMenu = prevMenu;
 	}
 
+	private void EquipUpgrade(ArmorP armor) {
+		if (mainPlayer.character == null) { return; }
+		
+		if (xGame == 3 && mainPlayer.hasAllX3Armor() && !mainPlayer.hasChip((int)armor)
+		&& (mainPlayer.character.chipPucrashed[(int)armor] || mainPlayer.scrap >= chipPrice())
+		) {
+			mainPlayer.setChipNum((int)armor, remove: false);
+			Global.playSound("ching");
+			if (!mainPlayer.character.chipPucrashed[(int)armor]) {
+				mainPlayer.character.chipPucrashed[(int)armor] = true;
+				mainPlayer.scrap -= chipPrice();
+			}
+		} else if (xGame == 14 && !mainPlayer.character.hasOverclock(armor)) {
+			if (mainPlayer.canOverclock(armor)) {
+				mainPlayer.character.enableOverclock((int)armor);
+				mainPlayer.scrap -= mainPlayer.overclockPrice();
+				Global.playSound("ching");
+			}
+		}
+	}
+
+	private int overclockPrice() {
+		if (mainPlayer.character != null) {
+			if (mainPlayer.character.hasAnyOverclock()) {
+				return 1;
+			} else {
+				return 2;
+			}
+		}
+		return 0;
+	}
+
+	private int chipPrice() {
+		if (Global.level.isHyperDM()) { return 0; }
+		int chipCount = 0;
+		for (int i = 0; i < 4; i++) {
+			if (mainPlayer.character.chipPucrashed[i]) chipCount++;
+		}
+		if (chipCount >= 4) return 2;
+		return 1;
+	}
+
+	private int armorPrice() {
+		int price = 3;
+		if (Global.level.isHyperDM())
+			price = 0;
+		return price;
+	}
+
+	private int helmetPrice() {
+		int price = 1;
+		if (Global.level.isHyperDM())
+			price = 0;
+		return price;
+	}
+
+	private int bootsPrice() {
+		int price = 2;
+		if (Global.level.isHyperDM())
+			price = 0;
+		return price;
+	}
+
+	private int armsPrice() {
+				int price = 4;
+		if (Global.level.isHyperDM())
+			price = 0;
+		return price;
+	}
+
 	public void update()
 	{
+		/*
 		if (updateHyperArmorUpgrades(mainPlayer))
 		{
 			return;
 		}
+		*/
 		Helpers.menuUpDown(ref selectArrowPosY, 0, 3);
 		if (Global.input.isPressedMenu("menuleft"))
 		{
 			xGame--;
+			if (xGame >= 4 && xGame < 14) xGame = 3;
 			if (xGame < 1)
 			{
 				xGame = 1;
@@ -51,11 +123,11 @@ public class UpgradeArmorMenu : IMainMenu
 		else if (Global.input.isPressedMenu("menuright"))
 		{
 			xGame++;
-			if (xGame > 3)
+			if (xGame == 4) xGame = 14;
+			if (xGame > 14)
 			{
-				xGame = 3;
-				if (!Global.level.server.disableHtSt)
-				{
+				xGame = 14;
+				if (!Global.level.server.disableHtSt) {
 					UpgradeMenu.onUpgradeMenu = true;
 					Menu.change(new UpgradeMenu(prevMenu));
 					return;
@@ -68,7 +140,7 @@ public class UpgradeArmorMenu : IMainMenu
 		}
 		else
 		{
-			if (mainPlayer.hasGoldenArmor() || mainPlayer.hasUltimateArmor())
+			if ((mainPlayer.hasUltimateArmor() && !Global.level.isHyperMatch()))
 			{
 				return;
 			}
@@ -80,7 +152,7 @@ public class UpgradeArmorMenu : IMainMenu
 					{
 						if (!mainPlayer.isHeadArmorPurchased(xGame))
 						{
-							if (mainPlayer.scrap >= 1)
+							if (mainPlayer.scrap >= helmetPrice())
 							{
 								purchaseHelmetArmor(mainPlayer, xGame);
 								Global.playSound("ching");
@@ -97,11 +169,10 @@ public class UpgradeArmorMenu : IMainMenu
 							Global.playSound("ching");
 						}
 					}
-					else if (mainPlayer.hasAllX3Armor() && !mainPlayer.hasChip(2))
-					{
-						mainPlayer.setChipNum(2, remove: false);
-						Global.playSound("ching");
+					else if (mainPlayer.character != null) {
+						EquipUpgrade(ArmorP.Helm);
 					}
+					extraArmorChecks(mainPlayer, xGame);
 				}
 				if (selectArrowPosY == 1)
 				{
@@ -109,7 +180,7 @@ public class UpgradeArmorMenu : IMainMenu
 					{
 						if (!mainPlayer.isBodyArmorPurchased(xGame))
 						{
-							if (mainPlayer.scrap >= 3)
+							if (mainPlayer.scrap >= armorPrice())
 							{
 								purchaseBodyArmor(mainPlayer, xGame);
 								Global.playSound("ching");
@@ -126,11 +197,10 @@ public class UpgradeArmorMenu : IMainMenu
 							Global.playSound("ching");
 						}
 					}
-					else if (mainPlayer.hasAllX3Armor() && !mainPlayer.hasChip(1))
-					{
-						mainPlayer.setChipNum(1, remove: false);
-						Global.playSound("ching");
+					else if (mainPlayer.character != null) {
+						EquipUpgrade(ArmorP.Body);
 					}
+					extraArmorChecks(mainPlayer, xGame);
 				}
 				if (selectArrowPosY == 2)
 				{
@@ -138,7 +208,7 @@ public class UpgradeArmorMenu : IMainMenu
 					{
 						if (!mainPlayer.isArmArmorPurchased(xGame))
 						{
-							if (mainPlayer.scrap >= 4)
+							if (mainPlayer.scrap >= armsPrice())
 							{
 								purchaseArmArmor(mainPlayer, xGame);
 								Global.playSound("ching");
@@ -155,11 +225,10 @@ public class UpgradeArmorMenu : IMainMenu
 							Global.playSound("ching");
 						}
 					}
-					else if (mainPlayer.hasAllX3Armor() && !mainPlayer.hasChip(3))
-					{
-						mainPlayer.setChipNum(3, remove: false);
-						Global.playSound("ching");
+					else if (mainPlayer.character != null) {
+						EquipUpgrade(ArmorP.Arm);
 					}
+					extraArmorChecks(mainPlayer, xGame);
 				}
 				if (selectArrowPosY != 3)
 				{
@@ -169,7 +238,7 @@ public class UpgradeArmorMenu : IMainMenu
 				{
 					if (!mainPlayer.isBootsArmorPurchased(xGame))
 					{
-						if (mainPlayer.scrap >= 2)
+						if (mainPlayer.scrap >= bootsPrice())
 						{
 							purchaseBootsArmor(mainPlayer, xGame);
 							Global.playSound("ching");
@@ -186,11 +255,10 @@ public class UpgradeArmorMenu : IMainMenu
 						Global.playSound("ching");
 					}
 				}
-				else if (mainPlayer.hasAllX3Armor() && !mainPlayer.hasChip(0))
-				{
-					mainPlayer.setChipNum(0, remove: false);
-					Global.playSound("ching");
+				else if (mainPlayer.character != null) {
+					EquipUpgrade(ArmorP.Boots);
 				}
+				extraArmorChecks(mainPlayer, xGame);
 			}
 			else
 			{
@@ -224,7 +292,7 @@ public class UpgradeArmorMenu : IMainMenu
 				{
 					if (mainPlayer.hasAllX3Armor() && mainPlayer.hasChip(3))
 					{
-						mainPlayer.setChipNum(2, remove: true);
+						mainPlayer.setChipNum(3, remove: true);
 					}
 					else
 					{
@@ -251,11 +319,11 @@ public class UpgradeArmorMenu : IMainMenu
 		player.helmetArmorNum = type;
 	}
 
-	public static void purchaseHelmetArmor(Player player, int type)
+	public void purchaseHelmetArmor(Player player, int type)
 	{
 		if (!player.isHeadArmorPurchased(type))
 		{
-			player.scrap--;
+			player.scrap -= helmetPrice();
 			player.setHeadArmorPurchased(type);
 		}
 	}
@@ -267,17 +335,22 @@ public class UpgradeArmorMenu : IMainMenu
 		{
 			player.addGigaCrush();
 		}
+		if (type == (int)ArmorID.Xtreme)
+		{
+			player.addMegaCrush();
+		}
 		if (type == 0)
 		{
 			player.removeGigaCrush();
+			player.removeMegaCrush();
 		}
 	}
 
-	public static void purchaseBodyArmor(Player player, int type)
+	public void purchaseBodyArmor(Player player, int type)
 	{
 		if (!player.isBodyArmorPurchased(type))
 		{
-			player.scrap -= 3;
+			player.scrap -= armorPrice();
 			player.setBodyArmorPurchased(type);
 		}
 	}
@@ -295,11 +368,11 @@ public class UpgradeArmorMenu : IMainMenu
 		}
 	}
 
-	public static void purchaseArmArmor(Player player, int type)
+	public void purchaseArmArmor(Player player, int type)
 	{
 		if (type != 0 && !player.isArmArmorPurchased(type))
 		{
-			player.scrap -= 4;
+			player.scrap -= armsPrice();
 			player.setArmArmorPurchased(type);
 		}
 	}
@@ -309,11 +382,20 @@ public class UpgradeArmorMenu : IMainMenu
 		player.bootsArmorNum = type;
 	}
 
-	public static void purchaseBootsArmor(Player player, int type)
+	public static void extraArmorChecks(Player player, int type) {
+		if (player == null) return;
+		if (!player.hasUltimateArmor()) {
+			player.removeNovaStrike();
+		} else {
+			player.addNovaStrike();
+		}
+	}
+
+	public void purchaseBootsArmor(Player player, int type)
 	{
 		if (type != 0 && !player.isBootsArmorPurchased(type))
 		{
-			player.scrap -= 2;
+			player.scrap -= bootsPrice();
 			player.setBootsArmorPurchased(type);
 		}
 	}
@@ -323,38 +405,74 @@ public class UpgradeArmorMenu : IMainMenu
 		_ = level.gameMode;
 		DrawWrappers.DrawTextureHUD(Global.textures["pausemenu"], 0f, 0f);
 		//DrawWrappers.DrawRect(5f, 5f, 293f, 219f, filled: true, Helpers.MenuBgColor, 0f, 1000200L, isWorldPos: false);
-		Helpers.drawTextStd(TCat.Title, $"Upgrade Armor(MMX{xGame})", 149f, 8f, Alignment.Center, outline: true, 48u);
-		Helpers.drawTextStd("Scrap: " + mainPlayer.scrap, 149f, 25f, Alignment.Center, outline: true, 24u);
-		if (Global.frameCount % 60 < 30)
-		{
-			if (xGame == 1)
-			{
-				Helpers.drawTextStd(TCat.Option, ">", 279f, Global.halfScreenH, Alignment.Center, outline: true, 32u);
-				Helpers.drawTextStd(TCat.Option, "X2", 279f, Global.halfScreenH + 15, Alignment.Center, outline: true, 20u);
-				if (!Global.level.server.disableHtSt)
-				{
-					Helpers.drawTextStd(TCat.Option, "<", 12f, Global.halfScreenH, Alignment.Center, outline: true, 32u);
-					Helpers.drawTextStd(TCat.Option, "Items", 12f, Global.halfScreenH + 15, Alignment.Center, outline: true, 20u);
-				}
-			}
-			else if (xGame == 2)
-			{
-				Helpers.drawTextStd(TCat.Option, ">", 279f, Global.halfScreenH, Alignment.Center, outline: true, 32u);
-				Helpers.drawTextStd(TCat.Option, "X3", 279f, Global.halfScreenH + 15, Alignment.Center, outline: true, 20u);
-				Helpers.drawTextStd(TCat.Option, "<", 12f, Global.halfScreenH, Alignment.Center, outline: true, 32u);
-				Helpers.drawTextStd(TCat.Option, "X1", 12f, Global.halfScreenH + 15, Alignment.Center, outline: true, 20u);
-			}
-			else if (xGame == 3)
-			{
-				Helpers.drawTextStd(TCat.Option, "<", 12f, Global.halfScreenH, Alignment.Center, outline: true, 32u);
-				Helpers.drawTextStd(TCat.Option, "X2", 12f, Global.halfScreenH + 15, Alignment.Center, outline: true, 20u);
-				if (!Global.level.server.disableHtSt)
-				{
-					Helpers.drawTextStd(TCat.Option, ">", 279f, Global.halfScreenH, Alignment.Center, outline: true, 32u);
-					Helpers.drawTextStd(TCat.Option, "Items", 279f, Global.halfScreenH + 15, Alignment.Center, outline: true, 20u);
-				}
-			}
+		string titleText = "Upgrade Armor(MMX" + xGame + ")";
+		if (xGame == 1) {
+			titleText = "Upgrade Ligth Armor";
+		} else if (xGame == 2) {
+			titleText = "Upgrade Giga Armor";
+		} else if (xGame == 3) {
+			titleText = "Upgrade Max Armor";
+		} else if (xGame == 14) {
+			titleText = "Upgrade Xtreme Armor";
 		}
+		Helpers.drawTextStd(TCat.Title, titleText, 149f, 8f, Alignment.Center, outline: true, 48u);
+		Helpers.drawTextStd("Scrap: " + mainPlayer.scrap, 149f, 25f, Alignment.Center, outline: true, 24u);
+		
+		if (Global.frameCount % 60 < 30) {
+			string leftText = " ";
+			string rigthText = " ";
+
+			if (xGame == 1) {
+				leftText = "  " + "Item ";
+				rigthText = "X2";
+			} else if (xGame == 2) {
+				leftText = "X1";
+				rigthText = "X3";
+			} else if (xGame == 3) {
+				leftText = "X2";
+				rigthText = "XTR";
+			} else if (xGame == 14) {
+				leftText = "X3";
+				rigthText = "Items" + "  ";
+			}
+
+			Helpers.drawTextStd(TCat.Option, ">", 284f, Global.halfScreenH, Alignment.Center, outline: true, 32u);
+			Helpers.drawTextStd(TCat.Option, rigthText, 284f, Global.halfScreenH + 15, Alignment.Center, outline: true, 20u);
+			Helpers.drawTextStd(TCat.Option, "<", 14f, Global.halfScreenH, Alignment.Center, outline: true, 32u);
+			Helpers.drawTextStd(TCat.Option, leftText, 14f, Global.halfScreenH + 15, Alignment.Center, outline: true, 20u);
+		}
+
+		// Draw arrow cursor.
+		Point optionPos = default(Point);
+		if (selectArrowPosY >= 0 && selectArrowPosY <= 3) {
+			optionPos = defOptionPos[selectArrowPosY];
+		}
+		float yOff = ((xGame == 3 && mainPlayer.hasAllX3Armor()) ? 9 : (-1));
+		Global.sprites["cursor"].drawToHUD(0, optionPos.x - 8f, optionPos.y + 4f + yOff);
+
+		Color?[] statusColour = { null, null, null, null };
+		if (!mainPlayer.isHeadArmorPurchased(xGame)) {
+			statusColour[0] = Color.Red;
+			if (mainPlayer.scrap >= helmetPrice()) statusColour[0] = Color.Green;
+		}
+		if (!mainPlayer.isBodyArmorPurchased(xGame)) {
+			statusColour[1] = Color.Red;
+			if (mainPlayer.scrap >= armorPrice()) statusColour[1] = Color.Green;
+		}
+		if (!mainPlayer.isArmArmorPurchased(xGame)) {
+			statusColour[2] = Color.Red;
+			if (mainPlayer.scrap >= armsPrice()) statusColour[2] = Color.Green;
+		}
+		if (!mainPlayer.isBootsArmorPurchased(xGame)) {
+			statusColour[3] = Color.Red;
+			if (mainPlayer.scrap >= bootsPrice()) statusColour[3] = Color.Green;
+		}
+
+		drawArmorHeaderText("Head Parts", 0, 10, mainPlayer.hasHelmetArmor(xGame), selectArrowPosY==0, statusColour[0]);
+		drawArmorHeaderText("Body Parts", 1, 8, mainPlayer.hasBodyArmor(xGame), selectArrowPosY==1, statusColour[1]);
+		drawArmorHeaderText("Arm Parts", 2, 6, mainPlayer.hasArmArmor(xGame), selectArrowPosY==2, statusColour[2]);
+		drawArmorHeaderText("Foot Parts", 3, 8, mainPlayer.hasBootsArmor(xGame), selectArrowPosY==3, statusColour[3]);
+
 		Global.sprites["menu_xdefault"].drawToHUD(0, 220f, 120f);
 		if (mainPlayer.hasUltimateArmor())
 		{
@@ -364,227 +482,48 @@ public class UpgradeArmorMenu : IMainMenu
 		{
 			Global.sprites["menu_xgolden"].drawToHUD(0, 220f, 120f);
 		}
-		else
-		{
-			if (mainPlayer.helmetArmorNum == 1)
-			{
-				Global.sprites["menu_xhelmet"].drawToHUD(0, 220f, 120f);
-			}
-			if (mainPlayer.bodyArmorNum == 1)
-			{
-				Global.sprites["menu_xbody"].drawToHUD(0, 220f, 120f);
-			}
-			if (mainPlayer.armArmorNum == 1)
-			{
-				Global.sprites["menu_xarm"].drawToHUD(0, 220f, 120f);
-			}
-			if (mainPlayer.bootsArmorNum == 1)
-			{
-				Global.sprites["menu_xboots"].drawToHUD(0, 220f, 120f);
-			}
-			if (mainPlayer.helmetArmorNum == 2)
-			{
-				Global.sprites["menu_xhelmet2"].drawToHUD(0, 220f, 120f);
-			}
-			if (mainPlayer.bodyArmorNum == 2)
-			{
-				Global.sprites["menu_xbody2"].drawToHUD(0, 220f, 120f);
-			}
-			if (mainPlayer.armArmorNum == 2)
-			{
-				Global.sprites["menu_xarm2"].drawToHUD(0, 220f, 120f);
-			}
-			if (mainPlayer.bootsArmorNum == 2)
-			{
-				Global.sprites["menu_xboots2"].drawToHUD(0, 220f, 120f);
-			}
-			if (mainPlayer.helmetArmorNum >= 3)
-			{
-				Global.sprites["menu_xhelmet3"].drawToHUD(0, 220f, 120f);
-			}
-			if (mainPlayer.bodyArmorNum >= 3)
-			{
-				Global.sprites["menu_xbody3"].drawToHUD(0, 220f, 120f);
-			}
-			if (mainPlayer.armArmorNum >= 3)
-			{
-				Global.sprites["menu_xarm3"].drawToHUD(0, 220f, 120f);
-			}
-			if (mainPlayer.bootsArmorNum >= 3)
-			{
-				Global.sprites["menu_xboots3"].drawToHUD(0, 220f, 120f);
-			}
+		else {
+			string helmetNum = "";
+			string bodyNum = "";
+			string armNum = "";
+			string bootsNum = "";
+
+			if (mainPlayer.helmetArmorNum > 1)
+				helmetNum = mainPlayer.helmetArmorNum.ToString();
+			if (mainPlayer.bodyArmorNum > 1)
+				bodyNum = mainPlayer.bodyArmorNum.ToString();
+			if (mainPlayer.armArmorNum > 1)
+				armNum = mainPlayer.armArmorNum.ToString();
+			if (mainPlayer.bootsArmorNum > 1)
+				bootsNum = mainPlayer.bootsArmorNum.ToString();
+			// Draw armor pieces
+			if (mainPlayer.helmetArmorNum > 0)
+				Global.sprites["menu_xhelmet" + helmetNum].drawToHUD(0, 220f, 120f);
+			if (mainPlayer.bodyArmorNum > 0)
+				Global.sprites["menu_xbody" + bodyNum].drawToHUD(0, 220f, 120f);
+			if (mainPlayer.armArmorNum > 0)
+				Global.sprites["menu_xarm" + armNum].drawToHUD(0, 220f, 120f);
+			if (mainPlayer.bootsArmorNum > 0)
+				Global.sprites["menu_xboots" + bootsNum].drawToHUD(0, 220f, 120f);
 		}
-		Point optionPos = default(Point);
-		if (selectArrowPosY == 0)
-		{
-			optionPos = optionPos1;
+
+		
+		drawArmorDescription(XMenuStr.armorText[xGame,0], 0, ArmorP.Helm);
+		drawArmorDescription(XMenuStr.armorText[xGame,1], 1, ArmorP.Body);
+		drawArmorDescription(XMenuStr.armorText[xGame,2], 2, ArmorP.Arm);
+		drawArmorDescription(XMenuStr.armorText[xGame,3], 3, ArmorP.Boots);
+
+		if (mainPlayer.hasChip(ArmorP.Helm)) {
+				Global.sprites["menu_chip"].drawToHUD(0, 216f, defOptionPos[0].y);
 		}
-		if (selectArrowPosY == 1)
-		{
-			optionPos = optionPos2;
+		if (mainPlayer.hasChip(ArmorP.Body)) {
+				Global.sprites["menu_chip"].drawToHUD(0, 216f, defOptionPos[1].y);
 		}
-		if (selectArrowPosY == 2)
-		{
-			optionPos = optionPos3;
+		if (mainPlayer.hasChip(ArmorP.Arm)) {
+				Global.sprites["menu_chip"].drawToHUD(0, 182f, defOptionPos[2].y);
 		}
-		if (selectArrowPosY == 3)
-		{
-			optionPos = optionPos4;
-		}
-		float yOff = ((xGame == 3 && mainPlayer.hasAllX3Armor()) ? 9 : (-1));
-		Global.sprites["cursor"].drawToHUD(0, optionPos1.x - 8f, optionPos.y + 4f + yOff);
-		Color grayColor = new Color(128, 128, 128);
-		bool showChips = mainPlayer.hasAllX3Armor() && xGame == 3;
-		Color headPartColor = ((mainPlayer.helmetArmorNum == xGame) ? grayColor : Color.White);
-		Color headMessageColor = ((mainPlayer.helmetArmorNum == xGame) ? grayColor : ((!mainPlayer.isHeadArmorPurchased(xGame) && mainPlayer.scrap < 1) ? Color.Red : ((!mainPlayer.isHeadArmorPurchased(xGame)) ? Color.Green : Color.White)));
-		float x = optionPos1.x;
-		float y = optionPos1.y;
-		Color? color = headPartColor;
-		bool selected = selectArrowPosY == 0 && !showChips;
-		Helpers.drawTextStd(TCat.Option, "Head Parts", x, y, Alignment.Left, outline: true, 24u, color, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected);
-		Helpers.drawTextStd(getHeadArmorMessage(), optionPos1.x + 57f, optionPos1.y, Alignment.Left, outline: true, 24u, headMessageColor);
-		Helpers.drawTextStd(" -----------", optionPos1.x + 114f, optionPos1.y, Alignment.Left, outline: true, 24u, headPartColor);
-		if (xGame == 1)
-		{
-			Helpers.drawTextStd("Grants a headbutt attack on jump.", optionPos1.x + 5f, optionPos1.y + 11f, Alignment.Left, outline: true, 18u, headPartColor);
-		}
-		if (xGame == 2)
-		{
-			Helpers.drawTextStd("Scan and tag enemies with SPECIAL.", optionPos1.x + 5f, optionPos1.y + 11f, Alignment.Left, outline: true, 18u, headPartColor);
-		}
-		if (xGame == 3)
-		{
-			if (mainPlayer.hasAllX3Armor())
-			{
-				float x2 = optionPos1.x + 5f;
-				float y2 = optionPos1.y + 11f;
-				Color? color2 = (mainPlayer.hasChip(2) ? grayColor : Color.White);
-				selected = selectArrowPosY == 0;
-				Helpers.drawTextStd(TCat.Option, "ENHANCEMENT CHIP", x2, y2, Alignment.Left, outline: true, 18u, color2, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected);
-				Helpers.drawTextStd("Slowly regenerate health.", optionPos1.x + 5f, optionPos1.y + 19f, Alignment.Left, outline: true, 18u, mainPlayer.hasChip(2) ? grayColor : Color.White);
-			}
-			else
-			{
-				Helpers.drawTextStd("Gain a radar to detect enemies.", optionPos1.x + 5f, optionPos1.y + 11f, Alignment.Left, outline: true, 18u, (mainPlayer.helmetArmorNum == xGame) ? grayColor : Color.White);
-			}
-		}
-		Color bodyPartColor = ((mainPlayer.bodyArmorNum == xGame) ? grayColor : Color.White);
-		Color bodyMessageColor = ((mainPlayer.bodyArmorNum == xGame) ? grayColor : ((!mainPlayer.isBodyArmorPurchased(xGame) && mainPlayer.scrap < 3) ? Color.Red : ((!mainPlayer.isBodyArmorPurchased(xGame)) ? Color.Green : Color.White)));
-		float x3 = optionPos2.x;
-		float y3 = optionPos2.y;
-		Color? color3 = bodyPartColor;
-		selected = selectArrowPosY == 1 && !showChips;
-		Helpers.drawTextStd(TCat.Option, "Body Parts", x3, y3, Alignment.Left, outline: true, 24u, color3, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected);
-		Helpers.drawTextStd(getBodyArmorMessage(), optionPos2.x + 57f, optionPos2.y, Alignment.Left, outline: true, 24u, bodyMessageColor);
-		Helpers.drawTextStd(" -----------", optionPos2.x + 114f, optionPos2.y, Alignment.Left, outline: true, 24u, bodyPartColor);
-		if (xGame == 1)
-		{
-			Helpers.drawTextStd($"Reduces damage and flinch received.", optionPos2.x + 5f, optionPos2.y + 11f, Alignment.Left, outline: true, 18u, bodyPartColor);
-		}
-		if (xGame == 2)
-		{
-			Helpers.drawTextStd("Grants the Giga Crush attack", optionPos2.x + 5f, optionPos2.y + 11f, Alignment.Left, outline: true, 18u, bodyPartColor);
-			Helpers.drawTextStd("and reduces damage received.", optionPos2.x + 5f, optionPos2.y + 19f, Alignment.Left, outline: true, 18u, bodyPartColor);
-		}
-		if (xGame == 3)
-		{
-			if (mainPlayer.hasAllX3Armor())
-			{
-				float x4 = optionPos2.x + 5f;
-				float y4 = optionPos2.y + 11f;
-				Color? color4 = (mainPlayer.hasChip(1) ? grayColor : Color.White);
-				selected = selectArrowPosY == 1;
-				Helpers.drawTextStd(TCat.Option, "ENHANCEMENT CHIP", x4, y4, Alignment.Left, outline: true, 18u, color4, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected);
-				Helpers.drawTextStd("Improves barrier defense.", optionPos2.x + 5f, optionPos2.y + 19f, Alignment.Left, outline: true, 18u, mainPlayer.hasChip(1) ? grayColor : Color.White);
-			}
-			else
-			{
-				Helpers.drawTextStd("Gain a barrier on taking damage.", optionPos2.x + 5f, optionPos2.y + 11f, Alignment.Left, outline: true, 18u, (mainPlayer.bodyArmorNum == xGame) ? grayColor : Color.White);
-			}
-		}
-		Color armPartColor = ((mainPlayer.armArmorNum == xGame) ? grayColor : Color.White);
-		Color armMessageColor = ((mainPlayer.armArmorNum == xGame) ? grayColor : ((!mainPlayer.isArmArmorPurchased(xGame) && mainPlayer.scrap < 4) ? Color.Red : ((!mainPlayer.isArmArmorPurchased(xGame)) ? Color.Green : Color.White)));
-		float x5 = optionPos3.x;
-		float y5 = optionPos3.y;
-		Color? color5 = armPartColor;
-		selected = selectArrowPosY == 2 && !showChips;
-		Helpers.drawTextStd(TCat.Option, "Arm Parts", x5, y5, Alignment.Left, outline: true, 24u, color5, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected);
-		Helpers.drawTextStd(getArmArmorMessage(), optionPos3.x + 57f, optionPos3.y, Alignment.Left, outline: true, 24u, armMessageColor);
-		Helpers.drawTextStd(" -------", optionPos3.x + 114f, optionPos3.y, Alignment.Left, outline: true, 24u, armPartColor);
-		if (xGame == 1)
-		{
-			Helpers.drawTextStd("Charge shots 50% faster.", optionPos3.x + 5f, optionPos3.y + 11f, Alignment.Left, outline: true, 18u, armPartColor);
-		}
-		if (xGame == 2)
-		{
-			Helpers.drawTextStd("Store an extra charge shot.", optionPos3.x + 5f, optionPos3.y + 11f, Alignment.Left, outline: true, 18u, armPartColor);
-		}
-		if (xGame == 3)
-		{
-			if (mainPlayer.hasAllX3Armor())
-			{
-				float x6 = optionPos3.x + 5f;
-				float y6 = optionPos3.y + 11f;
-				Color? color6 = (mainPlayer.hasChip(3) ? grayColor : Color.White);
-				selected = selectArrowPosY == 2;
-				Helpers.drawTextStd(TCat.Option, "ENHANCEMENT CHIP", x6, y6, Alignment.Left, outline: true, 18u, color6, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected);
-				Helpers.drawTextStd("Reduce ammo usage by half.", optionPos3.x + 5f, optionPos3.y + 19f, Alignment.Left, outline: true, 18u, mainPlayer.hasChip(3) ? grayColor : Color.White);
-			}
-			else
-			{
-				Helpers.drawTextStd("Grants the Hyper Charge", optionPos3.x + 5f, optionPos3.y + 11f, Alignment.Left, outline: true, 18u, (mainPlayer.armArmorNum == xGame) ? grayColor : Color.White);
-				Helpers.drawTextStd("and Cross Shot abilities.", optionPos3.x + 5f, optionPos3.y + 19f, Alignment.Left, outline: true, 18u, (mainPlayer.armArmorNum == xGame) ? grayColor : Color.White);
-			}
-		}
-		Color bootsPartColor = ((mainPlayer.bootsArmorNum == xGame) ? grayColor : Color.White);
-		Color bootsMessageColor = ((mainPlayer.bootsArmorNum == xGame) ? grayColor : ((!mainPlayer.isBootsArmorPurchased(xGame) && mainPlayer.scrap < 2) ? Color.Red : ((!mainPlayer.isBootsArmorPurchased(xGame)) ? Color.Green : Color.White)));
-		float x7 = optionPos4.x;
-		float y7 = optionPos4.y;
-		Color? color7 = bootsPartColor;
-		selected = selectArrowPosY == 3 && !showChips;
-		Helpers.drawTextStd(TCat.Option, "Foot Parts", x7, y7, Alignment.Left, outline: true, 24u, color7, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected);
-		Helpers.drawTextStd(getBootsArmorMessage(), optionPos4.x + 57f, optionPos4.y, Alignment.Left, outline: true, 24u, bootsMessageColor);
-		Helpers.drawTextStd(" --------", optionPos4.x + 114f, optionPos4.y, Alignment.Left, outline: true, 24u, bootsPartColor);
-		if (xGame == 1)
-		{
-			Helpers.drawTextStd("Ground dash 15% faster.", optionPos4.x + 5f, optionPos4.y + 11f, Alignment.Left, outline: true, 18u, bootsPartColor);
-		}
-		if (xGame == 2)
-		{
-			Helpers.drawTextStd("Air dash 15% faster.", optionPos4.x + 5f, optionPos4.y + 11f, Alignment.Left, outline: true, 18u, bootsPartColor);
-		}
-		if (xGame == 3)
-		{
-			if (mainPlayer.hasAllX3Armor())
-			{
-				float x8 = optionPos4.x + 5f;
-				float y8 = optionPos4.y + 11f;
-				Color? color8 = (mainPlayer.hasChip(0) ? grayColor : Color.White);
-				selected = selectArrowPosY == 3;
-				Helpers.drawTextStd(TCat.Option, "ENHANCEMENT CHIP", x8, y8, Alignment.Left, outline: true, 18u, color8, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected);
-				Helpers.drawTextStd("Dash twice in the air.", optionPos4.x + 5f, optionPos4.y + 19f, Alignment.Left, outline: true, 18u, mainPlayer.hasChip(0) ? grayColor : Color.White);
-			}
-			else
-			{
-				Helpers.drawTextStd("Gain a midair upward dash.", optionPos4.x + 5f, optionPos4.y + 11f, Alignment.Left, outline: true, 18u, (mainPlayer.bootsArmorNum == xGame) ? grayColor : Color.White);
-			}
-		}
-		if (mainPlayer.hasChip(2))
-		{
-			Global.sprites["menu_chip"].drawToHUD(0, 216f, optionPos1.y);
-		}
-		if (mainPlayer.hasChip(1))
-		{
-			Global.sprites["menu_chip"].drawToHUD(0, 216f, optionPos2.y);
-		}
-		if (mainPlayer.hasChip(3))
-		{
-			Global.sprites["menu_chip"].drawToHUD(0, 182f, optionPos3.y);
-		}
-		if (mainPlayer.hasChip(0))
-		{
-			Global.sprites["menu_chip"].drawToHUD(0, 192f, optionPos4.y);
+		if (mainPlayer.hasChip(ArmorP.Boots)) {
+				Global.sprites["menu_chip"].drawToHUD(0, 192f, defOptionPos[3].y);
 		}
 		drawHyperArmorUpgrades(mainPlayer);
 		Helpers.drawTextStd(Helpers.menuControlText("Left/Right: Change Armor Set"), Global.halfScreenW, 208f, Alignment.Center, outline: true, 16u);
@@ -674,6 +613,120 @@ public class UpgradeArmorMenu : IMainMenu
 		}
 	}
 
+	private void drawArmorHeaderText(string text, int option, int lineLength, bool equipped, bool selected, Color? headColor = null) {
+		Color color = Color.White;
+		if (equipped) {
+			color = new Color(128, 128, 128);
+		}
+		string lineMessage = " ";
+		for (int i = 0; i < lineLength; i++) {
+			lineMessage += "-";
+		}
+
+		Helpers.drawTextStd(TCat.Option, text,
+			defOptionPos[option].x, defOptionPos[option].y,
+			Alignment.Left, outline: true,
+			24u, color,
+			null, Text.Styles.Regular, null,
+			1f, 2f, VAlignment.Top,
+			selected
+		);
+
+		string StatusMsg = option switch {
+			0 => getHeadArmorMessage(),
+			1 => getBodyArmorMessage(),
+			2 => getArmArmorMessage(),
+			3 => getBootsArmorMessage(),
+			_ => "(Error)"
+		};
+		Helpers.drawTextStd(StatusMsg,
+			defOptionPos[option].x + 57f, defOptionPos[option].y,
+			Alignment.Left, outline: true,
+			24u, headColor ?? color
+		);
+		Helpers.drawTextStd(lineMessage,
+			defOptionPos[option].x + 114f, defOptionPos[option].y,
+			Alignment.Left, outline: true,
+			24u, color
+		);
+	}
+
+	private void drawArmorDescription(string[] textList, int option, ArmorP armor) {
+		// Get current armor status.
+		bool equipped = Player.getArmorNum(mainPlayer.armorFlag, (int)armor) == xGame;
+		float offset = 11;
+		// For level 2 upgrades.
+		if(xGame == 14 && equipped && mainPlayer.character != null) {
+			equipped = drawOverclockDescription(option, armor);
+			textList = XMenuStr.overclockText[option];
+			offset += 8; 
+		} else if (xGame == 3 && mainPlayer.hasAllX3Armor()) {
+			equipped = drawChipDescription(option, armor);
+			textList = XMenuStr.chipText[option];
+			offset += 8;
+		}
+
+		// For the normal text.
+		Color color = Color.White;
+		if (equipped) {
+			color = new Color(128, 128, 128);
+		}
+		foreach (string text in textList) {
+			Helpers.drawTextStd(text,
+				defOptionPos[option].x + 5f, defOptionPos[option].y + offset,
+				Alignment.Left, outline: true,
+				18u, color
+			);
+			offset += 8;
+		}
+	}
+
+	private bool drawChipDescription(int option, ArmorP armor) {
+		Color color = Color.White;
+		bool hasChip = Player.getArmorNum(mainPlayer.armorFlag, (int)armor, true) == 15;
+		if (hasChip) color = new Color(128, 128, 128);
+		
+		string priceTag = "";
+		if (mainPlayer.character != null) {
+			if (hasChip) priceTag = " (Enabled)";
+			else if (mainPlayer.character.chipPucrashed[(int)armor]) priceTag = " (Bought)";
+			else priceTag = " (" + chipPrice() + " scrap)";
+		}
+		Helpers.drawTextStd(TCat.Option, "ENHANCEMENT CHIP" + priceTag,
+			defOptionPos[option].x + 5f, defOptionPos[option].y + 11f,
+			Alignment.Left, outline: true,
+			18u, color,
+			null, Text.Styles.Regular, null,
+			1f, 2f, VAlignment.Top,
+			selectArrowPosY == option
+		);
+		return hasChip;
+	}
+
+	private bool drawOverclockDescription(int option, ArmorP armor) {
+		float offset = 11f;
+		Color color = Color.White;
+		bool hasOverclock = mainPlayer.character.hasOverclock(armor);
+		if (hasOverclock) color = new Color(128, 128, 128);
+
+		string priceTag = "";
+		if (mainPlayer.character != null) {
+			if (hasOverclock) priceTag = " (Fused)";
+			else if (mainPlayer.character.overclockTime[(int)armor] > 0)
+				priceTag = " (Cooldown: " + mainPlayer.character.overclockTime[(int)armor].ToString("00.0") + "s)";
+			else priceTag = " (" + overclockPrice() + " scrap)";
+		}
+		Helpers.drawTextStd(TCat.Option, "DNA Soul" + priceTag,
+			defOptionPos[option].x + 5f, defOptionPos[option].y + offset,
+			Alignment.Left, outline: true,
+			18u, color,
+			null, Text.Styles.Regular, null,
+			1f, 2f, VAlignment.Top,
+			selectArrowPosY == option
+		);
+		return hasOverclock;
+	}
+
 	public string getHeadArmorMessage()
 	{
 		if (mainPlayer.isHeadArmorPurchased(xGame))
@@ -684,7 +737,7 @@ public class UpgradeArmorMenu : IMainMenu
 			}
 			return " (Active)";
 		}
-		return $" ({1} scrap)";
+		return $" ({helmetPrice()} scrap)";
 	}
 
 	public string getBodyArmorMessage()
@@ -697,7 +750,7 @@ public class UpgradeArmorMenu : IMainMenu
 			}
 			return " (Active)";
 		}
-		return $" ({3} scrap)";
+		return $" ({armorPrice()} scrap)";
 	}
 
 	public string getArmArmorMessage()
@@ -710,7 +763,7 @@ public class UpgradeArmorMenu : IMainMenu
 			}
 			return " (Active)";
 		}
-		return $" ({4} scrap)";
+		return $" ({armsPrice()} scrap)";
 	}
 
 	public string getBootsArmorMessage()
@@ -723,6 +776,6 @@ public class UpgradeArmorMenu : IMainMenu
 			}
 			return " (Active)";
 		}
-		return $" ({2} scrap)";
+		return $" ({bootsPrice()} scrap)";
 	}
 }

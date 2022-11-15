@@ -60,7 +60,8 @@ public class SniperMissileExplosionProj : Projectile
 				float damage = damager.damage;
 				if (character.isWhiteAxl())
 				{
-					damage = 0f;
+					damage /= 2;
+					if (!Global.level.isHyperDM()) damage = 0f;
 				}
 				return new DamagerMessage
 				{

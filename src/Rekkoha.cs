@@ -29,6 +29,7 @@ public class Rekkoha : CharState
 
 	public override void update()
 	{
+		character.subTankCooldown = Character.subTankCooldownMax;
 		base.update();
 		float topScreenY = Global.level.getTopScreenY(character.pos.y);
 		if (character.frameIndex == 13 && loop < 15)

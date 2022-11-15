@@ -31,7 +31,9 @@ public class MEnter : MaverickState
 	public override void onEnter(MaverickState oldState)
 	{
 		base.onEnter(oldState);
+		maverick.isFlying = false;
 		maverick.useGravity = false;
+		maverick.dashSpeed = 1;
 		maverick.alpha = 0f;
 	}
 

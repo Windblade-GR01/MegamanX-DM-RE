@@ -270,7 +270,7 @@ public class MainMenu : IMainMenu
 		}
 		else
 		{
-			string versionText = "v" + Global.version;
+			string versionText = "v" + Global.version + "(" + Global.exeModDisplayName + ")";
 			if (Global.version < Global.serverVersion && Global.serverVersion != decimal.MaxValue)
 			{
 				versionText += "(Update available)";

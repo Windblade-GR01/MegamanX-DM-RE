@@ -25,7 +25,7 @@ public class GenmuProj : Projectile
 	public override void update()
 	{
 		base.update();
-		float y = 0f;
+		//float y = 0f;
 		changePos(new Point(y: (type != 0) ? (initY + MathF.Sin((0f - time) * 8f) * 50f) : (initY + MathF.Sin(time * 8f) * 50f), x: pos.x));
 	}
 }

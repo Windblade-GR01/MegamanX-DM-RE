@@ -201,6 +201,10 @@ public class SelectCharacterMenu : IMainMenu
 		{
 			description = new string[2] { "A fearsome military commander that can", "summon Mavericks on the battlefield." };
 		}
+		if (playerData.charNum == 105)
+		{
+			description = new string[2] { "A law enforcement organization that is able", "to bring a huge number of troops into battle." };
+		}
 		if (description.Length != 0)
 		{
 			DrawWrappers.DrawRect(25f, startY + 98, 273f, startY + 140, filled: true, new Color(0, 0, 0, 100), 0.5f, 1000000L, isWorldPos: false, Color.White);

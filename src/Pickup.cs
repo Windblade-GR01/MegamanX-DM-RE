@@ -94,6 +94,11 @@ public class Pickup : Actor
 				maverick.addAmmo(healAmount);
 				destroySelf(null, null, rpc: false, doRpcEvenIfNotOwned: true);
 			}
+		} else if (other.gameObject is Hunter hunter && hunter.ownedByLocalPlayer
+			&& pickupType == PickupType.Health && hunter.health < hunter.maxHealth)
+		{
+			hunter.addHealth(healAmount, true);
+			destroySelf(null, null, rpc: false, doRpcEvenIfNotOwned: true);
 		}
 	}
 }

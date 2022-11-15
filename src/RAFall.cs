@@ -25,6 +25,9 @@ public class RAFall : RideArmorState
 		if (base.player != null)
 		{
 			airCode();
+			if (rideArmor.raNum == 0 || rideArmor.raNum == 1 || rideArmor.raNum == 4) {
+				defaultHoverCode();
+			}
 			if (rideArmor.raNum == 2)
 			{
 				hawkHoverCode();
@@ -48,12 +51,12 @@ public class RAFall : RideArmorState
 	private void defaultHoverCode()
 	{
 		updateHoverExhaustPos();
-		if (base.player.input.isHeld("jump", base.player))
+		if (base.player.input.isPressed("jump", base.player)
+			|| ((hovering || (player != null && player.isAI)) && base.player.input.isHeld("jump", base.player)))
 		{
 			if (!hoveredOnce)
 			{
 				hovering = true;
-				hoveredOnce = true;
 			}
 		}
 		else
@@ -63,11 +66,17 @@ public class RAFall : RideArmorState
 		if (hovering)
 		{
 			hoverExhaust.visible = true;
-			hoverTime += Global.spf;
-			rideArmor.vel.y = getHoverVelY(-53f);
+			if (rideArmor.raNum != 0) {
+				hoverTime += Global.spf * 2;
+				rideArmor.vel.y = getHoverVelY(-95f);
+			} else {
+				hoverTime += Global.spf * 4f;
+				rideArmor.vel.y = getHoverVelY(-135f);
+			}
 			if (hoverTime > 1f)
 			{
 				hovering = false;
+				hoveredOnce = true;
 			}
 		}
 		else
@@ -109,6 +118,7 @@ public class RAFall : RideArmorState
 				rideArmor.changeSprite("hawk_hover", resetFrame: true);
 			}
 			rideArmor.vel.y = getHoverVelY(-106f);
+			if (rideArmor.hawkSlowTime > 0 ) rideArmor.vel.y /= 2;
 		}
 		else if (rideArmor.raNum == 3 && rideArmor.sprite.name.Contains("hover"))
 		{

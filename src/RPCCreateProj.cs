@@ -590,11 +590,39 @@ public class RPCCreateProj : RPC
 				proj = new TankMechaniloidProj(new MechaniloidWeapon(player, MechaniloidType.Tank), pos, 0, player, netProjByte);
 				break;
 			}
+			
+			if (proj == null) {
+				proj = extraProj(projId, new Point(xPos, yPos), xDir, player, netProjByte, arguments[extraDataIndex..]);
+			}
+
 			if (proj.damager != null)
 			{
 				proj.damager.damage = damage;
 				proj.damager.flinch = flinch;
 			}
 		}
+	}
+
+	public Projectile extraProj(int projId, Point pos, int xDir, Player player, ushort netID, byte[] extraData) {
+		if (projId == (int)NewProjIds.vileSharpnel) {
+			return new VileSharpnel(pos, extraData[1], extraData[2], player, extraData[0], netID);
+		} else if (projId == (int)NewProjIds.MegaCrush) {
+			return new MegaCrushProj(false, new MegaCrush(), pos, xDir, player, netID);
+		} else if (projId == (int)NewProjIds.MegaCrushOverclock) {
+			return new MegaCrushProj(true, new MegaCrush(), pos, xDir, player, netID);
+		} else if (projId == 1) { // Level 2 buster
+			return new  Buster2Proj(new Buster(), pos, xDir, player, netID);
+		} else if (projId == (int)NewProjIds.EnemyTracer) {
+			return new EnemyTracerProj(false ,new EnemyTracer(), pos, xDir, player, netID);
+		} else if (projId == (int)NewProjIds.EnemyTracerOverclock) {
+			return new EnemyTracerProj(false ,new EnemyTracer(), pos, xDir, player, netID);
+		} else if (projId == (int)NewProjIds.Gadoken) {
+			return new GadokenProj(false , Gadoken.defaultObj, pos, xDir, player, netID);
+		} else if (projId == (int)NewProjIds.GadokenOverclock) {
+			return new GadokenProj(true , Gadoken.defaultObj, pos, xDir, player, netID);
+		} else if (projId == (int)NewProjIds.RideStomp) {
+			return new RideStompProj(pos, xDir, extraData[0], player, netID);
+		}
+		return null;
 	}
 }

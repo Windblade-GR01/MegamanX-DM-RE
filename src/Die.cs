@@ -8,6 +8,8 @@ public class Die : CharState
 
 	private bool sigmaHasMavericks;
 
+	private bool isLastStand;
+
 	public Die()
 		: base("die")
 	{
@@ -16,6 +18,11 @@ public class Die : CharState
 	public override void onEnter(CharState oldState)
 	{
 		base.onEnter(oldState);
+
+		if (character.ownedByLocalPlayer) {
+			isLastStand = character.isLastStand;
+		}
+		
 		character.useGravity = false;
 		character.stopMoving();
 		character.stopCharge();
@@ -30,6 +37,7 @@ public class Die : CharState
 			character.changeSpriteFromName("die", resetFrame: true);
 		}
 		base.player.lastDeathWasVileMK2 = character.isVileMK2;
+		base.player.lastDeathWasLastStand = character.isLastStand;
 		base.player.lastDeathWasSigmaHyper = character.isHyperSigma;
 		base.player.lastDeathWasXHyper = character.isHyperX;
 		base.player.lastDeathPos = character.getCenterPos();
@@ -112,6 +120,11 @@ public class Die : CharState
 			}
 			if (stateTime > 2.25f)
 			{
+				if (isLastStand) {
+					Point pos = new(character.pos.x, character.pos.y - 20);
+					new NecroBurstProj(new VileLaser(VileLaserType.NecroBurst), pos, character.xDir, character.player, character.player.getNextActorNetId(), rpc: true);
+					character.playSound("necroburst", forcePlay: false, sendRpc: true);
+				}
 				destroyRideArmor();
 				base.player.explodeDieEnd();
 			}

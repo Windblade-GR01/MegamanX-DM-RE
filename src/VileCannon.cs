@@ -27,8 +27,8 @@ public class VileCannon : Weapon
 			description = new string[2] { "This cannon not only offers power,", "but can be aimed up and down." };
 			break;
 		case VileCannonType.FatBoy:
-			rateOfFire = 0.75f;
-			vileAmmoUsage = 24f;
+			rateOfFire = 1f;
+			vileAmmoUsage = 16f;
 			displayName = "Fat Boy";
 			projSprite = "vile_mk2_fb_proj";
 			fadeSprite = "vile_mk2_fb_proj_fade";

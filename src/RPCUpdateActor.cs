@@ -151,7 +151,7 @@ public class RPCUpdateActor : RPC
 					character.player.sigmaAmmo = ammo;
 				}
 				character.player.charNum = charIndex;
-				character.player.alliance = alliance;
+				character.player.alliance = alliance;				
 				character.netCharState1 = (byte)netCharState1;
 				character.netCharState2 = (byte)netCharState2;
 				if (charMaskBools[0])
@@ -413,6 +413,34 @@ public class RPCUpdateActor : RPC
 			}
 			actor.lastNetUpdate = Global.time;
 		}
+
+		// HyperDM flags.
+		if (actor is Character chara) {
+			if (chara.player.isX) {
+				byte overclockStatus = arguments[i++];
+				byte overclockBlinkStatus = arguments[i++];
+				byte isInXtremeDashByte = arguments[i++];
+				chara.overclockNetUpdate(overclockStatus, overclockBlinkStatus);
+				chara.isInXtremeDash = isInXtremeDashByte == 1 ? true : false;
+			}
+			else if (chara.player.isVile) {
+				byte lastStandByte = arguments[i++];
+				chara.isLastStand = lastStandByte == 1 ? true : false;
+			}
+			byte shieldHP = arguments[i++];
+			chara.player.shieldHealth = shieldHP;
+		}
+		if (actor is Maverick mboss) {
+			byte shieldHP = arguments[i++];
+			mboss.shieldHealth = shieldHP;
+		}
+		if (actor is RideArmor rarmor) {
+			byte shieldHP = arguments[i++];
+			byte isPilot = arguments[i++];
+			rarmor.goliathHealth = shieldHP;
+			rarmor.isPilotRide = isPilot == 1 ? true : false;
+		}
+
 		if (actor == null)
 		{
 			int? playerId = Player.getPlayerIdFromCharNetId(netId);

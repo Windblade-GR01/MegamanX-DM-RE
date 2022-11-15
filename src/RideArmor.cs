@@ -4,13 +4,19 @@ using SFML.Graphics;
 
 namespace MMXOnline;
 
-public class RideArmor : Actor, IDamagable
+public class RideArmor : Actor, IDamagable 
 {
 	public float health = 32f;
 
 	public float maxHealth = 32f;
 
 	public float goliathHealth;
+
+	public float subTankCooldown = 0;
+
+	public const float subTankCooldownMax = 2f;
+
+	public int scannerDamageStacks = 0;
 
 	public float healAmount;
 
@@ -52,6 +58,10 @@ public class RideArmor : Actor, IDamagable
 
 	private float punchCooldown;
 
+	private float hawkAirGrenadeCooldown;
+
+	private float maxPunchCooldownHawk = 40f/60f;
+
 	private float missileCooldown;
 
 	public float chainSoundTime;
@@ -66,13 +76,20 @@ public class RideArmor : Actor, IDamagable
 
 	public float flyTime;
 
+	public float hawkSlowTime = 0;
+
 	public Player player => character?.player;
 
 	public bool isNeutral => neutralId != 0;
 
-	public RideArmor(Player owner, Point pos, int raNum, int neutralId, ushort? netId, bool ownedByLocalPlayer, bool sendRpc = false)
+	public bool isPilotRide = false;
+
+	private bool maxHPSet = false;
+
+	public RideArmor(Player owner, Point pos, int raNum, int neutralId, ushort? netId, bool ownedByLocalPlayer, bool sendRpc = false, bool isPilotRide = false)
 		: base(null, pos, netId, ownedByLocalPlayer, dontAddToLevel: true)
 	{
+		this.isPilotRide = isPilotRide;
 		netOwner = owner;
 		setRaNum(raNum);
 		health = maxHealth;
@@ -92,23 +109,40 @@ public class RideArmor : Actor, IDamagable
 
 	public void setMaxHealth()
 	{
-		if (raNum == 2)
-		{
-			maxHealth = 24f;
+		float extraHP = 0;
+		if (!isPilotRide || isNeutral) {extraHP = 4;}
+
+		if (raNum == 1) {
+			maxHealth = 28 + extraHP;
+			if (netOwner.disguise != null) { maxHealth = 18; }
 		}
-		else if (raNum == 3)
-		{
-			maxHealth = 24f;
+		else if (raNum == 2) {
+			maxHealth = 16 + extraHP;
+			if (netOwner.disguise != null) { maxHealth = 14; }
 		}
-		else
-		{
-			maxHealth = 32f;
+		else if (raNum == 3) {
+			maxHealth = 16 + extraHP;
+			if (netOwner.disguise != null) { maxHealth = 14; }
 		}
-		if (raNum == 4)
-		{
-			goliathHealth = 32f;
+		else {
+			maxHealth = 24 + extraHP;
+			if (netOwner.disguise != null) { maxHealth = 16; }
 		}
+		
+		if (!maxHPSet && netOwner != null && netOwner.isMechPilot() && netOwner?.disguise == null) {
+			goliathHealth = netOwner.heartTanks * netOwner.getHeartTankModifier();
+		}
+		if (!maxHPSet && raNum == 4) {
+			goliathHealth = maxHealth;
+		}
+
 		maxHealth *= netOwner.getHealthModifier();
+		if (!maxHPSet) {
+			health = maxHealth;
+			goliathHealth *= netOwner.getHealthModifier();
+		}
+
+		maxHPSet = true;
 	}
 
 	public void setRaNum(int raNum)
@@ -168,8 +202,13 @@ public class RideArmor : Actor, IDamagable
 	public override void update()
 	{
 		base.update();
-		if (raNum == 4 && character != null && musicSource == null)
-		{
+		if (hawkSlowTime > 0) {
+			hawkSlowTime -= Global.spf;
+			if (hawkSlowTime < 0) hawkSlowTime = 0;
+		}
+		if (raNum == 4 && character != null && musicSource == null
+		&& !Global.level.isHyperDM() && character.musicSource == null
+		) {
 			addMusicSource("goliath", getCenterPos(), moveWithActor: true);
 		}
 		if (character == null && musicSource != null)
@@ -184,7 +223,7 @@ public class RideArmor : Actor, IDamagable
 		updateProjectileCooldown();
 		if (grounded && flyTime > 0f)
 		{
-			flyTime -= Global.spf * 6f;
+			flyTime -= Global.spf * 3f;
 			if (flyTime < 0f)
 			{
 				flyTime = 0f;
@@ -298,6 +337,10 @@ public class RideArmor : Actor, IDamagable
 				punchCooldown = 0f;
 			}
 		}
+		if (hawkAirGrenadeCooldown > 0) {
+			hawkAirGrenadeCooldown -= Global.spf;
+			if (hawkAirGrenadeCooldown < 0) hawkAirGrenadeCooldown = 0;
+		}
 		if (enterCooldown >= 0f)
 		{
 			enterCooldown -= Global.spf;
@@ -351,7 +394,7 @@ public class RideArmor : Actor, IDamagable
 			bool isBombDrop = sprite.name.EndsWith("down2");
 			if (raNum == 2)
 			{
-				missileCooldown = 0.75f;
+				missileCooldown = maxPunchCooldownHawk;
 				for (int j = 0; j < base.currentFrame.POIs.Count; j++)
 				{
 					Point poi2 = base.currentFrame.POIs[j];
@@ -408,21 +451,28 @@ public class RideArmor : Actor, IDamagable
 			{
 				punchCooldown = 0.8f;
 			}
+			else if (raNum == 2) 
+				punchCooldown = maxPunchCooldownHawk;
 			else
 			{
 				punchCooldown = 0.56f;
 			}
 			string attackSprite = rideArmorState.attackSprite;
-			if (raNum == 2 && character.player.input.isHeld("down", character.player) && !rideArmorState.inTransition())
+			if (raNum == 2 && character.player.input.isHeld("down", character.player) && !grounded && !rideArmorState.inTransition())
 			{
 				attackSprite = "hawk_attack_air_down";
 			}
 			changeSprite(attackSprite, resetFrame: false);
 		}
-		else if (canAttack() && player.isVile && player.input.isPressed("special1", player) && punchCooldown == 0f && player.input.isHeld("down", player) && raNum == 2 && player.vileNapalmWeapon.shootTime == 0f && !rideArmorState.inTransition())
+		else if (canAttack() && player.isVile
+			&& player.input.isPressed("special1", player) && punchCooldown == 0f
+			&& player.input.isHeld("down", player) && raNum == 2
+			&& hawkAirGrenadeCooldown <= 0f && !grounded && !rideArmorState.inTransition()
+		)
 		{
-			character.setVileShootTime(player.vileNapalmWeapon, 2f);
-			punchCooldown = 0.56f;
+			//character.setVileShootTime(player.vileNapalmWeapon, 2f);
+			hawkAirGrenadeCooldown = player.vileNapalmWeapon.rateOfFire;
+			punchCooldown = maxPunchCooldownHawk;
 			changeSprite("hawk_attack_air_down2", resetFrame: false);
 		}
 		if (isAttacking() && isAnimOver())
@@ -470,7 +520,7 @@ public class RideArmor : Actor, IDamagable
 			return false;
 		}
 		bool ignoreRideArmorHide = true;
-		if (raNum == 2 || raNum == 3)
+		if (raNum == 3)
 		{
 			ignoreRideArmorHide = false;
 		}
@@ -580,6 +630,7 @@ public class RideArmor : Actor, IDamagable
 		{
 			float? overrideDamage = (sprite.name.EndsWith("groundpound") ? new float?(4f) : null);
 			ProjIds overrideProjId = (sprite.name.EndsWith("groundpound") ? ProjIds.MechFrogGroundPound : ProjIds.MechStomp);
+			/*
 			if (raNum == 0)
 			{
 				proj = new GenericMeleeProj(player.mechStompWeapon, centerPoint, ProjIds.MechStomp, player);
@@ -592,14 +643,17 @@ public class RideArmor : Actor, IDamagable
 			{
 				proj = new GenericMeleeProj(player.mechHStompWeapon, centerPoint, ProjIds.MechStomp, player);
 			}
+			*/
 			if (raNum == 3)
 			{
 				proj = new GenericMeleeProj(player.mechFStompWeapon, centerPoint, overrideProjId, player, overrideDamage);
 			}
+			/*
 			if (raNum == 4)
 			{
 				proj = new GenericMeleeProj(player.mechGStompWeapon, centerPoint, ProjIds.MechStomp, player);
 			}
+			*/
 		}
 		return proj;
 	}
@@ -645,18 +699,23 @@ public class RideArmor : Actor, IDamagable
 		{
 			addDamageTextHelper(owner, damage, maxHealth, sendRpc: true);
 		}
-		if (goliathHealth > 0f)
-		{
+
+		// Damage happens here.
+		if (goliathHealth > 0) {
 			goliathHealth -= damage;
-			if (goliathHealth < 0f)
-			{
-				goliathHealth = 0f;
+			if (goliathHealth < 0) {
+				// Only Goliath has the IK shield damage mitiagtion.
+				if (raNum != 4) { health += goliathHealth; }
+				goliathHealth = 0;
 			}
-		}
-		else
-		{
+		} else {
 			health -= damage;
 		}
+
+		if (owner != null && weaponIndex.HasValue) {
+			damageHistory.Add(new DamageEvent(owner, weaponIndex.Value, projId, envKillOnly: false, Global.time));
+		}
+
 		if (health <= 0f)
 		{
 			health = 0f;
@@ -667,8 +726,65 @@ public class RideArmor : Actor, IDamagable
 			{
 				character.invulnTime = 1f;
 			}
+
+			if (ownedByLocalPlayer) {
+				// Award scrap to the killer.
+				int? assisterProjId = null;
+				int? assisterWeaponId = null;
+				Player killer = null;
+				Player assister = null;
+				getKillerAndAssister(
+					ref killer, ref assister, ref weaponIndex,
+					ref assisterProjId, ref assisterWeaponId
+				);
+				byte scrapReward = 2;
+				if (!isPilotRide || (character != null && character.isLastStand)) {
+					scrapReward = 3;
+				}
+				creditRideKill(scrapReward, player, killer, assister, weaponIndex);
+				RPC.creditKillOther.sendRpc(0, 0, scrapReward, player, killer, assister, weaponIndex);
+			}
+
 			explode();
 		}
+	}
+
+	// ------------------------------------------------
+	// Death state
+	public static void creditRideKill(
+		int scrapReward, Player victim, Player killer,
+		Player assister, int? weaponIndex
+	) {
+		if (killer != null && killer != victim) {
+			killer.addAssist();
+			killer.halfKills += 0.75m;
+			if (killer.halfKills >= 1) {
+				killer.addKill();
+				killer.halfKills -= 1;
+				if (Global.level.gameMode is TeamDeathMatch && Global.isHost) {
+					if (killer.alliance == 1) {
+						Global.level.gameMode.bluePoints++;
+					}
+					if (killer.alliance == 0) {
+						Global.level.gameMode.redPoints++;
+					}
+					Global.level.gameMode.syncTeamScores();
+				}
+			}
+			killer.awardScrap(scrapReward);
+		}
+		if (assister != null && assister != victim) {
+			assister.addAssist();
+			assister.halfKills += 0.75m;
+			if (assister.halfKills >= 1) {
+				assister.addKill();
+				assister.halfKills -= 1;
+			}
+			assister.awardScrap(scrapReward);
+		}
+		Global.level.gameMode.addKillFeedEntry(
+			new KillFeedEntry(killer, assister, victim, weaponIndex, specialVictim: 1)
+		);
 	}
 
 	public void explode(bool shrapnel = false)
@@ -805,30 +921,38 @@ public class RideArmor : Actor, IDamagable
 
 	public float getRunSpeed()
 	{
-		if (raNum == 3)
-		{
-			if (isSwimming)
-			{
-				return 150f;
+		float runSpeed = 60f; //80
+		if (raNum == 3) {
+			if (isSwimming) {
+				runSpeed = 150f;
 			}
-			return 120f;
+			runSpeed = 120f;
 		}
-		if (raNum == 2)
-		{
-			return 80f;
+		else if (raNum == 2) {
+			runSpeed = 80.4f; //80
+			if (hawkSlowTime > 0 && xPushVel == 0) {
+				return 27f;
+			}
 		}
-		if (raNum == 1)
-		{
-			return 70f;
+		else if (raNum == 1) {
+			runSpeed = 54f;  //70
 		}
-		return 80f;
+		if (xPushVel != 0) {
+			return 15f;
+		}
+		else if (raNum != 2 && raNum != 3
+			&& rideArmorState is RAFall jumpState && jumpState.hovering
+		) {
+			return runSpeed * 0.5f;
+		}
+		return runSpeed;
 	}
 
 	public float getJumpPower()
 	{
 		if (raNum == 0 || raNum == 4)
 		{
-			return 316.25f;
+			return 275f; // 316.25
 		}
 		return 275f;
 	}

@@ -136,7 +136,7 @@ public class RPC
 
 	public static RPCRAEnter raEnter;
 
-	public static RPCUseSubTank useSubtank;
+	public static RPCUseSubTank useSubtank = new RPCUseSubTank();
 
 	public static RPCPossess possess;
 
@@ -209,12 +209,16 @@ public class RPC
 		(logWeaponKills = new RPCLogWeaponKills()),
 		(checkRAEnter = new RPCCheckRAEnter()),
 		(raEnter = new RPCRAEnter()),
-		(useSubtank = new RPCUseSubTank()),
+		(hdmCustomRPC = new HdmCustomRPC()) //(useSubtank = new RPCUseSubTank()),
 		(possess = new RPCPossess()),
 		(syncScale = new RPCSyncScale()),
 		(syncPossessInput = new RPCSyncPossessInput()),
 		(feedWheelGator = new RPCFeedWheelGator())
 	};
+
+	public static HdmCustomRPC hdmCustomRPC;
+
+	public static RPC_CreditKillOther creditKillOther = new RPC_CreditKillOther();
 
 	public virtual void invoke(params byte[] arguments)
 	{

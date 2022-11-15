@@ -68,7 +68,12 @@ public class LevelData
 
 	public bool isCustomMap;
 
-	public string checksum;
+	private string prChecksum;
+
+	public string checksum {
+		get { return Global.exeModName + prChecksum;}
+		set { prChecksum = value.Replace(Global.exeModName, ""); }
+	}
 
 	public string customMapUrl;
 
@@ -141,18 +146,21 @@ public class LevelData
 		HashSet<string> supportedGameModesSet = new HashSet<string>();
 		if (is1v1())
 		{
-			maxPlayers = 2;
+			maxPlayers = 4;
 			supportedGameModesSet.Add("elimination");
 			supportedGameModesSet.Add("team elimination");
+			supportedGameModesSet.Add("deathmatch");
+			supportedGameModesSet.Add("team deathmatch");
 		}
 		else if (isMedium())
 		{
-			maxPlayers = 4;
+			maxPlayers = 10;
 			supportedGameModesSet.Add("deathmatch");
 			supportedGameModesSet.Add("team deathmatch");
 		}
 		else
 		{
+			maxPlayers = 10;
 			supportedGameModesSet.Add("deathmatch");
 			supportedGameModesSet.Add("team deathmatch");
 		}

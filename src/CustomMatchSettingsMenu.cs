@@ -33,7 +33,7 @@ public class CustomMatchSettingsMenu : IMainMenu
 			Helpers.menuLeftRightBool(ref savedMatchSettings.customMatchSettings.hyperModeMatch);
 		}, delegate(Point pos, int index)
 		{
-			string textStr10 = "Hyper mode match (1v1): " + Helpers.boolYesNo(savedMatchSettings.customMatchSettings.hyperModeMatch);
+			string textStr10 = "Hyper mode match: " + Helpers.boolYesNo(savedMatchSettings.customMatchSettings.hyperModeMatch);
 			float x10 = pos.x;
 			float y10 = pos.y;
 			bool selected10 = customMatchSettingsMenu.selectArrowPosY == 0;
@@ -41,7 +41,7 @@ public class CustomMatchSettingsMenu : IMainMenu
 		}));
 		menuOptions.Add(new MenuOption(30, currentY += 10, delegate
 		{
-			Helpers.menuLeftRightInc(ref savedMatchSettings.customMatchSettings.startScrap, 0, 9999, wrap: true);
+			Helpers.menuLeftRightInc(ref savedMatchSettings.customMatchSettings.startScrap, 0, Global.maxScrap, wrap: true);
 		}, delegate(Point pos, int index)
 		{
 			string textStr9 = "Start scrap: " + savedMatchSettings.customMatchSettings.startScrap;
@@ -52,7 +52,7 @@ public class CustomMatchSettingsMenu : IMainMenu
 		}));
 		menuOptions.Add(new MenuOption(30, currentY += 10, delegate
 		{
-			Helpers.menuLeftRightInc(ref savedMatchSettings.customMatchSettings.startHeartTanks, 0, 8, wrap: true);
+			Helpers.menuLeftRightInc(ref savedMatchSettings.customMatchSettings.startHeartTanks, 0, Player.maxHeartTanks, wrap: true);
 		}, delegate(Point pos, int index)
 		{
 			string textStr8 = "Start heart tanks: " + savedMatchSettings.customMatchSettings.startHeartTanks;

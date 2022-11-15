@@ -150,6 +150,10 @@ public class AddBotMenu : IMainMenu
 		{
 			botCharStr = "Sigma";
 		}
+		else if (botCharNum == 5)
+		{
+			botCharStr = "Hunters";
+		}
 		string textStr = "Character: " + botCharStr;
 		float x = optionPoses[0].x;
 		float y = optionPoses[0].y;

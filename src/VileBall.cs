@@ -29,6 +29,7 @@ public class VileBall : Weapon
 			killFeedIndex = 55;
 			break;
 		case VileBallType.PeaceOutRoller:
+			rateOfFire = 1.75f;
 			displayName = "Peace Out Roller";
 			vileAmmoUsage = 16f;
 			rateOfFire = 1.25f;

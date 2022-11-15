@@ -58,15 +58,19 @@ public class XLoadout
 		indices.Add((byte)weapon3);
 		if (player.hasArmArmor(3))
 		{
-			indices.Add(28);
+			indices.Add((int)WeaponIds.HyperBuster);
 		}
 		if (player.hasBodyArmor(2))
 		{
-			indices.Add(25);
+			indices.Add((int)WeaponIds.GigaCrush);   
+		}
+		if (player.hasBodyArmor((int)ArmorID.Xtreme))
+		{
+			indices.Add((int)NewWeaponIds.MegaCrush);
 		}
 		if (player.hasUltimateArmor())
 		{
-			indices.Add(33);
+			indices.Add((int)WeaponIds.NovaStrike);
 		}
 		return indices.Select((byte index) => Weapon.getAllSwitchableWeapons(new AxlLoadout()).Find((Weapon w) => w.index == index).clone()).ToList();
 	}

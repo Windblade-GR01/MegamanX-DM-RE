@@ -12,6 +12,14 @@ public class Maverick : Actor, IDamagable
 
 	public float maxHealth;
 
+	public float shieldHealth = 0;
+
+	public float subTankCooldown = 0;
+
+	public const float subTankCooldownMax = 2f;
+
+	public int scannerDamageStacks = 0;
+
 	public float ammo = 32f;
 
 	public float maxAmmo = 32f;
@@ -45,6 +53,8 @@ public class Maverick : Actor, IDamagable
 	public Dictionary<Type, MaverickStateCooldown> stateCooldowns = new Dictionary<Type, MaverickStateCooldown>();
 
 	public bool canFly;
+
+	public bool isFlying;
 
 	public bool canClimb;
 
@@ -140,6 +150,9 @@ public class Maverick : Actor, IDamagable
 		useFrameProjs = true;
 		maxHealth = player.getMaverickMaxHp();
 		health = maxHealth;
+		if (player.isTagTeam() || (Global.level != null && Global.level.is1v1())) {
+			shieldHealth = player.heartTanks * player.getHeartTankModifier();
+		}
 		splashable = true;
 		changeState(overrideState ?? new MEnter(destPos));
 		_input = new Input(isAI: true);
@@ -220,21 +233,17 @@ public class Maverick : Actor, IDamagable
 	{
 		base.update();
 		Helpers.decrementTime(ref invulnTime);
-		if (grounded)
-		{
+		if (grounded) {
 			lastGroundedPos = pos;
-			if (canFly)
-			{
-				ammo += Global.spf * 10f;
-				if (ammo > 32f)
-				{
-					ammo = 32f;
-				}
-			}
 		}
-		else if (canFly && !(state is MEnter) && !(state is MExit))
-		{
-			Helpers.decrementTime(ref ammo);
+		if (canFly) {
+			if (grounded) {
+				ammo += Global.spf * 10f;
+			} else if (!isFlying) {
+				ammo += Global.spf * 1f;
+			} else {
+				Helpers.decrementTime(ref flightMeter);
+			}
 		}
 		if (ammo >= maxAmmo)
 		{
@@ -702,7 +711,17 @@ public class Maverick : Actor, IDamagable
 
 	public void applyDamage(Player owner, int? weaponIndex, float damage, int? projId)
 	{
-		health -= damage;
+		// Damage happens here.
+		if (shieldHealth > 0) {
+			shieldHealth -= damage;
+			if (shieldHealth < 0) {
+				health += shieldHealth;
+				shieldHealth = 0;
+			}
+		} else {
+			health -= damage;
+		}
+
 		if (owner != null && weaponIndex.HasValue)
 		{
 			damageHistory.Add(new DamageEvent(owner, weaponIndex.Value, projId, envKillOnly: false, Global.time));
@@ -1030,21 +1049,26 @@ public class Maverick : Actor, IDamagable
 		Color color = default(Color);
 		float healthPct = health / maxHealth;
 		float width = Helpers.clampMax(MathF.Ceiling(healthBarInnerWidth * healthPct), healthBarInnerWidth);
+		float shieldWidth = ((shieldHealth / maxHealth) * healthBarInnerWidth);
 		if ((double)healthPct > 0.66)
 		{
-			color = Color.Green;
+			color = new Color(64, 255, 64);
 		}
 		else if ((double)healthPct <= 0.66 && (double)healthPct >= 0.33)
 		{
-			color = Color.Yellow;
+			color = new Color(255, 216, 64);
 		}
 		else if ((double)healthPct < 0.33)
 		{
-			color = Color.Red;
+			color = new Color(255, 64, 64);
 		}
 		float yOff = getDrawOffsetY() + 5f;
 		DrawWrappers.DrawRect(pos.x - 16f, pos.y - 5f - yOff, pos.x + 16f, pos.y - yOff, filled: true, Color.Black, 0f, 999999L, isWorldPos: true, Color.White);
 		DrawWrappers.DrawRect(pos.x - 15f, pos.y - 4f - yOff, pos.x - 15f + width, pos.y - 1f - yOff, filled: true, color, 0f, 999999L);
+		if (shieldHealth > 0) {
+			var shieldColor = new Color(128, 128, 255);
+			DrawWrappers.DrawRect(pos.x - 15f, pos.y - 4f - yOff, pos.x - 15f + shieldWidth, pos.y - 1f - yOff, filled: true, shieldColor, 0f, 999999L);
+		}
 	}
 
 	public void drawName(string overrideName = "", Color? overrideColor = null, Color? overrideTextColor = null)

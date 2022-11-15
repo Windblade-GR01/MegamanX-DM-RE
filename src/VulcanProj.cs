@@ -19,6 +19,7 @@ public class VulcanProj : Projectile
 		}
 		else if (weapon.type == 2)
 		{
+			maxTime = 0.2125f;
 			int rand = 0;
 			if (player?.character != null)
 			{

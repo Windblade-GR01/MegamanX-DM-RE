@@ -68,7 +68,19 @@ public class SelectVileWeaponMenu : IMainMenu
 		{
 			new VileLaser(VileLaserType.RisingSpecter),
 			new VileLaser(VileLaserType.NecroBurst)
-		})
+		}),
+		Tuple.Create("Core", new List<Weapon>
+		{
+			new VileCore(0),
+			new VileCore(1),
+		}),
+		Tuple.Create("Ride", new List<Weapon>
+		{
+			new VileRideCore(0),
+			new VileRideCore(1),
+			new VileRideCore(2),
+			new VileRideCore(3),
+		}),
 	};
 
 	public IMainMenu prevMenu;
@@ -87,6 +99,8 @@ public class SelectVileWeaponMenu : IMainMenu
 		cursors.Add(new WeaponCursor(vileWeaponCategories[6].Item2.FindIndex((Weapon w) => w.type == Options.main.vileLoadout.cutter)));
 		cursors.Add(new WeaponCursor(vileWeaponCategories[7].Item2.FindIndex((Weapon w) => w.type == Options.main.vileLoadout.flamethrower)));
 		cursors.Add(new WeaponCursor(vileWeaponCategories[8].Item2.FindIndex((Weapon w) => w.type == Options.main.vileLoadout.laser)));
+		cursors.Add(new WeaponCursor(vileWeaponCategories[9].Item2.FindIndex((Weapon w) => w.type == Options.main.vileLoadout.core)));
+		cursors.Add(new WeaponCursor(vileWeaponCategories[10].Item2.FindIndex((Weapon w) => w.type == Options.main.vileLoadout.ride)));
 	}
 
 	public void update()
@@ -97,7 +111,7 @@ public class SelectVileWeaponMenu : IMainMenu
 		bool backPressed = Global.input.isPressedMenu("menuback");
 		if (Global.input.isPressedMenu("menuselectprimary") || (backPressed && !inGame))
 		{
-			int[] oldArray = new int[9]
+			int[] oldArray = new int[]
 			{
 				Options.main.vileLoadout.cannon,
 				Options.main.vileLoadout.vulcan,
@@ -107,7 +121,9 @@ public class SelectVileWeaponMenu : IMainMenu
 				Options.main.vileLoadout.ball,
 				Options.main.vileLoadout.cutter,
 				Options.main.vileLoadout.flamethrower,
-				Options.main.vileLoadout.laser
+				Options.main.vileLoadout.laser,
+				Options.main.vileLoadout.core,
+				Options.main.vileLoadout.ride
 			};
 			Options.main.vileLoadout.cannon = vileWeaponCategories[0].Item2[cursors[0].index].type;
 			Options.main.vileLoadout.vulcan = vileWeaponCategories[1].Item2[cursors[1].index].type;
@@ -118,7 +134,9 @@ public class SelectVileWeaponMenu : IMainMenu
 			Options.main.vileLoadout.cutter = vileWeaponCategories[6].Item2[cursors[6].index].type;
 			Options.main.vileLoadout.flamethrower = vileWeaponCategories[7].Item2[cursors[7].index].type;
 			Options.main.vileLoadout.laser = vileWeaponCategories[8].Item2[cursors[8].index].type;
-			int[] newArray = new int[9]
+			Options.main.vileLoadout.core = vileWeaponCategories[9].Item2[cursors[9].index].type;
+			Options.main.vileLoadout.ride = vileWeaponCategories[10].Item2[cursors[10].index].type;
+			int[] newArray = new int[]
 			{
 				Options.main.vileLoadout.cannon,
 				Options.main.vileLoadout.vulcan,
@@ -128,7 +146,9 @@ public class SelectVileWeaponMenu : IMainMenu
 				Options.main.vileLoadout.ball,
 				Options.main.vileLoadout.cutter,
 				Options.main.vileLoadout.flamethrower,
-				Options.main.vileLoadout.laser
+				Options.main.vileLoadout.laser,
+				Options.main.vileLoadout.core,
+				Options.main.vileLoadout.ride
 			};
 			if (!oldArray.SequenceEqual(newArray))
 			{
@@ -176,11 +196,11 @@ public class SelectVileWeaponMenu : IMainMenu
 		float botOffY = ((!inGame) ? (-2) : 0);
 		int startY = 40;
 		int startX = 30;
-		int wepH = 15;
+		int wepH = 12;//15;
 		float wepPosX = 130f;
 		float wepTextX = 142f;
 		Global.sprites["cursor"].drawToHUD(0, startX, startY + selCursorIndex * wepH - 2);
-		for (int i = 0; i < 9; i++)
+		for (int i = 0; i < 11; i++)
 		{
 			float yPos = startY - 6 + i * wepH;
 			string textStr = vileWeaponCategories[i].Item1 + ": ";

@@ -14,6 +14,10 @@ public class StormEAirShootState : MaverickState
 		base.update();
 		if (base.player != null)
 		{
+			if (!maverick.isFlying && !maverick.grounded) {
+				base.airMove();
+			}
+
 			Point? shootPos = maverick.getFirstPOI();
 			if (!shotOnce && shootPos.HasValue)
 			{
@@ -31,7 +35,9 @@ public class StormEAirShootState : MaverickState
 	public override void onEnter(MaverickState oldState)
 	{
 		base.onEnter(oldState);
-		maverick.useGravity = false;
+		if (maverick.isFlying) {
+			maverick.useGravity = false;
+		}
 	}
 
 	public override void onExit(MaverickState newState)

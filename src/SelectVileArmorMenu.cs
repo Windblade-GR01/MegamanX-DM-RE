@@ -21,6 +21,20 @@ public class SelectVileArmorMenu : IMainMenu
 		this.prevMenu = prevMenu;
 	}
 
+	private int frozenCastlePrice() {
+		if (Global.level.isHyperDM()) {
+			return 2;
+		}
+		return 3;
+	}
+	
+	private int speedDevilPrice() {
+		if (Global.level.isHyperDM()) {
+			return 2;
+		}
+		return 3;
+	}
+
 	public void update()
 	{
 		Player mainPlayer = Global.level.mainPlayer;
@@ -35,18 +49,18 @@ public class SelectVileArmorMenu : IMainMenu
 		{
 			if (selectArrowPosY == 0)
 			{
-				if (!mainPlayer.frozenCastle && mainPlayer.scrap >= 3)
+				if (!mainPlayer.frozenCastle && mainPlayer.scrap >= frozenCastlePrice())
 				{
 					mainPlayer.frozenCastle = true;
 					Global.playSound("ching");
-					mainPlayer.scrap -= 3;
+					mainPlayer.scrap -= frozenCastlePrice();
 				}
 			}
-			else if (selectArrowPosY == 1 && !mainPlayer.speedDevil && mainPlayer.scrap >= 3)
+			else if (selectArrowPosY == 1 && !mainPlayer.speedDevil && mainPlayer.scrap >= speedDevilPrice())
 			{
 				mainPlayer.speedDevil = true;
 				Global.playSound("ching");
-				mainPlayer.scrap -= 3;
+				mainPlayer.scrap -= speedDevilPrice();
 			}
 		}
 		else if (Global.input.isPressedMenu("menuback"))
@@ -64,9 +78,9 @@ public class SelectVileArmorMenu : IMainMenu
 		Global.sprites["menu_viledefault"].drawToHUD(0, 230f, 115f);
 		if (!Global.level.server.disableHtSt && Global.frameCount % 60 < 30)
 		{
-			Helpers.drawTextStd(TCat.Option, "<", 12f, Global.halfScreenH, Alignment.Center, outline: true, 32u);
-			Helpers.drawTextStd(TCat.Option, "Items", 12f, Global.halfScreenH + 15, Alignment.Center, outline: true, 20u);
-		}
+			Helpers.drawTextStd(TCat.Option, "<", 14f, Global.halfScreenH, Alignment.Center, outline: true, 32u);
+			Helpers.drawTextStd(TCat.Option, "  Items", 14f, Global.halfScreenH + 15, Alignment.Center, outline: true, 20u);
+		} 
 		if (mainPlayer.speedDevil)
 		{
 			Global.sprites["menu_vilespeeddevil"].drawToHUD(0, 230f, 115f);
@@ -83,7 +97,7 @@ public class SelectVileArmorMenu : IMainMenu
 		Color? color = (mainPlayer.frozenCastle ? Helpers.Gray : Color.White);
 		bool selected = selectArrowPosY == 0;
 		Helpers.drawTextStd(TCat.Option, "Frozen Castle", x, y, Alignment.Left, outline: true, 24u, color, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected);
-		Helpers.drawTextStd($" ({3} scrap)", optionPos1.x + 80f, optionPos1.y, Alignment.Left, outline: true, 24u, mainPlayer.frozenCastle ? Helpers.Gray : ((mainPlayer.scrap < 3) ? Color.Red : Color.Green));
+		Helpers.drawTextStd($" ({frozenCastlePrice()} scrap)", optionPos1.x + 80f, optionPos1.y, Alignment.Left, outline: true, 24u, mainPlayer.frozenCastle ? Helpers.Gray : ((mainPlayer.scrap < frozenCastlePrice()) ? Color.Red : Color.Green));
 		Helpers.drawTextStd("By utilizing a thin layer of ice,", optionPos1.x + 5f, optionPos1.y + 11f, Alignment.Left, outline: true, 18u, mainPlayer.frozenCastle ? Helpers.Gray : Color.White);
 		Helpers.drawTextStd("this armor reduces damage by 1/8.", optionPos1.x + 5f, optionPos1.y + 18f, Alignment.Left, outline: true, 18u, mainPlayer.frozenCastle ? Helpers.Gray : Color.White);
 		float x2 = optionPos2.x;
@@ -91,7 +105,7 @@ public class SelectVileArmorMenu : IMainMenu
 		Color? color2 = (mainPlayer.speedDevil ? Helpers.Gray : Color.White);
 		selected = selectArrowPosY == 1;
 		Helpers.drawTextStd(TCat.Option, "Speed Devil", x2, y2, Alignment.Left, outline: true, 24u, color2, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected);
-		Helpers.drawTextStd($" ({3} scrap)", optionPos2.x + 80f, optionPos2.y, Alignment.Left, outline: true, 24u, mainPlayer.speedDevil ? Helpers.Gray : ((mainPlayer.scrap < 3) ? Color.Red : Color.Green));
+		Helpers.drawTextStd($" ({speedDevilPrice()} scrap)", optionPos2.x + 80f, optionPos2.y, Alignment.Left, outline: true, 24u, mainPlayer.speedDevil ? Helpers.Gray : ((mainPlayer.scrap < speedDevilPrice()) ? Color.Red : Color.Green));
 		Helpers.drawTextStd("A layer of atmospheric pressure", optionPos2.x + 5f, optionPos2.y + 11f, Alignment.Left, outline: true, 18u, mainPlayer.speedDevil ? Helpers.Gray : Color.White);
 		Helpers.drawTextStd("increases movement speed by 10%.", optionPos2.x + 5f, optionPos2.y + 18f, Alignment.Left, outline: true, 18u, mainPlayer.speedDevil ? Helpers.Gray : Color.White);
 		Helpers.drawTextStd(TCat.BotHelp, "Left/Right: Change Armor", Global.halfScreenW, 208f, Alignment.Center, outline: true, 16u);

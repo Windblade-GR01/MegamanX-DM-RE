@@ -89,7 +89,18 @@ public class UpgradeMenu : IMainMenu
 	{
 		if (UpgradeArmorMenu.updateHyperArmorUpgrades(mainPlayer))
 		{
-			return;
+			if (mainPlayer.canUpgradeUltimateX())
+			{
+				mainPlayer.scrap -= 10;
+				mainPlayer.setUltimateArmor(addOrRemove: true);
+				Global.playSound("ching");
+			}
+			/*else if (mainPlayer.canUpgradeGoldenX())
+			{
+				mainPlayer.scrap -= 5;
+				mainPlayer.setGoldenArmor(addOrRemove: true);
+				Global.playSound("ching");
+			}*/
 		}
 		subtankTargets.Clear();
 		if (mainPlayer.isSigma)
@@ -120,7 +131,7 @@ public class UpgradeMenu : IMainMenu
 		}
 		if (Global.input.isPressedMenu("menuleft") && mainPlayer.realCharNum == 0 && mainPlayer.canUpgradeXArmor())
 		{
-			UpgradeArmorMenu.xGame = 3;
+			UpgradeArmorMenu.xGame = 14;
 			Menu.change(new UpgradeArmorMenu(prevMenu));
 			onUpgradeMenu = false;
 			return;
@@ -149,21 +160,38 @@ public class UpgradeMenu : IMainMenu
 		{
 			if (selectArrowPosY == 0)
 			{
-				if (mainPlayer.heartTanks < 8 && mainPlayer.scrap >= getHeartTankCost())
+				if (mainPlayer.heartTanks < Player.maxHeartTanks && mainPlayer.scrap >= getHeartTankCost())
 				{
 					mainPlayer.scrap -= getHeartTankCost();
 					mainPlayer.heartTanks++;
 					Global.playSound("upgrade");
-					mainPlayer.maxHealth += mainPlayer.getHeartTankModifier();
-					mainPlayer.character?.addHealth(mainPlayer.getHeartTankModifier());
-					if (mainPlayer.isVile && mainPlayer.character?.vileStartRideArmor != null)
-					{
-						mainPlayer.character.vileStartRideArmor.addHealth(mainPlayer.getHeartTankModifier());
+					if (mainPlayer.health > 0) {
+						mainPlayer.shieldHealth += mainPlayer.getShieldlHealth();
 					}
-					else if (mainPlayer.isSigma && mainPlayer.currentMaverick != null)
+					if (mainPlayer.isVile
+						&& mainPlayer.isMechPilot() && mainPlayer.character?.vileStartRideArmor != null
+						&& mainPlayer.character.vileStartRideArmor.health > 0)
 					{
-						mainPlayer.currentMaverick.addHealth(mainPlayer.getHeartTankModifier(), fillSubtank: false);
-						mainPlayer.currentMaverick.maxHealth += mainPlayer.getHeartTankModifier();
+						mainPlayer.character.vileStartRideArmor.goliathHealth += mainPlayer.getShieldlHealth();
+					}
+					else if (mainPlayer.isSigma && mainPlayer.isTagTeam()) {
+						foreach (Weapon weapon in mainPlayer.weapons) {
+							if (weapon is MaverickWeapon maverickWeapon
+							&& maverickWeapon.maverick != null 
+							&& maverickWeapon.maverick.health > 0
+							) {
+								mainPlayer.currentMaverick.shieldHealth += mainPlayer.getShieldlHealth();
+							}
+						}
+					} else if (mainPlayer.isHunters
+						&& mainPlayer.character?.maverickHunters != null
+					) {
+						for(int i = 0; i < mainPlayer.character.maverickHunters.Length; i++) {
+							if (mainPlayer.character.maverickHunters[i] != null
+							&& mainPlayer.character.maverickHunters[i].health > 0) {
+								mainPlayer.character.maverickHunters[i].shieldHealth++;
+							}
+						}
 					}
 				}
 			}
@@ -198,7 +226,7 @@ public class UpgradeMenu : IMainMenu
 		{
 			Menu.change(prevMenu);
 		}
-	}
+	} 
 
 	public void render()
 	{
@@ -209,25 +237,25 @@ public class UpgradeMenu : IMainMenu
 		Global.sprites["cursor"].drawToHUD(0, optionPositions[0].x - 8f, optionPositions[selectArrowPosY].y + 4f);
 		Helpers.drawTextStd(TCat.Title, "Upgrade Menu", 149f, 8f, Alignment.Center, outline: true, 48u);
 		Helpers.drawTextStd("Scrap: " + mainPlayer.scrap, 149f, 25f, Alignment.Center, outline: true, 24u);
-		for (int i = 0; i < 8; i++)
+		for (int i = 0; i < Player.maxHeartTanks; i++)
 		{
 			bool isBought = mainPlayer.heartTanks > i;
-			Global.sprites["menu_hearttank"].drawToHUD((!isBought) ? 2 : 0, 71 + i * 20, 37f);
+			Global.sprites["menu_hearttank"].drawToHUD((!isBought) ? 2 : 0, 71 + (i+2) * 20, 37f);
 		}
 		if (Global.frameCount % 60 < 30 && mainPlayer.realCharNum == 2)
 		{
-			Helpers.drawTextStd(TCat.Option, ">", 273f, Global.halfScreenH, Alignment.Center, outline: true, 32u);
-			Helpers.drawTextStd(TCat.Option, "Armor", 273f, Global.halfScreenH + 15, Alignment.Center, outline: true, 20u);
+			Helpers.drawTextStd(TCat.Option, ">", 284f, Global.halfScreenH, Alignment.Center, outline: true, 32u);
+			Helpers.drawTextStd(TCat.Option, "Armor" + " ", 284f, Global.halfScreenH + 15, Alignment.Center, outline: true, 20u);
 		}
 		else if (Global.frameCount % 60 < 30 && mainPlayer.canUpgradeXArmor())
 		{
-			Helpers.drawTextStd(TCat.Option, "<", 12f, Global.halfScreenH, Alignment.Center, outline: true, 32u);
-			Helpers.drawTextStd(TCat.Option, "X3", 12f, Global.halfScreenH + 15, Alignment.Center, outline: true, 20u);
-			Helpers.drawTextStd(TCat.Option, ">", 279f, Global.halfScreenH, Alignment.Center, outline: true, 32u);
-			Helpers.drawTextStd(TCat.Option, "X1", 279f, Global.halfScreenH + 15, Alignment.Center, outline: true, 20u);
+			Helpers.drawTextStd(TCat.Option, "<", 14f, Global.halfScreenH, Alignment.Center, outline: true, 32u);
+			Helpers.drawTextStd(TCat.Option, "XTR", 14f, Global.halfScreenH + 15, Alignment.Center, outline: true, 20u);
+			Helpers.drawTextStd(TCat.Option, ">", 284f, Global.halfScreenH, Alignment.Center, outline: true, 32u);
+			Helpers.drawTextStd(TCat.Option, "X1", 284f, Global.halfScreenH + 15, Alignment.Center, outline: true, 20u);
 		}
 		bool soldOut = false;
-		if (mainPlayer.heartTanks + 1 == 9)
+		if (mainPlayer.heartTanks == Player.maxHeartTanks)
 		{
 			soldOut = true;
 		}

@@ -7,7 +7,7 @@ public class StormEEggState : MaverickState
 	private bool isGrounded;
 
 	public StormEEggState(bool isGrounded)
-		: base(isGrounded ? "air_eggshoot" : "air_eggshoot", "")
+		: base(isGrounded ? "eggshoot" : "air_eggshoot", "")
 	{
 		this.isGrounded = isGrounded;
 	}
@@ -20,7 +20,7 @@ public class StormEEggState : MaverickState
 	public override void onEnter(MaverickState oldState)
 	{
 		base.onEnter(oldState);
-		if (!isGrounded)
+		if (!isGrounded && maverick.isFlying)
 		{
 			maverick.stopMoving();
 			maverick.useGravity = false;
@@ -32,6 +32,10 @@ public class StormEEggState : MaverickState
 		base.update();
 		if (base.player != null)
 		{
+			if (!isGrounded && !maverick.isFlying && !maverick.grounded) {
+				base.airMove();
+			}
+
 			if (maverick.frameIndex == 3 && !once)
 			{
 				once = true;

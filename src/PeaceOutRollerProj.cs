@@ -1,8 +1,12 @@
+using System.Collections.Generic;
+
 namespace MMXOnline;
 
 public class PeaceOutRollerProj : Projectile
 {
 	private int type;
+
+	private Collider floorHitbox;
 
 	private bool split;
 
@@ -14,6 +18,8 @@ public class PeaceOutRollerProj : Projectile
 		if (type == 1)
 		{
 			maxTime = 0.4f;
+		} else {
+			floorHitbox = new Collider(new Rect(0, 0, 4, 4).getPoints(), false, this, false, false, 0, new Point(0, 0));
 		}
 		destroyOnHit = false;
 		this.type = type;
@@ -29,6 +35,8 @@ public class PeaceOutRollerProj : Projectile
 			useGravity = true;
 			gravityModifier = 0.5f;
 		}
+		fadeSprite = "vile_stun_shot_fade";
+		fadeOnAutoDestroy = true;
 		if (rpc)
 		{
 			rpcCreate(pos, player, netProjId, xDir);
@@ -42,6 +50,11 @@ public class PeaceOutRollerProj : Projectile
 
 	public override void onHitWall(CollideData other)
 	{
+		if (ownedByLocalPlayer && type == 0) {
+			if (!other.collider.isCollidingWith(floorHitbox)) {
+				return;
+			}
+		}
 		if (ownedByLocalPlayer && other.gameObject.collider.isClimbable && !split && type == 0)
 		{
 			Point? normal = other?.hitData?.normal;

@@ -401,7 +401,7 @@ public class SelectWeaponMenu : IMainMenu
 	{
 		if (Global.level?.mainPlayer != null)
 		{
-			return !Global.level.mainPlayer.hasAnyArmor();
+			return !Global.level.mainPlayer.hasAnyArmorEquipped();
 		}
 		return true;
 	}

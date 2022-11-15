@@ -25,8 +25,8 @@ public class SniperMissileProj : Projectile, IDamagable
 		Character character = player.character;
 		if (character != null && character.isWhiteAxl())
 		{
-			maxTime = 1000f;
-			health = 12f;
+			maxTime = 10f;
+			if (!Global.level.isHyperDM()) health = 12f;
 			speed *= 1.5f;
 			turnSpeed = 2f;
 		}

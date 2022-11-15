@@ -82,6 +82,7 @@ public class Weapon
 	{
 		List<Weapon> list = new List<Weapon>();
 		list.Add(new GigaCrush());
+		list.Add(new MegaCrush());
 		list.Add(new HyperBuster());
 		list.Add(new NovaStrike(null));
 		list.Add(new DoubleBullet());
@@ -354,6 +355,18 @@ public class Weapon
 		if (player.character.stockedCharge)
 		{
 			chargeLevel = 3;
+			if (player.hasArmArmor((int)ArmorID.Xtreme)
+				&& player.weapon is not Buster
+				&& player.weapon is not ParasiticBomb
+				&& !player.character.hasOverclock(ArmorP.Arm)
+			) {
+				player.character.changeState(new XtremeChargeShot(1), forceChange: true);
+				if (player != null && player.character?.ownedByLocalPlayer == true)
+				{
+					player.character.playSound("buster4", forcePlay: false, sendRpc: true);
+				}
+				return;
+			}
 		}
 		getProjectile(pos, xDir, player, chargeLevel, netProjId);
 		if (soundTime == 0f)

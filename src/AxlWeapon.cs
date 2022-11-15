@@ -82,7 +82,7 @@ public class AxlWeapon : Weapon
 		{
 			chargeLevel = overrideChargeLevel.Value;
 		}
-		if (chr.isWhiteAxl())
+		if (chr.isWhiteAxl() && (!Global.level.isHyperDM()))
 		{
 			chargeLevel += 2;
 			if (chargeLevel >= 3)
@@ -147,5 +147,16 @@ public class AxlWeapon : Weapon
 
 	public virtual void axlGetProjectile(Weapon weapon, Point bulletPos, int xDir, Player player, float angle, IDamagable target, Character headshotTarget, Point cursorPos, int chargeLevel, ushort netId)
 	{
+	}
+
+	public void axlUseAmmo(Player player) {
+		if (player.axlBulletType != 0) {
+			player.axlBulletAmmo[player.axlBulletType] -= player.axlBulletAmmoPerShot[player.axlBulletType];
+			if (player.axlBulletAmmo[player.axlBulletType] < 1) {
+				player.axlBulletTypeBought[player.axlBulletType] = false;
+				player.axlBulletType = 0;
+				player.weapons[0] = player.getAxlBulletWeapon(0);
+			}
+		}
 	}
 }

@@ -10,6 +10,13 @@ public class CopyShotProj : Projectile
 		yScale = 0.75f;
 		reflectable = true;
 		maxTime = 0.5f;
+		if (chargeLevel == 0)
+		{
+			damager.damage = 1f;
+			speed *= 0.75f;
+			xScale = 0.5f;
+			yScale = 0.5f;
+		}
 		if (chargeLevel == 2)
 		{
 			damager.damage = 3f;

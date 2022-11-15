@@ -646,11 +646,20 @@ public class GameMode
 			if (!Global.level.is1v1())
 			{
 				Global.sprites["hud_scrap"].drawToHUD(0, 4f, 138f);
-				Helpers.drawTextStd(TCat.HUD, "x" + Global.level.mainPlayer.scrap, 17f, 140f, Alignment.Left, outline: true, 24u);
+				Helpers.drawTextStd(TCat.HUD, "x" + Global.level.mainPlayer.scrap, 17f, 139f, Alignment.Left, outline: true, 32u);
 			}
 			if (level.mainPlayer.weapons.Count > 1)
 			{
 				drawWeaponSwitchHUD();
+			}
+			if (mainPlayer.character != null && mainPlayer.isAxl && mainPlayer.axlBulletType != 0) {
+				Global.sprites["nhud_axl_ammo"].drawToHUD(0, 4f, 151f);
+				Helpers.drawTextStd(TCat.HUD, "x" + mainPlayer.axlBulletAmmo[mainPlayer.axlBulletType],
+					17f, 152f,
+
+					Alignment.Left, outline: true,
+					32u
+				);
 			}
 		}
 		if (!Global.level.is1v1())
@@ -744,7 +753,7 @@ public class GameMode
 		{
 			_ = Global.level.mainPlayer.character;
 		}
-		if (level.mainPlayer.isX && level.mainPlayer.hasHelmetArmor(2))
+		if (level.mainPlayer.isX && (level.mainPlayer.hasHelmetArmor(2) || level.mainPlayer.hasHelmetArmor((int)ArmorID.Xtreme)))
 		{
 			Player mostRecentlyScanned = null;
 			foreach (Player player in level.players)
@@ -1106,8 +1115,7 @@ public class GameMode
 		string spriteName = "hud_health_base";
 		float health = player.health;
 		float maxHealth = player.maxHealth;
-		float twoLayerHealth = 0f;
-
+		float twoLayerHealth = player.shieldHealth;
 		bool isMaverick = false;
 		Point hUDHealthPosition = getHUDHealthPosition(position, isHealth: true);
 		float baseX = hUDHealthPosition.x;
@@ -1117,10 +1125,11 @@ public class GameMode
 		{
 			health = player.currentMaverick.health;
 			maxHealth = player.currentMaverick.maxHealth;
+			twoLayerHealth = player.currentMaverick.shieldHealth;
 			if (!player.isTagTeam()) {
 				baseX = getHUDHealthPosition(position, isHealth: false).x;
 				isMaverick = true;
-			};
+			}
 		}
 		int frameIndex = player.charNum;
 		if (player.isDisguisedAxl)
@@ -1137,6 +1146,20 @@ public class GameMode
 			baseX = getHUDHealthPosition(position, isHealth: false).x;
 			mechBarExists = true;
 		}
+		if (player.isHunters) {
+			frameIndex = 0;
+			spriteName = "hud_health_hunter";
+			
+			if (player.character?.maverickHunters?[player.character.selectedHunter] == null) {
+				health = 0;
+				maxHealth = 10;
+				twoLayerHealth = 0;
+			} else {
+				health = (float)player.character.maverickHunters[player.character.selectedHunter].health;
+				maxHealth = (float)player.character.maverickHunters[player.character.selectedHunter].maxHealth;
+				twoLayerHealth = (float)player.character.maverickHunters[player.character.selectedHunter].shieldHealth;
+			}
+		}
 		maxHealth /= player.getHealthModifier();
 		health /= player.getHealthModifier();
 		baseY += 25f;
@@ -1151,6 +1174,7 @@ public class GameMode
 				int hpColor = 0;
 				if (character != null && !mechBarExists) {
 					if (character.isHyperX || player.character.charState is XRevive) hpColor = 1;
+					if (character.isLastStand || player.character.charState is ResistDeathVile) hpColor = 1;
 				}
 				Global.sprites["hud_health_full"].drawToHUD(hpColor, baseX, baseY);
 			}
@@ -1197,6 +1221,8 @@ public class GameMode
 
 	public void renderWeapon(Player player, HUDHealthPosition position)
 	{
+		if (player.isHunters) return;
+
 		Point hUDHealthPosition = getHUDHealthPosition(position, isHealth: false);
 		float baseX = hUDHealthPosition.x;
 		float baseY = hUDHealthPosition.y;
@@ -1224,7 +1250,6 @@ public class GameMode
 		if (Options.main.smallBars && !forceSmallBarsOff) {
 			ammoDisplayMultiplier = 0.5f;
 		}
-
 		if (player.isSigma)
 		{
 			if (player.character == null || (player.isSigma1() && player.character.isHyperSigmaBS.getValue()))
@@ -1306,6 +1331,21 @@ public class GameMode
 					baseY -= 2f;
 				}
 				Global.sprites["hud_health_top"].drawToHUD(0, baseX, baseY);
+			baseY += 25f;
+			Global.sprites["hud_weapon_base"].drawToHUD(44, baseX, baseY);
+			baseY -= 16f;
+
+			for (int k = 0; k < MathF.Ceiling(32f*ammoDisplayMultiplier); k++)
+			{
+				if ((double)k < Math.Ceiling(se.flightMeter*ammoDisplayMultiplier))
+				{
+					Global.sprites["hud_weapon_full"].drawToHUD(38, baseX, baseY);
+				}
+				else
+				{
+					Global.sprites["hud_health_empty"].drawToHUD(0, baseX, baseY);
+				}
+				baseY -= 2f;
 			}
 			return;
 		}
@@ -1350,15 +1390,20 @@ public class GameMode
 		for (int i = 0; i < MathF.Ceiling(weapon.maxAmmo * ammoDisplayMultiplier); i++)
 		{
 			double floorOrCeiling = Math.Ceiling(weapon.ammo * ammoDisplayMultiplier);
-			if (weapon is RekkohaWeapon || weapon is GigaCrush)
+			if (weapon is RekkohaWeapon || weapon is GigaCrush || weapon is MegaCrush)
 			{
 				floorOrCeiling = Math.Floor(weapon.ammo * ammoDisplayMultiplier);
 			}
 			if ((double)i < floorOrCeiling)
 			{
 				int spriteIndex = weapon.weaponBarIndex;
-				if ((weapon is RakuhouhaWeapon && weapon.ammo < 16f) || (weapon is RekkohaWeapon && weapon.ammo < 32f) || (weapon is CFlasher && weapon.ammo < 8f) || (weapon is ShinMessenkou && weapon.ammo < 16f) || (weapon is GigaCrush && !weapon.canShoot(0, player)) || (weapon is NovaStrike && !weapon.canShoot(0, player)) || (weapon is HyperBuster hb && !hb.canShootIncludeCooldown(level.mainPlayer)))
-				{
+				if ((weapon is RakuhouhaWeapon && weapon.ammo < 16f) || (weapon is RekkohaWeapon && weapon.ammo < 32f)
+					|| (weapon is CFlasher && weapon.ammo < 8f) || (weapon is ShinMessenkou && weapon.ammo < 16f)
+					|| (weapon is GigaCrush && !weapon.canShoot(0, player))
+					|| (weapon is MegaCrush && !weapon.canShoot(0, player))
+					|| (weapon is NovaStrike && !weapon.canShoot(0, player))
+					|| (weapon is HyperBuster hb && !hb.canShootIncludeCooldown(level.mainPlayer))
+				){
 					spriteIndex = 30;
 				}
 				if (spriteIndex >= Global.sprites["hud_weapon_full"].frames.Count)
@@ -1402,6 +1447,9 @@ public class GameMode
 			if (killFeed.maverickKillFeedIndex.HasValue)
 			{
 				victimName = " (" + killFeed.victim.name + ")";
+			}
+			if (killFeed.specialVictim == 1) {
+				victimName = killFeed.victim.name + "'s RA";
 			}
 			string msg = "";
 			string killersMsg = "";
@@ -2655,6 +2703,12 @@ public class GameMode
 			string reviveText = Helpers.controlText("Press [D] to revive as MK2 Vile (" + 5 + " scrap)");
 			Helpers.drawTextStd(TCat.HUD, reviveText, Global.halfScreenW, Global.halfScreenH, Alignment.Center, outline: true, 24u);
 		}
+		else if (level.mainPlayer.canEnterLastStand())
+		{
+			Helpers.drawTextStd(TCat.HUD, respawnStr, 149f, 102f, Alignment.Center);
+			string reviveText = Helpers.controlText("Press [D] to enter last stand (5 scrap)");
+			Helpers.drawTextStd(TCat.HUD, reviveText, 149f, 122f, Alignment.Center, outline: true, 24u);
+		}
 		else if (level.mainPlayer.canReviveSigma())
 		{
 			Helpers.drawTextStd(TCat.HUD, respawnStr, Global.halfScreenW, Global.halfScreenH - 10, Alignment.Center);
@@ -2667,7 +2721,7 @@ public class GameMode
 			{
 				hyperType = "Kaiser";
 			}
-			string reviveText2 = Helpers.controlText("Press [D] to revive as " + hyperType + " Sigma (" + 10 + " scrap)");
+			string reviveText2 = Helpers.controlText("Press [D] to revive as " + hyperType + " Sigma (" + wolfPrice + " scrap)");
 			Helpers.drawTextStd(TCat.HUD, reviveText2, Global.halfScreenW, Global.halfScreenH, Alignment.Center, outline: true, 24u);
 		}
 		else

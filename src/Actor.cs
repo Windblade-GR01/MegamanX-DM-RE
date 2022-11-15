@@ -57,6 +57,8 @@ public class Actor : GameObject
 
 	public bool groundedIce;
 
+	public bool ignoreIce;
+
 	public Collider globalCollider;
 
 	public HashSet<Collider> collidedInFrame;
@@ -364,6 +366,10 @@ public class Actor : GameObject
 
 	public virtual List<Shader> getShaders()
 	{
+		return null;
+	}
+
+	public virtual List<Shader>[] getShadersArmor() {
 		return null;
 	}
 
@@ -1438,6 +1444,27 @@ public class Actor : GameObject
 				byte[] botY = BitConverter.GetBytes(vsBeamProj.bottomY);
 				args.AddRange(botY);
 			}
+
+			// Extra HyperDM flags.
+			if (this is Character chara) {
+				if (chara.player.isX) {
+					args.Add(chara.overclockByte());
+					args.Add(chara.overclockBlink);
+					args.Add(chara.isInXtremeDash ? (byte)1 : (byte)0);
+				}
+				else if (chara.player.isVile) {
+					args.Add(chara.isLastStand ? (byte)1 : (byte)0);
+				}
+				args.Add((byte)Math.Ceiling(chara.player.shieldHealth));
+			}
+			if (this is Maverick mboss) {
+				args.Add((byte)MathF.Ceiling(mboss.shieldHealth));
+			}
+			if (this is RideArmor rarmor) {
+				args.Add((byte)MathF.Ceiling(rarmor.goliathHealth));
+				args.Add(rarmor.isPilotRide ? (byte)1 : (byte)0);
+			}
+
 			Global.serverClient?.rpc(RPC.updateActor, args.ToArray());
 			lastPos = pos;
 			lastSpriteIndex = spriteIndex;
@@ -1590,7 +1617,9 @@ public class Actor : GameObject
 	public void move(Point amount, bool useDeltaTime = true, bool pushIncline = true, bool useIce = true, MoveClampMode clampMode = MoveClampMode.None)
 	{
 		float times = (useDeltaTime ? Global.spf : 1f);
-		if (grounded && groundedIce && useIce && this is Character)
+		if (grounded && groundedIce && useIce && !ignoreIce &&
+			(this is Character || this is RideArmor || this is Maverick || this is Hunter)
+		)
 		{
 			if (amount.x > 0f)
 			{
@@ -1946,7 +1975,7 @@ public class Actor : GameObject
 	public void shakeCamera(bool sendRpc = false)
 	{
 		float dist = Global.level.getSoundListenerOrigin().distanceTo(pos);
-		float distFactor = (ownedByLocalPlayer ? 298f : 74.5f);
+		float distFactor = (ownedByLocalPlayer ? (float)Global.screenW : 74.5f);
 		float percent = Helpers.clamp01(1f - dist / distFactor);
 		Global.level.shakeY = percent * 0.2f;
 		if (sendRpc)
@@ -1962,7 +1991,7 @@ public class Actor : GameObject
 			return 100f * Options.main.soundVolume;
 		}
 		float dist = Global.level.getSoundListenerOrigin().distanceTo(pos);
-		return Helpers.clamp((1f - dist / 298f) * 100f * Options.main.soundVolume, 0f, 100f);
+		return Helpers.clamp((1f - dist / (float)Global.screenW) * 100f * Options.main.soundVolume, 0f, 100f);
 	}
 
 	public Point getSoundPos()
@@ -2198,6 +2227,17 @@ public class Actor : GameObject
 		{
 			Point poi = sprite.getCurrentFrame().POIs[index];
 			return getPoiOrigin().addxy(poi.x * (float)xDir * xScale, poi.y * yScale);
+		}
+		return null;
+	}
+
+	public Point? getPoiNum(int arg)
+	{
+		Sprite obj = sprite;
+		if (obj != null && obj.getCurrentFrame()?.POIs?.Count > arg)
+		{
+			Point poi = sprite.getCurrentFrame().POIs[arg];
+			return pos.addxy(poi.x * (float)xDir, poi.y);
 		}
 		return null;
 	}

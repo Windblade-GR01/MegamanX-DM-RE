@@ -52,6 +52,10 @@ public class CharState
 
 	public CharState(string sprite, string shootSprite = null, string attackSprite = null, string transitionSprite = null)
 	{
+		init(sprite, shootSprite, attackSprite, transitionSprite);
+	}
+
+	public void init(string sprite, string shootSprite = null, string attackSprite = null, string transitionSprite = null) {
 		this.sprite = (string.IsNullOrEmpty(transitionSprite) ? sprite : transitionSprite);
 		this.transitionSprite = transitionSprite;
 		defaultSprite = sprite;
@@ -145,8 +149,10 @@ public class CharState
 
 	public virtual bool canExit(Character character, CharState newState)
 	{
-		if (character.charState is Die && !(newState is VileRevive) && !(newState is WolfSigmaRevive) && !(newState is ViralSigmaRevive) && !(newState is XReviveStart))
-		{
+		if (character.charState is Die && !(newState is VileRevive)
+			&& !(newState is WolfSigmaRevive) && !(newState is XReviveStart)
+			&& !(newState is ViralSigmaRevive) && !(newState is ResistDeathVile)
+		){
 			return false;
 		}
 		return true;
@@ -234,7 +240,7 @@ public class CharState
 			character.sprite.frameIndex = oldFrameIndex;
 			character.sprite.frameTime = oldFrameTime;
 		}
-		
+
 		if (player.isX) {
 			bool usedQCF = player.input.checkQCF(player, player.character.xDir, "shoot"); ;
 			bool usedDP = player.input.checkDragonPunch(player, player.character.xDir, "shoot"); ;
@@ -244,6 +250,12 @@ public class CharState
 			}
 
 			if (character.grounded) {
+				if (usedQCF && character.hadoukenCooldownTime == 0f
+					&& player.hasAllArmor(ArmorID.Xtreme) && !character.isInvisibleBS.getValue()
+				) {
+					character.changeState(new GadokenState(), true);
+				}
+
 				if (usedQCF && player.hasAllArmor(ArmorID.Ligth) && (player.hasAllItems() || player.scrap >= 3)
 				&& character.hadoukenCooldownTime == 0f && player.weapon is Buster 
 				&& player.health >= player.maxHealth
@@ -265,6 +277,16 @@ public class CharState
 						player.scrap -= 3;
 					}
 					character.changeState(new Shoryuken(character.isUnderwater()), forceChange: true);
+				}
+			} else {
+				if (usedDP && character.shoryukenCooldownTime == 0f
+					&& player.hasAllArmor(ArmorID.Xtreme) && !character.isInvisibleBS.getValue()
+				) {
+					character.changeState(new KoryukenState(), true);
+				} else if (usedQCF && character.hadoukenCooldownTime == 0f
+					&& player.hasAllArmor(ArmorID.Xtreme) && !character.isInvisibleBS.getValue()
+				) {
+					character.changeState(new GadokenState(), true);
 				}
 			}
 		}
@@ -305,7 +327,7 @@ public class CharState
 			{
 				ts = "dropkick_land";
 			}
-			character.player.vileBallWeapon.shootTime = 0f;
+			//character.player.vileBallWeapon.shootTime = 0f;
 			character.quakeBlazerBounces = 0;
 			character.dashedInAir = 0;
 			changeToIdle(ts);

@@ -26,6 +26,12 @@ public class Player
 
 	public List<bool> axlBulletTypeBought = new List<bool> { true, false, false, false, false, false, false };
 
+	public int[] axlBulletAmmo = new int[7];
+
+	public int[] axlBulletAmmoPerShot = {1, 1, 5, 2, 1, 1, 1};
+
+	public int axlBulletDefaultAmmo = 96;
+
 	public int lastDNACoreIndex;
 
 	public DNACore lastDNACore;
@@ -48,13 +54,22 @@ public class Player
 
 	public bool lastDeathWasVileMK2;
 
+	public bool lastDeathWasLastStand;
+
 	public bool lastDeathWasSigmaHyper;
 
 	public bool lastDeathWasXHyper;
 
 	public const int reviveVileScrapCost = 5;
 
-	public const int reviveSigmaScrapCost = 10;
+	public static int reviveSigmaScrapCost {
+		get {
+			if (Global.level.isHyperDM()) {
+				return 1;
+			}
+			return 10;
+		}
+	}
 
 	public const int reviveXScrapCost = 10;
 
@@ -77,6 +92,8 @@ public class Player
 	public float health;
 
 	public float maxHealth;
+
+	public float shieldHealth;
 
 	public const float armorHealth = 16f;
 
@@ -131,7 +148,8 @@ public class Player
 		{
 			4,
 			new List<SubTank>()
-		}
+		},
+		{ 105, new List<SubTank>() }
 	};
 
 	public Dictionary<int, int> charHeartTanks = new Dictionary<int, int>
@@ -140,7 +158,8 @@ public class Player
 		{ 1, 0 },
 		{ 2, 0 },
 		{ 3, 0 },
-		{ 4, 0 }
+		{ 4, 0 },
+		{ 105, 0 }
 	};
 
 	public Dictionary<int, int> charScrap = new Dictionary<int, int>();
@@ -158,6 +177,8 @@ public class Player
 	public int assists;
 
 	public int deaths;
+
+	public decimal halfKills = 0.25m;
 
 	public ushort curMaxNetId;
 
@@ -230,7 +251,15 @@ public class Player
 		{ 4, 0 }
 	};
 
-	public int hyperChargeSlot;
+	private int hyperChargeSlotInternal;
+
+	public int hyperChargeSlot {
+		get { return hyperChargeSlotInternal; }
+		set {
+			if (value < 4) hyperChargeSlotInternal = value;
+			else hyperChargeSlotInternal = 1;
+		}
+	}
 
 	public int xArmor1v1;
 
@@ -274,13 +303,13 @@ public class Player
 
 	private ushort savedArmorFlag;
 
-	public bool[] headArmorsPurchased = new bool[3];
+	public bool[] headArmorsPurchased = new bool[20];
 
-	public bool[] bodyArmorsPurchased = new bool[3];
+	public bool[] bodyArmorsPurchased = new bool[20];
 
-	public bool[] armArmorsPurchased = new bool[3];
+	public bool[] armArmorsPurchased = new bool[20];
 
-	public bool[] bootsArmorsPurchased = new bool[3];
+	public bool[] bootsArmorsPurchased = new bool[20];
 
 	public float lastMashAmount;
 
@@ -463,6 +492,8 @@ public class Player
 
 	public bool isSigma => charNum == 4;
 
+	public bool isHunters => charNum == 105;
+
 	public bool isDead
 	{
 		get
@@ -527,6 +558,8 @@ public class Player
 		}
 	}
 
+	public const int maxHeartTanks = 4;
+
 	public int heartTanks
 	{
 		get
@@ -548,6 +581,9 @@ public class Player
 		set
 		{
 			charScrap[isDisguisedAxl ? 3 : charNum] = value;
+			if (charScrap[isDisguisedAxl ? 3 : charNum] > Global.maxScrap) {
+				charScrap[isDisguisedAxl ? 3 : charNum] = Global.maxScrap;
+			}
 		}
 	}
 
@@ -909,7 +945,7 @@ public class Player
 	{
 		if (Global.level.levelData.isTraining() || Global.anyQuickStart)
 		{
-			return 9999;
+			return Global.maxScrap;
 		}
 		if (Global.level?.server?.customMatchSettings != null)
 		{
@@ -969,7 +1005,7 @@ public class Player
 		{
 			charNum = getSameCharNum();
 		}
-		if (charNum > 4)
+		if (charNum > 4 && charNum < 100)
 		{
 			maverick1v1 = charNum - 5;
 			charNum = 4;
@@ -990,6 +1026,10 @@ public class Player
 		{
 			charScrap[j] = getStartScrap();
 		}
+		for (int j = 105; j < 106; j++)
+		{
+			charScrap[j] = getStartScrap();
+		}
 		foreach (int key2 in charHeartTanks.Keys)
 		{
 			charHeartTanks[key2] = getStartHeartTanks();
@@ -1003,6 +1043,7 @@ public class Player
 		}
 		maxHealth = getMaxHealth();
 		health = maxHealth;
+		shieldHealth = getShieldlMaxHealth();
 		aiArmorPath = new List<int> { 1, 2, 3 }.GetRandomItem();
 		aiArmorUpgradeOrder = new List<int> { 0, 1, 2, 3 }.Shuffle();
 		this.serverPlayer = serverPlayer;
@@ -1044,9 +1085,10 @@ public class Player
 		}
 		if (isTagTeam())
 		{
-			return 24f * getHealthModifier();
+			//return 24f * getHealthModifier();
+			return 16f * getHeartTankModifier();
 		}
-		return 32f;
+		return 32f * getHealthModifier();
 	}
 
 	public bool hasAllItems()
@@ -1099,7 +1141,32 @@ public class Player
 
 	public float getMaxHealth()
 	{
-		return (float)(16 + heartTanks * getHeartTankModifier()) * getHealthModifier();
+		if (isVile && isMechPilot() && disguise == null
+			&& !(character != null && character.isVileMK2 && !Global.level.isHyperMatch())
+		) {
+			return 12f * getHealthModifier();
+		}
+		if (isSigma && isPuppeteer()) {
+			float mavericksSummoned = 0;
+			var weaponsTemp = weapons;
+			foreach (Weapon weapon in weapons) {
+				if (weapon is MaverickWeapon tempMaverickWeapon
+				&& tempMaverickWeapon.summonedOnce == true
+				) {
+					mavericksSummoned += 2;
+				}
+			}
+			return (18f + mavericksSummoned) * getHealthModifier();
+		}
+		return 16f * getHealthModifier();
+	}
+
+	public float getShieldlMaxHealth() {
+		return heartTanks * getHeartTankModifier() * getHealthModifier();
+	}
+
+	public float getShieldlHealth() {
+		return  getHeartTankModifier() * getHealthModifier();
 	}
 
 	public void creditHealing(float healAmount)
@@ -1315,6 +1382,9 @@ public class Player
 			{
 				reviveVile();
 			}
+			if (canEnterLastStand() && input.isPressed("special1", this)) {
+				resistDeathVile();
+			}
 		}
 		else if (isSigma)
 		{
@@ -1381,20 +1451,18 @@ public class Player
 		{
 			if (deaths >= Global.level.gameMode.playingTo)
 			{
-				goto IL_0061;
+				return true;
 			}
 			if (Global.level.isNon1v1Elimination())
 			{
 				ServerPlayer obj = serverPlayer;
 				if (obj != null && obj.joinedLate)
 				{
-					goto IL_0061;
+					return true;
 				}
 			}
 		}
 		return false;
-		IL_0061:
-		return true;
 	}
 
 	public bool shouldRespawn()
@@ -1491,18 +1559,21 @@ public class Player
 			}
 		}
 		health = maxHealth;
+		shieldHealth = getShieldlMaxHealth();
 		assassinHitPos = null;
 		if (character == null)
 		{
 			bool mk2VileOverride = false;
-			if (Global.level.isHyper1v1() && ownedByLocalPlayer && isVile)
+			if (isVile && Global.level.isHyperMatch())
 			{
-				mk2VileOverride = true;
-				scrap = 9999;
+					mk2VileOverride = true;
 			}
 			character = new Character(this, pos.x, pos.y, xDir, isVisible: false, charNetId, ownedByLocalPlayer, isWarpIn: true, mk2VileOverride);
-			if (Global.level.isHyper1v1() && ownedByLocalPlayer)
+			if (Global.level.isHyperMatch())
 			{
+				if (!isX && Global.level.isHyper1v1()) {
+					scrap = Global.maxScrap;
+				}
 				if (isX)
 				{
 					setUltimateArmor(addOrRemove: true);
@@ -1511,14 +1582,14 @@ public class Player
 				{
 					if (loadout.zeroLoadout.hyperMode == 0)
 					{
-						character.blackZeroTime = 100000f;
+						character.blackZeroTime = 1000000f;
 						character.hyperZeroUsed = true;
 					}
 					else
 					{
 						character.awakenedZeroTime = Global.spf;
 						character.hyperZeroUsed = true;
-						scrap = 9999;
+						character.blackZeroTime = 0;
 					}
 				}
 				if (isAxl)
@@ -1527,14 +1598,15 @@ public class Player
 					{
 						character.whiteAxlTime = 100000f;
 						character.hyperAxlUsed = true;
-						DoubleBullet db = new DoubleBullet();
-						weapons[0] = db;
+						if (Global.level.is1v1()) {
+							DoubleBullet db = new DoubleBullet();
+							weapons[0] = db;
+						}
 					}
 					else
 					{
 						character.stingChargeTime = 8f;
 						character.hyperAxlUsed = true;
-						scrap = 9999;
 					}
 				}
 			}
@@ -1660,6 +1732,10 @@ public class Player
 
 	public void transformAxl(DNACore dnaCore)
 	{
+		if (ownedByLocalPlayer && character.vileStartRideArmor != null) {
+			character.vileStartRideArmor.selfDestructTime = Global.spf;
+			RPC.actorToggle.sendRpc(character.vileStartRideArmor.netId, RPCActorToggleType.StartMechSelfDestruct);
+		}
 		disguise = new Disguise(dnaCore.name);
 		charNum = dnaCore.charNum;
 		oldArmorFlag = armorFlag;
@@ -1675,7 +1751,9 @@ public class Player
 			string json = JsonConvert.SerializeObject(new RPCAxlDisguiseJson(id, disguise.targetName));
 			Global.serverClient?.rpc(RPC.axlDisguise, json);
 		}
-		maxHealth = dnaCore.maxHealth + (float)(heartTanks * getHeartTankModifier());
+		float targetHealth = dnaCore.maxHealth;
+		if (targetHealth < 16) targetHealth = 16;
+		maxHealth = targetHealth + (float)(heartTanks * getHeartTankModifier());
 		oldAxlLoadout = loadout;
 		loadout = dnaCore.loadout;
 		oldWeapons = weapons;
@@ -1732,10 +1810,14 @@ public class Player
 	public void revertToAxl()
 	{
 		disguise = null;
+		RideArmor tempRide = null;
 		if (ownedByLocalPlayer)
 		{
 			string json = JsonConvert.SerializeObject(new RPCAxlDisguiseJson(id, ""));
 			Global.serverClient?.rpc(RPC.axlDisguise, json);
+			if (character.vileStartRideArmor != null) {
+				tempRide = character.vileStartRideArmor;
+			}
 		}
 		Point oldPos = character.pos;
 		int oldDir = character.xDir;
@@ -1765,6 +1847,9 @@ public class Player
 			}
 		}
 		character.changeSpriteFromName("idle", resetFrame: true);
+		if (ownedByLocalPlayer && tempRide != null) {
+			character.vileStartRideArmor = tempRide;
+		}
 	}
 
 	public void revertToAxlDeath()
@@ -1774,6 +1859,10 @@ public class Player
 		{
 			string json = JsonConvert.SerializeObject(new RPCAxlDisguiseJson(id, ""));
 			Global.serverClient?.rpc(RPC.axlDisguise, json);
+			if (character.vileStartRideArmor != null) {
+				character.vileStartRideArmor.selfDestructTime = Global.spf;
+				RPC.actorToggle.sendRpc(character.vileStartRideArmor.netId, RPCActorToggleType.StartMechSelfDestruct);
+			}
 		}
 		preTransformedAxl = null;
 		charNum = 3;
@@ -1827,9 +1916,9 @@ public class Player
 
 	public bool hasAllX3Armor()
 	{
-		if (bodyArmorNum >= 3 && bootsArmorNum >= 3 && armArmorNum >= 3)
+		if (bodyArmorNum == 3 && bootsArmorNum == 3 && armArmorNum == 3)
 		{
-			return helmetArmorNum >= 3;
+			return helmetArmorNum == 3;
 		}
 		return false;
 	}
@@ -1843,11 +1932,46 @@ public class Player
 		return false;
 	}
 
+	public bool canUpgradeX3Chip() {
+		if (character != null && isX && !isDisguisedAxl && !(character.charState is Die) && !Global.level.is1v1() && hasAllX3Armor() && !hasUltimateArmor() && !hasGoldenArmor()) {
+			return true;
+		}
+		return false;
+	}
+
 	public bool canUpgradeUltimateX()
 	{
-		if (character != null && isX && !isDisguisedAxl && !(character.charState is Die) && !Global.level.is1v1() && !hasUltimateArmor() && !canUpgradeGoldenX() && hasAllArmor())
-		{
+		if (character != null && isX && !isDisguisedAxl && !(character.charState is Die) && !Global.level.is1v1() && !hasUltimateArmor() && !hasAnyArmorEquipped()) {
 			return scrap >= 10;
+		}
+		return false;
+	}
+
+	public bool canOverclock(ArmorP arg) {
+		if (character != null && isX && !isDisguisedAxl
+			&& !(character.charState is Die) && !Global.level.is1v1() && !hasUltimateArmor()
+			&& Player.getArmorNum(armorFlag, (int)arg) == (int)ArmorID.Xtreme
+			&& character.overclockTime[(int)arg] <= 0
+		) {
+			return (scrap >= overclockPrice());
+		}
+		return false;
+	}
+
+	public int overclockPrice () {
+		if (character != null && character.hasAnyOverclock()) {
+			return 1;
+		} else {
+			return 2;
+		}
+	}
+
+	public bool hasAnyXtremeArmorPieces() {
+		if (hasHelmetArmor(ArmorID.Xtreme)
+		|| hasBodyArmor(ArmorID.Xtreme)
+		|| hasArmArmor(ArmorID.Xtreme)
+		|| hasBootsArmor(ArmorID.Xtreme)){
+			return true;
 		}
 		return false;
 	}
@@ -1943,25 +2067,28 @@ public class Player
 
 	public void awardScrap(int scrapModifier)
 	{
-		if (axlBulletType > 0 && isAxl)
-		{
-			return;
-		}
 		Character obj = character;
-		if ((obj != null && obj.isCCImmuneHyperMode()) || (character != null && character.rideArmor != null && character.charState is InRideArmor && character.rideArmor.raNum == 4) || (isX && hasUltimateArmor()) || (isX && hasAnyChip() && !hasGoldenArmor()) || Global.level.is1v1())
-		{
+		if (!Global.level.isHyperDM()) {
+		if (obj != null
+			&& (obj.isCCImmuneHyperMode() || (obj.charState is InRideArmor && obj.rideArmor.raNum == 4))
+			|| Global.level.is1v1()
+		) {
 			return;
 		}
-		if (isZero || isVile)
-		{
+		}
+		if (isHunters) {
+			fillSubtank(6f);
+		}
+		if (isZero || isVile) {
 			fillSubtank(2f);
 		}
-		if (isAxl)
-		{
+		if (isAxl) {
 			fillSubtank(3f);
 		}
-		if (isX || isSigma)
-		{
+		if (isSigma) {
+			fillSubtank(4f);
+		}
+		if (isX) {
 			fillSubtank(4f);
 		}
 		if (Global.level.isElimination())
@@ -2031,6 +2158,8 @@ public class Player
 		{
 			return 7;
 		}
+		if (Global.level.isHyperDM())
+			return 3;
 		return 5;
 	}
 
@@ -2043,14 +2172,30 @@ public class Player
 		return false;
 	}
 
+	public bool canEnterLastStand()
+	{
+		if (!Global.level.isElimination() && limboChar != null && lastDeathCanRevive && isVile && newCharNum == 2 && scrap >= 5)
+		{
+			return lastDeathWasVileMK2 && !lastDeathWasLastStand;
+		}
+		return false;
+	}
+
 	public bool canReviveSigma()
 	{
 		if (Global.level.isHyper1v1() && !lastDeathWasSigmaHyper && limboChar != null && isSigma && newCharNum == 4)
 		{
 			return true;
 		}
-		if (Global.level.isElimination() || limboChar == null || !lastDeathCanRevive || !isSigma || newCharNum != 4 || scrap < 10 || lastDeathWasSigmaHyper)
-		{
+		int sigmaCost = reviveSigmaScrapCost;
+		if (Global.level.isElimination()
+			|| limboChar == null
+			|| !lastDeathCanRevive
+			|| !isSigma
+			|| newCharNum != 4
+			|| scrap < sigmaCost
+			|| lastDeathWasSigmaHyper
+		) {
 			return false;
 		}
 		if (isSigma2())
@@ -2089,8 +2234,12 @@ public class Player
 
 	public bool canReviveX()
 	{
-		if (!Global.level.isElimination() && armorFlag == 0 && !hasAnyArmorPurchased() && character?.charState is Die && lastDeathCanRevive && isX && newCharNum == 0 && scrap >= 10)
-		{
+		if (!Global.level.isElimination()
+			&& armorFlag == 0 && !hasAnyArmorEquipped()
+			&& character?.charState is Die && lastDeathCanRevive
+			&& isX && newCharNum == 0
+			&& (scrap >= 10 || (scrap >= 5 && Global.level.isHyperMatch()))
+		) {
 			return !lastDeathWasXHyper;
 		}
 		return false;
@@ -2104,6 +2253,7 @@ public class Player
 		character = limboChar;
 		character.alreadySummonedNewMech = false;
 		character.visible = true;
+		maxHealth = 16f * getHealthModifier();
 		if (explodeDieEffect != null)
 		{
 			explodeDieEffect.destroySelf();
@@ -2113,6 +2263,12 @@ public class Player
 		if (!weapons.Any((Weapon w) => w is MechMenuWeapon))
 		{
 			weapons.Add(new MechMenuWeapon());
+		}
+		if (isMechPilot() && character.vileStartRideArmor != null) {
+			character.vileStartRideArmor.isPilotRide = false;
+			character.vileStartRideArmor.setMaxHealth();
+			character.vileStartRideArmor.health += 4; 
+			character.vileStartRideArmor.goliathHealth += 2 + getHealthModifier();
 		}
 		character.changeState(new VileRevive(), forceChange: true);
 		RPC.playerToggle.sendRpc(id, RPCToggleType.ReviveVile);
@@ -2124,6 +2280,7 @@ public class Player
 		respawnTime = 0f;
 		character.alreadySummonedNewMech = false;
 		character.visible = true;
+		maxHealth = 16f * getHealthModifier();
 		if (explodeDieEffect != null)
 		{
 			explodeDieEffect.destroySelf();
@@ -2132,9 +2289,41 @@ public class Player
 		character.changeState(new VileRevive(), forceChange: true);
 	}
 
+	public void resistDeathVile()
+	{
+		scrap -= 5;
+		respawnTime = 0f;
+		character = limboChar;
+		character.alreadySummonedNewMech = true;
+		character.visible = true;
+		maxHealth = (16f * getHealthModifier()) + getShieldlMaxHealth();
+		if (explodeDieEffect != null)
+		{
+			explodeDieEffect.destroySelf();
+			explodeDieEffect = null;
+		}
+		limboChar = null;
+		character.changeState(new ResistDeathVile(), forceChange: true);
+		RPC.playerToggle.sendRpc(id, RPCToggleType.ResistDeathVile);
+	}
+
+	public void resistDeathVileNonOwner()
+	{
+		respawnTime = 0f;
+		character.alreadySummonedNewMech = true;
+		character.visible = true;
+		maxHealth = (16f * getHealthModifier()) + getShieldlMaxHealth();
+		if (explodeDieEffect != null)
+		{
+			explodeDieEffect.destroySelf();
+			explodeDieEffect = null;
+		}
+		character.changeState(new ResistDeathVile(), forceChange: true);
+	}
+
 	public void reviveSigma()
 	{
-		scrap -= 10;
+		scrap -= reviveSigmaScrapCost;
 		hyperSigmaRespawn = true;
 		respawnTime = 0f;
 		character = limboChar;
@@ -2158,7 +2347,11 @@ public class Player
 
 	public void reviveX()
 	{
-		scrap -= 10;
+		if (!Global.level.isHyperMatch()) {
+			scrap -= 10;
+		} else {
+			scrap -= 5;
+		}
 		hyperXRespawn = true;
 		respawnTime = 0f;
 		character.changeState(new XReviveStart(), forceChange: true);
@@ -2215,14 +2408,14 @@ public class Player
 		{
 			return;
 		}
-		if (isAxl)
+		/*if (isAxl)
 		{
 			axlBulletTypeBought[6] = false;
 			if (axlBulletType == 6)
 			{
 				axlBulletType = 0;
 			}
-		}
+		}*/
 		if (isZero && awakenedScrapEnd.HasValue && scrap >= awakenedScrapEnd)
 		{
 			scrap = awakenedScrapEnd.Value;
@@ -2419,7 +2612,7 @@ public class Player
 		return null;
 	}
 
-	public static int getArmorNum(int armorFlag, int armorIndex, bool isChipCheck)
+	public static int getArmorNum(int armorFlag, int armorIndex, bool isChipCheck = false)
 	{
 		List<string> bits = (from s in Convert.ToString(armorFlag, 2)
 			select s.ToString()).ToList();
@@ -2445,7 +2638,7 @@ public class Player
 			bitStr = bits[12] + bits[13] + bits[14] + bits[15];
 		}
 		int retVal = Convert.ToInt32(bitStr, 2);
-		if (retVal > 3 && !isChipCheck)
+		if (retVal == 15 && !isChipCheck)
 		{
 			retVal = 3;
 		}
@@ -2481,9 +2674,9 @@ public class Player
 
 	public bool hasAnyChip()
 	{
-		if (!hasChip(0) && !hasChip(1) && !hasChip(2))
+		if (!hasChip(0) && !hasChip(1) && !hasChip(2) && !hasChip(3))
 		{
-			return hasChip(3);
+			return false;
 		}
 		return true;
 	}
@@ -2497,16 +2690,17 @@ public class Player
 		return getArmorNum(armorFlag, armorIndex, isChipCheck: true) == 15;
 	}
 
+	public bool hasChip(ArmorP armorIndex)
+	{
+		if (!hasAllX3Armor())
+		{
+			return false;
+		}
+		return getArmorNum(armorFlag, (int)armorIndex, isChipCheck: true) == 15;
+	}
+
 	public void setChipNum(int armorIndex, bool remove)
 	{
-		if (!remove)
-		{
-			usedChipOnce = true;
-		}
-		setArmorNum(0, 3);
-		setArmorNum(1, 3);
-		setArmorNum(2, 3);
-		setArmorNum(3, 3);
 		setArmorNum(armorIndex, remove ? 3 : 15);
 	}
 
@@ -2533,7 +2727,8 @@ public class Player
 		if (addOrRemove)
 		{
 			ultimateArmor = true;
-			addNovaStrike();
+			//addNovaStrike();
+			if (!Global.level.isHyperDM()) addNovaStrike();
 		}
 		else
 		{
@@ -2544,6 +2739,14 @@ public class Player
 
 	public bool hasUltimateArmor()
 	{
+		if (Global.level.isHyperMatch()) {
+			if (bodyArmorNum != 14 && helmetArmorNum != 14 && bootsArmorNum != 14 && armArmorNum != 14
+				&& !hasChip(0) && !hasChip(1) && !hasChip(2) && !hasChip(3)
+			) {
+				return true;
+			}
+			return false;
+		}
 		return ultimateArmor;
 	}
 
@@ -2562,10 +2765,27 @@ public class Player
 		return helmetArmorNum == xGame;
 	}
 
-	public bool hasArmArmor(int xGame)
-	{
+	public bool hasArmArmor(int xGame) {
 		return armArmorNum == xGame;
 	}
+
+	public bool hasArmArmor(ArmorID xGame)
+	{
+		return armArmorNum == (int)xGame;
+	}
+	
+	public bool hasBootsArmor(ArmorID xGame) {
+		return bootsArmorNum == (int)xGame;
+	}
+
+	public bool hasBodyArmor(ArmorID xGame) {
+		return bodyArmorNum == (int)xGame;
+	}
+
+	public bool hasHelmetArmor(ArmorID xGame) {
+		return helmetArmorNum == (int)xGame;
+	}
+
 
 	public bool isHeadArmorPurchased(int xGame)
 	{
@@ -2631,26 +2851,22 @@ public class Player
 		return true;
 	}
 
-	public bool hasAnyArmorPurchased()
+	public bool hasAnyArmorEquipped()
 	{
-		for (int i = 0; i < 3; i++)
-		{
-			if (headArmorsPurchased[i])
-			{
-				return true;
-			}
-			if (bodyArmorsPurchased[i])
-			{
-				return true;
-			}
-			if (armArmorsPurchased[i])
-			{
-				return true;
-			}
-			if (bootsArmorsPurchased[i])
-			{
-				return true;
-			}
+		if (helmetArmorNum == 0 && bodyArmorNum == 0
+			&& armArmorNum == 0 && bootsArmorNum == 0
+		) {
+			return false;
+		}
+		return true;
+	}
+
+	public bool hasAnyArmorEquipped(ArmorID armor)
+	{
+		if (helmetArmorNum == (int)armor || bodyArmorNum == (int)armor
+			|| armArmorNum == (int)armor || bootsArmorNum == (int)armor
+		) {
+			return true;
 		}
 		return false;
 	}
@@ -2998,6 +3214,22 @@ public class Player
 		return false;
 	}
 
+	public bool isMechPilot() {
+		if (loadout?.vileLoadout != null)
+		{
+			return loadout.vileLoadout.core == 1;
+		}
+		return false;
+	}
+
+	public bool isGunner() {
+		if (loadout?.vileLoadout != null)
+		{
+			return loadout.vileLoadout.core == 0;
+		}
+		return false;
+	}
+
 	public bool hasSubtankCapacity()
 	{
 		List<SubTank> subtanks = this.subtanks;
@@ -3041,6 +3273,10 @@ public class Player
 		{
 			return false;
 		}
+		if (character.isLastStand)
+			return false;
+		if (character.subTankCooldown > 0)
+			return false;
 		return true;
 	}
 
@@ -3402,8 +3638,10 @@ public class Player
 
 	public void configureWeapons()
 	{
-		weapons?.Find((Weapon w) => w is GigaCrush);
-		weapons?.Find((Weapon w) => w is HyperBuster);
+		//weapons?.Find((Weapon w) => w is GigaCrush);
+		//weapons?.Find((Weapon w) => w is MegaCrush);
+		//weapons?.Find((Weapon w) => w is HyperBuster);
+		//weapons?.Find((Weapon w) => w is NovaStrike);
 		List<Weapon> oldWeapons = weapons;
 		weapons = new List<Weapon>();
 		if (ownedByLocalPlayer)
@@ -3421,6 +3659,10 @@ public class Player
 					if (hasBodyArmor(2))
 					{
 						weapons.Add(new GigaCrush());
+					}
+					if (hasBodyArmor((int)ArmorID.Xtreme))
+					{
+						weapons.Add(new MegaCrush());
 					}
 					if (hasUltimateArmor())
 					{
@@ -3621,6 +3863,9 @@ public class Player
 		vileCutterWeapon = new VileCutter((VileCutterType)loadout.vileLoadout.cutter);
 		vileFlamethrowerWeapon = new VileFlamethrower((VileFlamethrowerType)loadout.vileLoadout.flamethrower);
 		vileLaserWeapon = new VileLaser((VileLaserType)loadout.vileLoadout.laser);
+		if (loadout.vileLoadout.core == 1) {
+			vileLaserWeapon = new VileLaser(VileLaserType.NecroBurst);
+		}
 		axlHyperMode = loadout.axlLoadout.hyperMode;
 		sigmaBallWeapon = new SigmaBallWeapon();
 		sigmaSlashWeapon = new SigmaSlashWeapon();
@@ -3665,6 +3910,24 @@ public class Player
 		{
 			weapons.Add(new GigaCrush());
 		}
+	}
+
+	public void addMegaCrush()
+	{
+		if (!weapons.Any((Weapon w) => w is MegaCrush))
+		{
+			weapons.Add(new MegaCrush());
+		}
+	}
+
+
+	public void removeMegaCrush()
+	{
+		if (weapon is MegaCrush)
+		{
+			weaponSlot = 0;
+		}
+		weapons.RemoveAll((Weapon w) => w is MegaCrush);
 	}
 
 	public void addHyperCharge()

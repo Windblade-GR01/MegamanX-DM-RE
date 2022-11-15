@@ -20,6 +20,8 @@ public class ConfirmLeaveMenu : IMainMenu
 	public Action yesAction;
 
 	public uint fontSize;
+	
+	public bool inGame;
 
 	public bool inGame;
 
@@ -31,6 +33,7 @@ public class ConfirmLeaveMenu : IMainMenu
 		this.message = message;
 		this.yesAction = yesAction;
 		this.fontSize = fontSize;
+		this.inGame = inGame;
 	}
 
 	public void update()
