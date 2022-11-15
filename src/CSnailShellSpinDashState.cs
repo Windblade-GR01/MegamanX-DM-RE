@@ -34,7 +34,7 @@ public class CSnailShellSpinDashState : MaverickState
 		{
 			shell.angle += angleSpeed * Global.spf * (float)maverick.xDir;
 			spinDist += angleSpeed * Global.spf;
-			if (!base.input.isHeld("shoot", base.player) && spinDist >= 90f)
+			if ((!base.input.isHeld("shoot", base.player) && spinDist >= 90f) || stateTime > 2f)
 			{
 				if (MathF.Abs(spinDist - 90f) <= angleSpeed * Global.spf)
 				{

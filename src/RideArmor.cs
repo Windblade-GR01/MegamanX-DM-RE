@@ -94,11 +94,11 @@ public class RideArmor : Actor, IDamagable
 	{
 		if (raNum == 2)
 		{
-			maxHealth = 32f;
+			maxHealth = 24f;
 		}
 		else if (raNum == 3)
 		{
-			maxHealth = 32f;
+			maxHealth = 24f;
 		}
 		else
 		{
