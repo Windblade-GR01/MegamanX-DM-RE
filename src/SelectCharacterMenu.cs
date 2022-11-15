@@ -112,8 +112,17 @@ public class SelectCharacterMenu : IMainMenu
 			return;
 		}
 		Helpers.menuLeftRightInc(ref playerData.uiSelectedCharIndex, 0, charSelections.Count - 1, wrap: true, playSound: true);
-		playerData.charNum = charSelections[playerData.uiSelectedCharIndex].mappedCharNum;
-		playerData.armorSet = charSelections[playerData.uiSelectedCharIndex].mappedCharArmor;
+		try
+		{
+			playerData.charNum = charSelections[playerData.uiSelectedCharIndex].mappedCharNum;
+			playerData.armorSet = charSelections[playerData.uiSelectedCharIndex].mappedCharArmor;
+		}
+		catch (IndexOutOfRangeException)
+		{
+			playerData.uiSelectedCharIndex = 0;
+			playerData.charNum = charSelections[0].mappedCharNum;
+			playerData.armorSet = charSelections[0].mappedCharArmor;
+		}
 		if (!isInGameEndSelect)
 		{
 			if (!isInGame)

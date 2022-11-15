@@ -1042,6 +1042,10 @@ public class Player
 		{
 			return 32f * getHealthModifier();
 		}
+		if (isTagTeam())
+		{
+			return 24f * getHealthModifier();
+		}
 		return 32f;
 	}
 

@@ -17,7 +17,6 @@ public class ArmoredArmadillo : Maverick
 	{
 		rollWeapon = new ArmoredARollWeapon(player);
 		stateCooldowns.Add(typeof(MShoot), new MaverickStateCooldown(isGlobal: false, startOnEnter: true, 0.75f));
-		stateCooldowns.Add(typeof(ArmoredARollEnterState), new MaverickStateCooldown(isGlobal: false, startOnEnter: false, 4f));
 		spriteToCollider.Add("roll", getRollCollider());
 		awardWeaponId = WeaponIds.RollingShield;
 		weakWeaponId = WeaponIds.ElectricSpark;
@@ -80,7 +79,7 @@ public class ArmoredArmadillo : Maverick
 				{
 					changeState(new ArmoredAGuardState());
 				}
-				else if (base.input.isPressed("dash", player) && ammo > 8f)
+				else if (base.input.isPressed("dash", player) && ammo >= 8f)
 				{
 					deductAmmo(8);
 					changeState(new ArmoredARollEnterState());

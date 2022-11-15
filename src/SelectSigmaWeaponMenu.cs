@@ -309,7 +309,7 @@ public class SelectSigmaWeaponMenu : IMainMenu
 			if (cursors[3].index == 3)
 			{
 				Helpers.drawTextStd("Once purchased, the Maverick will swap out with Sigma.", 40f, wsy + 5 - 17, Alignment.Left, outline: true, 18u, null, null, Text.Styles.Italic);
-				Helpers.drawTextStd("Mavericks cost 6 scrap in this mode.", 40f, wsy + 15 - 17, Alignment.Left, outline: true, 18u, null, null, Text.Styles.Italic);
+				Helpers.drawTextStd("Mavericks cost 5 scrap in this mode.", 40f, wsy + 15 - 17, Alignment.Left, outline: true, 18u, null, null, Text.Styles.Italic);
 			}
 		}
 		Helpers.drawTextStd(Helpers.menuControlText("Left/Right: Change Weapon/Mode"), 149f, 200f + botOffY, Alignment.Center, outline: true, 18u);

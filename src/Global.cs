@@ -17,7 +17,7 @@ namespace MMXOnline;
 
 public class Global
 {
-	public static int quickStartCharNum = 2;
+	public static int quickStartCharNum = 4;
 
 	public static int quickStartBotCharNum = 0;
 
@@ -31,7 +31,7 @@ public class Global
 
 	public static string quickStartTrainingGameMode = "deathmatch";
 
-	public static bool spawnTrainingHealth = false;
+	public static bool spawnTrainingHealth = true;
 
 	public static bool underwaterTraining = false;
 
@@ -69,7 +69,7 @@ public class Global
 
 	public static int quickStartOnlineHostCharNum = 4;
 
-	public static int quickStartOnlineClientCharNum = 0;
+	public static int quickStartOnlineClientCharNum = 4;
 
 	public static int quickStartOnlineHostSound = 0;
 
@@ -137,7 +137,7 @@ public class Global
 
 	public static int? fontTypeOverride = null;
 
-	public static decimal version = 18.0m;
+	public static decimal version = 18.1m;
 
 	public static bool hideMouse = false;
 

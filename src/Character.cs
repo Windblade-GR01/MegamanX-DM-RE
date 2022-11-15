@@ -6305,21 +6305,14 @@ public class Character : Actor, IDamagable
 	{
 		resetMaverickBehavior();
 		maverick.aiBehavior = MaverickAIBehavior.Control;
-		if (maverick.state is MEnter || maverick.state is MorphMHatchState)
+		if (!(maverick.state is MEnter) && !(maverick.state is MorphMHatchState))
 		{
-			return;
+			player.input.clearInput();
+			if (Options.main.puppeteerCancel)
+			{
+				maverick.changeToIdleOrFall();
+			}
 		}
-		player.input.clearInput();
-		if (!Options.main.puppeteerCancel)
-		{
-			return;
-		}
-		float puppetCancelCooldown = 0.25f;
-		foreach (Type key in maverick.stateCooldowns.Keys)
-		{
-			maverick.stateCooldowns[key].cooldown = Math.Max(maverick.stateCooldowns[key].cooldown, puppetCancelCooldown);
-		}
-		maverick.changeToIdleOrFall();
 	}
 
 	public void resetMaverickBehavior()
@@ -6382,7 +6375,7 @@ public class Character : Actor, IDamagable
 		}
 		if (player.isTagTeam())
 		{
-			return 6;
+			return 5;
 		}
 		return 3;
 	}
@@ -6767,6 +6760,15 @@ public class Character : Actor, IDamagable
 		}
 	}
 
+	public bool canShootSpecialBuster()
+	{
+		if (player.isSpecialBuster() && !(player.weapon is Buster))
+		{
+			return !isInvisibleBS.getValue();
+		}
+		return false;
+	}
+
 	public void updateX()
 	{
 		Helpers.decrementTime(ref xSaberCooldown);
@@ -6952,7 +6954,7 @@ public class Character : Actor, IDamagable
 		}
 		player.busterWeapon.update();
 		Weapon oldWeapon = player.weapon;
-		if (!isHyperX && player.isSpecialBuster() && player.armorFlag == 0)
+		if (!isHyperX && canShootSpecialBuster() && player.armorFlag == 0)
 		{
 			if (player.input.isHeld("special1", player))
 			{
@@ -6996,7 +6998,7 @@ public class Character : Actor, IDamagable
 			{
 				shootPressed = shootPressed || player.input.isHeld("shoot", player);
 			}
-			else if (player.isSpecialBuster())
+			else if (canShootSpecialBuster())
 			{
 				shootPressed = player.input.isPressed("special1", player);
 				if (shootPressed)
@@ -7275,56 +7277,6 @@ public class Character : Actor, IDamagable
 		{
 			chargeTime = 0f;
 		}
-	}
-
-	public void shootSpecialBuster()
-	{
-		player.isShootingSpecialBuster = true;
-		if (!player.weapon.canShoot(0, player) || player.weapon.shootTime > 0f)
-		{
-			player.isShootingSpecialBuster = false;
-			return;
-		}
-		bool hasShootSprite = !string.IsNullOrEmpty(charState.shootSprite);
-		if (shootAnimTime == 0f)
-		{
-			if (hasShootSprite)
-			{
-				changeSprite(getSprite(charState.shootSprite), resetFrame: false);
-			}
-		}
-		else if (charState is Idle)
-		{
-			base.frameIndex = 0;
-			base.frameTime = 0f;
-		}
-		if (charState is LadderClimb)
-		{
-			if (player.input.isHeld("left", player))
-			{
-				base.xDir = -1;
-			}
-			else if (player.input.isHeld("right", player))
-			{
-				base.xDir = 1;
-			}
-		}
-		if (charState is XUPGrabState)
-		{
-			changeToIdleOrFall();
-		}
-		if (!base.currentFrame.getBusterOffset().HasValue && hasShootSprite)
-		{
-			changeSprite(getSprite(charState.shootSprite), resetFrame: false);
-		}
-		if (hasShootSprite)
-		{
-			shootAnimTime = 0.3f;
-		}
-		int xDir = getShootXDir();
-		shootRpc(getShootPos(), 0, xDir, 0, player.getNextActorNetId(), sendRpc: true);
-		player.weapon.shootTime = player.weapon.rateOfFire + Helpers.clamp(player.weapons[player.weaponSlot].rateOfFire - 0.5f, 0f, 0.5f) * 0.225f;
-		player.isShootingSpecialBuster = false;
 	}
 
 	public void shootRpc(Point pos, int weaponIndex, int xDir, int chargeLevel, ushort netProjId, bool sendRpc)
