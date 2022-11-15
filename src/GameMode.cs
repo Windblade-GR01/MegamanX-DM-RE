@@ -671,8 +671,8 @@ public class GameMode
 			int startY = (Options.main.showFPS ? 201 : 208);
 			if (!Menu.inMenu && !Global.hideMouse && Options.main.showInGameMenuHUD && !shouldDrawRadar())
 			{
-				Helpers.drawTextStd(TCat.HUD, Helpers.controlText("[ESC]: Menu"), 293f, startY, Alignment.Right, outline: true, 18u);
-				Helpers.drawTextStd(TCat.HUD, Helpers.controlText("[TAB]: Score"), 293f, startY + 7, Alignment.Right, outline: true, 18u);
+				Helpers.drawTextStd(TCat.HUD, Helpers.controlText("[ESC]: Menu"), Global.screenW-8, startY, Alignment.Right, outline: true, 18u);
+				Helpers.drawTextStd(TCat.HUD, Helpers.controlText("[TAB]: Score"), Global.screenW-8, startY + 7, Alignment.Right, outline: true, 18u);
 			}
 			drawRespawnHUD();
 		}
@@ -1392,7 +1392,7 @@ public class GameMode
 
 	public void drawKillFeed()
 	{
-		uint fromRight = 288u;
+		uint fromRight = Global.screenW - 10;//288u;
 		int fromTop = 10;
 		int yDist = 12;
 		for (int i = 0; i < this.killFeed.Count; i++)
@@ -1456,10 +1456,10 @@ public class GameMode
 				Helpers.drawTextStd(TCat.HUDColored, textStr, x, y, Alignment.Right, outline: true, 24u, null, outlineColor);
 				float victimNameWidth = Helpers.measureTextStd(TCat.Default, victimName, outline: true, 24u).x;
 				string textStr2 = killersMsg;
-				float x2 = (float)fromRight - victimNameWidth;
+				float x2 = (float)fromRight - victimNameWidth - Helpers.measureTextStd(TCat.Default, killersMsg, outline: true, 24u).x;;
 				float y2 = fromTop + i * yDist - 5;
 				outlineColor = (isKillerRed ? Helpers.DarkRed : Helpers.DarkBlue);
-				Helpers.drawTextStd(TCat.HUDColored, textStr2, x2, y2, Alignment.Right, outline: true, 24u, null, outlineColor);
+				Helpers.drawTextStd(TCat.HUDColored, textStr2, x2, y2, Alignment.Left, outline: true, 24u, null, outlineColor);
 				int weaponIndex = killFeed.weaponIndex.Value;
 				weaponIndex = ((weaponIndex < Global.sprites["hud_killfeed_weapon"].frames.Count) ? weaponIndex : 0);
 				Global.sprites["hud_killfeed_weapon"].drawToHUD(weaponIndex, (float)fromRight - nameLen - 13f, fromTop + i * yDist - 2);
@@ -2084,7 +2084,8 @@ public class GameMode
 			iconW = 7;
 			iconH = 7;
 		}
-		return (float)MathF.Round(128.14f) - (float)(weaponsOver3 * width) * 0.5f;
+		//return (float)MathF.Round(128.14f) - (float)(weaponsOver3 * width) * 0.5f;
+		return (float)(Global.halfScreenW - 20) - ((float)weaponsOver3 * (float)width) * 0.5f;
 	}
 
 	public void drawMaverickCommandIcons()

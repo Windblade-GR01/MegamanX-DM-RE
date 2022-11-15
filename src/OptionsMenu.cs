@@ -1020,10 +1020,10 @@ public class OptionsMenu : IMainMenu
 			if (selectedArrowPosY < 0)
 			{
 				selectedArrowPosY = menuOptions.Count - 1;
-				if (isGraphics && Options.main.graphicsPreset < 3)
-				{
+			}
+			if (isGraphics && Options.main.graphicsPreset < 3 && selectedArrowPosY > 5 && selectedArrowPosY < 10)
+			{
 					selectedArrowPosY = 5;
-				}
 			}
 			Global.playSound("menu");
 		}
@@ -1034,9 +1034,9 @@ public class OptionsMenu : IMainMenu
 			{
 				selectedArrowPosY = 0;
 			}
-			if (isGraphics && Options.main.graphicsPreset < 3 && selectedArrowPosY > 5)
+			if (isGraphics && Options.main.graphicsPreset < 3 && selectedArrowPosY > 5 && selectedArrowPosY < 10)
 			{
-				selectedArrowPosY = 0;
+				selectedArrowPosY = 10;
 			}
 			Global.playSound("menu");
 		}
@@ -1099,7 +1099,7 @@ public class OptionsMenu : IMainMenu
 	public void render()
 	{
 		float cursorPos = 20f;
-		if (isGraphics && selectedArrowPosY > 5)
+		if (isGraphics && selectedArrowPosY > 5 && selectedArrowPosY < 10)
 		{
 			cursorPos = 32f;
 		}

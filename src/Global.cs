@@ -356,11 +356,11 @@ public class Global
 
 	public static View backgroundView;
 
-	public static uint screenW = 298u;
+	public static uint screenW = 298u; // 398u;
 
 	public static uint screenH = 224u;
 
-	public static uint halfScreenW = 149u;
+	public static uint halfScreenW = Global.screenW / 2; //149u;
 
 	public static uint halfScreenH = 112u;
 

@@ -55,7 +55,7 @@ public class ConfirmLeaveMenu : IMainMenu
 
 	public void render()
 	{
-		if (inGame) {
+		if (!inGame) {
 			DrawWrappers.DrawTextureHUD(Global.textures["pausemenu"], 0f, 0f);
 		} else {
 			DrawWrappers.DrawRect(
