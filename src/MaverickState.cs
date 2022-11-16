@@ -544,6 +544,8 @@ public class MaverickState
 			}
 		}
 		return hitWall;
+	}
+	
 	public void airMove() {
 		Point amount = new Point(0f, 0f);
 

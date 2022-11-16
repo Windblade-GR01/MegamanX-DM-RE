@@ -89,15 +89,15 @@ public class Character : Actor, IDamagable
 
 	public LoopingSound chargeSound;
 
-	public Shader possessedShader;
+	//public Shader possessedShader;
 
-	public Shader acidShader;
+	//public Shader acidShader;
 
-	public Shader igShader;
+	//public Shader igShader;
 
-	public Shader oilShader;
+	//public Shader oilShader;
 
-	public Shader frozenCastleShader;
+	//public Shader frozenCastleShader;
 
 	public float weaponSwitchCooldown = 0.25f;
 
@@ -277,7 +277,7 @@ public class Character : Actor, IDamagable
 
 	public bool hyperAxlUsed;
 
-	public Shader axlPaletteShader;
+	//public Shader axlPaletteShader;
 
 	public float maxHyperAxlTime = 12f;
 
@@ -333,7 +333,7 @@ public class Character : Actor, IDamagable
 
 	public float viralSigmaAngle;
 
-	public Shader viralSigmaShader;
+	//public Shader viralSigmaShader;
 
 	public float viralSigmaBeamLength;
 
@@ -558,9 +558,9 @@ public class Character : Actor, IDamagable
 
 	public float maxKoryukenCooldownTime = 1f;
 
-	public Shader xPaletteShader;
+	//public Shader xPaletteShader;
 
-	public Shader[] xPaletteShaderSub;
+	//public Shader[] xPaletteShaderSub;
 
 	private int lastShootPressed;
 
@@ -626,7 +626,7 @@ public class Character : Actor, IDamagable
 
 	public bool hyperZeroUsed;
 
-	public Shader zeroPaletteShader;
+	//public Shader zeroPaletteShader;
 
 	public int quakeBlazerBounces;
 
@@ -776,23 +776,9 @@ public class Character : Actor, IDamagable
 		}
 		Global.level.addGameObject(this);
 		chargeEffect = new ChargeEffect();
-		xPaletteShader = Helpers.cloneShaderSafe("palette");
-		// For Xtreme Armor
-		xPaletteShaderSub = new Shader[] {
-			Helpers.cloneShaderSafe("palette"),
-			Helpers.cloneShaderSafe("palette"),
-			Helpers.cloneShaderSafe("palette"),
-			Helpers.cloneShaderSafe("palette"),
-		};
-		invisibleShader = Helpers.cloneShaderSafe("invisible");
-		zeroPaletteShader = Helpers.cloneShaderSafe("hyperzero");
-		axlPaletteShader = Helpers.cloneShaderSafe("hyperaxl");
-		viralSigmaShader = Helpers.cloneShaderSafe("viralsigma");
-		acidShader = Helpers.cloneShaderSafe("acid");
-		oilShader = Helpers.cloneShaderSafe("oil");
-		igShader = Helpers.cloneShaderSafe("igIce");
-		frozenCastleShader = Helpers.cloneShaderSafe("frozenCastle");
-		possessedShader = Helpers.cloneShaderSafe("possessed");
+
+		// Shader code moved to static;
+
 		muzzleFlash = new Anim(default(Point), "axl_pistol_flash", xDir, null, destroyOnEnd: false);
 		muzzleFlash.visible = false;
 		// Vile Ride code:
@@ -943,6 +929,9 @@ public class Character : Actor, IDamagable
 	}
 
 	public override List<Shader>[] getShadersArmor() {
+		if (!player.isX) {
+			return null;
+		}
 		List<Shader>[] shaders = new List<Shader>[4];
 		for (int i = 0; i < 4; i++) {
 			shaders[i] = getShaders(i);
@@ -957,8 +946,8 @@ public class Character : Actor, IDamagable
 		if (player.isX)
 		{
 			int index = player.weapon.index;
-			palette = xPaletteShader;
-			if (armorPiece >= 0) palette = xPaletteShaderSub[armorPiece];;
+			palette = player.xPaletteShader;
+			if (armorPiece >= 0) palette = player.xPaletteShaderSub[armorPiece];;
 
 			if (index >= 25)
 			{
@@ -975,7 +964,7 @@ public class Character : Actor, IDamagable
 					index = 26;
 				}
 			}
-			if (hasAnyOverclock() && player.hasAnyArmorEquipped(ArmorID.Xtreme)) {
+			if (hasAnyOverclock() && player.hasAnyArmorEquipped(ArmorId.Xtreme)) {
 				int ogColor = index;
 				int targetColor = 28;
 				float blinkRate =  MathF.Ceiling(overclockBlink / 30f);
@@ -1026,7 +1015,7 @@ public class Character : Actor, IDamagable
 				int mod2 = MathF.Ceiling(blackZeroTime) * 2;
 				paletteNum3 = ((Global.frameCount % (mod2 * 2) >= mod2) ? 1 : 0);
 			}
-			palette = zeroPaletteShader;
+			palette = player.zeroPaletteShader;
 			palette?.SetUniform("palette", paletteNum3);
 			palette?.SetUniform("paletteTexture", Global.textures["hyperZeroPalette"]);
 		}
@@ -1042,7 +1031,7 @@ public class Character : Actor, IDamagable
 				int mod = MathF.Ceiling(whiteAxlTime) * 2;
 				paletteNum2 = ((Global.frameCount % (mod * 2) >= mod) ? 1 : 0);
 			}
-			palette = axlPaletteShader;
+			palette = player.axlPaletteShader;
 			palette?.SetUniform("palette", paletteNum2);
 			palette?.SetUniform("paletteTexture", Global.textures["hyperAxlPalette"]);
 		}
@@ -1053,7 +1042,7 @@ public class Character : Actor, IDamagable
 			{
 				paletteNum = 0;
 			}
-			palette = viralSigmaShader;
+			palette = player.viralSigmaShader;
 			palette?.SetUniform("palette", paletteNum);
 			palette?.SetUniform("paletteTexture", Global.textures["paletteViralSigma"]);
 		}
@@ -1063,40 +1052,40 @@ public class Character : Actor, IDamagable
 		}
 		if (player.isPossessed())
 		{
-			possessedShader?.SetUniform("palette", 1);
-			possessedShader?.SetUniform("paletteTexture", Global.textures["palettePossessed"]);
-			shaders.Add(possessedShader);
+			player.possessedShader?.SetUniform("palette", 1);
+			player.possessedShader?.SetUniform("paletteTexture", Global.textures["palettePossessed"]);
+			shaders.Add(player.possessedShader);
 		}
-		if (acidTime > 0f && acidShader != null)
+		if (acidTime > 0f && player.acidShader != null)
 		{
-			acidShader?.SetUniform("acidFactor", 0.25f + acidTime / 8f * 0.75f);
-			shaders.Add(acidShader);
+			player.acidShader?.SetUniform("acidFactor", 0.25f + acidTime / 8f * 0.75f);
+			shaders.Add(player.acidShader);
 		}
-		if (oilTime > 0f && oilShader != null)
+		if (oilTime > 0f && player.oilShader != null)
 		{
-			oilShader?.SetUniform("oilFactor", 0.25f + oilTime / 8f * 0.75f);
-			shaders.Add(oilShader);
+			player.oilShader?.SetUniform("oilFactor", 0.25f + oilTime / 8f * 0.75f);
+			shaders.Add(player.oilShader);
 		}
-		if (igFreezeProgress > 0f && !sprite.name.Contains("frozen") && igShader != null)
+		if (igFreezeProgress > 0f && !sprite.name.Contains("frozen") && player.igShader != null)
 		{
-			igShader?.SetUniform("igFreezeProgress", igFreezeProgress / 4f);
-			shaders.Add(igShader);
+			player.igShader?.SetUniform("igFreezeProgress", igFreezeProgress / 4f);
+			shaders.Add(player.igShader);
 		}
 		else if (player.isVile && isFrozenCastleActiveBS.getValue() && !isLastStand)
 		{
-			shaders.Add(frozenCastleShader);
+			shaders.Add(player.frozenCastleShader);
 		}
 		if (!isCStingInvisible())
 		{
 			if (renderEffects.ContainsKey(RenderEffectType.Invisible) && alpha == 1f)
 			{
-				invisibleShader?.SetUniform("alpha", 0.33f);
-				shaders.Add(invisibleShader);
+				player.invisibleShader?.SetUniform("alpha", 0.33f);
+				shaders.Add(player.invisibleShader);
 			}
 			else if (alpha < 1f && shaders.Count > 0)
 			{
-				invisibleShader?.SetUniform("alpha", alpha);
-				shaders.Add(invisibleShader);
+				player.invisibleShader?.SetUniform("alpha", alpha);
+				shaders.Add(player.invisibleShader);
 			}
 		}
 		return shaders;
@@ -3238,7 +3227,7 @@ public class Character : Actor, IDamagable
 			}
 			else if (!player.isMainPlayer && Global.level.mainPlayer.isX
 				&& (Global.level.mainPlayer.hasHelmetArmor(2)
-				|| Global.level.mainPlayer.hasHelmetArmor((int)ArmorID.Xtreme)
+				|| Global.level.mainPlayer.hasHelmetArmor((int)ArmorId.Xtreme)
 				) && player.scanned && !isStealthy(Global.level.mainPlayer.alliance)
 			) {
 				overrideTextColor = Color.Red;
@@ -3741,7 +3730,7 @@ public class Character : Actor, IDamagable
 			{
 				damageSavings += damage / 8f;
 			}
-			if (player.isX && (player.hasBodyArmor((int)ArmorID.Xtreme)
+			if (player.isX && (player.hasBodyArmor((int)ArmorId.Xtreme)
 				|| (player.hasUltimateArmor() && player.hasBodyArmor(0))
 			)) {
 				damageSavings += damage / 8f;
@@ -4323,9 +4312,9 @@ public class Character : Actor, IDamagable
 				damage2 = 4f;
 				flinch2 = 26;
 			}
-			if (player.hasHelmetArmor((int)ArmorID.Xtreme)) {
-				if (!hasOverclock(ArmorP.Helm)) damage /= 2f;
-				flinch = 0;
+			if (player.hasHelmetArmor((int)ArmorId.Xtreme)) {
+				if (!hasOverclock(ArmorP.Helm)) damage2 /= 2f;
+				flinch2 = 0;
 			}
 			Projectile proj3 = new GenericMeleeProj(player.headbuttWeapon, centerPoint3, ProjIds.Headbutt, player, damage2, flinch2, 0.5f);
 			proj3.globalCollider = new Collider(new Rect(0f, 0f, 14f, 4f).getPoints(), isTrigger: false, proj3, isClimbable: false, isStatic: false, 0, Point.zero);
@@ -4347,7 +4336,7 @@ public class Character : Actor, IDamagable
 		{
 			return false;
 		}
-		if (!player.hasHelmetArmor(1) && !player.hasHelmetArmor((int)ArmorID.Xtreme))
+		if (!player.hasHelmetArmor(1) && !player.hasHelmetArmor((int)ArmorId.Xtreme))
 		{
 			return false;
 		}
@@ -7372,6 +7361,7 @@ public class Character : Actor, IDamagable
 				}
 			}
 		}
+		/*
 		if (!(charState is Die) && player.input.isPressed("special1", player) && player.hasAllX3Armor() && !player.hasGoldenArmor() && !player.hasUltimateArmor())
 		{
 			if (player.input.isHeld("down", player))
@@ -7395,6 +7385,7 @@ public class Character : Actor, IDamagable
 				Global.level.gameMode.setHUDErrorMessage(player, "Equipped body chip.", playSound: false, resetCooldown: true);
 			}
 		}
+		*/
 		Helpers.decrementTime(ref rechargeCooldown);
 		if (shootTime > 0f)
 		{
@@ -7439,7 +7430,7 @@ public class Character : Actor, IDamagable
 			}
 		}
 		// Xtreme Armor Scan.
-		if (player.hasHelmetArmor((int)ArmorID.Xtreme) && scannerCooldown == 0f
+		if (player.hasHelmetArmor((int)ArmorId.Xtreme) && scannerCooldown == 0f
 			&& player.input.isPressed("special1", player) && !player.input.isPressed("down", player)
 			&& canScanXtr()
 		) {
@@ -7771,7 +7762,7 @@ public class Character : Actor, IDamagable
 			stockSaber(stockOrUnstock: true);
 			xSaberCooldown = 0.66f;
 		}
-		if (chargeLevel == 3 && (player.hasArmArmor(2) || player.hasArmArmor((int)ArmorID.Xtreme)))
+		if (chargeLevel == 3 && (player.hasArmArmor(2) || player.hasArmArmor((int)ArmorId.Xtreme)))
 		{
 			stockedCharge = true;
 			if (player.weapon is Buster)

@@ -82,25 +82,13 @@ public class UpgradeMenu : IMainMenu
 		{
 			return false;
 		}
-		return subtankDelay == 0f;
+		return true;
 	}
 
 	public void update()
 	{
-		if (UpgradeArmorMenu.updateHyperArmorUpgrades(mainPlayer))
-		{
-			if (mainPlayer.canUpgradeUltimateX())
-			{
-				mainPlayer.scrap -= 10;
-				mainPlayer.setUltimateArmor(addOrRemove: true);
-				Global.playSound("ching");
-			}
-			/*else if (mainPlayer.canUpgradeGoldenX())
-			{
-				mainPlayer.scrap -= 5;
-				mainPlayer.setGoldenArmor(addOrRemove: true);
-				Global.playSound("ching");
-			}*/
+		if (UpgradeArmorMenu.updateHyperArmorUpgrades(mainPlayer)) {
+			return;
 		}
 		subtankTargets.Clear();
 		if (mainPlayer.isSigma)
@@ -285,25 +273,19 @@ public class UpgradeMenu : IMainMenu
 			{
 				SubTank subtank = mainPlayer.subtanks[j];
 				canUseSubtank = mainPlayer.canUseSubtank(subtank);
+				float localSubtankCooldown = 0;
+				if (mainPlayer.character != null) {
+					localSubtankCooldown = mainPlayer.character.subTankCooldown / Character.subTankCooldownMax;
+				}
 				if (mainPlayer.currentMaverick != null && mainPlayer.isTagTeam())
 				{
 					canUseSubtank = mainPlayer.currentMaverickWeapon.canUseSubtank(subtank);
+					localSubtankCooldown = mainPlayer.currentMaverick.subTankCooldown / Maverick.subTankCooldownMax;
 				}
 				Global.sprites["menu_subtank"].drawToHUD(1, optionPos.x - 1f, optionPos.y - 4f);
 				Global.sprites["menu_subtank_bar"].drawToHUD(0, optionPos.x + 5f, optionPos.y - 3f);
 				float yPos = 14f * (subtank.health / 16f);
 				DrawWrappers.DrawRect(optionPos.x + 5f, optionPos.y - 3f, optionPos.x + 9f, optionPos.y + 11f - yPos, filled: true, Color.Black, 1f, 1000000L, isWorldPos: false);
-				if (!canUseSubtankInMenu(canUseSubtank))
-				{
-					if (canUseSubtank)
-					{
-						GameMode.drawWeaponSlotCooldown(optionPos.x + 7f, optionPos.y + 4f, subtankDelay);
-					}
-					else
-					{
-						Global.sprites["menu_subtank"].drawToHUD(2, optionPos.x - 1f, optionPos.y - 4f, 0.5f);
-					}
-				}
 				if (selectArrowPosY == j + 1 && subtankTargets.Count > 0)
 				{
 					if (!subtankTargets.InRange(subtankTargetIndex))
@@ -314,6 +296,11 @@ public class UpgradeMenu : IMainMenu
 					if (currentTarget is MaverickWeapon mw)
 					{
 						canUseSubtank = mw.canUseSubtank(subtank);
+						if (mw.maverick != null) {
+							localSubtankCooldown = mw.maverick.subTankCooldown / Maverick.subTankCooldownMax;
+						} else {
+							localSubtankCooldown = 0;
+						}
 					}
 					float targetXPos = 113f;
 					if (subtankTargets.Count > 1)
@@ -324,6 +311,13 @@ public class UpgradeMenu : IMainMenu
 							Helpers.drawTextStd("<", optionPos.x + targetXPos - 12f, optionPos.y - 2f, Alignment.Center, outline: true, 32u);
 							Helpers.drawTextStd(">", optionPos.x + targetXPos + 12f, optionPos.y - 2f, Alignment.Center, outline: true, 32u);
 						}
+					}
+				}
+				if (!canUseSubtank) {
+					if (localSubtankCooldown > 0) {
+						GameMode.drawWeaponSlotCooldown(optionPos.x + 7f, optionPos.y + 4f, localSubtankCooldown);
+					} else {
+						Global.sprites["menu_subtank"].drawToHUD(2, optionPos.x - 1f, optionPos.y - 4f, 0.5f);
 					}
 				}
 			}

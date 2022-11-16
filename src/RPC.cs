@@ -209,7 +209,7 @@ public class RPC
 		(logWeaponKills = new RPCLogWeaponKills()),
 		(checkRAEnter = new RPCCheckRAEnter()),
 		(raEnter = new RPCRAEnter()),
-		(hdmCustomRPC = new HdmCustomRPC()) //(useSubtank = new RPCUseSubTank()),
+		(hdmCustomRPC = new HdmCustomRPC()), //(useSubtank = new RPCUseSubTank()),
 		(possess = new RPCPossess()),
 		(syncScale = new RPCSyncScale()),
 		(syncPossessInput = new RPCSyncPossessInput()),

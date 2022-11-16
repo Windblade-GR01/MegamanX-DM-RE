@@ -60,7 +60,7 @@ public class RideArmor : Actor, IDamagable
 
 	private float hawkAirGrenadeCooldown;
 
-	private float maxPunchCooldownHawk = 40f/60f;
+	private float maxPunchCooldownHawk = 20f/60f;
 
 	private float missileCooldown;
 
@@ -75,6 +75,8 @@ public class RideArmor : Actor, IDamagable
 	private float lastCrashSoundTime;
 
 	public float flyTime;
+
+	public float maxFlyTime = 3f;
 
 	public float hawkSlowTime = 0;
 
@@ -161,7 +163,7 @@ public class RideArmor : Actor, IDamagable
 		}
 		float healthBarInnerWidth = 30f;
 		Color color = default(Color);
-		float healthPct = Helpers.clamp01((6f - flyTime) / 6f);
+		float healthPct = Helpers.clamp01((maxFlyTime - flyTime) / maxFlyTime);
 		float width = Helpers.clampMax(MathF.Ceiling(healthBarInnerWidth * healthPct), healthBarInnerWidth);
 		if ((double)healthPct > 0.66)
 		{
@@ -202,6 +204,7 @@ public class RideArmor : Actor, IDamagable
 	public override void update()
 	{
 		base.update();
+		Helpers.decrementTime(ref subTankCooldown);
 		if (hawkSlowTime > 0) {
 			hawkSlowTime -= Global.spf;
 			if (hawkSlowTime < 0) hawkSlowTime = 0;
@@ -223,7 +226,7 @@ public class RideArmor : Actor, IDamagable
 		updateProjectileCooldown();
 		if (grounded && flyTime > 0f)
 		{
-			flyTime -= Global.spf * 3f;
+			flyTime -= Global.spf * 2f;
 			if (flyTime < 0f)
 			{
 				flyTime = 0f;
@@ -409,13 +412,21 @@ public class RideArmor : Actor, IDamagable
 						new Anim(shootPos2, "dust", 1, player.getNextActorNetId(), destroyOnEnd: true, sendRpc: true).vel = new Point(0f, -100f);
 						continue;
 					}
-					int xDirMod = -1;
-					if (j == 1)
-					{
-						xDirMod = 1;
+					int xDirMod = 1;
+					if (j == 1) {
+						xDirMod = -1;
 					}
-					Projectile grenade = ((player.vileNapalmWeapon.type == 2) ? new SplashHitGrenadeProj(player.vileNapalmWeapon, shootPos2, xDir * xDirMod, player, player.getNextActorNetId(), rpc: true) : ((player.vileNapalmWeapon.type != 1) ? ((Projectile)new NapalmGrenadeProj(player.vileNapalmWeapon, shootPos2, xDir * xDirMod, player, player.getNextActorNetId(), rpc: true)) : ((Projectile)new MK2NapalmGrenadeProj(player.vileNapalmWeapon, shootPos2, xDir * xDirMod, player, player.getNextActorNetId(), null, rpc: true))));
-					grenade.vel = default(Point);
+					if (j != 1) {
+						Projectile grenade = null;
+						if (player.vileNapalmWeapon.type == 2)
+							grenade = new SplashHitGrenadeProj(player.vileNapalmWeapon, shootPos2, xDir * xDirMod, player, player.getNextActorNetId(), rpc: true);
+						else if (player.vileNapalmWeapon.type == 1)
+							grenade = new NapalmGrenadeProj(player.vileNapalmWeapon, shootPos2, xDir * xDirMod, player, player.getNextActorNetId(), rpc: true);
+						else
+							grenade = new MK2NapalmGrenadeProj(player.vileNapalmWeapon, shootPos2, xDir * xDirMod, player, player.getNextActorNetId(), null, rpc: true);
+
+						grenade.vel = default(Point);
+					}
 				}
 				if (!isBombDrop)
 				{
@@ -465,14 +476,14 @@ public class RideArmor : Actor, IDamagable
 			changeSprite(attackSprite, resetFrame: false);
 		}
 		else if (canAttack() && player.isVile
-			&& player.input.isPressed("special1", player) && punchCooldown == 0f
+			&& player.input.isPressed("special1", player)
 			&& player.input.isHeld("down", player) && raNum == 2
 			&& hawkAirGrenadeCooldown <= 0f && !grounded && !rideArmorState.inTransition()
 		)
 		{
 			//character.setVileShootTime(player.vileNapalmWeapon, 2f);
-			hawkAirGrenadeCooldown = player.vileNapalmWeapon.rateOfFire;
-			punchCooldown = maxPunchCooldownHawk;
+			hawkAirGrenadeCooldown = player.vileNapalmWeapon.rateOfFire * 1.5f;
+			//punchCooldown = maxPunchCooldownHawk;
 			changeSprite("hawk_attack_air_down2", resetFrame: false);
 		}
 		if (isAttacking() && isAnimOver())
@@ -929,7 +940,7 @@ public class RideArmor : Actor, IDamagable
 			runSpeed = 120f;
 		}
 		else if (raNum == 2) {
-			runSpeed = 80.4f; //80
+			runSpeed = 66f; //80.4f;
 			if (hawkSlowTime > 0 && xPushVel == 0) {
 				return 27f;
 			}

@@ -2,12 +2,32 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Newtonsoft.Json;
+using SFML.Graphics;
 using SFML.Window;
 
 namespace MMXOnline;
 
 public class Player
 {
+	// Shader code for optimization.
+	public Shader xPaletteShader = Helpers.cloneShaderSafe("palette");
+	// For Xtreme Armor
+	public Shader[] xPaletteShaderSub = new Shader[] {
+			Helpers.cloneShaderSafe("palette"),
+			Helpers.cloneShaderSafe("palette"),
+			Helpers.cloneShaderSafe("palette"),
+			Helpers.cloneShaderSafe("palette"),
+		};
+	public Shader invisibleShader = Helpers.cloneShaderSafe("invisible");
+	public Shader zeroPaletteShader = Helpers.cloneShaderSafe("hyperzero");
+	public Shader axlPaletteShader = Helpers.cloneShaderSafe("hyperaxl");
+	public Shader viralSigmaShader = Helpers.cloneShaderSafe("viralsigma");
+	public Shader acidShader = Helpers.cloneShaderSafe("acid");
+	public Shader oilShader = Helpers.cloneShaderSafe("oil");
+	public Shader igShader = Helpers.cloneShaderSafe("igIce");
+	public Shader frozenCastleShader = Helpers.cloneShaderSafe("frozenCastle");
+	public Shader possessedShader = Helpers.cloneShaderSafe("possessed");
+
 	public Input input;
 
 	public Character character;
@@ -852,7 +872,7 @@ public class Player
 
 	public bool canUpgradeXArmor()
 	{
-		if (charNum == 0 && !isDisguisedAxl && loadout.xLoadout.melee == 0)
+		if (charNum == 0 && !isDisguisedAxl) //&& loadout.xLoadout.melee == 0)
 		{
 			Character obj = character;
 			if ((obj == null || !obj.isHyperX) && !(character?.charState is XRevive))
@@ -1905,7 +1925,7 @@ public class Player
 		return false;
 	}
 
-	public bool hasAllArmor(ArmorID armor) {
+	public bool hasAllArmor(ArmorId armor) {
 		if (bodyArmorNum == (int)armor && bootsArmorNum == (int)armor
 		&& armArmorNum == (int)armor && helmetArmorNum == (int)armor
 		) {
@@ -1950,7 +1970,7 @@ public class Player
 	public bool canOverclock(ArmorP arg) {
 		if (character != null && isX && !isDisguisedAxl
 			&& !(character.charState is Die) && !Global.level.is1v1() && !hasUltimateArmor()
-			&& Player.getArmorNum(armorFlag, (int)arg) == (int)ArmorID.Xtreme
+			&& Player.getArmorNum(armorFlag, (int)arg) == (int)ArmorId.Xtreme
 			&& character.overclockTime[(int)arg] <= 0
 		) {
 			return (scrap >= overclockPrice());
@@ -1967,10 +1987,10 @@ public class Player
 	}
 
 	public bool hasAnyXtremeArmorPieces() {
-		if (hasHelmetArmor(ArmorID.Xtreme)
-		|| hasBodyArmor(ArmorID.Xtreme)
-		|| hasArmArmor(ArmorID.Xtreme)
-		|| hasBootsArmor(ArmorID.Xtreme)){
+		if (hasHelmetArmor(ArmorId.Xtreme)
+		|| hasBodyArmor(ArmorId.Xtreme)
+		|| hasArmArmor(ArmorId.Xtreme)
+		|| hasBootsArmor(ArmorId.Xtreme)){
 			return true;
 		}
 		return false;
@@ -2769,20 +2789,20 @@ public class Player
 		return armArmorNum == xGame;
 	}
 
-	public bool hasArmArmor(ArmorID xGame)
+	public bool hasArmArmor(ArmorId xGame)
 	{
 		return armArmorNum == (int)xGame;
 	}
 	
-	public bool hasBootsArmor(ArmorID xGame) {
+	public bool hasBootsArmor(ArmorId xGame) {
 		return bootsArmorNum == (int)xGame;
 	}
 
-	public bool hasBodyArmor(ArmorID xGame) {
+	public bool hasBodyArmor(ArmorId xGame) {
 		return bodyArmorNum == (int)xGame;
 	}
 
-	public bool hasHelmetArmor(ArmorID xGame) {
+	public bool hasHelmetArmor(ArmorId xGame) {
 		return helmetArmorNum == (int)xGame;
 	}
 
@@ -2861,7 +2881,7 @@ public class Player
 		return true;
 	}
 
-	public bool hasAnyArmorEquipped(ArmorID armor)
+	public bool hasAnyArmorEquipped(ArmorId armor)
 	{
 		if (helmetArmorNum == (int)armor || bodyArmorNum == (int)armor
 			|| armArmorNum == (int)armor || bootsArmorNum == (int)armor
@@ -3660,7 +3680,7 @@ public class Player
 					{
 						weapons.Add(new GigaCrush());
 					}
-					if (hasBodyArmor((int)ArmorID.Xtreme))
+					if (hasBodyArmor((int)ArmorId.Xtreme))
 					{
 						weapons.Add(new MegaCrush());
 					}

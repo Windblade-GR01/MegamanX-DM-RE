@@ -106,7 +106,7 @@ public class RAFall : RideArmorState
 		if (hovering)
 		{
 			rideArmor.flyTime += Global.spf;
-			if (rideArmor.flyTime > 6f)
+			if (rideArmor.flyTime > rideArmor.maxFlyTime)
 			{
 				hovering = false;
 			}

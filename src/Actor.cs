@@ -93,7 +93,7 @@ public class Actor : GameObject
 
 	public List<DamageText> damageTexts = new List<DamageText>();
 
-	public Shader invisibleShader;
+	//public Shader invisibleShader;
 
 	public List<DamageEvent> damageHistory = new List<DamageEvent>();
 
@@ -1706,7 +1706,7 @@ public class Actor : GameObject
 		}
 		else
 		{
-			sprite.draw(frameIndex, drawX, drawY, xDir, yDir, getRenderEffectSet(), alpha, xScale, yScale, zIndex, getShaders(), angle.GetValueOrDefault(), this);
+			sprite.draw(frameIndex, drawX, drawY, xDir, yDir, getRenderEffectSet(), alpha, xScale, yScale, zIndex, getShaders(), angle.GetValueOrDefault(), this, armorShaders: getShadersArmor());
 		}
 		if (!Global.showHitboxes || collider == null)
 		{

@@ -355,7 +355,7 @@ public class Weapon
 		if (player.character.stockedCharge)
 		{
 			chargeLevel = 3;
-			if (player.hasArmArmor((int)ArmorID.Xtreme)
+			if (player.hasArmArmor((int)ArmorId.Xtreme)
 				&& player.weapon is not Buster
 				&& player.weapon is not ParasiticBomb
 				&& !player.character.hasOverclock(ArmorP.Arm)

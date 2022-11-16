@@ -9,7 +9,7 @@ public class MechMissileProj : Projectile, IDamagable
 	public bool isDown;
 
 	public MechMissileProj(Weapon weapon, Point pos, int xDir, bool isDown, Player player, ushort netProjId, bool rpc = false)
-		: base(weapon, pos, xDir, 400f, 2f, player, "hawk_missile", 0, 0f, netProjId, player.ownedByLocalPlayer)
+		: base(weapon, pos, xDir, 400f, 1f, player, "hawk_missile", 0, 0f, netProjId, player.ownedByLocalPlayer)
 	{
 		projId = 149;
 		maxTime = 0.5f;

@@ -60,7 +60,7 @@ public class Idle : CharState
 		else if (!character.sprite.name.Contains("lose"))
 		{
 			string loseSprite = "lose";
-			if (base.player.isX && (character.player.hasArmor(2) || character.player.hasArmor((int)ArmorID.Xtreme)))
+			if (base.player.isX && (character.player.hasArmor(2) || character.player.hasArmor((int)ArmorId.Xtreme)))
 			{
 				loseSprite = "mmx_lose_x2";
 			}

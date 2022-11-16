@@ -753,7 +753,7 @@ public class GameMode
 		{
 			_ = Global.level.mainPlayer.character;
 		}
-		if (level.mainPlayer.isX && (level.mainPlayer.hasHelmetArmor(2) || level.mainPlayer.hasHelmetArmor((int)ArmorID.Xtreme)))
+		if (level.mainPlayer.isX && (level.mainPlayer.hasHelmetArmor(2) || level.mainPlayer.hasHelmetArmor((int)ArmorId.Xtreme)))
 		{
 			Player mostRecentlyScanned = null;
 			foreach (Player player in level.players)
@@ -1221,8 +1221,6 @@ public class GameMode
 
 	public void renderWeapon(Player player, HUDHealthPosition position)
 	{
-		if (player.isHunters) return;
-
 		Point hUDHealthPosition = getHUDHealthPosition(position, isHealth: false);
 		float baseX = hUDHealthPosition.x;
 		float baseY = hUDHealthPosition.y;
@@ -1250,6 +1248,7 @@ public class GameMode
 		if (Options.main.smallBars && !forceSmallBarsOff) {
 			ammoDisplayMultiplier = 0.5f;
 		}
+
 		if (player.isSigma)
 		{
 			if (player.character == null || (player.isSigma1() && player.character.isHyperSigmaBS.getValue()))
@@ -1331,21 +1330,6 @@ public class GameMode
 					baseY -= 2f;
 				}
 				Global.sprites["hud_health_top"].drawToHUD(0, baseX, baseY);
-			baseY += 25f;
-			Global.sprites["hud_weapon_base"].drawToHUD(44, baseX, baseY);
-			baseY -= 16f;
-
-			for (int k = 0; k < MathF.Ceiling(32f*ammoDisplayMultiplier); k++)
-			{
-				if ((double)k < Math.Ceiling(se.flightMeter*ammoDisplayMultiplier))
-				{
-					Global.sprites["hud_weapon_full"].drawToHUD(38, baseX, baseY);
-				}
-				else
-				{
-					Global.sprites["hud_health_empty"].drawToHUD(0, baseX, baseY);
-				}
-				baseY -= 2f;
 			}
 			return;
 		}
@@ -1397,13 +1381,15 @@ public class GameMode
 			if ((double)i < floorOrCeiling)
 			{
 				int spriteIndex = weapon.weaponBarIndex;
-				if ((weapon is RakuhouhaWeapon && weapon.ammo < 16f) || (weapon is RekkohaWeapon && weapon.ammo < 32f)
-					|| (weapon is CFlasher && weapon.ammo < 8f) || (weapon is ShinMessenkou && weapon.ammo < 16f)
+				if ((weapon is RakuhouhaWeapon && weapon.ammo < 16f)
+					|| (weapon is RekkohaWeapon && weapon.ammo < 32f)
+					|| (weapon is CFlasher && weapon.ammo < 8f)
+					|| (weapon is ShinMessenkou && weapon.ammo < 16f)
 					|| (weapon is GigaCrush && !weapon.canShoot(0, player))
-					|| (weapon is MegaCrush && !weapon.canShoot(0, player))
 					|| (weapon is NovaStrike && !weapon.canShoot(0, player))
 					|| (weapon is HyperBuster hb && !hb.canShootIncludeCooldown(level.mainPlayer))
-				){
+					|| (weapon is MegaCrush && weapon.ammo < 16f)
+				) {
 					spriteIndex = 30;
 				}
 				if (spriteIndex >= Global.sprites["hud_weapon_full"].frames.Count)
@@ -2721,6 +2707,7 @@ public class GameMode
 			{
 				hyperType = "Kaiser";
 			}
+			int wolfPrice = 10;
 			string reviveText2 = Helpers.controlText("Press [D] to revive as " + hyperType + " Sigma (" + wolfPrice + " scrap)");
 			Helpers.drawTextStd(TCat.HUD, reviveText2, Global.halfScreenW, Global.halfScreenH, Alignment.Center, outline: true, 24u);
 		}

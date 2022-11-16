@@ -432,7 +432,17 @@ public class Hunter : Actor, IDamagable {
 		healAmount += amount;
 	}
 
-	public void addHealth(float amount, bool fillSubtank) {
+	public void heal(Player healer, float healAmount, bool allowStacking = true, bool drawHealText = false) {
+		if (allowStacking || !(this.healAmount > 0f)) {
+			commonHealLogic(healer, healAmount, player.health, player.maxHealth, drawHealText);
+			addHealth(healAmount);
+		}
+	}
+
+	public void addHealth(float amount) {
+		if (player.health >= player.maxHealth) {
+			player.fillSubtank(amount);
+		}
 		healAmount += amount;
 	}
 

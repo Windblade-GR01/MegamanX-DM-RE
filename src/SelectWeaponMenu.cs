@@ -123,7 +123,7 @@ public class SelectWeaponMenu : IMainMenu
 				cursors[selCursorIndex].cycleRight();
 			}
 		}
-		else if (isMeleeEnabled())
+		else //if (isMeleeEnabled())
 		{
 			Helpers.menuLeftRightInc(ref cursors[selCursorIndex].index, 0, 2, wrap: false, playSound: true);
 		}
@@ -216,7 +216,7 @@ public class SelectWeaponMenu : IMainMenu
 			bool selected;
 			if (i == 3)
 			{
-				Color? color = (isMeleeEnabled() ? Color.White : Helpers.Gray);
+				Color? color = Color.White; //(isMeleeEnabled() ? Color.White : Helpers.Gray);
 				selected = selCursorIndex == i;
 				Helpers.drawTextStd(TCat.Option, "Special ", 40f, yPos, Alignment.Left, outline: true, 36u, color, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected);
 				for (int k = 0; k < 3; k++)

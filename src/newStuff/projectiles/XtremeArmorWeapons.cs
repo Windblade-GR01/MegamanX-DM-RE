@@ -309,6 +309,7 @@ public class XtremeDash : Dash {
 			null,//character.getShadersArmor(),
 			character.angle.GetValueOrDefault(),
 			character,
+			false,
 			null//character.getShadersArmor()
 		);
 	}

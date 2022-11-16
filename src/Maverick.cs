@@ -233,6 +233,7 @@ public class Maverick : Actor, IDamagable
 	{
 		base.update();
 		Helpers.decrementTime(ref invulnTime);
+		Helpers.decrementTime(ref subTankCooldown);
 		if (grounded) {
 			lastGroundedPos = pos;
 		}
@@ -242,7 +243,7 @@ public class Maverick : Actor, IDamagable
 			} else if (!isFlying) {
 				ammo += Global.spf * 1f;
 			} else {
-				Helpers.decrementTime(ref flightMeter);
+				Helpers.decrementTime(ref ammo);
 			}
 		}
 		if (ammo >= maxAmmo)

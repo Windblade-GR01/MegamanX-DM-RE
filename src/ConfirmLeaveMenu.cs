@@ -23,8 +23,6 @@ public class ConfirmLeaveMenu : IMainMenu
 	
 	public bool inGame;
 
-	public bool inGame;
-
 	public ConfirmLeaveMenu(
 		IMainMenu prevMenu, string message, Action yesAction,
 		bool inGame, uint fontSize = 30u

@@ -64,7 +64,7 @@ public class XLoadout
 		{
 			indices.Add((int)WeaponIds.GigaCrush);   
 		}
-		if (player.hasBodyArmor((int)ArmorID.Xtreme))
+		if (player.hasBodyArmor((int)ArmorId.Xtreme))
 		{
 			indices.Add((int)NewWeaponIds.MegaCrush);
 		}

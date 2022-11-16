@@ -242,7 +242,7 @@ public class Global
 
 	private static MatchmakingQuerier _matchmakingQuerier;
 
-	public static string exeModDisplayName = "hyperDm v0.7.3";
+	public static string exeModDisplayName = "hyperDm v0.8";
 	public static string exeModName {
 		get { return "[" + exeModDisplayName + "] ";}
 	}
@@ -383,8 +383,6 @@ public class Global
 	public static uint screenH = 224u;
 
 	public static uint halfScreenW = Global.screenW / 2; //149u;
-
-	public static uint halfScreenW = screenW/2;
 
 	public static uint halfScreenH = screenH/2;
 

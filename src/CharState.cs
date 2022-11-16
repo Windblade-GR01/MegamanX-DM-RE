@@ -251,12 +251,12 @@ public class CharState
 
 			if (character.grounded) {
 				if (usedQCF && character.hadoukenCooldownTime == 0f
-					&& player.hasAllArmor(ArmorID.Xtreme) && !character.isInvisibleBS.getValue()
+					&& player.hasAllArmor(ArmorId.Xtreme) && !character.isInvisibleBS.getValue()
 				) {
 					character.changeState(new GadokenState(), true);
 				}
 
-				if (usedQCF && player.hasAllArmor(ArmorID.Ligth) && (player.hasAllItems() || player.scrap >= 3)
+				if (usedQCF && player.hasAllArmor(ArmorId.Ligth) && (player.hasAllItems() || player.scrap >= 3)
 				&& character.hadoukenCooldownTime == 0f && player.weapon is Buster 
 				&& player.health >= player.maxHealth
 				&& !character.isInvulnerableAttack() && character.chargedRollingShieldProj == null
@@ -267,7 +267,7 @@ public class CharState
 					}
 					character.changeState(new Hadouken(), forceChange: true);
 				}
-				if (usedDP && player.hasAllArmor(ArmorID.Giga) && (player.hasAllItems() || player.scrap >= 3)
+				if (usedDP && player.hasAllArmor(ArmorId.Giga) && (player.hasAllItems() || player.scrap >= 3)
 				&& character.shoryukenCooldownTime == 0f && player.weapon is Buster
 				&& player.health >= player.maxHealth
 				&& !character.isInvulnerableAttack() && character.chargedRollingShieldProj == null
@@ -280,11 +280,11 @@ public class CharState
 				}
 			} else {
 				if (usedDP && character.shoryukenCooldownTime == 0f
-					&& player.hasAllArmor(ArmorID.Xtreme) && !character.isInvisibleBS.getValue()
+					&& player.hasAllArmor(ArmorId.Xtreme) && !character.isInvisibleBS.getValue()
 				) {
 					character.changeState(new KoryukenState(), true);
 				} else if (usedQCF && character.hadoukenCooldownTime == 0f
-					&& player.hasAllArmor(ArmorID.Xtreme) && !character.isInvisibleBS.getValue()
+					&& player.hasAllArmor(ArmorId.Xtreme) && !character.isInvisibleBS.getValue()
 				) {
 					character.changeState(new GadokenState(), true);
 				}

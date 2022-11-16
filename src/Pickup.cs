@@ -97,7 +97,7 @@ public class Pickup : Actor
 		} else if (other.gameObject is Hunter hunter && hunter.ownedByLocalPlayer
 			&& pickupType == PickupType.Health && hunter.health < hunter.maxHealth)
 		{
-			hunter.addHealth(healAmount, true);
+			hunter.addHealth(healAmount);
 			destroySelf(null, null, rpc: false, doRpcEvenIfNotOwned: true);
 		}
 	}
