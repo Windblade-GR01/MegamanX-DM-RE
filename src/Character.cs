@@ -777,7 +777,7 @@ public class Character : Actor, IDamagable
 		Global.level.addGameObject(this);
 		chargeEffect = new ChargeEffect();
 
-		// Shader code moved to static;
+		// Shader code moved to player;
 
 		muzzleFlash = new Anim(default(Point), "axl_pistol_flash", xDir, null, destroyOnEnd: false);
 		muzzleFlash.visible = false;
@@ -2113,6 +2113,18 @@ public class Character : Actor, IDamagable
 		if (usedSubtank != null && usedSubtank.health <= 0f)
 		{
 			usedSubtank = null;
+		}
+		if (!player.isVile && ownedByLocalPlayer) {
+			if (calldownMechCooldown > 0) {
+				calldownMechCooldown -= Global.spf;
+				if (calldownMechCooldown < 0) { calldownMechCooldown = 0; }
+			}
+			if (player.input.isPressed("shoot", player)
+				&& player.weapon is MechMenuWeapon mmw
+				&& calldownMechCooldown == 0f)
+			{
+				onMechSlotSelect(mmw);
+			}
 		}
 		if (ai != null)
 		{
@@ -7056,7 +7068,7 @@ public class Character : Actor, IDamagable
 					0, player.getNextActorNetId(), ownedByLocalPlayer: true,
 					sendRpc: true, isPilotRide: false
 				);
-				changeState(new CallDownMech(vileStartRideArmor, isNew: true), forceChange: true);
+				changeState(new CallDownMech(vileStartRideArmor, isNew: true, player.isVile), forceChange: true);
 			}
 			else
 			{
@@ -7065,7 +7077,7 @@ public class Character : Actor, IDamagable
 		}
 		else if (charState is Idle || charState is Run || charState is Crouch)
 		{
-			changeState(new CallDownMech(vileStartRideArmor, isNew: false), forceChange: true);
+			changeState(new CallDownMech(vileStartRideArmor, isNew: false, player.isVile), forceChange: true);
 		}
 	}
 
@@ -8199,7 +8211,7 @@ public class Character : Actor, IDamagable
 		}
 		chargeLogic();
 		bool attackPressed = false;
-		if (!(player.weapon is AssassinBullet))
+		if (!(player.weapon is AssassinBullet) && player.weapon is not MechMenuWeapon)
 		{
 			if (player.input.isPressed("shoot", player))
 			{

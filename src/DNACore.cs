@@ -52,7 +52,10 @@ public class DNACore : AxlWeapon
 			}
 			if (charNum == 2)
 			{
-				weapons = loadout.vileLoadout.getWeaponsFromLoadout(includeMech: false);
+				bool allowMech = false;
+				if (loadout.vileLoadout.core == 1) allowMech = true;
+
+				weapons = loadout.vileLoadout.getWeaponsFromLoadout(includeMech: allowMech);
 			}
 			if (charNum == 3)
 			{

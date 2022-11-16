@@ -6,8 +6,8 @@ public class CallDownMech : CharState
 
 	private bool isNew;
 
-	public CallDownMech(RideArmor rideArmor, bool isNew, string transitionSprite = "")
-		: base("call_down_mech", "", "", transitionSprite)
+	public CallDownMech(RideArmor rideArmor, bool isNew, bool isVile, string transitionSprite = "")
+		: base(isVile ? "call_down_mech" : "win", "", "", transitionSprite)
 	{
 		this.rideArmor = rideArmor;
 		this.isNew = isNew;

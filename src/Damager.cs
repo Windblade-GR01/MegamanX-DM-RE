@@ -584,7 +584,7 @@ public class Damager
 			}
 			if (tempPush > 0) {
 				float pushDirection = -victim.xDir;
-				if (owner != null) {
+				if (owner != null && owner.character != null) {
 					if (victim.pos.x > owner.character.pos.x) pushDirection = 1;
 					if (victim.pos.x < owner.character.pos.x) pushDirection = -1;
 				}

@@ -811,7 +811,15 @@ public class Player
 		}
 	}
 
-	public AxlWeapon axlWeapon => weapon as AxlWeapon;
+	public AxlWeapon axlWeapon {
+		get {
+			if (weapon is AxlWeapon axlWp) {
+				return axlWp;
+			} else {
+				return weapons[0] as AxlWeapon;
+			}
+		}
+	}
 
 	public MaverickWeapon maverickWeapon => weapon as MaverickWeapon;
 
@@ -1783,9 +1791,15 @@ public class Player
 
 	public void transformAxl(DNACore dnaCore)
 	{
+		RideArmor tempRide = null;
 		if (ownedByLocalPlayer && character.vileStartRideArmor != null) {
-			character.vileStartRideArmor.selfDestructTime = Global.spf;
-			RPC.actorToggle.sendRpc(character.vileStartRideArmor.netId, RPCActorToggleType.StartMechSelfDestruct);
+			if (dnaCore.charNum == 2 && dnaCore.loadout.vileLoadout.core == 1) {
+				character.vileStartRideArmor.selfDestructTime = Global.spf;
+				RPC.actorToggle.sendRpc(character.vileStartRideArmor.netId, RPCActorToggleType.StartMechSelfDestruct);
+				character.vileStartRideArmor = null;
+			} else {
+				tempRide = character.vileStartRideArmor;
+			}
 		}
 		disguise = new Disguise(dnaCore.name);
 		charNum = dnaCore.charNum;
@@ -1817,6 +1831,9 @@ public class Player
 		if (charNum == 4)
 		{
 			weapons.Add(new SigmaMenuWeapon());
+		}
+		if (character.vileStartRideArmor != null) {
+			weapons.Add(new MechMenuWeapon());
 		}
 		weapons.Add(new AssassinBullet());
 		weapons.Add(new UndisguiseWeapon());
@@ -1856,6 +1873,10 @@ public class Player
 		{
 			character.awakenedZeroTime = Global.spf;
 		}
+		if (ownedByLocalPlayer && tempRide != null) {
+			character.vileStartRideArmor = tempRide;
+		}
+		character.alreadySummonedNewMech = true;
 	}
 
 	public void revertToAxl()
@@ -1898,9 +1919,15 @@ public class Player
 			}
 		}
 		character.changeSpriteFromName("idle", resetFrame: true);
+
+		if (ownedByLocalPlayer) {
+			weapons.RemoveAll((Weapon w) => w is MechMenuWeapon);
+		}
 		if (ownedByLocalPlayer && tempRide != null) {
 			character.vileStartRideArmor = tempRide;
+			weapons.Insert(3, new MechMenuWeapon());
 		}
+		character.alreadySummonedNewMech = true;
 	}
 
 	public void revertToAxlDeath()

@@ -1375,7 +1375,9 @@ public class GameMode
 		}
 		bool novaStrikeLogic = !(weapon is NovaStrike) || !level.isHyper1v1();
 		bool busterLogic = !(weapon is Buster) || (player.character?.isHyperX ?? false);
-		if (!(!(weapon is DNACore) && busterLogic && !(weapon is AssassinBullet) && !(weapon is UndisguiseWeapon) && novaStrikeLogic))
+		if (!(!(weapon is DNACore) && busterLogic && !(weapon is AssassinBullet) && !(weapon is UndisguiseWeapon) && novaStrikeLogic)
+			|| (weapon is MechMenuWeapon && !player.isVile)
+		)
 		{
 			return;
 		}

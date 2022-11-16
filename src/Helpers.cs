@@ -468,7 +468,6 @@ public class Helpers
 			// LOGGER BEGIN ALWAYS FATAL FOR HDM REASONS.
 			if (!Options.main.ignoreFatal) {
 				Logger.LogFatalException(ex4);
-				System.Threading.Thread.Sleep(3000);
 			} else {
 				Logger.logException(ex4, isServer);
 			}

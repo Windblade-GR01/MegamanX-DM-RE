@@ -6,8 +6,16 @@ public class MechMenuWeapon : Weapon
 
 	public MechMenuWeapon()
 	{
-		ammo = 0f;
+		//ammo = 0;
 		index = 90;
 		weaponSlotIndex = 46;
+	}
+
+	public override bool canShoot(int chargeLevel, Player player) {
+		return false;
+	}
+
+	public override float getAmmoUsage(int chargeLevel) {
+		return 0;
 	}
 }
