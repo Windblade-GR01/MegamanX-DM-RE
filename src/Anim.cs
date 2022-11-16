@@ -182,23 +182,18 @@ public class Anim : Actor
 	{
 		if (maverickFade && Global.shaders.ContainsKey("fadeBlack"))
 		{
-			if (fadeBlackShader == null && host != null) {
-				if (host is Character chara)
-					fadeBlackShader = chara.player.fadeBlackShader;
-				else if (host is Maverick mvrk)
-					fadeBlackShader = mvrk.player.fadeBlackShader;
-				else if (host is Hunter hntr)
-					fadeBlackShader = hntr.player.fadeBlackShader;
+			if (fadeBlackShader == null) {
+				fadeBlackShader = Helpers.cloneShader("fadeBlack");
+				fadeBlackShader.SetUniform("alpha", 1f);
 			}
 			if (fadeBlackShader != null) {
 				return new List<Shader> { fadeBlackShader };
-			}	
+			}
 		}
 		if (sprite.name.Contains("sigma2_viral_") && Global.shaders.ContainsKey("viralsigma"))
 		{
-			if (viralSigmaShader == null && host != null) {
-				if (host is Character chara)
-					viralSigmaShader = chara.player.viralSigmaShader;
+			if (viralSigmaShader == null) {
+				viralSigmaShader = Helpers.cloneShader("viralsigma");
 			}
 			if (viralSigmaShader != null) {
 				viralSigmaShader?.SetUniform("palette", 6);

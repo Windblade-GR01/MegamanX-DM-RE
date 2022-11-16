@@ -1445,7 +1445,7 @@ public class GameMode
 			{
 				victimName = " (" + killFeed.victim.name + ")";
 			}
-			if (killFeed.specialVictim == 1) {
+			if (killFeed.specialVictim == 1 && killFeed.victim != null) {
 				victimName = killFeed.victim.name + "'s RA";
 			}
 			string msg = "";

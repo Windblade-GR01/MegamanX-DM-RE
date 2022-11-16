@@ -127,6 +127,8 @@ public class Options
 
 	public bool integerFullscreen;
 
+	public bool ignoreFatal;
+
 	private static Options _main;
 
 	public static Options main

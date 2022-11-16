@@ -10,29 +10,52 @@ namespace MMXOnline;
 public class Player
 {
 	// Shader code for optimization.
-	public Shader xPaletteShader = Helpers.cloneShaderSafe("palette");
+	public Shader xPaletteShader;
 	// For Xtreme Armor
-	public Shader[] xPaletteShaderSub = new Shader[] {
-			Helpers.cloneShaderSafe("palette"),
-			Helpers.cloneShaderSafe("palette"),
-			Helpers.cloneShaderSafe("palette"),
-			Helpers.cloneShaderSafe("palette"),
-		};
-	public Shader invisibleShader = Helpers.cloneShaderSafe("invisible");
-	public Shader zeroPaletteShader = Helpers.cloneShaderSafe("hyperzero");
-	public Shader axlPaletteShader = Helpers.cloneShaderSafe("hyperaxl");
-	public Shader viralSigmaShader = Helpers.cloneShaderSafe("viralsigma");
-	public Shader acidShader = Helpers.cloneShaderSafe("acid");
-	public Shader oilShader = Helpers.cloneShaderSafe("oil");
-	public Shader igShader = Helpers.cloneShaderSafe("igIce");
-	public Shader frozenCastleShader = Helpers.cloneShaderSafe("frozenCastle");
-	public Shader possessedShader = Helpers.cloneShaderSafe("possessed");
+	public Shader[] xPaletteShaderSub;
+	// Other shaders
+	public Shader invisibleShader;
+	public Shader zeroPaletteShader;
+	public Shader axlPaletteShader;
+	public Shader viralSigmaShader;
+	public Shader acidShader;
+	public Shader oilShader;
+	public Shader igShader;
+	public Shader frozenCastleShader;
+	public Shader possessedShader;
 
 	// Shaders outside character classs
-	public Shader speedDevilShader = Helpers.cloneShader("speedDevilTrail");
-	public Shader eatenShader = Helpers.cloneShaderSafe("wheelgEaten");
-	public Shader spnongeChargeShader = Helpers.cloneShaderSafe("wspongeCharge");
-	public Shader fadeBlackShader = Helpers.cloneShader("fadeBlack");
+	public Shader speedDevilShader;
+	public Shader eatenShader;
+	public Shader spnongeChargeShader;
+	//public Shader fadeBlackShader;
+
+	public void intitalizeShaders() {
+		xPaletteShader = Helpers.cloneShaderSafe("palette");
+		// For Xtreme Armor
+			xPaletteShaderSub = new Shader[] {
+				Helpers.cloneShaderSafe("palette"),
+				Helpers.cloneShaderSafe("palette"),
+				Helpers.cloneShaderSafe("palette"),
+				Helpers.cloneShaderSafe("palette"),
+			};
+		invisibleShader = Helpers.cloneShaderSafe("invisible");
+		zeroPaletteShader = Helpers.cloneShaderSafe("hyperzero");
+		axlPaletteShader = Helpers.cloneShaderSafe("hyperaxl");
+		viralSigmaShader = Helpers.cloneShaderSafe("viralsigma");
+		acidShader = Helpers.cloneShaderSafe("acid");
+		oilShader = Helpers.cloneShaderSafe("oil");
+		igShader = Helpers.cloneShaderSafe("igIce");
+		frozenCastleShader = Helpers.cloneShaderSafe("frozenCastle");
+		possessedShader = Helpers.cloneShaderSafe("possessed");
+
+		// Shaders outside character classs
+		speedDevilShader = Helpers.cloneShader("speedDevilTrail");
+		eatenShader = Helpers.cloneShaderSafe("wheelgEaten");
+		spnongeChargeShader = Helpers.cloneShaderSafe("wspongeCharge");
+		//fadeBlackShader = Helpers.cloneShader("fadeBlack");
+		//fadeBlackShader.SetUniform("alpha", 1);
+	}
 
 	public Input input;
 
@@ -1021,6 +1044,8 @@ public class Player
 
 	public Player(string name, int id, int charNum, PlayerCharData playerData, bool isAI, bool ownedByLocalPlayer, int alliance, Input input, ServerPlayer serverPlayer)
 	{
+		intitalizeShaders();
+
 		this.name = name;
 		this.id = id;
 		curMaxNetId = getFirstAvailableNetId();
