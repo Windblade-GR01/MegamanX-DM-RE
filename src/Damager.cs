@@ -575,21 +575,11 @@ public class Damager
 				if (rideArmor.raNum == 4) {
 					rideArmor.xPushVel *= 0.5f;
 				}
-				if (rideArmor.raNum == 2) {
-					float tempSlow = 1.5f * ((float)flinch / 26f);
-					if (tempSlow > rideArmor.hawkSlowTime) {
-						rideArmor.hawkSlowTime = tempSlow;
-					}
-				}
 			}
 			if (damage > 1 && rideArmor.ownedByLocalPlayer && rideArmor.raNum == 2 && owner != null) {
 				float tempPush2 = 80f * (damage / 5f);
 				if (tempPush2 > tempPush && tempPush2 > Math.Abs(rideArmor.xPushVel)) {
 					tempPush = tempPush2;
-				}
-				float tempSlow = 1.5f * (damage / 5f);
-				if (tempSlow > rideArmor.hawkSlowTime) {
-					rideArmor.hawkSlowTime = tempSlow;
 				}
 			}
 			if (tempPush > 0) {

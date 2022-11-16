@@ -1192,14 +1192,25 @@ public class GameMode
 		return mechBarExists;
 	}
 
-	public void renderAmmo(float baseX, ref float baseY, int baseIndex, int barIndex, float ammo, float grayAmmo = 0f)
+	public void renderAmmo(Player player, float baseX, ref float baseY, int baseIndex, int barIndex, float ammo, float grayAmmo = 0f)
 	{
 		baseY += 25f;
 		Global.sprites["hud_weapon_base"].drawToHUD(baseIndex, baseX, baseY);
 		baseY -= 16f;
-		for (int i = 0; i < MathF.Ceiling(32f); i++)
+
+		// Puppeteer energy bars.
+		bool forceSmallBarsOff = false;
+		if (player.currentMaverick != null && !player.isTagTeam()) {
+			forceSmallBarsOff = true;
+		}
+		// Small bars option.
+		float ammoDisplayMultiplier = 1;
+		if (Options.main.smallBars && !forceSmallBarsOff) {
+			ammoDisplayMultiplier = 0.5f;
+		}
+		for (int i = 0; i < MathF.Ceiling(32f * ammoDisplayMultiplier); i++)
 		{
-			if ((double)i < Math.Ceiling(ammo))
+			if ((double)i < Math.Ceiling(ammo * ammoDisplayMultiplier))
 			{
 				if (ammo < grayAmmo)
 				{
@@ -1257,47 +1268,47 @@ public class GameMode
 			}
 			if (player.isMainPlayer && player.currentMaverick is StormEagle se && se.ammo < 32f)
 			{
-				renderAmmo(baseX, ref baseY, 44, 38, player.currentMaverick.ammo);
+				renderAmmo(player, baseX, ref baseY, 44, 38, player.currentMaverick.ammo);
 			}
 			else if (player.isMainPlayer && player.currentMaverick is MorphMoth && player.currentMaverick.ammo < 32f)
 			{
-				renderAmmo(baseX, ref baseY, 53, 42, player.currentMaverick.ammo);
+				renderAmmo(player, baseX, ref baseY, 53, 42, player.currentMaverick.ammo);
 			}
 			else if (player.isMainPlayer && player.currentMaverick is MorphMothCocoon)
 			{
-				renderAmmo(baseX, ref baseY, 52, 41, player.currentMaverick.ammo);
+				renderAmmo(player, baseX, ref baseY, 52, 41, player.currentMaverick.ammo);
 			}
 			else if (player.isMainPlayer && player.currentMaverick is CrystalSnail cs && player.currentMaverick.ammo < 32f && !cs.noShell)
 			{
-				renderAmmo(baseX, ref baseY, 54, 43, player.currentMaverick.ammo);
+				renderAmmo(player, baseX, ref baseY, 54, 43, player.currentMaverick.ammo);
 			}
 			else if (player.isMainPlayer && player.currentMaverick is ArmoredArmadillo)
 			{
-				renderAmmo(baseX, ref baseY, 56, 45, player.currentMaverick.ammo, 8f);
+				renderAmmo(player, baseX, ref baseY, 56, 45, player.currentMaverick.ammo, 8f);
 			}
 			else if (player.isMainPlayer && player.currentMaverick is StingChameleon)
 			{
-				renderAmmo(baseX, ref baseY, 57, 46, player.currentMaverick.ammo, 8f);
+				renderAmmo(player, baseX, ref baseY, 57, 46, player.currentMaverick.ammo, 8f);
 			}
 			else if (player.isMainPlayer && player.currentMaverick is BoomerKuwanger)
 			{
-				renderAmmo(baseX, ref baseY, 58, 47, player.currentMaverick.ammo, 8f);
+				renderAmmo(player, baseX, ref baseY, 58, 47, player.currentMaverick.ammo, 8f);
 			}
 			else if (player.isMainPlayer && player.currentMaverick is MagnaCentipede)
 			{
-				renderAmmo(baseX, ref baseY, 59, 48, player.currentMaverick.ammo, 8f);
+				renderAmmo(player, baseX, ref baseY, 59, 48, player.currentMaverick.ammo, 8f);
 			}
 			else if (player.isMainPlayer && player.currentMaverick is FakeZero)
 			{
-				renderAmmo(baseX, ref baseY, 60, 49, player.currentMaverick.ammo, 2f);
+				renderAmmo(player, baseX, ref baseY, 60, 49, player.currentMaverick.ammo, 2f);
 			}
 			if (player.isSigma2() && player.character.isHyperSigmaBS.getValue() && player.currentMaverick == null)
 			{
-				renderAmmo(baseX, ref baseY, 61, 50, player.sigmaAmmo, player.weapon.getAmmoUsage(0));
+				renderAmmo(player, baseX, ref baseY, 61, 50, player.sigmaAmmo, player.weapon.getAmmoUsage(0));
 			}
 			else if (player.isMainPlayer && player.currentMaverick is BubbleCrab)
 			{
-				renderAmmo(baseX, ref baseY, 62, 51, player.currentMaverick.ammo, 8f);
+				renderAmmo(player, baseX, ref baseY, 62, 51, player.currentMaverick.ammo, 8f);
 			}
 			else
 			{

@@ -245,7 +245,13 @@ public class CharState
 			bool usedQCF = player.input.checkQCF(player, player.character.xDir, "shoot"); ;
 			bool usedDP = player.input.checkDragonPunch(player, player.character.xDir, "shoot"); ;
 
-			if (character.isAttacking()) {
+			if (character.charState is MegaCrushCharState
+				|| character.charState is GigaCrushCharState
+				|| character.charState is NovaStrikeState
+				|| character.charState is Hadouken
+				|| character.charState is Shoryuken
+				|| character.player.health <= 0
+			) {
 				return;
 			}
 

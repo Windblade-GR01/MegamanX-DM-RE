@@ -465,7 +465,11 @@ public class Helpers
 		}
 		catch (Exception ex4)
 		{
-			Logger.logException(ex4, isServer);
+			// LOGGER BEGIN ALWAYS FATAL FOR HDM REASONS.
+			Logger.LogFatalException(ex4);
+			System.Threading.Thread.Sleep(3000);
+			throw;
+			//Logger.logException(ex4, isServer);
 		}
 	}
 

@@ -28,6 +28,12 @@ public class Player
 	public Shader frozenCastleShader = Helpers.cloneShaderSafe("frozenCastle");
 	public Shader possessedShader = Helpers.cloneShaderSafe("possessed");
 
+	// Shaders outside character classs
+	public Shader speedDevilShader = Helpers.cloneShader("speedDevilTrail");
+	public Shader eatenShader = Helpers.cloneShaderSafe("wheelgEaten");
+	public Shader spnongeChargeShader = Helpers.cloneShaderSafe("wspongeCharge");
+	public Shader fadeBlackShader = Helpers.cloneShader("fadeBlack");
+
 	public Input input;
 
 	public Character character;

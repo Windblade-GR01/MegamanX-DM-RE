@@ -182,21 +182,29 @@ public class Anim : Actor
 	{
 		if (maverickFade && Global.shaders.ContainsKey("fadeBlack"))
 		{
-			if (fadeBlackShader == null)
-			{
-				fadeBlackShader = Helpers.cloneShader("fadeBlack");
+			if (fadeBlackShader == null && host != null) {
+				if (host is Character chara)
+					fadeBlackShader = chara.player.fadeBlackShader;
+				else if (host is Maverick mvrk)
+					fadeBlackShader = mvrk.player.fadeBlackShader;
+				else if (host is Hunter hntr)
+					fadeBlackShader = hntr.player.fadeBlackShader;
 			}
-			return new List<Shader> { fadeBlackShader };
+			if (fadeBlackShader != null) {
+				return new List<Shader> { fadeBlackShader };
+			}	
 		}
 		if (sprite.name.Contains("sigma2_viral_") && Global.shaders.ContainsKey("viralsigma"))
 		{
-			if (viralSigmaShader == null)
-			{
-				viralSigmaShader = Helpers.cloneShader("viralsigma");
+			if (viralSigmaShader == null && host != null) {
+				if (host is Character chara)
+					viralSigmaShader = chara.player.viralSigmaShader;
 			}
-			viralSigmaShader?.SetUniform("palette", 6);
-			viralSigmaShader?.SetUniform("paletteTexture", Global.textures["paletteViralSigma"]);
-			return new List<Shader> { viralSigmaShader };
+			if (viralSigmaShader != null) {
+				viralSigmaShader?.SetUniform("palette", 6);
+				viralSigmaShader?.SetUniform("paletteTexture", Global.textures["paletteViralSigma"]);
+				return new List<Shader> { viralSigmaShader };
+			}
 		}
 		return base.getShaders();
 	}

@@ -596,7 +596,7 @@ public class UpgradeArmorMenu : IMainMenu
 			{
 				specialText = "[D]: Gold Armor" + (mainPlayer.character.boughtGoldenArmorOnce ? "" : " (5 scrap)");
 			}*/
-			if (mainPlayer.hasUltimateArmor())
+			if (mainPlayer.hasUltimateArmor() && mainPlayer.isX)
 			{
 				specialText += "\n[C]: Take Off Ultimate Armor";
 			}

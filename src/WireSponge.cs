@@ -34,7 +34,7 @@ public class WireSponge : Maverick
 		awardWeaponId = WeaponIds.StrikeChain;
 		weakWeaponId = WeaponIds.SonicSlicer;
 		weakMaverickWeaponId = WeaponIds.OverdriveOstrich;
-		chargeShader = Helpers.cloneShaderSafe("wspongeCharge");
+		chargeShader = player.spnongeChargeShader;
 		netActorCreateId = NetActorCreateId.WireSponge;
 		netOwner = player;
 		if (sendRpc)

@@ -306,7 +306,7 @@ public class XtremeDash : Dash {
 			null, 0.25f,
 			character.xScale, character.yScale,
 			character.zIndex+1,
-			null,//character.getShadersArmor(),
+			null,//character.getShaders(),
 			character.angle.GetValueOrDefault(),
 			character,
 			false,
