@@ -127,8 +127,6 @@ public class Options
 
 	public bool smallBars;
 
-	public bool integerFullscreen;
-
 	private static Options _main;
 
 	public static Options main
