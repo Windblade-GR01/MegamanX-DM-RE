@@ -112,6 +112,10 @@ public class CharState
 		{
 			character.zoomOut();
 		}
+		if (invincible)
+		{
+			player.delaySubtank();
+		}
 	}
 
 	public virtual void onEnter(CharState oldState)
@@ -415,20 +419,22 @@ public class CharState
 			{
 				return;
 			}
-			if (player.isX && !character.isInvulnerableAttack() && character.chargedRollingShieldProj == null && !character.isInvisibleBS.getValue() && !Global.level.is1v1() && (player.hasAllItems() || player.scrap >= 3) && player.hasArmArmor(1) && player.hasBootsArmor(1) && player.hasHelmetArmor(1) && player.hasBodyArmor(1) && character.hadoukenCooldownTime == 0f && player.weapon is Buster && player.input.checkQCF(player, "shoot") && player.health >= player.maxHealth)
+			if (player.isX && character.hasHadoukenEquipped() && character.canUseFgMove() && player.input.checkQCF(player, "shoot"))
 			{
 				if (!player.hasAllItems())
 				{
 					player.scrap -= 3;
 				}
+				character.fgMoveAmmo = 0f;
 				character.changeState(new Hadouken(), forceChange: true);
 			}
-			else if (player.isX && !character.isInvulnerableAttack() && character.chargedRollingShieldProj == null && !character.isInvisibleBS.getValue() && !Global.level.is1v1() && (player.hasAllItems() || player.scrap >= 3) && player.hasArmArmor(2) && player.hasBootsArmor(2) && player.hasHelmetArmor(2) && player.hasBodyArmor(2) && character.shoryukenCooldownTime == 0f && player.weapon is Buster && player.input.checkDragonPunch(player, character.xDir, "shoot") && player.health >= player.maxHealth)
+			else if (player.isX && character.hasShoryukenEquipped() && character.canUseFgMove() && player.input.checkDragonPunch(player, character.xDir, "shoot"))
 			{
 				if (!player.hasAllItems())
 				{
 					player.scrap -= 3;
 				}
+				character.fgMoveAmmo = 0f;
 				character.changeState(new Shoryuken(character.isUnderwater()), forceChange: true);
 			}
 			else if (player.input.isPressed("jump", player) && character.canJump())
@@ -539,6 +545,28 @@ public class CharState
 				incY = -10f;
 			}
 			character.changeState(new LadderClimb(ladders[0].gameObject as Ladder, midX, incY));
+		}
+	}
+
+	public void clampViralSigmaPos()
+	{
+		float w = 25f;
+		float h = 35f;
+		if (character.pos.y < h)
+		{
+			Point lerpPos3 = Point.lerp(b: new Point(character.pos.x, h), a: character.pos, t: Global.spf * 10f);
+			character.changePos(lerpPos3);
+		}
+		if (character.pos.x < w)
+		{
+			Point lerpPos2 = Point.lerp(b: new Point(w, character.pos.y), a: character.pos, t: Global.spf * 10f);
+			character.changePos(lerpPos2);
+		}
+		float rightBounds = (float)Global.level.width - w;
+		if (character.pos.x > rightBounds)
+		{
+			Point lerpPos = Point.lerp(b: new Point(rightBounds, character.pos.y), a: character.pos, t: Global.spf * 10f);
+			character.changePos(lerpPos);
 		}
 	}
 }

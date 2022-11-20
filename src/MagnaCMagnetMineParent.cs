@@ -49,10 +49,6 @@ public class MagnaCMagnetMineParent : Actor
 
 	public void enableDamager(bool enable)
 	{
-		foreach (MagnaCMagnetMineProj piece in pieces)
-		{
-			piece.updateDamager(enable ? 4 : 0);
-		}
 	}
 
 	public override void update()

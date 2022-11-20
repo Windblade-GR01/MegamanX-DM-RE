@@ -35,7 +35,7 @@ public class WSpongeUpChainProj : Projectile
 		if (ownedByLocalPlayer)
 		{
 			CollideData hit = Global.level.checkCollisionActor(this, 0f, -1f);
-			if (hit?.gameObject is Wall wall && !wall.topWall && !reversed)
+			if (hit?.gameObject is Wall wall && !wall.topWall && !wall.isMoving && !reversed)
 			{
 				latched = true;
 				vel.y = 0f;

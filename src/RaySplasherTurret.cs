@@ -24,7 +24,7 @@ public class RaySplasherTurret : Actor, IDamagable
 
 	private float velY;
 
-	private Shader replaceColorShader;
+	private ShaderWrapper replaceColorShader;
 
 	public RaySplasherTurret(Point pos, Player player, int xDir, ushort netId, bool ownedByLocalPlayer, bool rpc = false)
 		: base("raysplasher_turret_start", pos, netId, ownedByLocalPlayer, dontAddToLevel: false)
@@ -34,9 +34,9 @@ public class RaySplasherTurret : Actor, IDamagable
 		base.xDir = xDir;
 		removeRenderEffect(RenderEffectType.BlueShadow);
 		removeRenderEffect(RenderEffectType.RedShadow);
-		try
+		replaceColorShader = Helpers.cloneShaderSafe("replacecolor");
+		if (replaceColorShader != null)
 		{
-			replaceColorShader = Helpers.cloneShader("replacecolor");
 			Vec4 origColor = new Vec4(0.03137255f, 0.03137255f, 0.03137255f, 0f);
 			if (player.isMainPlayer)
 			{
@@ -54,9 +54,6 @@ public class RaySplasherTurret : Actor, IDamagable
 				replaceColorShader.SetUniform("replaceColor", new Vec4(0f, 0f, 0.75f, 0.5f));
 			}
 		}
-		catch
-		{
-		}
 		netOwner = player;
 		netActorCreateId = NetActorCreateId.RaySplasherTurret;
 		if (rpc)
@@ -65,11 +62,11 @@ public class RaySplasherTurret : Actor, IDamagable
 		}
 	}
 
-	public override List<Shader> getShaders()
+	public override List<ShaderWrapper> getShaders()
 	{
 		if (replaceColorShader != null)
 		{
-			return new List<Shader> { replaceColorShader };
+			return new List<ShaderWrapper> { replaceColorShader };
 		}
 		return null;
 	}

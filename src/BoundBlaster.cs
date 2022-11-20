@@ -9,7 +9,7 @@ public class BoundBlaster : AxlWeapon
 	{
 		shootSounds = new List<string> { "boundBlaster", "boundBlaster", "boundBlaster", "movingWheel" };
 		rateOfFire = 0.15f;
-		index = 123;
+		index = 124;
 		weaponBarBaseIndex = 35;
 		weaponSlotIndex = 55;
 		killFeedIndex = 70;

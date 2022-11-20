@@ -55,12 +55,12 @@ public class MorphMothCocoon : Maverick
 			addRenderEffect(RenderEffectType.Shake);
 			addRenderEffect(RenderEffectType.Hit);
 		}
+		xScale = 1f + (float)scrapAbsorbed / 64f;
+		yScale = 1f + (float)scrapAbsorbed / 64f;
 		if (!ownedByLocalPlayer)
 		{
 			return;
 		}
-		xScale = 1f + (float)scrapAbsorbed / 64f;
-		yScale = 1f + (float)scrapAbsorbed / 64f;
 		scrapRegenTime += Global.spf;
 		if (scrapRegenTime > 0.5f)
 		{

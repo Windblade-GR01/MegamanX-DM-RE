@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 
 namespace MMXOnline;
 
@@ -134,6 +135,10 @@ public class InRideArmor : CharState
 		character.useGravity = false;
 		character.frameSpeed = 0f;
 		character.setGlobalColliderTrigger(boolValue: true);
+		if (base.player.weapons.FirstOrDefault((Weapon m) => m is MechMenuWeapon) is MechMenuWeapon mechWeapon)
+		{
+			mechWeapon.isMenuOpened = false;
+		}
 		if (character.isCharging() && !base.player.isVile)
 		{
 			character.stopCharge();

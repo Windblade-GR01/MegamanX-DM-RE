@@ -179,6 +179,10 @@ public class MaverickWeapon : Weapon
 		{
 			maverick.setHealth(lastHealth);
 			smd?.applySavedMaverickData(maverick, player.isPuppeteer());
+			if (player.isStriker() && !(maverick is MorphMothCocoon))
+			{
+				maverick.ammo = maverick.maxAmmo;
+			}
 			summonedOnce = true;
 		}
 		return maverick;
@@ -186,6 +190,10 @@ public class MaverickWeapon : Weapon
 
 	public bool canUseSubtank(SubTank subtank)
 	{
+		if (player.isTagTeam())
+		{
+			return false;
+		}
 		if (maverick != null)
 		{
 			return maverick.health < maverick.maxHealth;

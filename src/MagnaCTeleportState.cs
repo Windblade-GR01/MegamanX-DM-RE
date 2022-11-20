@@ -41,7 +41,7 @@ public class MagnaCTeleportState : MaverickState
 			{
 				dir.x = 1f;
 			}
-			float moveAmount = dir.x * 300f * Global.spf;
+			float moveAmount = dir.x * 200f * Global.spf;
 			if (dir.x != 0f)
 			{
 				clone.xDir = MathF.Round(dir.x);
@@ -111,7 +111,12 @@ public class MagnaCTeleportState : MaverickState
 				{
 					maverick.reverseGravity();
 				}
+				base.player.character.stopCamUpdate = true;
 				maverick.changePos(clone.pos);
+				if (base.player.isTagTeam())
+				{
+					Global.level.snapCamPos(base.player.character.getCamCenterPos());
+				}
 				maverick.xDir = clone.xDir;
 			}
 			maverick.playSound("magnacTeleportIn", forcePlay: false, sendRpc: true);
@@ -125,7 +130,15 @@ public class MagnaCTeleportState : MaverickState
 	public bool canChangePos()
 	{
 		float yDir = (inverted ? (-5) : 5);
-		return Global.level.checkCollisionActor(clone, 0f, yDir) != null;
+		if (Global.level.checkCollisionActor(clone, 0f, yDir) == null)
+		{
+			return false;
+		}
+		if (Global.level.getTriggerList(clone, 0f, yDir, null, typeof(KillZone)).Count > 0)
+		{
+			return false;
+		}
+		return true;
 	}
 
 	public override void onEnter(MaverickState oldState)
@@ -153,6 +166,7 @@ public class MagnaCTeleportState : MaverickState
 	{
 		base.onExit(newState);
 		maverick.useGravity = true;
+		(maverick as MagnaCentipede).teleportCooldown = 0.25f;
 		clone.destroySelf();
 	}
 }

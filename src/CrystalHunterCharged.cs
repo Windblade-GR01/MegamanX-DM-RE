@@ -8,7 +8,7 @@ public class CrystalHunterCharged : Actor
 
 	public Player owner;
 
-	public Shader timeSlowShader;
+	public ShaderWrapper timeSlowShader;
 
 	public const int radius = 120;
 
@@ -28,15 +28,9 @@ public class CrystalHunterCharged : Actor
 		useGravity = false;
 		this.owner = owner;
 		isSnails = overrideTime.HasValue;
-		try
+		if (Options.main.enablePostProcessing)
 		{
-			if (Options.main.enablePostProcessing)
-			{
-				timeSlowShader = Helpers.cloneShader("timeslow");
-			}
-		}
-		catch
-		{
+			timeSlowShader = Helpers.cloneShaderSafe("timeslow");
 		}
 		Global.level.chargedCrystalHunters.Add(this);
 		if (isSnails)

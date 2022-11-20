@@ -49,6 +49,8 @@ public class Options
 
 	public bool fullScreen;
 
+	public bool integerFullscreen;
+
 	public int? graphicsPreset;
 
 	public uint windowScale = 4u;

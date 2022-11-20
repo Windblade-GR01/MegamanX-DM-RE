@@ -1651,6 +1651,10 @@ public class Player
 		{
 			return false;
 		}
+		if (character.flag != null)
+		{
+			return false;
+		}
 		if (possessedTime > 0f)
 		{
 			return false;
@@ -1939,7 +1943,7 @@ public class Player
 			return;
 		}
 		Character obj = character;
-		if ((obj != null && obj.isCCImmuneHyperMode()) || (character != null && character.rideArmor != null && character.charState is InRideArmor && character.rideArmor.raNum == 4) || (isX && hasUltimateArmor()) || (isX && hasAnyChip() && !hasGoldenArmor()) || Global.level.is1v1())
+		if ((obj != null && obj.isCCImmuneHyperMode()) || (character != null && character.rideArmor != null && character.charState is InRideArmor && character.rideArmor.raNum == 4) || (isX && hasUltimateArmor()) || Global.level.is1v1())
 		{
 			return;
 		}
@@ -2068,7 +2072,7 @@ public class Player
 			foreach (Player player in Global.level.players)
 			{
 				Character obj = player.character;
-				if (obj != null && obj.isHyperSigmaBS.getValue() && player.character.pos.distanceTo(deathPos) < 298f)
+				if (obj != null && obj.isHyperSigmaBS.getValue() && player.isSigma1() && player.character.pos.distanceTo(deathPos) < 298f)
 				{
 					return false;
 				}
@@ -3077,6 +3081,14 @@ public class Player
 			index = 0;
 		}
 		return index;
+	}
+
+	public void delaySubtank()
+	{
+		if (isMainPlayer)
+		{
+			UpgradeMenu.subtankDelay = 2f;
+		}
 	}
 
 	public void changeWeaponControls()

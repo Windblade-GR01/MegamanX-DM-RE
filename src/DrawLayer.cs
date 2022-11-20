@@ -17,7 +17,7 @@ public class DrawLayer : Transformable, Drawable
 			if (oneOff.shaders != null && oneOff.shaders.Count == 1)
 			{
 				RenderStates renderStates2 = new RenderStates(states);
-				renderStates2.Shader = oneOff.shaders[0];
+				renderStates2.Shader = oneOff.shaders[0].getShader();
 				target.Draw(oneOff.drawable, renderStates2);
 			}
 			else if (oneOff.shaders != null && oneOff.shaders.Count > 1)
@@ -35,7 +35,7 @@ public class DrawLayer : Transformable, Drawable
 					sprite.Origin = new Vector2f(0f, 0f);
 					sprite.Scale = new Vector2f(1f, 1f);
 					sprite.Rotation = 0f;
-					renderStates.Shader = oneOff.shaders[0];
+					renderStates.Shader = oneOff.shaders[0].getShader();
 					Global.renderTexture.Draw(sprite, renderStates);
 					SFML.Graphics.Sprite sprite2 = new SFML.Graphics.Sprite(Global.renderTexture.Texture);
 					sprite2.Position = originalPosition;
@@ -43,7 +43,7 @@ public class DrawLayer : Transformable, Drawable
 					sprite2.Scale = originalScale;
 					sprite2.Rotation = originalRotation;
 					renderStates = new RenderStates(states);
-					renderStates.Shader = oneOff.shaders[1];
+					renderStates.Shader = oneOff.shaders[1].getShader();
 					target.Draw(sprite2, renderStates);
 				}
 			}

@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using SFML.Graphics;
 
 namespace MMXOnline;
 
@@ -27,9 +26,9 @@ public class Anim : Actor
 
 	public bool grow;
 
-	public Shader fadeBlackShader;
+	public ShaderWrapper fadeBlackShader;
 
-	public Shader viralSigmaShader;
+	public ShaderWrapper viralSigmaShader;
 
 	public Anim(Point pos, string spriteName, int xDir, ushort? netId, bool destroyOnEnd, bool sendRpc = false, bool ownedByLocalPlayer = true, Actor host = null)
 		: base(spriteName, new Point(pos.x, pos.y), netId, ownedByLocalPlayer, dontAddToLevel: true)
@@ -178,25 +177,26 @@ public class Anim : Actor
 		}
 	}
 
-	public override List<Shader> getShaders()
+	public override List<ShaderWrapper> getShaders()
 	{
-		if (maverickFade && Global.shaders.ContainsKey("fadeBlack"))
+		if (maverickFade && Global.shaderWrappers.ContainsKey("fadeBlack"))
 		{
 			if (fadeBlackShader == null)
 			{
-				fadeBlackShader = Helpers.cloneShader("fadeBlack");
+				fadeBlackShader = new ShaderWrapper("fadeBlack");
+				fadeBlackShader.SetUniform("alpha", 1f);
 			}
-			return new List<Shader> { fadeBlackShader };
+			return new List<ShaderWrapper> { fadeBlackShader };
 		}
-		if (sprite.name.Contains("sigma2_viral_") && Global.shaders.ContainsKey("viralsigma"))
+		if (sprite.name.Contains("sigma2_viral_") && Global.shaderWrappers.ContainsKey("viralsigma"))
 		{
 			if (viralSigmaShader == null)
 			{
-				viralSigmaShader = Helpers.cloneShader("viralsigma");
+				viralSigmaShader = new ShaderWrapper("viralsigma");
 			}
 			viralSigmaShader?.SetUniform("palette", 6);
 			viralSigmaShader?.SetUniform("paletteTexture", Global.textures["paletteViralSigma"]);
-			return new List<Shader> { viralSigmaShader };
+			return new List<ShaderWrapper> { viralSigmaShader };
 		}
 		return base.getShaders();
 	}

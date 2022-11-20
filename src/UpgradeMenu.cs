@@ -22,7 +22,9 @@ public class UpgradeMenu : IMainMenu
 
 	public bool isFillingSubtank;
 
-	public static float subtankDelay = 1f;
+	public static float subtankDelay = 0f;
+
+	public const float maxSubtankDelay = 2f;
 
 	public List<Point> optionPositions = new List<Point>();
 
@@ -156,15 +158,6 @@ public class UpgradeMenu : IMainMenu
 					Global.playSound("upgrade");
 					mainPlayer.maxHealth += mainPlayer.getHeartTankModifier();
 					mainPlayer.character?.addHealth(mainPlayer.getHeartTankModifier());
-					if (mainPlayer.isVile && mainPlayer.character?.vileStartRideArmor != null)
-					{
-						mainPlayer.character.vileStartRideArmor.addHealth(mainPlayer.getHeartTankModifier());
-					}
-					else if (mainPlayer.isSigma && mainPlayer.currentMaverick != null)
-					{
-						mainPlayer.currentMaverick.addHealth(mainPlayer.getHeartTankModifier(), fillSubtank: false);
-						mainPlayer.currentMaverick.maxHealth += mainPlayer.getHeartTankModifier();
-					}
 				}
 			}
 			else
@@ -268,7 +261,7 @@ public class UpgradeMenu : IMainMenu
 				{
 					if (canUseSubtank)
 					{
-						GameMode.drawWeaponSlotCooldown(optionPos.x + 7f, optionPos.y + 4f, subtankDelay);
+						GameMode.drawWeaponSlotCooldown(optionPos.x + 7f, optionPos.y + 4f, subtankDelay / 2f);
 					}
 					else
 					{
@@ -328,7 +321,7 @@ public class UpgradeMenu : IMainMenu
 		{
 			Helpers.drawTextStd(TCat.BotHelp, "Left/Right: Change Heal Target", Global.halfScreenW, 202f, Alignment.Center, outline: true, 16u);
 		}
-		UpgradeArmorMenu.drawHyperArmorUpgrades(mainPlayer);
+		UpgradeArmorMenu.drawHyperArmorUpgrades(mainPlayer, 20);
 		Helpers.drawTextStd(TCat.BotHelp, "Up/Down: Select Item", Global.halfScreenW, 208f, Alignment.Center, outline: true, 16u);
 		Helpers.drawTextStd(TCat.BotHelp, "[X]: Buy/Use, [Z]: Back", Global.halfScreenW, 214f, Alignment.Center, outline: true, 16u);
 	}

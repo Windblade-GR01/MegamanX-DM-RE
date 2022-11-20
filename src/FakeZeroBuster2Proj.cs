@@ -7,6 +7,7 @@ public class FakeZeroBuster2Proj : Projectile
 	{
 		projId = 314;
 		maxTime = 0.75f;
+		reflectable = true;
 		if (rpc)
 		{
 			rpcCreate(pos, player, netProjId, xDir);

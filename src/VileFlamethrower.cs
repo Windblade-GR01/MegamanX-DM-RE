@@ -16,7 +16,7 @@ public class VileFlamethrower : Weapon
 	public VileFlamethrower(VileFlamethrowerType vileFlamethrowerType)
 	{
 		rateOfFire = 1f;
-		index = 114;
+		index = 115;
 		type = (int)vileFlamethrowerType;
 		switch (vileFlamethrowerType)
 		{

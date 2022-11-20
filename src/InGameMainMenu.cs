@@ -26,6 +26,10 @@ public class InGameMainMenu : IMainMenu
 
 	public void update()
 	{
+		if (!mainPlayer.canUpgradeXArmor())
+		{
+			UpgradeMenu.onUpgradeMenu = true;
+		}
 		Helpers.menuUpDown(ref selectY, 0, 6);
 		if (Global.input.isPressedMenu("menuselectprimary"))
 		{

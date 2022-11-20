@@ -317,9 +317,19 @@ public class Maverick : Actor, IDamagable
 		if (player.isStriker())
 		{
 			strikerTime += Global.spf;
-			if (strikerTime > 3f && !(state is MExit))
+			if (strikerTime > 3f)
 			{
-				changeState(new MExit(pos, isRecall: true));
+				if (this is WireSponge)
+				{
+					if (state is MIdle)
+					{
+						changeState(new MExit(pos, isRecall: true));
+					}
+				}
+				else if (!(state is MExit))
+				{
+					changeState(new MExit(pos, isRecall: true));
+				}
 			}
 		}
 		state.update();
@@ -426,8 +436,9 @@ public class Maverick : Actor, IDamagable
 		input.keyHeld.Clear();
 		Helpers.decrementTime(ref aiCooldown);
 		bool isSummonerCocoon = player.isSummoner() && this is MorphMothCocoon;
+		bool isStrikerCocoon = player.isStriker() && this is MorphMothCocoon;
 		MorphMothCocoon mmc = this as MorphMothCocoon;
-		if (!isSummonerCocoon)
+		if (!isSummonerCocoon && !isStrikerCocoon)
 		{
 			target = Global.level.getClosestTarget(base.colliderCenterPos, player.alliance, checkWalls: true, null, isRequesterAI: true);
 		}
@@ -709,6 +720,7 @@ public class Maverick : Actor, IDamagable
 		}
 		if (ownedByLocalPlayer && damage > 0f && owner != null)
 		{
+			netOwner.delaySubtank();
 			addDamageTextHelper(owner, damage, maxHealth, sendRpc: true);
 		}
 		if (health <= 0f && ownedByLocalPlayer)
@@ -924,7 +936,7 @@ public class Maverick : Actor, IDamagable
 		{
 			return true;
 		}
-		if ((weaponId == WeaponIds.SilkShot || projId == ProjIds.MorphMCScrap) && this is MagnaCentipede ms)
+		if ((weaponId == WeaponIds.SilkShot || projId == ProjIds.MorphMCScrap || projId == ProjIds.MorphMBeam) && this is MagnaCentipede ms)
 		{
 			if (ownedByLocalPlayer && !ms.noTail)
 			{

@@ -794,7 +794,8 @@ internal class Program
 			}
 			try
 			{
-				Global.shaders[shaderName] = Helpers.cloneShader(shaderName);
+				Global.shaders[shaderName] = Helpers.createShader(shaderName);
+				Global.shaderWrappers[shaderName] = new ShaderWrapper(shaderName);
 			}
 			catch (Exception ex)
 			{

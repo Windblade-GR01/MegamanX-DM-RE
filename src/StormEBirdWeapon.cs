@@ -4,7 +4,7 @@ public class StormEBirdWeapon : Weapon
 {
 	public StormEBirdWeapon()
 	{
-		index = 160;
+		index = 161;
 		killFeedIndex = 99;
 	}
 }

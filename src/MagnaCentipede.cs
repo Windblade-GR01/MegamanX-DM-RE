@@ -25,6 +25,8 @@ public class MagnaCentipede : Maverick
 		: base(player, pos, destPos, xDir, netId, ownedByLocalPlayer)
 	{
 		stateCooldowns.Add(typeof(MagnaCShootState), new MaverickStateCooldown(isGlobal: false, startOnEnter: true, 0.5f));
+		stateCooldowns.Add(typeof(MagnaCMagnetPullState), new MaverickStateCooldown(isGlobal: true, startOnEnter: false, 2f));
+		stateCooldowns.Add(typeof(MagnaCDrainState), new MaverickStateCooldown(isGlobal: true, startOnEnter: false, 2f));
 		weapon = getWeapon();
 		awardWeaponId = WeaponIds.MagnetMine;
 		weakWeaponId = WeaponIds.SilkShot;

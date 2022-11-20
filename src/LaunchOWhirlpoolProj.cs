@@ -34,7 +34,7 @@ public class LaunchOWhirlpoolProj : Projectile
 			{
 				modifier = 2f;
 			}
-			if (!chr.isCCImmuneHyperMode() && !chr.charState.immuneToWind)
+			if (!chr.isImmuneToKnockback())
 			{
 				float xMoveVel = MathF.Sign(pos.x - chr.pos.x);
 				chr.move(new Point(xMoveVel * 100f * modifier, 0f));

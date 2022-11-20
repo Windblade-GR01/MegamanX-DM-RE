@@ -225,4 +225,13 @@ public class GravityWellProj : Projectile
 	public void heal(float healAmount, bool allowStacking = true)
 	{
 	}
+
+	public bool isInvincible(Player attacker, int? projId)
+	{
+		return false;
+	}
+
+	public void heal(Player healer, float healAmount, bool allowStacking = true, bool drawHealText = false)
+	{
+	}
 }

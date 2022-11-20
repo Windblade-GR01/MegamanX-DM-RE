@@ -2,7 +2,7 @@ namespace MMXOnline;
 
 public class BCrabSummonCrabProj : Projectile, IDamagable
 {
-	private float health = 3f;
+	private float health = 2f;
 
 	private int? moveDirOnce;
 

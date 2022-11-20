@@ -12,11 +12,13 @@ public class OverdriveOstrich : Maverick
 
 	public int lastDirX;
 
-	public float dustSpeed => 350f;
+	public float crystalizeCooldown;
 
-	public float skidSpeed => 350f;
+	public float dustSpeed => 300f;
 
-	public float damageSpeed => 300f;
+	public float skidSpeed => 300f;
+
+	public float damageSpeed => 299f;
 
 	public float wallSkidSpeed => 300f;
 
@@ -29,7 +31,7 @@ public class OverdriveOstrich : Maverick
 		: base(player, pos, destPos, xDir, netId, ownedByLocalPlayer)
 	{
 		stateCooldowns.Add(typeof(OverdriveOShootState), new MaverickStateCooldown(isGlobal: false, startOnEnter: true, 0.75f));
-		stateCooldowns.Add(typeof(OverdriveOShoot2State), new MaverickStateCooldown(isGlobal: false, startOnEnter: true, 1.5f));
+		stateCooldowns.Add(typeof(OverdriveOShoot2State), new MaverickStateCooldown(isGlobal: false, startOnEnter: true, 2f));
 		weapon = getWeapon();
 		awardWeaponId = WeaponIds.SonicSlicer;
 		weakWeaponId = WeaponIds.CrystalHunter;
@@ -49,6 +51,7 @@ public class OverdriveOstrich : Maverick
 		{
 			return;
 		}
+		Helpers.decrementTime(ref crystalizeCooldown);
 		if (lastDirX != xDir)
 		{
 			accSpeed = 0f;
@@ -59,9 +62,9 @@ public class OverdriveOstrich : Maverick
 		{
 			dashDist += accSpeed * Global.spf;
 			accSpeed += Global.spf * 800f;
-			if (accSpeed > 350f)
+			if (accSpeed > 300f)
 			{
-				accSpeed = 350f;
+				accSpeed = 300f;
 			}
 		}
 		else if (!(state is MJumpStart) && !(state is MJump) && !(state is MFall) && !(state is MLand) && !(state is OverdriveOSkidState) && !(state is OverdriveOJumpKickState) && !(state is OverdriveOShootState) && !(state is OverdriveOShoot2State))
@@ -159,11 +162,11 @@ public class OverdriveOstrich : Maverick
 	{
 		if (sprite.name.Contains("skip"))
 		{
-			return new GenericMeleeProj(weapon, centerPoint, ProjIds.OverdriveOMelee, player, 4f, 26, 1f);
+			return new GenericMeleeProj(weapon, centerPoint, ProjIds.OverdriveOMelee, player, 3f, 26, 1f);
 		}
-		if (sprite.name.EndsWith("_run") && MathF.Abs(deltaPos.x) > damageSpeed * Global.spf)
+		if (sprite.name.EndsWith("_run") && MathF.Abs(deltaPos.x) >= damageSpeed * Global.spf)
 		{
-			return new GenericMeleeProj(weapon, centerPoint, ProjIds.OverdriveOMelee, player, 4f, 26, 1f);
+			return new GenericMeleeProj(weapon, centerPoint, ProjIds.OverdriveOMelee, player, 2f, 13, 1f);
 		}
 		return null;
 	}
@@ -174,7 +177,7 @@ public class OverdriveOstrich : Maverick
 		{
 			if (MathF.Abs(deltaPos.x) >= damageSpeed * Global.spf)
 			{
-				proj.damager.damage = 4f;
+				proj.damager.damage = 2f;
 			}
 			else
 			{

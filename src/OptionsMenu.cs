@@ -17,7 +17,7 @@ public class OptionsMenu : IMainMenu
 
 	public const uint fontSize = 20u;
 
-	public const int presetYPos = 5;
+	public const int presetYPos = 6;
 
 	public int frames;
 
@@ -49,6 +49,8 @@ public class OptionsMenu : IMainMenu
 
 	private int oldParticleQuality;
 
+	public bool oldIntegerFullscreen;
+
 	public string helpText = "";
 
 	public OptionsMenu(IMainMenu mainMenu, bool inGame, int? charNum, bool isGraphics)
@@ -57,6 +59,7 @@ public class OptionsMenu : IMainMenu
 		previous = mainMenu;
 		this.inGame = inGame;
 		this.isGraphics = isGraphics;
+		oldIntegerFullscreen = Options.main.integerFullscreen;
 		oldFullscreen = Options.main.fullScreen;
 		oldWindowScale = Options.main.windowScale;
 		oldDisableShaders = Options.main.disableShaders;
@@ -92,12 +95,12 @@ public class OptionsMenu : IMainMenu
 					}
 				}, delegate(Point pos, int index)
 				{
-					string textStr47 = "FULLSCREEN: " + (Options.main.fullScreen ? "Yes" : "No");
-					float x47 = pos.x;
-					float y47 = pos.y;
-					Color? color11 = optionsMenu.getColor();
-					bool selected47 = optionsMenu.selectedArrowPosY == index;
-					Helpers.drawTextStd(TCat.Option, textStr47, x47, y47, Alignment.Left, outline: true, 20u, color11, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected47, isWorldPos: false, 26);
+					string textStr48 = "FULLSCREEN: " + (Options.main.fullScreen ? "Yes" : "No");
+					float x48 = pos.x;
+					float y48 = pos.y;
+					Color? color12 = optionsMenu.getColor();
+					bool selected48 = optionsMenu.selectedArrowPosY == index;
+					Helpers.drawTextStd(TCat.Option, textStr48, x48, y48, Alignment.Left, outline: true, 20u, color12, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected48, isWorldPos: false, 26);
 				}, "Set to Yes to make the game render fullscreen."),
 				new MenuOption(30, startY, delegate
 				{
@@ -114,12 +117,12 @@ public class OptionsMenu : IMainMenu
 					}
 				}, delegate(Point pos, int index)
 				{
-					string textStr46 = "WINDOWED RESOLUTION: " + optionsMenu.getWindowedResolution();
-					float x46 = pos.x;
-					float y46 = pos.y;
-					Color? color10 = optionsMenu.getColor();
-					bool selected46 = optionsMenu.selectedArrowPosY == index;
-					Helpers.drawTextStd(TCat.Option, textStr46, x46, y46, Alignment.Left, outline: true, 20u, color10, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected46, isWorldPos: false, 26);
+					string textStr47 = "WINDOWED RESOLUTION: " + optionsMenu.getWindowedResolution();
+					float x47 = pos.x;
+					float y47 = pos.y;
+					Color? color11 = optionsMenu.getColor();
+					bool selected47 = optionsMenu.selectedArrowPosY == index;
+					Helpers.drawTextStd(TCat.Option, textStr47, x47, y47, Alignment.Left, outline: true, 20u, color11, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected47, isWorldPos: false, 26);
 				}, "Change the windowed resolution of the game."),
 				new MenuOption(30, startY, delegate
 				{
@@ -133,11 +136,11 @@ public class OptionsMenu : IMainMenu
 					}
 				}, delegate(Point pos, int index)
 				{
-					string textStr45 = "SHOW FPS: " + Helpers.boolYesNo(Options.main.showFPS);
-					float x45 = pos.x;
-					float y45 = pos.y;
-					bool selected45 = optionsMenu.selectedArrowPosY == index;
-					Helpers.drawTextStd(TCat.Option, textStr45, x45, y45, Alignment.Left, outline: true, 20u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected45, isWorldPos: false, 26);
+					string textStr46 = "SHOW FPS: " + Helpers.boolYesNo(Options.main.showFPS);
+					float x46 = pos.x;
+					float y46 = pos.y;
+					bool selected46 = optionsMenu.selectedArrowPosY == index;
+					Helpers.drawTextStd(TCat.Option, textStr46, x46, y46, Alignment.Left, outline: true, 20u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected46, isWorldPos: false, 26);
 				}, "Show the frames per second (FPS) in the bottom right."),
 				new MenuOption(30, startY, delegate
 				{
@@ -162,12 +165,12 @@ public class OptionsMenu : IMainMenu
 					}
 				}, delegate(Point pos, int index)
 				{
-					string textStr44 = "MAX FPS: " + Options.main.maxFPS;
-					float x44 = pos.x;
-					float y44 = pos.y;
-					Color? color9 = optionsMenu.getColor();
-					bool selected44 = optionsMenu.selectedArrowPosY == index;
-					Helpers.drawTextStd(TCat.Option, textStr44, x44, y44, Alignment.Left, outline: true, 20u, color9, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected44, isWorldPos: false, 26);
+					string textStr45 = "MAX FPS: " + Options.main.maxFPS;
+					float x45 = pos.x;
+					float y45 = pos.y;
+					Color? color10 = optionsMenu.getColor();
+					bool selected45 = optionsMenu.selectedArrowPosY == index;
+					Helpers.drawTextStd(TCat.Option, textStr45, x45, y45, Alignment.Left, outline: true, 20u, color10, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected45, isWorldPos: false, 26);
 				}, "Controls the max framerate the game can run.\nLower values are more choppy but use less CPU."),
 				new MenuOption(30, startY, delegate
 				{
@@ -177,13 +180,28 @@ public class OptionsMenu : IMainMenu
 					}
 				}, delegate(Point pos, int index)
 				{
-					string textStr43 = "USE OPTIMIZED ASSETS: " + Helpers.boolYesNo(Options.main.useOptimizedAssets);
+					string textStr44 = "USE OPTIMIZED ASSETS: " + Helpers.boolYesNo(Options.main.useOptimizedAssets);
+					float x44 = pos.x;
+					float y44 = pos.y;
+					Color? color9 = optionsMenu.getColor();
+					bool selected44 = optionsMenu.selectedArrowPosY == index;
+					Helpers.drawTextStd(TCat.Option, textStr44, x44, y44, Alignment.Left, outline: true, 20u, color9, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected44, isWorldPos: false, 26);
+				}, "Set to Yes to use optimized assets.\nThis can result in better performance."),
+				new MenuOption(30, startY, delegate
+				{
+					if (!inGame)
+					{
+						Helpers.menuLeftRightBool(ref Options.main.integerFullscreen);
+					}
+				}, delegate(Point pos, int index)
+				{
+					string textStr43 = "FULLSCREEN ROUNDING: " + Helpers.boolYesNo(Options.main.integerFullscreen);
 					float x43 = pos.x;
 					float y43 = pos.y;
 					Color? color8 = optionsMenu.getColor();
 					bool selected43 = optionsMenu.selectedArrowPosY == index;
 					Helpers.drawTextStd(TCat.Option, textStr43, x43, y43, Alignment.Left, outline: true, 20u, color8, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected43, isWorldPos: false, 26);
-				}, "Set to Yes to use optimized assets.\nThis can result in better performance."),
+				}, "Set to Yes to round down fullscreen pixels to the nearest integer.\nReduces distortion on lower resolution monitors."),
 				new MenuOption(30, startY, delegate
 				{
 					if (!inGame)
@@ -990,7 +1008,7 @@ public class OptionsMenu : IMainMenu
 				selectedArrowPosY = menuOptions.Count - 1;
 				if (isGraphics && Options.main.graphicsPreset < 3)
 				{
-					selectedArrowPosY = 5;
+					selectedArrowPosY = 6;
 				}
 			}
 			Global.playSound("menu");
@@ -1002,7 +1020,7 @@ public class OptionsMenu : IMainMenu
 			{
 				selectedArrowPosY = 0;
 			}
-			if (isGraphics && Options.main.graphicsPreset < 3 && selectedArrowPosY > 5)
+			if (isGraphics && Options.main.graphicsPreset < 3 && selectedArrowPosY > 6)
 			{
 				selectedArrowPosY = 0;
 			}
@@ -1025,7 +1043,7 @@ public class OptionsMenu : IMainMenu
 			return;
 		}
 		Options.main.saveToFile();
-		if (oldFullscreen != Options.main.fullScreen || oldWindowScale != Options.main.windowScale || oldMaxFPS != Options.main.maxFPS || oldDisableShaders != Options.main.disableShaders || oldEnablePostprocessing != Options.main.enablePostProcessing || oldUseOptimizedAssets != Options.main.useOptimizedAssets || oldParticleQuality != Options.main.particleQuality)
+		if (oldFullscreen != Options.main.fullScreen || oldWindowScale != Options.main.windowScale || oldMaxFPS != Options.main.maxFPS || oldDisableShaders != Options.main.disableShaders || oldEnablePostprocessing != Options.main.enablePostProcessing || oldUseOptimizedAssets != Options.main.useOptimizedAssets || oldParticleQuality != Options.main.particleQuality || oldIntegerFullscreen != Options.main.integerFullscreen)
 		{
 			Menu.change(new ErrorMenu(new string[2] { "Note: options were changed that", "require restart to apply." }, previous));
 		}
@@ -1067,7 +1085,7 @@ public class OptionsMenu : IMainMenu
 	public void render()
 	{
 		float cursorPos = 20f;
-		if (isGraphics && selectedArrowPosY > 5)
+		if (isGraphics && selectedArrowPosY > 6)
 		{
 			cursorPos = 32f;
 		}

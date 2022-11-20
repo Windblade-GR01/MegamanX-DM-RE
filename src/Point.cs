@@ -203,9 +203,9 @@ public struct Point
 		return false;
 	}
 
-	public bool isCloseToZero()
+	public bool isCloseToZero(float epsilon = 0.1f)
 	{
-		return magnitude < 0.1f;
+		return magnitude < epsilon;
 	}
 
 	public Point subtract(Point other)

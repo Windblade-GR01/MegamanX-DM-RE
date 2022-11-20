@@ -13,7 +13,7 @@ public class ViralSigmaBeamProj : Projectile
 	private float explosionTime;
 
 	public ViralSigmaBeamProj(Weapon weapon, Point pos, Player player, ushort netProjId, bool rpc = false)
-		: base(weapon, pos, 1, 0f, 1f, player, "empty", 26, 0.1f, netProjId, player.ownedByLocalPlayer)
+		: base(weapon, pos, 1, 0f, 1f, player, "empty", 26, 0.15f, netProjId, player.ownedByLocalPlayer)
 	{
 		projId = 264;
 		destroyOnHit = false;

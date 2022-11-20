@@ -528,7 +528,7 @@ public class SelectAxlWeaponMenu : IMainMenu
 					}
 					if (selectedWeaponIndices[0] == 5)
 					{
-						description = "Can headshot.";
+						description = "Can headshot, but 1/2 damage on body.";
 					}
 					if (selectedWeaponIndices[0] == 6)
 					{

@@ -111,7 +111,7 @@ public class SpinWheelProj : Projectile
 			return;
 		}
 		lastHitTime = 0.2f;
-		if (damagable is Character chr && chr.ownedByLocalPlayer && !chr.isCCImmuneHyperMode())
+		if (damagable is Character chr && chr.ownedByLocalPlayer && !chr.isImmuneToKnockback())
 		{
 			chr.vel = Point.lerp(chr.vel, Point.zero, Global.spf * 10f);
 			chr.slowdownTime = 0.25f;

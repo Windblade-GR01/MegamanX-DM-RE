@@ -1671,7 +1671,7 @@ public class Level
 		{
 			return false;
 		}
-		if (actor is Projectile || actor is Character || actor is Anim || actor is RideArmor)
+		if (actor is Projectile || actor is Character || actor is Anim || actor is RideArmor || actor is OverdriveOstrich)
 		{
 			foreach (CrystalHunterCharged cch in chargedCrystalHunters)
 			{
@@ -1693,11 +1693,20 @@ public class Level
 						continue;
 					}
 				}
-				if ((!(go is RideArmor mech) || mech.player == null || mech.player.alliance != cch.owner.alliance) && cch.pos.distanceTo(actor.colliderCenterPos) < 120f)
+				if (go is RideArmor mech && mech.player != null && mech.player.alliance == cch.owner.alliance)
+				{
+					continue;
+				}
+				OverdriveOstrich oo = actor as OverdriveOstrich;
+				if ((oo == null || oo.player == null || oo.player.alliance != cch.owner.alliance) && cch.pos.distanceTo(actor.colliderCenterPos) < 120f)
 				{
 					if (cch.isSnails)
 					{
 						slowType = 2;
+					}
+					if (oo != null && oo.ownedByLocalPlayer && !(oo.state is OverdriveOCrystalizedState) && oo.crystalizeCooldown == 0f)
+					{
+						oo.changeState(new OverdriveOCrystalizedState());
 					}
 					return true;
 				}
@@ -1808,17 +1817,17 @@ public class Level
 			SFML.Graphics.Sprite screenSprite = new SFML.Graphics.Sprite(srt.Texture);
 			screenSprite.Position = new Vector2f(camX, camY);
 			Global.window.SetView(Global.view);
-			if (Global.shaders.ContainsKey("timeslow"))
+			if (Global.shaderWrappers.ContainsKey("timeslow"))
 			{
 				if (chargedCrystalHunters.Count == 1)
 				{
-					Global.window.Draw(screenSprite, new RenderStates(chargedCrystalHunters[0].timeSlowShader));
+					Global.window.Draw(screenSprite, new RenderStates(chargedCrystalHunters[0].timeSlowShader.getShader()));
 				}
 				else if (chargedCrystalHunters.Count > 1)
 				{
 					RenderTexture prevRT = Global.srtBuffer2;
 					RenderTexture currentRT = Global.srtBuffer1;
-					List<Shader> shaders = chargedCrystalHunters.Select((CrystalHunterCharged c) => c.timeSlowShader).ToList();
+					List<ShaderWrapper> shaders = chargedCrystalHunters.Select((CrystalHunterCharged c) => c.timeSlowShader).ToList();
 					for (int k = 0; k < shaders.Count; k++)
 					{
 						prevRT = ((k % 2 == 1) ? Global.srtBuffer1 : Global.srtBuffer2);
@@ -1826,7 +1835,7 @@ public class Level
 						SFML.Graphics.Sprite bufferSprite = ((k == 0) ? new SFML.Graphics.Sprite(srt.Texture) : new SFML.Graphics.Sprite(prevRT.Texture));
 						currentRT.Clear(new Color(0, 0, 0, 0));
 						currentRT.Display();
-						RenderStates renderStates = new RenderStates(shaders[k]);
+						RenderStates renderStates = new RenderStates(shaders[k].getShader());
 						currentRT.Draw(bufferSprite, renderStates);
 					}
 					SFML.Graphics.Sprite sprite2 = new SFML.Graphics.Sprite(currentRT.Texture);

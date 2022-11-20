@@ -41,7 +41,12 @@ public class BoomerKTeleportState : MaverickState
 			isInvisible = false;
 			if (canChangePos())
 			{
+				base.player.character.stopCamUpdate = true;
 				maverick.changePos(clone.pos);
+				if (base.player.isTagTeam())
+				{
+					Global.level.snapCamPos(base.player.character.getCamCenterPos());
+				}
 			}
 			clone.destroySelf();
 			clone = null;
@@ -134,6 +139,14 @@ public class BoomerKTeleportState : MaverickState
 
 	public bool canChangePos()
 	{
-		return Global.level.checkCollisionActor(clone, 0f, 5f) != null;
+		if (Global.level.checkCollisionActor(clone, 0f, 5f) == null)
+		{
+			return false;
+		}
+		if (Global.level.getTriggerList(clone, 0f, 5f, null, typeof(KillZone)).Count > 0)
+		{
+			return false;
+		}
+		return true;
 	}
 }

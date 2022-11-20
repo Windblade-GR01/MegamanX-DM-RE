@@ -287,6 +287,10 @@ public class Mechaniloid : Actor, IDamagable
 	public override List<Projectile> getGlobalProjs(List<int> currentProjIds)
 	{
 		List<Projectile> retProjs = new List<Projectile>();
+		if (base.collider == null || weapon == null)
+		{
+			return retProjs;
+		}
 		if (!currentProjIds.Contains((int)weapon.projId))
 		{
 			Point centerPoint = base.collider.shape.getRect().center();
@@ -303,7 +307,7 @@ public class Mechaniloid : Actor, IDamagable
 		Projectile proj = null;
 		if (sprite.name == "sigma2_hopper_attack")
 		{
-			proj = new GenericMeleeProj(weapon, centerPoint, ProjIds.Sigma2HopperDrill, netOwner, 1f, 26, 0.1f);
+			proj = new GenericMeleeProj(weapon, centerPoint, ProjIds.Sigma2HopperDrill, netOwner, 1f, 26, 0.15f);
 			proj.netcodeOverride = NetcodeModel.FavorDefender;
 		}
 		return proj;

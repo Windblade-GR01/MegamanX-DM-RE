@@ -10,7 +10,7 @@ public class MorphMBeamProj : Projectile
 	public Point endPos;
 
 	public MorphMBeamProj(Weapon weapon, Point pos, Point endPos, int xDir, Player player, ushort netProjId, bool rpc = false)
-		: base(weapon, pos, xDir, 0f, 6f, player, "morphm_beam", 26, 0.5f, netProjId, player.ownedByLocalPlayer)
+		: base(weapon, pos, xDir, 0f, 5f, player, "morphm_beam", 26, 0.5f, netProjId, player.ownedByLocalPlayer)
 	{
 		projId = 295;
 		maxTime = 0.33f;
@@ -20,6 +20,15 @@ public class MorphMBeamProj : Projectile
 		{
 			endPos = hit.getHitPointSafe();
 		}
+		setEndPos(endPos);
+		if (rpc)
+		{
+			rpcCreate(pos, player, netProjId, xDir);
+		}
+	}
+
+	public void setEndPos(Point endPos)
+	{
 		this.endPos = endPos;
 		float ang = pos.directionToNorm(endPos).angle;
 		List<Point> points = new List<Point>();
@@ -42,10 +51,6 @@ public class MorphMBeamProj : Projectile
 			points.Add(new Point(pos.x - sideX, pos.y + sideY));
 		}
 		globalCollider = new Collider(points, isTrigger: true, null, isClimbable: false, isStatic: false, 0, Point.zero);
-		if (rpc)
-		{
-			rpcCreate(pos, player, netProjId, xDir);
-		}
 	}
 
 	public override void render(float x, float y)

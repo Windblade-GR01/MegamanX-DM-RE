@@ -178,6 +178,15 @@ public class RideArmor : Actor, IDamagable
 		}
 	}
 
+	public bool isVileNArmor()
+	{
+		if (raNum == 0)
+		{
+			return !isNeutral;
+		}
+		return false;
+	}
+
 	public override void postUpdate()
 	{
 		base.postUpdate();
@@ -556,6 +565,10 @@ public class RideArmor : Actor, IDamagable
 
 	public override Projectile getProjFromHitbox(Collider hitbox, Point centerPoint)
 	{
+		if (hitbox == null || player == null || sprite?.name == null)
+		{
+			return null;
+		}
 		Projectile proj = null;
 		if (sprite.name.Contains("attack"))
 		{
@@ -805,6 +818,14 @@ public class RideArmor : Actor, IDamagable
 
 	public float getRunSpeed()
 	{
+		if (xPushVel != 0f)
+		{
+			return 15f;
+		}
+		if (rideArmorState is RAFall raFall && raFall.hovering && (raNum == 0 || raNum == 4))
+		{
+			return 30f;
+		}
 		if (raNum == 3)
 		{
 			if (isSwimming)
@@ -819,16 +840,31 @@ public class RideArmor : Actor, IDamagable
 		}
 		if (raNum == 1)
 		{
-			return 70f;
+			if (isNeutral)
+			{
+				return 70f;
+			}
+			return 54f;
 		}
-		return 80f;
+		if (isNeutral)
+		{
+			return 80f;
+		}
+		return 60f;
 	}
 
 	public float getJumpPower()
 	{
-		if (raNum == 0 || raNum == 4)
+		if (isNeutral)
 		{
-			return 316.25f;
+			if (raNum == 0)
+			{
+				return 316.25f;
+			}
+			if (raNum == 1)
+			{
+				return 295.625f;
+			}
 		}
 		return 275f;
 	}

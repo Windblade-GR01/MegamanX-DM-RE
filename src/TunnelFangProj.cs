@@ -104,7 +104,7 @@ public class TunnelFangProj : Projectile
 			new Anim(pos, "tunnelfang_sparks", xDir, null, destroyOnEnd: true).setzIndex(zIndex + 100);
 			sparksCooldown = 0.25f;
 		}
-		if (damagable is Character chr && chr.ownedByLocalPlayer && !chr.isCCImmuneHyperMode())
+		if (damagable is Character chr && chr.ownedByLocalPlayer && !chr.isImmuneToKnockback())
 		{
 			chr.vel = Point.lerp(chr.vel, Point.zero, Global.spf * 10f);
 			chr.slowdownTime = 0.25f;

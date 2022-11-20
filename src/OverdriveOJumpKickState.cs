@@ -10,7 +10,7 @@ public class OverdriveOJumpKickState : MaverickState
 	public override void update()
 	{
 		base.update();
-		if (maverick.grounded)
+		if (maverick.grounded && stateTime > 0.05f)
 		{
 			landingCode();
 			return;

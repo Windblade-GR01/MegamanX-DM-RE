@@ -5,12 +5,13 @@ namespace MMXOnline;
 
 public class DrawableWrapper
 {
-	public List<Shader> shaders;
+	public List<ShaderWrapper> shaders;
 
 	public Drawable drawable;
 
-	public DrawableWrapper(List<Shader> shaders, Drawable drawable)
+	public DrawableWrapper(List<ShaderWrapper> shaders, Drawable drawable)
 	{
+		shaders?.RemoveAll((ShaderWrapper s) => s == null);
 		this.shaders = shaders;
 		this.drawable = drawable;
 	}

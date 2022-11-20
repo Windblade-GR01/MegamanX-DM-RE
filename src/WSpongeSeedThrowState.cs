@@ -16,6 +16,7 @@ public class WSpongeSeedThrowState : MaverickState
 		: base("seedthrow", "")
 	{
 		this.shootControl = shootControl;
+		consecutiveData = new MaverickStateConsecutiveData(0, 4, 0.25f);
 	}
 
 	public override void update()
@@ -51,7 +52,38 @@ public class WSpongeSeedThrowState : MaverickState
 			}
 			new WSpongeSeedProj(maverick.weapon, maverick.getFirstPOIOrDefault(), maverick.xDir, vel, base.player, base.player.getNextActorNetId(), rpc: true);
 		}
-		if (maverick.isAnimOver())
+		if (base.isAI)
+		{
+			if (consecutiveWaitTime > 0f)
+			{
+				consecutiveWaitTime += Global.spf;
+				if (consecutiveWaitTime >= consecutiveData.consecutiveDelay)
+				{
+					consecutiveData.consecutiveCount++;
+					WSpongeSeedThrowState newState = new WSpongeSeedThrowState(shootControl);
+					newState.consecutiveData = consecutiveData;
+					maverick.changeState(newState, ignoreCooldown: true);
+				}
+			}
+			if (!maverick.isAnimOver())
+			{
+				return;
+			}
+			MaverickStateConsecutiveData maverickStateConsecutiveData = consecutiveData;
+			if (maverickStateConsecutiveData != null && !maverickStateConsecutiveData.isOver())
+			{
+				if (consecutiveWaitTime == 0f)
+				{
+					maverick.changeSpriteFromName("idle", resetFrame: true);
+					consecutiveWaitTime = Global.spf;
+				}
+			}
+			else
+			{
+				maverick.changeToIdleOrFall();
+			}
+		}
+		else if (maverick.isAnimOver())
 		{
 			maverick.changeToIdleOrFall();
 		}
