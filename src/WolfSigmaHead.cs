@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using SFML.Graphics;
 
 namespace MMXOnline;
 
@@ -53,13 +52,13 @@ public class WolfSigmaHead : Actor, IDamagable
 		startPos = pos;
 	}
 
-	public override List<Shader> getShaders()
+	public override List<ShaderWrapper> getShaders()
 	{
 		if (fadeinShader.shader == null)
 		{
 			return null;
 		}
-		return new List<Shader> { fadeinShader.shader };
+		return new List<ShaderWrapper> { fadeinShader.shader };
 	}
 
 	public override void update()

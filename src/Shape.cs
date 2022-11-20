@@ -175,6 +175,7 @@ public struct Shape
 		{
 			return null;
 		}
+		_ = Global.breakpoint;
 		if (vel.HasValue)
 		{
 			foreach (Point normal in hitNormals)

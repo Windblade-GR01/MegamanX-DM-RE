@@ -26,6 +26,11 @@ public class WheelGSpinWheelProj : Projectile
 	public override void update()
 	{
 		base.update();
+		vel.x = xDir * 250;
+		if (lastHitTime > 0f)
+		{
+			vel.x = xDir * 4;
+		}
 		Helpers.decrementTime(ref lastHitTime);
 	}
 
@@ -62,7 +67,7 @@ public class WheelGSpinWheelProj : Projectile
 			return;
 		}
 		lastHitTime = 0.2f;
-		if (damagable is Character chr && chr.ownedByLocalPlayer && !chr.isCCImmuneHyperMode())
+		if (damagable is Character chr && chr.ownedByLocalPlayer && !chr.isImmuneToKnockback())
 		{
 			chr.vel = Point.lerp(chr.vel, Point.zero, Global.spf * 10f);
 			chr.slowdownTime = 0.25f;

@@ -82,6 +82,19 @@ public class AI
 				player.press("weaponleft");
 				return;
 			}
+			if (trainingBehavior == AITrainingBehavior.Crouch)
+			{
+				if (player.isSigma)
+				{
+					character?.changeState(new SwordBlock(), forceChange: true);
+					player.press("down");
+				}
+				else
+				{
+					player.press("down");
+				}
+				return;
+			}
 		}
 		if (Global.level.gameMode.isOver)
 		{

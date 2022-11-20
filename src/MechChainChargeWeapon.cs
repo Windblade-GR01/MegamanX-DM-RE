@@ -6,7 +6,7 @@ public class MechChainChargeWeapon : Weapon
 	{
 		damager = new Damager(player, 1f, 26, 0.1f);
 		ammo = 0f;
-		index = 99;
+		index = 100;
 		killFeedIndex = 49;
 	}
 }

@@ -11,7 +11,7 @@ public class DoubleBullet : AxlWeapon
 		flashSprite = "axl_pistol_flash";
 		chargedFlashSprite = "axl_pistol_flash_charged";
 		shootSounds = new List<string> { "axlBullet", "axlBullet", "axlBullet", "axlBulletCharged" };
-		index = 118;
+		index = 119;
 		weaponBarBaseIndex = 31;
 		weaponBarIndex = 28;
 		weaponSlotIndex = 35;

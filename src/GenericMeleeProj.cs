@@ -15,6 +15,7 @@ public class GenericMeleeProj : Projectile
 		damager.flinch = flinch ?? weapon.damager.flinch;
 		damager.hitCooldown = hitCooldown ?? weapon.damager.hitCooldown;
 		this.owningActor = owningActor;
+		xDir = owningActor?.xDir ?? player.character?.xDir ?? 1;
 	}
 
 	public override void update()

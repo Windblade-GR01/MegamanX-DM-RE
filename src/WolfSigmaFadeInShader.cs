@@ -1,10 +1,8 @@
-using SFML.Graphics;
-
 namespace MMXOnline;
 
 public class WolfSigmaFadeInShader
 {
-	public Shader shader;
+	public ShaderWrapper shader;
 
 	private float fadeTime = 0.2f;
 

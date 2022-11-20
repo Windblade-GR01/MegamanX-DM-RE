@@ -3,7 +3,7 @@ namespace MMXOnline;
 public class RevolverBarrelProj : Projectile
 {
 	public RevolverBarrelProj(Weapon weapon, Point pos, Player player, Point bulletDir, ushort netProjId, bool sendRpc = false)
-		: base(weapon, pos, 1, 600f, 1f, player, "revolverbarrel_proj", 0, 0f, netProjId, player.ownedByLocalPlayer)
+		: base(weapon, pos, 1, 600f, 0.5f, player, "revolverbarrel_proj", 0, 0f, netProjId, player.ownedByLocalPlayer)
 	{
 		fadeSprite = "axl_bullet_fade";
 		projId = 179;
@@ -32,7 +32,7 @@ public class RevolverBarrelProj : Projectile
 			{
 				changePos(hitPoint.Value);
 			}
-			damager.applyDamage(victim, weakness: false, weapon, this, projId, damager.damage * 1.5f);
+			damager.applyDamage(victim, weakness: false, weapon, this, projId, damager.damage * 3f);
 			damager.damage = 0f;
 			playSound("hurt");
 			destroySelf();

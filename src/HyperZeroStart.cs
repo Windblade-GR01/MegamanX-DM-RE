@@ -10,8 +10,8 @@ public class HyperZeroStart : CharState
 
 	private Anim drWilyAnim;
 
-	public HyperZeroStart()
-		: base("hyper_start", "", "", "")
+	public HyperZeroStart(int type)
+		: base((type == 0) ? "hyper_start" : "hyper_start2", "", "", "")
 	{
 		invincible = true;
 	}

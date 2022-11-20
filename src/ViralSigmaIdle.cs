@@ -13,30 +13,11 @@ public class ViralSigmaIdle : CharState
 	public override void update()
 	{
 		stateTime += Global.spf;
+		character.stopMoving();
 		Point inputDir = base.player.input.getInputDir(base.player);
 		Point moveAmount = inputDir.times(125f);
 		character.move(moveAmount);
-		if (!(character.charState is ViralSigmaPossess))
-		{
-			float w = 25f;
-			float h = 35f;
-			if (character.pos.y < h)
-			{
-				Point lerpPos3 = Point.lerp(b: new Point(character.pos.x, h), a: character.pos, t: Global.spf * 10f);
-				character.changePos(lerpPos3);
-			}
-			if (character.pos.x < w)
-			{
-				Point lerpPos2 = Point.lerp(b: new Point(w, character.pos.y), a: character.pos, t: Global.spf * 10f);
-				character.changePos(lerpPos2);
-			}
-			float rightBounds = (float)Global.level.width - w;
-			if (character.pos.x > rightBounds)
-			{
-				Point lerpPos = Point.lerp(b: new Point(rightBounds, character.pos.y), a: character.pos, t: Global.spf * 10f);
-				character.changePos(lerpPos);
-			}
-		}
+		clampViralSigmaPos();
 		if (character.angle != 0f)
 		{
 			return;

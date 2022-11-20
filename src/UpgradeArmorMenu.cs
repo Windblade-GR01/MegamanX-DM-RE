@@ -29,7 +29,7 @@ public class UpgradeArmorMenu : IMainMenu
 
 	public void update()
 	{
-		if (updateHyperArmorUpgrades(mainPlayer))
+		if (updateHyperArmorUpgrades(mainPlayer) || !mainPlayer.canUpgradeXArmor())
 		{
 			return;
 		}
@@ -586,7 +586,7 @@ public class UpgradeArmorMenu : IMainMenu
 		{
 			Global.sprites["menu_chip"].drawToHUD(0, 192f, optionPos4.y);
 		}
-		drawHyperArmorUpgrades(mainPlayer);
+		drawHyperArmorUpgrades(mainPlayer, 0);
 		Helpers.drawTextStd(Helpers.menuControlText("Left/Right: Change Armor Set"), Global.halfScreenW, 208f, Alignment.Center, outline: true, 16u);
 		Helpers.drawTextStd(Helpers.menuControlText("[X]: Upgrade, [C]: Unupgrade, [Z]: Back"), Global.halfScreenW, 214f, Alignment.Center, outline: true, 16u);
 	}
@@ -642,7 +642,7 @@ public class UpgradeArmorMenu : IMainMenu
 		return false;
 	}
 
-	public static void drawHyperArmorUpgrades(Player mainPlayer)
+	public static void drawHyperArmorUpgrades(Player mainPlayer, int offY)
 	{
 		if (mainPlayer.character != null && !(mainPlayer.character.charState is NovaStrikeState))
 		{
@@ -668,8 +668,8 @@ public class UpgradeArmorMenu : IMainMenu
 				specialText = specialText.TrimStart('\n');
 				float yOff = (specialText.Contains('\n') ? (-3) : 0);
 				float yPos = Global.halfScreenH + 25;
-				DrawWrappers.DrawRect(5f, yPos, 293f, yPos + 30f, filled: true, Helpers.MenuBgColor, 0f, 1000200L, isWorldPos: false);
-				Helpers.drawTextStd(TCat.OptionNoSplit, Helpers.controlText(specialText).ToUpperInvariant(), Global.halfScreenW, yPos + 11f + yOff, Alignment.Center, outline: true, 24u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected: true);
+				DrawWrappers.DrawRect(5f, yPos + (float)offY, 293f, yPos + 30f + (float)offY, filled: true, Helpers.MenuBgColor, 0f, 1000200L, isWorldPos: false);
+				Helpers.drawTextStd(TCat.OptionNoSplit, Helpers.controlText(specialText).ToUpperInvariant(), Global.halfScreenW, yPos + 11f + yOff + (float)offY, Alignment.Center, outline: true, 24u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected: true);
 			}
 		}
 	}

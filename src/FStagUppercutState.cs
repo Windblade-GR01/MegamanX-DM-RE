@@ -101,7 +101,7 @@ public class FStagUppercutState : MaverickState
 	{
 		if (getVictim() != null)
 		{
-			(maverick as FlameStag).uppercutWeapon.applyDamage(victim, weakness: false, maverick, 293, isCeiling ? 4 : 6, (!isCeiling) ? 26 : 0);
+			(maverick as FlameStag).uppercutWeapon.applyDamage(victim, weakness: false, maverick, 293, isCeiling ? 3 : 5, (!isCeiling) ? 26 : 0);
 		}
 		maverick.playSound("crash", forcePlay: false, sendRpc: true);
 		maverick.shakeCamera(sendRpc: true);

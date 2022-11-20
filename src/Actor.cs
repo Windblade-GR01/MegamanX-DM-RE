@@ -35,6 +35,8 @@ public class Actor : GameObject
 
 	public float landingVelY;
 
+	public bool immuneToKnockback;
+
 	public Dictionary<int, SoundWrapper> netSounds = new Dictionary<int, SoundWrapper>();
 
 	public string startSound;
@@ -91,7 +93,7 @@ public class Actor : GameObject
 
 	public List<DamageText> damageTexts = new List<DamageText>();
 
-	public Shader invisibleShader;
+	public ShaderWrapper invisibleShader;
 
 	public List<DamageEvent> damageHistory = new List<DamageEvent>();
 
@@ -316,25 +318,28 @@ public class Actor : GameObject
 	{
 		get
 		{
-			if (globalCollider != null && globalCollider.isTrigger)
+			if (useTriggerCollider())
 			{
-				return globalCollider;
-			}
-			if (sprite?.hitboxes != null && sprite.hitboxes.Count > 0)
-			{
-				Collider hit2 = sprite.hitboxes.FirstOrDefault((Collider h) => h.isTrigger);
-				if (hit2 != null)
+				if (globalCollider != null && globalCollider.isTrigger)
 				{
-					return hit2;
+					return globalCollider;
 				}
-			}
-			List<Collider> currentFrameHitboxes = sprite?.getCurrentFrame()?.hitboxes;
-			if (currentFrameHitboxes != null && currentFrameHitboxes.Count > 0)
-			{
-				Collider hit = currentFrameHitboxes.FirstOrDefault((Collider h) => h.isTrigger);
-				if (hit != null)
+				if (sprite?.hitboxes != null && sprite.hitboxes.Count > 0)
 				{
-					return hit;
+					Collider hit2 = sprite.hitboxes.FirstOrDefault((Collider h) => h.isTrigger);
+					if (hit2 != null)
+					{
+						return hit2;
+					}
+				}
+				List<Collider> currentFrameHitboxes = sprite?.getCurrentFrame()?.hitboxes;
+				if (currentFrameHitboxes != null && currentFrameHitboxes.Count > 0)
+				{
+					Collider hit = currentFrameHitboxes.FirstOrDefault((Collider h) => h.isTrigger);
+					if (hit != null)
+					{
+						return hit;
+					}
 				}
 			}
 			return collider;
@@ -362,7 +367,7 @@ public class Actor : GameObject
 		}
 	}
 
-	public virtual List<Shader> getShaders()
+	public virtual List<ShaderWrapper> getShaders()
 	{
 		return null;
 	}
@@ -719,6 +724,10 @@ public class Actor : GameObject
 
 	public virtual void update()
 	{
+		if (immuneToKnockback)
+		{
+			stopMoving();
+		}
 		foreach (int key in netSounds.Keys.ToList())
 		{
 			if (!Global.sounds.Contains(netSounds[key]))
@@ -1068,7 +1077,7 @@ public class Actor : GameObject
 			{
 				return false;
 			}
-			if (character.isInvisibleBS.getValue() && !Global.shaders.ContainsKey("invisible") && character.player.alliance != Global.level.mainPlayer.alliance)
+			if (character.isInvisibleBS.getValue() && !Global.shaderWrappers.ContainsKey("invisible") && character.player.alliance != Global.level.mainPlayer.alliance)
 			{
 				return false;
 			}
@@ -1802,6 +1811,15 @@ public class Actor : GameObject
 
 	public virtual void onCollision(CollideData other)
 	{
+	}
+
+	public bool useTriggerCollider()
+	{
+		if (this is Character chr && chr.isHyperSigmaBS.getValue())
+		{
+			return true;
+		}
+		return false;
 	}
 
 	public List<Collider> getAllColliders()

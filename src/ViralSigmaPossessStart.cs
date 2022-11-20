@@ -20,6 +20,7 @@ public class ViralSigmaPossessStart : CharState
 		if (character.possessEnemyTime > character.maxPossessEnemyTime)
 		{
 			character.possessEnemyTime = 0f;
+			character.numPossesses++;
 			float ammoToRefill = 32f;
 			base.player.sigmaAmmo += ammoToRefill;
 			if (base.player.sigmaAmmo > base.player.sigmaMaxAmmo)

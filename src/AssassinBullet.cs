@@ -12,7 +12,7 @@ public class AssassinBullet : AxlWeapon
 		flashSprite = "axl_pistol_flash_charged";
 		chargedFlashSprite = "axl_pistol_flash_charged";
 		shootSounds = new List<string> { "assassinate", "assassinate", "assassinate", "assassinate" };
-		index = 119;
+		index = 120;
 		weaponBarBaseIndex = 28;
 		weaponBarIndex = 28;
 		weaponSlotIndex = 47;

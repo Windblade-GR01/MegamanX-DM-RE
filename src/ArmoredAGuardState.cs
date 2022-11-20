@@ -32,6 +32,10 @@ public class ArmoredAGuardState : MaverickState
 			{
 				maverick.changeState(new MIdle());
 			}
+			else if (maverick.ammo <= 0f)
+			{
+				maverick.changeToIdleOrFall();
+			}
 		}
 	}
 

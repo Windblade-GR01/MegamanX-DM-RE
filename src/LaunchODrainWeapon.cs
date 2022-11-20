@@ -4,7 +4,7 @@ public class LaunchODrainWeapon : Weapon
 {
 	public LaunchODrainWeapon(Player player)
 	{
-		index = 149;
+		index = 150;
 		killFeedIndex = 96;
 		damager = new Damager(player, 3f, 26, 0.5f);
 	}

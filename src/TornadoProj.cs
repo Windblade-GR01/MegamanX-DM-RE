@@ -90,7 +90,7 @@ public class TornadoProj : Projectile
 
 	public override void onHitDamagable(IDamagable damagable)
 	{
-		if (!(damagable is Character character) || character.charState.invincible || character.charState.immuneToWind || character.isCCImmuneHyperMode())
+		if (!(damagable is Character character) || character.charState.invincible || character.isImmuneToKnockback())
 		{
 			return;
 		}

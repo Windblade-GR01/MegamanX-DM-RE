@@ -397,7 +397,7 @@ public class RPCUpdateActor : RPC
 					arguments[i + 3]
 				}, 0);
 				i += 4;
-				beamProj.endPos = new Point(x, y);
+				beamProj.setEndPos(new Point(x, y));
 			}
 			else if (actor is ViralSigmaBeamProj vsBeamProj)
 			{

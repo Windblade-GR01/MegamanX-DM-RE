@@ -464,9 +464,9 @@ public class Helpers
 		return results;
 	}
 
-	public static Shader cloneShader(string shaderName)
+	public static Shader createShader(string shaderName)
 	{
-		Shader result = cloneShaderHelper(Global.shaderCodes[shaderName], "");
+		Shader result = createShaderHelper(Global.shaderCodes[shaderName], "");
 		if (result != null)
 		{
 			return result;
@@ -475,7 +475,7 @@ public class Helpers
 		{
 			throw new Exception("The system does not support shaders.");
 		}
-		result = cloneShaderHelper(Global.shaderFallbackCodes[shaderName], "");
+		result = createShaderHelper(Global.shaderFallbackCodes[shaderName], "");
 		if (result != null)
 		{
 			return result;
@@ -483,23 +483,7 @@ public class Helpers
 		throw new Exception("Could not load shaders after trying all possible opengl versions.");
 	}
 
-	public static Shader cloneShaderSafe(string shaderName)
-	{
-		if (!Global.shaderCodes.ContainsKey(shaderName))
-		{
-			return null;
-		}
-		try
-		{
-			return cloneShader(shaderName);
-		}
-		catch
-		{
-			return null;
-		}
-	}
-
-	public static Shader cloneShaderHelper(string shaderCode, string header)
+	private static Shader createShaderHelper(string shaderCode, string header)
 	{
 		if (!string.IsNullOrEmpty(header))
 		{
@@ -515,6 +499,15 @@ public class Helpers
 			stream.Dispose();
 			return null;
 		}
+	}
+
+	public static ShaderWrapper cloneShaderSafe(string shaderName)
+	{
+		if (!Global.shaders.ContainsKey(shaderName))
+		{
+			return null;
+		}
+		return new ShaderWrapper(shaderName);
 	}
 
 	public static float toZero(float num, float inc, int dir)

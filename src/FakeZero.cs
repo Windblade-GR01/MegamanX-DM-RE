@@ -12,6 +12,8 @@ public class FakeZero : Maverick
 
 	public Anim exhaust;
 
+	public const float topSpeed = 200f;
+
 	public static Weapon getWeapon()
 	{
 		return new Weapon(WeaponIds.FakeZeroGeneric, 150);
@@ -20,6 +22,7 @@ public class FakeZero : Maverick
 	public FakeZero(Player player, Point pos, Point destPos, int xDir, ushort? netId, bool ownedByLocalPlayer, bool sendRpc = false)
 		: base(player, pos, destPos, xDir, netId, ownedByLocalPlayer)
 	{
+		stateCooldowns.Add(typeof(MShoot), new MaverickStateCooldown(isGlobal: false, startOnEnter: true, 0.5f));
 		stateCooldowns.Add(typeof(FakeZeroGroundPunchState), new MaverickStateCooldown(isGlobal: false, startOnEnter: false, 0.75f));
 		weapon = getWeapon();
 		weakWeaponId = WeaponIds.SpeedBurner;
@@ -67,16 +70,9 @@ public class FakeZero : Maverick
 		{
 			dashDist += accSpeed * Global.spf;
 			accSpeed += Global.spf * 500f;
-			if (accSpeed > 250f)
+			if (accSpeed > 200f)
 			{
-				accSpeed = 250f;
-			}
-			if (dashDist > 250f)
-			{
-				accSpeed = 0f;
-				dashDist = 0f;
-				changeState(new MIdle());
-				return;
+				accSpeed = 200f;
 			}
 		}
 		else
@@ -93,7 +89,7 @@ public class FakeZero : Maverick
 			{
 				changeState(new FakeZeroMeleeState());
 			}
-			else if (base.input.isPressed("shoot", player) && ammo >= 2f)
+			else if (base.input.isHeld("shoot", player) && ammo >= 2f)
 			{
 				changeState(getShootState(isAI: false));
 			}

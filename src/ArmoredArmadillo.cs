@@ -32,10 +32,6 @@ public class ArmoredArmadillo : Maverick
 	public override void setHealth(float lastHealth)
 	{
 		base.setHealth(lastHealth);
-		if (health < maxHealth * 0.5f)
-		{
-			removeArmor(playAnim: false);
-		}
 	}
 
 	public void removeArmor(bool playAnim)
@@ -63,31 +59,43 @@ public class ArmoredArmadillo : Maverick
 		{
 			drainAmmo(4f);
 		}
-		else if (!(state is ArmoredARollEnterState) && !(state is ArmoredARollExitState))
+		else if (state is ArmoredAGuardState)
+		{
+			drainAmmo(1f);
+		}
+		else if (!(state is ArmoredARollEnterState) && !(state is ArmoredARollExitState) && !(state is ArmoredAGuardState))
 		{
 			rechargeAmmo(2f);
 		}
 		if (aiBehavior == MaverickAIBehavior.Control)
 		{
-			if (state is MIdle || state is MRun)
+			if (!(state is MIdle) && !(state is MRun))
 			{
-				if (shootPressed())
-				{
-					changeState(getShootState(isAI: false));
-				}
-				else if (specialPressed() && !noArmor)
+				return;
+			}
+			if (shootPressed())
+			{
+				changeState(getShootState(isAI: false));
+			}
+			else if (specialPressed() && !noArmor)
+			{
+				if (ammo > 0f)
 				{
 					changeState(new ArmoredAGuardState());
 				}
-				else if (base.input.isPressed("dash", player) && ammo >= 8f)
-				{
-					deductAmmo(8);
-					changeState(new ArmoredARollEnterState());
-				}
+			}
+			else if (base.input.isPressed("dash", player) && ammo >= 8f)
+			{
+				deductAmmo(8);
+				changeState(new ArmoredARollEnterState());
 			}
 		}
-		else if (state is MIdle || state is MRun || state is MShoot)
+		else
 		{
+			if (!(state is MIdle) && !(state is MRun) && !(state is MShoot))
+			{
+				return;
+			}
 			bool shouldGuard = false;
 			Rect rect = base.collider.shape.getRect();
 			if (xDir == -1)
@@ -110,10 +118,6 @@ public class ArmoredArmadillo : Maverick
 			{
 				changeState(new ArmoredAGuardState());
 			}
-		}
-		if (!(state is ArmoredAZappedState) && !(state is MDie) && !noArmor && health < maxHealth * 0.5f)
-		{
-			removeArmor(playAnim: true);
 		}
 	}
 

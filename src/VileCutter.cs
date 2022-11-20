@@ -12,7 +12,7 @@ public class VileCutter : Weapon
 
 	public VileCutter(VileCutterType vileCutterType)
 	{
-		index = 108;
+		index = 109;
 		type = (int)vileCutterType;
 		rateOfFire = 1f;
 		if (vileCutterType == VileCutterType.None)

@@ -26,6 +26,10 @@ public class ViralSigmaTackle : CharState
 		{
 			character.changeState(new ViralSigmaIdle(), forceChange: true);
 		}
+		else
+		{
+			clampViralSigmaPos();
+		}
 	}
 
 	public override void onEnter(CharState oldState)

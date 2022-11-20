@@ -2,7 +2,7 @@ namespace MMXOnline;
 
 public class BCrabSummonBubbleProj : Projectile, IDamagable
 {
-	private float health = 3f;
+	private float health = 2f;
 
 	public BCrabSummonBubbleProj(Weapon weapon, Point pos, int xDir, Player player, ushort netProjId, bool rpc = false)
 		: base(weapon, pos, xDir, 0f, 0f, player, "bcrab_summon_bubble", 0, 1f, netProjId, player.ownedByLocalPlayer)

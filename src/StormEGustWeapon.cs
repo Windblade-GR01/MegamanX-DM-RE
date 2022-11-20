@@ -4,7 +4,7 @@ public class StormEGustWeapon : Weapon
 {
 	public StormEGustWeapon()
 	{
-		index = 161;
+		index = 162;
 		killFeedIndex = 99;
 	}
 }

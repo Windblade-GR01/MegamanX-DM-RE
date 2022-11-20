@@ -4,7 +4,7 @@ public class BoomerKBoomerangWeapon : Weapon
 {
 	public BoomerKBoomerangWeapon()
 	{
-		index = 153;
+		index = 154;
 		killFeedIndex = 97;
 	}
 }

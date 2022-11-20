@@ -112,6 +112,10 @@ public class CharState
 		{
 			character.zoomOut();
 		}
+		if (invincible)
+		{
+			player.delaySubtank();
+		}
 	}
 
 	public virtual void onEnter(CharState oldState)
@@ -233,40 +237,6 @@ public class CharState
 			character.changeSpriteFromName(sprite, resetFrame: false);
 			character.sprite.frameIndex = oldFrameIndex;
 			character.sprite.frameTime = oldFrameTime;
-		}
-		
-		if (player.isX) {
-			bool usedQCF = player.input.checkQCF(player, player.character.xDir, "shoot"); ;
-			bool usedDP = player.input.checkDragonPunch(player, player.character.xDir, "shoot"); ;
-
-			if (character.isAttacking()) {
-				return;
-			}
-
-			if (character.grounded) {
-				if (usedQCF && player.hasAllArmor(ArmorID.Ligth) && (player.hasAllItems() || player.scrap >= 3)
-				&& character.hadoukenCooldownTime == 0f && player.weapon is Buster 
-				&& player.health >= player.maxHealth
-				&& !character.isInvulnerableAttack() && character.chargedRollingShieldProj == null
-				&& !character.isInvisibleBS.getValue() && !Global.level.is1v1()
-				) {
-					if (!player.hasAllItems()) {
-						player.scrap -= 3;
-					}
-					character.changeState(new Hadouken(), forceChange: true);
-				}
-				if (usedDP && player.hasAllArmor(ArmorID.Giga) && (player.hasAllItems() || player.scrap >= 3)
-				&& character.shoryukenCooldownTime == 0f && player.weapon is Buster
-				&& player.health >= player.maxHealth
-				&& !character.isInvulnerableAttack() && character.chargedRollingShieldProj == null
-				&& !character.isInvisibleBS.getValue() && !Global.level.is1v1()
-				) {
-					if (!player.hasAllItems()) {
-						player.scrap -= 3;
-					}
-					character.changeState(new Shoryuken(character.isUnderwater()), forceChange: true);
-				}
-			}
 		}
 	}
 
@@ -449,6 +419,31 @@ public class CharState
 			{
 				return;
 			}
+
+			bool usedQCF = false;
+			bool usedDP = false;
+			if (player.isX) {
+				usedQCF = player.input.checkQCF(player, player.character.xDir, "shoot"); ;
+				usedDP = player.input.checkDragonPunch(player, player.character.xDir, "shoot"); ;
+			}
+			if (player.isX && character.hasHadoukenEquipped() && character.canUseFgMove() && usedQCF)
+			{
+				if (!player.hasAllItems())
+				{
+					player.scrap -= 3;
+				}
+				character.fgMoveAmmo = 0f;
+				character.changeState(new Hadouken(), forceChange: true);
+			}
+			else if (player.isX && character.hasShoryukenEquipped() && character.canUseFgMove() && usedDP)
+			{
+				if (!player.hasAllItems())
+				{
+					player.scrap -= 3;
+				}
+				character.fgMoveAmmo = 0f;
+				character.changeState(new Shoryuken(character.isUnderwater()), forceChange: true);
+			}
 			else if (player.input.isPressed("jump", player) && character.canJump())
 			{
 				bool hasIceSled = character.iceSled != null;
@@ -557,6 +552,28 @@ public class CharState
 				incY = -10f;
 			}
 			character.changeState(new LadderClimb(ladders[0].gameObject as Ladder, midX, incY));
+		}
+	}
+
+	public void clampViralSigmaPos()
+	{
+		float w = 25f;
+		float h = 35f;
+		if (character.pos.y < h)
+		{
+			Point lerpPos3 = Point.lerp(b: new Point(character.pos.x, h), a: character.pos, t: Global.spf * 10f);
+			character.changePos(lerpPos3);
+		}
+		if (character.pos.x < w)
+		{
+			Point lerpPos2 = Point.lerp(b: new Point(w, character.pos.y), a: character.pos, t: Global.spf * 10f);
+			character.changePos(lerpPos2);
+		}
+		float rightBounds = (float)Global.level.width - w;
+		if (character.pos.x > rightBounds)
+		{
+			Point lerpPos = Point.lerp(b: new Point(rightBounds, character.pos.y), a: character.pos, t: Global.spf * 10f);
+			character.changePos(lerpPos);
 		}
 	}
 }

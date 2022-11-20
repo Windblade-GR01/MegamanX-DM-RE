@@ -20,7 +20,7 @@ public class MagnaCMagnetPullProj : Projectile
 		base.update();
 		foreach (GameObject go in Global.level.getGameObjectArray())
 		{
-			if (go is Character chr && chr.ownedByLocalPlayer && !chr.isCCImmuneHyperMode() && (go as IDamagable).canBeDamaged(damager.owner.alliance, damager.owner.id, null) && !(chr.pos.distanceTo(pos) > radius + 15f) && Global.level.noWallsInBetween(chr.getCenterPos(), pos))
+			if (go is Character chr && chr.ownedByLocalPlayer && !chr.isImmuneToKnockback() && (go as IDamagable).canBeDamaged(damager.owner.alliance, damager.owner.id, null) && !(chr.pos.distanceTo(pos) > radius + 15f) && Global.level.noWallsInBetween(chr.getCenterPos(), pos))
 			{
 				vel.y = -1f;
 				if (!chr.grounded)

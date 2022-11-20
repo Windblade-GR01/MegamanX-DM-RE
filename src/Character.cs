@@ -30,6 +30,8 @@ public class Character : Actor, IDamagable
 
 	public const float charge4Time = 4.25f;
 
+	public float fgMoveAmmo;
+
 	public Point? sigmaHeadGroundCamCenterPos;
 
 	public float chargeFlashTime;
@@ -84,15 +86,15 @@ public class Character : Actor, IDamagable
 
 	public LoopingSound chargeSound;
 
-	public Shader possessedShader;
+	public ShaderWrapper possessedShader;
 
-	public Shader acidShader;
+	public ShaderWrapper acidShader;
 
-	public Shader igShader;
+	public ShaderWrapper igShader;
 
-	public Shader oilShader;
+	public ShaderWrapper oilShader;
 
-	public Shader frozenCastleShader;
+	public ShaderWrapper frozenCastleShader;
 
 	public float weaponSwitchCooldown = 0.25f;
 
@@ -272,7 +274,7 @@ public class Character : Actor, IDamagable
 
 	public bool hyperAxlUsed;
 
-	public Shader axlPaletteShader;
+	public ShaderWrapper axlPaletteShader;
 
 	public float maxHyperAxlTime = 12f;
 
@@ -316,6 +318,8 @@ public class Character : Actor, IDamagable
 
 	public float sigmaAmmoRechargeTime;
 
+	public float sigmaUpSlashCooldown;
+
 	public float viralSigmaTackleCooldown;
 
 	public float viralSigmaTackleMaxCooldown = 1f;
@@ -328,7 +332,7 @@ public class Character : Actor, IDamagable
 
 	public float viralSigmaAngle;
 
-	public Shader viralSigmaShader;
+	public ShaderWrapper viralSigmaShader;
 
 	public float viralSigmaBeamLength;
 
@@ -339,6 +343,8 @@ public class Character : Actor, IDamagable
 	public float possessEnemyTime;
 
 	public float maxPossessEnemyTime;
+
+	public int numPossesses;
 
 	public WolfSigmaHead head;
 
@@ -446,7 +452,7 @@ public class Character : Actor, IDamagable
 
 	public float maxShoryukenCooldownTime = 1f;
 
-	public Shader xPaletteShader;
+	public ShaderWrapper xPaletteShader;
 
 	private int lastShootPressed;
 
@@ -510,7 +516,7 @@ public class Character : Actor, IDamagable
 
 	public bool hyperZeroUsed;
 
-	public Shader zeroPaletteShader;
+	public ShaderWrapper zeroPaletteShader;
 
 	public int quakeBlazerBounces;
 
@@ -791,14 +797,14 @@ public class Character : Actor, IDamagable
 		return true;
 	}
 
-	public override List<Shader> getShaders()
+	public override List<ShaderWrapper> getShaders()
 	{
-		List<Shader> shaders = new List<Shader>();
-		Shader palette = null;
+		List<ShaderWrapper> shaders = new List<ShaderWrapper>();
+		ShaderWrapper palette = null;
 		if (player.isX)
 		{
 			int index = player.weapon.index;
-			if (index == 25 || index == 26 || index == 119 || index == 120)
+			if (index == 25 || index == 26 || index == 120 || index == 121)
 			{
 				index = 0;
 			}
@@ -916,7 +922,7 @@ public class Character : Actor, IDamagable
 
 	public void splashLaserKnockback(Point splashDeltaPos)
 	{
-		if (charState.invincible || charState.immuneToWind || isCCImmuneHyperMode())
+		if (charState.invincible || isImmuneToKnockback())
 		{
 			return;
 		}
@@ -1169,6 +1175,10 @@ public class Character : Actor, IDamagable
 
 	public bool canPickupFlag()
 	{
+		if (player.isPossessed())
+		{
+			return false;
+		}
 		if (dropFlagCooldown > 0f)
 		{
 			return false;
@@ -1523,7 +1533,7 @@ public class Character : Actor, IDamagable
 		}
 		if (isInvisibleBS.getValue())
 		{
-			if (player.isAxl && Global.shaders.ContainsKey("stealthmode_blue") && Global.shaders.ContainsKey("stealthmode_red"))
+			if (player.isAxl && Global.shaderWrappers.ContainsKey("stealthmode_blue") && Global.shaderWrappers.ContainsKey("stealthmode_red"))
 			{
 				if (Global.level.gameMode.isTeamMode && player.alliance == 1)
 				{
@@ -1541,7 +1551,7 @@ public class Character : Actor, IDamagable
 				addRenderEffect(RenderEffectType.Invisible);
 			}
 		}
-		else if (player.isAxl && Global.shaders.ContainsKey("stealthmode_blue") && Global.shaders.ContainsKey("stealthmode_red"))
+		else if (player.isAxl && Global.shaderWrappers.ContainsKey("stealthmode_blue") && Global.shaderWrappers.ContainsKey("stealthmode_red"))
 		{
 			if (Global.level.gameMode.isTeamMode && player.alliance == 1)
 			{
@@ -1864,6 +1874,7 @@ public class Character : Actor, IDamagable
 			{
 				if (Global.level.checkCollisionShape(base.collider.shape, new List<GameObject> { this }) == null)
 				{
+					player.delaySubtank();
 					stingChargeTime = 0f;
 				}
 				else
@@ -2105,6 +2116,16 @@ public class Character : Actor, IDamagable
 		if (!isBlackZero() && !isWhiteAxl() && !isAwakenedZeroBS.getValue() && (!isInvisibleBS.getValue() || !player.isAxl) && !isHyperSigmaBS.getValue())
 		{
 			return isHyperXBS.getValue();
+		}
+		return true;
+	}
+
+	public bool isImmuneToKnockback()
+	{
+		CharState obj = charState;
+		if ((obj == null || !obj.immuneToWind) && !immuneToKnockback)
+		{
+			return isCCImmuneHyperMode();
 		}
 		return true;
 	}
@@ -2713,10 +2734,10 @@ public class Character : Actor, IDamagable
 				auraXDir = xDir;
 				yOff = 8f;
 			}
-			List<Shader> shaders = new List<Shader>();
-			if (isAwakenedGenmuZeroBS.getValue() && Global.frameCount % Global.normalizeFrames(6) > Global.normalizeFrames(3) && Global.shaders.ContainsKey("awakened"))
+			List<ShaderWrapper> shaders = new List<ShaderWrapper>();
+			if (isAwakenedGenmuZeroBS.getValue() && Global.frameCount % Global.normalizeFrames(6) > Global.normalizeFrames(3) && Global.shaderWrappers.ContainsKey("awakened"))
 			{
-				shaders.Add(Global.shaders["awakened"]);
+				shaders.Add(Global.shaderWrappers["awakened"]);
 			}
 			Global.sprites[auraSprite].draw(awakenedAuraFrame, pos.x + x + xOff * (float)auraXDir, pos.y + y + yOff, auraXDir, 1, null, 1f, 1f, 1f, zIndex - 1, shaders);
 		}
@@ -2973,7 +2994,7 @@ public class Character : Actor, IDamagable
 			{
 				yOff2 += 6f;
 			}
-			if (player.isX && !Global.shaders.ContainsKey("palette") && player != Global.level.mainPlayer && !isWarpIn() && !(charState is Die) && player.weapon.index != 0)
+			if (player.isX && !Global.shaderWrappers.ContainsKey("palette") && player != Global.level.mainPlayer && !isWarpIn() && !(charState is Die) && player.weapon.index != 0)
 			{
 				int overrideIndex = player.weapon.index;
 				if (player.weapon is NovaStrike)
@@ -2982,11 +3003,11 @@ public class Character : Actor, IDamagable
 				}
 				Global.sprites["hud_weapon_icon"].draw(overrideIndex, pos.x, pos.y - 45f - yOff2, 1, 1, null, 1f, 1f, 1f, 1000000L);
 			}
-			else if (player.isZero && isBlackZero() && !Global.shaders.ContainsKey("hyperzero"))
+			else if (player.isZero && isBlackZero() && !Global.shaderWrappers.ContainsKey("hyperzero"))
 			{
 				Global.sprites["hud_killfeed_weapon"].draw(125, pos.x, pos.y - 55f - yOff2, 1, 1, null, 1f, 1f, 1f, 1000000L);
 			}
-			else if (player.isAxl && isWhiteAxl() && !Global.shaders.ContainsKey("hyperaxl"))
+			else if (player.isAxl && isWhiteAxl() && !Global.shaderWrappers.ContainsKey("hyperaxl"))
 			{
 				Global.sprites["hud_killfeed_weapon"].draw(123, pos.x, pos.y - 50f - yOff2, 1, 1, null, 1f, 1f, 1f, 1000000L);
 			}
@@ -3463,6 +3484,10 @@ public class Character : Actor, IDamagable
 		}
 		if (damage > 0f && attacker != null)
 		{
+			if (projId != 317 && projId != 50)
+			{
+				player.delaySubtank();
+			}
 			addDamageTextHelper(attacker, damage, player.maxHealth, sendRpc: true);
 		}
 		if (player.health > 0f && damage > 0f)
@@ -3628,9 +3653,9 @@ public class Character : Actor, IDamagable
 		}
 	}
 
-	public void addHealth(float amount)
+	public void addHealth(float amount, bool fillSubtank = true)
 	{
-		if (player.health >= player.maxHealth)
+		if (player.health >= player.maxHealth && fillSubtank)
 		{
 			player.fillSubtank(amount);
 		}
@@ -3782,11 +3807,7 @@ public class Character : Actor, IDamagable
 	{
 		if (player.alliance == healerAlliance && player.health > 0f)
 		{
-			if (!(player.health < player.maxHealth))
-			{
-				return hasSubtankCapacityBS.getValue();
-			}
-			return true;
+			return player.health < player.maxHealth;
 		}
 		return false;
 	}
@@ -3800,7 +3821,7 @@ public class Character : Actor, IDamagable
 				playHealSound = true;
 			}
 			commonHealLogic(healer, healAmount, player.health, player.maxHealth, drawHealText);
-			addHealth(healAmount);
+			addHealth(healAmount, fillSubtank: false);
 		}
 	}
 
@@ -4015,6 +4036,60 @@ public class Character : Actor, IDamagable
 		if (charState is StrikeChainPullToWall scptw && scptw.isUp)
 		{
 			return true;
+		}
+		return false;
+	}
+
+	public bool hasHadoukenEquipped()
+	{
+		if (!Global.level.is1v1() && player.hasArmArmor(1) && player.hasBootsArmor(1) && player.hasHelmetArmor(1) && player.hasBodyArmor(1))
+		{
+			return player.weapons.Any((Weapon w) => w is Buster);
+		}
+		return false;
+	}
+
+	public bool hasShoryukenEquipped()
+	{
+		if (!Global.level.is1v1() && player.hasArmArmor(2) && player.hasBootsArmor(2) && player.hasHelmetArmor(2) && player.hasBodyArmor(2))
+		{
+			return player.weapons.Any((Weapon w) => w is Buster);
+		}
+		return false;
+	}
+
+	public bool hasFgMoveEquipped()
+	{
+		if (!hasHadoukenEquipped())
+		{
+			return hasShoryukenEquipped();
+		}
+		return true;
+	}
+
+	public bool canAffordFgMove()
+	{
+		if (player.scrap < 3)
+		{
+			return player.hasAllItems();
+		}
+		return true;
+	}
+
+	public bool canUseFgMove()
+	{
+		if (!isInvulnerableAttack() && chargedRollingShieldProj == null && !isInvisibleBS.getValue() && canAffordFgMove() && hadoukenCooldownTime == 0f && player.weapon is Buster)
+		{
+			return fgMoveAmmo >= 32f;
+		}
+		return false;
+	}
+
+	public bool shouldDrawFgCooldown()
+	{
+		if (!isInvulnerableAttack() && chargedRollingShieldProj == null && !isInvisibleBS.getValue() && canAffordFgMove())
+		{
+			return hadoukenCooldownTime == 0f;
 		}
 		return false;
 	}
@@ -4652,8 +4727,7 @@ public class Character : Actor, IDamagable
 				{
 					foreach (GrenadeProj grenade in player.grenades)
 					{
-						grenade.playSound("detonate");
-						grenade.destroySelf();
+						grenade.detonate();
 					}
 					player.grenades.Clear();
 				}
@@ -5755,7 +5829,7 @@ public class Character : Actor, IDamagable
 			if (trigger.gameObject is Character chr && chr.canBeDamaged(player.alliance, player.id, 269) && chr.player.canBePossessed())
 			{
 				possessTarget = chr;
-				maxPossessEnemyTime = 2f - Helpers.progress(chr.player.health, chr.player.maxHealth);
+				maxPossessEnemyTime = 2f + Helpers.clampMax(numPossesses, 4f) * 0.5f;
 				break;
 			}
 		}
@@ -6005,6 +6079,7 @@ public class Character : Actor, IDamagable
 		Helpers.decrementTime(ref noBlockTime);
 		Helpers.decrementTime(ref leapSlashCooldown);
 		Helpers.decrementTime(ref viralSigmaTackleCooldown);
+		Helpers.decrementTime(ref sigmaUpSlashCooldown);
 		if (viralSigmaBeamLength < 1f && !(charState is ViralSigmaBeamState))
 		{
 			viralSigmaBeamLength += Global.spf * 0.1f;
@@ -6121,11 +6196,16 @@ public class Character : Actor, IDamagable
 				{
 					if (player.input.isHeld("up", player) && flag == null && grounded)
 					{
-						changeState(new SigmaUpDownSlashState(isUp: true), forceChange: true);
+						if (sigmaUpSlashCooldown == 0f)
+						{
+							sigmaUpSlashCooldown = 0.75f;
+							changeState(new SigmaUpDownSlashState(isUp: true), forceChange: true);
+						}
 						return;
 					}
 					if (player.input.isHeld("down", player) && !grounded && getDistFromGround() > 25f)
 					{
+						sigmaUpSlashCooldown += 0.5f;
 						changeState(new SigmaUpDownSlashState(isUp: false), forceChange: true);
 						return;
 					}
@@ -6250,7 +6330,7 @@ public class Character : Actor, IDamagable
 		}
 		else if (sprite.name == "sigma2_attack2")
 		{
-			proj = new GenericMeleeProj(player.sigmaClawWeapon, centerPoint, ProjIds.Sigma2Claw2, player, 3f, 13, 0.5f);
+			proj = new GenericMeleeProj(player.sigmaClawWeapon, centerPoint, ProjIds.Sigma2Claw2, player, 2f, 13, 0.5f);
 		}
 		else if (sprite.name == "sigma2_attack_air")
 		{
@@ -6387,7 +6467,7 @@ public class Character : Actor, IDamagable
 
 	public void updateVile()
 	{
-		bool isShootingVulcan = sprite.name.EndsWith("shoot") && player.weapon is Vulcan;
+		bool isShootingVulcan = (double)vulcanLingerTime <= 0.1;
 		if (isShootingVulcan)
 		{
 			vileAmmoRechargeCooldown = 0.15f;
@@ -6423,10 +6503,10 @@ public class Character : Actor, IDamagable
 				playSound("heal", forcePlay: true);
 			}
 		}
-		if (sprite.name.EndsWith("shoot") && player.weapon.shootTime == 0f)
+		if (vulcanLingerTime <= 0.1f && player.weapon.shootTime == 0f)
 		{
 			vulcanLingerTime += Global.spf;
-			if (vulcanLingerTime > 0.1f)
+			if (vulcanLingerTime > 0.1f && sprite.name.EndsWith("shoot"))
 			{
 				changeSpriteFromName(charState.sprite, resetFrame: false);
 			}
@@ -6771,6 +6851,14 @@ public class Character : Actor, IDamagable
 
 	public void updateX()
 	{
+		if (hasFgMoveEquipped())
+		{
+			fgMoveAmmo += Global.spf;
+			if (fgMoveAmmo > 32f)
+			{
+				fgMoveAmmo = 32f;
+			}
+		}
 		Helpers.decrementTime(ref xSaberCooldown);
 		Helpers.decrementTime(ref scannerCooldown);
 		Helpers.decrementTime(ref hadoukenCooldownTime);
@@ -7534,7 +7622,11 @@ public class Character : Actor, IDamagable
 		}
 		if (player.weapon is MagnetMine)
 		{
-			return projId == ProjIds.MorphMCScrap;
+			if (projId != ProjIds.MorphMCScrap)
+			{
+				return projId == ProjIds.MorphMBeam;
+			}
+			return true;
 		}
 		if (player.weapon is SpeedBurner)
 		{
@@ -7665,7 +7757,7 @@ public class Character : Actor, IDamagable
 				{
 					if (player.scrap >= 10 && !hyperZeroUsed && flag == null)
 					{
-						changeState(new HyperZeroStart(), forceChange: true);
+						changeState(new HyperZeroStart(player.zeroHyperMode), forceChange: true);
 					}
 					else
 					{

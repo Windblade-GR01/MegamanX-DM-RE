@@ -19,7 +19,7 @@ public class Global
 {
 	public static int quickStartCharNum = 4;
 
-	public static int quickStartBotCharNum = 0;
+	public static int quickStartBotCharNum = 1;
 
 	public static bool _quickStart = true;
 
@@ -31,7 +31,7 @@ public class Global
 
 	public static string quickStartTrainingGameMode = "deathmatch";
 
-	public static bool spawnTrainingHealth = true;
+	public static bool spawnTrainingHealth = false;
 
 	public static bool underwaterTraining = false;
 
@@ -67,9 +67,9 @@ public class Global
 
 	public static int quickStartNetcodePing = 500;
 
-	public static int quickStartOnlineHostCharNum = 4;
+	public static int quickStartOnlineHostCharNum = 3;
 
-	public static int quickStartOnlineClientCharNum = 4;
+	public static int quickStartOnlineClientCharNum = 0;
 
 	public static int quickStartOnlineHostSound = 0;
 
@@ -79,7 +79,7 @@ public class Global
 
 	public static int quickStartOnlineClientMusic = 1;
 
-	public static int quickStartOnlineBotCount = 1;
+	public static int quickStartOnlineBotCount = 0;
 
 	public static float simulatedLatency = 0.1f;
 
@@ -137,7 +137,7 @@ public class Global
 
 	public static int? fontTypeOverride = null;
 
-	public static decimal version = 18.1m;
+	public static decimal version = 18.2m;
 
 	public static bool hideMouse = false;
 
@@ -166,6 +166,8 @@ public class Global
 	public static Dictionary<string, MusicWrapper> musics = new Dictionary<string, MusicWrapper>();
 
 	public static Dictionary<string, Shader> shaders = new Dictionary<string, Shader>();
+
+	public static Dictionary<string, ShaderWrapper> shaderWrappers = new Dictionary<string, ShaderWrapper>();
 
 	public static Dictionary<string, string> shaderCodes = new Dictionary<string, string>();
 
@@ -244,7 +246,7 @@ public class Global
 
 	public static string checksum = "";
 
-	public static string prodChecksum = "6D53BC606BC7763DC02A9A07AAD959FD";
+	public static string prodChecksum = "0B254A480267BA75D82C3EAE19D393BE";
 
 	public static string assetPath = "./";
 

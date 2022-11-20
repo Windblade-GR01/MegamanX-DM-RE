@@ -383,10 +383,9 @@ public class GameMode
 			if (!Menu.inMenu && ((level.mainPlayer.warpedIn && !isWarpIn) || Global.level.mainPlayer.isSpectator) && Global.input.isPressedMenu("menuenter") && !chatMenu.recentlyExited)
 			{
 				level.mainPlayer.character?.resetToggle();
-				UpgradeMenu.subtankDelay = 1f;
 				Menu.change(new InGameMainMenu());
 			}
-			else if (Menu.inMenu && Global.input.isPressedMenu("menuenter") && !mainPlayer.isUsingSubTank())
+			else if (Menu.inMenu && Global.input.isPressedMenu("menuenter"))
 			{
 				Menu.exit();
 			}
@@ -1613,6 +1612,14 @@ public class GameMode
 		int width = 20;
 		float startX = getWeaponSlotStartX(ref iconW, ref iconH, ref width);
 		uint startY = 212u;
+		if (mainPlayer.character != null && mainPlayer.character.hasFgMoveEquipped() && mainPlayer.character.canAffordFgMove())
+		{
+			int x4 = 10;
+			int y4 = 159;
+			Global.sprites["hud_weapon_icon"].drawToHUD(mainPlayer.character.hasHadoukenEquipped() ? 112 : 113, x4, y4);
+			float cooldown = Helpers.progress(mainPlayer.character.fgMoveAmmo, 32f);
+			drawWeaponSlotCooldown(x4, y4, cooldown);
+		}
 		if (level.mainPlayer.isGridModeEnabled())
 		{
 			if (level.mainPlayer.gridModeHeld)

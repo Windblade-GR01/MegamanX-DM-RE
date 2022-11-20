@@ -4,7 +4,7 @@ public class VelGMeleeWeapon : Weapon
 {
 	public VelGMeleeWeapon(Player player)
 	{
-		index = 169;
+		index = 170;
 		killFeedIndex = 101;
 		damager = new Damager(player, 3f, 26, 0.5f);
 	}

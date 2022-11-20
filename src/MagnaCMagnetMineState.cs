@@ -37,6 +37,10 @@ public class MagnaCMagnetMineState : MaverickState
 		{
 			maverick.changeToIdleOrFall();
 		}
+		else if (stateTime > 4f)
+		{
+			maverick.changeToIdleOrFall();
+		}
 	}
 
 	public override void onEnter(MaverickState oldState)

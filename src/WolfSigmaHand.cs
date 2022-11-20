@@ -309,13 +309,13 @@ public class WolfSigmaHand : Actor, IDamagable
 		}
 	}
 
-	public override List<Shader> getShaders()
+	public override List<ShaderWrapper> getShaders()
 	{
 		if (fadeinShader.shader == null)
 		{
 			return null;
 		}
-		return new List<Shader> { fadeinShader.shader };
+		return new List<ShaderWrapper> { fadeinShader.shader };
 	}
 
 	public void applyDamage(Player owner, int? weaponIndex, float damage, int? projId)

@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using SFML.Graphics;
 
 namespace MMXOnline;
 
@@ -9,7 +8,7 @@ public class WheelGator : Maverick
 
 	public float damageEaten;
 
-	private Shader eatenShader;
+	public ShaderWrapper eatenShader;
 
 	public static Weapon getWeapon()
 	{
@@ -92,17 +91,17 @@ public class WheelGator : Maverick
 		return 85f;
 	}
 
-	public override List<Shader> getShaders()
+	public override List<ShaderWrapper> getShaders()
 	{
 		if (eatenShader == null || Global.isOnFrameCycle(4))
 		{
-			return new List<Shader>();
+			return new List<ShaderWrapper>();
 		}
 		if (damageEaten > 0f)
 		{
-			return new List<Shader> { eatenShader };
+			return new List<ShaderWrapper> { eatenShader };
 		}
-		return new List<Shader>();
+		return new List<ShaderWrapper>();
 	}
 
 	public override Projectile getProjFromHitbox(Collider hitbox, Point centerPoint)
