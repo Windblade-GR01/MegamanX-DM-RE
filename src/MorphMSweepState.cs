@@ -109,6 +109,7 @@ public class MorphMSweepState : MaverickState
 		base.onEnter(oldState);
 		maverick.stopMoving();
 		maverick.useGravity = false;
+		maverick.isFlying = true;
 		xVel = (float)maverick.xDir * 50f;
 	}
 }

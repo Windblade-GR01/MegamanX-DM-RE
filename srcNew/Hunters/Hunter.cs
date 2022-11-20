@@ -13,9 +13,12 @@ public class Hunter : Actor, IDamagable {
 	public double health = 10;
 	public double maxHealth = 10;
 	public double shieldHealth = 0;
+	public double maxShieldHealth = 0;
+	public double shieldRegenTimer = 0;
 	public double mercyFrames = 0;
 	public double healAmount = 0;
-	public double healTime = 0;
+	public double healTime = 4;
+	public bool healSoundPlayed = false;
 
 	// Movement variables.
 	public float walkSpeed = 1.6f;
@@ -108,6 +111,45 @@ public class Hunter : Actor, IDamagable {
 	}
 
 	public override void update() {
+		if (!ownedByLocalPlayer) {
+			return;
+		}
+
+		// HP Recovery.
+		bool healSoundPlayed = false;
+		if (healAmount > 0) {
+			if (healTime >= 4) {
+				healAmount -= 1;
+				health += 1;
+				healTime = 0;
+				if (health > maxHealth) {
+					healAmount = 0;
+					health = maxHealth;
+				} else if (player == Global.level.mainPlayer)  {
+					playSound("heal", forcePlay: true, sendRpc: true);
+					healSoundPlayed = true;
+				}
+				if (healAmount <= 0) {
+					healTime = 4;
+				}
+			} else {
+				healTime += 1;
+			}
+		}
+
+		// Shield regen.
+		if (shieldHealth < maxShieldHealth) {
+			if (shieldRegenTimer < 120) {
+				shieldRegenTimer++;
+			} else {
+				shieldRegenTimer = 0;
+				shieldHealth++;
+				if (!healSoundPlayed) {
+					playSound("heal", forcePlay: true, sendRpc: true);
+				}
+			}
+		}
+
 		updateProjectileCooldown();
 		bool underWater = isUnderwater();
 		if (grounded || underWater) {
@@ -361,7 +403,8 @@ public class Hunter : Actor, IDamagable {
 		double hpMul = player.getHealthModifier();
 		health = 10 * hpMul;
 		maxHealth = 10 * hpMul;
-		shieldHealth = player.heartTanks * hpMul;
+		shieldHealth = (2+player.heartTanks) * hpMul;
+		maxShieldHealth = 2 * hpMul;
 	}
 
 	public void applyDamage(Player attacker, int? weaponIndex, float damage, int? projId) {
@@ -382,6 +425,8 @@ public class Hunter : Actor, IDamagable {
 			if (attacker != null && weaponIndex.HasValue) {
 				damageHistory.Add(new DamageEvent(attacker, weaponIndex.Value, projId, envKillOnly: false, Global.time));
 			}
+
+			shieldRegenTimer = 0;
 		}
 
 		if (health <= 0f && ownedByLocalPlayer) {

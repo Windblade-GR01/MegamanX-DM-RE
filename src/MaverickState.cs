@@ -303,6 +303,13 @@ public class MaverickState
 			}
 		}
 		if (maverick.isFlying && maverick.canFly) {
+			string flySpr = "fall";
+			string flySpr2 = "fall2";
+			if (maverick is StormEagle) {
+				flySpr = "fly";
+				flySpr2 =  "fly2";
+			}
+			
 			flySoundCode();
 			if (maverick.ammo > 0f)
 			{
@@ -334,12 +341,12 @@ public class MaverickState
 			}
 			if (move.y != 0f)
 			{
-				if (sprite != "fly2")
-					maverick.changeSpriteFromName("fly2", resetFrame: (sprite != "fly" && sprite != "fall"));
+				if (sprite != flySpr2)
+					maverick.changeSpriteFromName(flySpr2, resetFrame: (sprite != flySpr && sprite != "fall"));
 			}
-			else if (sprite != "fly")
+			else if (sprite != flySpr)
 			{
-				maverick.changeSpriteFromName("fly", resetFrame: (sprite != "fly" && sprite != "fall"));
+				maverick.changeSpriteFromName(flySpr, resetFrame: (sprite != flySpr2 && sprite != "fall"));
 			}
 		}
 		if (maverick.canClimb)
@@ -492,7 +499,7 @@ public class MaverickState
 		}
 	}
 
-	public void morphMothBeam(Point shootPos, bool isGround)
+	public MorphMBeamProj morphMothBeam(Point shootPos, bool isGround)
 	{
 		maverick.playSound("morphmBeam", forcePlay: false, sendRpc: true);
 		Point inputDir = input.getInputDir(player);
@@ -501,7 +508,7 @@ public class MaverickState
 		{
 			shootDir.x = maverick.xDir;
 		}
-		new MorphMBeamProj(maverick.weapon, shootPos, shootPos.add(shootDir.normalize().times(150f)), maverick.xDir, player, player.getNextActorNetId(), rpc: true);
+		return new MorphMBeamProj(maverick.weapon, shootPos, shootPos.add(shootDir.normalize().times(150f)), maverick.xDir, player, player.getNextActorNetId(), rpc: true);
 	}
 
 	public CollideData checkCollision(float x, float y, bool autoVel = false)

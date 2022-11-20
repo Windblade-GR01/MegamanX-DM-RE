@@ -32,7 +32,7 @@ public class HtSrShoot : HunterState {
 	public HtSrShoot(Hunter owner) {
 		sprite = "shoot";
 		groundSprite = "shoot";
-		airSprite = "jshoot";
+		airSprite = "shootj";
 		ctrl = false;
 		ctrlAlt = false;
 		hunter = owner;
@@ -63,7 +63,7 @@ public class HtSrShoot : HunterState {
 	}
 
 	public override void onEnter(HunterState newState) {
-		if (!hunter.grounded) sprite = "jshoot";
+		if (!hunter.grounded) sprite = "shootj";
 		base.onEnter(newState);
 		hunter.playSound("raygun", false, false);
 	}

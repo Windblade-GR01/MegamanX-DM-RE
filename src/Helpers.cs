@@ -466,11 +466,11 @@ public class Helpers
 		catch (Exception ex4)
 		{
 			// LOGGER BEGIN ALWAYS FATAL FOR HDM REASONS.
-			if (!Options.main.ignoreFatal) {
-				Logger.LogFatalException(ex4);
+			/*if (!Options.main.ignoreFatal) {
+				throw;
 			} else {
 				Logger.logException(ex4, isServer);
-			}
+			}*/
 		}
 	}
 

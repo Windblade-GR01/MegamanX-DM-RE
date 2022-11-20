@@ -247,7 +247,9 @@ public class Damager
 				break;
 			case (int)NewProjIds.GadokenOverclock:
 				damagerMessage = onStunShotDamage(damagable, owner);
-				character.addBurnTime(owner, Gadoken.defaultObj, 1f);
+				if (character != null) {
+					character.addBurnTime(owner, Gadoken.defaultObj, 1f);
+				}
 				break;
 			}
 			if (damagerMessage != null && damagerMessage.flinch.HasValue)

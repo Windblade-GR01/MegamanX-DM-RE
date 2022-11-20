@@ -19,7 +19,13 @@ public class HunterState {
 	}
 
 	public virtual void update() {
-		stateTime += Global.spf * 60.0f;
+		if (Global.crystalSlow == 1) {
+			stateTime += 0.75f;
+		} else if (Global.crystalSlow == 2) {
+			stateTime += 0.5f;
+		} else {
+			stateTime += 1;
+		}
 		airTrasition();
 	}
 

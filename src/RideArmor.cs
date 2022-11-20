@@ -420,7 +420,7 @@ public class RideArmor : Actor, IDamagable
 						Projectile grenade = null;
 						if (player.vileNapalmWeapon.type == 2)
 							grenade = new SplashHitGrenadeProj(player.vileNapalmWeapon, shootPos2, xDir * xDirMod, player, player.getNextActorNetId(), rpc: true);
-						else if (player.vileNapalmWeapon.type == 1)
+						else if (player.vileNapalmWeapon.type == 0)
 							grenade = new NapalmGrenadeProj(player.vileNapalmWeapon, shootPos2, xDir * xDirMod, player, player.getNextActorNetId(), rpc: true);
 						else
 							grenade = new MK2NapalmGrenadeProj(player.vileNapalmWeapon, shootPos2, xDir * xDirMod, player, player.getNextActorNetId(), null, rpc: true);
@@ -618,6 +618,10 @@ public class RideArmor : Actor, IDamagable
 	public override Projectile getProjFromHitbox(Collider hitbox, Point centerPoint)
 	{
 		Projectile proj = null;
+		if (player == null) {
+			return proj;
+		}
+
 		if (sprite.name.Contains("attack"))
 		{
 			if (raNum == 0)

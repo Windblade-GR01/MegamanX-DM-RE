@@ -32,7 +32,7 @@ public class WheelGator : Maverick
 		awardWeaponId = WeaponIds.SpinWheel;
 		weakWeaponId = WeaponIds.StrikeChain;
 		weakMaverickWeaponId = WeaponIds.WireSponge;
-		eatenShader = player.eatenShader;
+		eatenShader = player.gatorEatenShader;
 		eatenShader?.SetUniform("paletteTexture", Global.textures["paletteWheelGator"]);
 		netActorCreateId = NetActorCreateId.WheelGator;
 		netOwner = player;

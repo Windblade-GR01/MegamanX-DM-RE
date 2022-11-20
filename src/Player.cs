@@ -26,19 +26,18 @@ public class Player
 
 	// Shaders outside character classs
 	public Shader speedDevilShader;
-	public Shader eatenShader;
+	public Shader gatorEatenShader;
 	public Shader spnongeChargeShader;
-	//public Shader fadeBlackShader;
 
 	public void intitalizeShaders() {
 		xPaletteShader = Helpers.cloneShaderSafe("palette");
 		// For Xtreme Armor
-			xPaletteShaderSub = new Shader[] {
-				Helpers.cloneShaderSafe("palette"),
-				Helpers.cloneShaderSafe("palette"),
-				Helpers.cloneShaderSafe("palette"),
-				Helpers.cloneShaderSafe("palette"),
-			};
+		xPaletteShaderSub = new Shader[4];
+		xPaletteShaderSub[0] = Helpers.cloneShaderSafe("palette");
+		xPaletteShaderSub[1] = Helpers.cloneShaderSafe("palette");
+		xPaletteShaderSub[2] = Helpers.cloneShaderSafe("palette");
+		xPaletteShaderSub[3] = Helpers.cloneShaderSafe("palette");
+		// Other shaders.
 		invisibleShader = Helpers.cloneShaderSafe("invisible");
 		zeroPaletteShader = Helpers.cloneShaderSafe("hyperzero");
 		axlPaletteShader = Helpers.cloneShaderSafe("hyperaxl");
@@ -50,11 +49,11 @@ public class Player
 		possessedShader = Helpers.cloneShaderSafe("possessed");
 
 		// Shaders outside character classs
-		speedDevilShader = Helpers.cloneShader("speedDevilTrail");
-		eatenShader = Helpers.cloneShaderSafe("wheelgEaten");
+		if (Global.shaders.ContainsKey("speedDevilTrail")) {
+			speedDevilShader = Helpers.cloneShader("speedDevilTrail");
+		}
+		gatorEatenShader = Helpers.cloneShaderSafe("wheelgEaten");
 		spnongeChargeShader = Helpers.cloneShaderSafe("wspongeCharge");
-		//fadeBlackShader = Helpers.cloneShader("fadeBlack");
-		//fadeBlackShader.SetUniform("alpha", 1);
 	}
 
 	public Input input;
@@ -815,8 +814,10 @@ public class Player
 		get {
 			if (weapon is AxlWeapon axlWp) {
 				return axlWp;
+			} else if (weapons != null && weapons.Count >= 1 && weapon is AxlWeapon axlWp0) {
+				return axlWp0;
 			} else {
-				return weapons[0] as AxlWeapon;
+				return null;
 			}
 		}
 	}

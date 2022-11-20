@@ -32,7 +32,7 @@ public class HtStandState : HunterState {
 public class HtJumpState : HunterState {
 	public HtJumpState(Hunter owner, bool isDoubleJump) {
 		sprite = "jump";
-		if (isDoubleJump) sprite = "djump";
+		if (isDoubleJump) sprite = "jumpd";
 		ctrl = true;
 		hunter = owner;
 	}

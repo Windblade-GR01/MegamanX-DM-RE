@@ -1083,7 +1083,10 @@ public class GameMode
 		if (player != null && (!level.is1v1() || player.deaths < playingTo))
 		{
 			renderHealth(player, position, isMech: false);
-			if (!renderHealth(player, position, isMech: true))
+			if (player.isHunters) {
+				return; 
+			}
+			else if (!renderHealth(player, position, isMech: true))
 			{
 				renderWeapon(player, position);
 			}

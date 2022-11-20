@@ -219,6 +219,8 @@ public class Character : Actor, IDamagable
 
 	public float stealthRevealTime;
 
+	public float stealthRevealTimeMax = 1f;
+
 	private float transformSmokeTime;
 
 	public bool aimBackwardsToggle;
@@ -802,7 +804,15 @@ public class Character : Actor, IDamagable
 			maverickHunters[1].slotNumber = 1;
 			maverickHunters[2].slotNumber = 2;
 			maverickHunters[3].slotNumber = 3;
+
+			maverickHunters[2].destroySelf();
+			maverickHunters[3].destroySelf();
+
 			changeHunter(1);
+
+			changeState(new PlayerLimboState(), true);
+		}
+		if (player.isHunters && !ownedByLocalPlayer) {
 			changeState(new PlayerLimboState(), true);
 		}
 	}
@@ -4807,7 +4817,16 @@ public class Character : Actor, IDamagable
 		Helpers.decrementTime(ref axlAltSwapTime);
 		Helpers.decrementTime(ref revTime);
 		Helpers.decrementTime(ref voltTornadoTime);
-		Helpers.decrementTime(ref stealthRevealTime);
+		if (player.isUsingSubTank() == false) {
+			Helpers.decrementTime(ref stealthRevealTime);
+		} else if (stingChargeTime > 0f) {
+			if (Global.level.isHyperDM()) {
+				stealthRevealTime = stealthRevealTimeMax*2;
+			} else {
+				stealthRevealTime = stealthRevealTimeMax;
+			}
+		}
+
 		if (player.weapon.ammo >= player.weapon.maxAmmo)
 		{
 			weaponHealAmount = 0f;
@@ -5907,7 +5926,16 @@ public class Character : Actor, IDamagable
 		{
 			return "axl_arm_icegattling2";
 		}
-		return player.axlWeapon.sprite;
+		if (!String.IsNullOrEmpty(player.axlWeapon?.sprite)) {
+			return player.axlWeapon.sprite;
+		} else if (
+			player.weapons.Count > 0
+			&& player.weapons[0] is AxlWeapon axlWP
+			&& !String.IsNullOrEmpty(axlWP.sprite)
+		) {
+			return (player.weapons[0] as AxlWeapon).sprite;
+		}
+		return "axl_arm_pistol";
 	}
 
 	public Sprite getAxlArmSprite()
@@ -6096,7 +6124,7 @@ public class Character : Actor, IDamagable
 	{
 		stealthScrapTime += Global.spf;
 		stingChargeTime = 8f;
-		if (stealthScrapTime > 1f)
+		if (stealthScrapTime > 2f)
 		{
 			stealthScrapTime = 0f;
 			if (!Global.level.isHyperMatch()) {

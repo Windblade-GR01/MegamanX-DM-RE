@@ -24,8 +24,8 @@ public class CharSelection
 		new CharSelection("Zero", 1, 1, 0, "menu_zero", 0),
 		new CharSelection("Vile", 2, 1, 0, "menu_vile", 0),
 		new CharSelection("Axl", 3, 1, 0, "menu_axl", 0),
-		new CharSelection("Sigma", 4, 1, 0, "menu_sigma", sigmaIndex)
-		//new CharSelection("M. Hunters", 105, 1, 0, "hoganmer_idle", 0),
+		new CharSelection("Sigma", 4, 1, 0, "menu_sigma", sigmaIndex),
+		new CharSelection("M. Hunters", 105, 1, 0, "velg_idle", 0)
 	};
 
 	public static List<CharSelection> selections1v1 => new List<CharSelection>

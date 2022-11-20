@@ -17,6 +17,7 @@ public class MorphMoth : Maverick
 		weapon = getWeapon();
 		spriteToCollider.Add("sweep", getDashCollider());
 		canFly = true;
+		isFlying = true;
 		awardWeaponId = WeaponIds.SilkShot;
 		weakWeaponId = WeaponIds.SpeedBurner;
 		weakMaverickWeaponId = WeaponIds.FlameStag;

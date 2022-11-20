@@ -4,6 +4,8 @@ public class MorphMShootAir : MaverickState
 {
 	private bool shotOnce;
 
+	private MorphMBeamProj beam = null;
+
 	public MorphMShootAir()
 		: base("shoot", "shoot_start")
 	{
@@ -22,7 +24,7 @@ public class MorphMShootAir : MaverickState
 			if (!shotOnce && shootPos.HasValue)
 			{
 				shotOnce = true;
-				morphMothBeam(shootPos.Value, isGround: false);
+				beam = morphMothBeam(shootPos.Value, isGround: false);
 			}
 			if (maverick.isAnimOver())
 			{
@@ -34,6 +36,15 @@ public class MorphMShootAir : MaverickState
 	public override void onEnter(MaverickState oldState)
 	{
 		base.onEnter(oldState);
+		maverick.stopMoving();
 		maverick.useGravity = false;
+	}
+	
+	public override void onExit(MaverickState oldState)
+	{
+		base.onExit(oldState);
+		if (!maverick.isFlying) {
+			maverick.useGravity = true;
+		}
 	}
 }
