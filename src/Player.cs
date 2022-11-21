@@ -8,6 +8,42 @@ namespace MMXOnline;
 
 public class Player
 {
+
+	// Shader code for optimization.
+	public ShaderWrapper xPaletteShader;
+	public ShaderWrapper zeroPaletteShader;
+	public ShaderWrapper axlPaletteShader;
+	public ShaderWrapper viralSigmaShader;
+	public ShaderWrapper acidShader;
+	public ShaderWrapper oilShader;
+	public ShaderWrapper igShader;
+	public ShaderWrapper frozenCastleShader;
+	public ShaderWrapper possessedShader;
+	// From "actor" class.
+	public ShaderWrapper invisibleShader;
+	// Other shaders outside character classs
+	public ShaderWrapper speedDevilShader;
+	public ShaderWrapper gatorEatenShader;
+	public ShaderWrapper spnongeChargeShader;
+
+	public void intitalizeShaders() {
+		xPaletteShader = Helpers.cloneShaderSafe("palette");
+		zeroPaletteShader = Helpers.cloneShaderSafe("hyperzero");
+		axlPaletteShader = Helpers.cloneShaderSafe("hyperaxl");
+		viralSigmaShader = Helpers.cloneShaderSafe("viralsigma");
+		acidShader = Helpers.cloneShaderSafe("acid");
+		oilShader = Helpers.cloneShaderSafe("oil");
+		igShader = Helpers.cloneShaderSafe("igIce");
+		frozenCastleShader = Helpers.cloneShaderSafe("frozenCastle");
+		possessedShader = Helpers.cloneShaderSafe("possessed");
+
+		// Shaders outside character classs
+		invisibleShader = Helpers.cloneShaderSafe("invisible");
+		speedDevilShader = Helpers.cloneShaderSafe("speedDevilTrail");
+		gatorEatenShader = Helpers.cloneShaderSafe("wheelgEaten");
+		spnongeChargeShader = Helpers.cloneShaderSafe("wspongeCharge");
+	}
+
 	public Input input;
 
 	public Character character;
@@ -726,7 +762,17 @@ public class Player
 		}
 	}
 
-	public AxlWeapon axlWeapon => weapon as AxlWeapon;
+	public AxlWeapon axlWeapon {
+		get {
+			if (weapon is AxlWeapon axlWp) {
+				return axlWp;
+			} else if (weapons != null && weapons.Count >= 1 && weapon is AxlWeapon axlWp0) {
+				return axlWp0;
+			} else {
+				return null;
+			}
+		}
+	}
 
 	public MaverickWeapon maverickWeapon => weapon as MaverickWeapon;
 
@@ -959,6 +1005,7 @@ public class Player
 
 	public Player(string name, int id, int charNum, PlayerCharData playerData, bool isAI, bool ownedByLocalPlayer, int alliance, Input input, ServerPlayer serverPlayer)
 	{
+		intitalizeShaders();
 		this.name = name;
 		this.id = id;
 		curMaxNetId = getFirstAvailableNetId();

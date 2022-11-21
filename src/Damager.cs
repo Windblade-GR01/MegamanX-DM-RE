@@ -528,7 +528,7 @@ public class Damager
 			if (flinch > 0 && rideArmor.ownedByLocalPlayer && owner != null && rideArmor.raNum != 4)
 			{
 				float pushDirection = -victim.xDir;
-				if (owner != null)
+				if (owner != null && owner.character != null)
 				{
 					if (victim.pos.x > owner.character.pos.x)
 					{

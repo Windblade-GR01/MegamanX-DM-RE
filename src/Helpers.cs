@@ -441,7 +441,8 @@ public class Helpers
 		}
 		catch (Exception ex4)
 		{
-			Logger.logException(ex4, isServer);
+			//Logger.logException(ex4, isServer);
+			throw;
 		}
 	}
 
@@ -1127,7 +1128,7 @@ public class Helpers
 
 	public static string getNthString(int place)
 	{
-		string placeStr = "";
+		//string placeStr = "";
 		return place switch
 		{
 			1 => "1st", 

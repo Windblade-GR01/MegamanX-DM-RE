@@ -593,7 +593,7 @@ public class Sprite
 					}
 				}
 				List<ShaderWrapper> shaderList = new List<ShaderWrapper>();
-				ShaderWrapper speedDevilShader = Helpers.cloneShaderSafe("speedDevilTrail");
+				ShaderWrapper speedDevilShader = character.player.speedDevilShader;//Helpers.cloneShaderSafe("speedDevilTrail");
 				shaderList.Add(speedDevilShader);
 				if (character.lastFiveTrailDraws.Count > 1)
 				{

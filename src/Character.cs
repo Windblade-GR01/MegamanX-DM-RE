@@ -86,15 +86,15 @@ public class Character : Actor, IDamagable
 
 	public LoopingSound chargeSound;
 
-	public ShaderWrapper possessedShader;
+	//public ShaderWrapper possessedShader;
 
-	public ShaderWrapper acidShader;
+	//public ShaderWrapper acidShader;
 
-	public ShaderWrapper igShader;
+	//public ShaderWrapper igShader;
 
-	public ShaderWrapper oilShader;
+	//public ShaderWrapper oilShader;
 
-	public ShaderWrapper frozenCastleShader;
+	//public ShaderWrapper frozenCastleShader;
 
 	public float weaponSwitchCooldown = 0.25f;
 
@@ -274,7 +274,7 @@ public class Character : Actor, IDamagable
 
 	public bool hyperAxlUsed;
 
-	public ShaderWrapper axlPaletteShader;
+	//public ShaderWrapper axlPaletteShader;
 
 	public float maxHyperAxlTime = 12f;
 
@@ -332,7 +332,7 @@ public class Character : Actor, IDamagable
 
 	public float viralSigmaAngle;
 
-	public ShaderWrapper viralSigmaShader;
+	//public ShaderWrapper viralSigmaShader;
 
 	public float viralSigmaBeamLength;
 
@@ -452,7 +452,7 @@ public class Character : Actor, IDamagable
 
 	public float maxShoryukenCooldownTime = 1f;
 
-	public ShaderWrapper xPaletteShader;
+	//public ShaderWrapper xPaletteShader;
 
 	private int lastShootPressed;
 
@@ -516,7 +516,7 @@ public class Character : Actor, IDamagable
 
 	public bool hyperZeroUsed;
 
-	public ShaderWrapper zeroPaletteShader;
+	//public ShaderWrapper zeroPaletteShader;
 
 	public int quakeBlazerBounces;
 
@@ -666,6 +666,7 @@ public class Character : Actor, IDamagable
 		}
 		Global.level.addGameObject(this);
 		chargeEffect = new ChargeEffect();
+		/*
 		xPaletteShader = Helpers.cloneShaderSafe("palette");
 		invisibleShader = Helpers.cloneShaderSafe("invisible");
 		zeroPaletteShader = Helpers.cloneShaderSafe("hyperzero");
@@ -676,6 +677,7 @@ public class Character : Actor, IDamagable
 		igShader = Helpers.cloneShaderSafe("igIce");
 		frozenCastleShader = Helpers.cloneShaderSafe("frozenCastle");
 		possessedShader = Helpers.cloneShaderSafe("possessed");
+		*/
 		muzzleFlash = new Anim(default(Point), "axl_pistol_flash", xDir, null, destroyOnEnd: false);
 		muzzleFlash.visible = false;
 	}
@@ -820,7 +822,7 @@ public class Character : Actor, IDamagable
 			{
 				index = 0;
 			}
-			palette = xPaletteShader;
+			palette = player.xPaletteShader;
 			if (!isCStingInvisible())
 			{
 				palette?.SetUniform("palette", index);
@@ -844,7 +846,7 @@ public class Character : Actor, IDamagable
 				int mod2 = MathF.Ceiling(blackZeroTime) * 2;
 				paletteNum3 = ((Global.frameCount % (mod2 * 2) >= mod2) ? 1 : 0);
 			}
-			palette = zeroPaletteShader;
+			palette = player.zeroPaletteShader;
 			palette?.SetUniform("palette", paletteNum3);
 			palette?.SetUniform("paletteTexture", Global.textures["hyperZeroPalette"]);
 		}
@@ -860,7 +862,7 @@ public class Character : Actor, IDamagable
 				int mod = MathF.Ceiling(whiteAxlTime) * 2;
 				paletteNum2 = ((Global.frameCount % (mod * 2) >= mod) ? 1 : 0);
 			}
-			palette = axlPaletteShader;
+			palette = player.axlPaletteShader;
 			palette?.SetUniform("palette", paletteNum2);
 			palette?.SetUniform("paletteTexture", Global.textures["hyperAxlPalette"]);
 		}
@@ -871,7 +873,7 @@ public class Character : Actor, IDamagable
 			{
 				paletteNum = 0;
 			}
-			palette = viralSigmaShader;
+			palette = player.viralSigmaShader;
 			palette?.SetUniform("palette", paletteNum);
 			palette?.SetUniform("paletteTexture", Global.textures["paletteViralSigma"]);
 		}
@@ -881,40 +883,40 @@ public class Character : Actor, IDamagable
 		}
 		if (player.isPossessed())
 		{
-			possessedShader?.SetUniform("palette", 1);
-			possessedShader?.SetUniform("paletteTexture", Global.textures["palettePossessed"]);
-			shaders.Add(possessedShader);
+			player.possessedShader?.SetUniform("palette", 1);
+			player.possessedShader?.SetUniform("paletteTexture", Global.textures["palettePossessed"]);
+			shaders.Add(player.possessedShader);
 		}
-		if (acidTime > 0f && acidShader != null)
+		if (acidTime > 0f && player.acidShader != null)
 		{
-			acidShader?.SetUniform("acidFactor", 0.25f + acidTime / 8f * 0.75f);
-			shaders.Add(acidShader);
+			player.acidShader?.SetUniform("acidFactor", 0.25f + acidTime / 8f * 0.75f);
+			shaders.Add(player.acidShader);
 		}
-		if (oilTime > 0f && oilShader != null)
+		if (oilTime > 0f && player.oilShader != null)
 		{
-			oilShader?.SetUniform("oilFactor", 0.25f + oilTime / 8f * 0.75f);
-			shaders.Add(oilShader);
+			player.oilShader?.SetUniform("oilFactor", 0.25f + oilTime / 8f * 0.75f);
+			shaders.Add(player.oilShader);
 		}
-		if (igFreezeProgress > 0f && !sprite.name.Contains("frozen") && igShader != null)
+		if (igFreezeProgress > 0f && !sprite.name.Contains("frozen") && player.igShader != null)
 		{
-			igShader?.SetUniform("igFreezeProgress", igFreezeProgress / 4f);
-			shaders.Add(igShader);
+			player.igShader?.SetUniform("igFreezeProgress", igFreezeProgress / 4f);
+			shaders.Add(player.igShader);
 		}
 		else if (player.isVile && isFrozenCastleActiveBS.getValue())
 		{
-			shaders.Add(frozenCastleShader);
+			shaders.Add(player.frozenCastleShader);
 		}
 		if (!isCStingInvisible())
 		{
 			if (renderEffects.ContainsKey(RenderEffectType.Invisible) && alpha == 1f)
 			{
-				invisibleShader?.SetUniform("alpha", 0.33f);
-				shaders.Add(invisibleShader);
+				player.invisibleShader?.SetUniform("alpha", 0.33f);
+				shaders.Add(player.invisibleShader);
 			}
 			else if (alpha < 1f && shaders.Count > 0)
 			{
-				invisibleShader?.SetUniform("alpha", alpha);
-				shaders.Add(invisibleShader);
+				player.invisibleShader?.SetUniform("alpha", alpha);
+				shaders.Add(player.invisibleShader);
 			}
 		}
 		return shaders;

@@ -93,7 +93,7 @@ public class Actor : GameObject
 
 	public List<DamageText> damageTexts = new List<DamageText>();
 
-	public ShaderWrapper invisibleShader;
+	//public ShaderWrapper invisibleShader;
 
 	public List<DamageEvent> damageHistory = new List<DamageEvent>();
 
