@@ -8,9 +8,9 @@ namespace MMXOnline;
 
 public class Player
 {
-
 	// Shader code for optimization.
 	public ShaderWrapper xPaletteShader;
+	public ShaderWrapper[] xPaletteShaderSub;
 	public ShaderWrapper zeroPaletteShader;
 	public ShaderWrapper axlPaletteShader;
 	public ShaderWrapper viralSigmaShader;
@@ -28,6 +28,14 @@ public class Player
 
 	public void intitalizeShaders() {
 		xPaletteShader = Helpers.cloneShaderSafe("palette");
+		// For Chips and Xtreme Armor
+		xPaletteShaderSub = new ShaderWrapper[]{
+			Helpers.cloneShaderSafe("palette"),
+			Helpers.cloneShaderSafe("palette"),
+			Helpers.cloneShaderSafe("palette"),
+			Helpers.cloneShaderSafe("palette")
+		};
+		// Other shaders.
 		zeroPaletteShader = Helpers.cloneShaderSafe("hyperzero");
 		axlPaletteShader = Helpers.cloneShaderSafe("hyperaxl");
 		viralSigmaShader = Helpers.cloneShaderSafe("viralsigma");

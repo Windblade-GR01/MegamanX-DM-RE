@@ -799,30 +799,54 @@ public class Character : Actor, IDamagable
 		return true;
 	}
 
-	public override List<ShaderWrapper> getShaders()
-	{
+	public override List<ShaderWrapper> getShaders() {
+		return getShaders(-1);
+	}
+
+	public override List<ShaderWrapper>[] getShadersArmor() {
+		if (!player.isX) {
+			return null;
+		}
+		List<ShaderWrapper>[] shaders = new List<ShaderWrapper>[4];
+		for (int i = 0; i < 4; i++) {
+			shaders[i] = getShaders(i);
+		}
+		return shaders;
+	}
+
+	public List<ShaderWrapper> getShaders(int armorPiece) {
 		List<ShaderWrapper> shaders = new List<ShaderWrapper>();
 		ShaderWrapper palette = null;
 		if (player.isX)
 		{
 			int index = player.weapon.index;
-			if (index == 25 || index == 26 || index == 120 || index == 121)
-			{
-				index = 0;
-			}
+			palette = player.xPaletteShader;
+			if (armorPiece >= 0) palette = player.xPaletteShaderSub[armorPiece];;
+
 			if (index == 28 && ownedByLocalPlayer)
 			{
 				index = player.weapons[player.hyperChargeSlot].index;
 			}
-			if (player.hasGoldenArmor())
-			{
-				index = 25;
+			if (index >= 25) {
+				index = 0;
+			}
+			if (player.hasAnyChip() && !player.hasGoldenArmor()) {
+				if (armorPiece >= 0 && player.hasChip(armorPiece)) {
+					index = 27;
+				} else if (armorPiece == -1 && (index >= 25 || index == 0)) {
+					index = 26;
+				}
+			}
+			if (player.hasGoldenArmor()) {
+				if (armorPiece >= 0 || (armorPiece == -1 && (index >= 25 || index == 0))) {
+					index = 25;
+				}
 			}
 			if (hasUltimateArmorBS.getValue())
 			{
 				index = 0;
 			}
-			palette = player.xPaletteShader;
+
 			if (!isCStingInvisible())
 			{
 				palette?.SetUniform("palette", index);

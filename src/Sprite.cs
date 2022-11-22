@@ -34,29 +34,7 @@ public class Sprite
 
 	public Texture bitmap;
 
-	public Texture xArmorBootsBitmap;
-
-	public Texture xArmorBodyBitmap;
-
-	public Texture xArmorHelmetBitmap;
-
-	public Texture xArmorArmBitmap;
-
-	public Texture xArmorBootsBitmap2;
-
-	public Texture xArmorBodyBitmap2;
-
-	public Texture xArmorHelmetBitmap2;
-
-	public Texture xArmorArmBitmap2;
-
-	public Texture xArmorBootsBitmap3;
-
-	public Texture xArmorBodyBitmap3;
-
-	public Texture xArmorHelmetBitmap3;
-
-	public Texture xArmorArmBitmap3;
+	public Texture[][]xArmorBitmap;
 
 	public Texture axlArmBitmap;
 
@@ -107,18 +85,28 @@ public class Sprite
 		if (textureName == "XDefault")
 		{
 			isXSprite = true;
-			xArmorBootsBitmap = Global.textures["XBoots"];
-			xArmorBodyBitmap = Global.textures["XBody"];
-			xArmorHelmetBitmap = Global.textures["XHelmet"];
-			xArmorArmBitmap = Global.textures["XArm"];
-			xArmorBootsBitmap2 = Global.textures["XBoots2"];
-			xArmorBodyBitmap2 = Global.textures["XBody2"];
-			xArmorHelmetBitmap2 = Global.textures["XHelmet2"];
-			xArmorArmBitmap2 = Global.textures["XArm2"];
-			xArmorBootsBitmap3 = Global.textures["XBoots3"];
-			xArmorBodyBitmap3 = Global.textures["XBody3"];
-			xArmorHelmetBitmap3 = Global.textures["XHelmet3"];
-			xArmorArmBitmap3 = Global.textures["XArm3"];
+
+			xArmorBitmap = new Texture[][]{
+				new Texture[14],
+				new Texture[14],
+				new Texture[14],
+				new Texture[14]
+			};
+			// Ligth Armor
+			xArmorBitmap[(int)ArmorP.Boots][0] = Global.textures["XBoots"];
+			xArmorBitmap[(int)ArmorP.Body][0] = Global.textures["XBody"];
+			xArmorBitmap[(int)ArmorP.Helm][0] = Global.textures["XHelmet"];
+			xArmorBitmap[(int)ArmorP.Arm][0] = Global.textures["XArm"];
+			// Giga Armor
+			xArmorBitmap[(int)ArmorP.Boots][1] = Global.textures["XBoots2"];
+			xArmorBitmap[(int)ArmorP.Body][1] = Global.textures["XBody2"];
+			xArmorBitmap[(int)ArmorP.Helm][1] = Global.textures["XHelmet2"];
+			xArmorBitmap[(int)ArmorP.Arm][1] = Global.textures["XArm2"];
+			// Max Armor
+			xArmorBitmap[(int)ArmorP.Boots][2] = Global.textures["XBoots3"];
+			xArmorBitmap[(int)ArmorP.Body][2] = Global.textures["XBody3"];
+			xArmorBitmap[(int)ArmorP.Helm][2] = Global.textures["XHelmet3"];
+			xArmorBitmap[(int)ArmorP.Arm][2] = Global.textures["XArm3"];
 		}
 		if (textureName == "axl")
 		{
@@ -303,8 +291,16 @@ public class Sprite
 		}
 	}
 
-	public void draw(int frameIndex, float x, float y, int flipX, int flipY, HashSet<RenderEffectType> renderEffects, float alpha, float scaleX, float scaleY, long zIndex, List<ShaderWrapper> shaders = null, float angle = 0f, Actor actor = null, bool useFrameOffsets = false)
-	{
+	public void draw(
+		int frameIndex,
+		float x, float y,
+		int flipX, int flipY,
+		HashSet<RenderEffectType> renderEffects,
+		float alpha, float scaleX, float scaleY, long zIndex,
+		List<ShaderWrapper> shaders = null, float angle = 0f,
+		Actor actor = null, bool useFrameOffsets = false,
+		List<ShaderWrapper>[] armorShaders = null
+	) {
 		if (!visible || (actor != null && !actor.shouldDraw()))
 		{
 			return;
@@ -423,6 +419,12 @@ public class Sprite
 		{
 			shaders = new List<ShaderWrapper>();
 		}
+
+		if (armorShaders == null) armorShaders = new List<ShaderWrapper>[4];
+		for (int i = 0; i < 4; i++) {
+			if (armorShaders[i] == null) armorShaders[i] = new List<ShaderWrapper>();
+		}
+
 		if (renderEffects != null)
 		{
 			ShaderWrapper shader = null;
@@ -432,6 +434,9 @@ public class Sprite
 				if (shaders.Count > 1)
 				{
 					shaders.RemoveAt(1);
+				}
+				for (int i = 0; i < 4; i++) {
+					if (armorShaders[i].Count > 1) armorShaders[i].RemoveAt(1);
 				}
 			}
 			else if (renderEffects.Contains(RenderEffectType.Flash))
@@ -462,6 +467,9 @@ public class Sprite
 			if (shader != null)
 			{
 				shaders.Add(shader);
+				for (int i = 0; i < 4; i++) {
+					armorShaders[i].Add(shader);
+				}
 			}
 			if (renderEffects.Contains(RenderEffectType.Shake))
 			{
@@ -650,58 +658,55 @@ public class Sprite
 					extraW = 5f;
 				}
 			}
-			List<ShaderWrapper> x3ArmShaders = new List<ShaderWrapper>(shaders);
 			if (hyperBusterReady && Global.isOnFrameCycle(5) && Global.shaderWrappers.ContainsKey("hit"))
 			{
-				x3ArmShaders.Add(Global.shaderWrappers["hit"]);
+				armorShaders[(int)ArmorP.Arm].Add(Global.shaderWrappers["hit"]);
 			}
-			if (armors[2] == 1)
-			{
-				DrawWrappers.DrawTexture(xArmorHelmetBitmap, currentFrame.rect.x1, currentFrame.rect.y1, currentFrame.rect.w(), currentFrame.rect.h(), x + frameOffsetX, y + frameOffsetY, zIndex, cx, cy, xDirArg, yDirArg, angle, alpha, shaders);
+			if (armors[2] > 0 && armors[2] < 4) {
+				DrawWrappers.DrawTexture(
+					xArmorBitmap[2][armors[2]-1],
+					currentFrame.rect.x1, currentFrame.rect.y1-1,
+					currentFrame.rect.w(), currentFrame.rect.h()+1,
+					x + frameOffsetX, y + frameOffsetY - 1,
+					zIndex, cx, cy, xDirArg, yDirArg,
+					angle, alpha,
+					armorShaders[2]
+				);
 			}
-			if (armors[2] == 2)
-			{
-				DrawWrappers.DrawTexture(xArmorHelmetBitmap2, currentFrame.rect.x1, currentFrame.rect.y1, currentFrame.rect.w(), currentFrame.rect.h(), x + frameOffsetX, y + frameOffsetY, zIndex, cx, cy, xDirArg, yDirArg, angle, alpha, shaders);
+			if (armors[0] > 0 && armors[0] < 4) {
+				DrawWrappers.DrawTexture(
+					xArmorBitmap[0][armors[0]-1],
+					currentFrame.rect.x1, currentFrame.rect.y1,
+					currentFrame.rect.w(), currentFrame.rect.h(),
+					x + frameOffsetX, y + frameOffsetY,
+					zIndex, cx, cy, xDirArg, yDirArg,
+					angle, alpha,
+					armorShaders[0]
+				);
 			}
-			if (armors[2] == 3)
-			{
-				DrawWrappers.DrawTexture(xArmorHelmetBitmap3, currentFrame.rect.x1, currentFrame.rect.y1, currentFrame.rect.w(), currentFrame.rect.h(), x + frameOffsetX, y + frameOffsetY, zIndex, cx, cy, xDirArg, yDirArg, angle, alpha, shaders);
+			if (armors[1] > 0 && armors[1] < 4) {
+				DrawWrappers.DrawTexture(
+					xArmorBitmap[1][armors[1]-1],
+					currentFrame.rect.x1, currentFrame.rect.y1,
+					currentFrame.rect.w(), currentFrame.rect.h(),
+					x + frameOffsetX, y + frameOffsetY,
+					zIndex, cx, cy,
+					xDirArg, yDirArg,
+					angle, alpha,
+					armorShaders[1]
+				);
 			}
-			if (armors[0] == 1)
-			{
-				DrawWrappers.DrawTexture(xArmorBootsBitmap, currentFrame.rect.x1, currentFrame.rect.y1, currentFrame.rect.w(), currentFrame.rect.h(), x + frameOffsetX, y + frameOffsetY, zIndex, cx, cy, xDirArg, yDirArg, angle, alpha, shaders);
-			}
-			if (armors[0] == 2)
-			{
-				DrawWrappers.DrawTexture(xArmorBootsBitmap2, currentFrame.rect.x1, currentFrame.rect.y1, currentFrame.rect.w(), currentFrame.rect.h(), x + frameOffsetX, y + frameOffsetY, zIndex, cx, cy, xDirArg, yDirArg, angle, alpha, shaders);
-			}
-			if (armors[0] == 3)
-			{
-				DrawWrappers.DrawTexture(xArmorBootsBitmap3, currentFrame.rect.x1, currentFrame.rect.y1, currentFrame.rect.w(), currentFrame.rect.h(), x + frameOffsetX, y + frameOffsetY, zIndex, cx, cy, xDirArg, yDirArg, angle, alpha, shaders);
-			}
-			if (armors[1] == 1)
-			{
-				DrawWrappers.DrawTexture(xArmorBodyBitmap, currentFrame.rect.x1, currentFrame.rect.y1, currentFrame.rect.w(), currentFrame.rect.h(), x + frameOffsetX, y + frameOffsetY, zIndex, cx, cy, xDirArg, yDirArg, angle, alpha, shaders);
-			}
-			if (armors[1] == 3)
-			{
-				DrawWrappers.DrawTexture(xArmorBodyBitmap3, currentFrame.rect.x1, currentFrame.rect.y1, currentFrame.rect.w(), currentFrame.rect.h(), x + frameOffsetX, y + frameOffsetY, zIndex, cx, cy, xDirArg, yDirArg, angle, alpha, shaders);
-			}
-			if (armors[1] == 2)
-			{
-				DrawWrappers.DrawTexture(xArmorBodyBitmap2, currentFrame.rect.x1, currentFrame.rect.y1, currentFrame.rect.w(), currentFrame.rect.h(), x + frameOffsetX, y + frameOffsetY, zIndex, cx, cy, xDirArg, yDirArg, angle, alpha, shaders);
-			}
-			if (armors[3] == 1)
-			{
-				DrawWrappers.DrawTexture(xArmorArmBitmap, currentFrame.rect.x1, currentFrame.rect.y1, currentFrame.rect.w(), currentFrame.rect.h(), x + frameOffsetX, y + frameOffsetY, zIndex, cx, cy, xDirArg, yDirArg, angle, alpha, shaders);
-			}
-			if (armors[3] == 2)
-			{
-				DrawWrappers.DrawTexture(xArmorArmBitmap2, currentFrame.rect.x1 - flippedExtraW, currentFrame.rect.y1, currentFrame.rect.w() + extraW, currentFrame.rect.h(), x + frameOffsetX + xOff, y + frameOffsetY, zIndex, cx, cy, xDirArg, yDirArg, angle, alpha, shaders);
-			}
-			if (armors[3] == 3)
-			{
-				DrawWrappers.DrawTexture(xArmorArmBitmap3, currentFrame.rect.x1 - flippedExtraW, currentFrame.rect.y1, currentFrame.rect.w() + extraW, currentFrame.rect.h(), x + frameOffsetX + xOff, y + frameOffsetY, zIndex, cx, cy, xDirArg, yDirArg, angle, alpha, x3ArmShaders);
+			if (armors[3] > 0 && armors[3] < 4) {
+				DrawWrappers.DrawTexture(
+					xArmorBitmap[3][armors[3]-1],
+					currentFrame.rect.x1 - flippedExtraW, currentFrame.rect.y1,
+					currentFrame.rect.w() + extraW,
+					currentFrame.rect.h(), x + frameOffsetX + xOff, y + frameOffsetY,
+					zIndex, cx, cy,
+					xDirArg, yDirArg,
+					angle, alpha,
+					armorShaders[3]
+				);
 			}
 		}
 		if (axlArmBitmap != null && drawAxlArms)

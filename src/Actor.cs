@@ -372,6 +372,10 @@ public class Actor : GameObject
 		return null;
 	}
 
+	public virtual List<ShaderWrapper>[] getShadersArmor() {
+		return null;
+	}
+
 	public bool isUnderwater()
 	{
 		float colliderHeight = ((globalCollider != null) ? (globalCollider.shape.maxY - globalCollider.shape.minY) : 10f);
@@ -1686,7 +1690,8 @@ public class Actor : GameObject
 		}
 		else
 		{
-			sprite.draw(frameIndex, drawX, drawY, xDir, yDir, getRenderEffectSet(), alpha, xScale, yScale, zIndex, getShaders(), angle.GetValueOrDefault(), this);
+			sprite.draw(frameIndex, drawX, drawY, xDir, yDir, getRenderEffectSet(), alpha, xScale, yScale, zIndex, getShaders(), angle.GetValueOrDefault(), this
+			, armorShaders: getShadersArmor());
 		}
 		if (!Global.showHitboxes || collider == null)
 		{
