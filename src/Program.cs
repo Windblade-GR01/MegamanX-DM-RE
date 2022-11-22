@@ -25,8 +25,8 @@ internal class Program
 		catch (Exception ex)
 		{
 			Logger.LogFatalException(ex);
-			//Logger.logException(ex, isServer: false, "Fatal exception", forceLog: true);
-			//Thread.Sleep(3000);
+			Logger.logException(ex, isServer: false, "Fatal exception", forceLog: true);
+			Thread.Sleep(3000);
 		}
 	}
 
@@ -320,11 +320,18 @@ internal class Program
 			item.Shutdown("user quit application");
 			item.FlushSendQueue();
 		}
-		do
-		{
+
+		long timer = 0;
+		do {
 			Thread.Sleep(10);
-		}
-		while (0 + 1 <= 200 && !openClients.All((NetClient c) => c.ServerConnection == null));
+			timer++;
+		} while (
+			timer <= 100 &&
+			openClients.Any(
+				delegate(NetClient c) { return c.ServerConnection != null; }
+			)
+		);
+
 		((RenderWindow)sender).Close();
 	}
 
