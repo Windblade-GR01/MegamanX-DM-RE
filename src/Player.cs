@@ -26,6 +26,9 @@ public class Player
 	public ShaderWrapper speedDevilShader;
 	public ShaderWrapper gatorEatenShader;
 	public ShaderWrapper spnongeChargeShader;
+	// HDM Shaders
+	public List<ShaderWrapper> omegaAuraShader;
+	public List<ShaderWrapper> lastStandShader;
 
 	public void intitalizeShaders() {
 		xPaletteShader = Helpers.cloneShaderSafe("palette");
@@ -51,6 +54,10 @@ public class Player
 		speedDevilShader = Helpers.cloneShaderSafe("speedDevilTrail");
 		gatorEatenShader = Helpers.cloneShaderSafe("wheelgEaten");
 		spnongeChargeShader = Helpers.cloneShaderSafe("wspongeCharge");
+
+		// HDM Shaders
+		omegaAuraShader = new(){Helpers.cloneShaderSafe("omega")};
+		lastStandShader = new(){Helpers.cloneShaderSafe("trail")};
 	}
 
 	public Input input;
@@ -2153,8 +2160,6 @@ public class Player
 		{
 			return;
 		}
-		}
-
 		}
 		if (isHunters) {
 			fillSubtank(6f);

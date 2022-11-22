@@ -2976,9 +2976,6 @@ public class Character : Actor, IDamagable
 			omegaAura.time = 0;
 	}
 
-	List<Shader> omegaAuraShader = new(){Global.shaders.GetValueOrDefault("omega")};
-	List<Shader> lastStandShader = new(){Global.shaders.GetValueOrDefault("trail")};
-
 	public override void render(float x, float y)
 	{
 		// Skip
@@ -3019,7 +3016,7 @@ public class Character : Actor, IDamagable
 				auraSize,
 				auraSize,
 				zIndex -1,
-				player.isVile ? lastStandShader : omegaAuraShader
+				player.isVile ? player.lastStandShader : player.omegaAuraShader
 			);
 			updateOmegaAura();
 		}
