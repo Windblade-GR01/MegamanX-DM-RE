@@ -442,6 +442,7 @@ public class Helpers
 		catch (Exception ex4)
 		{
 			//Logger.logException(ex4, isServer);
+			Logger.LogFatalException(ex4);
 			throw;
 		}
 	}

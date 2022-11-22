@@ -16,7 +16,7 @@ namespace MMXOnline;
 internal class Program
 {
 	[STAThread]
-	private static void Main(string[] args)
+	public static void Main(string[] args)
 	{
 		try
 		{
@@ -25,8 +25,8 @@ internal class Program
 		catch (Exception ex)
 		{
 			Logger.LogFatalException(ex);
-			Logger.logException(ex, isServer: false, "Fatal exception", forceLog: true);
-			Thread.Sleep(3000);
+			//Logger.logException(ex, isServer: false, "Fatal exception", forceLog: true);
+			//Thread.Sleep(3000);
 		}
 	}
 
