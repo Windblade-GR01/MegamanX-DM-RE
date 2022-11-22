@@ -60,7 +60,7 @@ public class MagnaCDrainState : MaverickState
 			soundTime = 0f;
 			maverick.playSound("magnacDrain", forcePlay: false, sendRpc: true);
 		}
-		if (stateTime > 4f)
+		if (stateTime > 2f)
 		{
 			maverick.changeToIdleOrFall();
 		}

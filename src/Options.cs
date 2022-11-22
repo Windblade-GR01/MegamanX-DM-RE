@@ -49,6 +49,8 @@ public class Options
 
 	public bool fullScreen;
 
+	public bool integerFullscreen;
+
 	public int? graphicsPreset;
 
 	public uint windowScale = 2u;
@@ -124,10 +126,6 @@ public class Options
 	public bool startAllowFullSpriteMods;
 
 	public bool smallBars;
-
-	public bool integerFullscreen;
-
-	public bool ignoreFatal;
 
 	private static Options _main;
 

@@ -50,7 +50,8 @@ public class Damager
 		{ 284, 1f },
 		{ 45, 0.5f },
 		{ 255, 1f },
-		{ 309, 1f }
+		{ 309, 1f },
+		{ 277, 1f }
 	};
 
 	public Damager(Player owner, float damage, int flinch, float hitCooldown, float knockback = 0f)
@@ -179,6 +180,10 @@ public class Damager
 		if (!damagable.canBeDamaged(owner.alliance, owner.id, projId))
 		{
 			return true;
+		}
+		if (damagable != null && !(damagable is CrackedWall) && owner != null && owner.isMainPlayer && projId != 50 && projId != 317)
+		{
+			owner.delaySubtank();
 		}
 		if (damagable is CrackedWall cw)
 		{
@@ -478,7 +483,7 @@ public class Damager
 				character.addIgFreezeProgress(1.75f, 4);
 				break;
 			default:
-				if (weaponIndex == 7 || weaponIndex == 153)
+				if (weaponIndex == 7 || weaponIndex == 154)
 				{
 					if (character.player.isX)
 					{
@@ -545,16 +550,16 @@ public class Damager
 					{
 						flinch = 26;
 					}
-					int hurtDir3 = -character.xDir;
+					int hurtDir2 = -character.xDir;
 					if (damagingActor != null)
 					{
-						hurtDir3 = ((!(damagingActor.pos.x > character.pos.x)) ? 1 : (-1));
+						hurtDir2 = ((!(damagingActor.pos.x > character.pos.x)) ? 1 : (-1));
 					}
 					if (projId == 66)
 					{
-						hurtDir3 = 0;
+						hurtDir2 = 0;
 					}
-					character.setHurt(hurtDir3, flinch, miniFlinchTime, spiked);
+					character.setHurt(hurtDir2, flinch, miniFlinchTime, spiked);
 					if (weaponKillFeedIndex != 18)
 					{
 					}
@@ -573,18 +578,14 @@ public class Damager
 		{
 			float tempPush = 0;
 			if (flinch > 0 && rideArmor.ownedByLocalPlayer && owner != null) {
-				tempPush = 240f * ((float)flinch/26f);
-				if (rideArmor.raNum == 4) {
-					rideArmor.xPushVel *= 0.5f;
+				tempPush = 240f * ((float)flinch / 26f);
+				if (rideArmor.raNum == 1) {
+					tempPush *= 0.625f;
+				} else if (rideArmor.raNum == 4) {
+					tempPush *= 0.375f;
 				}
 			}
-			if (damage > 1 && rideArmor.ownedByLocalPlayer && rideArmor.raNum == 2 && owner != null) {
-				float tempPush2 = 80f * (damage / 5f);
-				if (tempPush2 > tempPush && tempPush2 > Math.Abs(rideArmor.xPushVel)) {
-					tempPush = tempPush2;
-				}
-			}
-			if (tempPush > 0) {
+			if (tempPush > System.Math.Abs(rideArmor.xPushVel)) {
 				float pushDirection = -victim.xDir;
 				if (owner != null && owner.character != null) {
 					if (victim.pos.x > owner.character.pos.x) pushDirection = 1;
@@ -592,7 +593,7 @@ public class Damager
 				}
 				rideArmor.xPushVel = pushDirection * tempPush;
 			}
-			if (projId == 177 || projId == 180)
+			if (projId == 177)// || projId == 180)
 			{
 				damage *= 2f;
 			}
@@ -600,21 +601,10 @@ public class Damager
 			{
 				victim.playSound("hurt");
 			}
-			/*
-			if (flinch > 0 && rideArmor.raNum != 4)
-			{
-				int hurtDir2 = -rideArmor.xDir;
-				if (damagingActor != null)
-				{
-					hurtDir2 = ((!(damagingActor.pos.x > rideArmor.pos.x)) ? 1 : (-1));
-				}
-				rideArmor.changeState(new RAHurt(hurtDir2, flinch));
-			}
-			*/
 		}
 		else if (maverick != null)
 		{
-			if (projId == 177 || projId == 180)
+			if (projId == 177)// || projId == 180)
 			{
 				damage *= 2f;
 			}
@@ -868,9 +858,9 @@ public class Damager
 
 	public static bool unassistable(int? projId)
 	{
-		if (projId != 317 && projId != 17 && projId != 204 && projId != 205 && projId != 210 && projId != 211 && projId != 212 && projId != 22 && projId != 164)
+		if (projId != 317 && projId != 17 && projId != 204 && projId != 205 && projId != 210 && projId != 211 && projId != 212 && projId != 22 && projId != 164 && projId != 163 && projId != 70 && projId != 71 && projId != 65 && projId != 33)
 		{
-			return projId == 163;
+			return projId == 136;
 		}
 		return true;
 	}

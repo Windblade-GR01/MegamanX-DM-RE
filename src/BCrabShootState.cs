@@ -44,10 +44,14 @@ public class BCrabShootState : MaverickState
 		}
 		else if (base.isAI)
 		{
-			if (maverick.loopCount >= 6)
+			if (maverick.loopCount >= 4)
 			{
 				maverick.changeState(new MIdle());
 			}
+		}
+		else if (maverick.loopCount >= 4)
+		{
+			maverick.changeState(new MIdle());
 		}
 		else if (maverick.loopCount >= 1 && !base.input.isHeld("shoot", base.player))
 		{

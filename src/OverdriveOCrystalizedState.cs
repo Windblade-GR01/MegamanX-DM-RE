@@ -29,4 +29,10 @@ public class OverdriveOCrystalizedState : MaverickState
 			maverick.changeToIdleOrFall();
 		}
 	}
+
+	public override void onExit(MaverickState newState)
+	{
+		base.onExit(newState);
+		(maverick as OverdriveOstrich).crystalizeCooldown = 1f;
+	}
 }

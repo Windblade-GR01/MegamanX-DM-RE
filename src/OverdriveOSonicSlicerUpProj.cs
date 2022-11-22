@@ -7,7 +7,7 @@ public class OverdriveOSonicSlicerUpProj : Projectile
 	public bool fall;
 
 	public OverdriveOSonicSlicerUpProj(Weapon weapon, Point pos, int num, Player player, ushort netProjId, bool rpc = false)
-		: base(weapon, pos, 1, 0f, 4f, player, "overdriveo_slicer_vertical", 26, 0.25f, netProjId, player.ownedByLocalPlayer)
+		: base(weapon, pos, 1, 0f, 3f, player, "overdriveo_slicer_vertical", 26, 0.25f, netProjId, player.ownedByLocalPlayer)
 	{
 		fadeSprite = "sonicslicer_charged_fade";
 		maxTime = 1f;

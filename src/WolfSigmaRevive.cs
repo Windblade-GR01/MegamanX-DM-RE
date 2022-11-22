@@ -126,6 +126,7 @@ public class WolfSigmaRevive : CharState
 		character.useGravity = false;
 		character.isHyperSigma = true;
 		character.frameSpeed = 0f;
+		character.immuneToKnockback = true;
 		Global.level.addGameObjectToGrid(character);
 		groundStart = false;
 	}

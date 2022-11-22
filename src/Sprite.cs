@@ -34,13 +34,7 @@ public class Sprite
 
 	public Texture bitmap;
 
-	public Texture[] xArmorBootsBitmap = new Texture[14];
-
-	public Texture[] xArmorBodyBitmap = new Texture[14];
-
-	public Texture[] xArmorHelmetBitmap = new Texture[14];
-
-	public Texture[] xArmorArmBitmap = new Texture[14];
+	public Texture[][]xArmorBitmap;
 
 	public Texture axlArmBitmap;
 
@@ -91,22 +85,28 @@ public class Sprite
 		if (textureName == "XDefault")
 		{
 			isXSprite = true;
-			xArmorBootsBitmap[0] = Global.textures["XBoots"];
-			xArmorBodyBitmap[0] = Global.textures["XBody"];
-			xArmorHelmetBitmap[0] = Global.textures["XHelmet"];
-			xArmorArmBitmap[0] = Global.textures["XArm"];
-			xArmorBootsBitmap[1] = Global.textures["XBoots2"];
-			xArmorBodyBitmap[1] = Global.textures["XBody2"];
-			xArmorHelmetBitmap[1] = Global.textures["XHelmet2"];
-			xArmorArmBitmap[1] = Global.textures["XArm2"];
-			xArmorBootsBitmap[2] = Global.textures["XBoots3"];
-			xArmorBodyBitmap[2] = Global.textures["XBody3"];
-			xArmorHelmetBitmap[2] = Global.textures["XHelmet3"];
-			xArmorArmBitmap[2] = Global.textures["XArm3"];
-			xArmorBootsBitmap[13] = Global.textures["XBoots14"];
-			xArmorBodyBitmap[13] = Global.textures["XBody14"];
-			xArmorHelmetBitmap[13] = Global.textures["XHelmet14"];
-			xArmorArmBitmap[13] = Global.textures["XArm14"];
+
+			xArmorBitmap = new Texture[][]{
+				new Texture[14],
+				new Texture[14],
+				new Texture[14],
+				new Texture[14]
+			};
+			// Ligth Armor
+			xArmorBitmap[(int)ArmorP.Boots][0] = Global.textures["XBoots"];
+			xArmorBitmap[(int)ArmorP.Body][0] = Global.textures["XBody"];
+			xArmorBitmap[(int)ArmorP.Helm][0] = Global.textures["XHelmet"];
+			xArmorBitmap[(int)ArmorP.Arm][0] = Global.textures["XArm"];
+			// Giga Armor
+			xArmorBitmap[(int)ArmorP.Boots][1] = Global.textures["XBoots2"];
+			xArmorBitmap[(int)ArmorP.Body][1] = Global.textures["XBody2"];
+			xArmorBitmap[(int)ArmorP.Helm][1] = Global.textures["XHelmet2"];
+			xArmorBitmap[(int)ArmorP.Arm][1] = Global.textures["XArm2"];
+			// Max Armor
+			xArmorBitmap[(int)ArmorP.Boots][2] = Global.textures["XBoots3"];
+			xArmorBitmap[(int)ArmorP.Body][2] = Global.textures["XBody3"];
+			xArmorBitmap[(int)ArmorP.Helm][2] = Global.textures["XHelmet3"];
+			xArmorBitmap[(int)ArmorP.Arm][2] = Global.textures["XArm3"];
 		}
 		if (textureName == "axl")
 		{
@@ -291,8 +291,16 @@ public class Sprite
 		}
 	}
 
-	public void draw(int frameIndex, float x, float y, int flipX, int flipY, HashSet<RenderEffectType> renderEffects, float alpha, float scaleX, float scaleY, long zIndex, List<Shader> shaders = null, float angle = 0f, Actor actor = null, bool useFrameOffsets = false, List<Shader>[] armorShaders = null)
-	{
+	public void draw(
+		int frameIndex,
+		float x, float y,
+		int flipX, int flipY,
+		HashSet<RenderEffectType> renderEffects,
+		float alpha, float scaleX, float scaleY, long zIndex,
+		List<ShaderWrapper> shaders = null, float angle = 0f,
+		Actor actor = null, bool useFrameOffsets = false,
+		List<ShaderWrapper>[] armorShaders = null
+	) {
 		if (!visible || (actor != null && !actor.shouldDraw()))
 		{
 			return;
@@ -305,7 +313,7 @@ public class Sprite
 		Character character = actor as Character;
 		if (character != null)
 		{
-			if (character.isInvisibleBS.getValue() && !Global.shaders.ContainsKey("invisible"))
+			if (character.isInvisibleBS.getValue() && !Global.shaderWrappers.ContainsKey("invisible"))
 			{
 				if (character.player.alliance != Global.level.mainPlayer.alliance)
 				{
@@ -409,18 +417,20 @@ public class Sprite
 		}
 		if (shaders == null)
 		{
-			shaders = new List<Shader>();
+			shaders = new List<ShaderWrapper>();
 		}
-		if (armorShaders == null) armorShaders = new List<Shader>[4];
+
+		if (armorShaders == null) armorShaders = new List<ShaderWrapper>[4];
 		for (int i = 0; i < 4; i++) {
-			if (armorShaders[i] == null) armorShaders[i] = new List<Shader>();
+			if (armorShaders[i] == null) armorShaders[i] = new List<ShaderWrapper>();
 		}
+
 		if (renderEffects != null)
 		{
-			Shader shader = null;
+			ShaderWrapper shader = null;
 			if (renderEffects.Contains(RenderEffectType.Hit))
 			{
-				shader = Global.shaders.GetValueOrDefault("hit");
+				shader = Global.shaderWrappers.GetValueOrDefault("hit");
 				if (shaders.Count > 1)
 				{
 					shaders.RemoveAt(1);
@@ -431,28 +441,28 @@ public class Sprite
 			}
 			else if (renderEffects.Contains(RenderEffectType.Flash))
 			{
-				shader = Global.shaders.GetValueOrDefault("flash");
+				shader = Global.shaderWrappers.GetValueOrDefault("flash");
 			}
 			else if (renderEffects.Contains(RenderEffectType.StockedCharge))
 			{
-				shader = Global.shaders.GetValueOrDefault("stockedcharge");
+				shader = Global.shaderWrappers.GetValueOrDefault("stockedcharge");
 			}
 			else if (renderEffects.Contains(RenderEffectType.StockedSaber))
 			{
-				shader = Global.shaders.GetValueOrDefault("stockedsaber");
+				shader = Global.shaderWrappers.GetValueOrDefault("stockedsaber");
 			}
 			else if (renderEffects.Contains(RenderEffectType.InvisibleFlash) && alpha == 1f)
 			{
-				shader = Global.shaders.GetValueOrDefault("invisible");
+				shader = Global.shaderWrappers.GetValueOrDefault("invisible");
 				shader?.SetUniform("alpha", 0.5f - MathF.Sin(Global.level.time * 5f) * 0.25f);
 			}
 			else if (renderEffects.Contains(RenderEffectType.StealthModeBlue))
 			{
-				shader = Global.shaders.GetValueOrDefault("stealthmode_blue");
+				shader = Global.shaderWrappers.GetValueOrDefault("stealthmode_blue");
 			}
 			else if (renderEffects.Contains(RenderEffectType.StealthModeRed))
 			{
-				shader = Global.shaders.GetValueOrDefault("stealthmode_red");
+				shader = Global.shaderWrappers.GetValueOrDefault("stealthmode_red");
 			}
 			if (shader != null)
 			{
@@ -474,35 +484,35 @@ public class Sprite
 		{
 			if (renderEffects.Contains(RenderEffectType.BlueShadow) && alpha >= 1f)
 			{
-				Shader blueShader = Global.shaders.GetValueOrDefault("outline_blue");
+				ShaderWrapper blueShader = Global.shaderWrappers.GetValueOrDefault("outline_blue");
 				if (blueShader != null)
 				{
-					DrawWrappers.DrawTexture(bitmap, currentFrame.rect.x1, currentFrame.rect.y1, currentFrame.rect.w(), currentFrame.rect.h(), x + frameOffsetX - 1f, y + frameOffsetY, zIndex, cx, cy, xDirArg, yDirArg, angle, alpha, new List<Shader> { blueShader });
-					DrawWrappers.DrawTexture(bitmap, currentFrame.rect.x1, currentFrame.rect.y1, currentFrame.rect.w(), currentFrame.rect.h(), x + frameOffsetX + 1f, y + frameOffsetY, zIndex, cx, cy, xDirArg, yDirArg, angle, alpha, new List<Shader> { blueShader });
-					DrawWrappers.DrawTexture(bitmap, currentFrame.rect.x1, currentFrame.rect.y1, currentFrame.rect.w(), currentFrame.rect.h(), x + frameOffsetX, y + frameOffsetY - 1f, zIndex, cx, cy, xDirArg, yDirArg, angle, alpha, new List<Shader> { blueShader });
-					DrawWrappers.DrawTexture(bitmap, currentFrame.rect.x1, currentFrame.rect.y1, currentFrame.rect.w(), currentFrame.rect.h(), x + frameOffsetX, y + frameOffsetY + 1f, zIndex, cx, cy, xDirArg, yDirArg, angle, alpha, new List<Shader> { blueShader });
+					DrawWrappers.DrawTexture(bitmap, currentFrame.rect.x1, currentFrame.rect.y1, currentFrame.rect.w(), currentFrame.rect.h(), x + frameOffsetX - 1f, y + frameOffsetY, zIndex, cx, cy, xDirArg, yDirArg, angle, alpha, new List<ShaderWrapper> { blueShader });
+					DrawWrappers.DrawTexture(bitmap, currentFrame.rect.x1, currentFrame.rect.y1, currentFrame.rect.w(), currentFrame.rect.h(), x + frameOffsetX + 1f, y + frameOffsetY, zIndex, cx, cy, xDirArg, yDirArg, angle, alpha, new List<ShaderWrapper> { blueShader });
+					DrawWrappers.DrawTexture(bitmap, currentFrame.rect.x1, currentFrame.rect.y1, currentFrame.rect.w(), currentFrame.rect.h(), x + frameOffsetX, y + frameOffsetY - 1f, zIndex, cx, cy, xDirArg, yDirArg, angle, alpha, new List<ShaderWrapper> { blueShader });
+					DrawWrappers.DrawTexture(bitmap, currentFrame.rect.x1, currentFrame.rect.y1, currentFrame.rect.w(), currentFrame.rect.h(), x + frameOffsetX, y + frameOffsetY + 1f, zIndex, cx, cy, xDirArg, yDirArg, angle, alpha, new List<ShaderWrapper> { blueShader });
 				}
 			}
 			else if (renderEffects.Contains(RenderEffectType.RedShadow) && alpha >= 1f)
 			{
-				Shader redShader = Global.shaders.GetValueOrDefault("outline_red");
+				ShaderWrapper redShader = Global.shaderWrappers.GetValueOrDefault("outline_red");
 				if (redShader != null)
 				{
-					DrawWrappers.DrawTexture(bitmap, currentFrame.rect.x1, currentFrame.rect.y1, currentFrame.rect.w(), currentFrame.rect.h(), x + frameOffsetX - 1f, y + frameOffsetY, zIndex, cx, cy, xDirArg, yDirArg, angle, alpha, new List<Shader> { redShader });
-					DrawWrappers.DrawTexture(bitmap, currentFrame.rect.x1, currentFrame.rect.y1, currentFrame.rect.w(), currentFrame.rect.h(), x + frameOffsetX + 1f, y + frameOffsetY, zIndex, cx, cy, xDirArg, yDirArg, angle, alpha, new List<Shader> { redShader });
-					DrawWrappers.DrawTexture(bitmap, currentFrame.rect.x1, currentFrame.rect.y1, currentFrame.rect.w(), currentFrame.rect.h(), x + frameOffsetX, y + frameOffsetY - 1f, zIndex, cx, cy, xDirArg, yDirArg, angle, alpha, new List<Shader> { redShader });
-					DrawWrappers.DrawTexture(bitmap, currentFrame.rect.x1, currentFrame.rect.y1, currentFrame.rect.w(), currentFrame.rect.h(), x + frameOffsetX, y + frameOffsetY + 1f, zIndex, cx, cy, xDirArg, yDirArg, angle, alpha, new List<Shader> { redShader });
+					DrawWrappers.DrawTexture(bitmap, currentFrame.rect.x1, currentFrame.rect.y1, currentFrame.rect.w(), currentFrame.rect.h(), x + frameOffsetX - 1f, y + frameOffsetY, zIndex, cx, cy, xDirArg, yDirArg, angle, alpha, new List<ShaderWrapper> { redShader });
+					DrawWrappers.DrawTexture(bitmap, currentFrame.rect.x1, currentFrame.rect.y1, currentFrame.rect.w(), currentFrame.rect.h(), x + frameOffsetX + 1f, y + frameOffsetY, zIndex, cx, cy, xDirArg, yDirArg, angle, alpha, new List<ShaderWrapper> { redShader });
+					DrawWrappers.DrawTexture(bitmap, currentFrame.rect.x1, currentFrame.rect.y1, currentFrame.rect.w(), currentFrame.rect.h(), x + frameOffsetX, y + frameOffsetY - 1f, zIndex, cx, cy, xDirArg, yDirArg, angle, alpha, new List<ShaderWrapper> { redShader });
+					DrawWrappers.DrawTexture(bitmap, currentFrame.rect.x1, currentFrame.rect.y1, currentFrame.rect.w(), currentFrame.rect.h(), x + frameOffsetX, y + frameOffsetY + 1f, zIndex, cx, cy, xDirArg, yDirArg, angle, alpha, new List<ShaderWrapper> { redShader });
 				}
 			}
 			else if (renderEffects.Contains(RenderEffectType.GreenShadow) && alpha >= 1f)
 			{
-				Shader greenShader = Global.shaders.GetValueOrDefault("outline_green");
+				ShaderWrapper greenShader = Global.shaderWrappers.GetValueOrDefault("outline_green");
 				if (greenShader != null)
 				{
-					DrawWrappers.DrawTexture(bitmap, currentFrame.rect.x1, currentFrame.rect.y1, currentFrame.rect.w(), currentFrame.rect.h(), x + frameOffsetX - 1f, y + frameOffsetY, zIndex, cx, cy, xDirArg, yDirArg, angle, alpha, new List<Shader> { greenShader });
-					DrawWrappers.DrawTexture(bitmap, currentFrame.rect.x1, currentFrame.rect.y1, currentFrame.rect.w(), currentFrame.rect.h(), x + frameOffsetX + 1f, y + frameOffsetY, zIndex, cx, cy, xDirArg, yDirArg, angle, alpha, new List<Shader> { greenShader });
-					DrawWrappers.DrawTexture(bitmap, currentFrame.rect.x1, currentFrame.rect.y1, currentFrame.rect.w(), currentFrame.rect.h(), x + frameOffsetX, y + frameOffsetY - 1f, zIndex, cx, cy, xDirArg, yDirArg, angle, alpha, new List<Shader> { greenShader });
-					DrawWrappers.DrawTexture(bitmap, currentFrame.rect.x1, currentFrame.rect.y1, currentFrame.rect.w(), currentFrame.rect.h(), x + frameOffsetX, y + frameOffsetY + 1f, zIndex, cx, cy, xDirArg, yDirArg, angle, alpha, new List<Shader> { greenShader });
+					DrawWrappers.DrawTexture(bitmap, currentFrame.rect.x1, currentFrame.rect.y1, currentFrame.rect.w(), currentFrame.rect.h(), x + frameOffsetX - 1f, y + frameOffsetY, zIndex, cx, cy, xDirArg, yDirArg, angle, alpha, new List<ShaderWrapper> { greenShader });
+					DrawWrappers.DrawTexture(bitmap, currentFrame.rect.x1, currentFrame.rect.y1, currentFrame.rect.w(), currentFrame.rect.h(), x + frameOffsetX + 1f, y + frameOffsetY, zIndex, cx, cy, xDirArg, yDirArg, angle, alpha, new List<ShaderWrapper> { greenShader });
+					DrawWrappers.DrawTexture(bitmap, currentFrame.rect.x1, currentFrame.rect.y1, currentFrame.rect.w(), currentFrame.rect.h(), x + frameOffsetX, y + frameOffsetY - 1f, zIndex, cx, cy, xDirArg, yDirArg, angle, alpha, new List<ShaderWrapper> { greenShader });
+					DrawWrappers.DrawTexture(bitmap, currentFrame.rect.x1, currentFrame.rect.y1, currentFrame.rect.w(), currentFrame.rect.h(), x + frameOffsetX, y + frameOffsetY + 1f, zIndex, cx, cy, xDirArg, yDirArg, angle, alpha, new List<ShaderWrapper> { greenShader });
 				}
 			}
 			if ((name == "boomerk_dash" || name == "boomerk_bald_dash") && (animTime > 0.01f || frameIndex > 0))
@@ -525,10 +535,10 @@ public class Sprite
 						trail3.time -= Global.spf;
 					}
 				}
-				List<Shader> shaderList3 = new List<Shader>();
-				if (Global.shaders.ContainsKey("boomerkTrail"))
+				List<ShaderWrapper> shaderList3 = new List<ShaderWrapper>();
+				if (Global.shaderWrappers.ContainsKey("boomerkTrail"))
 				{
-					Shader boomerkTrail = Global.shaders["boomerkTrail"];
+					ShaderWrapper boomerkTrail = Global.shaderWrappers["boomerkTrail"];
 					boomerkTrail.SetUniform("paletteTexture", Global.textures["boomerkTrailPalette"]);
 					shaderList3.Add(boomerkTrail);
 				}
@@ -557,10 +567,10 @@ public class Sprite
 					trail2.action(trail2.time);
 					trail2.time -= Global.spf;
 				}
-				List<Shader> shaderList2 = new List<Shader>();
-				if (Global.shaders.ContainsKey("trail"))
+				List<ShaderWrapper> shaderList2 = new List<ShaderWrapper>();
+				if (Global.shaderWrappers.ContainsKey("trail"))
 				{
-					shaderList2.Add(Global.shaders["trail"]);
+					shaderList2.Add(Global.shaderWrappers["trail"]);
 				}
 				if (lastFiveTrailDraws.Count > 5)
 				{
@@ -575,7 +585,7 @@ public class Sprite
 					time = 0.25f
 				});
 			}
-			if (renderEffects.Contains(RenderEffectType.SpeedDevilTrail) && character != null && Global.shaders.ContainsKey("speedDevilTrail"))
+			if (renderEffects.Contains(RenderEffectType.SpeedDevilTrail) && character != null && Global.shaderWrappers.ContainsKey("speedDevilTrail"))
 			{
 				for (int i = character.lastFiveTrailDraws.Count - 1; i >= 0; i--)
 				{
@@ -590,8 +600,8 @@ public class Sprite
 						character.lastFiveTrailDraws.RemoveAt(i);
 					}
 				}
-				List<Shader> shaderList = new List<Shader>();
-				Shader speedDevilShader = character.player.speedDevilShader;
+				List<ShaderWrapper> shaderList = new List<ShaderWrapper>();
+				ShaderWrapper speedDevilShader = character.player.speedDevilShader;//Helpers.cloneShaderSafe("speedDevilTrail");
 				shaderList.Add(speedDevilShader);
 				if (character.lastFiveTrailDraws.Count > 1)
 				{
@@ -622,10 +632,10 @@ public class Sprite
 		DrawWrappers.DrawTexture(bitmap, currentFrame.rect.x1, currentFrame.rect.y1 - extraYOff, currentFrame.rect.w(), currentFrame.rect.h() + extraYOff, x + frameOffsetX, y + frameOffsetY - extraYOff, zIndex, cx, cy, xDirArg, yDirArg, angle, alpha, shaders);
 		if (isUPX)
 		{
-			List<Shader> upShaders = new List<Shader>(shaders);
-			if (Global.isOnFrameCycle(5) && Global.shaders.ContainsKey("hit"))
+			List<ShaderWrapper> upShaders = new List<ShaderWrapper>(shaders);
+			if (Global.isOnFrameCycle(5) && Global.shaderWrappers.ContainsKey("hit"))
 			{
-				upShaders.Add(Global.shaders["hit"]);
+				upShaders.Add(Global.shaderWrappers["hit"]);
 			}
 			DrawWrappers.DrawTexture(Global.textures["XUPGlow"], currentFrame.rect.x1, currentFrame.rect.y1, currentFrame.rect.w(), currentFrame.rect.h(), x + frameOffsetX, y + frameOffsetY, zIndex, cx, cy, xDirArg, yDirArg, angle, alpha, upShaders);
 		}
@@ -648,27 +658,24 @@ public class Sprite
 					extraW = 5f;
 				}
 			}
-			List<Shader> x3ArmShaders = new List<Shader>(armorShaders[3]);
-			if (armors[3] == 3 && hyperBusterReady && Global.isOnFrameCycle(5) && Global.shaders.ContainsKey("hit"))
+			if (hyperBusterReady && Global.isOnFrameCycle(5) && Global.shaderWrappers.ContainsKey("hit"))
 			{
-				x3ArmShaders.Add(Global.shaders["hit"]);
+				armorShaders[(int)ArmorP.Arm].Add(Global.shaderWrappers["hit"]);
 			}
-			if (armors[2] > 0 && armors[2] < 15)
-			{
+			if (armors[2] > 0 && armors[2] < 4) {
 				DrawWrappers.DrawTexture(
-					xArmorHelmetBitmap[armors[2]-1],
+					xArmorBitmap[2][armors[2]-1],
 					currentFrame.rect.x1, currentFrame.rect.y1-1,
-					currentFrame.rect.w(), currentFrame.rect.h(),
+					currentFrame.rect.w(), currentFrame.rect.h()+1,
 					x + frameOffsetX, y + frameOffsetY - 1,
 					zIndex, cx, cy, xDirArg, yDirArg,
 					angle, alpha,
 					armorShaders[2]
 				);
 			}
-			if (armors[0] > 0 && armors[0] < 15)
-			{
+			if (armors[0] > 0 && armors[0] < 4) {
 				DrawWrappers.DrawTexture(
-					xArmorBootsBitmap[armors[0]-1],
+					xArmorBitmap[0][armors[0]-1],
 					currentFrame.rect.x1, currentFrame.rect.y1,
 					currentFrame.rect.w(), currentFrame.rect.h(),
 					x + frameOffsetX, y + frameOffsetY,
@@ -677,10 +684,9 @@ public class Sprite
 					armorShaders[0]
 				);
 			}
-			if (armors[1] > 0 && armors[1] < 15)
-			{
+			if (armors[1] > 0 && armors[1] < 4) {
 				DrawWrappers.DrawTexture(
-					xArmorBodyBitmap[armors[1]-1],
+					xArmorBitmap[1][armors[1]-1],
 					currentFrame.rect.x1, currentFrame.rect.y1,
 					currentFrame.rect.w(), currentFrame.rect.h(),
 					x + frameOffsetX, y + frameOffsetY,
@@ -690,17 +696,16 @@ public class Sprite
 					armorShaders[1]
 				);
 			}
-			if (armors[3] > 0 && armors[3] < 15)
-			{
+			if (armors[3] > 0 && armors[3] < 4) {
 				DrawWrappers.DrawTexture(
-					xArmorArmBitmap[armors[3]-1],
+					xArmorBitmap[3][armors[3]-1],
 					currentFrame.rect.x1 - flippedExtraW, currentFrame.rect.y1,
 					currentFrame.rect.w() + extraW,
 					currentFrame.rect.h(), x + frameOffsetX + xOff, y + frameOffsetY,
 					zIndex, cx, cy,
 					xDirArg, yDirArg,
 					angle, alpha,
-					x3ArmShaders
+					armorShaders[3]
 				);
 			}
 		}

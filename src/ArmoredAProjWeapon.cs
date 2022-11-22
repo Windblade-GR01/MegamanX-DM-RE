@@ -4,7 +4,7 @@ public class ArmoredAProjWeapon : Weapon
 {
 	public ArmoredAProjWeapon()
 	{
-		index = 147;
+		index = 148;
 		killFeedIndex = 95;
 	}
 }

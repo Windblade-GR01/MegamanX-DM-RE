@@ -116,6 +116,10 @@ public class CharState
 		{
 			character.zoomOut();
 		}
+		if (invincible)
+		{
+			player.delaySubtank();
+		}
 	}
 
 	public virtual void onEnter(CharState oldState)
@@ -262,26 +266,18 @@ public class CharState
 					character.changeState(new GadokenState(), true);
 				}
 
-				if (usedQCF && player.hasAllArmor(ArmorId.Ligth) && (player.hasAllItems() || player.scrap >= 3)
-				&& character.hadoukenCooldownTime == 0f && player.weapon is Buster 
-				&& player.health >= player.maxHealth
-				&& !character.isInvulnerableAttack() && character.chargedRollingShieldProj == null
-				&& !character.isInvisibleBS.getValue() && !Global.level.is1v1()
-				) {
-					if (!player.hasAllItems()) {
+				if (player.isX && character.hasHadoukenEquipped() && character.canUseFgMove() && usedQCF) {
+					/*if (!player.hasAllItems()) {
 						player.scrap -= 3;
-					}
+					}*
+					character.fgMoveAmmo = 0f;
 					character.changeState(new Hadouken(), forceChange: true);
 				}
-				if (usedDP && player.hasAllArmor(ArmorId.Giga) && (player.hasAllItems() || player.scrap >= 3)
-				&& character.shoryukenCooldownTime == 0f && player.weapon is Buster
-				&& player.health >= player.maxHealth
-				&& !character.isInvulnerableAttack() && character.chargedRollingShieldProj == null
-				&& !character.isInvisibleBS.getValue() && !Global.level.is1v1()
-				) {
-					if (!player.hasAllItems()) {
+				else if (player.isX && character.hasShoryukenEquipped() && character.canUseFgMove() && usedDP) {
+					/*if (!player.hasAllItems()) {
 						player.scrap -= 3;
-					}
+					}*/
+					character.fgMoveAmmo = 0f;
 					character.changeState(new Shoryuken(character.isUnderwater()), forceChange: true);
 				}
 			} else {
@@ -585,6 +581,28 @@ public class CharState
 				incY = -10f;
 			}
 			character.changeState(new LadderClimb(ladders[0].gameObject as Ladder, midX, incY));
+		}
+	}
+
+	public void clampViralSigmaPos()
+	{
+		float w = 25f;
+		float h = 35f;
+		if (character.pos.y < h)
+		{
+			Point lerpPos3 = Point.lerp(b: new Point(character.pos.x, h), a: character.pos, t: Global.spf * 10f);
+			character.changePos(lerpPos3);
+		}
+		if (character.pos.x < w)
+		{
+			Point lerpPos2 = Point.lerp(b: new Point(w, character.pos.y), a: character.pos, t: Global.spf * 10f);
+			character.changePos(lerpPos2);
+		}
+		float rightBounds = (float)Global.level.width - w;
+		if (character.pos.x > rightBounds)
+		{
+			Point lerpPos = Point.lerp(b: new Point(rightBounds, character.pos.y), a: character.pos, t: Global.spf * 10f);
+			character.changePos(lerpPos);
 		}
 	}
 }

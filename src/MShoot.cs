@@ -8,8 +8,6 @@ public class MShoot : MaverickState
 
 	private string shootSound;
 
-	private float consecutiveWaitTime;
-
 	public Action<Point, int> getProjectile;
 
 	public MShoot(Action<Point, int> getProjectile, string shootSound)

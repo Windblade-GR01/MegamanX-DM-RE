@@ -16,7 +16,7 @@ namespace MMXOnline;
 internal class Program
 {
 	[STAThread]
-	private static void Main(string[] args)
+	public static void Main(string[] args)
 	{
 		try
 		{
@@ -25,8 +25,8 @@ internal class Program
 		catch (Exception ex)
 		{
 			Logger.LogFatalException(ex);
-			Logger.logException(ex, isServer: false, "Fatal exception", forceLog: true);
-			Thread.Sleep(3000);
+			//Logger.logException(ex, isServer: false, "Fatal exception", forceLog: true);
+			//Thread.Sleep(3000);
 		}
 	}
 
@@ -240,7 +240,6 @@ internal class Program
 			Global.music?.stop();
 			Global.leaveMatchSignal = null;
 		}
-		
 		Global.frameCount++;
 		Global.time += Global.spf;
 		Global.calledPerFrame = 0;
@@ -815,7 +814,8 @@ internal class Program
 			}
 			try
 			{
-				Global.shaders[shaderName] = Helpers.cloneShader(shaderName);
+				Global.shaders[shaderName] = Helpers.createShader(shaderName);
+				Global.shaderWrappers[shaderName] = new ShaderWrapper(shaderName);
 			}
 			catch (Exception ex)
 			{

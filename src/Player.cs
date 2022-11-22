@@ -10,35 +10,33 @@ namespace MMXOnline;
 public class Player
 {
 	// Shader code for optimization.
-	public Shader xPaletteShader;
-	// For Xtreme Armor
-	public Shader[] xPaletteShaderSub;
-	// Other shaders
-	public Shader invisibleShader;
-	public Shader zeroPaletteShader;
-	public Shader axlPaletteShader;
-	public Shader viralSigmaShader;
-	public Shader acidShader;
-	public Shader oilShader;
-	public Shader igShader;
-	public Shader frozenCastleShader;
-	public Shader possessedShader;
-
-	// Shaders outside character classs
-	public Shader speedDevilShader;
-	public Shader gatorEatenShader;
-	public Shader spnongeChargeShader;
+	public ShaderWrapper xPaletteShader;
+	public ShaderWrapper[] xPaletteShaderSub;
+	public ShaderWrapper zeroPaletteShader;
+	public ShaderWrapper axlPaletteShader;
+	public ShaderWrapper viralSigmaShader;
+	public ShaderWrapper acidShader;
+	public ShaderWrapper oilShader;
+	public ShaderWrapper igShader;
+	public ShaderWrapper frozenCastleShader;
+	public ShaderWrapper possessedShader;
+	// From "actor" class.
+	public ShaderWrapper invisibleShader;
+	// Other shaders outside character classs
+	public ShaderWrapper speedDevilShader;
+	public ShaderWrapper gatorEatenShader;
+	public ShaderWrapper spnongeChargeShader;
 
 	public void intitalizeShaders() {
 		xPaletteShader = Helpers.cloneShaderSafe("palette");
-		// For Xtreme Armor
-		xPaletteShaderSub = new Shader[4];
-		xPaletteShaderSub[0] = Helpers.cloneShaderSafe("palette");
-		xPaletteShaderSub[1] = Helpers.cloneShaderSafe("palette");
-		xPaletteShaderSub[2] = Helpers.cloneShaderSafe("palette");
-		xPaletteShaderSub[3] = Helpers.cloneShaderSafe("palette");
+		// For Chips and Xtreme Armor
+		xPaletteShaderSub = new ShaderWrapper[]{
+			Helpers.cloneShaderSafe("palette"),
+			Helpers.cloneShaderSafe("palette"),
+			Helpers.cloneShaderSafe("palette"),
+			Helpers.cloneShaderSafe("palette")
+		};
 		// Other shaders.
-		invisibleShader = Helpers.cloneShaderSafe("invisible");
 		zeroPaletteShader = Helpers.cloneShaderSafe("hyperzero");
 		axlPaletteShader = Helpers.cloneShaderSafe("hyperaxl");
 		viralSigmaShader = Helpers.cloneShaderSafe("viralsigma");
@@ -49,9 +47,8 @@ public class Player
 		possessedShader = Helpers.cloneShaderSafe("possessed");
 
 		// Shaders outside character classs
-		if (Global.shaders.ContainsKey("speedDevilTrail")) {
-			speedDevilShader = Helpers.cloneShader("speedDevilTrail");
-		}
+		invisibleShader = Helpers.cloneShaderSafe("invisible");
+		speedDevilShader = Helpers.cloneShaderSafe("speedDevilTrail");
 		gatorEatenShader = Helpers.cloneShaderSafe("wheelgEaten");
 		spnongeChargeShader = Helpers.cloneShaderSafe("wspongeCharge");
 	}
@@ -1054,7 +1051,6 @@ public class Player
 	public Player(string name, int id, int charNum, PlayerCharData playerData, bool isAI, bool ownedByLocalPlayer, int alliance, Input input, ServerPlayer serverPlayer)
 	{
 		intitalizeShaders();
-
 		this.name = name;
 		this.id = id;
 		curMaxNetId = getFirstAvailableNetId();
@@ -1783,6 +1779,10 @@ public class Player
 		{
 			return false;
 		}
+		if (character.flag != null)
+		{
+			return false;
+		}
 		if (possessedTime > 0f)
 		{
 			return false;
@@ -2147,13 +2147,14 @@ public class Player
 	public void awardScrap(int scrapModifier)
 	{
 		Character obj = character;
+
 		if (!Global.level.isHyperDM()) {
-		if (obj != null
-			&& (obj.isCCImmuneHyperMode() || (obj.charState is InRideArmor && obj.rideArmor.raNum == 4))
-			|| Global.level.is1v1()
-		) {
+		if ((obj != null && obj.isCCImmuneHyperMode()) || (character != null && character.rideArmor != null && character.charState is InRideArmor && character.rideArmor.raNum == 4) || (isX && hasUltimateArmor()) || Global.level.is1v1())
+		{
 			return;
 		}
+		}
+
 		}
 		if (isHunters) {
 			fillSubtank(6f);
@@ -2301,7 +2302,7 @@ public class Player
 			foreach (Player player in Global.level.players)
 			{
 				Character obj = player.character;
-				if (obj != null && obj.isHyperSigmaBS.getValue() && player.character.pos.distanceTo(deathPos) < 298f)
+				if (obj != null && obj.isHyperSigmaBS.getValue() && player.isSigma1() && player.character.pos.distanceTo(deathPos) < 298f)
 				{
 					return false;
 				}
@@ -3401,6 +3402,14 @@ public class Player
 			index = 0;
 		}
 		return index;
+	}
+
+	public void delaySubtank()
+	{
+		if (isMainPlayer)
+		{
+			UpgradeMenu.subtankDelay = 2f;
+		}
 	}
 
 	public void changeWeaponControls()

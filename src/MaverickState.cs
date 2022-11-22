@@ -30,6 +30,8 @@ public class MaverickState
 
 	public bool superArmor;
 
+	public float consecutiveWaitTime;
+
 	public Collider lastLeftWallCollider;
 
 	public Collider lastRightWallCollider;
@@ -522,7 +524,7 @@ public class MaverickState
 	public CollideData checkCollisionSlide(float x, float y)
 	{
 		CollideData hitWall = Global.level.checkCollisionActor(maverick, x, y, null, autoVel: true);
-		if (maverick.deltaPos.isCloseToZero() && stateFrame > 1)
+		if (maverick.deltaPos.isCloseToZero(1f) && stateFrame > 1)
 		{
 			return hitWall;
 		}

@@ -10,14 +10,14 @@ public class VileLaser : Weapon
 		switch (vileLaserType)
 		{
 		case VileLaserType.RisingSpecter:
-			index = 113;
+			index = 114;
 			displayName = "Rising Specter";
 			vileAmmoUsage = 8f;
 			description = new string[2] { "It cannot be aimed,", "but its wide shape covers a large area." };
 			killFeedIndex = 120;
 			break;
 		case VileLaserType.NecroBurst:
-			index = 112;
+			index = 113;
 			displayName = "Necro Burst";
 			vileAmmoUsage = 5f;
 			description = new string[2] { "Use up all your energy at once to", "unleash a powerful energy burst." };

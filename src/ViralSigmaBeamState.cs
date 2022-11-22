@@ -15,6 +15,7 @@ public class ViralSigmaBeamState : CharState
 		base.update();
 		Point inputDir = base.player.input.getInputDir(base.player);
 		character.move(inputDir.times(125f));
+		clampViralSigmaPos();
 		character.viralSigmaBeamLength -= Global.spf * 0.1f;
 		if (character.viralSigmaBeamLength <= 0f)
 		{

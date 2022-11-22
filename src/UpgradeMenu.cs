@@ -22,7 +22,9 @@ public class UpgradeMenu : IMainMenu
 
 	public bool isFillingSubtank;
 
-	public static float subtankDelay = 1f;
+	public static float subtankDelay = 0f;
+
+	public const float maxSubtankDelay = 2f;
 
 	public List<Point> optionPositions = new List<Point>();
 
@@ -286,6 +288,7 @@ public class UpgradeMenu : IMainMenu
 				Global.sprites["menu_subtank_bar"].drawToHUD(0, optionPos.x + 5f, optionPos.y - 3f);
 				float yPos = 14f * (subtank.health / 16f);
 				DrawWrappers.DrawRect(optionPos.x + 5f, optionPos.y - 3f, optionPos.x + 9f, optionPos.y + 11f - yPos, filled: true, Color.Black, 1f, 1000000L, isWorldPos: false);
+				
 				if (selectArrowPosY == j + 1 && subtankTargets.Count > 0)
 				{
 					if (!subtankTargets.InRange(subtankTargetIndex))
@@ -351,7 +354,7 @@ public class UpgradeMenu : IMainMenu
 		{
 			Helpers.drawTextStd(TCat.BotHelp, "Left/Right: Change Heal Target", Global.halfScreenW, 202f, Alignment.Center, outline: true, 16u);
 		}
-		UpgradeArmorMenu.drawHyperArmorUpgrades(mainPlayer);
+		UpgradeArmorMenu.drawHyperArmorUpgrades(mainPlayer, 20);
 		Helpers.drawTextStd(TCat.BotHelp, "Up/Down: Select Item", Global.halfScreenW, 208f, Alignment.Center, outline: true, 16u);
 		Helpers.drawTextStd(TCat.BotHelp, "[X]: Buy/Use, [Z]: Back", Global.halfScreenW, 214f, Alignment.Center, outline: true, 16u);
 	}

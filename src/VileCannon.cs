@@ -10,7 +10,7 @@ public class VileCannon : Weapon
 
 	public VileCannon(VileCannonType vileCannonType)
 	{
-		index = 107;
+		index = 108;
 		weaponBarBaseIndex = 56;
 		weaponBarIndex = 56;
 		killFeedIndex = 56;

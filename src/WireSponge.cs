@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using System.Linq;
-using SFML.Graphics;
 
 namespace MMXOnline;
 
@@ -8,7 +7,7 @@ public class WireSponge : Maverick
 {
 	public Weapon chainWeapon;
 
-	public Shader chargeShader;
+	public ShaderWrapper chargeShader;
 
 	public float chargeTime;
 
@@ -34,7 +33,7 @@ public class WireSponge : Maverick
 		awardWeaponId = WeaponIds.StrikeChain;
 		weakWeaponId = WeaponIds.SonicSlicer;
 		weakMaverickWeaponId = WeaponIds.OverdriveOstrich;
-		chargeShader = player.spnongeChargeShader;
+		chargeShader = player.spnongeChargeShader; //Helpers.cloneShaderSafe("wspongeCharge");
 		netActorCreateId = NetActorCreateId.WireSponge;
 		netOwner = player;
 		if (sendRpc)
@@ -82,14 +81,14 @@ public class WireSponge : Maverick
 		}
 	}
 
-	public override List<Shader> getShaders()
+	public override List<ShaderWrapper> getShaders()
 	{
 		if (sprite.name.EndsWith("angry_start") && chargeShader != null)
 		{
 			chargeShader.SetUniform("chargeTexture", Global.textures["wspongeChargeRed"]);
 			float chargeFactor = Helpers.clamp01(1f - chargeTime / 4f);
 			chargeShader.SetUniform("chargeFactor", chargeFactor);
-			return new List<Shader> { chargeShader };
+			return new List<ShaderWrapper> { chargeShader };
 		}
 		return base.getShaders();
 	}

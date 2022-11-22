@@ -8,7 +8,7 @@ public class RocketPunch : Weapon
 
 	public RocketPunch(RocketPunchType rocketPunchType)
 	{
-		index = 106;
+		index = 107;
 		weaponBarBaseIndex = 0;
 		weaponBarIndex = weaponBarBaseIndex;
 		killFeedIndex = 31;

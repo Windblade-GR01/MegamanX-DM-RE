@@ -375,12 +375,12 @@ public class Projectile : Actor
 					}
 				}
 			}
-			if (otherProj != null && otherProj.canReflect() && reflectable && damager.owner.alliance != otherProj.damager.owner.alliance)
+			if (otherProj != null && otherProj.canReflect() && reflectable && damager.owner.alliance != otherProj.damager.owner.alliance && Math.Sign(deltaPos.x) != otherProj.xDir)
 			{
 				reflect(otherProj.owner, playDingSound: false);
 				playSound("ding", forcePlay: false, sendRpc: true);
 			}
-			if (otherProj != null && otherProj.projId == 216 && reflectable && damager.owner.alliance != otherProj.damager.owner.alliance)
+			if (otherProj != null && otherProj.projId == 216 && reflectable && damager.owner.alliance != otherProj.damager.owner.alliance && Math.Sign(deltaPos.x) != otherProj.xDir)
 			{
 				playSound("ding", forcePlay: false, sendRpc: true);
 				destroySelf(fadeSprite, fadeSound);

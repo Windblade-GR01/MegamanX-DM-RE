@@ -5,7 +5,7 @@ public class VileMK2Grab : Weapon
 	public VileMK2Grab()
 	{
 		rateOfFire = 0.75f;
-		index = 111;
+		index = 112;
 		killFeedIndex = 63;
 	}
 }

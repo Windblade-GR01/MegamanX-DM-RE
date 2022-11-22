@@ -62,7 +62,7 @@ public class MorphMCThreadProj : Projectile
 	public override void onHitWall(CollideData other)
 	{
 		base.onHitWall(other);
-		if (!reversed && other.gameObject is Wall wall && !wall.topWall)
+		if (!reversed && other.gameObject is Wall wall && !wall.topWall && !wall.isMoving)
 		{
 			hitCeiling = true;
 			stopMoving();

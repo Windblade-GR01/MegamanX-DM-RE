@@ -105,6 +105,7 @@ public class ViralSigmaRevive : CharState
 		character.xScale = 0f;
 		character.yScale = 0f;
 		character.incPos(new Point(0f, -33f));
+		character.immuneToKnockback = true;
 		base.player.sigmaAmmo = base.player.sigmaMaxAmmo;
 	}
 }

@@ -34,6 +34,10 @@ public class MagnaCMagnetPullState : MaverickState
 		{
 			maverick.changeToIdleOrFall();
 		}
+		if (stateTime > 2f)
+		{
+			maverick.changeToIdleOrFall();
+		}
 	}
 
 	public override bool canEnter(Maverick maverick)

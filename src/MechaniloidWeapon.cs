@@ -10,7 +10,7 @@ public class MechaniloidWeapon : Weapon
 	{
 		weaponSlotIndex = (int)(105 + mechaniloidType);
 		this.mechaniloidType = mechaniloidType;
-		index = 175;
+		index = 176;
 		projId = ProjIds.Sigma2BirdProj;
 		float damage = 3f;
 		if (mechaniloidType == MechaniloidType.Bird)

@@ -192,7 +192,7 @@ public class DrawWrappers
 		}
 	}
 
-	public static void DrawTexture(Texture texture, float sx, float sy, float sw, float sh, float dx, float dy, long depth, float cx = 0f, float cy = 0f, float xScale = 1f, float yScale = 1f, float angle = 0f, float alpha = 1f, List<Shader> shaders = null, bool isWorldPos = true)
+	public static void DrawTexture(Texture texture, float sx, float sy, float sw, float sh, float dx, float dy, long depth, float cx = 0f, float cy = 0f, float xScale = 1f, float yScale = 1f, float angle = 0f, float alpha = 1f, List<ShaderWrapper> shaders = null, bool isWorldPos = true)
 	{
 		if (texture != null)
 		{
@@ -325,15 +325,16 @@ public class DrawWrappers
 		bool deferred = false;
 		if (isWorldPos)
 		{
-			/*if (Options.main.fontType != 0)
+			if (Options.main.fontType != 0)
 			{
-				outlineColor = fontColor.col[0];
-				if (font != MMXFont.Outline) {
-					outlineColor = fontColor.col[(int)font];
-				}
 				DrawTextFont(textStr, x, y, alignment, outline, (uint)(fontSize * 8f), color, outlineColor, style, outlineThickness, isWorldPos, depth);
 				return;
-			}*/
+			}
+			Level level = Global.level;
+			if (level != null && level.server?.fixedCamera == true)
+			{
+				fontSize *= 0.5f;
+			}
 			Color? color2 = color;
 			Color white = Color.White;
 			if (color2.HasValue && (!color2.HasValue || color2.GetValueOrDefault() == white) && outlineColor == Helpers.DarkBlue)
@@ -505,7 +506,7 @@ public class DrawWrappers
 		text.Scale = scale;
 		if (outline)
 		{
-			text.OutlineColor = outlineColor ?? Color.Blue;
+			text.OutlineColor = outlineColor ?? Helpers.DarkBlue;
 			text.OutlineThickness = outlineThickness;
 		}
 		FloatRect bounds = text.GetLocalBounds();

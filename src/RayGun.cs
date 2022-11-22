@@ -13,7 +13,7 @@ public class RayGun : AxlWeapon
 		flashSprite = "axl_raygun_flash";
 		chargedFlashSprite = "axl_raygun_flash";
 		shootSounds = new List<string> { "raygun", "raygun", "raygun", "splashLaser" };
-		index = 117;
+		index = 118;
 		weaponBarBaseIndex = 30;
 		weaponBarIndex = 28;
 		weaponSlotIndex = 34;

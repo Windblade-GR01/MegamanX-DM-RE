@@ -12,16 +12,23 @@ public class GrenadeProj : Projectile, IDamagable
 
 	private Player player;
 
+	private int framesNotMoved;
+
 	private float health = 2f;
 
 	public GrenadeProj(Weapon weapon, Point pos, int xDir, Player player, Point bulletDir, IDamagable target, Point cursorPos, int chargeLevel, ushort netProjId)
 		: base(weapon, pos, xDir, 300f, 0f, player, "axl_grenade", 0, 0f, netProjId, player.ownedByLocalPlayer)
 	{
 		this.target = target;
-		if (weapon is GLauncher gLauncher && gLauncher.altFire == 1)
+		if (player != null && player.axlLoadout?.blastLauncherAlt == 1)
 		{
 			type = 1;
 			speed = 250f;
+		}
+		if (type == 1)
+		{
+			fadeSound = "explosion";
+			fadeSprite = "explosion";
 		}
 		vel.x = speed * bulletDir.x;
 		vel.y = speed * bulletDir.y;
@@ -53,7 +60,11 @@ public class GrenadeProj : Projectile, IDamagable
 		{
 			vel.x = 0f;
 		}
-		if (type == 1 && vel.isZero() && !planted)
+		if (deltaPos.isCloseToZero())
+		{
+			framesNotMoved++;
+		}
+		if (type == 1 && (vel.isZero() || framesNotMoved > 1) && !planted)
 		{
 			changeSprite("axl_grenade_mine", resetFrame: true);
 			planted = true;
@@ -127,7 +138,7 @@ public class GrenadeProj : Projectile, IDamagable
 
 	public override void onDestroy()
 	{
-		if (ownedByLocalPlayer)
+		if (ownedByLocalPlayer && type == 0)
 		{
 			new GrenadeExplosionProj(weapon, pos, xDir, player, type, target, Math.Sign(vel.x), player.getNextActorNetId());
 		}
@@ -135,17 +146,20 @@ public class GrenadeProj : Projectile, IDamagable
 
 	public void applyDamage(Player owner, int? weaponIndex, float damage, int? projId)
 	{
-		health -= damage;
-		if (health < 0f)
+		if (type == 1)
 		{
-			health = 0f;
-			destroySelf();
+			health -= damage;
+			if (health < 0f)
+			{
+				health = 0f;
+				destroySelf();
+			}
 		}
 	}
 
 	public bool canBeDamaged(int damagerAlliance, int? damagerPlayerId, int? projId)
 	{
-		if (type == 1 && planted)
+		if (sprite.name == "axl_grenade_mine")
 		{
 			return base.owner.alliance != damagerAlliance;
 		}
@@ -164,5 +178,12 @@ public class GrenadeProj : Projectile, IDamagable
 
 	public void heal(Player healer, float healAmount, bool allowStacking = true, bool drawHealText = false)
 	{
+	}
+
+	public void detonate()
+	{
+		playSound("detonate", forcePlay: false, sendRpc: true);
+		new GrenadeExplosionProj(weapon, pos, xDir, player, type, target, Math.Sign(vel.x), player.getNextActorNetId());
+		destroySelfNoEffect();
 	}
 }

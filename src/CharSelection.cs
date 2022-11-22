@@ -45,7 +45,16 @@ public class CharSelection
 		new CharSelection("S.Chameleon", 10, 1, 5, "stingc_idle", 0),
 		new CharSelection("S.Eagle", 11, 1, 6, "storme_idle", 0),
 		new CharSelection("F.Mammoth", 12, 1, 7, "flamem_idle", 0),
-		new CharSelection("Velguarder", 13, 1, 8, "velg_idle", 0)
+		new CharSelection("Velguarder", 13, 1, 8, "velg_idle", 0),
+		new CharSelection("W.Sponge", 14, 1, 9, "wsponge_idle", 0),
+		new CharSelection("W.Gator", 15, 1, 10, "wheelg_idle", 0),
+		new CharSelection("B.Crab", 16, 1, 11, "bcrab_idle", 0),
+		new CharSelection("F.Stag", 17, 1, 12, "fstag_idle", 0),
+		new CharSelection("M.Moth", 18, 1, 13, "morphm_idle", 0),
+		new CharSelection("M.Centipede", 19, 1, 14, "magnac_idle", 0),
+		new CharSelection("C.Snail", 20, 1, 15, "csnail_idle", 0),
+		new CharSelection("O.Ostrich", 21, 1, 16, "overdriveo_idle", 0),
+		new CharSelection("Fake Zero", 22, 1, 17, "fakezero_idle", 0)
 	};
 
 	public CharSelection(string name, int mappedCharNum, int mappedCharArmor, int mappedCharMaverick, string sprite, int frameIndex)

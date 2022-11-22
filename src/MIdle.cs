@@ -30,7 +30,9 @@ public class MIdle : MaverickState
 			bool changeToRun = true;
 			if (maverick is OverdriveOstrich)
 			{
-				CollideData collideData = Global.level.checkCollisionActor(maverick, maverick.xDir, -2f);
+				Global.breakpoint = true;
+				CollideData collideData = Global.level.checkCollisionActor(maverick, maverick.xDir, -2f, new Point(maverick.xDir, 0f));
+				Global.breakpoint = false;
 				if (collideData != null && collideData.isSideWallHit())
 				{
 					changeToRun = false;

@@ -69,9 +69,10 @@ public class RideArmorState
 
 	public bool inTransition()
 	{
+		string realTransitionSprite = transitionSprite?.Replace("ridearmor", rideArmor?.getRaTypeName() ?? "") ?? transitionSprite;
 		if (!string.IsNullOrEmpty(transitionSprite) && sprite == transitionSprite && rideArmor?.sprite?.name != null)
 		{
-			return rideArmor.sprite.name.Contains(transitionSprite);
+			return rideArmor.sprite.name.Contains(realTransitionSprite);
 		}
 		return false;
 	}

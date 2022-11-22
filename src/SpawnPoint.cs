@@ -23,6 +23,10 @@ public class SpawnPoint
 
 	public bool occupied()
 	{
+		if (Global.level.is1v1() || Global.level.isTraining())
+		{
+			return false;
+		}
 		if (getActorsInRadius(pos, 30f).Count > 0)
 		{
 			return true;

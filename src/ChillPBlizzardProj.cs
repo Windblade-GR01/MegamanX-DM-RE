@@ -38,7 +38,7 @@ public class ChillPBlizzardProj : Projectile
 	public override void onHitDamagable(IDamagable damagable)
 	{
 		base.onHitDamagable(damagable);
-		if (damagable is Character character && !character.charState.invincible && !character.charState.immuneToWind && !character.isCCImmuneHyperMode())
+		if (damagable is Character character && !character.charState.invincible && !character.charState.immuneToWind && !immuneToKnockback && !character.isCCImmuneHyperMode())
 		{
 			float modifier = 1f;
 			if (character.grounded)

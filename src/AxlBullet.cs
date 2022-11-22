@@ -12,7 +12,7 @@ public class AxlBullet : AxlWeapon
 		switch (type)
 		{
 		case AxlBulletWeaponType.AxlBullets:
-			index = 115;
+			index = 116;
 			weaponBarBaseIndex = 28;
 			weaponBarIndex = 28;
 			weaponSlotIndex = 28;
@@ -24,7 +24,7 @@ public class AxlBullet : AxlWeapon
 			displayName = "Axl Bullets";
 			break;
 		case AxlBulletWeaponType.MetteurCrash:
-			index = 127;
+			index = 128;
 			weaponBarBaseIndex = 48;
 			weaponBarIndex = 28;
 			weaponSlotIndex = 99;
@@ -37,7 +37,7 @@ public class AxlBullet : AxlWeapon
 			shootSounds = new List<string> { "mettaurCrash", "axlBullet", "axlBullet", "axlBulletCharged" };
 			break;
 		case AxlBulletWeaponType.BeastKiller:
-			index = 128;
+			index = 129;
 			weaponBarBaseIndex = 46;
 			weaponBarIndex = 28;
 			weaponSlotIndex = 97;
@@ -51,7 +51,7 @@ public class AxlBullet : AxlWeapon
 			shootSounds = new List<string> { "beastKiller", "axlBullet", "axlBullet", "axlBulletCharged" };
 			break;
 		case AxlBulletWeaponType.MachineBullets:
-			index = 129;
+			index = 130;
 			weaponBarBaseIndex = 45;
 			weaponBarIndex = 28;
 			weaponSlotIndex = 96;
@@ -65,7 +65,7 @@ public class AxlBullet : AxlWeapon
 			shootSounds = new List<string> { "machineBullets", "axlBullet", "axlBullet", "axlBulletCharged" };
 			break;
 		case AxlBulletWeaponType.RevolverBarrel:
-			index = 130;
+			index = 131;
 			weaponBarBaseIndex = 47;
 			weaponBarIndex = 28;
 			weaponSlotIndex = 98;
@@ -78,7 +78,7 @@ public class AxlBullet : AxlWeapon
 			shootSounds = new List<string> { "revolverBarrel", "axlBullet", "axlBullet", "axlBulletCharged" };
 			break;
 		case AxlBulletWeaponType.AncientGun:
-			index = 131;
+			index = 132;
 			weaponBarBaseIndex = 49;
 			weaponBarIndex = 28;
 			weaponSlotIndex = 100;

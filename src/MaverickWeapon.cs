@@ -179,6 +179,10 @@ public class MaverickWeapon : Weapon
 		{
 			maverick.setHealth(lastHealth);
 			smd?.applySavedMaverickData(maverick, player.isPuppeteer());
+			if (player.isStriker() && !(maverick is MorphMothCocoon))
+			{
+				maverick.ammo = maverick.maxAmmo;
+			}
 			summonedOnce = true;
 		}
 		return maverick;
