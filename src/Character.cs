@@ -6129,13 +6129,27 @@ public class Character : Actor, IDamagable
 				playSound("heal", forcePlay: true);
 			}
 		}
-		if (player.maverick1v1.HasValue && player.readyTextOver && !player.maverick1v1Spawned && player.respawnTime <= 0f)
-		{
+		if (player.maverick1v1.HasValue && player.readyTextOver
+			&& !player.maverick1v1Spawned && player.respawnTime <= 0f
+		) {
+			if (player.weapons == null) { player.weapons = new(); }
+			if (player.weapons.Count <= 0) {
+				var temp = MaverickExtra.getMaverickWeaponByID(player, player.maverick1v1.Value);
+				if (temp != null) {
+					player.weapons.Add(temp);
+				}
+			}
+			MaverickWeapon mw = null;
+			for (int i = 0; i < player.weapons.Count || mw != null; i++) {
+				mw = player.weapons[i] as MaverickWeapon;
+			}
+
 			player.maverick1v1Spawned = true;
-			MaverickWeapon mw = player.weapons[0] as MaverickWeapon;
-			mw.summon(player, pos.addxy(0f, -112f), pos, xDir);
-			mw.maverick.health = mw.lastHealth;
-			becomeMaverick(mw.maverick);
+			if (mw != null) {
+				mw.summon(player, pos.addxy(0f, -112f), pos, xDir);
+				mw.maverick.health = mw.lastHealth;
+				becomeMaverick(mw.maverick);
+			}
 		}
 		if (player.isSigma1())
 		{
