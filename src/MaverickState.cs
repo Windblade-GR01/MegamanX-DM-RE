@@ -441,11 +441,20 @@ public class MaverickState
 	}
 
 	public void wallKickCode() {
-		if (maverick.vel.y > 27f && isNearWall() &&
-			(input.isPressed("jump", player) || maverick.aiBehavior != MaverickAIBehavior.Control)
+		if (!maverick.reversedGravity && maverick.vel.y < 27f) {
+			return;
+		} else if (maverick.reversedGravity && maverick.vel.y > -27f) {
+			return;
+		}
+		if (isNearWall()
+			&& (input.isPressed("jump", player) || maverick.aiBehavior != MaverickAIBehavior.Control)
 		) {
+			float wallkKickAnimPosY = -5;
+			if (maverick.reversedGravity) {
+				wallkKickAnimPosY = -50f;
+			}
 			new Anim(
-				maverick.pos.addxy(9 * maverick.xDir, 0), "wall_sparks",
+				maverick.pos.addxy(9 * maverick.xDir, wallkKickAnimPosY), "wall_sparks",
 				maverick.xDir, player.getNextActorNetId(),
 				destroyOnEnd: true, sendRpc: true
 			);
