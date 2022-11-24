@@ -12,6 +12,7 @@ public class FakeZeroMeleeState : MaverickState
 	public override void update()
 	{
 		base.update();
+		if (maverick.grounded) {
 		Point move = new Point(0f, 0f);
 		if (base.input.isHeld("left", base.player))
 		{
@@ -39,7 +40,12 @@ public class FakeZeroMeleeState : MaverickState
 		{
 			maverick.changeState(new MIdle());
 		}
-		groundCode();
+		}
+		if (maverick.grounded) {
+			groundCode();
+		} else {
+			airCode();
+		}
 		proj.xDir = maverick.xDir;
 		proj.changePos(maverick.getFirstPOIOrDefault(1));
 	}

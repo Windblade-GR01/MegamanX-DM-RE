@@ -2147,7 +2147,10 @@ public class Actor : GameObject
 
 	public void turnToPos(Point lookPos)
 	{
-		if (lookPos.x > pos.x)
+		if (lookPos.x == pos.x) {
+			return;
+		}
+		else if (lookPos.x > pos.x)
 		{
 			xDir = 1;
 		}
@@ -2159,13 +2162,17 @@ public class Actor : GameObject
 
 	public void turnToInput(Input input, Player player)
 	{
+		int newXDir = 0;
 		if (input.isHeld("left", player))
 		{
-			xDir = -1;
+			newXDir--;
 		}
-		else if (input.isHeld("right", player))
+		if (input.isHeld("right", player))
 		{
-			xDir = 1;
+			newXDir++;
+		}
+		if (newXDir != 0) {
+			xDir = newXDir;
 		}
 	}
 

@@ -48,6 +48,10 @@ public class Maverick : Actor, IDamagable
 
 	public float dashSpeed = 1f;
 
+	public float wallKickSpeed;
+
+	public float maxWallKickSpeed = 200f;
+
 	public bool isHeavy;
 
 	public Dictionary<Type, MaverickStateCooldown> stateCooldowns = new Dictionary<Type, MaverickStateCooldown>();
@@ -234,6 +238,17 @@ public class Maverick : Actor, IDamagable
 		base.update();
 		Helpers.decrementTime(ref invulnTime);
 		Helpers.decrementTime(ref subTankCooldown);
+
+		if (wallKickSpeed != 0) {
+			move(new Point(wallKickSpeed, 0f));
+
+			if (MathF.Abs(wallKickSpeed) < 25) {
+				wallKickSpeed = 0;
+			} else {
+				wallKickSpeed -= (float)MathF.Sign(wallKickSpeed) * 25f;
+			}
+		}
+
 		if (grounded) {
 			lastGroundedPos = pos;
 		}

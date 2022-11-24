@@ -83,9 +83,12 @@ public class FakeZero : Maverick
 		{
 			return;
 		}
-		if (state is MIdle || state is MRun)
+
+		if (state is MIdle || state is MRun || state is MFall || state is MJump)
 		{
-			if (base.input.isHeld("shoot", player) && state is MRun)
+			bool isWalking = player.input.isHeld("right", player) || player.input.isHeld("left", player);
+
+			if (base.input.isHeld("shoot", player) && isWalking)
 			{
 				changeState(new FakeZeroMeleeState());
 			}

@@ -279,13 +279,13 @@ public class MaverickState
 		MWallKick wallKick = this as MWallKick;
 		if (input.isHeld("left", player))
 		{
-			if (wallKick == null || wallKick.kickSpeed <= 0f)
+			if (maverick.wallKickSpeed == 0 && (wallKick == null || wallKick.kickSpeed <= 0f))
 			{
 				move.x = (0f - maverick.getRunSpeed()) * maverick.getDashSpeed();
 				maverick.xDir = -1;
 			}
 		}
-		else if (input.isHeld("right", player) && (wallKick == null || wallKick.kickSpeed >= 0f))
+		else if (maverick.wallKickSpeed == 0 && (input.isHeld("right", player) && (wallKick == null || wallKick.kickSpeed >= 0f)))
 		{
 			move.x = maverick.getRunSpeed() * maverick.getDashSpeed();
 			maverick.xDir = 1;
@@ -424,6 +424,7 @@ public class MaverickState
 	{
 		if (!maverick.canClimbWall)
 		{
+			wallKickCode();
 			return;
 		}
 		if ((input.isPressed("left", player) && !player.isAI) || (input.isHeld("left", player) && (maverick.vel.y > -150f || lastLeftWallCollider == null)))
@@ -439,6 +440,41 @@ public class MaverickState
 		}
 	}
 
+	public void wallKickCode() {
+		if (maverick.vel.y > 27f && isNearWall() &&
+			(input.isPressed("jump", player) || maverick.aiBehavior != MaverickAIBehavior.Control)
+		) {
+			new Anim(
+				maverick.pos.addxy(9 * maverick.xDir, 0), "wall_sparks",
+				maverick.xDir, player.getNextActorNetId(),
+				destroyOnEnd: true, sendRpc: true
+			);
+			maverick.pos.x += -maverick.xDir;
+			maverick.wallKickSpeed = maverick.wallKickSpeed = -maverick.xDir * maverick.maxWallKickSpeed;
+			maverick.vel.y = -0.9f * maverick.getJumpPower() * maverick.getYMod();
+			maverick.changeState(new MJump(isWallKick: true));
+		}
+	}
+
+	public virtual bool isNearWall() {
+		int movedir = 0;
+		if (!isAI) {
+			if (input.isHeld("left", player)) movedir -= 1;
+			if (input.isHeld("right", player)) movedir += 1;
+		} else {
+			movedir = maverick.xDir;
+		}
+		if (movedir != 0) {
+			List<CollideData> hits = Global.level.checkCollisionsActor(maverick, movedir, 0);
+			foreach (CollideData colObj in hits) {
+				if (colObj.gameObject is Wall wall && wall.collider.isClimbable) {
+					return true;
+				}
+			}
+		}
+		return false;
+	}
+
 	public void commonGroundCode()
 	{
 		if (!maverick.grounded)
@@ -449,7 +485,6 @@ public class MaverickState
 
 	public void groundCode()
 	{
-		maverick.isFlying = false;
 		commonGroundCode();
 		if (maverick.isAttacking())
 		{

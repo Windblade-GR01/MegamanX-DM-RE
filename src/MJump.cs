@@ -6,14 +6,20 @@ public class MJump : MaverickState
 
 	public bool fromCling;
 
-	public MJump()
+	private float wallKickMultiplier = 0.5f;
+
+	public MJump(bool isWallKick = false)
 		: base("jump", "")
 	{
+		if (!isWallKick) {
+			wallKickMultiplier = 1;
+		}
 	}
 
 	public override void update()
 	{
 		base.update();
+
 		if (!base.player.input.isHeld("jump", base.player))
 		{
 			jumpFramesHeld = 6;
@@ -21,7 +27,7 @@ public class MJump : MaverickState
 		if (base.player.input.isHeld("jump", base.player) && jumpFramesHeld < 6)
 		{
 			jumpFramesHeld++;
-			maverick.vel.y -= Global.spf * 1250f * maverick.getYMod();
+			//maverick.vel.y -= Global.spf * 1250f * wallKickMultiplier * maverick.getYMod();
 		}
 		if (maverick.vel.y * maverick.getYMod() > 0f)
 		{
