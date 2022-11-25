@@ -104,6 +104,8 @@ public class Maverick : Actor, IDamagable
 
 	private float ammoDrainTime;
 
+	public bool canUseAirRisingAttacks = false;
+
 	public Input input
 	{
 		get
@@ -250,6 +252,7 @@ public class Maverick : Actor, IDamagable
 		}
 
 		if (grounded) {
+			canUseAirRisingAttacks = true;
 			lastGroundedPos = pos;
 		}
 		if (canFly) {

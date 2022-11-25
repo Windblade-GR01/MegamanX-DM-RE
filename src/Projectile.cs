@@ -329,8 +329,20 @@ public class Projectile : Actor
 				&& Math.Sign(deltaPos.x) != gator.xDir
 			){
 				playSound("hit", forcePlay: false, sendRpc: true);
-				if (ownedByLocalPlayer && gator.netId != null) {
+				if (gator.netId != null && !gator.ownedByLocalPlayer && damager != null) {
 					RPC.giveMaverickAmmo.sendRpc(damager.damage, gator.netId.Value);
+				}
+				if (gator.ownedByLocalPlayer && damager != null) {
+					float ammoHeal = 1;
+					if (damager.damage > 200) {
+						ammoHeal = 200;
+					} else if (damager.damage > 1) {
+						ammoHeal = MathF.Ceiling(damager.damage);
+					}
+					gator.ammo += ammoHeal;
+					if (gator.ammo > gator.maxAmmo) {
+						gator.ammo = gator.maxAmmo;
+					}
 				}
 				destroySelf(fadeSprite, fadeSound);
 				return;
@@ -400,14 +412,6 @@ public class Projectile : Actor
 			}
 			if (otherProj != null && otherProj.projId == 216 && reflectable && damager.owner.alliance != otherProj.damager.owner.alliance && Math.Sign(deltaPos.x) != otherProj.xDir)
 			{
-				playSound("ding", forcePlay: false, sendRpc: true);
-				destroySelf(fadeSprite, fadeSound);
-				return;
-			}
-			if (otherProj != null && otherProj.projId == 280
-				&& reflectable && damager.owner.alliance != otherProj.damager.owner.alliance
-				&& Math.Sign(deltaPos.x) != otherProj.xDir
-			) {
 				playSound("ding", forcePlay: false, sendRpc: true);
 				destroySelf(fadeSprite, fadeSound);
 				return;

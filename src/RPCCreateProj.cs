@@ -625,7 +625,9 @@ public class RPCCreateProj : RPC
 		} else if (projId == (int)NewProjIds.GatorStomp) {
 			return new GatorStomp(0, GatorStompWeapon.obj, pos, xDir, player, netID);
 		} else if (projId == (int)ProjIds.SparkMStomp) {
-			return new GatorStomp(1, GatorStompWeapon.obj, pos, xDir, player, netID);
+			return new GatorStomp(1, MandrillLandStompWeapon.obj, pos, xDir, player, netID);
+		} else if (projId == (int)ProjIds.FlameMStomp) {
+			return new GatorStomp(2, MammothLandStompWeapon.obj, pos, xDir, player, netID);
 		}
 		return null;
 	}

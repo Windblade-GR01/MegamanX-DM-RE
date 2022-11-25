@@ -139,15 +139,16 @@ public class MaverickState
 	public virtual void onEnter(MaverickState oldState)
 	{
 		if (!maverick.grounded
-			&& this is not MIdle
+			&& ((this is not MIdle
 			&& this is not MFall
 			&& this is not MJump
 			&& this is not MRun
 			&& this is not MDie
 			&& this is not MEnter
 			&& this is not MJumpStart
-			&& this is not MLand
-		) {
+			&& this is not MLand)
+			|| maverick is WheelGator
+		)) {
 			canLandCustom = true;
 		}
 		if (stopMoving)
@@ -258,7 +259,7 @@ public class MaverickState
 
 	public void landingCode()
 	{
-		if (maverick.isHeavy)
+		if (maverick.isHeavy && maverick is not WheelGator)
 		{
 			maverick.shakeCamera(sendRpc: true);
 			maverick.playSound("crash", forcePlay: false, sendRpc: true);
@@ -285,6 +286,13 @@ public class MaverickState
 			if (maverick is WheelGator) {
 				new GatorStomp(
 					0, GatorStompWeapon.obj,
+					maverick.pos.clone(),
+					maverick.xDir, player,
+					player.getNextActorNetId(), true
+				);
+			} else if (maverick is FlameMammoth) {
+				new GatorStomp(
+					2, MammothLandStompWeapon.obj,
 					maverick.pos.clone(),
 					maverick.xDir, player,
 					player.getNextActorNetId(), true

@@ -44,6 +44,8 @@ public class GatorStomp : Projectile {
 		projId = (int)NewProjIds.GatorStomp;
 		if (type == 1) {
 			projId = (int)ProjIds.SparkMStomp;
+		} else if (type == 2) {
+			projId = (int)ProjIds.FlameMStomp;
 		}
 
 		if (sendRpc) {
@@ -68,5 +70,14 @@ public class MandrillLandStompWeapon : Weapon {
 	public MandrillLandStompWeapon() {
 		index = 144;
 		killFeedIndex = 94;
+	}
+}
+
+public class MammothLandStompWeapon : Weapon {
+	public static MammothLandStompWeapon obj = new MammothLandStompWeapon();
+
+	public MammothLandStompWeapon() {
+		index = 165;
+		killFeedIndex = 100;
 	}
 }

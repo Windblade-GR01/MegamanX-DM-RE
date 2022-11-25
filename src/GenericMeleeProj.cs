@@ -45,6 +45,9 @@ public class GenericMeleeProj : Projectile
 			if (gator.eatCooldown <= 0) {
 				gator.ammo += 4;
 				gator.eatCooldown = 20;
+				if (gator.ammo > gator.maxAmmo) {
+					gator.ammo = gator.maxAmmo;
+				}
 			}
 		}
 

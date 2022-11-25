@@ -41,8 +41,8 @@ public class WheelGator : Maverick
 		{
 			createActorRpc(player.id);
 		}
-		maxAmmo = 16;
-		ammo = 8;
+		maxAmmo = 12;
+		ammo = 4;
 	}
 
 	public override void update()
@@ -63,7 +63,7 @@ public class WheelGator : Maverick
 		{
 			if (base.input.isPressed("shoot", player))
 			{
-				if (base.input.isHeld("up", player))
+				if (base.input.isHeld("up", player) && canUseAirRisingAttacks)
 				{
 					changeState(new WheelGUpBiteState());
 				}
@@ -86,12 +86,14 @@ public class WheelGator : Maverick
 				changeState(new WheelGSpinState());
 			}
 		}
-		/*
-		else if (!(state is MJump))
-		{
-			_ = state is MFall;
+		if (isUnderwater() && vel.y > 0f) {
+			if (base.input.isPressed("jump", player)) {
+				vel.y = -getJumpPower() * 0.35f * getYMod();
+				if (state is MFall) {
+					changeState(new MJump());
+				}
+			}
 		}
-		*/
 	}
 
 	public override string getMaverickPrefix()
@@ -129,15 +131,16 @@ public class WheelGator : Maverick
 			{
 				return new GenericMeleeProj(weapon, centerPoint, ProjIds.WheelGBite, player, 4f, 26, 0.5f, this);
 			}
-			if (hitbox.flag == 2)
+			/*if (hitbox.flag == 2)
 			{
 				return new GenericMeleeProj(weapon, centerPoint, ProjIds.WheelGEat, player, 0f, 0, 0.5f, this);
-			}
+			}*/
 		}
 		if (sprite.name.Contains("grab_start") && deltaPos.y <= 0f)
 		{
 			return new GenericMeleeProj(weapon, centerPoint, ProjIds.WheelGGrab, player, 0f, 0, 0.5f, this);
 		}
+		/*
 		if (sprite.name.Contains("fall"))
 		{
 			float damagePercent = 0f;
@@ -158,6 +161,7 @@ public class WheelGator : Maverick
 				return new GenericMeleeProj(weapon, centerPoint, NewProjIds.GatorStomp, player, 4f * damagePercent, 26, 1f);
 			}
 		}
+		*/
 		return null;
 	}
 

@@ -26,7 +26,7 @@ public class WheelGSpinState : MaverickState
 		else if (state == 1)
 		{
 			maverick.stopOnCeilingHit();
-			if (maverick.grounded || stateTime >= 0.92 || input.isPressed("dash", player))
+			if (maverick.grounded || stateTime >= 0.92 || (input.isPressed("dash", player) && maverick.vel.y > 0))
 			{
 				maverick.changeSpriteFromName("drill_loop", resetFrame: true);
 				maverick.useGravity = false;

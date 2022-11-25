@@ -20,5 +20,6 @@ public class FlameMJumpPressState : MaverickState
 	{
 		base.onEnter(oldState);
 		maverick.vel = new Point(0f, 300f);
+		canLandCustom = false;
 	}
 }

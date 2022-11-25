@@ -202,9 +202,13 @@ public class WSpongeSideChainProj : Projectile
 			{
 				return;
 			}
-			changePos(new Point(chr.pos.x, pos.y));
+			if (chr != null) {
+				changePos(new Point(chr.pos.x, pos.y));
+			}
 			distMoved = pos.distanceTo(wireSponge.getFirstPOIOrDefault());
-			hookActor(actor);
+			if (actor != null) {
+				hookActor(actor);
+			}
 			if (chr != null && chr.canBeDamaged(player.alliance, player.id, projId))
 			{
 				if (Global.serverClient != null)

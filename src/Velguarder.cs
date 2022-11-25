@@ -28,7 +28,10 @@ public class Velguarder : Maverick
 		{
 			return;
 		}
-		if (state is MIdle || state is MRun)
+
+		bool isJumping = state is MFall || state is MJump;
+
+		if (state is MIdle || state is MRun || isJumping)
 		{
 			if (shootPressed())
 			{
@@ -38,15 +41,17 @@ public class Velguarder : Maverick
 			{
 				changeState(getShootState2());
 			}
-			else if (base.input.isPressed("dash", player))
+			else if (base.input.isPressed("dash", player) && !isJumping)
 			{
 				changeState(new VelGPounceStartState());
 			}
 		}
+		/*
 		else if (!(state is MJump))
 		{
 			_ = state is MFall;
 		}
+		*/
 	}
 
 	public override string getMaverickPrefix()

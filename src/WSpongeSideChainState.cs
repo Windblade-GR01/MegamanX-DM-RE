@@ -30,8 +30,9 @@ public class WSpongeSideChainState : MaverickState
 				jumpHeld = false;
 			}
 		}
-		if (!jumpHeld && !jumpedOnce && jumpFramesHeld > 0)
+		if (!jumpHeld && !jumpedOnce && jumpFramesHeld > 0 && maverick.canUseAirRisingAttacks)
 		{
+			maverick.canUseAirRisingAttacks = false;
 			jumpedOnce = true;
 			maverick.vel.y = (0f - maverick.getJumpPower()) * getJumpModifier();
 			jumpFramesHeld = 0;
@@ -121,5 +122,9 @@ public class WSpongeSideChainState : MaverickState
 		base.onExit(newState);
 		proj?.destroySelf();
 		maverick.useGravity = true;
+	}
+
+	public override void onEnter(MaverickState oldState) {
+		base.onExit(oldState);
 	}
 }

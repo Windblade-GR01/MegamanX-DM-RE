@@ -37,12 +37,12 @@ public class FlameMammoth : Maverick
 			{
 				changeState(getShootState(isAI: false));
 			}
-			else if (specialPressed() && !isJumping)
+			else if (specialPressed())
 			{
 				changeState(new FlameMOilState());
 			}
 		}
-		else if ((state is MJump || state is MFall) && base.input.isPressed("dash", player) && getDistFromGround() > 75f)
+		if ((state is MJump || state is MFall) && base.input.isPressed("dash", player) && getDistFromGround() > 75f)
 		{
 			changeState(new FlameMJumpPressState());
 		}

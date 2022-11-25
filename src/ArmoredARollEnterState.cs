@@ -24,7 +24,7 @@ public class ArmoredARollEnterState : MaverickState
 			{
 				maverick.frameSpeed = 1f;
 			}
-			if (maverick.grounded)
+			if (maverick.grounded || stateTime >= 0.65)
 			{
 				maverick.changeState(new ArmoredARollState());
 			}
