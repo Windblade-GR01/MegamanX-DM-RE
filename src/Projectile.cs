@@ -318,6 +318,24 @@ public class Projectile : Actor
 			return;
 		}
 		Projectile otherProj = other.gameObject as Projectile;
+
+		if (ownedByLocalPlayer && damager != null) {
+			WheelGator gator = other?.gameObject as WheelGator;
+			if (gator != null
+				&& gator.sprite.name == "wheelg_eat_start"
+				&& gator.sprite.frameIndex >= 3 && gator.sprite.frameIndex <= 6
+				&& reflectable
+				&& damager.owner.alliance != gator.player.alliance
+				&& Math.Sign(deltaPos.x) != gator.xDir
+			){
+				playSound("hit", forcePlay: false, sendRpc: true);
+				if (ownedByLocalPlayer && gator.netId != null) {
+					RPC.giveMaverickAmmo.sendRpc(damager.damage, gator.netId.Value);
+				}
+				destroySelf(fadeSprite, fadeSound);
+				return;
+			}
+		}
 		if (otherProj != null && ((Damager.isSonicSlicer(projId) && otherProj.projId == 272) || (Damager.isSonicSlicer(otherProj.projId) && projId == 272)))
 		{
 			return;
@@ -382,6 +400,14 @@ public class Projectile : Actor
 			}
 			if (otherProj != null && otherProj.projId == 216 && reflectable && damager.owner.alliance != otherProj.damager.owner.alliance && Math.Sign(deltaPos.x) != otherProj.xDir)
 			{
+				playSound("ding", forcePlay: false, sendRpc: true);
+				destroySelf(fadeSprite, fadeSound);
+				return;
+			}
+			if (otherProj != null && otherProj.projId == 280
+				&& reflectable && damager.owner.alliance != otherProj.damager.owner.alliance
+				&& Math.Sign(deltaPos.x) != otherProj.xDir
+			) {
 				playSound("ding", forcePlay: false, sendRpc: true);
 				destroySelf(fadeSprite, fadeSound);
 				return;

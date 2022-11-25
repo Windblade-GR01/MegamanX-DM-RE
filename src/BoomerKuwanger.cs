@@ -45,9 +45,11 @@ public class BoomerKuwanger : Maverick
 		}
 		if (aiBehavior == MaverickAIBehavior.Control)
 		{
-			if (state is MIdle || state is MRun || state is BoomerKDashState)
+			bool isJumping = state is MFall || state is MJump;
+
+			if (state is MIdle || state is MRun || state is BoomerKDashState || isJumping)
 			{
-				if (!(state is BoomerKDashState))
+				if (!(state is BoomerKDashState) && !isJumping)
 				{
 					if (base.input.isHeld("left", player))
 					{
@@ -67,17 +69,17 @@ public class BoomerKuwanger : Maverick
 				{
 					changeState(getShootState());
 				}
-				else if (specialPressed() && !bald)
+				else if (specialPressed() && !bald && !isJumping)
 				{
 					changeState(new BoomerKDeadLiftState());
 				}
-				else if (player.dashPressed(out dashControl) && teleportCooldown == 0f && !bald && ammo >= 8f)
+				else if (player.dashPressed(out dashControl) && teleportCooldown == 0f && !bald && ammo >= 8f && !isJumping)
 				{
 					deductAmmo(8);
 					changeState(new BoomerKTeleportState());
 				}
 			}
-			else if (state is BoomerKTeleportState teleportState && teleportState.onceTeleportInSound && specialPressed() && !bald)
+			if (state is BoomerKTeleportState teleportState && teleportState.onceTeleportInSound && specialPressed() && !bald)
 			{
 				changeState(new BoomerKDeadLiftState());
 			}

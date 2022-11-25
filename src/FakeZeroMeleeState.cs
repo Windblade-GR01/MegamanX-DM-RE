@@ -40,6 +40,10 @@ public class FakeZeroMeleeState : MaverickState
 		{
 			maverick.changeState(new MIdle());
 		}
+		} else {
+			if (!input.isHeld("left", base.player) && !input.isHeld("right", base.player)) {
+				maverick.move(new Point(maverick.xDir * (maverick.getRunSpeed() / 2f), 0));
+			}
 		}
 		if (maverick.grounded) {
 			groundCode();
@@ -54,6 +58,10 @@ public class FakeZeroMeleeState : MaverickState
 	{
 		base.onEnter(oldState);
 		proj = new FakeZeroMeleeProj(maverick.weapon, maverick.getFirstPOIOrDefault(1), maverick.xDir, base.player, base.player.getNextActorNetId(), rpc: true);
+
+		if (!maverick.grounded && maverick.vel.y < 60) {
+			maverick.vel.y = 60;
+		}
 	}
 
 	public override void onExit(MaverickState newState)

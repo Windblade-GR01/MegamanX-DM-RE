@@ -69,22 +69,24 @@ public class BubbleCrab : Maverick
 		bool floating = false;
 		if (aiBehavior == MaverickAIBehavior.Control)
 		{
-			if (state is MIdle || state is MRun)
+			bool isJumping = state is MFall || state is MJump;
+
+			if (state is MIdle || state is MRun || isJumping)
 			{
 				if (base.input.isPressed("shoot", player))
 				{
 					changeState(new BCrabShootState());
 				}
-				else if (base.input.isPressed("special1", player))
+				else if (base.input.isPressed("special1", player) && !isJumping)
 				{
 					changeState(getSpecialState());
 				}
-				else if (base.input.isPressed("dash", player))
+				else if (base.input.isPressed("dash", player) && !isJumping)
 				{
 					changeState(new BCrabClawState());
 				}
 			}
-			else if ((state is MJump || state is MFall) && base.input.isPressed("dash", player))
+			if ((state is MJump || state is MFall) && base.input.isPressed("dash", player))
 			{
 				changeState(new BCrabClawJumpState());
 			}

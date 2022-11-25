@@ -49,7 +49,10 @@ public class WireSponge : Maverick
 		{
 			return;
 		}
-		if (state is MIdle || state is MRun)
+
+		bool isJumping = state is MFall || state is MJump;
+
+		if (state is MIdle || state is MRun || isJumping)
 		{
 			if (base.input.isPressed("shoot", player))
 			{
@@ -62,7 +65,7 @@ public class WireSponge : Maverick
 					changeState(new WSpongeChainSpinState());
 				}
 			}
-			else if (base.input.isPressed("special1", player))
+			else if (base.input.isPressed("special1", player) && !isJumping)
 			{
 				changeState(new WSpongeSeedThrowState("special1"));
 			}
@@ -71,7 +74,7 @@ public class WireSponge : Maverick
 				changeState(new WSpongeChargeState());
 			}
 		}
-		else if (state is MFall && MathF.Sign(base.input.getInputDir(player).x) == xDir)
+		if (state is MFall && MathF.Sign(base.input.getInputDir(player).x) == xDir)
 		{
 			CollideData hitWall = getHitWall(xDir, 0f);
 			if (hitWall != null && hitWall.isSideWallHit())

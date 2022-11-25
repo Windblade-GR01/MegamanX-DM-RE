@@ -59,6 +59,42 @@ public class RPC_CreditKillOther : RPC {
 	}
 }
 
+public class RPC_GiveMaverickAmmo : RPC {
+	public RPC_GiveMaverickAmmo() {
+		netDeliveryMethod = NetDeliveryMethod.ReliableOrdered;
+	}
+
+	public override void invoke(params byte[] arguments) {
+		ushort maverickId = BitConverter.ToUInt16(new byte[2] { arguments[0], arguments[1] }, 0 );
+		byte byteAmmo = arguments[2];
+
+		Actor target = Global.level.getActorByNetId(maverickId);
+		if (target != null && target is Maverick maverick) {
+			maverick.ammo += byteAmmo;
+			if (maverick.ammo > maverick.maxAmmo) {
+				maverick.ammo = maverick.maxAmmo;
+			}
+		}
+	}
+
+	public void sendRpc(float ammoHeal, ushort gatorId) {
+		byte byteAmmo = 1;
+		if (ammoHeal > 200) {
+			byteAmmo = 200;
+		} else if (ammoHeal >= 1) {
+			byteAmmo = (byte)MathF.Ceiling(ammoHeal);
+		}
+
+		byte[] gatorObjId = BitConverter.GetBytes(gatorId);
+		byte[] gatorRpcData = {
+			gatorObjId[0],
+			gatorObjId[1],
+			byteAmmo
+		};
+		RPC.hdmCustomRPC.sendRpc(2, gatorRpcData);
+	}
+}
+
 public class HdmCustomRPC : RPC {
 	public HdmCustomRPC() {
 		netDeliveryMethod = NetDeliveryMethod.ReliableOrdered;
@@ -73,6 +109,8 @@ public class HdmCustomRPC : RPC {
 		}
 		else if (type == 1) {
 			RPC.creditKillOther.invoke(finalArguments);
+		} if (type == 2) {
+			RPC.giveMaverickAmmo.invoke(finalArguments);
 		}
 	}
 

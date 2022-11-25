@@ -27,7 +27,7 @@ public class MJump : MaverickState
 		if (base.player.input.isHeld("jump", base.player) && jumpFramesHeld < 6)
 		{
 			jumpFramesHeld++;
-			//maverick.vel.y -= Global.spf * 1250f * wallKickMultiplier * maverick.getYMod();
+			maverick.vel.y -= Global.spf * 1250f * wallKickMultiplier * maverick.getYMod();
 		}
 		if (maverick.vel.y * maverick.getYMod() > 0f)
 		{

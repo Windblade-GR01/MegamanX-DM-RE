@@ -14,6 +14,8 @@ public class WheelGBiteState : MaverickState
 	public override void update()
 	{
 		base.update();
+		airMove();
+
 		if (maverick.frameIndex == 6 && !once)
 		{
 			maverick.playSound("wheelgBite", forcePlay: false, sendRpc: true);

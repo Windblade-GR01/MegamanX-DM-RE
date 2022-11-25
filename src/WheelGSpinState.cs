@@ -26,13 +26,17 @@ public class WheelGSpinState : MaverickState
 		else if (state == 1)
 		{
 			maverick.stopOnCeilingHit();
-			if (maverick.grounded)
+			if (maverick.grounded || stateTime >= 0.92 || input.isPressed("dash", player))
 			{
 				maverick.changeSpriteFromName("drill_loop", resetFrame: true);
 				maverick.useGravity = false;
 				maverick.stopMoving();
 				state = 2;
 				stateTime = 0f;
+				if (maverick.grounded) {
+					maverick.pos.y -= 1;
+					maverick.grounded = false;
+				}
 			}
 		}
 		else if (state == 2)
@@ -54,6 +58,7 @@ public class WheelGSpinState : MaverickState
 	{
 		base.onEnter(oldState);
 		maverick.stopMoving();
+		canLandCustom = false;
 	}
 
 	public override void onExit(MaverickState newState)

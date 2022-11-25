@@ -8,6 +8,8 @@ public class WheelGator : Maverick
 
 	public float damageEaten;
 
+	public int eatCooldown = 0;
+
 	public ShaderWrapper eatenShader;
 
 	public static Weapon getWeapon()
@@ -39,6 +41,8 @@ public class WheelGator : Maverick
 		{
 			createActorRpc(player.id);
 		}
+		maxAmmo = 16;
+		ammo = 8;
 	}
 
 	public override void update()
@@ -48,7 +52,14 @@ public class WheelGator : Maverick
 		{
 			return;
 		}
-		if (state is MIdle || state is MRun)
+
+		if (eatCooldown > 0) {
+			eatCooldown--;
+		}
+
+		bool isJumping = state is MFall || state is MJump;
+
+		if (state is MIdle || state is MRun || isJumping)
 		{
 			if (base.input.isPressed("shoot", player))
 			{
@@ -56,10 +67,10 @@ public class WheelGator : Maverick
 				{
 					changeState(new WheelGUpBiteState());
 				}
-				else if (damageEaten > 0f)
+				else if (ammo > 0f && base.input.isHeld("down", player))
 				{
-					changeState(new WheelGSpitState(damageEaten));
-					damageEaten = 0f;
+					changeState(new WheelGSpitState());
+					//damageEaten = 0f;
 				}
 				else
 				{
@@ -75,10 +86,12 @@ public class WheelGator : Maverick
 				changeState(new WheelGSpinState());
 			}
 		}
+		/*
 		else if (!(state is MJump))
 		{
 			_ = state is MFall;
 		}
+		*/
 	}
 
 	public override string getMaverickPrefix()
@@ -114,7 +127,7 @@ public class WheelGator : Maverick
 		{
 			if (hitbox.flag == 1)
 			{
-				return new GenericMeleeProj(weapon, centerPoint, ProjIds.WheelGBite, player, 6f, 26, 0.5f, this);
+				return new GenericMeleeProj(weapon, centerPoint, ProjIds.WheelGBite, player, 4f, 26, 0.5f, this);
 			}
 			if (hitbox.flag == 2)
 			{
@@ -142,7 +155,7 @@ public class WheelGator : Maverick
 			}
 			if (damagePercent > 0f)
 			{
-				return new GenericMeleeProj(weapon, centerPoint, ProjIds.SparkMStomp, player, 4f * damagePercent, 26, 1f);
+				return new GenericMeleeProj(weapon, centerPoint, NewProjIds.GatorStomp, player, 4f * damagePercent, 26, 1f);
 			}
 		}
 		return null;

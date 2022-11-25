@@ -12,6 +12,8 @@ public class CSnailShootState : MaverickState
 	public override void update()
 	{
 		base.update();
+		airMove();
+
 		if (base.player != null)
 		{
 			Point? shootPos = maverick.getFirstPOI();

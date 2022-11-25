@@ -17,11 +17,13 @@ public class SparkMDashPunchState : MaverickState
 			return;
 		}
 		Point move = new Point(250 * maverick.xDir, 0f);
+		/*
 		if (Global.level.checkCollisionActor(maverick, move.x * Global.spf * 5f, 20f) == null)
 		{
 			maverick.changeState(new MIdle());
 			return;
 		}
+		*/
 		CollideData collideData = Global.level.checkCollisionActor(maverick, move.x * Global.spf * 2f, -5f);
 		if (collideData != null && collideData.isSideWallHit())
 		{

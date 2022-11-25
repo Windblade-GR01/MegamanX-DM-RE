@@ -12,6 +12,8 @@ public class MagnaCShootState : MaverickState
 	public override void update()
 	{
 		base.update();
+		airMove();
+
 		Point? shootPos = maverick.getFirstPOI();
 		Point? shootPos2 = maverick.getFirstPOI(1);
 		Point? shootPos3 = maverick.getFirstPOI(2);

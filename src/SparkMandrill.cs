@@ -8,6 +8,8 @@ public class SparkMandrill : Maverick
 
 	public SparkMStompWeapon stompWeapon;
 
+	public SparkMPunchWeapon airPunchWeapon;
+
 	public SparkMandrill(Player player, Point pos, Point destPos, int xDir, ushort? netId, bool ownedByLocalPlayer, bool sendRpc = false)
 		: base(player, pos, destPos, xDir, netId, ownedByLocalPlayer)
 	{
@@ -15,8 +17,11 @@ public class SparkMandrill : Maverick
 		punchWeapon = new SparkMPunchWeapon(player);
 		sparkWeapon = new SparkMSparkWeapon(player);
 		stompWeapon = new SparkMStompWeapon(player);
-		stateCooldowns.Add(typeof(SparkMPunchState), new MaverickStateCooldown(isGlobal: true, startOnEnter: true, 1f));
-		stateCooldowns.Add(typeof(SparkMDashPunchState), new MaverickStateCooldown(isGlobal: true, startOnEnter: false, 0.75f));
+		airPunchWeapon = new SparkMPunchWeapon(player);
+		airPunchWeapon.damager.damage = 2;
+
+		stateCooldowns.Add(typeof(SparkMPunchState), new MaverickStateCooldown(isGlobal: true, startOnEnter: true, 2f));
+		stateCooldowns.Add(typeof(SparkMDashPunchState), new MaverickStateCooldown(isGlobal: false, startOnEnter: false, 0.75f));
 		stateCooldowns.Add(typeof(MShoot), new MaverickStateCooldown(isGlobal: true, startOnEnter: true, 2f));
 		spriteToCollider.Add("dash_punch", getDashCollider());
 		awardWeaponId = WeaponIds.ElectricSpark;
@@ -37,9 +42,11 @@ public class SparkMandrill : Maverick
 		{
 			return;
 		}
-		if (state is MIdle || state is MRun)
+		bool isJumping = state is MFall || state is MJump;
+
+		if (state is MIdle || state is MRun || isJumping)
 		{
-			if (specialPressed())
+			if (specialPressed() && !isJumping)
 			{
 				changeState(getShootState());
 			}
@@ -52,7 +59,7 @@ public class SparkMandrill : Maverick
 				changeState(new SparkMPunchState());
 			}
 		}
-		else if ((state is MJump || state is MFall) && base.input.isHeld("up", player))
+		if ((state is MJump || state is MFall) && base.input.isHeld("up", player))
 		{
 			CollideData hit = Global.level.checkCollisionActor(this, 0f, -15f);
 			if (vel.y < 0f && hit?.gameObject is Wall wall && !wall.topWall)
@@ -99,9 +106,15 @@ public class SparkMandrill : Maverick
 
 	public override Projectile getProjFromHitbox(Collider hitbox, Point centerPoint)
 	{
-		if (sprite.name.Contains("punch"))
+		if (sprite.name.Contains("dash_punch"))
 		{
-			return new GenericMeleeProj(punchWeapon, centerPoint, ProjIds.SparkMPunch, player);
+			if (grounded) {
+				return new GenericMeleeProj(punchWeapon, centerPoint, ProjIds.SparkMPunch, player);
+			} else {
+				return new GenericMeleeProj(airPunchWeapon, centerPoint, ProjIds.SparkMPunch, player);
+			}
+		} else if (sprite.name.Contains("punch")) {
+			return new GenericMeleeProj(airPunchWeapon, centerPoint, ProjIds.SparkMPunch, player);	
 		}
 		if (sprite.name.Contains("shoot"))
 		{

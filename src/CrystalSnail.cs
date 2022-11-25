@@ -79,13 +79,16 @@ public class CrystalSnail : Maverick
 		{
 			return;
 		}
-		if (state is MIdle || state is MRun)
+
+		bool isJumping = state is MFall || state is MJump;
+
+		if (state is MIdle || state is MRun || isJumping)
 		{
 			if (base.input.isPressed("shoot", player))
 			{
 				changeState(new CSnailShootState());
 			}
-			else if (base.input.isPressed("dash", player))
+			else if (base.input.isPressed("dash", player) && !isJumping)
 			{
 				if (noShell)
 				{
@@ -97,10 +100,12 @@ public class CrystalSnail : Maverick
 				}
 			}
 		}
+		/*
 		else if (!(state is MJump))
 		{
 			_ = state is MFall;
 		}
+		*/
 	}
 
 	public bool isInShell()

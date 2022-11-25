@@ -107,6 +107,11 @@ public class Sprite
 			xArmorBitmap[(int)ArmorP.Body][2] = Global.textures["XBody3"];
 			xArmorBitmap[(int)ArmorP.Helm][2] = Global.textures["XHelmet3"];
 			xArmorBitmap[(int)ArmorP.Arm][2] = Global.textures["XArm3"];
+			// Xtreme Armor
+			xArmorBitmap[(int)ArmorP.Boots][13] = Global.textures["XBoots14"];
+			xArmorBitmap[(int)ArmorP.Body][13] = Global.textures["XBody14"];
+			xArmorBitmap[(int)ArmorP.Helm][13] = Global.textures["XHelmet14"];
+			xArmorBitmap[(int)ArmorP.Arm][13] = Global.textures["XArm14"];
 		}
 		if (textureName == "axl")
 		{
@@ -662,7 +667,7 @@ public class Sprite
 			{
 				armorShaders[(int)ArmorP.Arm].Add(Global.shaderWrappers["hit"]);
 			}
-			if (armors[2] > 0 && armors[2] < 4) {
+			if (armors[2] > 0 && armors[2] < 15) {
 				DrawWrappers.DrawTexture(
 					xArmorBitmap[2][armors[2]-1],
 					currentFrame.rect.x1, currentFrame.rect.y1-1,
@@ -673,7 +678,7 @@ public class Sprite
 					armorShaders[2]
 				);
 			}
-			if (armors[0] > 0 && armors[0] < 4) {
+			if (armors[0] > 0 && armors[0] < 15) {
 				DrawWrappers.DrawTexture(
 					xArmorBitmap[0][armors[0]-1],
 					currentFrame.rect.x1, currentFrame.rect.y1,
@@ -684,7 +689,7 @@ public class Sprite
 					armorShaders[0]
 				);
 			}
-			if (armors[1] > 0 && armors[1] < 4) {
+			if (armors[1] > 0 && armors[1] < 15) {
 				DrawWrappers.DrawTexture(
 					xArmorBitmap[1][armors[1]-1],
 					currentFrame.rect.x1, currentFrame.rect.y1,
@@ -696,7 +701,7 @@ public class Sprite
 					armorShaders[1]
 				);
 			}
-			if (armors[3] > 0 && armors[3] < 4) {
+			if (armors[3] > 0 && armors[3] < 15) {
 				DrawWrappers.DrawTexture(
 					xArmorBitmap[3][armors[3]-1],
 					currentFrame.rect.x1 - flippedExtraW, currentFrame.rect.y1,

@@ -62,6 +62,8 @@ public class MagnaCentipede : Maverick
 		}
 		if (aiBehavior == MaverickAIBehavior.Control)
 		{
+			bool isJumping = state is MFall || state is MJump;
+
 			if (state is MIdle || state is MRun)
 			{
 				if (shootHeldTime > 0.2f && magnetMineParent == null && !noTail)
@@ -83,7 +85,14 @@ public class MagnaCentipede : Maverick
 					changeState(new MagnaCTeleportState());
 				}
 			}
-			else if ((state is MJump || state is MFall) && base.input.isPressed("special1", player))
+			if (isJumping) {
+				if (base.input.isPressed("shoot", player))
+				{
+					changeState(new MagnaCShootState());
+				}
+			}
+
+			if ((state is MJump || state is MFall) && base.input.isPressed("special1", player))
 			{
 				if (reversedGravity)
 				{

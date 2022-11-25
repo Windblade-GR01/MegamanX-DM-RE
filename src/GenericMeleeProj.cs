@@ -18,6 +18,20 @@ public class GenericMeleeProj : Projectile
 		xDir = owningActor?.xDir ?? player.character?.xDir ?? 1;
 	}
 
+	public GenericMeleeProj(Weapon weapon, Point pos, NewProjIds projId, Player player, float? damage = null, int? flinch = null, float? hitCooldown = null, Actor owningActor = null)
+		: base(weapon, pos, 1, 0f, 2f, player, "empty", 0, 0.25f, null, player.ownedByLocalPlayer)
+	{
+		destroyOnHit = false;
+		shouldVortexSuck = false;
+		shouldShieldBlock = false;
+		base.projId = (int)projId;
+		damager.damage = damage ?? weapon.damager.damage;
+		damager.flinch = flinch ?? weapon.damager.flinch;
+		damager.hitCooldown = hitCooldown ?? weapon.damager.hitCooldown;
+		this.owningActor = owningActor;
+		xDir = owningActor?.xDir ?? player.character?.xDir ?? 1;
+	}
+
 	public override void update()
 	{
 		base.update();
@@ -26,6 +40,14 @@ public class GenericMeleeProj : Projectile
 	public override void onHitDamagable(IDamagable damagable)
 	{
 		base.onHitDamagable(damagable);
+
+		if (ownedByLocalPlayer && projId == (int)ProjIds.WheelGBite && owningActor is WheelGator gator) {
+			if (gator.eatCooldown <= 0) {
+				gator.ammo += 4;
+				gator.eatCooldown = 20;
+			}
+		}
+
 		Character grabber = base.owner.character;
 		if (projId == 103)
 		{

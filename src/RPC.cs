@@ -220,6 +220,8 @@ public class RPC
 
 	public static RPC_CreditKillOther creditKillOther = new RPC_CreditKillOther();
 
+	public static RPC_GiveMaverickAmmo giveMaverickAmmo = new RPC_GiveMaverickAmmo();
+
 	public virtual void invoke(params byte[] arguments)
 	{
 	}

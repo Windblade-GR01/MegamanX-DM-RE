@@ -24,6 +24,9 @@ public class MShoot : MaverickState
 		{
 			return;
 		}
+		if (!maverick.grounded && !maverick.isFlying) {
+			airMove();
+		}
 		Point? shootPos = maverick.getFirstPOI();
 		if (!shotOnce && shootPos.HasValue)
 		{
@@ -60,7 +63,15 @@ public class MShoot : MaverickState
 		}
 		else
 		{
-			maverick.changeState(new MIdle());
+			if (maverick.grounded) {
+				maverick.changeState(new MIdle());
+			} else {
+				if (maverick.vel.y < 0) {
+					maverick.changeState(new MJump());
+				} else {
+					maverick.changeState(new MFall());
+				}
+			}
 		}
 	}
 

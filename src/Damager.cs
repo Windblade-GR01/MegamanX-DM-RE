@@ -337,6 +337,11 @@ public class Damager
 			{
 				isStompWeapon = true;
 			}
+			if (projId == (int)NewProjIds.RideStomp
+				|| projId == (int)NewProjIds.GatorStomp
+			) {
+				isStompWeapon = true;
+			}
 			if (isStompWeapon)
 			{
 				character.flattenedTime = 0.5f;

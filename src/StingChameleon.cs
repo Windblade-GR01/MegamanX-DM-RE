@@ -92,9 +92,11 @@ public class StingChameleon : Maverick
 		{
 			return;
 		}
-		if (state is MIdle || state is MRun)
+		bool isJumping = state is MFall || state is MJump;
+
+		if (state is MIdle || state is MRun || isJumping)
 		{
-			if (shootPressed() && !isInvisible)
+			if (specialPressed() && !isInvisible && !isJumping)
 			{
 				Point inputDir = base.input.getInputDir(player);
 				int type = 0;
@@ -108,16 +110,16 @@ public class StingChameleon : Maverick
 				}
 				changeState(new StingCTongueState(type));
 			}
-			else if (specialPressed() && !isInvisible)
+			else if (shootPressed() && !isInvisible)
 			{
 				changeState(getShootState(isAI: false));
 			}
-			else if (base.input.isPressed("dash", player))
+			else if (base.input.isPressed("dash", player) && !isJumping)
 			{
 				cloakOrUncloak();
 			}
 		}
-		else if (state is MJump || state is MFall)
+		if (state is MJump || state is MFall)
 		{
 			if (base.input.isHeld("special1", player) && !isInvisible)
 			{
@@ -130,12 +132,12 @@ public class StingChameleon : Maverick
 		}
 		else if (state is StingCClimb)
 		{
-			if (base.input.isPressed("shoot", player) && !isInvisible)
+			if (base.input.isPressed("special1", player) && !isInvisible)
 			{
 				Point inputDir2 = base.input.getInputDir(player);
 				changeState(new StingCClimbTongueState(inputDir2));
 			}
-			else if (base.input.isPressed("special1", player) && !isInvisible)
+			else if (base.input.isPressed("shoot", player) && !isInvisible)
 			{
 				changeState(new StingCClingShootState());
 			}

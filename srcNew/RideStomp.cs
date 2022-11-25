@@ -30,3 +30,43 @@ public class RideStompProj : Projectile {
 		};
 	}
 }
+
+public class GatorStomp : Projectile {
+	public GatorStomp(int type, Weapon weapon, Point pos, int xDir, Player player, ushort netProjId, bool sendRpc = false)
+	: base(
+		weapon,
+		pos, xDir, 0,
+		2, player,
+		"wheelg_proj_stomp",
+		26, 1, netProjId, player.ownedByLocalPlayer)
+	{
+		maxTime = 10f / 60f;
+		projId = (int)NewProjIds.GatorStomp;
+		if (type == 1) {
+			projId = (int)ProjIds.SparkMStomp;
+		}
+
+		if (sendRpc) {
+			rpcCreate(pos, player, netId.Value, xDir);
+		}
+	}
+}
+
+public class GatorStompWeapon : Weapon {
+	public static GatorStompWeapon obj = new GatorStompWeapon();
+
+	public GatorStompWeapon() {
+		index = 46;
+		weaponSlotIndex = 76;
+		displayName = "Wheel Gator";
+	}
+}
+
+public class MandrillLandStompWeapon : Weapon {
+	public static MandrillLandStompWeapon obj = new MandrillLandStompWeapon();
+
+	public MandrillLandStompWeapon() {
+		index = 144;
+		killFeedIndex = 94;
+	}
+}

@@ -16,6 +16,8 @@ public class BCrabShootState : MaverickState
 	public override void update()
 	{
 		base.update();
+		airMove();
+
 		if (base.player == null)
 		{
 			return;

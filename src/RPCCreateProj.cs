@@ -590,12 +590,12 @@ public class RPCCreateProj : RPC
 				proj = new TankMechaniloidProj(new MechaniloidWeapon(player, MechaniloidType.Tank), pos, 0, player, netProjByte);
 				break;
 			}
-			
+
 			if (proj == null) {
 				proj = extraProj(projId, new Point(xPos, yPos), xDir, player, netProjByte, arguments[extraDataIndex..]);
 			}
 
-			if (proj.damager != null)
+			if (proj != null)
 			{
 				proj.damager.damage = damage;
 				proj.damager.flinch = flinch;
@@ -622,6 +622,10 @@ public class RPCCreateProj : RPC
 			return new GadokenProj(true , Gadoken.defaultObj, pos, xDir, player, netID);
 		} else if (projId == (int)NewProjIds.RideStomp) {
 			return new RideStompProj(pos, xDir, extraData[0], player, netID);
+		} else if (projId == (int)NewProjIds.GatorStomp) {
+			return new GatorStomp(0, GatorStompWeapon.obj, pos, xDir, player, netID);
+		} else if (projId == (int)ProjIds.SparkMStomp) {
+			return new GatorStomp(1, GatorStompWeapon.obj, pos, xDir, player, netID);
 		}
 		return null;
 	}

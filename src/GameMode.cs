@@ -1194,15 +1194,16 @@ public class GameMode
 		return mechBarExists;
 	}
 
-	public void renderAmmo(Player player, float baseX, ref float baseY, int baseIndex, int barIndex, float ammo, float grayAmmo = 0f)
-	{
+	public void renderAmmo(Player player, float baseX, ref float baseY,
+		int baseIndex, int barIndex, float ammo, float grayAmmo = 0f, float maxAmmo = 32
+	) {
 		baseY += 25f;
 		Global.sprites["hud_weapon_base"].drawToHUD(baseIndex, baseX, baseY);
 		baseY -= 16f;
 
 		// Puppeteer energy bars.
 		bool forceSmallBarsOff = false;
-		if (player.currentMaverick != null && !player.isTagTeam()) {
+		if ((player.currentMaverick != null && !player.isTagTeam()) || maxAmmo <= 16) {
 			forceSmallBarsOff = true;
 		}
 		// Small bars option.
@@ -1210,7 +1211,8 @@ public class GameMode
 		if (Options.main.smallBars && !forceSmallBarsOff) {
 			ammoDisplayMultiplier = 0.5f;
 		}
-		for (int i = 0; i < MathF.Ceiling(32f * ammoDisplayMultiplier); i++)
+
+		for (int i = 0; i < MathF.Ceiling(maxAmmo * ammoDisplayMultiplier); i++)
 		{
 			if ((double)i < Math.Ceiling(ammo * ammoDisplayMultiplier))
 			{
@@ -1286,7 +1288,7 @@ public class GameMode
 			}
 			else if (player.isMainPlayer && player.currentMaverick is ArmoredArmadillo)
 			{
-				renderAmmo(player, baseX, ref baseY, 56, 45, player.currentMaverick.ammo, 8f);
+				renderAmmo(player, baseX, ref baseY, 56, 45, player.currentMaverick.ammo, 4f);
 			}
 			else if (player.isMainPlayer && player.currentMaverick is StingChameleon)
 			{
@@ -1311,6 +1313,14 @@ public class GameMode
 			else if (player.isMainPlayer && player.currentMaverick is BubbleCrab)
 			{
 				renderAmmo(player, baseX, ref baseY, 62, 51, player.currentMaverick.ammo, 8f);
+			}
+			else if (player.isMainPlayer && player.currentMaverick is WheelGator) {
+				renderAmmo(
+					player, baseX, ref baseY,
+					3, 17,
+					player.currentMaverick.ammo,
+					maxAmmo: 16
+				);
 			}
 			else
 			{

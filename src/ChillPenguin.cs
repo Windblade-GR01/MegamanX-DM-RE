@@ -20,9 +20,9 @@ public class ChillPenguin : Maverick
 	{
 		slideWeapon = new ChillPSlideWeapon(player);
 		stateCooldowns.Add(typeof(ChillPIceBlowState), new MaverickStateCooldown(isGlobal: true, startOnEnter: false, 2f));
-		stateCooldowns.Add(typeof(ChillPSlideState), new MaverickStateCooldown(isGlobal: true, startOnEnter: false, 0.5f));
+		stateCooldowns.Add(typeof(ChillPSlideState), new MaverickStateCooldown(isGlobal: true, startOnEnter: false, 2f)); // 0.5
 		stateCooldowns.Add(typeof(ChillPBlizzardState), new MaverickStateCooldown(isGlobal: false, startOnEnter: false, 3f));
-		stateCooldowns.Add(typeof(MShoot), new MaverickStateCooldown(isGlobal: true, startOnEnter: true, 0.75f));
+		stateCooldowns.Add(typeof(MShoot), new MaverickStateCooldown(isGlobal: false, startOnEnter: true, 1f)); // 0.75f;
 		spriteToCollider.Add("slide", getDashCollider());
 		awardWeaponId = WeaponIds.ShotgunIce;
 		weakWeaponId = WeaponIds.FireWave;
@@ -70,13 +70,15 @@ public class ChillPenguin : Maverick
 				}
 			}
 		}
-		if (state is MIdle || state is MRun)
+		bool isJumping = state is MFall || state is MJump;
+
+		if (state is MIdle || state is MRun || isJumping)
 		{
 			if (shootPressed())
 			{
 				changeState(getShootState(isAI: false));
 			}
-			else if (specialPressed())
+			else if (specialPressed() && !isJumping)
 			{
 				changeState(new ChillPIceBlowState());
 			}
@@ -85,7 +87,7 @@ public class ChillPenguin : Maverick
 				changeState(new ChillPSlideState(isAI: false));
 			}
 		}
-		else if ((state is MJump || state is MFall) && base.input.isHeld("special1", player))
+		if ((state is MJump || state is MFall) && base.input.isHeld("special1", player))
 		{
 			CollideData hit = Global.level.checkCollisionActor(this, 0f, -65f);
 			if (vel.y < 0f && hit?.gameObject is Wall wall && !wall.topWall)

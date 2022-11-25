@@ -69,7 +69,7 @@ public class ArmoredArmadillo : Maverick
 		}
 		if (aiBehavior == MaverickAIBehavior.Control)
 		{
-			if (!(state is MIdle) && !(state is MRun))
+			if (!(state is MIdle) && !(state is MRun) && state is not MFall && state is not MJump)
 			{
 				return;
 			}
@@ -84,9 +84,9 @@ public class ArmoredArmadillo : Maverick
 					changeState(new ArmoredAGuardState());
 				}
 			}
-			else if (base.input.isPressed("dash", player) && ammo >= 8f)
+			else if (base.input.isPressed("dash", player) && ammo >= 4f)
 			{
-				deductAmmo(8);
+				deductAmmo(4);
 				changeState(new ArmoredARollEnterState());
 			}
 		}

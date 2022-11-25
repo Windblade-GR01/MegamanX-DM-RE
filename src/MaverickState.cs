@@ -58,6 +58,8 @@ public class MaverickState
 
 	public bool isAI => maverick.aiBehavior != MaverickAIBehavior.Control;
 
+	public bool canLandCustom = false;
+
 	public MaverickState(string sprite, string transitionSprite = null)
 	{
 		this.sprite = (string.IsNullOrEmpty(transitionSprite) ? sprite : transitionSprite);
@@ -68,6 +70,8 @@ public class MaverickState
 
 	public virtual void update()
 	{
+		inAttackLandingCode();
+
 		if (inTransition())
 		{
 			maverick.frameSpeed = 1f;
@@ -134,6 +138,18 @@ public class MaverickState
 
 	public virtual void onEnter(MaverickState oldState)
 	{
+		if (!maverick.grounded
+			&& this is not MIdle
+			&& this is not MFall
+			&& this is not MJump
+			&& this is not MRun
+			&& this is not MDie
+			&& this is not MEnter
+			&& this is not MJumpStart
+			&& this is not MLand
+		) {
+			canLandCustom = true;
+		}
 		if (stopMoving)
 		{
 			maverick.stopMoving();
@@ -258,6 +274,40 @@ public class MaverickState
 		}
 		maverick.dashSpeed = 1f;
 		maverick.changeState(new MLand(maverick.landingVelY));
+	}
+
+	public void inAttackLandingCode() {
+		if (!maverick.grounded || !canLandCustom || !player.ownedByLocalPlayer) {
+			return;
+		}
+		canLandCustom = false;
+		if (maverick.isHeavy) {
+			if (maverick is WheelGator) {
+				new GatorStomp(
+					0, GatorStompWeapon.obj,
+					maverick.pos.clone(),
+					maverick.xDir, player,
+					player.getNextActorNetId(), true
+				);
+			} else {
+				new GatorStomp(
+					1, MandrillLandStompWeapon.obj,
+					maverick.pos.clone(),
+					maverick.xDir, player,
+					player.getNextActorNetId(), true
+				);
+			}
+			maverick.shakeCamera(sendRpc: true);
+			maverick.playSound("crash", forcePlay: false, sendRpc: true);
+		}
+		if (maverick is FlameMammoth fm) {
+			new FlameMStompShockwave(fm.stompWeapon, fm.pos, fm.xDir, player, player.getNextActorNetId(), rpc: true);
+		}
+		if (maverick.isFlying && maverick.canFly) {
+			maverick.isFlying = false;
+			maverick.useGravity = true;
+		}
+		maverick.dashSpeed = 1;
 	}
 
 	public void airCode()
@@ -451,7 +501,7 @@ public class MaverickState
 		) {
 			float wallkKickAnimPosY = -5;
 			if (maverick.reversedGravity) {
-				wallkKickAnimPosY = -50f;
+				wallkKickAnimPosY = -maverick.sprite.getCurrentFrame().rect.h() + 5;
 			}
 			new Anim(
 				maverick.pos.addxy(9 * maverick.xDir, wallkKickAnimPosY), "wall_sparks",
@@ -600,6 +650,9 @@ public class MaverickState
 	}
 	
 	public void airMove() {
+		if (player == null || maverick.grounded) {
+			return;
+		}
 		Point amount = new Point(0f, 0f);
 
 		if (input.isHeld("left", player))

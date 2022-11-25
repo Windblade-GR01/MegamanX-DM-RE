@@ -33,6 +33,7 @@ public enum NewProjIds {
 	Gadoken,
 	GadokenOverclock,
 	RideStomp,
+	GatorStomp,
 	SnowRiderProj,
 	HeadGunnerMissile,
 }

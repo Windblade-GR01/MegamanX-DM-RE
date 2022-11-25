@@ -4,17 +4,19 @@ public class WheelGSpitState : MaverickState
 {
 	private bool shotOnce;
 
-	private float damageEaten;
+	//private float damageEaten;
 
-	public WheelGSpitState(float damageEaten)
+	public WheelGSpitState()
 		: base("eat_spit", "")
 	{
-		this.damageEaten = damageEaten;
+		//this.damageEaten = damageEaten;
 	}
 
 	public override void update()
 	{
 		base.update();
+		airMove();
+
 		Point? shootPos = maverick.getFirstPOI();
 		if (!shotOnce && shootPos.HasValue)
 		{
@@ -31,11 +33,11 @@ public class WheelGSpitState : MaverickState
 				}
 			}
 			new WheelGSpitProj((maverick as WheelGator).weapon, shootPos.Value, maverick.xDir, moveDir, base.player, base.player.getNextActorNetId(), rpc: true);
-			damageEaten -= 1f;
+			maverick.ammo -= 1f;
 		}
 		if (maverick.isAnimOver())
 		{
-			if (damageEaten > 0f)
+			if (maverick.ammo > 0f && (isAI || input.isHeld("shoot", player)))
 			{
 				maverick.frameIndex = maverick.sprite.frames.Count - 2;
 				shotOnce = false;

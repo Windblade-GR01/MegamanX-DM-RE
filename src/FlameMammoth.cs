@@ -29,13 +29,15 @@ public class FlameMammoth : Maverick
 		{
 			return;
 		}
-		if (state is MIdle || state is MRun)
+		bool isJumping = state is MFall || state is MJump;
+
+		if (state is MIdle || state is MRun || isJumping)
 		{
 			if (shootPressed())
 			{
 				changeState(getShootState(isAI: false));
 			}
-			else if (specialPressed())
+			else if (specialPressed() && !isJumping)
 			{
 				changeState(new FlameMOilState());
 			}

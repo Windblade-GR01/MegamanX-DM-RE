@@ -18,6 +18,8 @@ public class WheelGUpBiteState : MaverickState
 	public override void update()
 	{
 		base.update();
+		airMove();
+
 		if (base.input.isHeld("shoot", base.player) && !shootReleased)
 		{
 			shootFramesHeld++;
@@ -79,5 +81,10 @@ public class WheelGUpBiteState : MaverickState
 			victim.releaseWheelGGrab();
 			RPC.commandGrabPlayer.sendRpc(maverick.netId, victim.netId, CommandGrabScenario.WheelGGrabRelease, maverick.isDefenderFavored());
 		}
+	}
+
+	public override void onEnter(MaverickState oldState) {
+		base.onEnter(oldState);
+		canLandCustom = false;
 	}
 }

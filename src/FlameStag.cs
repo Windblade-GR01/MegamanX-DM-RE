@@ -65,13 +65,16 @@ public class FlameStag : Maverick
 		{
 			return;
 		}
-		if (state is MIdle || state is MRun)
+
+		bool isJumping = state is MFall || state is MJump;
+
+		if (state is MIdle || state is MRun || isJumping)
 		{
 			if (base.input.isPressed("shoot", player))
 			{
 				changeState(new FStagShoot(isSecond: false));
 			}
-			else if (base.input.isPressed("special1", player))
+			else if (base.input.isPressed("special1", player) && !isJumping)
 			{
 				changeState(new FStagGrabState(fromDash: false));
 			}
@@ -80,7 +83,7 @@ public class FlameStag : Maverick
 				changeState(new FStagDashChargeState());
 			}
 		}
-		else if (state is MJump || state is MFall)
+		if (state is MJump || state is MFall)
 		{
 			if (base.input.getInputDir(player).x != 0f)
 			{
