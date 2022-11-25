@@ -1314,12 +1314,12 @@ public class GameMode
 			{
 				renderAmmo(player, baseX, ref baseY, 62, 51, player.currentMaverick.ammo, 8f);
 			}
-			else if (player.isMainPlayer && player.currentMaverick is WheelGator) {
+			else if (player.isMainPlayer && player.currentMaverick is WheelGator wg) {
 				renderAmmo(
 					player, baseX, ref baseY,
 					3, 17,
 					player.currentMaverick.ammo,
-					maxAmmo: 16
+					maxAmmo: wg.maxAmmo
 				);
 			}
 			else

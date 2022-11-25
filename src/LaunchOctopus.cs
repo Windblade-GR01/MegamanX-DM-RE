@@ -10,6 +10,8 @@ public class LaunchOctopus : Maverick
 
 	public bool lastFrameWasUnderwater;
 
+	public int totalMisiles = 0;
+
 	public LaunchOctopus(Player player, Point pos, Point destPos, int xDir, ushort? netId, bool ownedByLocalPlayer, bool sendRpc = false)
 		: base(player, pos, destPos, xDir, netId, ownedByLocalPlayer)
 	{
@@ -35,7 +37,7 @@ public class LaunchOctopus : Maverick
 		{
 			if (state is MIdle || state is MRun)
 			{
-				if (shootPressed())
+				if (shootPressed() && totalMisiles < 9)
 				{
 					changeState(new LaunchOShoot(grounded));
 				}
@@ -46,7 +48,7 @@ public class LaunchOctopus : Maverick
 			}
 			else if (state is MJump || state is MFall)
 			{
-				if (base.input.isPressed("shoot", player))
+				if (base.input.isPressed("shoot", player) && totalMisiles < 9)
 				{
 					changeState(new LaunchOShoot(grounded));
 				}

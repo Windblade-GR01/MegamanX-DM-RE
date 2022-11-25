@@ -69,6 +69,9 @@ public class RideArmorState
 
 	public bool inTransition()
 	{
+		if (rideArmor.raNum == 3 && rideArmor.sprite.name.Contains("frog_activating")) {
+			return false;
+		}
 		string realTransitionSprite = transitionSprite?.Replace("ridearmor", rideArmor?.getRaTypeName() ?? "") ?? transitionSprite;
 		if (!string.IsNullOrEmpty(transitionSprite) && sprite == transitionSprite && rideArmor?.sprite?.name != null)
 		{
