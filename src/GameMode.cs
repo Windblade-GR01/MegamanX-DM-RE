@@ -1203,7 +1203,7 @@ public class GameMode
 
 		// Puppeteer energy bars.
 		bool forceSmallBarsOff = false;
-		if ((player.currentMaverick != null && !player.isTagTeam()) || maxAmmo <= 16) {
+		if ( maxAmmo <= 18) {
 			forceSmallBarsOff = true;
 		}
 		// Small bars option.
@@ -1255,6 +1255,9 @@ public class GameMode
 					baseX += 15;
 					break;
 			}
+		}
+
+		if (player.isX && player.weapon != null && player.weapon.maxAmmo <= 16) {
 			forceSmallBarsOff = true;
 		}
 

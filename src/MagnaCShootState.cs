@@ -13,6 +13,7 @@ public class MagnaCShootState : MaverickState
 	{
 		base.update();
 		airMove();
+		maverick.stopOnCeilingHit();
 
 		Point? shootPos = maverick.getFirstPOI();
 		Point? shootPos2 = maverick.getFirstPOI(1);

@@ -10,6 +10,8 @@ public class ArmoredAGuardState : MaverickState
 	public override void update()
 	{
 		base.update();
+		maverick.stopOnCeilingHit();
+
 		if (base.player != null)
 		{
 			if (base.input.isHeld("left", base.player))

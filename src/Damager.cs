@@ -585,9 +585,9 @@ public class Damager
 			if (flinch > 0 && rideArmor.ownedByLocalPlayer && owner != null) {
 				tempPush = 240f * ((float)flinch / 26f);
 				if (rideArmor.raNum == 1) {
-					tempPush *= 0.625f;
+					tempPush *= 0.9f;
 				} else if (rideArmor.raNum == 4) {
-					tempPush *= 0.375f;
+					tempPush *= 0.5f;
 				}
 			}
 			if (tempPush > System.Math.Abs(rideArmor.xPushVel)) {

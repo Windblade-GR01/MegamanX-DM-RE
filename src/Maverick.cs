@@ -156,8 +156,8 @@ public class Maverick : Actor, IDamagable
 		useFrameProjs = true;
 		maxHealth = player.getMaverickMaxHp();
 		health = maxHealth;
-		if (player.isTagTeam() || (Global.level != null && Global.level.is1v1())) {
-			shieldHealth = player.heartTanks * player.getHeartTankModifier();
+		if (player.isTagTeam() || player.isPuppeteer() || (Global.level != null && Global.level.is1v1())) {
+			shieldHealth = player.getShieldlMaxHealth();
 		}
 		splashable = true;
 		changeState(overrideState ?? new MEnter(destPos));

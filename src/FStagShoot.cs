@@ -18,6 +18,7 @@ public class FStagShoot : MaverickState
 	{
 		base.update();
 		airMove();
+		maverick.stopOnCeilingHit();
 
 		Point? shootPos = (maverick as FlameStag).getAttackPOI();
 		if (!shotOnce && shootPos.HasValue)

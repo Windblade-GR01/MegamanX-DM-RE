@@ -12,6 +12,8 @@ public class SparkMPunchState : MaverickState
 	public override void update()
 	{
 		base.update();
+		maverick.stopOnCeilingHit();
+
 		if (base.player != null && maverick.isAnimOver())
 		{
 			maverick.changeState(new MIdle());

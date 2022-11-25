@@ -13,6 +13,7 @@ public class VelGShootFireState : MaverickState
 	{
 		base.update();
 		airMove();
+		maverick.stopOnCeilingHit();
 
 		if (base.player == null)
 		{

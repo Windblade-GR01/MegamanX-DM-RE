@@ -21,6 +21,8 @@ public class WSpongeSideChainState : MaverickState
 	public override void update()
 	{
 		base.update();
+		maverick.stopOnCeilingHit();
+
 		bool jumpHeld = base.input.isHeld("jump", base.player);
 		if (jumpHeld)
 		{

@@ -17,6 +17,7 @@ public class BCrabShootState : MaverickState
 	{
 		base.update();
 		airMove();
+		maverick.stopOnCeilingHit();
 
 		if (base.player == null)
 		{

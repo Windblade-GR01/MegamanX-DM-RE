@@ -12,6 +12,8 @@ public class StormEAirShootState : MaverickState
 	public override void update()
 	{
 		base.update();
+		maverick.stopOnCeilingHit();
+
 		if (base.player != null)
 		{
 			if (!maverick.isFlying && !maverick.grounded) {

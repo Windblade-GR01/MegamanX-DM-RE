@@ -30,6 +30,8 @@ public class StormEEggState : MaverickState
 	public override void update()
 	{
 		base.update();
+		maverick.stopOnCeilingHit();
+
 		if (base.player != null)
 		{
 			if (!isGrounded && !maverick.isFlying && !maverick.grounded) {

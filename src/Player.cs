@@ -1148,8 +1148,10 @@ public class Player
 		}
 		if (isTagTeam())
 		{
-			//return 24f * getHealthModifier();
-			return 16f * getHeartTankModifier();
+			return 16f * getHealthModifier();
+		}
+		else if (isPuppeteer()) {
+			return 28 * getHealthModifier();
 		}
 		return 32f * getHealthModifier();
 	}
@@ -1826,7 +1828,7 @@ public class Player
 		}
 		float targetHealth = dnaCore.maxHealth;
 		if (targetHealth < 16) targetHealth = 16;
-		maxHealth = targetHealth + (float)(heartTanks * getHeartTankModifier());
+		maxHealth = targetHealth + (float)(heartTanks * getHeartTankModifier() * getHealthModifier());
 		oldAxlLoadout = loadout;
 		loadout = dnaCore.loadout;
 		oldWeapons = weapons;

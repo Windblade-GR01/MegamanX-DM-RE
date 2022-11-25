@@ -14,6 +14,8 @@ public class VelGShootIceState : MaverickState
 	public override void update()
 	{
 		base.update();
+		maverick.stopOnCeilingHit();
+
 		if (base.player == null)
 		{
 			return;

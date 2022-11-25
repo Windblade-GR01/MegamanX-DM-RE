@@ -14,6 +14,8 @@ public class FakeZeroShoot2State : MaverickState
 	public override void update()
 	{
 		base.update();
+		maverick.stopOnCeilingHit();
+
 		Point? shootPos = maverick.getFirstPOI();
 		if (maverick.frameIndex == 4 || maverick.frameIndex == 9)
 		{
@@ -49,6 +51,14 @@ public class FakeZeroShoot2State : MaverickState
 		if (maverick.isAnimOver())
 		{
 			maverick.changeState(new MIdle());
+		}
+	}
+
+	public override void onEnter(MaverickState oldState) {
+		base.onEnter(oldState);
+
+		if (!maverick.grounded && maverick.vel.y < 0) {
+			maverick.vel.y = 0;
 		}
 	}
 }

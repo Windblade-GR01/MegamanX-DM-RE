@@ -14,6 +14,8 @@ public class WheelGShootState : MaverickState
 	public override void update()
 	{
 		base.update();
+		maverick.stopOnCeilingHit();
+
 		if (state == 0)
 		{
 			if (maverick.isAnimOver())

@@ -3268,10 +3268,10 @@ public class Character : Actor, IDamagable
 					shouldDrawName = true;
 				}
 			}
-			else if (player.isMainPlayer && player.isSigma && player.isPuppeteer() && player.currentMaverick != null)
+			/*else if (player.isMainPlayer && player.isSigma && player.isPuppeteer() && player.currentMaverick != null)
 			{
 				shouldDrawHealthBar = true;
-			}
+			}*/
 			else if (player.isMainPlayer && player.isDisguisedAxl && Global.level.gameMode.isTeamMode)
 			{
 				overrideName = player.disguise.targetName;
@@ -3757,14 +3757,18 @@ public class Character : Actor, IDamagable
 		}
 		if (!num)
 		{
+			/*
 			if (player.isSigma && player.isPuppeteer())
 			{
 				damageSavings += damage * 0.25f;
 			}
+			*/
 			if (charState is SwordBlock)
 			{
 				if (player.isSigma)
 				{
+					damageSavings += damage * 0.5f;
+					/*
 					if (player.isPuppeteer())
 					{
 						damageSavings += damage * 0.25f;
@@ -3772,7 +3776,7 @@ public class Character : Actor, IDamagable
 					else
 					{
 						damageSavings += damage * 0.5f;
-					}
+					}*/
 				}
 				else
 				{

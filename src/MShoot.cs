@@ -26,6 +26,7 @@ public class MShoot : MaverickState
 		}
 		if (!maverick.grounded && !maverick.isFlying) {
 			airMove();
+			maverick.stopOnCeilingHit();
 		}
 		Point? shootPos = maverick.getFirstPOI();
 		if (!shotOnce && shootPos.HasValue)

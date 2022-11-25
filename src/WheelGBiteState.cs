@@ -15,6 +15,7 @@ public class WheelGBiteState : MaverickState
 	{
 		base.update();
 		airMove();
+		maverick.stopOnCeilingHit();
 
 		if (maverick.frameIndex == 6 && !once)
 		{

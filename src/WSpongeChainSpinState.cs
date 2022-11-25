@@ -12,6 +12,8 @@ public class WSpongeChainSpinState : MaverickState
 	public override void update()
 	{
 		base.update();
+		maverick.stopOnCeilingHit();
+
 		maverick.turnToInput(base.input, base.player);
 		proj.changePos(maverick.getFirstPOIOrDefault());
 		if (base.isAI)

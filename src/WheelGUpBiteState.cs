@@ -43,12 +43,6 @@ public class WheelGUpBiteState : MaverickState
 			if (maverick.grounded)
 			{
 				landingCode();
-				new GatorStomp(
-					0, GatorStompWeapon.obj,
-					maverick.pos.clone(),
-					maverick.xDir, player,
-					player.getNextActorNetId(), true
-				);
 			}
 		}
 	}
@@ -91,7 +85,6 @@ public class WheelGUpBiteState : MaverickState
 
 	public override void onEnter(MaverickState oldState) {
 		base.onEnter(oldState);
-		canLandCustom = false;
 		maverick.canUseAirRisingAttacks = false;
 	}
 }
