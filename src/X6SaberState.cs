@@ -58,4 +58,14 @@ public class X6SaberState : CharState
 			}
 		}
 	}
+
+	public override void onEnter(CharState oldState) {
+		base.onEnter(oldState);
+		character.xSaberCooldown = character.xSaberCooldownMax;
+	}
+
+	public override void onExit(CharState oldState) {
+		base.onEnter(oldState);
+		character.xSaberCooldown = character.xSaberCooldownMax;
+	}
 }

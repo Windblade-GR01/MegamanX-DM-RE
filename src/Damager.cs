@@ -218,13 +218,13 @@ public class Damager
 			case 307:
 				damagerMessage = onCrystalDamage(damagable, owner, 2);
 				break;
-			case 47:
+			case (int)ProjIds.AcidBurst:
 				damagerMessage = onAcidDamage(damagable, owner, 2f);
 				break;
-			case 48:
+			case (int)ProjIds.AcidBurstSmall:
 				damagerMessage = onAcidDamage(damagable, owner, 1f);
 				break;
-			case 49:
+			case (int)ProjIds.AcidBurstCharged:
 				damagerMessage = onAcidDamage(damagable, owner, 3f);
 				break;
 			case 51:

@@ -552,6 +552,8 @@ public class Character : Actor, IDamagable
 
 	public float xSaberCooldown;
 
+	public float xSaberCooldownMax = 1f;
+
 	public float stockedChargeFlashTime;
 
 	public float hadoukenCooldownTime;
@@ -7642,7 +7644,7 @@ public class Character : Actor, IDamagable
 		}
 		else if (player.loadout.xLoadout.melee == 1 && canShoot() && canChangeWeapons() && player.armorFlag == 0 && player.input.isPressed("special1", player) && !isAttacking() && !isInvisible() && (charState is Idle || charState is Run || charState is Fall || charState is Jump || charState is Dash) && xSaberCooldown == 0f)
 		{
-			xSaberCooldown = 0.75f;
+			xSaberCooldown = xSaberCooldownMax;
 			changeState(new X6SaberState(grounded, player.hasUltimateArmor()), forceChange: true);
 			return;
 		}
