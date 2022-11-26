@@ -74,9 +74,9 @@ public class AxlWeapon : Weapon
 		{
 			chr.stealthRevealTime = 0.25f;
 		}*/
-		if (chr.stealthRevealTime < chr.stealthRevealTimeMax)
+		if (chr.stealthRevealTime < chr.stealthRevealTimeMax) {
 			chr.stealthRevealTime = chr.stealthRevealTimeMax;
-
+		}
 		int chargeLevel = ((axlBulletType == AxlBulletType.AltFire) ? 3 : chr.getChargeLevel());
 		if (chargeLevel == 3 && (this is AxlBullet || this is DoubleBullet))
 		{

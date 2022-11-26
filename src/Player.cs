@@ -1601,14 +1601,36 @@ public class Player
 			previousLoadout = loadout;
 			applyLoadoutChange();
 			hyperChargeSlot = ((!Global.level.is1v1()) ? Options.main.hyperChargeSlot : 0);
-			currentMaverickCommand = (Options.main.maverickStartFollow ? MaverickAIBehavior.Follow : MaverickAIBehavior.Defend);
+
+			if (isSummoner()) {
+				currentMaverickCommand = MaverickAIBehavior.Defend;
+				if (Options.main.maverickStartFollowSummon) {
+					currentMaverickCommand = MaverickAIBehavior.Follow;
+				}
+			} else if (isPuppeteer()) {
+				currentMaverickCommand = MaverickAIBehavior.Defend;
+				if (Options.main.maverickStartFollow) {
+					currentMaverickCommand = MaverickAIBehavior.Follow;
+				}
+			}
 		}
 		else if (isAI && Global.level.isTraining())
 		{
 			previousLoadout = loadout;
 			applyLoadoutChange();
 			hyperChargeSlot = ((!Global.level.is1v1()) ? Options.main.hyperChargeSlot : 0);
-			currentMaverickCommand = (Options.main.maverickStartFollow ? MaverickAIBehavior.Follow : MaverickAIBehavior.Defend);
+
+			if (isSummoner()) {
+				currentMaverickCommand = MaverickAIBehavior.Defend;
+				if (Options.main.maverickStartFollowSummon) {
+					currentMaverickCommand = MaverickAIBehavior.Follow;
+				}
+			} else if (isPuppeteer()) {
+				currentMaverickCommand = MaverickAIBehavior.Defend;
+				if (Options.main.maverickStartFollow) {
+					currentMaverickCommand = MaverickAIBehavior.Follow;
+				}
+			}
 		}
 		configureWeapons();
 		maxHealth = getMaxHealth();

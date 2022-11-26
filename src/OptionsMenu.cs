@@ -840,50 +840,148 @@ public class OptionsMenu : IMainMenu
 		{
 			menuOptions = new List<MenuOption>
 			{
-				new MenuOption(30, startY, delegate
-				{
-					Helpers.menuLeftRightInc(ref Options.main.sigmaWeaponSlot, 0, 2);
-				}, delegate(Point pos, int index)
-				{
-					string textStr4 = "SIGMA SLOT: " + (Options.main.sigmaWeaponSlot + 1);
-					float x4 = pos.x;
-					float y4 = pos.y;
-					bool selected4 = optionsMenu.selectedArrowPosY == index;
-					Helpers.drawTextStd(TCat.Option, textStr4, x4, y4, Alignment.Left, outline: true, 20u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected4, isWorldPos: false, 26);
-				}, "Changes the position of the Sigma slot in Sigma's hotbar."),
-				new MenuOption(30, startY, delegate
-				{
-					Helpers.menuLeftRightBool(ref Options.main.puppeteerHoldOrToggle);
-				}, delegate(Point pos, int index)
-				{
-					string textStr3 = "PUPPETEER CONTROL: " + (Options.main.puppeteerHoldOrToggle ? "Hold" : "Toggle");
-					float x3 = pos.x;
-					float y3 = pos.y;
-					bool selected3 = optionsMenu.selectedArrowPosY == index;
-					Helpers.drawTextStd(TCat.Option, textStr3, x3, y3, Alignment.Left, outline: true, 20u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected3, isWorldPos: false, 26);
-				}, "If set to Hold, Puppeteer Sigma will control a Maverick as long as\nWEAPON L/R is held."),
-				new MenuOption(30, startY, delegate
-				{
-					Helpers.menuLeftRightBool(ref Options.main.maverickStartFollow);
-				}, delegate(Point pos, int index)
-				{
-					string textStr2 = "MAVERICK START MODE: " + (Options.main.maverickStartFollow ? "Follow" : "Hold Position");
-					float x2 = pos.x;
-					float y2 = pos.y;
-					bool selected2 = optionsMenu.selectedArrowPosY == index;
-					Helpers.drawTextStd(TCat.Option, textStr2, x2, y2, Alignment.Left, outline: true, 20u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected2, isWorldPos: false, 26);
-				}, "Change whether Mavericks will follow Sigma, or hold position,\nafter summoned."),
-				new MenuOption(30, startY, delegate
-				{
-					Helpers.menuLeftRightBool(ref Options.main.puppeteerCancel);
-				}, delegate(Point pos, int index)
-				{
-					string textStr = "PUPPETEER CANCEL: " + (Options.main.puppeteerCancel ? "Yes" : "No");
-					float x = pos.x;
-					float y = pos.y;
-					bool selected = optionsMenu.selectedArrowPosY == index;
-					Helpers.drawTextStd(TCat.Option, textStr, x, y, Alignment.Left, outline: true, 20u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected, isWorldPos: false, 26);
-				}, "If set to Yes, Mavericks will revert to their idle state\nwhen switched to in Puppeteer mode.")
+				new MenuOption(
+					30, startY,
+					delegate { Helpers.menuLeftRightInc(ref Options.main.sigmaWeaponSlot, 0, 2); },
+					delegate(Point pos, int index) {
+						Helpers.drawTextStd(
+							TCat.Option,
+							"SIGMA SLOT: " + (Options.main.sigmaWeaponSlot + 1),
+							pos.x, pos.y,
+							Alignment.Left, outline: true, 20u,
+							null, null, Text.Styles.Regular,
+							null, 1f, 2f, VAlignment.Top,
+							optionsMenu.selectedArrowPosY == index,
+							isWorldPos: false, 32
+						);
+					},
+					"Changes the position of the Sigma slot in Sigma's hotbar."
+				),
+				// ------------------------------------------------------------
+				// ------------------------------------------------------------
+				new MenuOption(
+					30, startY,
+					delegate { Helpers.menuLeftRightInc(ref Options.main.puppeteerHold, 0, 2); },
+					delegate(Point pos, int index) {
+						string textOptionStr = "Toggle";
+						if (Options.main.puppeteerHold == 1) {
+							textOptionStr = "Hold";
+						} else if (Options.main.puppeteerHold == 2) {
+							textOptionStr = "Switch";
+						}
+						Helpers.drawTextStd(
+							TCat.Option,
+							"PUPPETEER CONTROL: " + textOptionStr,
+							pos.x, pos.y,
+							Alignment.Left, outline: true, 20u,
+							null, null, Text.Styles.Regular,
+							null, 1f, 2f, VAlignment.Top,
+							optionsMenu.selectedArrowPosY == index,
+							isWorldPos: false, 32
+						);
+					},
+					"If set to Hold, Puppeteer Sigma will control a Maverick as long as\nWEAPON L/R is held."
+				),
+				// ------------------------------------------------------------
+				// ------------------------------------------------------------
+				new MenuOption(
+					30, startY,
+					delegate { Helpers.menuLeftRightBool(ref Options.main.puppeteerCancel); },
+					delegate(Point pos, int index) {
+						Helpers.drawTextStd(
+							TCat.Option,
+							"PUPPETEER CANCEL: " + (Options.main.puppeteerCancel ? "Yes" : "No"),
+							pos.x, pos.y,
+							Alignment.Left, outline: true, 20u,
+							null, null, Text.Styles.Regular,
+							null, 1f, 2f, VAlignment.Top,
+							optionsMenu.selectedArrowPosY == index,
+							isWorldPos: false, 32
+						);
+					},
+					"If set to Yes, Mavericks will revert to their idle state\nwhen switched to in Puppeteer mode."
+				),
+				// ------------------------------------------------------------
+				// ------------------------------------------------------------
+				new MenuOption(
+					30, startY,
+					delegate { Helpers.menuLeftRightBool(ref Options.main.maverickStartFollow); },
+					delegate(Point pos, int index) {
+						Helpers.drawTextStd(
+							TCat.Option,
+							"PUPPETEER MAVERICK START MODE: "
+							+ (Options.main.maverickStartFollow ? "Follow" : "Hold Position"),
+							pos.x, pos.y,
+							Alignment.Left, outline: true, 20u,
+							null, null, Text.Styles.Regular,
+							null, 1f, 2f, VAlignment.Top,
+							optionsMenu.selectedArrowPosY == index,
+							isWorldPos: false, 32
+						);
+					},
+					"Change whether Puppeteer Mavericks will follow Sigma,\nor hold position, after summoned."
+				),
+				// ------------------------------------------------------------
+				// ------------------------------------------------------------
+				new MenuOption(
+					30, startY,
+					delegate { Helpers.menuLeftRightBool(ref Options.main.smallBarsEx); },
+					delegate(Point pos, int index) {
+						Helpers.drawTextStd(TCat.Option,
+							"PUPPETEER SMALL ENERGY BARS: " + Helpers.boolYesNo(Options.main.smallBarsEx),
+							pos.x, pos.y,
+							Alignment.Left, outline: true, 20u,
+							null, null, Text.Styles.Regular,
+							null, 1f, 2f, VAlignment.Top,
+							optionsMenu.selectedArrowPosY == index,
+							isWorldPos: false, 32
+						);
+					},
+					"Makes the energy bars smaller for Puppeteer.\nRequires the \"small bars\" option to work."
+				),
+				// ------------------------------------------------------------
+				// ------------------------------------------------------------
+				new MenuOption(
+					30, startY,
+					delegate { Helpers.menuLeftRightBool(ref Options.main.maverickStartFollowSummon); },
+					delegate(Point pos, int index) {
+						Helpers.drawTextStd(
+							TCat.Option,
+							"SUMMONER MAVERICK START MODE: "
+							+ (Options.main.maverickStartFollowSummon ? "Follow" : "Hold Position"),
+							pos.x, pos.y,
+							Alignment.Left, outline: true, 22u,
+							null, null, Text.Styles.Regular,
+							null, 1f, 2f, VAlignment.Top,
+							optionsMenu.selectedArrowPosY == index,
+							isWorldPos: false, 32
+						);
+					},
+					"Change whether summoner Mavericks will follow Sigma,\nor hold position, after summoned."
+				),
+				// ------------------------------------------------------------
+				// ------------------------------------------------------------
+				new MenuOption(
+					30, startY,
+					delegate { Helpers.menuLeftRightInc(ref Options.main.summonerContolMode, 0, 1); },
+					delegate(Point pos, int index) {
+						string textOptionStr = "Toggle";
+						if (Options.main.summonerContolMode == 1) {
+							textOptionStr = "Switch";
+						}
+						Helpers.drawTextStd(
+							TCat.Option,
+							"SUMMONER CONTROL: " + textOptionStr,
+							pos.x, pos.y,
+							Alignment.Left, outline: true, 20u,
+							null, null, Text.Styles.Regular,
+							null, 1f, 2f, VAlignment.Top,
+							optionsMenu.selectedArrowPosY == index,
+							isWorldPos: false, 32
+						);
+					},
+					"Changes summoner contol mode."
+				),
 			};
 		}
 		for (int i = 0; i < menuOptions.Count; i++)

@@ -233,7 +233,7 @@ public class Helpers
 			} else {
 				outlineColor = fontColor.col[7];
 			}
-			drawTextStdFont(textStr, x, y, alignment, outline, fontSize, color, outlineColor, style, outlineThickness, textCategory == TCat.HUD, null, isWorldPos);
+			drawTextStdFont(textStr, x, y, alignment, outline, fontSize, color, outlineColor, style, outlineThickness, textCategory == TCat.HUD, null, isWorldPos, optionPadding: optionPadding);
 			return;
 		}
 		if (!outlineThickness.HasValue)
@@ -299,7 +299,7 @@ public class Helpers
 			if (pieces.Length > 1)
 			{
 				string padding = "";
-				if (optionPadding > 0)
+				if (optionPadding - pieces[0].Length > 0)
 				{
 					padding = new string(' ', optionPadding - pieces[0].Length);
 				}
@@ -364,8 +364,19 @@ public class Helpers
 		return fontSize;
 	}
 
-	public static void drawTextStdFont(string textStr, float x, float y, Alignment alignment = Alignment.Left, bool outline = true, uint fontSize = 36u, Color? color = null, Color? outlineColor = null, Text.Styles style = Text.Styles.Regular, float? outlineThickness = null, bool matchAlliance = false, uint? lowQualityFontSize = null, bool isWorldPos = false)
+	public static void drawTextStdFont(string textStr, float x, float y, Alignment alignment = Alignment.Left, bool outline = true, uint fontSize = 36u, Color? color = null, Color? outlineColor = null, Text.Styles style = Text.Styles.Regular, float? outlineThickness = null, bool matchAlliance = false, uint? lowQualityFontSize = null, bool isWorldPos = false, int optionPadding = 0)
 	{
+		if (optionPadding > 0) {
+			string[] pieces = textStr.Split(": ");
+			if (pieces.Length > 1) {
+				string padding = "";
+				if (optionPadding - pieces[0].Length > 0) {
+					padding = new string(' ', optionPadding - pieces[0].Length);
+				}
+				textStr = pieces[0].ToUpperInvariant() + ": " + padding + pieces[1];
+			}
+		}
+
 		if (!outlineThickness.HasValue)
 		{
 			switch (fontSize)

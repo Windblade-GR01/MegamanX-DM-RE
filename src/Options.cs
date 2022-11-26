@@ -115,17 +115,23 @@ public class Options
 
 	public int sigmaWeaponSlot;
 
-	public bool puppeteerHoldOrToggle;
+	public int puppeteerHold = 0;
 
 	public SigmaLoadout sigmaLoadout = new SigmaLoadout();
 
-	public bool maverickStartFollow = true;
+	public bool maverickStartFollow = false;
+
+	public bool maverickStartFollowSummon = true;
+
+	public int summonerContolMode = 0;
 
 	public bool puppeteerCancel;
 
 	public bool startAllowFullSpriteMods;
 
 	public bool smallBars;
+
+	public bool smallBarsEx;
 
 	private static Options _main;
 

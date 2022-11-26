@@ -221,7 +221,7 @@ public class Character : Actor, IDamagable
 
 	public float stealthRevealTime;
 
-	public float stealthRevealTimeMax = 1f;
+	public float stealthRevealTimeMax = 0.75f;
 
 	private float transformSmokeTime;
 
@@ -2362,7 +2362,7 @@ public class Character : Actor, IDamagable
 	public bool canHyperPickUpFlag()
 	{
 		// Invisible Alx and Wolf Sigma can't never pick up flags.
-		if ((isInvisibleBS.getValue() && player.isAxl) || isHyperSigmaBS.getValue()) {
+		if (isHyperSigmaBS.getValue()) {
 			return false;
 		}
 		// The other hyper modes can in HyperDM.
@@ -4923,14 +4923,10 @@ public class Character : Actor, IDamagable
 		Helpers.decrementTime(ref axlAltSwapTime);
 		Helpers.decrementTime(ref revTime);
 		Helpers.decrementTime(ref voltTornadoTime);
-		if (player.isUsingSubTank() == false) {
-			Helpers.decrementTime(ref stealthRevealTime);
-		} else if (stingChargeTime > 0f) {
-			if (Global.level.isHyperDM()) {
-				stealthRevealTime = stealthRevealTimeMax*2;
-			} else {
-				stealthRevealTime = stealthRevealTimeMax;
-			}
+		Helpers.decrementTime(ref stealthRevealTime);
+
+		if (stingChargeTime > 0f && (player.isUsingSubTank() || flag != null)) {
+			stealthRevealTime = stealthRevealTimeMax;
 		}
 
 		if (player.weapon.ammo >= player.weapon.maxAmmo)
@@ -5043,7 +5039,7 @@ public class Character : Actor, IDamagable
 						playSound("stingCharge", forcePlay: false, sendRpc: true);
 					}
 				}
-				else if (isCharging() && getChargeLevel() >= 3 && isStealthMode())
+				else if (isCharging() && getChargeLevel() >= 3 && isStealthMode() && !Global.level.isHyperMatch())
 				{
 					stingChargeTime = 0f;
 					playSound("stingCharge", forcePlay: false, sendRpc: true);
@@ -6277,17 +6273,81 @@ public class Character : Actor, IDamagable
 		return false;
 	}
 
+	public void sigmaWeaponToggle() {
+		if (!player.input.isPressed("weaponleft", player) && !player.input.isPressed("weaponright", player)) {
+			return;
+		}
+		int sigmaWeaponSlot = 0;
+		for (int i = 0; i < player.weapons.Count; i++) {
+			if (player.weapons[i] is SigmaMenuWeapon) { sigmaWeaponSlot = i; }
+		}
+		int leftMaverick = sigmaWeaponSlot - 1;
+		int rightMaverick =  sigmaWeaponSlot + 1;
+		if (leftMaverick < 0) { leftMaverick = player.weapons.Count - 1; }
+		if (rightMaverick >= player.weapons.Count) { rightMaverick = 0; }
+
+		if (sigmaWeaponSlot != 1) {
+			(leftMaverick, rightMaverick) = (rightMaverick, leftMaverick);
+		}
+
+		if (player.input.isPressed("weaponleft", player)) {
+			if (player.weaponSlot != leftMaverick) {
+				player.weaponSlot = leftMaverick;
+			} else {
+				player.weaponSlot = sigmaWeaponSlot;
+			}
+		}
+		if (player.input.isPressed("weaponright", player)) {
+			if (player.weaponSlot != rightMaverick) {
+				player.weaponSlot = rightMaverick;
+			} else {
+				player.weaponSlot = sigmaWeaponSlot;
+			}
+		}
+		if (player.isStriker() && player.weaponSlot != sigmaWeaponSlot) {
+			if (player.weapons[player.weaponSlot] is MaverickWeapon mvwp && mvwp.cooldown > 0) {
+				player.weaponSlot = sigmaWeaponSlot;
+			}
+		}
+		if (player.isSummoner() && player.weaponSlot != sigmaWeaponSlot) {
+			if (player.weapons[player.weaponSlot] is MaverickWeapon mvwp && mvwp.shootTime > 0) {
+				player.weaponSlot = sigmaWeaponSlot;
+			}
+		}
+
+		player.changeWeaponSlot(player.weaponSlot);
+	}
+
 	public void preUpdateSigma()
 	{
 		bool isSummoner = player.isSummoner();
 		bool isPuppeteer = player.isPuppeteer();
 		bool isStriker = player.isStriker();
 		bool isTagTeam = player.isTagTeam();
-		if (isPuppeteer && Options.main.puppeteerHoldOrToggle && !player.input.isHeld("weaponleft", player) && !player.input.isHeld("weaponright", player))
-		{
-			player.changeToSigmaSlot();
+		
+		if (ownedByLocalPlayer && isPuppeteer && player.weapons.Count >= 1 && player.weapons.Count <= 3) {
+			if (Options.main.puppeteerHold == 1) {
+				if (!player.input.isHeld("weaponleft", player) && !player.input.isHeld("weaponright", player)) {
+					player.changeToSigmaSlot();
+				}
+				player.changeWeaponControls();
+			} else if (Options.main.puppeteerHold == 2 && player.weapons.Count >= 2) {
+				sigmaWeaponToggle();
+			} else {
+				player.changeWeaponControls();
+			}
 		}
-		player.changeWeaponControls();
+		else if (ownedByLocalPlayer
+			&& (isSummoner || isStriker)
+			&& player.weapons.Count == 3
+			&& Options.main.summonerContolMode == 1
+		) {
+			sigmaWeaponToggle();
+		}
+		else {
+			player.changeWeaponControls();
+		}
+
 		if (invulnTime > 0f)
 		{
 			return;

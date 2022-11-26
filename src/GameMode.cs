@@ -1255,10 +1255,9 @@ public class GameMode
 					baseX += 15;
 					break;
 			}
-		}
-
-		if (player.isX && player.weapon != null && player.weapon.maxAmmo <= 16) {
-			forceSmallBarsOff = true;
+			if (Options.main.smallBars && Options.main.smallBarsEx) {
+				forceSmallBarsOff = true;
+			}
 		}
 
 		// Small bars option.
