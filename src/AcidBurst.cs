@@ -7,7 +7,7 @@ public class AcidBurst : Weapon
 	public AcidBurst()
 	{
 		shootSounds = new List<string> { "acidBurst", "acidBurst", "acidBurst", "acidBurst" };
-		rateOfFire = 0.5f;
+		rateOfFire = 0.35f;
 		index = 17;
 		weaponBarBaseIndex = 17;
 		weaponBarIndex = 17;
@@ -15,7 +15,14 @@ public class AcidBurst : Weapon
 		killFeedIndex = 40;
 		weaknessIndex = 23;
 	}
-
+    public override float getAmmoUsage(int chargeLevel)
+	{
+		if (chargeLevel < 3)
+		{
+			return 2f;
+		}
+		return base.getAmmoUsage(chargeLevel);
+	}
 	public override void getProjectile(Point pos, int xDir, Player player, float chargeLevel, ushort netProjId)
 	{
 		if (chargeLevel != 3f)

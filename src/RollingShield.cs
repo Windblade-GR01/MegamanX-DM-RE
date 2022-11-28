@@ -13,7 +13,7 @@ public class RollingShield : Weapon
 		weaponSlotIndex = 3;
 		weaknessIndex = 6;
 		shootSounds = new List<string> { "rollingShield", "rollingShield", "rollingShield", "" };
-		rateOfFire = 0.75f;
+		rateOfFire = 0.65f;
 	}
 
 	public override void getProjectile(Point pos, int xDir, Player player, float chargeLevel, ushort netProjId)

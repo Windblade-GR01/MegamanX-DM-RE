@@ -9,7 +9,7 @@ public class RollingShieldProjCharged : Projectile
 	public float ammoDecCooldown;
 
 	public RollingShieldProjCharged(Weapon weapon, Point pos, int xDir, Player player, ushort netProjId)
-		: base(weapon, pos, xDir, 0f, 1f, player, "rolling_shield_charge_flash", 0, 0.33f, netProjId, player.ownedByLocalPlayer)
+		: base(weapon, pos, xDir, 0f, 1.5f, player, "rolling_shield_charge_flash", 0, 0.30f, netProjId, player.ownedByLocalPlayer)
 	{
 		projId = 13;
 		fadeSprite = "rolling_shield_charge_break";
@@ -55,7 +55,7 @@ public class RollingShieldProjCharged : Projectile
 		if (ammoDecCooldown > 0f)
 		{
 			ammoDecCooldown += Global.spf;
-			if ((double)ammoDecCooldown > 0.2)
+			if ((double)ammoDecCooldown > 0.1)
 			{
 				ammoDecCooldown = 0f;
 			}
@@ -68,7 +68,7 @@ public class RollingShieldProjCharged : Projectile
 		decAmmo();
 	}
 
-	public void decAmmo(float amount = 1f)
+	public void decAmmo(float amount = 0.5f)
 	{
 		if (ammoDecCooldown == 0f)
 		{

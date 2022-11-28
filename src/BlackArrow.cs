@@ -32,7 +32,7 @@ public class BlackArrow : AxlWeapon
 
 	public override float whiteAxlFireRateMod()
 	{
-		return 2f;
+		return 1f;
 	}
 
 	public override void axlGetProjectile(Weapon weapon, Point bulletPos, int xDir, Player player, float angle, IDamagable target, Character headshotTarget, Point cursorPos, int chargeLevel, ushort netId)
@@ -59,5 +59,9 @@ public class BlackArrow : AxlWeapon
 				RPC.playSound.sendRpc(shootSounds[0], player.character.netId);
 			}
 		}
+	}
+	public override float whiteAxlAmmoMod()
+	{
+		return 0.5f;
 	}
 }

@@ -396,10 +396,10 @@ public class Damager
 				character.addBurnTime(owner, new FlameBurner(0), 2f);
 				break;
 			case 103:
-				character.addBurnTime(owner, new QuakeBlazerWeapon(null), 2f);
+				character.addBurnTime(owner, new QuakeBlazerWeapon(null), 1f);
 				break;
 			case 104:
-				character.addBurnTime(owner, new QuakeBlazerWeapon(null), 2f);
+				character.addBurnTime(owner, new QuakeBlazerWeapon(null), 1f);
 				break;
 			case 247:
 				character.addBurnTime(owner, new FlameMFireballWeapon(), 1f);

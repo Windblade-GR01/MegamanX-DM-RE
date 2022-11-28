@@ -553,7 +553,6 @@ public class Character : Actor, IDamagable
 	public float xSaberCooldown;
 
 	public float xSaberCooldownMax = 1f;
-
 	public float stockedChargeFlashTime;
 
 	public float hadoukenCooldownTime;
@@ -4381,11 +4380,11 @@ public class Character : Actor, IDamagable
 		if (canHeadbutt() && !currentProjIds.Contains(79) && getHeadPos().HasValue)
 		{
 			Point centerPoint3 = getHeadPos().Value.addxy(0f, -6f);
-			float damage2 = 2f;
+			float damage2 = 3f;
 			int flinch2 = 13;
 			if (sprite.name.Contains("up_dash"))
 			{
-				damage2 = 4f;
+				damage2 = 6f;
 				flinch2 = 26;
 			}
 			if (player.hasHelmetArmor((int)ArmorId.Xtreme)) {
@@ -4826,13 +4825,13 @@ public class Character : Actor, IDamagable
 		}
 		if (player.weapon is AssassinBullet && player.input.isPressed("special1", player) && !isCharging())
 		{
-			if (player.scrap >= 2)
+			if (player.scrap >= 1)
 			{
-				player.scrap -= 2;
+				player.scrap -= 1;
 				shootAssassinShot(isAltFire: true);
 				return;
 			}
-			Global.level.gameMode.setHUDErrorMessage(player, "Quick assassinate requires 2 scrap");
+			Global.level.gameMode.setHUDErrorMessage(player, "Quick assassinate requires 1 scrap");
 		}
 		if (!(player.weapon is AssassinBullet) || (!player.isVile && !player.isSigma))
 		{

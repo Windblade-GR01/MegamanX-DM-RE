@@ -4,7 +4,7 @@ namespace MMXOnline;
 
 public class MagnetMine : Weapon
 {
-	public const int maxMinesPerPlayer = 10;
+	public const int maxMinesPerPlayer = 4;
 
 	public MagnetMine()
 	{
@@ -33,7 +33,7 @@ public class MagnetMine : Weapon
 			}
 			MagnetMineProj magnetMineProj = new MagnetMineProj(this, pos, xDir, yDir, player, netProjId);
 			player.magnetMines.Add(magnetMineProj);
-			if (player.magnetMines.Count > 10)
+			if (player.magnetMines.Count > 4)
 			{
 				player.magnetMines[0].destroySelf();
 			}

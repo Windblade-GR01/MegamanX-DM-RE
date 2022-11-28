@@ -32,7 +32,7 @@ public class GLauncher : AxlWeapon
 
 	public override float whiteAxlFireRateMod()
 	{
-		return 2f;
+		return 2.25f;
 	}
 
 	public override float whiteAxlAmmoMod()

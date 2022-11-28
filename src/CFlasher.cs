@@ -6,7 +6,7 @@ public class CFlasher : Weapon
 	{
 		damager = new Damager(player, 2f, 0, 0.5f);
 		ammo = 0f;
-		rateOfFire = 1f;
+		rateOfFire = 0.60f;
 		index = 73;
 		weaponBarBaseIndex = 41;
 		weaponBarIndex = 35;

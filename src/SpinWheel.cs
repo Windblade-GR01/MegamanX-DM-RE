@@ -7,7 +7,7 @@ public class SpinWheel : Weapon
 	public SpinWheel()
 	{
 		shootSounds = new List<string> { "spinWheel", "spinWheel", "spinWheel", "spinWheelCharged" };
-		rateOfFire = 1f;
+		rateOfFire = 1.35f;
 		index = 12;
 		weaponBarBaseIndex = 12;
 		weaponBarIndex = weaponBarBaseIndex;

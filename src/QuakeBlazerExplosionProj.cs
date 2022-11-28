@@ -3,7 +3,7 @@ namespace MMXOnline;
 public class QuakeBlazerExplosionProj : Projectile
 {
 	public QuakeBlazerExplosionProj(Weapon weapon, Point pos, int xDir, Player player, ushort netProjId, bool sendRpc = false)
-		: base(weapon, pos, xDir, 0f, 2f, player, "quakeblazer_explosion", 0, 0.5f, netProjId, player.ownedByLocalPlayer)
+		: base(weapon, pos, xDir, 0f, 1f, player, "quakeblazer_explosion", 0, 0.5f, netProjId, player.ownedByLocalPlayer)
 	{
 		destroyOnHit = false;
 		projId = 103;

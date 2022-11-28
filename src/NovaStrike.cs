@@ -15,7 +15,7 @@ public class NovaStrike : Weapon
 		weaponBarIndex = 36;
 		weaponSlotIndex = 95;
 		killFeedIndex = 104;
-		ammo = 32f;
+		ammo = 16f;
 	}
 
 	public override void getProjectile(Point pos, int xDir, Player player, float chargeLevel, ushort netProjId)

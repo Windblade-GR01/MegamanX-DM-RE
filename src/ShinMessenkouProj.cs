@@ -5,7 +5,7 @@ public class ShinMessenkouProj : Projectile
 	private int state;
 
 	public ShinMessenkouProj(Weapon weapon, Point pos, int xDir, Player player, ushort netProjId, bool rpc = false)
-		: base(weapon, pos, xDir, 0f, 4f, player, "shinmessenkou_start", 26, 1f, netProjId, player.ownedByLocalPlayer)
+		: base(weapon, pos, xDir, 0f, 5f, player, "shinmessenkou_start", 26, 1f, netProjId, player.ownedByLocalPlayer)
 	{
 		maxTime = 0.6f;
 		destroyOnHit = false;

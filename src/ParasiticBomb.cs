@@ -11,7 +11,7 @@ public class ParasiticBomb : Weapon
 	public ParasiticBomb()
 	{
 		shootSounds = new List<string> { "", "", "", "" };
-		rateOfFire = 1f;
+		rateOfFire = 1.75f;
 		index = 18;
 		weaponBarBaseIndex = 18;
 		weaponBarIndex = weaponBarBaseIndex;
@@ -37,7 +37,7 @@ public class ParasiticBomb : Weapon
 	{
 		if (chargeLevel != 3)
 		{
-			return 1f;
+			return 2f;
 		}
 		return 2f;
 	}

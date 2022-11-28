@@ -21,6 +21,7 @@ public class RayGunProj : Projectile
 			speed = 525f;
 			damager.hitCooldown = 0f;
 			maxTime *= 1.5f;
+			reflectable = false;
 		}
 		vel.x = bulletDir.x * speed;
 		vel.y = bulletDir.y * speed;

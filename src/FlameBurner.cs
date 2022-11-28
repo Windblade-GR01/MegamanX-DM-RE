@@ -8,8 +8,8 @@ public class FlameBurner : AxlWeapon
 		: base(altFire)
 	{
 		shootSounds = new List<string> { "flameBurner", "flameBurner", "flameBurner", "circleBlaze" };
-		rateOfFire = 0.075f;
-		altFireCooldown = 1.5f;
+		rateOfFire = 0.125f;
+		altFireCooldown = 1.25f;
 		index = 127;
 		weaponBarBaseIndex = 38;
 		weaponSlotIndex = 58;
