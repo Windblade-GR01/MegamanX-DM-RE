@@ -59,6 +59,10 @@ public class AxlWeapon : Weapon
 		{
 			axlBulletType = AxlBulletType.AltFire;
 		}
+		if (player.character == null) {
+			return;
+		}
+
 		Character chr = player.character;
 		/*
 		if (player.ping.HasValue)
