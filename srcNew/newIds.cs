@@ -32,6 +32,7 @@ public enum NewProjIds {
 	EnemyTracerOverclock,
 	Gadoken,
 	GadokenOverclock,
+	Koryuken,
 	RideStomp,
 	GatorStomp,
 	SnowRiderProj,

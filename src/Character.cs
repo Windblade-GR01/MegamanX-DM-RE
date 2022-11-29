@@ -8328,7 +8328,7 @@ public class Character : Actor, IDamagable
 			if (player.hasAllArmor(ArmorId.Giga)) {
 				proj = new GenericMeleeProj(new ShoryukenWeapon(player), centerPoint, ProjIds.Shoryuken, player);
 			} else {
-				proj = new GenericMeleeProj(new KoryukennWeapon(player), centerPoint, ProjIds.Shoryuken, player);
+				proj = new GenericMeleeProj(new KoryukennWeapon(player), centerPoint, NewProjIds.Koryuken, player);
 			}
 		}
 		else if (sprite.name.Contains("unpo_grab_dash"))
