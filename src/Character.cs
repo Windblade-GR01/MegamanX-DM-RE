@@ -4482,7 +4482,7 @@ public class Character : Actor, IDamagable
 
 	public bool canUseFgMove()
 	{
-		if (!isInvulnerableAttack() && chargedRollingShieldProj == null && !isInvisibleBS.getValue() && canAffordFgMove() && hadoukenCooldownTime == 0f && player.weapon is Buster
+		if (!isInvulnerableAttack() && chargedRollingShieldProj == null && !isInvisibleBS.getValue() && canAffordFgMove() && hadoukenCooldownTime == 0f
 		&& shoryukenCooldownTime == 0)
 		{
 			return fgMoveAmmo >= 16f;
@@ -4494,7 +4494,7 @@ public class Character : Actor, IDamagable
 	{
 		if (!isInvulnerableAttack() && chargedRollingShieldProj == null && !isInvisibleBS.getValue() && canAffordFgMove())
 		{
-			return hadoukenCooldownTime == 0f;
+			return hadoukenCooldownTime == 0f && shoryukenCooldownTime == 0f ;
 		}
 		return false;
 	}
