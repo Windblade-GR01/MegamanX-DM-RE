@@ -307,7 +307,9 @@ public class Damager
 					character.scannerDamageStacks -= 1;
 					damage += 1;
 				}
-				character.subTankCooldown = Character.subTankCooldownMax;
+				if (!character.sprite.name.StartsWith("sigma_head")) {
+					character.subTankCooldown = Character.subTankCooldownMax;
+				}
 			}
 			if (maverick != null && damage > 0 && damagable != owner) {
 				if (maverick.scannerDamageStacks > 0) {
