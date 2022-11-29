@@ -31,7 +31,7 @@ public class Character : Actor, IDamagable
 
 	public const float charge4Time = 4.25f;
 
-	public float fgMoveAmmo;
+	public float fgMoveAmmo = 32f;
 
 	public Point? sigmaHeadGroundCamCenterPos;
 
@@ -4471,18 +4471,21 @@ public class Character : Actor, IDamagable
 
 	public bool canAffordFgMove()
 	{
+		/*
 		if (player.scrap < 3)
 		{
 			return player.hasAllItems();
 		}
+		*/
 		return true;
 	}
 
 	public bool canUseFgMove()
 	{
-		if (!isInvulnerableAttack() && chargedRollingShieldProj == null && !isInvisibleBS.getValue() && canAffordFgMove() && hadoukenCooldownTime == 0f && player.weapon is Buster)
+		if (!isInvulnerableAttack() && chargedRollingShieldProj == null && !isInvisibleBS.getValue() && canAffordFgMove() && hadoukenCooldownTime == 0f && player.weapon is Buster
+		&& shoryukenCooldownTime == 0)
 		{
-			return fgMoveAmmo >= 32f;
+			return fgMoveAmmo >= 16f;
 		}
 		return false;
 	}
@@ -7458,7 +7461,7 @@ public class Character : Actor, IDamagable
 	{
 		if (hasFgMoveEquipped())
 		{
-			fgMoveAmmo += Global.spf;
+			fgMoveAmmo += Global.spf * 2;
 			if (fgMoveAmmo > 32f)
 			{
 				fgMoveAmmo = 32f;
