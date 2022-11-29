@@ -7,7 +7,7 @@ public class SonicSlicer : Weapon
 	public SonicSlicer()
 	{
 		shootSounds = new List<string> { "sonicSlicer", "sonicSlicer", "sonicSlicer", "sonicSlicerCharged" };
-		rateOfFire = 1f;
+		rateOfFire = 0.65f;
 		index = 13;
 		weaponBarBaseIndex = 13;
 		weaponBarIndex = weaponBarBaseIndex;
@@ -15,6 +15,14 @@ public class SonicSlicer : Weapon
 		killFeedIndex = 24;
 		weaknessIndex = 9;
 	}
+	public override float getAmmoUsage(int chargeLevel)
+{
+    if (chargeLevel < 3)
+    {
+        return 2f;
+    }
+    return base.getAmmoUsage(chargeLevel);
+}
 
 	public override void getProjectile(Point pos, int xDir, Player player, float chargeLevel, ushort netProjId)
 	{

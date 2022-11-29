@@ -7,7 +7,7 @@ public class GravityWell : Weapon
 	public GravityWell()
 	{
 		shootSounds = new List<string> { "buster", "buster", "buster", "warpIn" };
-		rateOfFire = 0.5f;
+		rateOfFire = 1f;
 		index = 22;
 		weaponBarBaseIndex = 22;
 		weaponBarIndex = weaponBarBaseIndex;
@@ -20,7 +20,7 @@ public class GravityWell : Weapon
 	{
 		if (chargeLevel != 3)
 		{
-			return 2f;
+			return 4f;
 		}
 		return 8f;
 	}

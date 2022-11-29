@@ -7,7 +7,7 @@ public class TunnelFangProjCharged : Projectile
 	private float sparksCooldown;
 
 	public TunnelFangProjCharged(Weapon weapon, Point pos, int xDir, Player player, ushort netProjId, bool rpc = false)
-		: base(weapon, pos, xDir, 300f, 1f, player, "tunnelfang_charged", 26, 0.125f, netProjId, player.ownedByLocalPlayer)
+		: base(weapon, pos, xDir, 300f, 1f, player, "tunnelfang_charged", 13, 0.275f, netProjId, player.ownedByLocalPlayer)
 	{
 		projId = 72;
 		destroyOnHit = false;

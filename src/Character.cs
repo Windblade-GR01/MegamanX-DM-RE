@@ -553,7 +553,6 @@ public class Character : Actor, IDamagable
 	public float xSaberCooldown;
 
 	public float xSaberCooldownMax = 1f;
-
 	public float stockedChargeFlashTime;
 
 	public float hadoukenCooldownTime;
@@ -644,7 +643,7 @@ public class Character : Actor, IDamagable
 
 	public float hyorogaCooldown;
 
-	public const float maxHyorogaCooldown = 1f;
+	public const float maxHyorogaCooldown = 0.4f;
 
 	private int framesSinceLastAttack = 1000;
 
@@ -4381,11 +4380,11 @@ public class Character : Actor, IDamagable
 		if (canHeadbutt() && !currentProjIds.Contains(79) && getHeadPos().HasValue)
 		{
 			Point centerPoint3 = getHeadPos().Value.addxy(0f, -6f);
-			float damage2 = 2f;
+			float damage2 = 3f;
 			int flinch2 = 13;
 			if (sprite.name.Contains("up_dash"))
 			{
-				damage2 = 4f;
+				damage2 = 6f;
 				flinch2 = 26;
 			}
 			if (player.hasHelmetArmor((int)ArmorId.Xtreme)) {
@@ -4826,13 +4825,13 @@ public class Character : Actor, IDamagable
 		}
 		if (player.weapon is AssassinBullet && player.input.isPressed("special1", player) && !isCharging())
 		{
-			if (player.scrap >= 2)
+			if (player.scrap >= 1)
 			{
-				player.scrap -= 2;
+				player.scrap -= 1;
 				shootAssassinShot(isAltFire: true);
 				return;
 			}
-			Global.level.gameMode.setHUDErrorMessage(player, "Quick assassinate requires 2 scrap");
+			Global.level.gameMode.setHUDErrorMessage(player, "Quick assassinate requires 1 scrap");
 		}
 		if (!(player.weapon is AssassinBullet) || (!player.isVile && !player.isSigma))
 		{
@@ -8456,7 +8455,7 @@ public class Character : Actor, IDamagable
 		}
 		if (lenientAttackPressed && charState is HyorogaState)
 		{
-			hyorogaCooldown = 1f;
+			hyorogaCooldown = 0.4f;
 		}
 		if (player.isDisguisedAxl && player.axlWeapon is UndisguiseWeapon)
 		{
@@ -8778,7 +8777,7 @@ public class Character : Actor, IDamagable
 		}
 		else if (sprite.name == "zero_dropkick")
 		{
-			proj = new GenericMeleeProj(player.zeroDownThrustWeaponA, centerPoint, ProjIds.KKnuckleDropKick, player, 6f, 26, 0.25f);
+			proj = new GenericMeleeProj(player.zeroDownThrustWeaponA, centerPoint, ProjIds.KKnuckleDropKick, player, 5f, 26, 0.25f);
 		}
 		else if (sprite.name == "zero_hyoroga_attack")
 		{
@@ -8786,19 +8785,19 @@ public class Character : Actor, IDamagable
 		}
 		else if (sprite.name == "zero_attack_dash")
 		{
-			proj = new GenericMeleeProj(player.zSaberWeapon, centerPoint, ProjIds.ZSaberdash, player, 3f, 0, 0.25f);
+			proj = new GenericMeleeProj(player.zSaberWeapon, centerPoint, ProjIds.ZSaberdash, player, 2f, 0, 0.25f);
 		}
 		else if (sprite.name == "zero_attack_dash2")
 		{
-			proj = new GenericMeleeProj(player.zSaberWeapon, centerPoint, ProjIds.Shippuuga, player, 2f, 26, 0.25f);
+			proj = new GenericMeleeProj(player.zSaberWeapon, centerPoint, ProjIds.Shippuuga, player, 2f, 13, 0.25f);
 		}
 		else if (sprite.name == "zero_attack_air")
 		{
-			proj = new GenericMeleeProj(player.zSaberWeapon, centerPoint, ProjIds.ZSaberair, player, 3f, 0, 0.25f);
+			proj = new GenericMeleeProj(player.zSaberWeapon, centerPoint, ProjIds.ZSaberair, player, 2f, 0, 0.45f);
 		}
 		else if (sprite.name == "zero_attack_air2")
 		{
-			proj = new GenericMeleeProj(player.zSaberWeapon, centerPoint, ProjIds.ZSaberair, player, 2f, 0, 0.25f);
+			proj = new GenericMeleeProj(player.zSaberWeapon, centerPoint, ProjIds.ZSaberair, player, 2f, 0, 0.45f);
 		}
 		else if (sprite.name == "zero_ladder_attack")
 		{
@@ -8814,11 +8813,11 @@ public class Character : Actor, IDamagable
 		}
 		else if (sprite.name == "zero_raijingeki")
 		{
-			proj = new GenericMeleeProj(player.raijingekiWeapon, centerPoint, ProjIds.Raijingeki, player, 3f, 26, 0.06f);
+			proj = new GenericMeleeProj(player.raijingekiWeapon, centerPoint, ProjIds.Raijingeki, player, 2f, 26, 0.05f);
 		}
 		else if (sprite.name == "zero_raijingeki2")
 		{
-			proj = new GenericMeleeProj(player.raijingeki2Weapon, centerPoint, ProjIds.Raijingeki2, player, 2f, 26, 0.06f);
+			proj = new GenericMeleeProj(player.raijingeki2Weapon, centerPoint, ProjIds.Raijingeki2, player, 2f, 26, 0.08f);
 		}
 		else if (sprite.name == "zero_tbreaker")
 		{
@@ -8851,7 +8850,7 @@ public class Character : Actor, IDamagable
 		}
 		else if (sprite.name.Contains("zero_projswing"))
 		{
-			proj = new GenericMeleeProj(player.zSaberProjSwingWeapon, centerPoint, ProjIds.ZSaberProjSwing, player, 4f, 26, 0.5f);
+			proj = new GenericMeleeProj(player.zSaberProjSwingWeapon, centerPoint, ProjIds.ZSaberProjSwing, player, 3f, 26, 0.5f);
 		}
 		else if (sprite.name.Contains("zero_block"))
 		{

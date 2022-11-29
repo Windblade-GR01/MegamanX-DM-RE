@@ -508,13 +508,13 @@ public class SelectAxlWeaponMenu : IMainMenu
 			{
 				if (selectedWeaponIndices[0] == 0)
 				{
-					description = "Basic pistol. Reloads ammo over time.";
+					description = "Basic pistol. The old reliable.";
 				}
 				else
 				{
 					if (selectedWeaponIndices[0] == 1)
 					{
-						description = "Pierces enemies, walls and defenses.";
+						description = "Pierces enemies, walls and defenses. Lower DPS";
 					}
 					if (selectedWeaponIndices[0] == 2)
 					{
@@ -530,11 +530,11 @@ public class SelectAxlWeaponMenu : IMainMenu
 					}
 					if (selectedWeaponIndices[0] == 5)
 					{
-						description = "Can headshot, but 1/2 damage on body.";
+						description = "Can headshot, Low DPS.";
 					}
 					if (selectedWeaponIndices[0] == 6)
 					{
-						description = "Has all bonuses in one. Lost on death.";
+						description = "Has almost all bonuses in one.";
 					}
 				}
 				if (description != null)
@@ -584,6 +584,7 @@ public class SelectAxlWeaponMenu : IMainMenu
 			{
 				Helpers.drawTextStd("This hyper form grants infinite hover", Global.halfScreenW, 165f, Alignment.Center, outline: true, 20u, null, null, Text.Styles.Italic);
 				Helpers.drawTextStd("and powered up weapons.", Global.halfScreenW, 175f, Alignment.Center, outline: true, 20u, null, null, Text.Styles.Italic);
+				Helpers.drawTextStd("Mediocre Hypermode.", Global.halfScreenW, 185f, Alignment.Center, outline: true, 20u, null, null, Text.Styles.Italic);
 			}
 			else
 			{

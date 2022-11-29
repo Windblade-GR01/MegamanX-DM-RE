@@ -25,14 +25,9 @@ public class RayGun : AxlWeapon
 		}
 	}
 
-	public override float whiteAxlFireRateMod()
-	{
-		return 2f;
-	}
-
 	public override float whiteAxlAmmoMod()
 	{
-		return 1f;
+		return 0.5f;
 	}
 
 	public override float getAmmoUsage(int chargeLevel)

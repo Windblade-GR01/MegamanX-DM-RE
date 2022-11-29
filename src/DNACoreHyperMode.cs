@@ -7,4 +7,6 @@ public enum DNACoreHyperMode
 	BlackZero,
 	WhiteAxl,
 	AwakenedZero
+
+	// Awakened Black Zero when :thefaceofmercy:
 }

@@ -8,8 +8,8 @@ public class PlasmaGun : AxlWeapon
 		: base(altFire)
 	{
 		shootSounds = new List<string> { "plasmaGun", "plasmaGun", "plasmaGun", "plasmaGun" };
-		rateOfFire = 1.5f;
-		altFireCooldown = 2f;
+		rateOfFire = 1.25f;
+		altFireCooldown = 1.65f;
 		index = 125;
 		weaponBarBaseIndex = 36;
 		weaponSlotIndex = 56;
@@ -37,7 +37,11 @@ public class PlasmaGun : AxlWeapon
 
 	public override float whiteAxlFireRateMod()
 	{
-		return 2f;
+		return 1.15f;
+	}
+	public override float whiteAxlAmmoMod()
+	{
+		return 0.75f;
 	}
 
 	public override void axlGetProjectile(Weapon weapon, Point bulletPos, int xDir, Player player, float angle, IDamagable target, Character headshotTarget, Point cursorPos, int chargeLevel, ushort netId)

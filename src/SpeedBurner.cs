@@ -8,7 +8,7 @@ public class SpeedBurner : Weapon
 	{
 		damager = new Damager(player, 4f, 26, 0.5f);
 		shootSounds = new List<string> { "speedBurner", "speedBurner", "speedBurner", "speedBurnerCharged" };
-		rateOfFire = 1f;
+		rateOfFire = 0.75f;
 		index = 16;
 		weaponBarBaseIndex = 16;
 		weaponBarIndex = weaponBarBaseIndex;
@@ -16,6 +16,14 @@ public class SpeedBurner : Weapon
 		killFeedIndex = 27;
 		weaknessIndex = 10;
 	}
+	public override float getAmmoUsage(int chargeLevel)
+{
+    if (chargeLevel < 3)
+    {
+        return 2f;
+    }
+    return base.getAmmoUsage(chargeLevel);
+}
 
 	public override void getProjectile(Point pos, int xDir, Player player, float chargeLevel, ushort netProjId)
 	{

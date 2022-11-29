@@ -9,7 +9,7 @@ public class ParasiticBombProjCharged : Projectile, IDamagable
 	private const float maxSpeed = 150f;
 
 	public ParasiticBombProjCharged(Weapon weapon, Point pos, int xDir, Player player, ushort netProjId, Actor host, bool rpc = false)
-		: base(weapon, pos, xDir, 0f, 4f, player, "parasitebomb_bee", 26, 0.5f, netProjId, player.ownedByLocalPlayer)
+		: base(weapon, pos, xDir, 0f, 3f, player, "parasitebomb_bee", 26, 0.5f, netProjId, player.ownedByLocalPlayer)
 	{
 		base.weapon = weapon;
 		this.host = host;
@@ -31,11 +31,11 @@ public class ParasiticBombProjCharged : Projectile, IDamagable
 		updateProjectileCooldown();
 		if (ownedByLocalPlayer && !host.destroyed)
 		{
-			Point amount = pos.directionToNorm(host.getCenterPos()).times(150f);
-			vel = Point.lerp(vel, amount, Global.spf * 4f);
-			if (vel.magnitude > 150f)
+			Point amount = pos.directionToNorm(host.getCenterPos()).times(120f);
+			vel = Point.lerp(vel, amount, Global.spf * 5f);
+			if (vel.magnitude > 120f)
 			{
-				vel = vel.normalize().times(150f);
+				vel = vel.normalize().times(120f);
 			}
 		}
 	}

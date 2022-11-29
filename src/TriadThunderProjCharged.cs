@@ -17,7 +17,7 @@ public class TriadThunderProjCharged : Projectile
 	private float initWallCooldown;
 
 	public TriadThunderProjCharged(Weapon weapon, Point pos, int xDir, int type, Player player, ushort netProjId, bool rpc = false)
-		: base(weapon, pos, xDir, 0f, 4f, player, "triadthunder_charged", 26, 0.5f, netProjId, player.ownedByLocalPlayer)
+		: base(weapon, pos, xDir, 0f, 3f, player, "triadthunder_charged", 13, 0.5f, netProjId, player.ownedByLocalPlayer)
 	{
 		projId = 57;
 		if (type == 1)
@@ -28,7 +28,7 @@ public class TriadThunderProjCharged : Projectile
 		}
 		else
 		{
-			maxTime = 1.5f;
+			maxTime = 1f;
 		}
 		destroyOnHit = false;
 		shouldShieldBlock = false;

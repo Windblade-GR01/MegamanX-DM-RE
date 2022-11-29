@@ -7,17 +7,17 @@ public class SonicSlicerProj : Projectile
 	private int type;
 
 	public SonicSlicerProj(Weapon weapon, Point pos, int xDir, int type, Player player, ushort netProjId, bool rpc = false)
-		: base(weapon, pos, xDir, 200f, 2f, player, "sonicslicer_proj", 0, 0f, netProjId, player.ownedByLocalPlayer)
+		: base(weapon, pos, xDir, 200f, 1f, player, "sonicslicer_proj", 0, 0f, netProjId, player.ownedByLocalPlayer)
 	{
-		maxTime = 0.75f;
+		maxTime = 1.25f;
 		this.type = type;
 		base.collider.wallOnly = true;
 		projId = 36;
 		twin = Global.sprites["sonicslicer_twin"].clone();
-		vel.y = 50f;
+		vel.y = 75f;
 		if (type == 1)
 		{
-			vel.x *= 1.25f;
+			vel.x *= 1.45f;
 			base.frameIndex = 1;
 		}
 		if (type == 1)

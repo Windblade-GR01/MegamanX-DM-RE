@@ -16,6 +16,8 @@ public class DodgeRoll : CharState
 		base.onEnter(oldState);
 		character.isDashing = true;
 		character.burnTime -= 2f;
+		// just to test
+		invincible = true;
 		if (character.burnTime < 0f)
 		{
 			character.burnTime = 0f;

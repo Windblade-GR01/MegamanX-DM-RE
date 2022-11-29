@@ -5,7 +5,7 @@ public class GaeaShieldProj : Projectile
 	public Character character;
 
 	public GaeaShieldProj(Weapon weapon, Point pos, int xDir, Player player, ushort netProjId, bool rpc = false)
-		: base(weapon, pos, 1, 0f, 0f, player, "gaea_shield_proj", 0, 1f, netProjId, player.ownedByLocalPlayer)
+		: base(weapon, pos, 1, 0f, 0f, player, "gaea_shield_proj", 0, 0f, netProjId, player.ownedByLocalPlayer)
 	{
 		maxTime = 10f;
 		Character obj = player.character;

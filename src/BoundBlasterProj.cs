@@ -18,16 +18,16 @@ public class BoundBlasterProj : Projectile
 	private float partTime;
 
 	public BoundBlasterProj(Weapon weapon, Point pos, int xDir, Player player, Point bulletDir, ushort netProjId, bool rpc = false)
-		: base(weapon, pos, xDir, 250f, 1f, player, "boundblaster_proj", 0, 0.1f, netProjId, player.ownedByLocalPlayer)
+		: base(weapon, pos, xDir, 250f, 0.5f, player, "boundblaster_proj", 0, 0.1f, netProjId, player.ownedByLocalPlayer)
 	{
 		reflectable = true;
 		vel.x = bulletDir.x * speed;
 		vel.y = bulletDir.y * speed;
-		maxTime = 1f;
+		maxTime = 1.25f;
 		Character character = player.character;
 		if (character != null && character.isWhiteAxl())
 		{
-			maxTime = 3f;
+			maxTime = 3.25f;
 		}
 		projId = 198;
 		updateAngle();

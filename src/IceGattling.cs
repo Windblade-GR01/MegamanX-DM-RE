@@ -8,7 +8,8 @@ public class IceGattling : AxlWeapon
 		: base(altFire)
 	{
 		shootSounds = new List<string> { "iceGattling", "iceGattling", "iceGattling", "gaeaShield" };
-		rateOfFire = 0.1f;
+		rateOfFire = 0.085f;
+		ammo = 64;
 		index = 126;
 		weaponBarBaseIndex = 37;
 		weaponSlotIndex = 57;
@@ -16,17 +17,24 @@ public class IceGattling : AxlWeapon
 		sprite = "axl_arm_icegattling";
 		flashSprite = "axl_pistol_flash";
 		chargedFlashSprite = "axl_pistol_flash";
-	}
 
+	}
+	public override float whiteAxlAmmoMod()
+	{
+		return 0.5f;
+	}
+	public override float whiteAxlFireRateMod()
+	{
+		return 1.25f;
+	}
 	public override float getAmmoUsage(int chargeLevel)
 	{
 		if (chargeLevel == 3)
 		{
-			return 8f;
+			return 6f;
 		}
-		return 0.5f;
+		return 1f;
 	}
-
 	public override void axlGetProjectile(Weapon weapon, Point bulletPos, int xDir, Player player, float angle, IDamagable target, Character headshotTarget, Point cursorPos, int chargeLevel, ushort netId)
 	{
 		if (player.ownedByLocalPlayer)

@@ -5,8 +5,8 @@ public class ShinMessenkou : Weapon
 	public ShinMessenkou(Player player)
 	{
 		damager = new Damager(player, 4f, 26, 0.5f);
-		ammo = 0f;
-		rateOfFire = 1f;
+		ammo = 8f;
+		rateOfFire = 0.60f;
 		index = 78;
 		killFeedIndex = 86;
 		type = 3;

@@ -8,7 +8,7 @@ public class BoundBlaster : AxlWeapon
 		: base(altFire)
 	{
 		shootSounds = new List<string> { "boundBlaster", "boundBlaster", "boundBlaster", "movingWheel" };
-		rateOfFire = 0.15f;
+		rateOfFire = 0.175f;
 		index = 124;
 		weaponBarBaseIndex = 35;
 		weaponSlotIndex = 55;

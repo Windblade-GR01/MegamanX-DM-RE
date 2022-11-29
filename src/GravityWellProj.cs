@@ -21,8 +21,8 @@ public class GravityWellProj : Projectile
 	public GravityWellProj(Weapon weapon, Point pos, int xDir, Player player, ushort netProjId, bool rpc = false)
 		: base(weapon, pos, xDir, 0f, 2f, player, "gravitywell_start", 0, 0.5f, netProjId, player.ownedByLocalPlayer)
 	{
-		maxActiveTime = 2f;
-		maxTime = maxActiveTime + 5f;
+		maxActiveTime = 1f;
+		maxTime = maxActiveTime + 4f;
 		projId = 65;
 		shouldShieldBlock = false;
 		destroyOnHit = false;
