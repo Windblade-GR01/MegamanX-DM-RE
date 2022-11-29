@@ -643,7 +643,7 @@ public class Character : Actor, IDamagable
 
 	public float hyorogaCooldown;
 
-	public const float maxHyorogaCooldown = 1f;
+	public const float maxHyorogaCooldown = 0.4f;
 
 	private int framesSinceLastAttack = 1000;
 
@@ -8454,7 +8454,7 @@ public class Character : Actor, IDamagable
 		}
 		if (lenientAttackPressed && charState is HyorogaState)
 		{
-			hyorogaCooldown = 1f;
+			hyorogaCooldown = 0.4f;
 		}
 		if (player.isDisguisedAxl && player.axlWeapon is UndisguiseWeapon)
 		{
