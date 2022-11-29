@@ -17,7 +17,7 @@ namespace MMXOnline;
 
 public class Global
 {
-	public static int maxScrap = 99;
+	public static int maxScrap = 999;
 
 	public static int quickStartCharNum = 4;
 

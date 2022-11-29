@@ -351,7 +351,7 @@ public class MaverickState
 		if (maverick.canFly) {
 			if (input.isPressed("jump", player)
 				&& (maverick.aiBehavior == MaverickAIBehavior.Control
-					|| (maverick.isFlying && !player.isPuppeteer())
+					|| (maverick.isFlying && (!player.isPuppeteer() || maverick.isHyperMaverick))
 				)
 			) {
 				maverick.stopMoving();

@@ -24,6 +24,10 @@ public class Taunt : CharState
 		{
 			tauntTime = 0.75f;
 		}
+
+		if (player.isSigma && Global.level.isHyperDM() && player.hyperSigmaManager != null) {
+			player.hyperSigmaManager.SummonMaverick();
+		}
 	}
 
 	public override void onExit(CharState newState)

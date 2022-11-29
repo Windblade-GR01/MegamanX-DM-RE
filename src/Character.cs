@@ -7898,6 +7898,7 @@ public class Character : Actor, IDamagable
 		}
 		if (player.weapon is HyperBuster hb)
 		{
+			if (player.hyperChargeSlot > 2) { player.hyperChargeSlot = 0; }
 			Weapon hyperChargeWeapon = player.weapons[player.hyperChargeSlot];
 			shootTime = hb.getRateOfFire(player);
 			if (hyperChargeWeapon is Sting || hyperChargeWeapon is RollingShield || hyperChargeWeapon is BubbleSplash || hyperChargeWeapon is ParasiticBomb)

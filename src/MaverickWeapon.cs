@@ -94,7 +94,7 @@ public class MaverickWeapon : Weapon
 		}
 	}
 
-	public Maverick summon(Player player, Point pos, Point destPos, int xDir, bool isMothHatch = false)
+	public Maverick summon(Player player, Point pos, Point destPos, int xDir, bool isMothHatch = false, bool isHyper = false)
 	{
 		if (this is ChillPenguinWeapon)
 		{
@@ -179,7 +179,7 @@ public class MaverickWeapon : Weapon
 		{
 			maverick.setHealth(lastHealth);
 			smd?.applySavedMaverickData(maverick, player.isPuppeteer());
-			if (player.isStriker() && !(maverick is MorphMothCocoon))
+			if (player.isStriker() && !(maverick is MorphMothCocoon) || isHyper)
 			{
 				maverick.ammo = maverick.maxAmmo;
 			}

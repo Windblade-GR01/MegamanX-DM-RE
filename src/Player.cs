@@ -114,14 +114,7 @@ public class Player
 
 	public const int reviveVileScrapCost = 5;
 
-	public static int reviveSigmaScrapCost {
-		get {
-			if (Global.level.isHyperDM()) {
-				return 1;
-			}
-			return 10;
-		}
-	}
+	public static int reviveSigmaScrapCost = 10;
 
 	public const int reviveXScrapCost = 10;
 
@@ -326,6 +319,8 @@ public class Player
 	public int? maverick1v1;
 
 	public bool maverick1v1Spawned;
+
+	public HyperSigmaManager hyperSigmaManager;
 
 	public const int netIdsPerPlayer = 5000;
 
@@ -1612,6 +1607,14 @@ public class Player
 				if (Options.main.maverickStartFollow) {
 					currentMaverickCommand = MaverickAIBehavior.Follow;
 				}
+			}
+
+			if (Global.level.isHyperDM() && isSigma) {
+				if (hyperSigmaManager == null) { hyperSigmaManager = new HyperSigmaManager(this); }
+			}
+			else if (hyperSigmaManager != null) {
+				hyperSigmaManager.RemoveAll();
+				hyperSigmaManager = null;
 			}
 		}
 		else if (isAI && Global.level.isTraining())

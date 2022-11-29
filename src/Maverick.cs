@@ -8,6 +8,8 @@ namespace MMXOnline;
 
 public class Maverick : Actor, IDamagable
 {
+	public bool isHyperMaverick;
+
 	public float health;
 
 	public float maxHealth;
@@ -488,7 +490,7 @@ public class Maverick : Actor, IDamagable
 		{
 			doStartMoveControlIfNoTarget = false;
 		}
-		if ((target != null || doStartMoveControlIfNoTarget) && isAIState && !player.isPuppeteer())
+		if ((target != null || doStartMoveControlIfNoTarget) && isAIState && (!player.isPuppeteer() || isHyperMaverick))
 		{
 			if (isSummonerCocoon)
 			{
@@ -533,7 +535,7 @@ public class Maverick : Actor, IDamagable
 				}
 			}
 		}
-		else if (aiBehavior == MaverickAIBehavior.Follow && !player.isStriker())
+		else if (aiBehavior == MaverickAIBehavior.Follow && (!player.isStriker() || isHyperMaverick))
 		{
 			Character chr = player.character;
 			if (chr == null)
@@ -542,6 +544,18 @@ public class Maverick : Actor, IDamagable
 			}
 			float dist = chr.pos.x - pos.x;
 			float assignedDist = 40f;
+
+			if (isHyperMaverick) {
+				assignedDist = 60;
+				if (player.isSummoner() || player.isPuppeteer()) {
+					foreach (Weapon weapon in player.weapons) {
+						if (weapon is MaverickWeapon mw && mw.maverick != null) {
+							assignedDist = 80;
+							break;
+						}
+					}
+				}
+			} else {
 			for (int i = 0; i < player.mavericks.Count; i++)
 			{
 				if (player.mavericks[i] == this)
@@ -549,6 +563,8 @@ public class Maverick : Actor, IDamagable
 					assignedDist = 40 * (i + 1);
 				}
 			}
+			}
+
 			if (MathF.Abs(dist) > assignedDist)
 			{
 				if (dist < 0f)
