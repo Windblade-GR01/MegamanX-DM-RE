@@ -1688,19 +1688,11 @@ public class GameMode
 			}
 			Global.sprites["hud_weapon_icon"].drawToHUD(iconId, x4, y4);
 			float cooldown = Helpers.progress(mainPlayer.character.fgMoveAmmo, 32f);
-			if (mainPlayer.character.fgMoveAmmo < ammoRequired || !canUse) {
-				Color cooldownColour;
-				if (mainPlayer.character.fgMoveAmmo < ammoRequired) {
-					cooldownColour = new Color(224, 128, 128);
-				} else {
-					cooldownColour = new Color(222, 222, 100);
-				}
-				DrawWrappers.DrawRectWH(
-					x4 - 6f, y4 - 6f,
-					12f, 12f, filled: false,
-					cooldownColour, 1,
-					1000000L, isWorldPos: false
-				);
+	
+			if (mainPlayer.character.fgMoveAmmo < ammoRequired) {
+				drawWeaponInactiveState(x4, y4, false);
+			} else if (!canUse) {
+				drawWeaponInactiveState(x4, y4, true);
 			}
 			drawWeaponSlotAmmo(x4, y4, 1-cooldown);
 		}
@@ -1765,6 +1757,19 @@ public class GameMode
 				return;
 			}
 			Global.sprites["hud_weapon_icon"].drawToHUD(weapon.weaponSlotIndex, x, y);
+		}
+
+		if (weapon is not Buster
+			&& weapon is not MechMenuWeapon
+			&& weapon is not UndisguiseWeapon
+			&& weapon is not ZSaber
+			&& weapon is not SigmaMenuWeapon
+		) {
+			if (!weapon.canShoot(0, mainPlayer)) {
+				drawWeaponInactiveState(x, y, false);
+			} else if (weapon.shootTime > 0 && weapon.rateOfFire > 0.175) {
+				drawWeaponInactiveState(x, y, true);
+			}
 		}
 		if (weapon.ammo < weapon.maxAmmo && !(weapon is UndisguiseWeapon) && !(weapon is MechMenuWeapon))
 		{
@@ -1885,9 +1890,14 @@ public class GameMode
 				drawWeaponText(x, y, bc.crabs.Count.ToString());
 			}
 		}
-		if (level.mainPlayer.weapon == weapon && !level.mainPlayer.isSelectingCommand())
-		{
-			drawWeaponSlotSelected(x, y);
+		if (level.mainPlayer.weapon == weapon && !level.mainPlayer.isSelectingCommand()) {
+			DrawWrappers.DrawRectWH(
+				x - 7, y - 7, 
+				14, 14,
+				filled: false, new Color(0, 150, 0),
+				1, 1000000L,
+				isWorldPos: false
+			);
 		}
 		if (weapon is AxlWeapon && Options.main.axlLoadout.altFireArray[Weapon.wiToFi(weapon.index)] == 1)
 		{
@@ -1921,6 +1931,21 @@ public class GameMode
 	private void drawWeaponSlotAmmo(float x, float y, float val)
 	{
 		DrawWrappers.DrawRectWH(x - 8f, y - 8f, 16f, 16 - MathF.Floor(16f * val), filled: true, new Color(0, 0, 0, 128), 1, 1000000L, isWorldPos: false);
+	}
+
+	private void drawWeaponInactiveState(float x, float y, bool onCooldown) {
+		Color cooldownColour;
+		if (!onCooldown) {
+			cooldownColour = new Color(255, 128, 128);
+		} else {
+			cooldownColour = new Color(255, 234, 128);
+		}
+		DrawWrappers.DrawRectWH(
+			x - 6f, y - 6f,
+			12f, 12f, filled: false,
+			cooldownColour, 1,
+			1000000L, isWorldPos: false
+		);
 	}
 
 	public static void drawWeaponSlotCooldown(float x, float y, float val)

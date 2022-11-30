@@ -409,7 +409,7 @@ public class UpgradeArmorMenu : IMainMenu
 		//DrawWrappers.DrawRect(5f, 5f, 293f, 219f, filled: true, Helpers.MenuBgColor, 0f, 1000200L, isWorldPos: false);
 		string titleText = "Upgrade Armor(MMX" + xGame + ")";
 		if (xGame == 1) {
-			titleText = "Upgrade Ligth Armor";
+			titleText = "Upgrade Light Armor";
 		} else if (xGame == 2) {
 			titleText = "Upgrade Giga Armor";
 		} else if (xGame == 3) {
