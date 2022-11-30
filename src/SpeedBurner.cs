@@ -6,7 +6,7 @@ public class SpeedBurner : Weapon
 {
 	public SpeedBurner(Player player)
 	{
-		damager = new Damager(player, 4f, 26, 0.5f);
+		damager = new Damager(player, 1f, 26, 0.075f);
 		shootSounds = new List<string> { "speedBurner", "speedBurner", "speedBurner", "speedBurnerCharged" };
 		rateOfFire = 0.75f;
 		index = 16;

@@ -18,4 +18,5 @@ public class ArmoredAProj : Projectile
 	{
 		base.update();
 	}
+	// people wants to add this projectile a "rolling shield from X" projectile destruction 
 }

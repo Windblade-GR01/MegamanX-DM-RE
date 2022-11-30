@@ -3,7 +3,7 @@ namespace MMXOnline;
 public class FlameMFireballProj : Projectile
 {
 	public FlameMFireballProj(Weapon weapon, Point pos, int xDir, bool isShort, Player player, ushort netProjId, bool rpc = false)
-		: base(weapon, pos, xDir, 250f, 2f, player, "flamem_proj_fireball", 0, 0.01f, netProjId, player.ownedByLocalPlayer)
+		: base(weapon, pos, xDir, 250f, 3f, player, "flamem_proj_fireball", 0, 0.01f, netProjId, player.ownedByLocalPlayer)
 	{
 		projId = 247;
 		fadeSprite = "flamem_anim_fireball_fade";

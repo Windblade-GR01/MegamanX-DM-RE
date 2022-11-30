@@ -7,7 +7,7 @@ public class WolfSigmaHandWeapon : Weapon
 	public WolfSigmaHandWeapon(Player player, WolfSigmaHand hand)
 	{
 		index = 136;
-		damager = new Damager(player, 6f, 26, 1f);
+		damager = new Damager(player, 4f, 26, 1f);
 		killFeedIndex = 105;
 		weaponSlotIndex = 94;
 		this.hand = hand;

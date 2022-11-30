@@ -19,7 +19,7 @@ public class WolfSigmaBeam : Projectile
 	private int newFrameIndex;
 
 	public WolfSigmaBeam(Weapon weapon, Point pos, int xDir, int yDir, int type, Player player, ushort netProjId, bool rpc = false)
-		: base(weapon, pos, xDir, 800f, 10f, player, (type == 0) ? "ws_proj_beam" : "wsponge_thunder_point", 26, 0.5f, netProjId, player.ownedByLocalPlayer)
+		: base(weapon, pos, xDir, 800f, 8f, player, (type == 0) ? "ws_proj_beam" : "wsponge_thunder_point", 26, 0.5f, netProjId, player.ownedByLocalPlayer)
 	{
 		base.yDir = yDir;
 		this.type = type;
@@ -36,7 +36,7 @@ public class WolfSigmaBeam : Projectile
 			fadeSprite = "wsponge_thunder_fade";
 			startSound = "wspongeThunder";
 			fadeOnAutoDestroy = true;
-			damager.damage = 8f;
+			damager.damage = 10f;
 			damager.hitCooldown = 0.15f;
 		}
 		switch (type)
