@@ -25,8 +25,13 @@ public class WheelGSpinState : MaverickState
 		}
 		else if (state == 1)
 		{
+			bool underwater = maverick.isUnderwater();
+
 			maverick.stopOnCeilingHit();
-			if (maverick.grounded || stateTime >= 0.92 || (input.isPressed("dash", player) && maverick.vel.y > 0))
+			if (maverick.grounded
+				|| (!underwater && stateTime >= 0.92)
+				|| (underwater && stateTime >= 2)
+				|| (input.isPressed("dash", player) && (maverick.vel.y > 0 || underwater)))
 			{
 				maverick.changeSpriteFromName("drill_loop", resetFrame: true);
 				maverick.useGravity = false;

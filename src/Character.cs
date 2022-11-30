@@ -121,6 +121,8 @@ public class Character : Actor, IDamagable
 
 	public float igFreezeProgress;
 
+	public float igFreezeDecay = 1;
+
 	public float freezeInvulnTime;
 
 	public float stunInvulnTime;
@@ -919,7 +921,7 @@ public class Character : Actor, IDamagable
 		}
 	}
 
-	public void addIgFreezeProgress(float amount, int freezeTime)
+	public void addIgFreezeProgress(float amount, int freezeTime, float freezeDecay = 1)
 	{
 		if (!(freezeInvulnTime > 0f) && !(charState is Frozen) && !isCCImmuneHyperMode() && !isInvulnerable())
 		{
@@ -1929,12 +1931,13 @@ public class Character : Actor, IDamagable
 		}
 		updateProjectileCooldown();
 		igFreezeRecoveryCooldown += Global.spf;
-		if (igFreezeRecoveryCooldown > 0.2f)
+		if (igFreezeRecoveryCooldown > 0.2f / igFreezeDecay)
 		{
 			igFreezeRecoveryCooldown = 0f;
 			igFreezeProgress -= 1f;
-			if (igFreezeProgress < 0f)
+			if (igFreezeProgress <= 0f)
 			{
+				igFreezeDecay = 1;
 				igFreezeProgress = 0f;
 			}
 		}

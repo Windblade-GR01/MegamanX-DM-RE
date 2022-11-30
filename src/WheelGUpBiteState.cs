@@ -42,6 +42,8 @@ public class WheelGUpBiteState : MaverickState
 			maverick.stopOnCeilingHit();
 			if (maverick.grounded)
 			{
+				canLandCustom = true;
+				inAttackLandingCode();
 				landingCode();
 			}
 		}
@@ -86,5 +88,6 @@ public class WheelGUpBiteState : MaverickState
 	public override void onEnter(MaverickState oldState) {
 		base.onEnter(oldState);
 		maverick.canUseAirRisingAttacks = false;
+		canLandCustom = false;
 	}
 }

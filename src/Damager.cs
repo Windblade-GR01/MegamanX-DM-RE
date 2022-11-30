@@ -456,7 +456,7 @@ public class Damager
 				flinch = 0;
 				break;
 			case 254:
-				character.addIgFreezeProgress(2f, 2);
+				character.addIgFreezeProgress(2f, 2, 0.5f);
 				break;
 			case 201:
 				character.barrierCooldown = 3f;

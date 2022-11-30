@@ -2,7 +2,7 @@ namespace MMXOnline;
 
 public class BadWords
 {
-	public static readonly string[] badWords = new string[548]
+	public static readonly string[] badWords = new string[]
 	{
 		"2 girls 1 cup", "2 girls one cup", "2g1c", "4r5e", "a_s_s", "a2m", "a55", "ahole", "anal", "anal impaler",
 		"anal leakage", "analprobe", "anilingus", "anus", "apeshit", "ar5e", "arian", "arrse", "arse", "arses",
@@ -38,7 +38,7 @@ public class BadWords
 		"fucking", "fuckings", "fuckme", "fuck me", "fuckmeat", "fucknugget", "fucknut", "fucknutt", "fuckoff", "fucks",
 		"fuckstick", "fucktard", "fuck-tard", "fucktards", "fucktart", "fucktoy", "fucktwat", "fuckup", "fuckwad", "fuckwhit",
 		"fuckwit", "fuckwitt", "fuk", "fuker", "fukker", "fukkers", "fukkin", "fuks", "fukwhit", "fukwit",
-		"gay sex", "gayass", "gaybob", "gaydo", "gaysu", "gayfuckist", "gaylord", "gays", "gaysex", "gaytard",
+		"gay sex", "gayass", "gaybob", "gaydo", "gayfuck", "gayfuckist", "gaylord", "gays", "gaysex", "gaytard",
 		"gaywad", "genitals", "god damn", "godamn", "godamnit", "goddam", "god-dam", "goddammit", "goddamn", "goddamned",
 		"god-damned", "goddamnit", "godsdamn", "gook", "gooks", "goregasm", "gringo", "hitler", "holy shit", "homodumbshit",
 		"homoerotic", "jackass", "jackasses", "jap", "japs", "jerkass", "l3i+ch", "l3itch", "lameass", "lardass",
@@ -59,5 +59,6 @@ public class BadWords
 		"titty", "tittyfuck", "tittyfucker", "tittywank", "titwank", "tranny", "twathead", "twatlips", "twats", "twatty",
 		"twatting", "twatwaffle", "vagina", "wanker", "wankjob", "wh0re", "wh0reface", "white power", "whoralicious", "whore",
 		"whorealicious", "whorebag", "whored", "whoreface", "whorehopper", "whorehouse", "whores", "whoring"
+		, "gaysu"
 	};
 }

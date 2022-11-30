@@ -7,7 +7,8 @@ public class Velguarder : Maverick
 	public Velguarder(Player player, Point pos, Point destPos, int xDir, ushort? netId, bool ownedByLocalPlayer, bool sendRpc = false)
 		: base(player, pos, destPos, xDir, netId, ownedByLocalPlayer)
 	{
-		stateCooldowns.Add(typeof(MShoot), new MaverickStateCooldown(isGlobal: false, startOnEnter: true, 0.75f));
+		stateCooldowns.Add(typeof(VelGShootIceState), new MaverickStateCooldown(isGlobal: false, startOnEnter: false, 0.2f));
+
 		meleeWeapon = new VelGMeleeWeapon(player);
 		canClimbWall = true;
 		awardWeaponId = WeaponIds.Buster;

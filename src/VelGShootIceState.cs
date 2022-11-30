@@ -4,6 +4,8 @@ public class VelGShootIceState : MaverickState
 {
 	private bool shot;
 
+	private bool firstShot = false;
+
 	private int index;
 
 	public VelGShootIceState()
@@ -30,6 +32,11 @@ public class VelGShootIceState : MaverickState
 				Point poi = maverick.getFirstPOIOrDefault();
 				float xSpeed = ((base.input.getInputDir(base.player).x == (float)maverick.xDir) ? 200 : 150);
 				new VelGIceProj(new VelGIceWeapon(), poi, maverick.xDir, new Point(xSpeed * (float)maverick.xDir, -200f), base.player, base.player.getNextActorNetId(), rpc: true);
+
+				if (!firstShot) {
+					firstShot = true;
+					maverick.frameIndex += 2;
+				}
 			}
 		}
 		else

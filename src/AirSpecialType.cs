@@ -2,7 +2,7 @@ namespace MMXOnline;
 
 public enum AirSpecialType
 {
-	Kuuenzan,
+	Kuuenbu,
 	FSplasher,
 	Hyoroga
 }

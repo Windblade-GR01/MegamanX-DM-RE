@@ -27,7 +27,7 @@ public class WheelGator : Maverick
 	public WheelGator(Player player, Point pos, Point destPos, int xDir, ushort? netId, bool ownedByLocalPlayer, bool sendRpc = false)
 		: base(player, pos, destPos, xDir, netId, ownedByLocalPlayer)
 	{
-		stateCooldowns.Add(typeof(WheelGShootState), new MaverickStateCooldown(isGlobal: false, startOnEnter: false, 3.75f));
+		stateCooldowns.Add(typeof(WheelGShootState), new MaverickStateCooldown(isGlobal: false, startOnEnter: false, 1.5f));
 		stateCooldowns.Add(typeof(WheelGSpinState), new MaverickStateCooldown(isGlobal: false, startOnEnter: false, 2f));
 		weapon = getWeapon();
 		upBiteWeapon = getUpBiteWeapon(player);
@@ -169,21 +169,23 @@ public class WheelGator : Maverick
 
 	public override MaverickState[] aiAttackStates()
 	{
-		return new MaverickState[3]
+		return new MaverickState[]
 		{
-			new WheelGBiteState(),
+			new WheelGSpitState(),
 			new WheelGShootState(),
-			new WheelGSpinState()
+			new WheelGSpinState(),
+			new WheelGBiteState()
 		};
 	}
 
 	public override MaverickState getRandomAttackState()
 	{
-		return new MaverickState[3]
+		return new MaverickState[]
 		{
-			new WheelGBiteState(),
+			new WheelGSpitState(),
 			new WheelGShootState(),
-			new WheelGUpBiteState()
+			new WheelGSpinState(),
+			new WheelGBiteState()
 		}.GetRandomItem();
 	}
 }
