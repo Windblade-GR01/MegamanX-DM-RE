@@ -148,7 +148,7 @@ public class RayGunAltProj : Projectile
 		}
 		else if (getChargeLevel() == 1)
 		{
-			damager.damage = 2f;
+			damager.damage = 1f;
 			damager.hitCooldown = 0.15f;
 			base.angle = 90f;
 		}

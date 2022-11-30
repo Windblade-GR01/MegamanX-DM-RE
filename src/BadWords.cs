@@ -38,7 +38,7 @@ public class BadWords
 		"fucking", "fuckings", "fuckme", "fuck me", "fuckmeat", "fucknugget", "fucknut", "fucknutt", "fuckoff", "fucks",
 		"fuckstick", "fucktard", "fuck-tard", "fucktards", "fucktart", "fucktoy", "fucktwat", "fuckup", "fuckwad", "fuckwhit",
 		"fuckwit", "fuckwitt", "fuk", "fuker", "fukker", "fukkers", "fukkin", "fuks", "fukwhit", "fukwit",
-		"gay sex", "gayass", "gaybob", "gaydo", "gayfuck", "gayfuckist", "gaylord", "gays", "gaysex", "gaytard",
+		"gay sex", "gayass", "gaybob", "gaydo", "gaysu", "gayfuckist", "gaylord", "gays", "gaysex", "gaytard",
 		"gaywad", "genitals", "god damn", "godamn", "godamnit", "goddam", "god-dam", "goddammit", "goddamn", "goddamned",
 		"god-damned", "goddamnit", "godsdamn", "gook", "gooks", "goregasm", "gringo", "hitler", "holy shit", "homodumbshit",
 		"homoerotic", "jackass", "jackasses", "jap", "japs", "jerkass", "l3i+ch", "l3itch", "lameass", "lardass",

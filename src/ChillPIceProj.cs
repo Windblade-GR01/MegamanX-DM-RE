@@ -12,7 +12,7 @@ public class ChillPIceProj : Projectile
 	private bool hit;
 
 	public ChillPIceProj(Weapon weapon, Point pos, int xDir, Player player, int type, ushort netProjId, Character hitChar = null, bool rpc = false)
-		: base(weapon, pos, xDir, 250f, 3f, player, "chillp_proj_ice", 0, 0.01f, netProjId, player.ownedByLocalPlayer)
+		: base(weapon, pos, xDir, 250f, 2f, player, "chillp_proj_ice", 13, 0.01f, netProjId, player.ownedByLocalPlayer)
 	{
 		projId = 222;
 		maxTime = 0.75f;

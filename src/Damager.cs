@@ -382,12 +382,12 @@ public class Damager
 				character.addBurnTime(owner, new FireWave(), 2f);
 				break;
 			case 42:
-				character.addBurnTime(owner, new SpeedBurner(null), 1f);
+				character.addBurnTime(owner, new SpeedBurner(null), 0.5f);
 				break;
 			case 45:
 				if (character != owner.character)
 				{
-					character.addBurnTime(owner, new SpeedBurner(null), 1f);
+					character.addBurnTime(owner, new SpeedBurner(null), 0.5f);
 				}
 				break;
 			case 162:

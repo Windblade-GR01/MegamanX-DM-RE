@@ -13,7 +13,7 @@ public class KuuenbuWeapon : Weapon
 		weaponSlotIndex = 48;
 		killFeedIndex = 121;
 		type = 0;
-		displayName = "Kuuenbu";
+		displayName = "Kuuenzan";
 		description = new string[1] { "Standard spin attack in the air." };
 	}
 

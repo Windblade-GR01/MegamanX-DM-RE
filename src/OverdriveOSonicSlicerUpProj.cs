@@ -12,14 +12,14 @@ public class OverdriveOSonicSlicerUpProj : Projectile
 		fadeSprite = "sonicslicer_charged_fade";
 		maxTime = 1f;
 		projId = 311;
-		destroyOnHit = false;
+		destroyOnHit = true;
 		if (num == 0)
 		{
-			dest = pos.addxy(-90f, -100f);
+			dest = pos.addxy(-50f, -100f);
 		}
 		if (num == 1)
 		{
-			dest = pos.addxy(-45f, -100f);
+			dest = pos.addxy(-25f, -100f);
 		}
 		if (num == 2)
 		{
@@ -27,11 +27,11 @@ public class OverdriveOSonicSlicerUpProj : Projectile
 		}
 		if (num == 3)
 		{
-			dest = pos.addxy(45f, -100f);
+			dest = pos.addxy(25f, -100f);
 		}
 		if (num == 4)
 		{
-			dest = pos.addxy(90f, -100f);
+			dest = pos.addxy(50f, -100f);
 		}
 		vel.x = 0f;
 		vel.y = -500f;

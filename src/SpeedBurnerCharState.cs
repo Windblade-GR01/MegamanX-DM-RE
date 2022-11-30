@@ -19,7 +19,7 @@ public class SpeedBurnerCharState : CharState
 			proj.destroySelf();
 			proj = null;
 		}
-		character.move(new Point(character.xDir * 350, 0f));
+		character.move(new Point(character.xDir * 250, 0f));
 		CollideData collideData = Global.level.checkCollisionActor(character, character.xDir, 0f);
 		if (collideData != null && collideData.isSideWallHit())
 		{

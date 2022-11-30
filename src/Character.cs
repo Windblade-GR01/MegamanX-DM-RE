@@ -4370,7 +4370,7 @@ public class Character : Actor, IDamagable
 		if (player.isZero && isAwakenedZeroBS.getValue() && globalCollider != null && !currentProjIds.Contains(115))
 		{
 			Point centerPoint = globalCollider.shape.getRect().center();
-			float damage = 2f;
+			float damage = 1f;
 			int flinch = 0;
 			if (isAwakenedGenmuZeroBS.getValue())
 			{
