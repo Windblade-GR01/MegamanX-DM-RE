@@ -4492,7 +4492,10 @@ public class Character : Actor, IDamagable
 		if (!isInvulnerableAttack() && chargedRollingShieldProj == null && !isInvisibleBS.getValue() && canAffordFgMove() && hadoukenCooldownTime == 0f
 		&& shoryukenCooldownTime == 0)
 		{
-			return fgMoveAmmo >= 16f;
+			if (hasShoryukenEquipped()) {
+				return fgMoveAmmo >= 12;
+			}
+			return fgMoveAmmo >= 16;
 		}
 		return false;
 	}

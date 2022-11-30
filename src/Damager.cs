@@ -304,7 +304,7 @@ public class Damager
 
 			if (character != null && damage > 0 && damagable != owner) {
 				if (projId == (int)ProjIds.Shoryuken || projId == (int)ProjIds.Hadouken) {
-					damage = (float)Math.Floor((decimal)character.player.maxHealth * 0.75m);
+					damage = (float)Math.Floor((decimal)character.player.maxHealth * 0.625m);
 				}
 
 				if (character.scannerDamageStacks > 0) {
@@ -317,7 +317,7 @@ public class Damager
 			}
 			if (maverick != null && damage > 0 && damagable != owner) {
 				if (projId == (int)ProjIds.Shoryuken || projId == (int)ProjIds.Hadouken) {
-					damage = (float)Math.Floor((decimal)maverick.maxHealth * 0.75m);
+					damage = (float)Math.Floor((decimal)maverick.maxHealth * 0.625m);
 				}
 
 				if (maverick.scannerDamageStacks > 0) {
@@ -328,7 +328,7 @@ public class Damager
 			}
 			if (rideArmor != null && damage > 0 && damagable != owner) {
 				if (projId == (int)ProjIds.Shoryuken || projId == (int)ProjIds.Hadouken) {
-					damage = (float)Math.Floor((decimal)rideArmor.maxHealth * 0.75m);
+					damage = (float)Math.Floor((decimal)rideArmor.maxHealth * 0.625m);
 				}
 
 				if (rideArmor.scannerDamageStacks > 0) {

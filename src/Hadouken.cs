@@ -13,6 +13,7 @@ public class Hadouken : CharState
 	public override void update()
 	{
 		base.update();
+		character.hadoukenCooldownTime = character.maxHadoukenCooldownTime;
 		if (character.frameIndex >= 2 && !fired)
 		{
 			fired = true;
@@ -31,6 +32,7 @@ public class Hadouken : CharState
 	{
 		base.onEnter(oldState);
 		character.stopCharge();
+		character.hadoukenCooldownTime = character.maxHadoukenCooldownTime;
 	}
 
 	public override void onExit(CharState newState)

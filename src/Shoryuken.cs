@@ -22,6 +22,8 @@ public class Shoryuken : CharState
 	public override void update()
 	{
 		base.update();
+		character.shoryukenCooldownTime = character.maxShoryukenCooldownTime;
+
 		if (character.isUnderwater() && anim != null)
 		{
 			anim.visible = false;
@@ -83,6 +85,7 @@ public class Shoryuken : CharState
 	public override void onEnter(CharState oldState)
 	{
 		base.onEnter(oldState);
+		character.shoryukenCooldownTime = character.maxShoryukenCooldownTime;
 	}
 
 	public override void onExit(CharState newState)

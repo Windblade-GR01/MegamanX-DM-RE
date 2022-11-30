@@ -1678,9 +1678,31 @@ public class GameMode
 		{
 			int x4 = 10;
 			int y4 = 159;
-			Global.sprites["hud_weapon_icon"].drawToHUD(mainPlayer.character.hasHadoukenEquipped() ? 112 : 113, x4, y4);
+			int iconId = 112;
+			float ammoRequired = 16;
+			bool canUse = mainPlayer.character.hadoukenCooldownTime <= 0;
+			if (mainPlayer.character.hasShoryukenEquipped()) {
+				iconId = 113;
+				ammoRequired = 12;
+				canUse = mainPlayer.character.shoryukenCooldownTime <= 0;
+			}
+			Global.sprites["hud_weapon_icon"].drawToHUD(iconId, x4, y4);
 			float cooldown = Helpers.progress(mainPlayer.character.fgMoveAmmo, 32f);
-			drawWeaponSlotCooldown(x4, y4, cooldown);
+			if (mainPlayer.character.fgMoveAmmo < ammoRequired || !canUse) {
+				Color cooldownColour;
+				if (mainPlayer.character.fgMoveAmmo < ammoRequired) {
+					cooldownColour = new Color(224, 128, 128);
+				} else {
+					cooldownColour = new Color(222, 222, 100);
+				}
+				DrawWrappers.DrawRectWH(
+					x4 - 6f, y4 - 6f,
+					12f, 12f, filled: false,
+					cooldownColour, 1,
+					1000000L, isWorldPos: false
+				);
+			}
+			drawWeaponSlotAmmo(x4, y4, 1-cooldown);
 		}
 		if (level.mainPlayer.isGridModeEnabled())
 		{

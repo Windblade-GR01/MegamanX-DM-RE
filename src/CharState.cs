@@ -271,7 +271,7 @@ public class CharState
 					character.changeState(new Hadouken(), forceChange: true);
 				}
 				else if (player.isX && character.hasShoryukenEquipped() && character.canUseFgMove() && usedDP) {
-					character.fgMoveAmmo -= 16f;
+					character.fgMoveAmmo -= 12f;
 					if (character.fgMoveAmmo < 0) { character.fgMoveAmmo = 0; }
 					character.changeState(new Shoryuken(character.isUnderwater()), forceChange: true);
 				}
@@ -284,6 +284,10 @@ public class CharState
 					&& player.hasAllArmor(ArmorId.Xtreme) && !character.isInvisibleBS.getValue()
 				) {
 					character.changeState(new GadokenState(), true);
+				} 	else if (player.isX && character.hasShoryukenEquipped() && character.canUseFgMove() && usedDP) {
+					character.fgMoveAmmo -= 11f;
+					if (character.fgMoveAmmo < 0) { character.fgMoveAmmo = 0; }
+					character.changeState(new Shoryuken(character.isUnderwater()), forceChange: true);
 				}
 			}
 		}
