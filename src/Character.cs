@@ -502,7 +502,7 @@ public class Character : Actor, IDamagable
 
 	public float xtremeDashCooldown = 0f;
 
-	public float xtremeDashMaxCooldown = 2f;
+	public float xtremeDashMaxCooldown = 1f;
 
 	public bool isInXtremeDash = false;
 
@@ -3948,6 +3948,10 @@ public class Character : Actor, IDamagable
 		if (ownedByLocalPlayer)
 		{
 			getKillerAndAssister(ref killer, ref assister, ref weaponIndex, ref assisterProjId, ref assisterWeaponId);
+
+			if (player.hyperSigmaManager != null) {
+				player.hyperSigmaManager.DesummonAll();
+			};
 		}
 		if (killer != null && killer != player)
 		{

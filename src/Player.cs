@@ -322,6 +322,8 @@ public class Player
 
 	public HyperSigmaManager hyperSigmaManager;
 
+	public int hyperMaverickCount = 0;
+
 	public const int netIdsPerPlayer = 5000;
 
 	public float possessedTime;
@@ -1361,6 +1363,8 @@ public class Player
 
 	public void update()
 	{
+		hyperMaverickCount = 0;
+
 		if (character != null)
 		{
 			character.fgMotion = false;

@@ -468,6 +468,12 @@ public class Projectile : Actor
 		Character character = other.gameObject as Character;
 		IDamagable damagable = other.gameObject as IDamagable;
 		Actor damagableActor = damagable as Actor;
+
+		if (ownedByLocalPlayer && character != null && character.player.isX && character.isInXtremeDash) {
+			reflect(character.player, playDingSound: false);
+			playSound("ding", forcePlay: false, sendRpc: false);
+		}
+
 		if (damagable != null && !damagedOnce)
 		{
 			if (damagable.canBeDamaged(damager.owner.alliance, damager.owner.id, projId))

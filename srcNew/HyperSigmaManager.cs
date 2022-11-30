@@ -37,6 +37,7 @@ public class HyperSigmaManager {
 			new OverdriveOstrichWeapon(player),
 			new FakeZeroWeapon(player)
 		};
+		maverickWps[13].isMoth = true;
 	}
 
 	public void SummonMaverick() {
@@ -47,12 +48,12 @@ public class HyperSigmaManager {
 
 		int cost = GetMaverickCost();
 
-		if (player.scrap < cost || cost >= 18) {
+		if (player.scrap < cost || cost > 4) {
 			return;
 		}
 		if (cost > 4) { cost = 4; }
 
-		int target = (int)getrandom.NextInt64(0, maverickWps.Length - 1);
+		int target = (int)getrandom.Next(0, maverickWps.Length - 1);
 
 		if (maverickWps[target].maverick == null) {
 			SummonMaverickById(target);
@@ -72,15 +73,15 @@ public class HyperSigmaManager {
 	public void SummonMaverickById(int id) {
 		if (maverickWps[id].maverick == null) {
 			maverickWps[id].summon(
-				player, player.character.pos.addxy(0f, -112f),
+				player, player.character.pos.addxy((float)getrandom.Next(-20, 20), -112f),
 				player.character.pos, player.character.xDir,
-				isMothHatch: true, isHyper: true
+				isMothHatch: false, isHyper: true
 			);
 			maverickWps[id].maverick.aiBehavior = MaverickAIBehavior.Follow;
 			maverickWps[id].maverick.isHyperMaverick = true;
 			maverickWps[id].maverick.maxHealth = 24 * player.getHealthModifier();
 			maverickWps[id].maverick.health = 24 * player.getHealthModifier();
-			maverickWps[id].maverick.shieldHealth = 24 * player.getHealthModifier();
+			maverickWps[id].maverick.shieldHealth = 0;
 			maverickWps[id].maverick.ammo = maverickWps[id].maverick.maxAmmo;
 			return;
 		}
@@ -98,20 +99,30 @@ public class HyperSigmaManager {
 
 	public int RecallAll() {
 		int cost = 1;
-		foreach (MaverickWeapon maverickWp in maverickWps) {
-			if (maverickWp.maverick != null) {
+		for (int i = 0; i < maverickWps.Length; i++) {
+			if (maverickWps[i].maverick != null) {
 				cost++;
-				maverickWp.maverick.pos = player.character.pos.addxy(0f, -112f);
-				maverickWp.maverick.changeState(new MEnter(player.character.pos));
+				maverickWps[i].maverick.changeState(new MExit(player.character.pos, false));
 			}
 		}
 		return cost;
 	}
 
+	public void DesummonAll() {
+		int scrapAdd = 0;
+		foreach (MaverickWeapon maverickWp in maverickWps) {
+			if (maverickWp.maverick != null) {
+				maverickWp.maverick.changeState(new MExit(maverickWp.maverick.pos, true), true);
+				player.scrap += scrapAdd;
+				scrapAdd++;
+			}
+		}
+	}
+
 	public void RemoveAll() {
 		foreach (MaverickWeapon maverickWp in maverickWps) {
 			if (maverickWp.maverick != null) {
-				maverickWp.maverick.changeState(new MDie(false));
+				maverickWp.maverick.changeState(new MExit(maverickWp.maverick.pos, true), true);
 			}
 		}
 	}

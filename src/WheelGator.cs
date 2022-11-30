@@ -12,6 +12,8 @@ public class WheelGator : Maverick
 
 	public ShaderWrapper eatenShader;
 
+	public int activeWheels = 0;
+
 	public static Weapon getWeapon()
 	{
 		return new Weapon(WeaponIds.WheelGGeneric, 142);

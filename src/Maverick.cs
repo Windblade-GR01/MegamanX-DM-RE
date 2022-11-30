@@ -546,12 +546,13 @@ public class Maverick : Actor, IDamagable
 			float assignedDist = 40f;
 
 			if (isHyperMaverick) {
-				assignedDist = 60;
+				player.hyperMaverickCount++;
+				assignedDist = (1 + player.hyperMaverickCount) * 20;
+
 				if (player.isSummoner() || player.isPuppeteer()) {
 					foreach (Weapon weapon in player.weapons) {
 						if (weapon is MaverickWeapon mw && mw.maverick != null) {
-							assignedDist = 80;
-							break;
+							assignedDist += 40;
 						}
 					}
 				}
