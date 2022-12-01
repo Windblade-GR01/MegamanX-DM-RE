@@ -144,21 +144,21 @@ public class RayGunAltProj : Projectile
 		}
 		if (getChargeLevel() == 0)
 		{
-			damager.damage = 1f;
+			damager.damage = 1;
 			damager.hitCooldown = 0.33f;
-			base.angle = 0f;
+			base.angle = 0;
 		}
 		else if (getChargeLevel() == 1)
 		{
-			damager.damage = 2f;
+			damager.damage = 2;
 			damager.hitCooldown = 0.33f;
-			base.angle = 90f;
+			base.angle = 90;
 		}
 		else if (getChargeLevel() == 2)
 		{
-			damager.damage = 4f;
-			damager.hitCooldown = 0.125f;
-			base.angle = 180f;
+			damager.damage = 2;
+			damager.hitCooldown = 0.15f;
+			base.angle = 135;
 		}
 		changePos(destPos);
 		if (Global.level.isSendMessageFrame())

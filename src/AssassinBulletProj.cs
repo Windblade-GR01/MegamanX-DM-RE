@@ -1,3 +1,5 @@
+using System;
+
 namespace MMXOnline;
 
 public class AssassinBulletProj : Projectile
@@ -72,6 +74,9 @@ public class AssassinBulletProj : Projectile
 		if (weapon is AssassinBullet && weakness)
 		{
 			overrideDamage = 12;
+			if (damagable is Character chara) {
+				overrideDamage = (float)Math.Floor((decimal)chara.player.maxHealth * 0.75m);
+			}
 		}
 		damager.applyDamage(damagable, weakness: false, weapon, this, projId, overrideDamage);
 		if (weakness)
