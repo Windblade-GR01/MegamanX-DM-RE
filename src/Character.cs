@@ -197,6 +197,8 @@ public class Character : Actor, IDamagable
 
 	public IDamagable axlCursorTarget;
 
+	public Character axlCursorTargetDirectional;
+
 	public Character axlHeadshotTarget;
 
 	public Anim muzzleFlash;
@@ -3309,7 +3311,11 @@ public class Character : Actor, IDamagable
 				shouldDrawName = true;
 				shouldDrawHealthBar = true;
 			}
-			else if (!player.isMainPlayer && Global.level.mainPlayer.isAxl && Global.level.mainPlayer.character?.axlCursorTarget == this && !isStealthy(Global.level.mainPlayer.alliance))
+			else if (!player.isMainPlayer && Global.level.mainPlayer.isAxl
+				&& (Global.level.mainPlayer.character?.axlCursorTarget == this 
+					|| Global.level.mainPlayer.character?.axlCursorTargetDirectional == this 
+				)
+				&& !isStealthy(Global.level.mainPlayer.alliance))
 			{
 				shouldDrawHealthBar = true;
 			}
@@ -5585,11 +5591,18 @@ public class Character : Actor, IDamagable
 		axlCursorTarget = null;
 		axlHeadshotTarget = null;
 		player.assassinCursorPos = null;
+		axlCursorTargetDirectional = getLockOnTarget();
+
+		if (charState is InRideArmor) {
+			return;
+		}
 		if (!Options.main.lockOnSound || (player.isDisguisedAxl && !player.isAxl && !(player.axlWeapon is AssassinBullet)) || (player.isDisguisedAxl && player.axlWeapon is UndisguiseWeapon) || player.input.isCursorLocked(player))
 		{
 			return;
 		}
-		axlCursorTarget = getLockOnTarget();
+		axlCursorTarget = axlCursorTargetDirectional;
+		axlCursorTargetDirectional = null;
+
 		if (axlCursorTarget != null && prevTarget == null && player.isMainPlayer && targetSoundCooldown == 0f)
 		{
 			Global.playSound("axlTarget", playIfExists: false);
@@ -5929,6 +5942,20 @@ public class Character : Actor, IDamagable
 				axlCursorAngle -= 360f;
 			}
 			Global.sprites["axl_cursor_x7"].draw(0, player.axlLockOnCursorPos.x, player.axlLockOnCursorPos.y, 1, 1, null, 1f, 1f, 1f, 1L, null, axlCursorAngle);
+		}
+		else if (axlCursorTargetDirectional != null && !isAnyZoom()) {
+			axlCursorAngle += Global.spf * 360f;
+			if (axlCursorAngle > 360f) { axlCursorAngle -= 360f; }
+			Point aimPos = axlCursorTargetDirectional.getAimCenterPos();
+
+			Global.sprites["axl_cursor_x7"].draw(
+				0,
+				aimPos.x, aimPos.y,
+				1, 1, null,
+				0.75f, 1f, 1f,
+				1L, null,
+				axlCursorAngle
+			);
 		}
 	}
 
