@@ -26,11 +26,13 @@ public class RayGunAltProj : Projectile
 		this.player = player;
 		netcodeOverride = NetcodeModel.FavorAttacker;
 		base.angle = 0f;
+		/*
 		if (player.character != null && player.character.isWhiteAxl())
 		{
 			damager.damage = 4f;
 			damager.hitCooldown = 0.125f;
 		}
+		*/
 		if (!ownedByLocalPlayer)
 		{
 			player.character.nonOwnerAxlBulletPos = pos;
@@ -148,8 +150,8 @@ public class RayGunAltProj : Projectile
 		}
 		else if (getChargeLevel() == 1)
 		{
-			damager.damage = 1f;
-			damager.hitCooldown = 0.15f;
+			damager.damage = 2f;
+			damager.hitCooldown = 0.33f;
 			base.angle = 90f;
 		}
 		else if (getChargeLevel() == 2)
