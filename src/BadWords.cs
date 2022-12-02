@@ -59,6 +59,5 @@ public class BadWords
 		"titty", "tittyfuck", "tittyfucker", "tittywank", "titwank", "tranny", "twathead", "twatlips", "twats", "twatty",
 		"twatting", "twatwaffle", "vagina", "wanker", "wankjob", "wh0re", "wh0reface", "white power", "whoralicious", "whore",
 		"whorealicious", "whorebag", "whored", "whoreface", "whorehopper", "whorehouse", "whores", "whoring"
-		, "gaysu"
 	};
 }
