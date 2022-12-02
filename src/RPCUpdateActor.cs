@@ -305,6 +305,9 @@ public class RPCUpdateActor : RPC
 			}
 			else if (actor is Flag flag)
 			{
+				if (arguments[i] > arguments.Length-1) {
+					return; // TODO: Check why this is even posible at all.
+				}
 				byte chrNetIdByte1 = arguments[i++];
 				byte chrNetIdByte2 = arguments[i++];
 				byte hasUpdraftByte = arguments[i++];
