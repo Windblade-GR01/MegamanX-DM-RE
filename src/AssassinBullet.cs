@@ -21,7 +21,6 @@ public class AssassinBullet : AxlWeapon
 
 	public override float getAmmoUsage(int chargeLevel)
 	{
-		_ = 3;
 		return 0f;
 	}
 
