@@ -2799,19 +2799,21 @@ public class Player
 
 	public bool hasChip(int armorIndex)
 	{
-		if (!hasAllX3Armor())
+		if (getArmorNum(armorFlag, armorIndex) != 3)
 		{
 			return false;
 		}
+		if (Global.level.isHyperDM()) { return true; }
 		return getArmorNum(armorFlag, armorIndex, isChipCheck: true) == 15;
 	}
 
 	public bool hasChip(ArmorP armorIndex)
 	{
-		if (!hasAllX3Armor())
+		if (getArmorNum(armorFlag, (int)armorIndex) != 3)
 		{
 			return false;
 		}
+		if (Global.level.isHyperDM()) { return true; }
 		return getArmorNum(armorFlag, (int)armorIndex, isChipCheck: true) == 15;
 	}
 
@@ -2835,7 +2837,11 @@ public class Player
 
 	public bool hasGoldenArmor()
 	{
-		return armorFlag == ushort.MaxValue;
+		if (hasChip(0) && hasChip(1) && hasChip(2) && hasChip(3))
+		{
+			return true;
+		}
+		return false;
 	}
 
 	public void setUltimateArmor(bool addOrRemove)

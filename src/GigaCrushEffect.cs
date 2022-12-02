@@ -72,7 +72,7 @@ public class GigaCrushEffect : Effect
 					colour1 = (byte)(255.0 - 255.0 * (radius / 75.0));
 				}
 
-				Color colour = new(255, colour1, colour2, 164);
+				Color colour = new(colour1, colour2, 255, 164);
 				DrawWrappers.DrawCircle(pos.x, pos.y, radius, filled: true, colour, 0f, -2000001L);
 			}
 		}

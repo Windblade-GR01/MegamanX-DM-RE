@@ -1000,12 +1000,13 @@ public class Character : Actor, IDamagable
 				if (blinkRate > 0) {
 					targetColor =  ((Global.frameCount % (blinkRate * 2) >= blinkRate) ? 28 : ogColor);
 				}
-
-				if (armorPiece >= 0 && hasOverclock((ArmorP)armorPiece)
+				if (targetColor == 28
+					&& armorPiece >= 0 && hasOverclock((ArmorP)armorPiece)
 					&& Player.getArmorNum(player.armorFlag, armorPiece) == 14
 				) {
 					index = targetColor+1;
-				} else if (index >= 25 || index == 0) {
+				}
+				else if (armorPiece == -1 && (index == 0 || index >= 25)) {
 					index = targetColor;
 				}
 			}
@@ -2391,7 +2392,7 @@ public class Character : Actor, IDamagable
 
 	public bool isNonCCImmuneHyperMode()
 	{
-		if (sprite.name.Contains("vilemk2") || player.hasGoldenArmor() || hasUltimateArmorBS.getValue())
+		if (sprite.name.Contains("vilemk2") || player.hasGoldenArmor() || hasFullOverclock() || hasUltimateArmorBS.getValue())
 		{
 			return true;
 		}
@@ -4401,7 +4402,7 @@ public class Character : Actor, IDamagable
 				flinch2 = 26;
 			}
 			if (player.hasHelmetArmor((int)ArmorId.Xtreme)) {
-				if (!hasOverclock(ArmorP.Helm)) damage2 /= 2f;
+				if (!hasOverclock(ArmorP.Helm) && player.hasHelmetArmor(ArmorId.Xtreme)) damage2 /= 2f;
 				flinch2 = 0;
 			}
 			Projectile proj3 = new GenericMeleeProj(player.headbuttWeapon, centerPoint3, ProjIds.Headbutt, player, damage2, flinch2, 0.5f);
@@ -7098,16 +7099,12 @@ public class Character : Actor, IDamagable
 		}
 
 		// Ammo reload
-		if (vileAmmoRechargeCooldown > 0f)
-		{
+		if (usedAmmoLastFrame || vileAmmoRechargeCooldown > 0f) {
+			usedAmmoLastFrame = false;
 			Helpers.decrementTime(ref vileAmmoRechargeCooldown);
 		}
-		else if (usedAmmoLastFrame)
-		{
-			usedAmmoLastFrame = false;
-		}
 		else if ((isLastStand || !isShootingLongshotGizmo) && !isShootingVulcan)
-		{	
+		{
 			if (!isShootingLongshotGizmo) {
 				player.vileAmmo += Global.spf * 15f;
 				if (isLastStand) player.vileAmmo += Global.spf * 5f;
@@ -7509,10 +7506,12 @@ public class Character : Actor, IDamagable
 		Helpers.decrementTime(ref hadoukenCooldownTime);
 		Helpers.decrementTime(ref shoryukenCooldownTime);
 		Helpers.decrementTime(ref xtremeDashCooldown);
-		Helpers.decrementTime(ref overclockTime[0]);
-		Helpers.decrementTime(ref overclockTime[1]);
-		Helpers.decrementTime(ref overclockTime[2]);
-		Helpers.decrementTime(ref overclockTime[3]);
+		for (int i = 0; i < 4; i++) {
+			ArmorId currentArmor = (ArmorId)Player.getArmorNum(player.armorFlag, i);
+			if (currentArmor != ArmorId.None && currentArmor != ArmorId.Max) {
+				Helpers.decrementTime(ref overclockTime[i]);
+			}
+		}
 
 		if (ownedByLocalPlayer) {
 			double tempRate = 9000;

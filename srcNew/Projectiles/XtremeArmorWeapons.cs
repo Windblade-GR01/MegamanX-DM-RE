@@ -200,7 +200,12 @@ public class MegaCrushEffect : Effect {
 					colour1 = (byte)(255.0 - 255.0 * (radius / 75.0));
 				}
 				Color colour = new(128, colour1, colour2, 164);
-				DrawWrappers.DrawCircle(pos.x, pos.y, radius, filled: true, colour, 0f, -2000001L);
+				DrawWrappers.DrawCircle(
+					pos.x, pos.y, radius,
+					filled: true, new(0, 0, 0 ,164),
+					5f, -2000001L,
+					outlineColor: colour
+				);
 			}
 		}
 	}

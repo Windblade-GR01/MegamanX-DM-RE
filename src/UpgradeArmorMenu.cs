@@ -36,26 +36,31 @@ public class UpgradeArmorMenu : IMainMenu
 			Global.playSound("ching");
 			if (!mainPlayer.character.chipPucrashed[(int)armor]) {
 				mainPlayer.scrap -= chipPrice();
+				mainPlayer.character.enableOverclock((int)armor);
 				mainPlayer.character.chipPucrashed[(int)armor] = true;
 			}
 		} else if (xGame == 14 && !mainPlayer.character.hasOverclock(armor)) {
 			if (mainPlayer.canOverclock(armor)) {
-				mainPlayer.character.enableOverclock((int)armor);
 				mainPlayer.scrap -= mainPlayer.overclockPrice();
+				mainPlayer.character.enableOverclock((int)armor);
+				mainPlayer.character.chipPucrashed[(int)armor] = true;
 				Global.playSound("ching");
 			}
 		}
 	}
 
 	private int overclockPrice() {
+		if (Global.level.isHyperDM()) { return 0; }
+		int hyperCount = 0;
 		if (mainPlayer.character != null) {
-			if (mainPlayer.character.hasAnyOverclock()) {
-				return 1;
-			} else {
-				return 2;
+			for (int i = 0; i < 4; i++) {
+				if (mainPlayer.character.hasOverclock((ArmorP)i)) hyperCount++;
 			}
 		}
-		return 0;
+		if (hyperCount >= 3 && chipPrice() < 2) {
+			return 2;
+		}
+		return 1;
 	}
 
 	private int chipPrice() {
@@ -662,7 +667,7 @@ public class UpgradeArmorMenu : IMainMenu
 			equipped = drawOverclockDescription(option, armor);
 			textList = XMenuStr.overclockText[option];
 			offset += 8; 
-		} else if (xGame == 3 && mainPlayer.hasAllX3Armor()) {
+		} else if (xGame == 3 && equipped && mainPlayer.character != null) {
 			equipped = drawChipDescription(option, armor);
 			textList = XMenuStr.chipText[option];
 			offset += 8;
@@ -685,7 +690,7 @@ public class UpgradeArmorMenu : IMainMenu
 
 	private bool drawChipDescription(int option, ArmorP armor) {
 		Color color = Color.White;
-		bool hasChip = Player.getArmorNum(mainPlayer.armorFlag, (int)armor, true) == 15;
+		bool hasChip = mainPlayer.hasChip((int)armor);
 		if (hasChip) color = new Color(128, 128, 128);
 		
 		string priceTag = "";
