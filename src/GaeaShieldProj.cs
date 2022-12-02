@@ -58,6 +58,8 @@ public class GaeaShieldProj : Projectile
 	public override void onDestroy()
 	{
 		base.onDestroy();
-		character.gaeaShield = null;
+		if (character != null) {
+			character.gaeaShield = null;
+		}
 	}
 }

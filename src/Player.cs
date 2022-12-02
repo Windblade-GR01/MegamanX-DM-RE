@@ -3072,6 +3072,9 @@ public class Player
 
 	public bool canUseSubtank(SubTank subtank)
 	{
+		if (character == null) {
+			return false;
+		}
 		if (isDead)
 		{
 			return false;
@@ -3088,11 +3091,11 @@ public class Player
 		{
 			return false;
 		}
-		if (character.charState is WarpOut)
+		if (character.charState != null && character.charState is WarpOut)
 		{
 			return false;
 		}
-		if (character.charState.invincible)
+		if (character.charState != null && character.charState.invincible)
 		{
 			return false;
 		}
