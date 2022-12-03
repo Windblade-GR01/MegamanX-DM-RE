@@ -366,7 +366,7 @@ public class EnemyTracerProj : Projectile {
 		if (rpc) {
 			rpcCreate(pos, player, netProjId, xDir);
 		}
-		vel.x = 175 * xDir;
+		xtremeSpeedBuff = false;
 	}
 
 	public override void update() {
