@@ -352,15 +352,19 @@ public class Weapon
 		{
 			return;
 		}
-		if (player.character.stockedCharge)
+		if (player.character.stockedCharge > 0)
 		{
 			chargeLevel = 3;
-			if (player.hasArmArmor((int)ArmorId.Xtreme)
+			if (player.isX
+				&& player.hasArmArmor((int)ArmorId.Xtreme)
 				&& player.weapon is not Buster
 				&& player.weapon is not ParasiticBomb
-				&& !player.character.hasOverclock(ArmorP.Arm)
 			) {
-				player.character.changeState(new XtremeChargeShot(1), forceChange: true);
+				if (player.character.hasOverclock(ArmorP.Arm) && player.character.stockedCharge == 1) {
+					player.character.changeState(new XtremeChargeShot(2), forceChange: true);
+				} else {
+					player.character.changeState(new XtremeChargeShot(1), forceChange: true);
+				}
 				if (player != null && player.character?.ownedByLocalPlayer == true)
 				{
 					player.character.playSound("buster4", forcePlay: false, sendRpc: true);

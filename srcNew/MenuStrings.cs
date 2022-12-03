@@ -38,7 +38,7 @@ public class XMenuStr {
 			"Reduces flinch received by 15%.",
 			"Reduces damage received by 12.5%."
 		};
-		armorText[14,2] = new string[] { "Store a extra level 2 buster.", "Charge shots 30% faster."};
+		armorText[14,2] = new string[] { "Store a extra level 2 buster.", "Charge shots 25% faster."};
 		armorText[14,3] = new string[] { "Ground dash 8% faster.", "Air dash 8% faster." };
 
 		return armorText;
@@ -58,7 +58,7 @@ public class XMenuStr {
 		string[][] text = new string[4][];
 		text[0] = new string[] { "Duplicates headbutt damage.", "Duplicates scan stacks." };
 		text[1] = new string[] { "Duplicates Mega Crush", "stun time and damage." };
-		text[2] = new string[] { "Grants a proper double shot.", "Increases bullet speed." };
+		text[2] = new string[] { "Grants a proper triple shot.", "Increases bullet speed." };
 		text[3] = new string[] { "Grants the Hyper Dash,", "usable by dashing crouched." };
 
 		return text;

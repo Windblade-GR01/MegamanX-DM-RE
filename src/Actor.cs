@@ -19,6 +19,8 @@ public class Actor : GameObject
 
 	public int yDir;
 
+	public bool xtremeSpeedBuff = false;
+
 	public Point pos;
 
 	public Point prevPos;
@@ -900,9 +902,19 @@ public class Actor : GameObject
 			{
 				move(vel.addxy(xIceVel + xPushVel + xSwingVel, 0f), useDeltaTime: true, pushIncline: false, useIce: false);
 			}
-			else if (!isStatic)
+			else if (this is RideArmor rideArmor) {
+				float pushVal = xPushVel;
+				if (rideArmor.raNum == 4) {
+					pushVal *= 0.625f;
+				}
+				move(vel.addxy(xIceVel + pushVal + xSwingVel, 0f), useDeltaTime: true, pushIncline: true, useIce: false);
+			} else if (!isStatic)
 			{
-				move(vel.addxy(xIceVel + xPushVel + xSwingVel, 0f), useDeltaTime: true, pushIncline: true, useIce: false);
+				if (xtremeSpeedBuff) {
+					move(vel.addxy((vel.x*0.345f) + xIceVel + xPushVel + xSwingVel, 0), useDeltaTime: true, pushIncline: true, useIce: false);
+				} else {
+					move(vel.addxy(xIceVel + xPushVel + xSwingVel, 0f), useDeltaTime: true, pushIncline: true, useIce: false);
+				}
 			}
 			float yMod = ((!reversedGravity) ? 1 : (-1));
 			if (chr?.charState is Grabbed)

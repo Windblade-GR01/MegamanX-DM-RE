@@ -598,9 +598,6 @@ public class Damager
 			float tempPush = 0;
 			if (flinch > 0 && rideArmor.ownedByLocalPlayer && owner != null) {
 				tempPush = 240f * ((float)flinch / 26f);
-				if (rideArmor.raNum == 4) {
-					tempPush *= 0.25f;
-				}
 			}
 			if (tempPush > System.Math.Abs(rideArmor.xPushVel)) {
 				float pushDirection = -victim.xDir;

@@ -553,7 +553,7 @@ public class Level
 				continue;
 			}
 			case "Move Zone":
-				if (enableGiantDamPropellers())
+				if (enableGiantDamPropellers() || levelData.name != "giantdam" && levelData.name != "giantdam_mirrored" )
 				{
 					MoveZone killZone2 = new MoveZone(instanceName, points, (float)instance.properties.moveX, (float)instance.properties.moveY);
 					addGameObject(killZone2);
@@ -941,7 +941,7 @@ public class Level
 	{
 		if (levelData.name == "giantdam" && !levelData.isMirrored)
 		{
-			return gameMode is CTF;
+			return true;
 		}
 		return false;
 	}

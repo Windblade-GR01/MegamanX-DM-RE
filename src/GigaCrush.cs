@@ -20,6 +20,7 @@ public class GigaCrush : Weapon
 	{
 		if (player.character.ownedByLocalPlayer)
 		{
+			ammo = 0;
 			player.character.changeState(new GigaCrushCharState(), forceChange: true);
 		}
 		new GigaCrushEffect(player.character);

@@ -65,7 +65,7 @@ public class Projectile : Actor
 		this.weapon = weapon;
 		if (player?.character != null && player.isX
 		&& player.character.hasOverclock(ArmorP.Arm) && player.hasArmArmor(ArmorId.Xtreme)) {
-			speed *= 1.5f;
+			xtremeSpeedBuff = true;
 		}
 		this.speed = speed;
 		vel = new Point(speed * (float)xDir, 0f);

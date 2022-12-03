@@ -22,6 +22,7 @@ public class MegaCrush : Weapon {
 
 	public override void getProjectile(Point pos, int xDir, Player player, float chargeLevel, ushort netProjId) {
 		if (player.character.ownedByLocalPlayer) {
+			ammo = 0;
 			player.character.changeState(new MegaCrushCharState(), forceChange: true);
 		}
 		new MegaCrushEffect(player.character);
@@ -235,19 +236,15 @@ public class XtremeChargeShot : CharState {
 		if (!fired && character.currentFrame.getBusterOffset().HasValue) {
 			fired = true;
 			if (type == 0) {
-				new Buster3Proj(base.player.weapon, character.getShootPos(), character.getShootXDir(), 2, base.player, base.player.getNextActorNetId(), rpc: true);
+				new Buster3Proj(player.weapon, character.getShootPos(), character.getShootXDir(), 2, base.player, base.player.getNextActorNetId(), rpc: true);
 			}
-			else if (type == 1) {
-				Weapon wp = base.player.weapon;
+			else if (type >= 1) {
+				Weapon wp = player.weapon;
 				if (wp is not Buster) {
 					wp = tempBuster;
+					player.weapon.shootTime = wp.rateOfFire;
 				}
-				if (player.character.hasOverclock(ArmorP.Arm)) {
-					new Buster3Proj(base.player.weapon, character.getShootPos(), character.getShootXDir(), 1, base.player, base.player.getNextActorNetId(), rpc: true);
-				}
-				else {
-					new Buster2Proj(wp, character.getShootPos(), character.getShootXDir(), base.player, base.player.getNextActorNetId(), rpc: true);
-				}
+				new BusterXtr2Proj(wp, character.getShootPos(), character.getShootXDir(), base.player, base.player.getNextActorNetId(), rpc: true);
 			}
 		}
 		if (character.isAnimOver()) {
@@ -258,17 +255,17 @@ public class XtremeChargeShot : CharState {
 	public override void onEnter(CharState oldState) {
 		base.onEnter(oldState);
 		bool air = !character.grounded;
-		if (type == 0 && !air) {
+		if (type == 1 && !air) {
 			character.changeSpriteFromName("x2_shot", resetFrame: true);
 		}
-		if (type == 1 && !air) {
+		if (type != 1 && !air) {
 			character.changeSpriteFromName("x2_shot1", resetFrame: true);
 		}
-		if (type == 0 && air) {
+		if (type == 1 && air) {
 			character.changeSpriteFromName("x2_air_shot", resetFrame: true);
 			landSprite = "x2_shot";
 		}
-		if (type == 1 && air) {
+		if (type != 1 && air) {
 			character.changeSpriteFromName("x2_air_shot2", resetFrame: true);
 			landSprite = "x2_shot2";
 		}
@@ -414,6 +411,19 @@ public class EnemyTracerProj : Projectile {
 			}
 			base.frameSpeed = 1f;
 			time = 0f;
+		}
+	}
+}
+
+public class BusterXtr2Proj : Projectile {
+	public BusterXtr2Proj(Weapon weapon, Point pos, int xDir, Player player, ushort netProjId, bool rpc = false)
+		: base(weapon, pos, xDir, 350, 2, player, "zbuster3", 26, 0, netProjId, player.ownedByLocalPlayer) {
+		fadeSprite = "buster3_fade";
+		reflectable = true;
+		maxTime = 0.5f;
+		projId = (int)NewProjIds.BusterXtr2;
+		if (rpc) {
+			rpcCreate(pos, player, netProjId, xDir);
 		}
 	}
 }

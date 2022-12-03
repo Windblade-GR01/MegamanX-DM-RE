@@ -1123,12 +1123,12 @@ public class GameMode
 		float baseX = hUDHealthPosition.x;
 		float baseY = hUDHealthPosition.y;
 
-		if (player.currentMaverick != null && (isMech || player.isTagTeam()))
+		if (player.currentMaverick != null && (isMech || player.isTagTeam() || Global.level.is1v1()))
 		{
 			health = player.currentMaverick.health;
 			maxHealth = player.currentMaverick.maxHealth;
 			twoLayerHealth = player.currentMaverick.shieldHealth;
-			if (!player.isTagTeam()) {
+			if (player.isPuppeteer() && !Global.level.is1v1()) {
 				baseX = getHUDHealthPosition(position, isHealth: false).x;
 				isMaverick = true;
 			}
@@ -1164,6 +1164,7 @@ public class GameMode
 		}
 		maxHealth /= player.getHealthModifier();
 		health /= player.getHealthModifier();
+		twoLayerHealth /= player.getHealthModifier();
 		baseY += 25f;
 		string healthBaseSprite = spriteName;
 		Global.sprites[healthBaseSprite].drawToHUD(frameIndex, baseX, baseY);
@@ -1290,7 +1291,7 @@ public class GameMode
 			}
 			else if (player.isMainPlayer && player.currentMaverick is ArmoredArmadillo)
 			{
-				renderAmmo(player, baseX, ref baseY, 56, 45, player.currentMaverick.ammo, 4f);
+				renderAmmo(player, baseX, ref baseY, 56, 45, player.currentMaverick.ammo, 8f);
 			}
 			else if (player.isMainPlayer && player.currentMaverick is StingChameleon)
 			{

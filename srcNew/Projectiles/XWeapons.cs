@@ -7,7 +7,7 @@ public class X3SaberProj : Projectile
 	{
 		reflectable = false;
 		destroyOnHit = false;
-		projId = (int)NewProjIds.X3SaberProj;
+		projId = (int)NewProjIds.X3Saber;
 		maxTime = 0.5f;
 		if (rpc)
 		{

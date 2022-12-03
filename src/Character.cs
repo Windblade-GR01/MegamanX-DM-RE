@@ -550,7 +550,7 @@ public class Character : Actor, IDamagable
 
 	public bool[] chipPucrashed = new bool[4];
 
-	public bool stockedCharge;
+	public int stockedCharge = 0;
 
 	public bool stockedXSaber;
 
@@ -1976,7 +1976,7 @@ public class Character : Actor, IDamagable
 				transformAnim = null;
 			}
 		}
-		if (stockedCharge)
+		if (stockedCharge > 0)
 		{
 			addRenderEffect(RenderEffectType.StockedCharge, 0.05f, 0.1f);
 		}
@@ -4085,13 +4085,17 @@ public class Character : Actor, IDamagable
 	public void increaseCharge()
 	{
 		float factor = 1f;
+		if (player.isX && player.hasUltimateArmor())
+		{
+			factor = 1.25f;
+		}
 		if (player.isX && player.hasArmArmor(1))
 		{
 			factor = 1.5f;
 		}
-		if (player.isX && player.hasArmArmor(1))
+		if (player.isX && player.hasArmArmor((int)ArmorId.Xtreme))
 		{
-			factor = 1.3f;
+			factor = 1.25f;
 		}
 		if (player.isX && isHyperX)
 		{
@@ -4120,7 +4124,9 @@ public class Character : Actor, IDamagable
 			stopCharge();
 		}
 		dropFlagProgress = 0f;
-		stockedCharge = false;
+		if (!player.hasArmArmor(ArmorId.Xtreme)) {
+			stockedCharge = 0;
+		}
 		this.flag = flag;
 		stingChargeTime = 0f;
 		if (beeSwarm != null)
@@ -8042,7 +8048,10 @@ public class Character : Actor, IDamagable
 		}
 		if (chargeLevel == 3 && (player.hasArmArmor(2) || player.hasArmArmor((int)ArmorId.Xtreme)))
 		{
-			stockedCharge = true;
+			stockedCharge = 1;
+			if (player.hasArmArmor((int)ArmorId.Xtreme) && hasOverclock(ArmorP.Arm)) {
+				stockedCharge = 2;
+			}
 			if (player.weapon is Buster)
 			{
 				shootTime = (hasUltimateArmorBS.getValue() ? 0.5f : 0.25f);
@@ -8053,10 +8062,12 @@ public class Character : Actor, IDamagable
 			}
 			Global.serverClient?.rpc(RPC.playerToggle, (byte)player.id, 5);
 		}
-		else if (stockedCharge)
+		else if (stockedCharge > 0)
 		{
-			stockedCharge = false;
-			Global.serverClient?.rpc(RPC.playerToggle, (byte)player.id, 6);
+			stockedCharge--;
+			if (stockedCharge <= 0) {
+				Global.serverClient?.rpc(RPC.playerToggle, (byte)player.id, 6);
+			}
 		}
 		if (!player.weapon.isStream && !isHyperX)
 		{

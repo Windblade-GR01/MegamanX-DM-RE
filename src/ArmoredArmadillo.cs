@@ -84,9 +84,9 @@ public class ArmoredArmadillo : Maverick
 					changeState(new ArmoredAGuardState());
 				}
 			}
-			else if (base.input.isPressed("dash", player) && ammo >= 4f)
+			else if (base.input.isPressed("dash", player) && ammo >= 8f)
 			{
-				deductAmmo(4);
+				deductAmmo(8);
 				changeState(new ArmoredARollEnterState());
 			}
 		}

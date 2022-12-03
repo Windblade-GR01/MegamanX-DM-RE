@@ -34,10 +34,10 @@ public class RPCPlayerToggle : RPC
 				player.character?.strikeChainProj?.reverseDir();
 				break;
 			case RPCToggleType.StockCharge:
-				player.character.stockedCharge = true;
+				player.character.stockedCharge = 1;
 				break;
 			case RPCToggleType.UnstockCharge:
-				player.character.stockedCharge = false;
+				player.character.stockedCharge = 0;
 				break;
 			case RPCToggleType.StartRaySplasher:
 				player.character.isShootingRaySplasher = true;

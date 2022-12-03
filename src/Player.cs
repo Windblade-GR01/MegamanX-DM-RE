@@ -1015,7 +1015,7 @@ public class Player
 
 	public int getStartHeartTanks()
 	{
-		if (Global.level.isNon1v1Elimination() && Global.level.gameMode.playingTo < 3)
+		if (Global.level.isNon1v1Elimination() && Global.level.gameMode.playingTo <= 3)
 		{
 			return 8;
 		}
@@ -1129,7 +1129,7 @@ public class Player
 		{
 			return 2;
 		}
-		if (Global.level.isElimination() && Global.level.gameMode.playingTo <= 2)
+		if (Global.level.isElimination() && Global.level.gameMode.playingTo <= 3)
 		{
 			return 2;
 		}
@@ -1203,6 +1203,11 @@ public class Player
 
 	public float getMaxHealth()
 	{
+		if (Global.level.isNon1v1Elimination() && Global.level.gameMode.playingTo <= 3) {
+			return 32 * getHealthModifier();;
+		} else if (Global.level.is1v1()) {
+			return 32 * getHealthModifier();;
+		}
 		if (isVile && isMechPilot() && disguise == null
 			&& !(character != null && character.isVileMK2 && !Global.level.isHyperMatch())
 		) {
