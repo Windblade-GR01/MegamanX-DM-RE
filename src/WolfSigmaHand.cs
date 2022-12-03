@@ -113,7 +113,7 @@ public class WolfSigmaHand : Actor, IDamagable
 		{
 			beamMuzzle2 = null;
 		}
-		if (!ownedByLocalPlayer || !startMoving)
+		if (!ownedByLocalPlayer || !startMoving || owner == null)
 		{
 			return;
 		}
