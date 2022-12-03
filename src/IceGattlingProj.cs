@@ -5,22 +5,23 @@ public class IceGattlingProj : Projectile
 	public float sparkleTime;
 
 	public IceGattlingProj(Weapon weapon, Point pos, int xDir, Player player, Point bulletDir, ushort netProjId)
-		: base(weapon, pos, xDir, 400f, 0.5f, player, "icegattling_proj", 0, 0.1f, netProjId, player.ownedByLocalPlayer)
+		: base(weapon, pos, xDir, 600f, 0.4f, player, "icegattling_proj", 0, 0, netProjId, player.ownedByLocalPlayer)
 	{
-		maxTime = 0.4f;
+		maxTime = 0.28f;
 		reflectable = true;
+		Character character = player.character;
+		if (character != null && character.isWhiteAxl())
+		{
+			//projId = 208;
+			reflectable = false;
+			damager.damage = 0.2f;
+			speed *= 1.5f;
+			maxTime = 0.187f;
+		}
 		vel.x = bulletDir.x * speed;
 		vel.y = bulletDir.y * speed;
 		projId = 206;
 		updateAngle();
-		Character character = player.character;
-		if (character != null && character.isWhiteAxl())
-		{
-			projId = 208;
-			reflectable = false;
-			damager.hitCooldown = 0f;
-			damager.damage = 0.25f;
-		}
 	}
 
 	public void updateAngle()

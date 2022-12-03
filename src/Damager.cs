@@ -440,7 +440,7 @@ public class Damager
 			switch (projId)
 			{
 			case 206:
-				character.addIgFreezeProgress(1f, 2);
+				character.addIgFreezeProgress(0.35f, 2, 0.25f);
 				break;
 			case 207:
 				character.addIgFreezeProgress(2f, 2);

@@ -5286,7 +5286,7 @@ public class Character : Actor, IDamagable
 				if (shootHeld || isAltRev)
 				{
 					isRevving = true;
-					revTime += Global.spf * 2f * (float)(isWhiteAxl() ? 10 : ((!isAltRev) ? 1 : 2));
+					revTime += Global.spf * 2f * (!isAltRev ? 1 : 2);
 					if (revTime > 1f)
 					{
 						revTime = 1f;

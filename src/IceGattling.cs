@@ -8,8 +8,8 @@ public class IceGattling : AxlWeapon
 		: base(altFire)
 	{
 		shootSounds = new List<string> { "iceGattling", "iceGattling", "iceGattling", "gaeaShield" };
-		rateOfFire = 0.085f;
-		ammo = 64;
+		rateOfFire = 0.05f;
+		ammo = 32;
 		index = 126;
 		weaponBarBaseIndex = 37;
 		weaponSlotIndex = 57;
@@ -21,19 +21,19 @@ public class IceGattling : AxlWeapon
 	}
 	public override float whiteAxlAmmoMod()
 	{
-		return 0.5f;
+		return 0.75f;
 	}
 	public override float whiteAxlFireRateMod()
 	{
-		return 1.25f;
+		return 1.5f;
 	}
 	public override float getAmmoUsage(int chargeLevel)
 	{
 		if (chargeLevel == 3)
 		{
-			return 6f;
+			return 4f;
 		}
-		return 1f;
+		return 0.4f;
 	}
 	public override void axlGetProjectile(Weapon weapon, Point bulletPos, int xDir, Player player, float angle, IDamagable target, Character headshotTarget, Point cursorPos, int chargeLevel, ushort netId)
 	{
@@ -43,13 +43,13 @@ public class IceGattling : AxlWeapon
 			Projectile bullet = null;
 			switch (chargeLevel)
 			{
-			case 0:
-				bullet = new IceGattlingProj(weapon, bulletPos, xDir, player, bulletDir, netId);
-				RPC.axlShoot.sendRpc(player.id, bullet.projId, netId, bulletPos, xDir, angle);
-				break;
 			case 3:
 				player.character.gaeaShield = new GaeaShieldProj(weapon, bulletPos, xDir, player, netId, rpc: true);
 				RPC.playSound.sendRpc(shootSounds[3], player.character?.netId);
+				break;
+			default:
+				bullet = new IceGattlingProj(weapon, bulletPos, xDir, player, bulletDir, netId);
+				RPC.axlShoot.sendRpc(player.id, bullet.projId, netId, bulletPos, xDir, angle);
 				break;
 			}
 		}
