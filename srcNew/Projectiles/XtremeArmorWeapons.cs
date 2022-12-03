@@ -358,8 +358,8 @@ public class EnemyTracerProj : Projectile {
 	public static int overclockStacks = 4;
 
 	public EnemyTracerProj(bool overclock ,Weapon weapon, Point pos, int xDir, Player player, ushort netProjId, bool rpc = false)
-		: base(weapon, pos, xDir, 225f, 0f, player, "itemscan_proj", 0, 3f, netProjId, player.ownedByLocalPlayer) {
-		maxTime = 1f;
+		: base(weapon, pos, xDir, 175, 0, player, "itemscan_proj", 0, 3, netProjId, player.ownedByLocalPlayer) {
+		maxTime = 0.75f;
 		destroyOnHit = false;
 		shouldShieldBlock = false;
 		base.frameSpeed = 0f;
@@ -369,6 +369,7 @@ public class EnemyTracerProj : Projectile {
 		if (rpc) {
 			rpcCreate(pos, player, netProjId, xDir);
 		}
+		vel.x = 175 * xDir;
 	}
 
 	public override void update() {

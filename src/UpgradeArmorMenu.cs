@@ -29,7 +29,7 @@ public class UpgradeArmorMenu : IMainMenu
 	private void EquipUpgrade(ArmorP armor) {
 		if (mainPlayer.character == null) { return; }
 		
-		if (xGame == 3 && mainPlayer.hasAllX3Armor() && !mainPlayer.hasChip((int)armor)
+		if (xGame == 3 && Player.getArmorNum(mainPlayer.armorFlag, (int)armor) == 3 && !mainPlayer.hasChip((int)armor)
 		&& (mainPlayer.character.chipPucrashed[(int)armor] || mainPlayer.scrap >= chipPrice())
 		) {
 			mainPlayer.setChipNum((int)armor, remove: false);
@@ -324,6 +324,9 @@ public class UpgradeArmorMenu : IMainMenu
 	public static void upgradeHelmetArmor(Player player, int type)
 	{
 		player.helmetArmorNum = type;
+		if (type == 3 && player?.character != null && player.character.chipPucrashed[(int)ArmorP.Helm]) {
+			player.setChipNum((int)ArmorP.Helm, remove: false);
+		}
 	}
 
 	public void purchaseHelmetArmor(Player player, int type)
@@ -351,6 +354,9 @@ public class UpgradeArmorMenu : IMainMenu
 			player.removeGigaCrush();
 			player.removeMegaCrush();
 		}
+		if (type == 3 && player?.character != null && player.character.chipPucrashed[(int)ArmorP.Body]) {
+			player.setChipNum((int)ArmorP.Body, remove: false);
+		}
 	}
 
 	public void purchaseBodyArmor(Player player, int type)
@@ -373,6 +379,9 @@ public class UpgradeArmorMenu : IMainMenu
 		{
 			player.removeHyperCharge();
 		}
+		if (type == 3 && player?.character != null && player.character.chipPucrashed[(int)ArmorP.Arm]) {
+			player.setChipNum((int)ArmorP.Arm, remove: false);
+		}
 	}
 
 	public void purchaseArmArmor(Player player, int type)
@@ -387,6 +396,9 @@ public class UpgradeArmorMenu : IMainMenu
 	public static void upgradeBootsArmor(Player player, int type)
 	{
 		player.bootsArmorNum = type;
+		if (type == 3 && player?.character != null && player.character.chipPucrashed[(int)ArmorP.Boots]) {
+			player.setChipNum((int)ArmorP.Boots, remove: false);
+		}
 	}
 
 	public static void extraArmorChecks(Player player, int type) {
