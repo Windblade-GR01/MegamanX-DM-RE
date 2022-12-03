@@ -393,7 +393,7 @@ public class Projectile : Actor
 				{
 					if (otherRsc != null)
 					{
-						float decAmount = damager.damage * 2f;
+						float decAmount = damager.damage;
 						otherRsc.decAmmo(decAmount);
 						byte[] bytes = BitConverter.GetBytes(decAmount);
 						Global.serverClient?.rpc(RPC.decShieldAmmo, (byte)otherProj.damager.owner.id, bytes[0], bytes[1], bytes[2], bytes[3]);

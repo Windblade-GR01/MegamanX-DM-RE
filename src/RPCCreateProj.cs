@@ -604,31 +604,18 @@ public class RPCCreateProj : RPC
 	}
 
 	public Projectile extraProj(int projId, Point pos, int xDir, Player player, ushort netID, byte[] extraData) {
-		if (projId == (int)NewProjIds.vileSharpnel) {
-			return new VileSharpnel(pos, extraData[1], extraData[2], player, extraData[0], netID);
-		} else if (projId == (int)NewProjIds.MegaCrush) {
-			return new MegaCrushProj(false, new MegaCrush(), pos, xDir, player, netID);
-		} else if (projId == (int)NewProjIds.MegaCrushOverclock) {
-			return new MegaCrushProj(true, new MegaCrush(), pos, xDir, player, netID);
-		} else if (projId == 1) { // Level 2 buster
-			return new  Buster2Proj(new Buster(), pos, xDir, player, netID);
-		} else if (projId == (int)NewProjIds.EnemyTracer) {
-			return new EnemyTracerProj(false ,new EnemyTracer(), pos, xDir, player, netID);
-		} else if (projId == (int)NewProjIds.EnemyTracerOverclock) {
-			return new EnemyTracerProj(false ,new EnemyTracer(), pos, xDir, player, netID);
-		} else if (projId == (int)NewProjIds.Gadoken) {
-			return new GadokenProj(false , Gadoken.defaultObj, pos, xDir, player, netID);
-		} else if (projId == (int)NewProjIds.GadokenOverclock) {
-			return new GadokenProj(true , Gadoken.defaultObj, pos, xDir, player, netID);
-		} else if (projId == (int)NewProjIds.RideStomp) {
-			return new RideStompProj(pos, xDir, extraData[0], player, netID);
-		} else if (projId == (int)NewProjIds.GatorStomp) {
-			return new GatorStomp(0, GatorStompWeapon.obj, pos, xDir, player, netID);
-		} else if (projId == (int)ProjIds.SparkMStomp) {
-			return new GatorStomp(1, MandrillLandStompWeapon.obj, pos, xDir, player, netID);
-		} else if (projId == (int)ProjIds.FlameMStomp) {
-			return new GatorStomp(2, MammothLandStompWeapon.obj, pos, xDir, player, netID);
+		if (CreateNewProj.functs[projId] == null) {
+			return null;
 		}
-		return null;
+
+		var args = new CreateNewProj.projParameters();
+		args.projId = projId;
+		args.pos = pos;
+		args.xDir = xDir;
+		args.player = player;
+		args.netID = netID;
+		args.extraData = extraData;
+
+		return CreateNewProj.functs[projId](args);
 	}
 }

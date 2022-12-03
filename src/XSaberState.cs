@@ -29,7 +29,7 @@ public class XSaberState : CharState
 			fired = true;
 			if (player.hasGoldenArmor()) {
 				character.playSound("saberShot");
-				new ZSaberProj(new ZSaber(base.player), character.pos.addxy(20 * character.xDir, -20f), character.xDir, base.player, base.player.getNextActorNetId(), rpc: true);
+				new X3SaberProj(new ZSaber(base.player), character.pos.addxy(20 * character.xDir, -20f), character.xDir, base.player, base.player.getNextActorNetId(), rpc: true);
 			}
 		}
 		if (character.isAnimOver())

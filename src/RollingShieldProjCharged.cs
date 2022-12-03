@@ -9,7 +9,7 @@ public class RollingShieldProjCharged : Projectile
 	public float ammoDecCooldown;
 
 	public RollingShieldProjCharged(Weapon weapon, Point pos, int xDir, Player player, ushort netProjId)
-		: base(weapon, pos, xDir, 0f, 1.5f, player, "rolling_shield_charge_flash", 0, 0.30f, netProjId, player.ownedByLocalPlayer)
+		: base(weapon, pos, xDir, 0f, 1f, player, "rolling_shield_charge_flash", 0, 0.45f, netProjId, player.ownedByLocalPlayer)
 	{
 		projId = 13;
 		fadeSprite = "rolling_shield_charge_break";
@@ -52,11 +52,9 @@ public class RollingShieldProjCharged : Projectile
 			rollingShieldSound.play();
 		}
 		changePos(character.getCenterPos());
-		if (ammoDecCooldown > 0f)
-		{
-			ammoDecCooldown += Global.spf;
-			if ((double)ammoDecCooldown > 0.1)
-			{
+		if (ammoDecCooldown > 0f) {
+			ammoDecCooldown -= Global.spf;
+			if (ammoDecCooldown < 0) {
 				ammoDecCooldown = 0f;
 			}
 		}
@@ -65,15 +63,17 @@ public class RollingShieldProjCharged : Projectile
 	public override void onHitDamagable(IDamagable damagable)
 	{
 		base.onHitDamagable(character);
-		decAmmo();
+		if (damagable is not Projectile) {
+			decAmmo();
+		}
 	}
 
-	public void decAmmo(float amount = 0.5f)
+	public void decAmmo(float amount = 1.5f)
 	{
 		if (ammoDecCooldown == 0f)
 		{
-			ammoDecCooldown = Global.spf;
-			damager.owner.weapon.addAmmo(0f - amount, damager.owner);
+			ammoDecCooldown = damager.hitCooldown;
+			damager.owner.weapon.ammo -= amount;
 		}
 	}
 

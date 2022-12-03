@@ -8035,10 +8035,10 @@ public class Character : Actor, IDamagable
 			cl = ((!(player.weapon.ammo < 16f)) ? ((player.weapon.ammo >= 16f && player.weapon.ammo < 24f) ? 1 : ((!(player.weapon.ammo >= 24f) || !(player.weapon.ammo < 32f)) ? 3 : 2)) : 0);
 		}
 		shootRpc(getShootPos(), player.weapon.index, xDir, cl, player.getNextActorNetId(), sendRpc: true);
-		if ((chargeLevel == 3 || player.weapon is HyperBuster) && player.hasAllX3Armor())
+		if ((chargeLevel == 3) && player.hasAllX3Armor())
 		{
 			stockSaber(stockOrUnstock: true);
-			xSaberCooldown = 0.25f;
+			xSaberCooldown = 0.2f;
 		}
 		if (chargeLevel == 3 && (player.hasArmArmor(2) || player.hasArmArmor((int)ArmorId.Xtreme)))
 		{
@@ -8358,6 +8358,9 @@ public class Character : Actor, IDamagable
 		else if (sprite.name.Contains("beam_saber"))
 		{
 			proj = new GenericMeleeProj(new XSaber(player), centerPoint, ProjIds.XSaber, player);
+			if (player.hasGoldenArmor()) {
+				proj.damager.damage = 2;
+			}
 		}
 		else if (sprite.name.Contains("nova_strike"))
 		{
