@@ -7484,7 +7484,7 @@ public class Character : Actor, IDamagable
 
 	public bool canShootSpecialBuster()
 	{
-		if (player.isSpecialBuster() && !(player.weapon is Buster))
+		if (player.isSpecialBuster() && !(player.weapon is Buster) && !player.hasAnyArmor())
 		{
 			return !isInvisibleBS.getValue();
 		}
