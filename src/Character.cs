@@ -7798,7 +7798,10 @@ public class Character : Actor, IDamagable
 			{
 				offCooldown = oldWeapon.shootTime < oldWeapon.rateOfFire * 0.5f && shootTime == 0f;
 			}
-			if (!fgMotion && offCooldown && (shootPressed || (framesSinceLastShootPressed < Global.normalizeFrames(6) && framesSinceLastShootReleased > Global.normalizeFrames(30)) || (shootHeld && player.weapon.isStream)))
+			if (shootPressed && stockedXSaber && xSaberCooldown <= 0f) {
+				shoot(doCharge: false, isRelease: false);
+			}
+			else if (!fgMotion && offCooldown && (shootPressed || (framesSinceLastShootPressed < Global.normalizeFrames(6) && framesSinceLastShootReleased > Global.normalizeFrames(30)) || (shootHeld && player.weapon.isStream)))
 			{
 				shoot(doCharge: false, isRelease: false);
 			}
@@ -7930,8 +7933,13 @@ public class Character : Actor, IDamagable
 	public void shoot(bool doCharge, bool isRelease, bool isSpecialBuster = false)
 	{
 		int chargeLevel = getChargeLevel();
-		if ((!doCharge && chargeLevel == 3) || !player.weapon.canShoot(chargeLevel, player) || player.weapon is AssassinBullet || player.weapon is UndisguiseWeapon)
-		{
+		if (!(stockedXSaber && saberCooldown <= 0) &&
+			((!doCharge && chargeLevel == 3)
+			|| !player.weapon.canShoot(chargeLevel, player)
+			)
+			|| player.weapon is AssassinBullet
+			|| player.weapon is UndisguiseWeapon
+		) {
 			return;
 		}
 		if (player.weapon is HyperBuster hb)
@@ -8027,10 +8035,10 @@ public class Character : Actor, IDamagable
 			cl = ((!(player.weapon.ammo < 16f)) ? ((player.weapon.ammo >= 16f && player.weapon.ammo < 24f) ? 1 : ((!(player.weapon.ammo >= 24f) || !(player.weapon.ammo < 32f)) ? 3 : 2)) : 0);
 		}
 		shootRpc(getShootPos(), player.weapon.index, xDir, cl, player.getNextActorNetId(), sendRpc: true);
-		if (chargeLevel == 3 && player.hasGoldenArmor() && player.weapon is Buster)
+		if ((chargeLevel == 3 || player.weapon is HyperBuster) && player.hasAllX3Armor())
 		{
 			stockSaber(stockOrUnstock: true);
-			xSaberCooldown = 0.66f;
+			xSaberCooldown = 0.25f;
 		}
 		if (chargeLevel == 3 && (player.hasArmArmor(2) || player.hasArmArmor((int)ArmorId.Xtreme)))
 		{

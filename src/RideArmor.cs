@@ -938,6 +938,9 @@ public class RideArmor : Actor, IDamagable
 	{
 		if (isDashing && (raNum != 3 || (!isUnderwater() && !isWading())))
 		{
+			if (xPushVel != 0) {
+				return 1.25f;
+			}
 			if (raNum != 3)
 			{
 				return 2.5f;
