@@ -108,7 +108,7 @@ public enum ProjIds
 	QuakeBlazer,
 	QuakeBlazerFlame,
 	Shippuuga,
-	Gemnu,
+	Genmu,
 	Rakuhouha,
 	Rekkoha,
 	CFlasher,
