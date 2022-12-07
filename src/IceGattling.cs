@@ -21,11 +21,11 @@ public class IceGattling : AxlWeapon
 	}
 	public override float whiteAxlAmmoMod()
 	{
-		return 0.75f;
+		return 0.5f;
 	}
 	public override float whiteAxlFireRateMod()
 	{
-		return 1.5f;
+		return 2f;
 	}
 	public override float getAmmoUsage(int chargeLevel)
 	{

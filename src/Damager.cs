@@ -446,7 +446,7 @@ public class Damager
 				character.addIgFreezeProgress(2f, 2);
 				break;
 			case 208:
-				character.addIgFreezeProgress(4f, 2);
+				character.addIgFreezeProgress(0.117f, 2);
 				break;
 			case 100:
 				character.addIgFreezeProgress(3f, 2);

@@ -12,7 +12,7 @@ public class IceGattlingProj : Projectile
 		Character character = player.character;
 		if (character != null && character.isWhiteAxl())
 		{
-			//projId = 208;
+			projId = 208;
 			reflectable = false;
 			damager.damage = 0.225f;
 			speed *= 1.5f;
