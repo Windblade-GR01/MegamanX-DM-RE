@@ -265,38 +265,160 @@ public class Damager
 			{
 				damage = damagerMessage.damage.Value;
 			}
-			if (projId == 26 && weakness)
+			if (projId == 26 && weakness) //crystal hunter
 			{
 				damage = 4f;
 				weakness = false;
 				flinch = 0;
 				victim?.playSound("hurt");
 			}
-			if (projId == 39 && weakness)
+			if (projId == 39 && weakness) //strike chain
 			{
 				damage *= 2f;
 				weakness = false;
 				flinch = 0;
 				victim?.playSound("hurt");
 			}
-			if (projId == 17 && weakness)
+			if (projId == 17 && weakness) //tornado
 			{
-				damage = 1f;
+				damage = 1.5f;
 				weakness = true;
 				flinch = 26;
 			}
-			if (projId == 47 && weakness)
+			if (projId == 47 && weakness) //acid burst
 			{
-				damage = 1f;
+				damage = 4f;
+				weakness = false;
+				flinch = 26;
+			}
+			if (projId == 65 && weakness) //gravity W
+			{
+				damage = 3f;
 				weakness = true;
 				flinch = 26;
 			}
-			if (projId == 65 && weakness)
+			if (projId == 40 && weakness) // magnet mine
+			{
+				damage = 6f;
+				weakness = false;
+				flinch = 26;
+			}
+			if (projId == 67 && weakness) //frost shield
+			{
+				damage = 5f;
+				weakness = false;
+				flinch = 26;
+			}
+			if (projId == 69 && weakness) //frost shield charged
+			{
+				damage = 5f;
+				weakness = false;
+				flinch = 26;
+			}
+			if (projId == 68 && weakness) //frost shield proj air
+			{
+				damage = 5f;
+				weakness = false;
+				flinch = 26;
+			}
+			if (projId == 62 && weakness) //raysplasher charged
+			{
+				damage = 3f;
+				weakness = false;
+				flinch = 26;
+			}
+			if (projId == 61 && weakness) //raysplasher 
+			{
+				damage = 3f;
+				weakness = false;
+				flinch = 26;
+			}
+			if (projId == 29 && weakness) //bubbles charged
+			{
+				damage = 3f;
+				weakness = false;
+				flinch = 26;
+			}
+			if (projId == 36 && weakness) //sonic slicer 
+			{
+				damage = 3f;
+				weakness = false;
+				flinch = 26;
+			}
+			if (projId == 51 && weakness) //ParasiticBombProj best buff tbh
+			{
+				damage = 4f;
+				weakness = false;
+				flinch = 26;
+			}
+			if (projId == 54 && weakness) //TriadThunderProj
+			{
+				damage = 4f;
+				weakness = false;
+				flinch = 26;
+			}
+			if (projId == 23 && weakness) //shotgun ice proj
+			{
+				damage = 5f;
+				weakness = false;
+				flinch = 26;
+			}
+			if (projId == 25 && weakness) //shotgun ice proj charged
+			{
+				damage = 4f;
+				weakness = false;
+				flinch = 26;
+			}
+			if (projId == 24 && weakness) //shotgun ice sled..
+			{
+				damage *= 2f;
+				weakness = false;
+				flinch = 26;
+			}
+			if (projId == 10 && weakness) //csting proj
+			{
+				damage = 6f;
+				weakness = false;
+				flinch = 26;
+			}
+			if (projId == 12 && weakness) //rolling shield
+			{
+				damage = 5f;
+				weakness = false;
+				flinch = 26;
+			}
+			if (projId == 13 && weakness) //rolling shield charged
+			{
+				damage = 4f;
+				weakness = false;
+				flinch = 26;
+			}
+			if (projId == 21 && weakness) //boomerang
+			{
+				damage = 5f;
+				weakness = false;
+				flinch = 26;
+			}
+			if (projId == 22 && weakness) //b.charged 
+			{
+				damage = 5f;
+				weakness = false;
+				flinch = 26;
+			}
+			if (projId == 70 && weakness) //tfang uncharged
 			{
 				damage = 2f;
-				weakness = true;
+				weakness = false;
 				flinch = 26;
 			}
+			if (projId == 72 && weakness) //tfang charged
+			{
+				damage = 3f;
+				weakness = false;
+				flinch = 26;
+			}
+
+			
 			if (projId == 306 && character != null && character.isCrystalized)
 			{
 				damage *= 2f;

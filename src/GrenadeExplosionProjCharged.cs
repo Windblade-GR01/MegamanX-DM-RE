@@ -7,7 +7,7 @@ public class GrenadeExplosionProjCharged : Projectile
 	public int directHitXDir;
 
 	public GrenadeExplosionProjCharged(Weapon weapon, Point pos, int xDir, Player player, float angle, IDamagable directHit, int directHitXDir, ushort netProjId)
-		: base(weapon, pos, xDir, 0f, 3f, player, "axl_rocket_explosion", 13, 0.25f, netProjId, player.ownedByLocalPlayer)
+		: base(weapon, pos, xDir, 0f, 4f, player, "axl_rocket_explosion", 13, 0.25f, netProjId, player.ownedByLocalPlayer)
 	{
 		base.xDir = xDir;
 		base.angle = angle;
@@ -17,6 +17,11 @@ public class GrenadeExplosionProjCharged : Projectile
 		playSound("rocketExplode");
 		projId = 187;
 		shouldShieldBlock = false;
+
+		if (player.character != null && player.character.isWhiteAxl())
+		{
+			damager.damage = 3f;
+		}
 		if (ownedByLocalPlayer)
 		{
 			rpcCreate(pos, base.owner, netProjId, xDir);
