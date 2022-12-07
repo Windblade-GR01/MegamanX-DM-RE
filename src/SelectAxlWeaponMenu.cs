@@ -277,7 +277,7 @@ public class SelectAxlWeaponMenu : IMainMenu
 					if (canAfford)
 					{
 						Global.level.mainPlayer.axlBulletTypeBought[index] = true;
-						mainPlayer.axlBulletAmmo[index] = mainPlayer.axlBulletDefaultAmmo;
+						mainPlayer.axlBulletAmmo[index] = mainPlayer.axlBulletDefaultAmmo[index];
 						Global.playSound("ching");
 					}
 					else

@@ -422,7 +422,7 @@ public class Hunter : Actor, IDamagable {
 				health -= damage;
 			}
 
-			if (attacker != null && weaponIndex.HasValue) {
+			if (attacker != null && attacker != player && weaponIndex.HasValue) {
 				damageHistory.Add(new DamageEvent(attacker, weaponIndex.Value, projId, envKillOnly: false, Global.time));
 			}
 

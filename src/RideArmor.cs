@@ -273,8 +273,9 @@ public class RideArmor : Actor, IDamagable
 				removeRenderEffect(RenderEffectType.Hit);
 			}
 			selfDestructTime += Global.spf;
-			if (selfDestructTime >= 10f)
+			if (selfDestructTime >= 10f && health > 0)
 			{
+				rideDeathAward(null);
 				explode();
 				return;
 			}
@@ -594,6 +595,9 @@ public class RideArmor : Actor, IDamagable
 	public override void onCollision(CollideData other)
 	{
 		base.onCollision(other);
+		if (ownedByLocalPlayer && other.gameObject is MoveZone moveZone) {
+			xPushVel = moveZone.moveVel.x;
+		}
 		if (isExploding || enterCooldown > 0f || !canBeEntered() || !(other.collider.actor is Character chr) || !(chr.charState is Fall fallState) || !(MathF.Abs(chr.pos.x - pos.x) < 10f) || !chr.canEnterRideArmor())
 		{
 			return;
@@ -740,7 +744,7 @@ public class RideArmor : Actor, IDamagable
 			health -= damage;
 		}
 
-		if (owner != null && weaponIndex.HasValue) {
+		if (owner != null && owner != character?.player && weaponIndex.HasValue) {
 			damageHistory.Add(new DamageEvent(owner, weaponIndex.Value, projId, envKillOnly: false, Global.time));
 		}
 
@@ -757,24 +761,28 @@ public class RideArmor : Actor, IDamagable
 
 			if (ownedByLocalPlayer) {
 				// Award scrap to the killer.
-				int? assisterProjId = null;
-				int? assisterWeaponId = null;
-				Player killer = null;
-				Player assister = null;
-				getKillerAndAssister(
-					ref killer, ref assister, ref weaponIndex,
-					ref assisterProjId, ref assisterWeaponId
-				);
-				byte scrapReward = 2;
-				if (!isPilotRide || (character != null && character.isLastStand)) {
-					scrapReward = 3;
-				}
-				creditRideKill(scrapReward, player, killer, assister, weaponIndex);
-				RPC.creditKillOther.sendRpc(0, 0, scrapReward, player, killer, assister, weaponIndex);
+				rideDeathAward(weaponIndex);
 			}
 
 			explode();
 		}
+	}
+
+	public void rideDeathAward(int? weaponIndex) {
+		int? assisterProjId = null;
+		int? assisterWeaponId = null;
+		Player killer = null;
+		Player assister = null;
+		getKillerAndAssister(
+			ref killer, ref assister, ref weaponIndex,
+			ref assisterProjId, ref assisterWeaponId
+		);
+		byte scrapReward = 1;
+		if (!isPilotRide || (character != null && character.isLastStand)) {
+			scrapReward = 2;
+		}
+		creditRideKill(scrapReward, player, killer, assister, weaponIndex);
+		RPC.creditKillOther.sendRpc(0, 0, scrapReward, player, killer, assister, weaponIndex);
 	}
 
 	// ------------------------------------------------
@@ -785,8 +793,9 @@ public class RideArmor : Actor, IDamagable
 	) {
 		if (killer != null && killer != victim) {
 			killer.addAssist();
-			killer.halfKills += 0.75m;
+			killer.halfKills += 0.34m;
 			if (killer.halfKills >= 1) {
+				killer.halfKills = 0.0m;
 				killer.addKill();
 				killer.halfKills -= 1;
 				if (Global.level.gameMode is TeamDeathMatch && Global.isHost) {
@@ -803,8 +812,9 @@ public class RideArmor : Actor, IDamagable
 		}
 		if (assister != null && assister != victim) {
 			assister.addAssist();
-			assister.halfKills += 0.75m;
+			assister.halfKills += 0.34m;
 			if (assister.halfKills >= 1) {
+				assister.halfKills += 0m;
 				assister.addKill();
 				assister.halfKills -= 1;
 			}
@@ -819,6 +829,7 @@ public class RideArmor : Actor, IDamagable
 	{
 		if (ownedByLocalPlayer && !isExploding)
 		{
+			health = 0;
 			isExploding = true;
 			sprite.frameSpeed = 0f;
 			Point centerPos = pos.addxy(0f, -30f);
@@ -938,7 +949,7 @@ public class RideArmor : Actor, IDamagable
 	{
 		if (isDashing && (raNum != 3 || (!isUnderwater() && !isWading())))
 		{
-			if (xPushVel != 0) {
+			if (xFlinchPushVel != 0) {
 				return 1.25f;
 			}
 			if (raNum != 3)
@@ -952,7 +963,7 @@ public class RideArmor : Actor, IDamagable
 
 	public float getRunSpeed()
 	{
-		if (xPushVel != 0) {
+		if (xFlinchPushVel != 0) {
 			return 15f;
 		}
 		float runSpeed = 60f;

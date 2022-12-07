@@ -32,8 +32,9 @@ public class NecroBurstProj : Projectile
 			{
 				Actor actor = item as Actor;
 				IDamagable damagable = item as IDamagable;
+
 				bool isHurtSelf = (item as Character)?.player == damager.owner;
-				if (actor == null || damagable == null || (!isHurtSelf && !damagable.canBeDamaged(damager.owner.alliance, damager.owner.id, null)))
+				if (actor == null || damagable == null || isHurtSelf || !damagable.canBeDamaged(damager.owner.alliance, damager.owner.id, null))
 				{
 					continue;
 				}

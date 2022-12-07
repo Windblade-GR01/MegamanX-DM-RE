@@ -13,7 +13,7 @@ public class MettaurCrashProj : Projectile
 		vel.x = bulletDir.x * speed;
 		vel.y = bulletDir.y * speed;
 		maxTime = 0.3f;
-		reflectable = false;
+		reflectable = true;
 		destroyOnHit = false;
 		if (sendRpc)
 		{

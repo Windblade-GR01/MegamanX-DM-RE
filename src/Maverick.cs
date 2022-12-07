@@ -368,6 +368,10 @@ public class Maverick : Actor, IDamagable
 	public override void onCollision(CollideData other)
 	{
 		base.onCollision(other);
+		if (ownedByLocalPlayer && other.gameObject is MoveZone moveZone) {
+			xPushVel = moveZone.moveVel.x;
+		}
+
 		if (other.gameObject is KillZone killZone && (killZone.killInvuln || !(this is StingChameleon sc) || !sc.isInvisible) && !(state is MEnter) && !(state is MExit))
 		{
 			applyDamage(null, null, 2000f, null);
@@ -769,7 +773,7 @@ public class Maverick : Actor, IDamagable
 			health -= damage;
 		}
 
-		if (owner != null && weaponIndex.HasValue)
+		if (owner != null && owner != player && weaponIndex.HasValue)
 		{
 			damageHistory.Add(new DamageEvent(owner, weaponIndex.Value, projId, envKillOnly: false, Global.time));
 		}
@@ -1078,6 +1082,9 @@ public class Maverick : Actor, IDamagable
 
 	public virtual float getRunSpeed()
 	{
+		if (xFlinchPushVel != 0) {
+			return 15f;
+		}
 		return 100f;
 	}
 

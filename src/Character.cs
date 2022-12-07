@@ -3893,7 +3893,7 @@ public class Character : Actor, IDamagable
 				player.sigmaAmmo = Helpers.clampMax(player.sigmaAmmo + gigaAmmoToAdd, player.sigmaMaxAmmo);
 			}
 		}
-		if (attacker != null && weaponIndex.HasValue)
+		if (attacker != null && attacker != player && weaponIndex.HasValue)
 		{
 			damageHistory.Add(new DamageEvent(attacker, weaponIndex.Value, projId, envKillOnly: false, Global.time));
 		}
@@ -3990,8 +3990,9 @@ public class Character : Actor, IDamagable
 			assister.addKill();
 			assister.awardScrap(getScrapModifier());
 		}
-		bool isSuicide = (killer == null || killer == player) && !player.isHunters;
-		player.addDeath(isSuicide);
+		//bool isSuicide = (killer == null || killer == player) && !player.isHunters;
+		player.addDeath(false);
+		/*
 		if (isSuicide && Global.isHost && Global.level.gameMode is TeamDeathMatch)
 		{
 			if (player.alliance == 1)
@@ -4012,6 +4013,7 @@ public class Character : Actor, IDamagable
 			}
 			Global.level.gameMode.syncTeamScores();
 		}
+		*/
 		Global.level.gameMode.addKillFeedEntry(new KillFeedEntry(killer, assister, player, weaponIndex));
 		if (killer != null && killer.ownedByLocalPlayer && killer.copyShotDamageEvents.Any((CopyShotDamageEvent c) => c.character == this))
 		{

@@ -80,9 +80,9 @@ public class Player
 
 	public int[] axlBulletAmmo = new int[7];
 
-	public int[] axlBulletAmmoPerShot = {1, 1, 5, 2, 1, 1, 1};
+	public int[] axlBulletAmmoPerShot = {1, 1, 5, 2, 1, 1, 2};
 
-	public int axlBulletDefaultAmmo = 96;
+	public int[] axlBulletDefaultAmmo = {96, 96, 96, 96, 96, 96, 144};
 
 	public int lastDNACoreIndex;
 
@@ -223,7 +223,7 @@ public class Player
 
 	public int deaths;
 
-	public decimal halfKills = 0.25m;
+	public decimal halfKills = 0;
 
 	public ushort curMaxNetId;
 
@@ -1104,7 +1104,7 @@ public class Player
 		maxHealth = getMaxHealth();
 		health = maxHealth;
 		shieldHealth = getShieldlMaxHealth();
-		aiArmorPath = new List<int> { 1, 2, 3 }.GetRandomItem();
+		aiArmorPath = new List<int> { 1, 2, 3, 14 }.GetRandomItem();
 		aiArmorUpgradeOrder = new List<int> { 0, 1, 2, 3 }.Shuffle();
 		this.serverPlayer = serverPlayer;
 		if (ownedByLocalPlayer && !isAI)

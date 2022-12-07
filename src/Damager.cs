@@ -599,13 +599,13 @@ public class Damager
 			if (flinch > 0 && rideArmor.ownedByLocalPlayer && owner != null) {
 				tempPush = 240f * ((float)flinch / 26f);
 			}
-			if (tempPush > System.Math.Abs(rideArmor.xPushVel)) {
+			if (tempPush > System.Math.Abs(rideArmor.xFlinchPushVel)) {
 				float pushDirection = -victim.xDir;
 				if (owner != null && owner.character != null) {
 					if (victim.pos.x > owner.character.pos.x) pushDirection = 1;
 					if (victim.pos.x < owner.character.pos.x) pushDirection = -1;
 				}
-				rideArmor.xPushVel = pushDirection * tempPush;
+				rideArmor.xFlinchPushVel = pushDirection * tempPush;
 			}
 			if (projId == 177)// || projId == 180)
 			{
@@ -748,15 +748,25 @@ public class Damager
 
 	public static bool isArmorPiercing(int? projId)
 	{
-		if (!projId.HasValue)
-		{
+		if (!projId.HasValue) {
 			return false;
 		}
-		if (projId != 194 && projId != 182 && projId != 183 && projId != 165 && projId != 80 && projId != 236 && projId != 136 && projId != 98 && projId != 99 && projId != 109 && projId != 50)
-		{
-			return projId == 176;
+		if (projId == (int)ProjIds.SpiralMagnum //194
+			|| projId == (int)ProjIds.AssassinBullet //182
+			|| projId == (int)ProjIds.AssassinBulletQuick //183
+			|| projId == (int)ProjIds.VileMK2Grab //165
+			|| projId == (int)ProjIds.UPGrab //80
+			|| projId == (int)ProjIds.LaunchODrain //236
+			|| projId == (int)ProjIds.DistanceNeedler //136
+			|| projId == (int)ProjIds.Raijingeki //98
+			|| projId == (int)ProjIds.Raijingeki2 //99
+			|| projId == (int)ProjIds.CFlasher //109
+			|| projId == (int)ProjIds.SpeedBurnerCharged //50
+			|| projId == (int)ProjIds.MetteurCrash //176
+		) {
+			return true;
 		}
-		return true;
+		return false;
 	}
 
 	public static bool isElectric(int? projId)

@@ -111,7 +111,7 @@ public class RideArmorState
 			return;
 		}
 		RAJump raJump = rideArmor.rideArmorState as RAJump;
-		if (rideArmor.gravityWellModifier > 0f && (raJump == null || !raJump.isLeapFrog))
+		if (character?.ai != null && (rideArmor.gravityWellModifier > 0f && (raJump == null || !raJump.isLeapFrog)))
 		{
 			if (!player.input.isHeld("jump", player) && rideArmor.vel.y < 0f)
 			{
@@ -171,7 +171,15 @@ public class RideArmorState
 		{
 			return;
 		}
-		if (player.input.isPressed("jump", player))
+		if (rideArmor.ownedByLocalPlayer && rideArmor.character != null
+			&& rideArmor.character.player.isAI && !rideArmor.isAttacking()
+			&& Global.level.getTriggerList(rideArmor, 0f, 0f, null, typeof(JumpZone)).Count > 0
+		) {
+			rideArmor.playSound("rideArmorJump");
+			rideArmor.vel.y = 0f - rideArmor.getJumpPower();
+			rideArmor.changeState(new RAJump());
+		}
+		else if (player.input.isPressed("jump", player))
 		{
 			if (rideArmor.raNum != 3)
 			{

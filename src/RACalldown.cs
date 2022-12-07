@@ -49,6 +49,7 @@ public class RACalldown : RideArmorState
 		rideArmor.vel = Point.zero;
 		rideArmor.xIceVel = 0f;
 		rideArmor.xPushVel = 0f;
+		rideArmor.xFlinchPushVel = 0f;
 		rideArmor.useGravity = false;
 		origYPos = rideArmor.pos.y;
 		if (rideArmor.character != null)

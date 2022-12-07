@@ -40,6 +40,7 @@ public class RACalldownMK2 : RideArmorState {
 		rideArmor.vel = Point.zero;
 		rideArmor.xIceVel = 0f;
 		rideArmor.xPushVel = 0f;
+		rideArmor.xFlinchPushVel = 0f;
 		rideArmor.useGravity = false;
 		originalPos = rideArmor.pos;
 		summonPos = rideArmor.pos;

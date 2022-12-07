@@ -51,8 +51,9 @@ public class VileLaser : Weapon
 		else if (type == 1)
 		{
 			NecroBurstAttack.shoot(character);
-			if (character.charState is InRideArmor inRideArmor)
+			if (character.charState is InRideArmor inRideArmor && inRideArmor.isHiding)
 			{
+				character.rideArmor.rideDeathAward(null);
 				character.rideArmor.explode(inRideArmor.isHiding);
 			}
 		}

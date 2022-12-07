@@ -31,6 +31,8 @@ public class Actor : GameObject
 
 	public float xPushVel;
 
+	public float xFlinchPushVel;
+
 	public float xIceVel;
 
 	public float xSwingVel;
@@ -824,6 +826,15 @@ public class Actor : GameObject
 			{
 				xPushVel = 0f;
 			}
+
+			// Heavy Flinch Push
+			float pushDecay = 5;
+			if (Math.Abs(xFlinchPushVel) > pushDecay) {
+				xFlinchPushVel = Helpers.lerp(xFlinchPushVel, 0f, Global.spf * pushDecay);
+			} else if (xFlinchPushVel != 0f) {
+				xFlinchPushVel = 0f;
+			}
+
 			if (Math.Abs(xSwingVel) > 0f)
 			{
 				if (chr != null)
@@ -878,9 +889,8 @@ public class Actor : GameObject
 					}
 				}
 			}
-			if (!grounded)
-			{
-				xIceVel = 0f;
+			if (!grounded && xIceVel != 0f) {
+				xIceVel = 0;
 			}
 			if (xIceVel != 0f)
 			{
@@ -898,22 +908,26 @@ public class Actor : GameObject
 					}
 				}
 			}
+			float tempIceVel = xIceVel;
+			if (!grounded) {
+				tempIceVel = 0;
+			}
 			if (this is Character)
 			{
-				move(vel.addxy(xIceVel + xPushVel + xSwingVel, 0f), useDeltaTime: true, pushIncline: false, useIce: false);
+				move(vel.addxy(tempIceVel + xFlinchPushVel + xPushVel + xSwingVel, 0f), useDeltaTime: true, pushIncline: false, useIce: false);
 			}
 			else if (this is RideArmor rideArmor) {
-				float pushVal = xPushVel;
+				float pushVal = xFlinchPushVel;
 				if (rideArmor.raNum == 4) {
 					pushVal *= 0.625f;
 				}
-				move(vel.addxy(xIceVel + pushVal + xSwingVel, 0f), useDeltaTime: true, pushIncline: true, useIce: false);
+				move(vel.addxy(tempIceVel + pushVal + xPushVel + xSwingVel, 0f), useDeltaTime: true, pushIncline: true, useIce: false);
 			} else if (!isStatic)
 			{
 				if (xtremeSpeedBuff) {
-					move(vel.addxy((vel.x*0.345f) + xIceVel + xPushVel + xSwingVel, 0), useDeltaTime: true, pushIncline: true, useIce: false);
+					move(vel.addxy((vel.x*0.345f) + tempIceVel + xFlinchPushVel + xPushVel + xSwingVel, 0), useDeltaTime: true, pushIncline: true, useIce: false);
 				} else {
-					move(vel.addxy(xIceVel + xPushVel + xSwingVel, 0f), useDeltaTime: true, pushIncline: true, useIce: false);
+					move(vel.addxy(tempIceVel + xFlinchPushVel + xPushVel + xSwingVel, 0f), useDeltaTime: true, pushIncline: true, useIce: false);
 				}
 			}
 			float yMod = ((!reversedGravity) ? 1 : (-1));
@@ -1053,11 +1067,11 @@ public class Actor : GameObject
 				registerCollision(trigger);
 			}
 		}
-		for (int i = damageHistory.Count - 1; i >= 0; i--)
-		{
-			if (Global.time - damageHistory[i].time > 15f)
-			{
+
+		for (int i = 0; i < damageHistory.Count - 1; i++) {
+			if (Global.time - damageHistory[i].time > 15f && (damageHistory.Count > 1 || Global.level.isTraining())) {
 				damageHistory.RemoveAt(i);
+				i--;
 			}
 		}
 	}
@@ -2190,8 +2204,8 @@ public class Actor : GameObject
 
 	public void stopMoving()
 	{
-		xIceVel = 0f;
-		xPushVel = 0f;
+		//xIceVel = 0f;
+		//xPushVel = 0f;
 		xSwingVel = 0f;
 		vel.x = 0f;
 		vel.y = 0f;

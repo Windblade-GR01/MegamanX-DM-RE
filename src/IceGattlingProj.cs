@@ -5,7 +5,7 @@ public class IceGattlingProj : Projectile
 	public float sparkleTime;
 
 	public IceGattlingProj(Weapon weapon, Point pos, int xDir, Player player, Point bulletDir, ushort netProjId)
-		: base(weapon, pos, xDir, 600f, 0.4f, player, "icegattling_proj", 0, 0, netProjId, player.ownedByLocalPlayer)
+		: base(weapon, pos, xDir, 600f, 0.45f, player, "icegattling_proj", 0, 0, netProjId, player.ownedByLocalPlayer)
 	{
 		maxTime = 0.28f;
 		reflectable = true;
@@ -14,7 +14,7 @@ public class IceGattlingProj : Projectile
 		{
 			//projId = 208;
 			reflectable = false;
-			damager.damage = 0.2f;
+			damager.damage = 0.225f;
 			speed *= 1.5f;
 			maxTime = 0.187f;
 		}

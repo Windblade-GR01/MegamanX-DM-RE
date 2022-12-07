@@ -12,7 +12,7 @@ public class AncientGunProj : Projectile
 		base.angle = bulletDir.angle;
 		vel.x = bulletDir.x * speed;
 		vel.y = bulletDir.y * speed;
-		maxTime = 0.3f;
+		maxTime = 0.22f;
 		destroyOnHit = false;
 		if (sendRpc)
 		{
