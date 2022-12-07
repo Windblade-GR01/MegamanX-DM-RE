@@ -30,8 +30,8 @@ public class OverdriveOstrich : Maverick
 	public OverdriveOstrich(Player player, Point pos, Point destPos, int xDir, ushort? netId, bool ownedByLocalPlayer, bool sendRpc = false)
 		: base(player, pos, destPos, xDir, netId, ownedByLocalPlayer)
 	{
-		stateCooldowns.Add(typeof(OverdriveOShootState), new MaverickStateCooldown(isGlobal: true, startOnEnter: false, 1.5f));
-		stateCooldowns.Add(typeof(OverdriveOShoot2State), new MaverickStateCooldown(isGlobal: true, startOnEnter: false, 2.2f));
+		stateCooldowns.Add(typeof(OverdriveOShootState), new MaverickStateCooldown(isGlobal: false, startOnEnter: false, 1.5f));
+		stateCooldowns.Add(typeof(OverdriveOShoot2State), new MaverickStateCooldown(isGlobal: true, startOnEnter: false, 2.5f));
 		weapon = getWeapon();
 		awardWeaponId = WeaponIds.SonicSlicer;
 		weakWeaponId = WeaponIds.CrystalHunter;
@@ -162,7 +162,7 @@ public class OverdriveOstrich : Maverick
 	{
 		if (sprite.name.Contains("skip"))
 		{
-			return new GenericMeleeProj(weapon, centerPoint, ProjIds.OverdriveOMelee, player, 3f, 26, 1f);
+			return new GenericMeleeProj(weapon, centerPoint, ProjIds.OverdriveOMelee, player, 2f, 13, 1f);
 		}
 		if (sprite.name.EndsWith("_run") && MathF.Abs(deltaPos.x) >= damageSpeed * Global.spf)
 		{

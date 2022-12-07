@@ -11,6 +11,7 @@ public class SonicSlicerProj : Projectile
 	{
 		maxTime = 1.25f;
 		this.type = type;
+		destroyOnHit = false;
 		base.collider.wallOnly = true;
 		projId = 36;
 		twin = Global.sprites["sonicslicer_twin"].clone();

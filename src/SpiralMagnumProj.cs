@@ -32,7 +32,7 @@ public class SpiralMagnumProj : Projectile
 	private bool playedSoundOnce;
 
 	public SpiralMagnumProj(Weapon weapon, Point pos, float jumpDist, int type, Player player, Point bulletDir, IDamagable target, Character headshotChar, ushort netProjId)
-		: base(weapon, pos, 1, 1000f, 2f, player, "spiralmagnum_proj", 0, 0.5f, netProjId, player.ownedByLocalPlayer)
+		: base(weapon, pos, 1, 1000f, 1.5f, player, "spiralmagnum_proj", 0, 0.5f, netProjId, player.ownedByLocalPlayer)
 	{
 		destroyOnHit = false;
 		this.target = target;

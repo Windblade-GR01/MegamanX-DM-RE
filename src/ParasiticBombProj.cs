@@ -5,7 +5,7 @@ public class ParasiticBombProj : Projectile
 	public Character host;
 
 	public ParasiticBombProj(Weapon weapon, Point pos, int xDir, Player player, ushort netProjId, bool rpc = false)
-		: base(weapon, pos, xDir, 200f, 0f, player, "parasitebomb", 0, 0f, netProjId, player.ownedByLocalPlayer)
+		: base(weapon, pos, xDir, 200f, 0f, player, "parasitebomb", 0, 1.25f, netProjId, player.ownedByLocalPlayer)
 	{
 		base.weapon = weapon;
 		maxTime = 0.6f;
