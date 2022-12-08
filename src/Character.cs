@@ -7085,7 +7085,7 @@ public class Character : Actor, IDamagable
 					applyDamage(null, null, 0.75f, null);
 					if (vileStartRideArmor != null) {
 						releaseRideSharpnel();
-						vileStartRideArmor.applyDamage(null, null, 1, null);
+						vileStartRideArmor.applyDamage(null, null, 1, (int)NewProjIds.SelfDmg);
 					}
 				} else {
 					applyDamage(null, null, 0.5f, null);
