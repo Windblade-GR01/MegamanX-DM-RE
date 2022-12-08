@@ -1682,13 +1682,13 @@ public class GameMode
 			int iconId = 112;
 			float currentMoveAmmo = mainPlayer.character.fgMoveAmmo;
 			bool canUse = mainPlayer.character.hadoukenCooldownTime <= 0;
-			float cooldown = Helpers.progress(mainPlayer.character.fgMoveAmmo, 8f);
+			float cooldown = Helpers.progress(currentMoveAmmo, 8f);
 
 			if (mainPlayer.character.hasShoryukenEquipped()) {
 				iconId = 113;
 				canUse = mainPlayer.character.shoryukenCooldownTime <= 0;
 				currentMoveAmmo = mainPlayer.character.fgMove2Ammo;
-				cooldown = Helpers.progress(mainPlayer.character.fgMove2Ammo, 16f);
+				cooldown = Helpers.progress(currentMoveAmmo, 16f);
 			}
 			Global.sprites["hud_weapon_icon"].drawToHUD(iconId, x4, y4);
 
