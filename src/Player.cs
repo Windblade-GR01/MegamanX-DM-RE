@@ -1208,7 +1208,7 @@ public class Player
 		} else if (Global.level.is1v1()) {
 			return 32 * getHealthModifier();;
 		}
-		if (isVile && isMechPilot() && disguise == null
+		if (isVile && isPilotVile() && disguise == null
 			&& !(character != null && character.isVileMK2 && !Global.level.isHyperMatch())
 		) {
 			return 12f * getHealthModifier();
@@ -2385,7 +2385,7 @@ public class Player
 		{
 			weapons.Add(new MechMenuWeapon());
 		}
-		if (isMechPilot() && character.vileStartRideArmor != null) {
+		if (isPilotVile() && character.vileStartRideArmor != null) {
 			character.vileStartRideArmor.isPilotRide = false;
 			character.vileStartRideArmor.setMaxHealth();
 			character.vileStartRideArmor.health += 4; 
@@ -3341,7 +3341,7 @@ public class Player
 		return false;
 	}
 
-	public bool isMechPilot() {
+	public bool isPilotVile() {
 		if (loadout?.vileLoadout != null)
 		{
 			return loadout.vileLoadout.core == 1;

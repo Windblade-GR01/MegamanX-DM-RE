@@ -159,7 +159,7 @@ public class UpgradeMenu : IMainMenu
 						mainPlayer.shieldHealth += mainPlayer.getShieldlHealth();
 					}
 					if (mainPlayer.isVile
-						&& mainPlayer.isMechPilot() && mainPlayer.character?.vileStartRideArmor != null
+						&& mainPlayer.isPilotVile() && mainPlayer.character?.vileStartRideArmor != null
 						&& mainPlayer.character.vileStartRideArmor.health > 0)
 					{
 						mainPlayer.character.vileStartRideArmor.goliathHealth += mainPlayer.getShieldlHealth();

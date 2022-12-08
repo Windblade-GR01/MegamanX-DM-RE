@@ -131,7 +131,7 @@ public class RideArmor : Actor, IDamagable
 			if (netOwner.disguise != null) { maxHealth = 16; }
 		}
 		
-		if (!maxHPSet && netOwner != null && netOwner.isMechPilot() && netOwner?.disguise == null) {
+		if (!maxHPSet && netOwner != null && netOwner.isPilotVile() && netOwner?.disguise == null) {
 			goliathHealth = netOwner.getShieldlMaxHealth();
 		}
 		if (!maxHPSet && raNum == 4) {

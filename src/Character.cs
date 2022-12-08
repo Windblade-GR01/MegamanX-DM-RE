@@ -804,7 +804,7 @@ public class Character : Actor, IDamagable
 		muzzleFlash = new Anim(default(Point), "axl_pistol_flash", xDir, null, destroyOnEnd: false);
 		muzzleFlash.visible = false;
 		// Vile Ride code:
-		if (player.isVile && ownedByLocalPlayer && player.isMechPilot() && vileStartRideArmor == null) {
+		if (player.isVile && ownedByLocalPlayer && player.isPilotVile() && vileStartRideArmor == null) {
 			rideArmor = new RideArmor(
 				player, pos, player.loadout.vileLoadout.ride,
 				0, player.getNextActorNetId(),
@@ -1099,7 +1099,7 @@ public class Character : Actor, IDamagable
 			player.igShader?.SetUniform("igFreezeProgress", igFreezeProgress / 4f);
 			shaders.Add(player.igShader);
 		}
-		else if (player.isVile && isFrozenCastleActiveBS.getValue() && !isLastStand)
+		else if (player.isVile && isFrozenCastleActiveBS.getValue() && !isLastStand && !player.isPilotVile())
 		{
 			shaders.Add(player.frozenCastleShader);
 		}
@@ -1458,7 +1458,7 @@ public class Character : Actor, IDamagable
 				runSpeed = 125f;
 			}
 		}
-		if (player.isVile && player.speedDevil && !player.isMechPilot() && !isLastStand)
+		if (player.isVile && player.speedDevil && !player.isPilotVile() && !isLastStand)
 		{
 			runSpeed = 110f;
 		}
@@ -3052,7 +3052,7 @@ public class Character : Actor, IDamagable
 		{
 			removeRenderEffect(RenderEffectType.Trail);
 		}
-		if (player.isVile && ((isSpeedDevilActiveBS.getValue() && !player.isMechPilot()) || isLastStand))
+		if (player.isVile && ((isSpeedDevilActiveBS.getValue() && !player.isPilotVile()) || isLastStand))
 		{
 			addRenderEffect(RenderEffectType.SpeedDevilTrail);
 		}
@@ -4103,9 +4103,11 @@ public class Character : Actor, IDamagable
 		{
 			factor = 2f;
 		}
-		if (player.isVile && isLastStand)
-		{
-			factor = 2f;
+		if (player.isVile) {
+			factor = 1.25f;
+			if (isLastStand) {
+				factor = 2f;
+			}
 		}
 		chargeTime += Global.spf * factor;
 	}
@@ -7004,8 +7006,10 @@ public class Character : Actor, IDamagable
 		return 3;
 	}
 
-	public bool hasFrozenCastleBarrier()
-	{
+	public bool hasFrozenCastleBarrier() {
+		if (player.isPilotVile()) {
+			return isVileMK2;
+		}
 		return player.frozenCastle;
 	}
 
@@ -7081,7 +7085,7 @@ public class Character : Actor, IDamagable
 			if (lastStandDamageCooldown > lastStandTimer) {
 				lastStandDamageCooldown = -lastStandTimer;
 				releaseSharpnel(0, 1);
-				if(player.isMechPilot()) {
+				if(player.isPilotVile()) {
 					applyDamage(null, null, 0.75f, null);
 					if (vileStartRideArmor != null) {
 						releaseRideSharpnel();
@@ -7242,7 +7246,7 @@ public class Character : Actor, IDamagable
 				}
 				else if (charState is Jump || charState is Fall)
 				{
-					if (!player.input.isHeld("down", player) || player.isMechPilot())
+					if (!player.input.isHeld("down", player) || player.isPilotVile())
 					{
 						player.vileBallWeapon.vileShoot(this);
 					}
@@ -7253,7 +7257,7 @@ public class Character : Actor, IDamagable
 				}
 				else if (charState is Idle || charState is Dash || charState is Run || charState is RocketPunchAttack)
 				{
-					if (player.isMechPilot())
+					if (player.isPilotVile())
 					{
 						player.vileMissileWeapon.vileShoot(this);
 					}
