@@ -1069,7 +1069,7 @@ public class Actor : GameObject
 		}
 
 		for (int i = 0; i < damageHistory.Count - 1; i++) {
-			if (Global.time - damageHistory[i].time > 15f && (damageHistory.Count > 1 || Global.level.isTraining())) {
+			if (Global.time - damageHistory[i].time > 15f && damageHistory.Count > 1) {
 				damageHistory.RemoveAt(i);
 				i--;
 			}
@@ -1130,12 +1130,11 @@ public class Actor : GameObject
 				if (!damageHistory[j].envKillOnly || !weaponIndex.HasValue)
 				{
 					DamageEvent lastAttacker = damageHistory[j];
-					if (!(Global.time - lastAttacker.time > 10f))
-					{
-						killer = lastAttacker.attacker;
+					killer = lastAttacker.attacker;
+					if (!weaponIndex.HasValue) {
 						weaponIndex = lastAttacker.weapon;
-						break;
 					}
+					break;
 				}
 			}
 		}

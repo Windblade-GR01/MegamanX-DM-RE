@@ -37,24 +37,21 @@ public class VileLaser : Weapon
 
 	public override void vileShoot(Character character)
 	{
-		if (!(character.charState is InRideArmor) && character.grounded)
-		{
-			if (type == 1)
-			{
+		if (character.charState is not InRideArmor) {
+			if (type == 1) {
 				character.changeState(new NecroBurstAttack(), forceChange: true);
-			}
-			else
-			{
+			} else {
 				character.changeState(new RisingSpecterState(), forceChange: true);
 			}
-		}
-		else if (type == 1)
-		{
-			NecroBurstAttack.shoot(character);
-			if (character.charState is InRideArmor inRideArmor && inRideArmor.isHiding)
-			{
-				character.rideArmor.rideDeathAward(null);
-				character.rideArmor.explode(inRideArmor.isHiding);
+		} else if (character.charState is InRideArmor raState) {
+			if (type == 1) {
+				NecroBurstAttack.shoot(character);
+				if (raState.isHiding) {
+					character.rideArmor.rideDeathAward(null);
+					character.rideArmor.explode(raState.isHiding);
+				}
+			} else if (!raState.isHiding) {
+				RisingSpecterState.shoot(character, true);
 			}
 		}
 	}

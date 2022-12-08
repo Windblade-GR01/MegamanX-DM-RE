@@ -17,7 +17,7 @@ public class RisingSpecterState : CharState
 		if (!shot)
 		{
 			shot = true;
-			shoot(character);
+			shoot(character, false);
 		}
 		if (stateTime > 0.5f)
 		{
@@ -25,11 +25,11 @@ public class RisingSpecterState : CharState
 		}
 	}
 
-	public void shoot(Character character)
+	public static void shoot(Character character, bool inRide)
 	{
-		Point poi = character.getCenterPos();
+		Point poi = character.pos.addxy(15 * character.xDir, -10f);
 		int xDir = character.getShootXDir();
-		if (!character.sprite.getCurrentFrame().POIs.IsNullOrEmpty())
+		if (!inRide && !character.sprite.getCurrentFrame().POIs.IsNullOrEmpty())
 		{
 			poi = character.sprite.getCurrentFrame().POIs[0];
 			poi.x *= xDir;

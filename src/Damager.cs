@@ -873,7 +873,8 @@ public class Damager
 		if (!projId.HasValue) {
 			return false;
 		}
-		if (projId == (int)ProjIds.SpiralMagnum //194
+		if (projId == (int)NewProjIds.SelfDmg
+			|| projId == (int)ProjIds.SpiralMagnum //194
 			|| projId == (int)ProjIds.AssassinBullet //182
 			|| projId == (int)ProjIds.AssassinBulletQuick //183
 			|| projId == (int)ProjIds.VileMK2Grab //165
@@ -1004,9 +1005,22 @@ public class Damager
 
 	public static bool unassistable(int? projId)
 	{
-		if (projId != 317 && projId != 17 && projId != 204 && projId != 205 && projId != 210 && projId != 211 && projId != 212 && projId != 22 && projId != 164 && projId != 163 && projId != 70 && projId != 71 && projId != 65 && projId != 33)
-		{
-			return projId == 136;
+		if (projId != (int)ProjIds.Burn //317
+			&& projId != (int)ProjIds.Tornado //17
+			&& projId != (int)ProjIds.VoltTornado // 204
+			&& projId != (int)ProjIds.VoltTornadoHyper // 205
+			&& projId != (int)ProjIds.FlameBurner // 210
+			&& projId != (int)ProjIds.FlameBurner2 // 211
+			&& projId != (int)ProjIds.FlameBurnerHyper // 212
+			&& projId != (int)ProjIds.BoomerangCharged // 22
+			&& projId != (int)ProjIds.Napalm2Flame // 164
+			&& projId != (int)ProjIds.Napalm2Wall // 163
+			&& projId != (int)ProjIds.TunnelFang // 70
+			&& projId != (int)ProjIds.TunnelFang2 // 71
+			&& projId != (int)ProjIds.GravityWell // 65
+			&& projId != (int)ProjIds.SpinWheel // 33
+		) {
+			return false;
 		}
 		return true;
 	}

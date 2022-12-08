@@ -2,6 +2,8 @@ namespace MMXOnline;
 
 public class VulcanProj : Projectile
 {
+	public int hitRemaining = 2;
+
 	public VulcanProj(Vulcan weapon, Point pos, int xDir, Player player, ushort netProjId, bool rpc = false)
 		: base(weapon, pos, xDir, (weapon.type == 1) ? 600 : 500, 1f, player, weapon.projSprite, 0, 0f, netProjId, player.ownedByLocalPlayer)
 	{
@@ -49,6 +51,13 @@ public class VulcanProj : Projectile
 		if (rpc)
 		{
 			rpcCreate(pos, player, netProjId, xDir);
+		}
+	}
+
+	public override void onHitDamagable(IDamagable damagable) {
+		base.onHitDamagable(damagable);
+		if (projId == (int)ProjIds.DistanceNeedler && ownedByLocalPlayer) {
+			damager.damage = 1;
 		}
 	}
 

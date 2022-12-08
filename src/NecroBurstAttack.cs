@@ -11,6 +11,9 @@ public class NecroBurstAttack : CharState
 
 	public override void update()
 	{
+		if (!character.grounded) {
+			airCode();
+		}
 		base.update();
 		if (!shot)
 		{
@@ -34,17 +37,19 @@ public class NecroBurstAttack : CharState
 		}
 		if (character.tryUseVileAmmo(character.player.vileLaserWeapon.getAmmoUsage(0)))
 		{
-			if (character.ownedByLocalPlayer
-				&& !(character.charState is InRideArmor inRideArmor && inRideArmor.isHiding)
-			) {
-				character.player.health -= 6;
-				if (character.player.health <= 0) {
-					character.player.health = 0;
-					character.applyDamage(null, (int)WeaponIds.NecroBurst, 1, null);
-				}
-			}
 			new NecroBurstProj(new VileLaser(VileLaserType.NecroBurst), poi, character.xDir, character.player, character.player.getNextActorNetId(), rpc: true);
 			character.playSound("necroburst", forcePlay: false, sendRpc: true);
+
+			if (!(character.charState is InRideArmor inRideArmor && inRideArmor.isHiding)) {
+				float selfDmg = 6;
+				if (character.player.health < 7) {
+					selfDmg = 5;
+				}
+				character.applyDamage(
+					character.player, 75,
+					selfDmg, (int)NewProjIds.SelfDmg
+				);
+			}
 		}
 	}
 }
