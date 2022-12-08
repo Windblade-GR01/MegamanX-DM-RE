@@ -7172,7 +7172,7 @@ public class Character : Actor, IDamagable
 		Helpers.decrementTime(ref mechBusterCooldown);
 		if (!(player.weapon is AssassinBullet))
 		{
-			if (player.input.isHeld("special1", player) && !(charState is Die) && invulnTime == 0f && flag == null && player.vileAmmo >= player.vileLaserWeapon.getAmmoUsage(0))
+			if (player.input.isHeld("special1", player) && !(charState is Die) && invulnTime == 0f && flag == null)
 			{
 				increaseCharge();
 			}
