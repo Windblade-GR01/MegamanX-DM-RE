@@ -425,7 +425,7 @@ public class Damager
 			}
 
 			if (character != null && damage > 0 && damagable != owner) {
-				if (projId == (int)ProjIds.Shoryuken || projId == (int)ProjIds.Hadouken) {
+				if (projId == (int)ProjIds.Shoryuken || projId == (int)ProjIds.Hadouken || projId == (int)ProjIds.Genmu) {
 					damage = (float)Math.Floor((decimal)character.player.maxHealth * 0.625m);
 				}
 
@@ -449,7 +449,7 @@ public class Damager
 				maverick.subTankCooldown = Maverick.subTankCooldownMax;
 			}
 			if (rideArmor != null && damage > 0 && damagable != owner) {
-				if (projId == (int)ProjIds.Shoryuken || projId == (int)ProjIds.Hadouken) {
+				if (projId == (int)ProjIds.Shoryuken || projId == (int)ProjIds.Hadouken|| projId == (int)ProjIds.Genmu) {
 					damage = (float)Math.Floor((decimal)rideArmor.maxHealth * 0.625m);
 				}
 
