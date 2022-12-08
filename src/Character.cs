@@ -31,7 +31,9 @@ public class Character : Actor, IDamagable
 
 	public const float charge4Time = 4.25f;
 
-	public float fgMoveAmmo = 32f;
+	public float fgMoveAmmo = 8f;
+	
+	public float fgMove2Ammo = 8f;
 
 	public Point? sigmaHeadGroundCamCenterPos;
 
@@ -4510,9 +4512,9 @@ public class Character : Actor, IDamagable
 		&& shoryukenCooldownTime == 0)
 		{
 			if (hasShoryukenEquipped()) {
-				return fgMoveAmmo >= 12;
+				return fgMove2Ammo >= 8;
 			}
-			return fgMoveAmmo >= 16;
+			return fgMoveAmmo >= 8;
 		}
 		return false;
 	}
@@ -7505,12 +7507,16 @@ public class Character : Actor, IDamagable
 
 	public void updateX()
 	{
-		if (hasFgMoveEquipped())
-		{
-			fgMoveAmmo += Global.spf * 2;
-			if (fgMoveAmmo > 32f)
-			{
-				fgMoveAmmo = 32f;
+		if (hasHadoukenEquipped()) {
+			fgMoveAmmo += Global.spf;
+			if (fgMoveAmmo > 8f) {
+				fgMoveAmmo = 8f;
+			}
+		}
+		if (hasShoryukenEquipped()) {
+			fgMove2Ammo += Global.spf;
+			if (fgMove2Ammo > 16f) {
+				fgMove2Ammo = 16f;
 			}
 		}
 		Helpers.decrementTime(ref xSaberCooldown);

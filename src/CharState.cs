@@ -266,27 +266,29 @@ public class CharState
 					character.changeState(new GadokenState(), true);
 				}
 				if (player.isX && character.hasHadoukenEquipped() && character.canUseFgMove() && usedQCF) {
-					character.fgMoveAmmo -= 16f;
+					character.fgMoveAmmo -= 8f;
 					if (character.fgMoveAmmo < 0) { character.fgMoveAmmo = 0; }
 					character.changeState(new Hadouken(), forceChange: true);
 				}
 				else if (player.isX && character.hasShoryukenEquipped() && character.canUseFgMove() && usedDP) {
-					character.fgMoveAmmo -= 12f;
-					if (character.fgMoveAmmo < 0) { character.fgMoveAmmo = 0; }
+					character.fgMove2Ammo -= 8f;
+					if (character.fgMove2Ammo < 0) { character.fgMove2Ammo = 0; }
 					character.changeState(new Shoryuken(character.isUnderwater()), forceChange: true);
 				}
 			} else {
 				if (usedDP && character.shoryukenCooldownTime == 0f
-					&& player.hasAllArmor(ArmorId.Xtreme) && !character.isInvisibleBS.getValue()
+				&& player.hasAllArmor(ArmorId.Xtreme) && !character.isInvisibleBS.getValue()
 				) {
 					character.changeState(new KoryukenState(), true);
-				} else if (usedQCF && character.hadoukenCooldownTime == 0f
-					&& player.hasAllArmor(ArmorId.Xtreme) && !character.isInvisibleBS.getValue()
+				}
+				else if (usedQCF && character.hadoukenCooldownTime == 0f
+				&& player.hasAllArmor(ArmorId.Xtreme) && !character.isInvisibleBS.getValue()
 				) {
 					character.changeState(new GadokenState(), true);
-				} 	else if (player.isX && character.hasShoryukenEquipped() && character.canUseFgMove() && usedDP) {
-					character.fgMoveAmmo -= 11f;
-					if (character.fgMoveAmmo < 0) { character.fgMoveAmmo = 0; }
+				}
+				if (player.isX && character.hasShoryukenEquipped() && character.canUseFgMove() && usedDP) {
+					character.fgMove2Ammo -= 8f;
+					if (character.fgMove2Ammo < 0) { character.fgMove2Ammo = 0; }
 					character.changeState(new Shoryuken(character.isUnderwater()), forceChange: true);
 				}
 			}
