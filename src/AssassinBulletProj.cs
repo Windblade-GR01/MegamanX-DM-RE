@@ -25,7 +25,7 @@ public class AssassinBulletProj : Projectile
 	public const float range = 150f;
 
 	public AssassinBulletProj(Weapon weapon, Point pos, Point hitPos, int xDir, Player player, IDamagable target, Character headshotChar, ushort netProjId)
-		: base(weapon, pos, xDir, 12, 8f, player, "assassin_bullet_proj", 26, 0.5f, netProjId, player.ownedByLocalPlayer)
+		: base(weapon, pos, xDir, 1000, 6, player, "assassin_bullet_proj", 26, 0.5f, netProjId, player.ownedByLocalPlayer)
 	{
 		this.target = target;
 		Point bulletDir = pos.directionToNorm(hitPos);
@@ -70,7 +70,7 @@ public class AssassinBulletProj : Projectile
 
 	public void applyDamage(IDamagable damagable, bool weakness)
 	{
-		float overrideDamage = 8;
+		float overrideDamage = 6;
 		if (weapon is AssassinBullet && weakness)
 		{
 			overrideDamage = 12;
