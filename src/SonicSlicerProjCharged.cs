@@ -10,7 +10,7 @@ public class SonicSlicerProjCharged : Projectile
 		: base(weapon, pos, 1, 300f, 4f, player, "sonicslicer_charged", 26, 0.5f, netProjId, player.ownedByLocalPlayer)
 	{
 		fadeSprite = "sonicslicer_charged_fade";
-		maxTime = 1.25f;
+		maxTime = 1f;
 		projId = 38;
 		destroyOnHit = true;
 		if (num == 0)

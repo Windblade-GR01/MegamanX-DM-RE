@@ -14,7 +14,6 @@ public class Tornado : Weapon
 		weaknessIndex = 2;
 		shootSounds = new List<string> { "tornado", "tornado", "tornado", "buster3" };
 		rateOfFire = 2f;
-		switchCooldown = 0.5f;
 	}
 
 	public override float getAmmoUsage(int chargeLevel)

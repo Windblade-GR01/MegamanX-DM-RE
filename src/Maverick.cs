@@ -939,7 +939,7 @@ public class Maverick : Actor, IDamagable
 			}
 			return true;
 		}
-		if ((weaponId == WeaponIds.RollingShield || projId == ProjIds.ArmoredARoll) && this is LaunchOctopus)
+		if ((weaponId == WeaponIds.RollingShield || projId == ProjIds.ArmoredARoll || projId == ProjIds.ArmoredAProj || projId == ProjIds.ArmoredAChargeRelease ) && this is LaunchOctopus)
 		{
 			return true;
 		}

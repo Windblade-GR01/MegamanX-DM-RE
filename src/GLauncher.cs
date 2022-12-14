@@ -13,7 +13,6 @@ public class GLauncher : AxlWeapon
 		weaponBarIndex = weaponBarBaseIndex;
 		weaponSlotIndex = 29;
 		killFeedIndex = 29;
-		switchCooldown = 0.1f;
 		rateOfFire = 0.75f;
 		sprite = "axl_arm_glauncher";
 		flashSprite = "axl_pistol_flash_charged";

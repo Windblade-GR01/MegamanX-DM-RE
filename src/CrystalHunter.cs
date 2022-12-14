@@ -8,7 +8,7 @@ public class CrystalHunter : Weapon
 	public CrystalHunter()
 	{
 		shootSounds = new List<string> { "crystalHunter", "crystalHunter", "crystalHunter", "crystalHunterCharged" };
-		rateOfFire = 1.75f;
+		rateOfFire = 1.25f;
 		index = 9;
 		weaponBarBaseIndex = 9;
 		weaponBarIndex = weaponBarBaseIndex;

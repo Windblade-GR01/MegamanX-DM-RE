@@ -13,9 +13,9 @@ public class ShingetsurinProj : Projectile
 		projId = 114;
 		ZBuster2Proj.hyorogaCode(this, player);
 		Character character = player.character;
-		if (character != null && character.isAwakenedZero())
+		if (character.isAwakenedZero()) //WHY IS NOT WORKINGGGGGG AAAAAAAAAAA
 		{
-			reflectable = true;
+			 reflectable = true;
 		}
 		if (rpc)
 		{
