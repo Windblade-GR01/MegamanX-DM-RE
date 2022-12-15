@@ -8,7 +8,7 @@ public class FSplasherWeapon : Weapon
 		index = 65;
 		killFeedIndex = 109;
 		type = 1;
-		displayName = "F-Splasher";
+		displayName = "Hisuishou";
 		description = new string[2] { "An aerial dash attack forward.", "Also provides a good speed boost." };
 	}
 

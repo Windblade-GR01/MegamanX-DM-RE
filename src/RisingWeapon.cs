@@ -10,7 +10,7 @@ public class RisingWeapon : Weapon
 		weaponBarBaseIndex = 41;
 		killFeedIndex = 83;
 		type = 2;
-		displayName = "Rising";
+		displayName = "Tenretsujin";
 		description = new string[2] { "A fast, element-neutral uppercut.", "Can be used in the air to gain height." };
 	}
 }

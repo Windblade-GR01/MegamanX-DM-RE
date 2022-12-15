@@ -13,7 +13,7 @@ public class CFlasher : Weapon
 		killFeedIndex = 81;
 		weaponSlotIndex = 64;
 		type = 1;
-		displayName = "C-Flasher";
+		displayName = "Messenkou";
 		description = new string[2] { "A less damaging blast that can pierce enemies.", "Energy cost: 8" };
 	}
 

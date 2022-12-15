@@ -10,7 +10,7 @@ public class QuakeBlazerWeapon : Weapon
 		weaponBarBaseIndex = 38;
 		killFeedIndex = 82;
 		type = 2;
-		displayName = "Quake Blazer";
+		displayName = "Danchien";
 		description = new string[2] { "A dive attack that can burn enemies", "and knock them downwards." };
 	}
 }

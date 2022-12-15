@@ -8,8 +8,8 @@ public class TBreakerWeapon : Weapon
 		index = 82;
 		killFeedIndex = 107;
 		type = 2;
-		displayName = "T-Breaker";
-		description = new string[1] { "A mighty hammer that can shatter barriers." };
+		displayName = "Dairettsui";
+		description = new string[1] { "A mighty hammer technique that can shatter barriers." };
 	}
 
 	public override void attack(Character character)

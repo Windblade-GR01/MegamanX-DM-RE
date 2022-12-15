@@ -10,7 +10,7 @@ public class EBladeWeapon : Weapon
 		weaponBarBaseIndex = 41;
 		killFeedIndex = 36;
 		type = 1;
-		displayName = "E-Blade";
+		displayName = "Denjin";
 		description = new string[2] { "An electrical uppercut that flinches enemies", "and can hit multiple times." };
 	}
 }

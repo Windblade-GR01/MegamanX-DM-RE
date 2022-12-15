@@ -13,7 +13,7 @@ public class RekkohaWeapon : Weapon
 		killFeedIndex = 38;
 		weaponSlotIndex = 63;
 		type = 2;
-		displayName = "Rekkoha";
+		displayName = "Rekkouha";
 		description = new string[2] { "Summon down pillars of light energy.", "Energy cost: 32" };
 	}
 
