@@ -357,35 +357,17 @@ public class Damager
 				weakness = false;
 				flinch = 26;
 			}
-			if (projId == 23 && weakness) //shotgun ice proj
+			if (projId == 24 && weakness) //shotgun ice sled..
 			{
-				damage = 5f;
+				damage *= 3f;
 				weakness = false;
 				flinch = 26;
 			}
 			if (projId == 25 && weakness) //shotgun ice proj charged
 			{
-				damage = 4f;
+				flinch = 0;
+				damage = 2f;
 				weakness = false;
-				flinch = 26;
-			}
-			if (projId == 24 && weakness) //shotgun ice sled..
-			{
-				damage *= 2f;
-				weakness = false;
-				flinch = 26;
-			}
-			if (projId == 10 && weakness) //csting proj
-			{
-				damage = 6f;
-				weakness = false;
-				flinch = 26;
-			}
-			if (projId == 12 && weakness) //rolling shield
-			{
-				damage = 5f;
-				weakness = false;
-				flinch = 26;
 			}
 			if (projId == 13 && weakness) //rolling shield charged
 			{
@@ -393,15 +375,9 @@ public class Damager
 				weakness = false;
 				flinch = 26;
 			}
-			if (projId == 21 && weakness) //boomerang
-			{
-				damage = 5f;
-				weakness = false;
-				flinch = 26;
-			}
 			if (projId == 22 && weakness) //b.charged 
 			{
-				damage = 5f;
+				damage = 4f;
 				weakness = false;
 				flinch = 26;
 			}
@@ -438,7 +414,7 @@ public class Damager
 				}
 			}
 			if (maverick != null && damage > 0 && damagable != owner) {
-				if (projId == (int)ProjIds.Shoryuken || projId == (int)ProjIds.Hadouken) {
+				if (projId == (int)ProjIds.Hadouken || projId == (int)ProjIds.Shoryuken ) {
 					damage = (float)Math.Floor((decimal)maverick.maxHealth * 0.625m);
 				}
 
@@ -449,7 +425,7 @@ public class Damager
 				maverick.subTankCooldown = Maverick.subTankCooldownMax;
 			}
 			if (rideArmor != null && damage > 0 && damagable != owner) {
-				if (projId == (int)ProjIds.Shoryuken || projId == (int)ProjIds.Hadouken) {
+				if (projId == (int)ProjIds.Hadouken || projId == (int)ProjIds.Shoryuken ) {
 					damage = (float)Math.Floor((decimal)rideArmor.maxHealth * 0.625m);
 				}
 
@@ -886,6 +862,7 @@ public class Damager
 			|| projId == (int)ProjIds.CFlasher //109
 			|| projId == (int)ProjIds.SpeedBurnerCharged //50
 			|| projId == (int)ProjIds.MetteurCrash //176
+			|| projId == (int)ProjIds.EBlade //96 
 		) {
 			return true;
 		}
@@ -1019,6 +996,8 @@ public class Damager
 			&& projId != (int)ProjIds.TunnelFang2 // 71
 			&& projId != (int)ProjIds.GravityWell // 65
 			&& projId != (int)ProjIds.SpinWheel // 33
+			&& projId != (int)ProjIds.Shingetsurin // 114
+			&& projId == (int)ProjIds.AwakenedAura //115
 		) {
 			return false;
 		}

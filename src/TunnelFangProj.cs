@@ -13,7 +13,7 @@ public class TunnelFangProj : Projectile
 	private float sparksCooldown;
 
 	public TunnelFangProj(Weapon weapon, Point pos, int xDir, int type, Player player, ushort netProjId, bool rpc = false)
-		: base(weapon, pos, xDir, 100f, 0.5f, player, "tunnelfang_proj", 0, 0.5f, netProjId, player.ownedByLocalPlayer)
+		: base(weapon, pos, xDir, 100f, 1f, player, "tunnelfang_proj", 0, 0.5f, netProjId, player.ownedByLocalPlayer)
 	{
 		maxTime = 1.25f;
 		projId = 70;
