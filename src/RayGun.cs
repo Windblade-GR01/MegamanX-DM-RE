@@ -46,7 +46,7 @@ public class RayGun : AxlWeapon
 			{
 				return 0.25f;
 			}
-			return 1f;
+			return 0.3f;
 		}
 		return 0.5f;
 	}

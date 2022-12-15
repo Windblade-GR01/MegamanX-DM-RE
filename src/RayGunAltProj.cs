@@ -54,13 +54,13 @@ public class RayGunAltProj : Projectile
 		{
 			return 1;
 		}
-		if (chargeTime >= 1.5f && chargeTime < 3f)
+		if (chargeTime >= 1.5f && chargeTime < 3.5f)
 		{
 			return 1;
 		}
-		if (chargeTime >= 3f)
+		if (chargeTime >= 3.5f)
 		{
-			return 1;
+			return 2;
 		}
 		return 0;
 	}
