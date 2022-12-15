@@ -39,8 +39,8 @@ public class VileCannon : Weapon
 		}
 		if (vileCannonType == VileCannonType.LongshotGizmo)
 		{
-			rateOfFire = 0.15f;
-			vileAmmoUsage = 7f;
+			rateOfFire = 0.005f;
+			vileAmmoUsage = 3f;
 			displayName = "Longshot Gizmo";
 			projSprite = "vile_mk2_lg_proj";
 			fadeSprite = "vile_mk2_lg_proj_fade";
@@ -105,7 +105,7 @@ public class VileCannon : Weapon
 		if (isLongshotGizmo)
 		{
 			character.longshotGizmoCount++;
-			if (character.longshotGizmoCount >= 5 || player.vileAmmo <= 3f)
+			if (character.longshotGizmoCount >= 5)
 			{
 				character.longshotGizmoCount = 0;
 				character.isShootingLongshotGizmo = false;
