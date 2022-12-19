@@ -8,7 +8,11 @@ public class NovaStrike : Weapon
 
 	public NovaStrike(Player player)
 	{
-		damager = new Damager(player, 4f, 26, 0.5f);
+		damager = new Damager(player, 2f, 0, 0.5f);
+		if (player?.character != null && player.character.trailActive == true) {
+			damager.damage = 4f;
+			damager.flinch = 26;
+		}
 		rateOfFire = 1.5f;
 		index = 33;
 		weaponBarBaseIndex = 42;
@@ -16,29 +20,30 @@ public class NovaStrike : Weapon
 		weaponSlotIndex = 95;
 		killFeedIndex = 104;
 		ammo = 16f;
+		maxAmmo = 32f;
 	}
 
 	public override void getProjectile(Point pos, int xDir, Player player, float chargeLevel, ushort netProjId)
 	{
 		if (player.character.ownedByLocalPlayer)
 		{
-			player.character.changeState(new NovaStrikeState(), forceChange: true);
+			int novaPower = 1;
+			if (ammo >= 28) { novaPower = 2; }
+			if (ammo < 16) {novaPower = 0; }
+			player.character.changeState(new NovaStrikeState(novaPower), forceChange: true);
 		}
 	}
 
 	public override float getAmmoUsage(int chargeLevel)
 	{
-		if (Global.level == null) { return 16f; }
-		if (Global.level.isHyper1v1()) {
-			return 0f;
-		} else if (Global.level.isHyperDM()) {
-			return 8f;
+		if (ammo >= 16) {
+			return 16;
 		}
-		return 16f;
+		return 0;
 	}
 
 	public override bool canShoot(int chargeLevel, Player player)
 	{
-		return ammo >= (player.hasChip(3) ? 8f : 16f);
+		return true;
 	}
 }

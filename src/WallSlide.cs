@@ -65,7 +65,7 @@ public class WallSlide : CharState
 					base.player.character.changeState(new Fall());
 				}
 			}
-			character.move(new Point(0f, 100f));
+			character.move(new Point(0f, 100f * character.getYMod()));
 		}
 		dustTime += Global.spf;
 		if ((double)stateTime > 0.2 && (double)dustTime > 0.1)

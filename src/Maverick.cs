@@ -370,6 +370,7 @@ public class Maverick : Actor, IDamagable
 		base.onCollision(other);
 		if (ownedByLocalPlayer && other.gameObject is MoveZone moveZone) {
 			xPushVel = moveZone.moveVel.x;
+			yPushVel = moveZone.moveVel.y;
 		}
 
 		if (other.gameObject is KillZone killZone && (killZone.killInvuln || !(this is StingChameleon sc) || !sc.isInvisible) && !(state is MEnter) && !(state is MExit))

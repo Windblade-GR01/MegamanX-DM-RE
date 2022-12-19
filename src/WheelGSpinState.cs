@@ -62,7 +62,7 @@ public class WheelGSpinState : MaverickState
 	public override void onEnter(MaverickState oldState)
 	{
 		base.onEnter(oldState);
-		maverick.stopMoving();
+		maverick.stopMovingWeak();
 		canLandCustom = false;
 	}
 

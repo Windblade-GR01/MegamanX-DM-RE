@@ -1331,6 +1331,11 @@ public class Player
 
 	public bool isCrouchHeld()
 	{
+		string crouchKey = "down";
+		if (character != null && character.reversedGravity) {
+			crouchKey = "up";
+		}
+
 		if (isControllingPuppet())
 		{
 			return true;
@@ -1341,7 +1346,7 @@ public class Player
 		}
 		if (!isAxl || Options.main.axlAimMode == 2)
 		{
-			return input.isHeld("down", this);
+			return input.isHeld(crouchKey, this);
 		}
 		if (input.isHeld("axlcrouch2", this))
 		{
@@ -1349,17 +1354,17 @@ public class Player
 		}
 		if (Options.main.axlSeparateAimDownAndCrouch)
 		{
-			return input.isHeld("down", this);
+			return input.isHeld(crouchKey, this);
 		}
 		if (Options.main.axlAimMode == 1)
 		{
-			if (input.isHeld("down", this))
+			if (input.isHeld(crouchKey, this))
 			{
 				return !input.isHeld("aimangledown", this);
 			}
 			return false;
 		}
-		if (input.isHeld("down", this))
+		if (input.isHeld(crouchKey, this))
 		{
 			return !input.isHeld("aimdown", this);
 		}

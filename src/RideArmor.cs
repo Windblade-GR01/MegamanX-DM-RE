@@ -597,6 +597,7 @@ public class RideArmor : Actor, IDamagable
 		base.onCollision(other);
 		if (ownedByLocalPlayer && other.gameObject is MoveZone moveZone) {
 			xPushVel = moveZone.moveVel.x;
+			yPushVel = moveZone.moveVel.y;
 		}
 		if (isExploding || enterCooldown > 0f || !canBeEntered() || !(other.collider.actor is Character chr) || !(chr.charState is Fall fallState) || !(MathF.Abs(chr.pos.x - pos.x) < 10f) || !chr.canEnterRideArmor())
 		{

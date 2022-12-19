@@ -6,12 +6,23 @@ public class NovaStrikeState : CharState
 
 	private int upOrDown;
 
-	public NovaStrikeState()
+	private int powerLevel;
+	
+	private float speedMultiplier = 1f;
+
+	public NovaStrikeState(int powerLevel)
 		: base("nova_strike_start", "", "", "")
 	{
-		superArmor = true;
-		immuneToWind = true;
-		invincible = true;
+		this.powerLevel = powerLevel;
+		if (powerLevel == 0) {
+			speedMultiplier = 0.4f;
+		}
+
+		if (powerLevel >= 2) {
+			superArmor = true;
+			immuneToWind = true;
+			invincible = true;
+		}
 	}
 
 	public override void update()
@@ -40,9 +51,18 @@ public class NovaStrikeState : CharState
 				}
 				character.playSound("speedBurnerCharged", forcePlay: false, sendRpc: true);
 				character.changeSpriteFromName(sprite, resetFrame: true);
+				if (powerLevel >= 2) {
+					character.trailActive = true;
+				}
 			}
 		}
-		else if (!character.tryMove(new Point(character.xDir * 350 * leftOrRight, 350 * upOrDown), out hit))
+		else if (!character.tryMove(
+			new Point(
+				character.xDir * 350 * leftOrRight * speedMultiplier,
+				350 * upOrDown * speedMultiplier
+			),
+			out hit
+		))
 		{
 			base.player.character.changeState(new Idle(), forceChange: true);
 		}
@@ -50,7 +70,7 @@ public class NovaStrikeState : CharState
 		{
 			base.player.character.changeState(new Idle(), forceChange: true);
 		}
-		else if (stateTime > 0.6f)
+		else if (stateTime > 0.6f/speedMultiplier)
 		{
 			base.player.character.changeState(new Idle(), forceChange: true);
 		}
@@ -69,5 +89,6 @@ public class NovaStrikeState : CharState
 		base.onExit(newState);
 		base.player.character.yDir = 1;
 		base.player.character.useGravity = true;
+		character.trailActive = false;
 	}
 }

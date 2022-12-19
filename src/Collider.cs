@@ -32,7 +32,7 @@ public class Collider
 			if (actor != null)
 			{
 				Rect rect = _shape.getRect();
-				offset = actor.sprite.getAlignOffsetHelper(rect, this.offset, actor.xDir, actor.yDir);
+				offset = actor.sprite.getAlignOffsetHelper(rect, this.offset, actor.xDir, actor.yDir); 
 				offset.x += actor.pos.x;
 				offset.y += actor.pos.y;
 			}

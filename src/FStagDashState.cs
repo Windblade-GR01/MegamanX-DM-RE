@@ -44,7 +44,7 @@ public class FStagDashState : MaverickState
 	public override void onEnter(MaverickState oldState)
 	{
 		base.onEnter(oldState);
-		maverick.stopMoving();
+		maverick.stopMovingWeak();
 		proj = new FStagDashProj(maverick.weapon, maverick.getFirstPOIOrDefault("fire_dash"), maverick.xDir, 0, base.player, base.player.getNextActorNetId(), rpc: true);
 	}
 

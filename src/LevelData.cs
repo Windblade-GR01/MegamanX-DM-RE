@@ -160,7 +160,7 @@ public class LevelData
 		}
 		else
 		{
-			maxPlayers = 10;
+			maxPlayers = 20;
 			supportedGameModesSet.Add("deathmatch");
 			supportedGameModesSet.Add("team deathmatch");
 		}
@@ -279,7 +279,7 @@ public class LevelData
 			{
 				throw new Exception("Display name too long.");
 			}
-			if (maxPlayers > 10)
+			if (maxPlayers > 20)
 			{
 				throw new Exception("Max Players too high.");
 			}

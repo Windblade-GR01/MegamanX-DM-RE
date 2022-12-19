@@ -227,20 +227,12 @@ public class Options
 
 	public string getSpecialAirAttack()
 	{
-		if (swapAirAttacks)
-		{
-			return "zero_attack_air";
-		}
 		return "zero_attack_air2";
 	}
 
 	public string getAirAttack()
 	{
-		if (!swapAirAttacks)
-		{
-			return "attack_air";
-		}
-		return "attack_air2";
+		return "attack_air";
 	}
 
 	public void saveToFile()

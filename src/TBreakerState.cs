@@ -51,7 +51,13 @@ public class TBreakerState : CharState
 			CollideData hit = Global.level.checkCollisionShape(shape, null);
 			if (hit != null && hit.gameObject is Wall)
 			{
-				new TBreakerProj(base.player.raijingekiWeapon, poi, character.xDir, base.player, base.player.getNextActorNetId(), sendRpc: true);
+				var tproj = new TBreakerProj(
+					base.player.raijingekiWeapon, poi, character.xDir,
+					base.player, base.player.getNextActorNetId(), sendRpc: true
+				);
+				if (character.reversedGravity) {
+					tproj.yDir = -1;
+				}
 			}
 		}
 		if (character.isAnimOver())

@@ -340,9 +340,9 @@ public class CharState
 			}
 			return;
 		}
-		if (character.vel.y < 0f && Global.level.checkCollisionActor(character, 0f, -1f) != null)
+		if (character.vel.y * character.getYMod() < 0f && Global.level.checkCollisionActor(character, 0f, -1f) != null)
 		{
-			if (character.gravityWellModifier < 0f && character.vel.y < -300f)
+			if (character.gravityWellModifier < 0f && character.vel.y * character.getYMod() < -300f)
 			{
 				Damager.applyDamage(character.lastGravityWellDamager, 4f, 0.5f, 13, character, weakness: false, 22, 45, character, 66);
 			}
@@ -399,7 +399,7 @@ public class CharState
 		}
 		if (character.gravityWellModifier > 0f)
 		{
-			if (!player.input.isHeld("jump", player) && character.vel.y < 0f)
+			if (!player.input.isHeld("jump", player) && character.vel.y * character.getYMod() < 0f)
 			{
 				framesJumpNotHeld += 1f;
 				if (framesJumpNotHeld > 3f)
@@ -449,14 +449,14 @@ public class CharState
 		{
 			return;
 		}
-		if ((player.input.isPressed("left", player) && !player.isAI) || (player.input.isHeld("left", player) && (character.vel.y > 0f || lastLeftWallCollider == null)))
+		if ((player.input.isPressed("left", player) && !player.isAI) || (player.input.isHeld("left", player) && (character.vel.y * character.getYMod() > 0f || lastLeftWallCollider == null)))
 		{
 			if (lastLeftWallCollider != null)
 			{
 				player.character.changeState(new WallSlide(-1, lastLeftWall));
 			}
 		}
-		else if (((player.input.isPressed("right", player) && !player.isAI) || (player.input.isHeld("right", player) && (character.vel.y > 0f || lastRightWallCollider == null))) && lastRightWallCollider != null)
+		else if (((player.input.isPressed("right", player) && !player.isAI) || (player.input.isHeld("right", player) && (character.vel.y * character.getYMod() > 0f || lastRightWallCollider == null))) && lastRightWallCollider != null)
 		{
 			player.character.changeState(new WallSlide(1, lastRightWall));
 		}
@@ -477,14 +477,14 @@ public class CharState
 			else if (player.input.isPressed("jump", player) && character.canJump())
 			{
 				bool hasIceSled = character.iceSled != null;
-				character.vel.y = 0f - character.getJumpPower();
+				character.vel.y = -character.getJumpPower();
 				character.changeState(new Jump(), hasIceSled);
 			}
 			else if (player.isZero && !character.isDashing && !player.hasKnuckle() && (player.input.isHeld("weaponleft", player) || player.input.isHeld("weaponright", player)) && (!player.isDisguisedAxl || player.input.isHeld("down", player)))
 			{
 				character.changeState(new SwordBlock());
 			}
-			else if (player.input.isPressed("down", player) && character.canClimb())
+			else if (player.input.isPressed("down", player) && character.canClimb() && !character.reversedGravity)
 			{
 				character.checkLadderDown = true;
 				List<CollideData> ladders = Global.level.getTriggerList(character, 0f, 1f, null, typeof(Ladder));
@@ -502,7 +502,7 @@ public class CharState
 				}
 				character.checkLadderDown = false;
 			}
-			else if (player.isCrouchHeld() && !character.isDashing)
+			else if (player.isCrouchHeld() && !character.isDashing && !character.reversedGravity)
 			{
 				if (!player.isSigma)
 				{
@@ -517,7 +517,7 @@ public class CharState
 			{
 				character.changeState(new Taunt());
 			}
-			else if (character.canClimb())
+			else if (character.canClimb() && !character.reversedGravity)
 			{
 				checkLadder(isGround: true);
 			}

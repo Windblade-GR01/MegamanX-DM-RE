@@ -633,7 +633,7 @@ public class Global
 			useLocalIp = false;
 			quickStartTrainingLoadout = false;
 			quickStartDisableHtSt = false;
-			fontTypeOverride = 0;
+			fontTypeOverride = null;
 		}
 	}
 

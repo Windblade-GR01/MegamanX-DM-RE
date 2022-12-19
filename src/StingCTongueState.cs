@@ -20,7 +20,7 @@ public class StingCTongueState : MaverickState
 	public override void onEnter(MaverickState oldState)
 	{
 		base.onEnter(oldState);
-		maverick.stopMoving();
+		maverick.stopMovingWeak();
 	}
 
 	public override void update()

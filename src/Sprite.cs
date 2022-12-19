@@ -411,6 +411,9 @@ public class Sprite
 		{
 			cy -= 50f;
 		}
+		if (flipY == -1 && actor is Character chara && chara.player != null && chara.player.isZero) {
+			cy -= 41f;
+		}
 		cx = MathF.Floor(cx);
 		cy = MathF.Floor(cy);
 		float frameOffsetX = 0f;

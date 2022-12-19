@@ -14,7 +14,7 @@ public class Jump : CharState
 		base.update();
 		character.iceSled = null;
 		airCode();
-		if (character.vel.y > 0f)
+		if (character.vel.y * character.getYMod() > 0f)
 		{
 			character.changeState(new Fall());
 		}

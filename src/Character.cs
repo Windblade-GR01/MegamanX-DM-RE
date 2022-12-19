@@ -7,7 +7,7 @@ using SFML.Window;
 
 namespace MMXOnline;
 
-public class Character : Actor, IDamagable
+public partial class Character : Actor, IDamagable
 {
 	public static string[] charDisplayNames = new string[5] { "X", "Zero", "Vile", "Axl", "Sigma" };
 
@@ -511,6 +511,8 @@ public class Character : Actor, IDamagable
 	public float xtremeDashMaxCooldown = 1f;
 
 	public bool isInXtremeDash = false;
+
+	public bool trailActive = false;
 
 	public int scannerDamageStacks = 0;
 
@@ -1529,7 +1531,7 @@ public class Character : Actor, IDamagable
 		{
 			jp *= 0.25f;
 		}
-		return jp;
+		return jp * getYMod();
 	}
 
 	public void hook(Projectile strikeChainProj)
@@ -1575,6 +1577,9 @@ public class Character : Actor, IDamagable
 		{
 			rect.y2 = 40f;
 		}
+		if (reversedGravity && player.isZero) {
+			rect.y2 = 40f;
+		}
 		return new Collider(rect.getPoints(), isTrigger: false, this, isClimbable: false, isStatic: false, 0, new Point(0f, 0f));
 	}
 
@@ -1588,6 +1593,9 @@ public class Character : Actor, IDamagable
 		if (player.isVile)
 		{
 			rect.y2 = 30f;
+		}
+		if (reversedGravity && player.isZero) {
+			rect.y2 = 40f;
 		}
 		return new Collider(rect.getPoints(), isTrigger: false, this, isClimbable: false, isStatic: false, 0, new Point(0f, 0f));
 	}
@@ -1656,6 +1664,7 @@ public class Character : Actor, IDamagable
 		if (other.gameObject is MoveZone moveZone)
 		{
 			xPushVel = moveZone.moveVel.x;
+			yPushVel = moveZone.moveVel.y;
 		}
 		if (ownedByLocalPlayer)
 		{
@@ -2721,6 +2730,12 @@ public class Character : Actor, IDamagable
 		{
 			return null;
 		}
+		if (reversedGravity) {
+			return pos.addxy(
+				currentFrame.headPos.Value.x * xDir,
+				-36 - currentFrame.headPos.Value.y
+			);
+		}
 		return pos.addxy(base.currentFrame.headPos.Value.x * (float)xDir, base.currentFrame.headPos.Value.y - 2f);
 	}
 
@@ -2732,6 +2747,14 @@ public class Character : Actor, IDamagable
 		if (base.collider != null)
 		{
 			topY = base.collider.shape.getRect().y1 - 1f;
+		}
+		if (reversedGravity) {
+			return new Rect(
+				Math.Min(float.MaxValue, headPos.x - headshotRadius),
+				headPos.y - headshotRadius,
+				Math.Max(rightX, headPos.x + headshotRadius),
+				Math.Max(pos.y + 1, headPos.y + headshotRadius)
+			);
 		}
 		return new Rect(Math.Min(float.MaxValue, headPos.x - headshotRadius), Math.Min(topY, headPos.y - headshotRadius), Math.Max(rightX, headPos.x + headshotRadius), headPos.y + headshotRadius);
 	}
@@ -3016,11 +3039,16 @@ public class Character : Actor, IDamagable
 			if (player.isVile) {
 				auraAlpha = 0.4f;
 			}
+
+			if (yDir == -1 && player.isZero) {
+				drawY -= 43;
+			}
+
 			// Draw aura.
 			Global.sprites[sprite.name].draw(
 				sprite.frameIndex, 
 				drawX, drawY,
-				xDir, 1,
+				xDir, yDir,
 				null, auraAlpha,
 				auraSize,
 				auraSize,
@@ -3033,7 +3061,7 @@ public class Character : Actor, IDamagable
 			float auraSize = 1 + ((omegaAura.twitch - 0.05f) * 0.77f) + (omegaAura.grow * 0.025f);
 			float drawX = pos.x + x + (float)xDir * currentFrame.offset.x * auraSize;
 			float drawY = pos.y + y + (float)yDir * currentFrame.offset.y * auraSize + 1;
-			
+
 			Global.sprites[sprite.name].draw(
 				sprite.frameIndex, 
 				drawX, drawY,
@@ -3046,8 +3074,8 @@ public class Character : Actor, IDamagable
 			updateOmegaAura();
 		}
 
-		if (blackZeroTime > 0f || (isInXtremeDash))
-		{
+		if (blackZeroTime > 0f || isInXtremeDash || trailActive
+		) {
 			addRenderEffect(RenderEffectType.Trail);
 		}
 		else
@@ -7614,8 +7642,10 @@ public class Character : Actor, IDamagable
 						player.changeWeaponSlot(oldSlot);
 					}
 				}
-				if (Options.main.gigaCrushSpecial && player.input.isPressed("special1", player) && player.input.isHeld("down", player) && player.weapons.Any((Weapon w) => w is GigaCrush))
-				{
+				if (player.input.isPressed("special1", player)
+					&& player.input.isHeld("down", player)
+					&& player.weapons.Any((Weapon w) => w is GigaCrush)
+				){
 					int oldSlot2 = player.weaponSlot;
 					int gCrushSlot = player.weapons.FindIndex((Weapon w) => w is GigaCrush);
 					player.changeWeaponSlot(gCrushSlot);
@@ -8522,6 +8552,7 @@ public class Character : Actor, IDamagable
 		bool lenientAttackPressed = attackPressed || framesSinceLastAttack < 5;
 		bool spcPressed = player.input.isPressed("special1", player);
 		bool spcActivated = false;
+		/*
 		if (hyorogaCooldown > 0f && charState is HyorogaState)
 		{
 			lenientAttackPressed = false;
@@ -8786,13 +8817,28 @@ public class Character : Actor, IDamagable
 				turnToInput(player.input, player);
 			}
 		}
-		if (isAttacking() && isAnimOver() && !(charState is ZSaberProjSwingState))
+		*/
+		if (charState is Idle || charState is Run || charState is Crouch || charState is Dash) {
+			updateZeroGroundCommands();
+		} else if (charState is Jump || charState is Fall
+			|| charState is LadderClimb || charState is WallKick
+		) {
+			updateZeroAirCommands();
+		} else if (charState is WallSlide && lenientAttackPressed && !isAttacking()) {
+			doZeroGenericAttack(charState.attackSprite, "saber1"); return;
+		}
+
+		if (isAttacking() && isAnimOver() && sprite.name != "zero_attack_air2" && !(charState is ZSaberProjSwingState))
 		{
 			changeSprite(getSprite(charState.defaultSprite), resetFrame: true);
 			if (charState is WallSlide)
 			{
 				base.frameIndex = sprite.frames.Count - 1;
 			}
+		}
+		if (sprite.name == "zero_attack_air2" && grounded && MathF.Abs(slideVel) < 50 && sprite.frameIndex == 2) {
+			changeSprite(getSprite("attack_dash"), resetFrame: true);
+			sprite.frameIndex = 4;
 		}
 	}
 
@@ -8870,7 +8916,8 @@ public class Character : Actor, IDamagable
 		}
 		else if (sprite.name == "zero_attack_air2")
 		{
-			proj = new GenericMeleeProj(player.zSaberWeapon, centerPoint, ProjIds.ZSaberair, player, 2f, 0, 0.45f);
+			var tempProjID = NewProjIds.ZSaberSpin;
+			proj = new GenericMeleeProj(player.zSaberWeapon, centerPoint, tempProjID, player, 1f, 0, 1f);
 		}
 		else if (sprite.name == "zero_ladder_attack")
 		{
@@ -8898,7 +8945,7 @@ public class Character : Actor, IDamagable
 		}
 		else if (sprite.name == "zero_ryuenjin")
 		{
-			proj = new GenericMeleeProj(new RyuenjinWeapon(player), centerPoint, ProjIds.Ryuenjin, player, 4f, 0, 0.2f);
+			proj = new GenericMeleeProj(new RyuenjinWeapon(player), centerPoint, ProjIds.Ryuenjin, player, 2f, 0, 0.2f);
 		}
 		else if (sprite.name == "zero_eblade")
 		{

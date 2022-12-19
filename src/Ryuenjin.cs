@@ -103,10 +103,10 @@ public class Ryuenjin : CharState
 			character.move(new Point((float)character.xDir * speed, 0f));
 			if (type == RyuenjinType.Shoryuken && jumpedYet)
 			{
-				character.vel.y += 800f * Global.spf * 0.5f;
+				character.vel.y += 800f * Global.spf * 0.5f * character.getYMod();
 			}
 		}
-		CollideData wallAbove = Global.level.checkCollisionActor(character, 0f, -10f);
+		CollideData wallAbove = Global.level.checkCollisionActor(character, 0f, -10f * character.getYMod());
 		if (wallAbove != null && wallAbove.gameObject is Wall)
 		{
 			timeInWall += Global.spf;

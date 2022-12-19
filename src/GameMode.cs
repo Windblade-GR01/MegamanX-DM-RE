@@ -1402,7 +1402,7 @@ public class GameMode
 		for (int i = 0; i < MathF.Ceiling(weapon.maxAmmo * ammoDisplayMultiplier); i++)
 		{
 			double floorOrCeiling = Math.Ceiling(weapon.ammo * ammoDisplayMultiplier);
-			if (weapon is RekkohaWeapon || weapon is GigaCrush || weapon is MegaCrush)
+			if (weapon is RekkohaWeapon || weapon is GigaCrush || weapon is MegaCrush || weapon is NovaStrike)
 			{
 				floorOrCeiling = Math.Floor(weapon.ammo * ammoDisplayMultiplier);
 			}
@@ -1414,15 +1414,15 @@ public class GameMode
 					|| (weapon is CFlasher && weapon.ammo < 8f)
 					|| (weapon is ShinMessenkou && weapon.ammo < 16f)
 					|| (weapon is GigaCrush && !weapon.canShoot(0, player))
-					|| (weapon is NovaStrike && !weapon.canShoot(0, player))
+					|| (weapon is NovaStrike && weapon.ammo < 16)
 					|| (weapon is HyperBuster hb && !hb.canShootIncludeCooldown(level.mainPlayer))
 					|| (weapon is MegaCrush && weapon.ammo < 16f)
 				) {
 					spriteIndex = 30;
 				}
-				if (spriteIndex >= Global.sprites["hud_weapon_full"].frames.Count)
-				{
-					spriteIndex = 0;
+
+				if (weapon is NovaStrike && i >= 28 * ammoDisplayMultiplier && weapon.ammo >= 28f) {
+					spriteIndex = 39;
 				}
 				Global.sprites["hud_weapon_full"].drawToHUD(spriteIndex, baseX, baseY);
 			}

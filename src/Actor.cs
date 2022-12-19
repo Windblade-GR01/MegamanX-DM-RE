@@ -31,6 +31,8 @@ public class Actor : GameObject
 
 	public float xPushVel;
 
+	public float yPushVel;
+
 	public float xFlinchPushVel;
 
 	public float xIceVel;
@@ -828,11 +830,16 @@ public class Actor : GameObject
 			}
 
 			// Heavy Flinch Push
-			float pushDecay = 5;
-			if (Math.Abs(xFlinchPushVel) > pushDecay) {
-				xFlinchPushVel = Helpers.lerp(xFlinchPushVel, 0f, Global.spf * pushDecay);
+			if (Math.Abs(xFlinchPushVel) > 5) {
+				xFlinchPushVel = Helpers.lerp(xFlinchPushVel, 0f, Global.spf * 5);
 			} else if (xFlinchPushVel != 0f) {
 				xFlinchPushVel = 0f;
+			}
+
+			if (Math.Abs(yPushVel) > 5) {
+				yPushVel = Helpers.lerp(yPushVel, 0f, Global.spf * 5);
+			} else if (yPushVel != 0f) {
+				yPushVel = 0f;
 			}
 
 			if (Math.Abs(xSwingVel) > 0f)
@@ -914,20 +921,20 @@ public class Actor : GameObject
 			}
 			if (this is Character)
 			{
-				move(vel.addxy(tempIceVel + xFlinchPushVel + xPushVel + xSwingVel, 0f), useDeltaTime: true, pushIncline: false, useIce: false);
+				move(vel.addxy(tempIceVel + xFlinchPushVel + xPushVel + xSwingVel, yPushVel), useDeltaTime: true, pushIncline: false, useIce: false);
 			}
 			else if (this is RideArmor rideArmor) {
 				float pushVal = xFlinchPushVel;
 				if (rideArmor.raNum == 4) {
 					pushVal *= 0.625f;
 				}
-				move(vel.addxy(tempIceVel + pushVal + xPushVel + xSwingVel, 0f), useDeltaTime: true, pushIncline: true, useIce: false);
+				move(vel.addxy(tempIceVel + pushVal + xPushVel + xSwingVel, yPushVel), useDeltaTime: true, pushIncline: true, useIce: false);
 			} else if (!isStatic)
 			{
 				if (xtremeSpeedBuff) {
-					move(vel.addxy((vel.x*0.345f) + tempIceVel + xFlinchPushVel + xPushVel + xSwingVel, 0), useDeltaTime: true, pushIncline: true, useIce: false);
+					move(vel.addxy((vel.x*0.345f) + tempIceVel + xFlinchPushVel + xPushVel + xSwingVel, yPushVel), useDeltaTime: true, pushIncline: true, useIce: false);
 				} else {
-					move(vel.addxy(tempIceVel + xFlinchPushVel + xPushVel + xSwingVel, 0f), useDeltaTime: true, pushIncline: true, useIce: false);
+					move(vel.addxy(tempIceVel + xFlinchPushVel + xPushVel + xSwingVel, yPushVel), useDeltaTime: true, pushIncline: true, useIce: false);
 				}
 			}
 			float yMod = ((!reversedGravity) ? 1 : (-1));
@@ -1734,6 +1741,7 @@ public class Actor : GameObject
 		}
 		float drawX = pos.x + x + offsetX;
 		float drawY = pos.y + y + offsetY;
+
 		if (customAngleRendering)
 		{
 			renderFromAngle(x, y);
@@ -2203,8 +2211,14 @@ public class Actor : GameObject
 
 	public void stopMoving()
 	{
-		//xIceVel = 0f;
-		//xPushVel = 0f;
+		xIceVel = 0f;
+		xPushVel = 0f;
+		xSwingVel = 0f;
+		vel.x = 0f;
+		vel.y = 0f;
+	}
+
+	public void stopMovingWeak(){
 		xSwingVel = 0f;
 		vel.x = 0f;
 		vel.y = 0f;
@@ -2236,6 +2250,11 @@ public class Actor : GameObject
 		if (this is MagnaCentipede ms)
 		{
 			return pos.addxy(0f, 0f - ms.height);
+		}
+		if (reversedGravity && this is Character chara && chara.player.isZero) {
+			Point retVal = pos.clone();
+			retVal.y = pos.y - 40;
+			return retVal;
 		}
 		return pos;
 	}

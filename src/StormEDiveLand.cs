@@ -38,7 +38,7 @@ public class StormEDiveLand : MaverickState
 	public override void onEnter(MaverickState oldState)
 	{
 		base.onEnter(oldState);
-		maverick.stopMoving();
+		maverick.stopMovingWeak();
 		slideVel = new Point(250f, 0f);
 	}
 }

@@ -390,7 +390,7 @@ public class HostMenu : IMainMenu
 		foreach (KeyValuePair<string, LevelData> levelData2 in Global.levelDatas)
 		{
 			LevelData levelData = levelData2.Value;
-			if (levelData.isMirrored || levelData.name.EndsWith("_inverted") || levelData.name == "nodetest")
+			if (levelData.isMirrored || levelData.name.EndsWith("_inverted"))
 			{
 				continue;
 			}

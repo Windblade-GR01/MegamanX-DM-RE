@@ -49,6 +49,11 @@ public class Hurt : CharState
 	public override void onEnter(CharState oldState)
 	{
 		base.onEnter(oldState);
+		if (character.reversedGravity) {
+			character.reversedGravity = false;
+			character.gravityModifier = 1f;
+			character.yDir = 1;
+		}
 		if (miniFlinchTime == 0f && !spiked)
 		{
 			character.vel.y = -100f;

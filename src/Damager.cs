@@ -107,15 +107,25 @@ public class Damager
 		{
 			return false;
 		}
-		string key = projId + "_" + owner.id;
+		
+		string[] key = new string[1];
+		key[0] = projId + "_" + owner.id;
 		if (projId == 101)
 		{
-			key = 100 + "_" + owner.id;
+			key[0] = 100 + "_" + owner.id;
 		}
-		if (projId == 185)
+		else if (projId == 185)
 		{
-			key = key + "_" + damagingActor?.netId;
+			key[0] = key + "_" + damagingActor?.netId;
 		}
+		int multiHitNum = getMultiHitNum(projId);
+		if (multiHitNum > 1) {
+			key = new string[multiHitNum];
+			for (int i = 0; i < multiHitNum; i++) {
+				key[i] = (projId + i).ToString() + "_" + owner.id;
+			}
+		}
+
 		IDamagable damagable = victim as IDamagable;
 		Character character = victim as Character;
 		RideArmor rideArmor = victim as RideArmor;
@@ -124,15 +134,30 @@ public class Damager
 		{
 			return false;
 		}
-		if (!damagable.projectileCooldown.ContainsKey(key))
-		{
-			damagable.projectileCooldown[key] = 0f;
+
+		bool canHit = false;
+
+		for (int i = 0; i < multiHitNum && !canHit; i++) {
+			if (!damagable.projectileCooldown.ContainsKey(key[i])){
+				damagable.projectileCooldown[key[i]] = 0f;
+			}
+			if (damagable.projectileCooldown[key[i]] <= 0) {
+				damagable.projectileCooldown[key[i]] = hitCooldown;
+				canHit = true;
+				break;
+			}
 		}
-		if (damagable.projectileCooldown[key] != 0f)
-		{
+		if (!canHit) {
 			return false;
 		}
-		damagable.projectileCooldown[key] = hitCooldown;
+		for (int i = 0; i < multiHitNum; i++) {
+			if (!damagable.projectileCooldown.ContainsKey(key[i])){
+				damagable.projectileCooldown[key[i]] = 0f;
+			}
+			if (damagable.projectileCooldown[key[i]] <= 0) {
+				damagable.projectileCooldown[key[i]] = 0.066f;
+			}
+		}
 		if (sendRpc && victim.netId.HasValue)
 		{
 			ServerClient serverClient = Global.serverClient;
@@ -394,7 +419,6 @@ public class Damager
 				flinch = 26;
 			}
 
-			
 			if (projId == 306 && character != null && character.isCrystalized)
 			{
 				damage *= 2f;
@@ -1103,5 +1127,12 @@ public class Damager
 			return projId == 311;
 		}
 		return true;
+	}
+
+	public static int getMultiHitNum(int projId) {
+		if (projId == (int)NewProjIds.ZSaberSpin) {
+			return 2;
+		}
+		return 1;
 	}
 }
