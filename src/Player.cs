@@ -1918,6 +1918,10 @@ public class Player
 		if (ownedByLocalPlayer && tempRide != null) {
 			character.vileStartRideArmor = tempRide;
 		}
+		// Prevents desyncs by stacking non-compatible hypermodes.
+		character.hyperAxlUsed = true;
+		character.hyperZeroUsed = true;
+		// This one prevents spawning 2 rides at the same time.
 		character.alreadySummonedNewMech = true;
 	}
 
