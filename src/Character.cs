@@ -4419,17 +4419,15 @@ public partial class Character : Actor, IDamagable
 		List<Projectile> retProjs = new List<Projectile>();
 		if (player.isZero && isAwakenedZeroBS.getValue() && globalCollider != null && !currentProjIds.Contains(115))
 		{
-			Point centerPoint = globalCollider.shape.getRect().center();
-			float damage = 1f;
-			int flinch = 0;
 			if (isAwakenedGenmuZeroBS.getValue())
 			{
-				damage *= 2f;
-				flinch *= 2;
+				Point centerPoint = globalCollider.shape.getRect().center();
+				float damage = 1f;
+				int flinch = 0;
+				Projectile proj2 = new GenericMeleeProj(player.awakenedAuraWeapon, centerPoint, ProjIds.AwakenedAura, player, damage, flinch, 0.5f);
+				proj2.globalCollider = globalCollider.clone();
+				retProjs.Add(proj2);
 			}
-			Projectile proj2 = new GenericMeleeProj(player.awakenedAuraWeapon, centerPoint, ProjIds.AwakenedAura, player, damage, flinch, 0.5f);
-			proj2.globalCollider = globalCollider.clone();
-			retProjs.Add(proj2);
 		}
 		if (canHeadbutt() && !currentProjIds.Contains(79) && getHeadPos().HasValue)
 		{
@@ -9129,10 +9127,7 @@ public partial class Character : Actor, IDamagable
 	{
 		if (player.isZero)
 		{
-			if (Global.level.isHyperDM()) {
-				return awakenedZeroTime % 30 >= 15;
-			}
-			return awakenedZeroTime > 30f;
+			return awakenedZeroTime % 30 >= 15;
 		}
 		return false;
 	}
@@ -9140,23 +9135,10 @@ public partial class Character : Actor, IDamagable
 	public void updateAwakenedZero()
 	{
 		awakenedZeroTime += Global.spf;
-		awakenedScrapTime += Global.spf;
-		int scrapDeductTime = 2;
-		if (isAwakenedGenmuZero())
-		{
-			scrapDeductTime = 1;
-		}
-		if (awakenedScrapTime > (float)scrapDeductTime)
-		{
-			awakenedScrapTime = 0f;
-			if (!Global.level.isHyperMatch()) {
-				player.scrap--;
-				if (player.scrap <= 0)
-				{
-					player.scrap = 0;
-					awakenedZeroTime = 0f;
-				}
-			}
+		//awakenedScrapTime += Global.spf;
+		
+		if (!Global.level.isHyperMatch() && awakenedZeroTime > 30) {
+			awakenedZeroTime = 0f;
 		}
 		updateAwakenedAura();
 	}

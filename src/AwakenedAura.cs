@@ -6,6 +6,6 @@ public class AwakenedAura : Weapon
 	{
 		index = 80;
 		killFeedIndex = 87;
-		damager = new Damager(player, 2f, 0, 0.75f);
+		damager = new Damager(player, 1f, 0, 1f);
 	}
 }

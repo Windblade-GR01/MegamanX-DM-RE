@@ -425,7 +425,7 @@ public class Damager
 			}
 
 			if (character != null && damage > 0 && damagable != owner) {
-				if (projId == (int)ProjIds.Shoryuken || projId == (int)ProjIds.Hadouken || projId == (int)ProjIds.Genmu) {
+				if (projId == (int)ProjIds.Shoryuken || projId == (int)ProjIds.Hadouken) {
 					damage = (float)Math.Floor((decimal)character.player.maxHealth * 0.625m);
 				}
 

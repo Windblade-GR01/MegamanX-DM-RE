@@ -16,8 +16,22 @@ public class GenmuState : CharState
 		{
 			fired = true;
 			character.playSound("saberShot", forcePlay: false, sendRpc: true);
-			new GenmuProj(new Genmu(), character.pos.addxy(30 * character.xDir, -25f), character.xDir, 0, base.player, base.player.getNextActorNetId(), rpc: true);
-			new GenmuProj(new Genmu(), character.pos.addxy(30 * character.xDir, -25f), character.xDir, 1, base.player, base.player.getNextActorNetId(), rpc: true);
+			new GenmuProj(
+				new Genmu(),
+				character.pos.addxy(20 * character.xDir, -20f),
+				character.xDir, 0,
+				base.player,
+				base.player.getNextActorNetId(),
+				rpc: true
+			);
+			new GenmuProj(
+				new Genmu(),
+				character.pos.addxy(20 * character.xDir, 25f),
+				character.xDir, 1,
+				base.player,
+				base.player.getNextActorNetId(),
+				rpc: true
+			);
 		}
 		if (character.isAnimOver())
 		{

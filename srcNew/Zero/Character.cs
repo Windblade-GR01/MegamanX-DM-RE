@@ -4,9 +4,9 @@ public partial class Character : Actor, IDamagable {
 
 	public void updateZeroGroundCommands() {
 		// Some checks used for animation canceling.
-		bool canCancel = sprite.name == "zero_attack2" && base.framePercent > 0.55f
-			|| sprite.name == "zero_punch" && base.framePercent > 0.4f;
-		bool canCancel1 = (sprite.name == "zero_attack" && base.framePercent > 0.65f);
+		bool canCancel = sprite.name == "zero_attack2" && framePercent > 0.55f
+			|| sprite.name == "zero_punch" && framePercent > 0.4f;
+		bool canCancel1 = (sprite.name == "zero_attack" && framePercent > 0.65f);
 		int yDirPressed = 0;
 		if (player.input.isHeld("up", player)) {
 			yDirPressed--;
@@ -25,6 +25,7 @@ public partial class Character : Actor, IDamagable {
 		// Commands are checked here.
 		// ----------------------------------------
 
+		// ----------------------------------------------------------------------
 		// Up commands.
 		if (yDirPressed == -1 && ryuenjinCooldown <= 0f) {
 			if ((spcPressed || lenientAttackPressed) && (!isAttacking() || canCancel)) {
@@ -38,6 +39,8 @@ public partial class Character : Actor, IDamagable {
 				return;
 			}
 		}
+
+		// ----------------------------------------------------------------------
 		// Down commands.
 		if (yDirPressed == 1) {
 			if (spcPressed
@@ -63,6 +66,9 @@ public partial class Character : Actor, IDamagable {
 				}
 			}
 		}
+
+
+		// ----------------------------------------------------------------------
 		// Normal commands.
 		if (spcPressed) {
 			if (charState is Dash) {
@@ -79,16 +85,24 @@ public partial class Character : Actor, IDamagable {
 			if (player.hasKnuckle()) {
 				doZeroGenericAttack(charState.attackSprite, "punch1"); return;
 			}
-			if (charState is Dash &&  dashAttackCooldown <= 0f) {
-				doZeroGenericAttack("attack_dash2","saber3"); return;
+			if (charState is Dash && dashAttackCooldown <= 0f) {
+				doZeroGenericAttack("attack_dash2", "saber3"); return;
 			}
 			doZeroGenericAttack(charState.attackSprite, "saber1"); return;
 		} else if (lenientAttackPressed
-			&& (canCancel || canCancel1)
-		) {
+			&& (canCancel || canCancel1
+			|| (sprite.name == "zero_punch2" && isAwakenedGenmuZero() && framePercent > 0.6f)
+		)) {
 			if (sprite.name == "zero_attack") {
 				doZeroGenericAttack("attack2", "saber2"); return;
-			} else if (sprite.name == "zero_attack2") {
+			} else if (sprite.name == "zero_attack2" || (sprite.name == "zero_punch2" && isAwakenedZero())) {
+				if (isAwakenedZero()) {
+					if (isAwakenedGenmuZero()) {
+						changeState(new GenmuState(), forceChange: true);
+						return;
+					}
+					changeState(new ZSaberProjSwingState(grounded, player.hasKnuckle()), forceChange: true); return;
+				}
 				doZeroGenericAttack("attack3", "saber3"); return;
 			}
 			if (player.hasKnuckle()) {
@@ -97,6 +111,9 @@ public partial class Character : Actor, IDamagable {
 		}
 	}
 
+	// ----------------------------------------------------------------------
+	// Generic attack code
+	// ----------------------------------------------------------------------
 	public void doZeroGenericAttack(string attackSprite, string attackSound) {
 		if (player.hasKnuckle()) {
 			if (charState is Crouch) {
@@ -130,7 +147,7 @@ public partial class Character : Actor, IDamagable {
 		}
 	}
 
-
+	// ----------------------------------------------------------------------
 	// Air attacks;
 	public void updateZeroAirCommands() {
 		int yDirPressed = 0;
@@ -148,8 +165,8 @@ public partial class Character : Actor, IDamagable {
 		bool lenientAttackPressed = attackPressed || framesSinceLastAttack < 5;
 		bool canCancel = (sprite.name == "zero_attack_air" && sprite.frameIndex > 6)
 		|| (sprite.name == "zero_attack_air2" && sprite.frameIndex > 0);
-		
 
+		// ----------------------------------------------------------------------
 		if (yDirPressed == -1 && ryuenjinCooldown <= 0f && canAirDash()
 			&& (lenientAttackPressed || spcPressed)
 			&& (!isAttacking() || canCancel)
@@ -171,6 +188,8 @@ public partial class Character : Actor, IDamagable {
 				return;
 			}
 		}
+
+		// ----------------------------------------------------------------------
 		if (yDirPressed == 1 && hyouretsuzanCooldown <= 0f
 			&& (lenientAttackPressed || spcPressed)
 			&& (!isAttacking() || canCancel)
@@ -187,6 +206,7 @@ public partial class Character : Actor, IDamagable {
 			}
 		}
 
+		// ----------------------------------------------------------------------
 		if ((attackPressed || spcPressed) && charState.attackSprite != "" && !isAttacking()) {
 			changeState(new Fall(), forceChange: true);
 			if (player.hasKnuckle()) {

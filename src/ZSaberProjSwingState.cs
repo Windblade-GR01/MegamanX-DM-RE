@@ -6,11 +6,11 @@ public class ZSaberProjSwingState : CharState
 
 	private bool grounded;
 
-	public ZSaberProjSwingState(bool grounded)
-		: base(grounded ? "projswing" : "projswing_air", "", "", "")
+	public ZSaberProjSwingState(bool grounded, bool isKnuckle)
+		: base(grounded ? (isKnuckle ? "projswing" : "attack3") : "projswing_air", "", "", "")
 	{
 		this.grounded = grounded;
-		landSprite = "projswing";
+		landSprite = (isKnuckle ? "projswing" : "attack3");
 	}
 
 	public override void update()
