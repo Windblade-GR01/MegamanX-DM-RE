@@ -16,14 +16,12 @@ public class SpeedBurner : Weapon
 		killFeedIndex = 27;
 		weaknessIndex = 10;
 	}
-	public override float getAmmoUsage(int chargeLevel)
-{
-    if (chargeLevel < 3)
-    {
-        return 2f;
-    }
-    return base.getAmmoUsage(chargeLevel);
-}
+	public override float getAmmoUsage(int chargeLevel) {
+    	if (chargeLevel < 3) {
+    	    return 2f;
+    	}
+    	return base.getAmmoUsage(chargeLevel);
+	}
 
 	public override void getProjectile(Point pos, int xDir, Player player, float chargeLevel, ushort netProjId)
 	{
