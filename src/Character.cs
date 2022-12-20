@@ -4419,8 +4419,8 @@ public partial class Character : Actor, IDamagable
 			if (isAwakenedGenmuZeroBS.getValue())
 			{
 				Point centerPoint = globalCollider.shape.getRect().center();
-				float damage = 1f;
-				int flinch = 0;
+				float damage = 0.25f;
+				int flinch = 1;
 				Projectile proj2 = new GenericMeleeProj(player.awakenedAuraWeapon, centerPoint, ProjIds.AwakenedAura, player, damage, flinch, 0.5f);
 				proj2.globalCollider = globalCollider.clone();
 				retProjs.Add(proj2);

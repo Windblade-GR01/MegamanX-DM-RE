@@ -51,8 +51,10 @@ public class Hurt : CharState
 		base.onEnter(oldState);
 		if (character.reversedGravity) {
 			character.reversedGravity = false;
+			character.useGravity = true;
 			character.gravityModifier = 1f;
 			character.yDir = 1;
+			character.pos.y += 1;
 		}
 		if (miniFlinchTime == 0f && !spiked)
 		{

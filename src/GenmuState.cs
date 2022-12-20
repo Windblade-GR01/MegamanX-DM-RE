@@ -18,7 +18,7 @@ public class GenmuState : CharState
 			character.playSound("saberShot", forcePlay: false, sendRpc: true);
 			new GenmuProj(
 				new Genmu(),
-				character.pos.addxy(20 * character.xDir, -20f),
+				character.pos.addxy(20 * character.xDir, -20f * character.getYMod()),
 				character.xDir, 0,
 				base.player,
 				base.player.getNextActorNetId(),
@@ -26,7 +26,7 @@ public class GenmuState : CharState
 			);
 			new GenmuProj(
 				new Genmu(),
-				character.pos.addxy(20 * character.xDir, 25f),
+				character.pos.addxy(20 * character.xDir, 25f * character.getYMod()),
 				character.xDir, 1,
 				base.player,
 				base.player.getNextActorNetId(),
