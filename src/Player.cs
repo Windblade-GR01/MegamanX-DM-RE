@@ -1668,49 +1668,42 @@ public class Player
 		if (character == null)
 		{
 			bool mk2VileOverride = false;
-			if (isVile && Global.level.isHyperMatch())
-			{
-					mk2VileOverride = true;
+			if (isVile && Global.level.isHyperMatch()) {
+				mk2VileOverride = true;
 			}
 			character = new Character(this, pos.x, pos.y, xDir, isVisible: false, charNetId, ownedByLocalPlayer, isWarpIn: true, mk2VileOverride);
-			if (Global.level.isHyperMatch())
+			if (Global.level.isHyperMatch() && ownedByLocalPlayer)
 			{
-				if (!isX && Global.level.isHyper1v1()) {
+				if (Global.level.isHyper1v1()) {
 					scrap = Global.maxScrap;
 				}
-				if (isX)
-				{
+				if (isX) {
 					setUltimateArmor(addOrRemove: true);
 				}
-				if (isZero)
-				{
-					if (loadout.zeroLoadout.hyperMode == 0)
-					{
-						character.blackZeroTime = 1000000f;
+				if (isZero) {
+					if (loadout.zeroLoadout.hyperMode == 0) {
+						character.blackZeroTime = character.maxHyperZeroTime + 1f;
 						character.hyperZeroUsed = true;
-					}
-					else
-					{
+						RPC.setHyperZeroTime.sendRpc(character.player.id, character.blackZeroTime, 0);
+					} else {
 						character.awakenedZeroTime = Global.spf;
 						character.hyperZeroUsed = true;
-						character.blackZeroTime = 0;
+						RPC.setHyperZeroTime.sendRpc(character.player.id, character.awakenedZeroTime, 2);
 					}
 				}
-				if (isAxl)
-				{
-					if (loadout.axlLoadout.hyperMode == 0)
-					{
-						character.whiteAxlTime = 100000f;
+				if (isAxl) {
+					if (loadout.axlLoadout.hyperMode == 0) {
+						character.whiteAxlTime = character.maxHyperAxlTime;
 						character.hyperAxlUsed = true;
 						if (Global.level.is1v1()) {
 							DoubleBullet db = new DoubleBullet();
 							weapons[0] = db;
 						}
-					}
-					else
-					{
-						character.stingChargeTime = 8f;
+						RPC.setHyperZeroTime.sendRpc(character.player.id, character.whiteAxlTime, 1);
+					} else {
+						character.stealthAxlTime = character.maxStealthAxlTime;
 						character.hyperAxlUsed = true;
+						RPC.setHyperZeroTime.sendRpc(character.player.id, character.stealthAxlTime, 3);
 					}
 				}
 			}

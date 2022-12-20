@@ -82,6 +82,12 @@ public partial class Character : Actor, IDamagable {
 			}
 		}
 		if (attackPressed && charState.attackSprite != "" && !isAttacking()) {
+			if (stockedXSaber && xSaberCooldown == 0f) {
+				xSaberCooldown = 1f;
+				stockSaber(stockOrUnstock: false);
+				changeState(new ZSaberProjSwingState(grounded, true), forceChange: true);
+				return;
+			}
 			if (player.hasKnuckle()) {
 				doZeroGenericAttack(charState.attackSprite, "punch1"); return;
 			}
@@ -208,6 +214,13 @@ public partial class Character : Actor, IDamagable {
 
 		// ----------------------------------------------------------------------
 		if ((attackPressed || spcPressed) && charState.attackSprite != "" && !isAttacking()) {
+			if (stockedXSaber && xSaberCooldown == 0f) {
+				xSaberCooldown = 1f;
+				stockSaber(stockOrUnstock: false);
+				changeState(new ZSaberProjSwingState(grounded, true), forceChange: true);
+				return;
+			}
+
 			changeState(new Fall(), forceChange: true);
 			if (player.hasKnuckle()) {
 				doZeroGenericAttack(charState.attackSprite, "punch1"); return;

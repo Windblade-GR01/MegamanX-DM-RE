@@ -81,13 +81,12 @@ public class Damager
 		int newFlinch = (overrideFlinch.HasValue ? overrideFlinch.Value : flinch);
 		if (owner.character != null && owner.character.isBlackZero() && projId != 317)
 		{
-			if (!Global.level.isHyperDM() || owner.character.isEigengrauZero()) {
-				if (newFlinch < 13) { newFlinch = 13; }
-				else if (newFlinch < 26) { newFlinch = 26; }
-			} else {
-				if (newFlinch < 2) { newFlinch = 2; }
+			if (owner.character.isNightshadeZero()) {
+				newDamage = MathF.Ceiling(newDamage * 1.25f);
 			}
-			newDamage = MathF.Ceiling(newDamage * 1.5f);
+			if (newFlinch < 4) { newFlinch = 4; }
+			else if (newFlinch < 13) { newFlinch = 13; }
+			else if (newFlinch < 26) { newFlinch = 26; }
 		}
 		if (victim is Character chr && chr.isCCImmuneHyperMode())
 		{

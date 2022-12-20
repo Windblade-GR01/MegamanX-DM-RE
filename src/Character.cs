@@ -278,6 +278,8 @@ public partial class Character : Actor, IDamagable
 	public LoopingSound iceGattlingSound;
 
 	public float whiteAxlTime;
+	
+	public float stealthAxlTime;
 
 	public float dodgeRollCooldown;
 
@@ -289,9 +291,11 @@ public partial class Character : Actor, IDamagable
 
 	//public ShaderWrapper axlPaletteShader;
 
-	public float maxHyperAxlTime = 12f;
+	public float maxHyperAxlTime = 30f;
 
-	public const float maxStealthRevealTime = 0.25f;
+	public float maxStealthAxlTime = 30f;
+
+	public const float maxStealthRevealTime = 0.2f;
 
 	public const float stealthRevealPingDenom = 200f;
 
@@ -631,13 +635,15 @@ public partial class Character : Actor, IDamagable
 
 	public float knuckleSoundCooldown;
 
-	public float maxHyperZeroTime = 12f;
+	public float maxHyperZeroTime = 30f;
 
 	public float blackZeroTime;
 
 	public float timeInBlackZero;
 
 	public float awakenedZeroTime;
+
+	public float maxAwakenedZeroTime = 30f;
 
 	public bool hyperZeroUsed;
 
@@ -1470,6 +1476,7 @@ public partial class Character : Actor, IDamagable
 
 		if (player.isZero) {
 			if (isBlackZero()) runSpeed = 120;
+			if (isNightshadeZero()) runSpeed = 130;
 		}
 		if (player.isAxl && shootTime > 0) {
 			runSpeed = (100f - getAimBackwardsAmount() * 25f);
@@ -1903,8 +1910,7 @@ public partial class Character : Actor, IDamagable
 		{
 			flattenedTime = 0f;
 		}
-		if (awakenedZeroTime > 0f)
-		{
+		if (awakenedZeroTime > 0f) {
 			updateAwakenedZero();
 		}
 		if (blackZeroTime > 0f) {
@@ -1912,20 +1918,16 @@ public partial class Character : Actor, IDamagable
 		} else {
 			timeInBlackZero = 0;
 		}
-		Helpers.decrementTime(ref blackZeroTime);
 		Helpers.decrementTime(ref slowdownTime);
-		if (whiteAxlTime > 0f)
-		{
-			whiteAxlTime -= Global.spf;
-			if (whiteAxlTime < 0f)
-			{
-				whiteAxlTime = 0f;
-				if (ownedByLocalPlayer)
-				{
-					player.weapons[0] = new AxlBullet();
-				}
-			}
+
+		if (!Global.level.isHyperMatch()) {
+			Helpers.decrementTime(ref blackZeroTime);
+			Helpers.decrementTime(ref whiteAxlTime);
 		}
+		if (stealthAxlTime > 0) {
+			updateStealthMode();
+		}
+
 		if (!ownedByLocalPlayer && (charState is VileRevive || charState is ResistDeathVile))
 		{
 			charState.update();
@@ -2365,13 +2367,7 @@ public partial class Character : Actor, IDamagable
 
 	public bool isCCImmuneHyperMode()
 	{
-		if ((!Global.level.isHyperDM()
-			&& (isBlackZero() || isWhiteAxl()
-				|| isAwakenedZeroBS.getValue()
-				|| (isInvisibleBS.getValue() && player.isAxl)
-				|| isHyperXBS.getValue()
-			)) || isHyperSigmaBS.getValue()
-		) {
+		if (!Global.level.isHyperDM() && isHyperXBS.getValue() || isHyperSigmaBS.getValue()) {
 			return true;
 		}
 		return false;
@@ -2403,8 +2399,9 @@ public partial class Character : Actor, IDamagable
 
 	public bool isNonCCImmuneHyperMode()
 	{
-		if (sprite.name.Contains("vilemk2") || player.hasGoldenArmor() || hasFullOverclock() || hasUltimateArmorBS.getValue())
-		{
+		if (sprite.name.Contains("vilemk2") || player.hasGoldenArmor() || hasFullOverclock() || hasUltimateArmorBS.getValue()
+		|| isBlackZero() || isWhiteAxl() || isAwakenedZeroBS.getValue() || isStealthMode()
+		) {
 			return true;
 		}
 		return false;
@@ -3027,7 +3024,7 @@ public partial class Character : Actor, IDamagable
 
 		// For drawing the growing aura that LastStand and Eigengrau Zero uses.
 		if (visible && (
-			(player.isZero && isEigengrauZero())
+			(player.isZero && isNightshadeZero())
 			|| (player.isVile && isLastStand && !(charState is ResistDeathVile))
 		)) {
 			// Position to draw the sprite to.
@@ -4933,10 +4930,6 @@ public partial class Character : Actor, IDamagable
 		isRevving = false;
 		bool altRayGunHeld = false;
 		bool altPlasmaGunHeld = false;
-		if (isStealthMode())
-		{
-			updateStealthMode();
-		}
 		if (isZooming() && deltaPos.magnitude > 1f)
 		{
 			zoomOut();
@@ -5081,7 +5074,7 @@ public partial class Character : Actor, IDamagable
 			}
 			else
 			{
-				if (isCharging() && getChargeLevel() >= 3 && player.scrap >= 10 && !isWhiteAxl() && !hyperAxlUsed && (player.axlHyperMode > 0 || player.axlBulletType == 0))
+				if (isCharging() && getChargeLevel() >= 3 && player.scrap >= 10 && !isWhiteAxl() && !hyperAxlUsed)
 				{
 					if (player.axlHyperMode == 0)
 					{
@@ -5090,18 +5083,14 @@ public partial class Character : Actor, IDamagable
 					else if (!hyperAxlUsed)
 					{
 						hyperAxlUsed = true;
-						foreach (Weapon weapon2 in player.weapons)
-						{
+						foreach (Weapon weapon2 in player.weapons) {
 							weapon2.ammo = weapon2.maxAmmo;
 						}
-						stingChargeTime = 12f;
+						stealthAxlTime = maxStealthAxlTime;
+						RPC.setHyperZeroTime.sendRpc(player.id, stealthAxlTime, 3);;
+						player.scrap -= 10;
 						playSound("stingCharge", forcePlay: false, sendRpc: true);
 					}
-				}
-				else if (isCharging() && getChargeLevel() >= 3 && isStealthMode() && !Global.level.isHyperMatch())
-				{
-					stingChargeTime = 0f;
-					playSound("stingCharge", forcePlay: false, sendRpc: true);
 				}
 				else if (isCharging() && (player.weapon is AxlBullet || player.weapon is DoubleBullet))
 				{
@@ -6303,17 +6292,19 @@ public partial class Character : Actor, IDamagable
 
 	public void updateStealthMode()
 	{
-		stealthScrapTime += Global.spf;
-		stingChargeTime = 8f;
-		if (stealthScrapTime > 2f)
-		{
-			stealthScrapTime = 0f;
-			if (!Global.level.isHyperMatch()) {
-				player.scrap--;
-				if (player.scrap <= 0)
-				{
-					player.scrap = 0;
-					stingChargeTime = 0f;
+		if (!Global.level.isHyperMatch()) {
+			stealthAxlTime -= Global.spf;
+			stingChargeTime = 8f;
+			if (stealthAxlTime <= 0) {
+				stingChargeTime = 0;
+				stealthAxlTime = 0;
+			} else {
+				var closestEnemy = Global.level.getClosestTarget(
+					new Point (pos.x, pos.y -23), player.alliance,
+					checkWalls: false, 50
+				);
+				if (closestEnemy != null) {
+					stingChargeTime = 0;
 				}
 			}
 		}
@@ -9105,11 +9096,9 @@ public partial class Character : Actor, IDamagable
 		return false;
 	}
 
-	public bool isEigengrauZero() {
-		if (blackZeroTime > maxHyperZeroTime) {
-			if (Global.level.isHyperDM() && timeInBlackZero % 30 >= 15) {
+	public bool isNightshadeZero() {
+		if (timeInBlackZero % 30 >= 15) {
 				return true;
-			}
 		}
 		return false;
 	}
