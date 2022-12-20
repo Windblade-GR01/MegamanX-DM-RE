@@ -4421,7 +4421,7 @@ public partial class Character : Actor, IDamagable
 				Point centerPoint = globalCollider.shape.getRect().center();
 				float damage = 0.25f;
 				int flinch = 1;
-				Projectile proj2 = new GenericMeleeProj(player.awakenedAuraWeapon, centerPoint, ProjIds.AwakenedAura, player, damage, flinch, 0.5f);
+				Projectile proj2 = new GenericMeleeProj(player.awakenedAuraWeapon, centerPoint, ProjIds.AwakenedAura, player, damage, flinch, 1f);
 				proj2.globalCollider = globalCollider.clone();
 				retProjs.Add(proj2);
 			}
@@ -7134,15 +7134,12 @@ public partial class Character : Actor, IDamagable
 			usedAmmoLastFrame = false;
 			Helpers.decrementTime(ref vileAmmoRechargeCooldown);
 		}
-		else if ((isLastStand || !isShootingLongshotGizmo) && !isShootingVulcan)
+		else if (!isShootingLongshotGizmo && !isShootingVulcan)
 		{
-			if (!isShootingLongshotGizmo) {
-				player.vileAmmo += Global.spf * 15f;
-				if (isLastStand) player.vileAmmo += Global.spf * 5f;
-			} else if (isLastStand) {
+			player.vileAmmo += Global.spf * 15f;
+			if (isLastStand) {
 				player.vileAmmo += Global.spf;
 			}
-
 			if (player.vileAmmo > player.vileMaxAmmo)
 			{
 				player.vileAmmo = player.vileMaxAmmo;

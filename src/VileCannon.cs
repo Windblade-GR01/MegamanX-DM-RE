@@ -8,6 +8,8 @@ public class VileCannon : Weapon
 
 	public float vileAmmoUsage;
 
+	public float gizmoFireRate = 0.1f;
+
 	public VileCannon(VileCannonType vileCannonType)
 	{
 		index = 108;
@@ -39,8 +41,8 @@ public class VileCannon : Weapon
 		}
 		if (vileCannonType == VileCannonType.LongshotGizmo)
 		{
-			rateOfFire = 0.005f;
-			vileAmmoUsage = 3f;
+			rateOfFire = 1f;
+			vileAmmoUsage = 2f;
 			displayName = "Longshot Gizmo";
 			projSprite = "vile_mk2_lg_proj";
 			fadeSprite = "vile_mk2_lg_proj_fade";
@@ -58,7 +60,7 @@ public class VileCannon : Weapon
 		{
 			return;
 		}
-		float overrideAmmoUsage = ((isLongshotGizmo && character.isVileMK2) ? 6f : vileAmmoUsage);
+		float overrideAmmoUsage = ((isLongshotGizmo && character.isVileMK2) ? vileAmmoUsage-1 : vileAmmoUsage);
 		if (isLongshotGizmo && character.longshotGizmoCount > 0)
 		{
 			character.usedAmmoLastFrame = true;
@@ -105,10 +107,12 @@ public class VileCannon : Weapon
 		if (isLongshotGizmo)
 		{
 			character.longshotGizmoCount++;
-			if (character.longshotGizmoCount >= 5)
+			if (character.longshotGizmoCount >= 5 || player.vileAmmo <= overrideAmmoUsage)
 			{
 				character.longshotGizmoCount = 0;
 				character.isShootingLongshotGizmo = false;
+			} else {
+				shootTime = gizmoFireRate;
 			}
 		}
 	}
