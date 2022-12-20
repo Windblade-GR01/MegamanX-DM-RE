@@ -4395,9 +4395,8 @@ public partial class Character : Actor, IDamagable
 
 	public bool genmuImmune(Player owner)
 	{
-		if (Global.level.isHyperDM())
-			return false;
-
+		return false;
+		/*
 		Character character = owner.character;
 		if (character != null && character.isCCImmuneHyperMode())
 		{
@@ -4409,6 +4408,7 @@ public partial class Character : Actor, IDamagable
 			return false;
 		}
 		return isAwakenedGenmuZeroBS.getValue();
+		*/
 	}
 
 	public override List<Projectile> getGlobalProjs(List<int> currentProjIds)
@@ -6294,18 +6294,18 @@ public partial class Character : Actor, IDamagable
 	{
 		if (!Global.level.isHyperMatch()) {
 			stealthAxlTime -= Global.spf;
-			stingChargeTime = 8f;
-			if (stealthAxlTime <= 0) {
+		}
+		stingChargeTime = 8f;
+		if (stealthAxlTime <= 0) {
+			stingChargeTime = 0;
+			stealthAxlTime = 0;
+		} else {
+			var closestEnemy = Global.level.getClosestTarget(
+				new Point (pos.x, pos.y -23), player.alliance,
+				checkWalls: false, 50
+			);
+			if (closestEnemy != null) {
 				stingChargeTime = 0;
-				stealthAxlTime = 0;
-			} else {
-				var closestEnemy = Global.level.getClosestTarget(
-					new Point (pos.x, pos.y -23), player.alliance,
-					checkWalls: false, 50
-				);
-				if (closestEnemy != null) {
-					stingChargeTime = 0;
-				}
 			}
 		}
 		updateAwakenedAura();
@@ -8943,11 +8943,11 @@ public partial class Character : Actor, IDamagable
 		}
 		else if (sprite.name.Contains("hyouretsuzan"))
 		{
-			proj = new GenericMeleeProj(new HyouretsuzanWeapon(player), centerPoint, ProjIds.Hyouretsuzan2, player, 4f, 12, 0.5f);
+			proj = new GenericMeleeProj(new HyouretsuzanWeapon(player), centerPoint, ProjIds.Hyouretsuzan2, player, 2f, 12, 0.5f);
 		}
 		else if (sprite.name.Contains("rakukojin"))
 		{
-			float damage = 3 + Helpers.clamp(MathF.Floor(deltaPos.y * 0.8f), 0, 10);
+			float damage = 2 + Helpers.clamp(MathF.Floor(deltaPos.y), 0, 10);
 			proj = new GenericMeleeProj(new RakukojinWeapon(player), centerPoint, ProjIds.Rakukojin, player, damage, 12, 0.5f);
 		}
 		else if (sprite.name.Contains("quakeblazer"))

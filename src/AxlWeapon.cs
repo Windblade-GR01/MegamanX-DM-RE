@@ -90,14 +90,14 @@ public class AxlWeapon : Weapon
 		{
 			chargeLevel = overrideChargeLevel.Value;
 		}
-		if (chr.isWhiteAxl() && (!Global.level.isHyperDM()))
+		/*if (chr.isWhiteAxl() && (!Global.level.isHyperDM()))
 		{
 			chargeLevel += 2;
 			if (chargeLevel >= 3)
 			{
 				chargeLevel = 3;
 			}
-		}
+		}*/
 		ammo -= getAmmoUsage(chargeLevel) * Global.level.gameMode.getAmmoModifier() * (chr.isWhiteAxl() ? whiteAxlAmmoMod() : 1f) * miscAmmoMod(chr);
 		if (ammo < 0f)
 		{
