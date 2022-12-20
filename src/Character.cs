@@ -9019,6 +9019,7 @@ public partial class Character : Actor, IDamagable
 		int xDir = getShootXDir();
 		if (isAwakenedZero())
 		{
+			player.scrap--;
 			new ShingetsurinProj(new Shingetsurin(player), shootPos, xDir, 0f, player, player.getNextActorNetId(), rpc: true);
 			playSound("saber3", forcePlay: false, sendRpc: true);
 			if (chargeLevel >= 2)
@@ -9028,14 +9029,6 @@ public partial class Character : Actor, IDamagable
 					new ShingetsurinProj(new Shingetsurin(player), getShootPos(), xDir, 0.15f, player, player.getNextActorNetId(), rpc: true);
 					playSound("saber3", forcePlay: false, sendRpc: true);
 				}, 0.15f));
-			}
-			if (chargeLevel >= 3)
-			{
-				Global.level.delayedActions.Add(new DelayedAction(delegate
-				{
-					new ShingetsurinProj(new Shingetsurin(player), getShootPos(), xDir, 0.3f, player, player.getNextActorNetId(), rpc: true);
-					playSound("saber3", forcePlay: false, sendRpc: true);
-				}, 0.3f));
 			}
 		}
 		else
