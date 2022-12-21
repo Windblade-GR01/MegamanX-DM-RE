@@ -53,4 +53,11 @@ public class DoubleBullet : AxlWeapon
 		base.axlShoot(player, bulletType, chargeLevel);
 		axlUseAmmo(player);
 	}
+
+	public override float whiteAxlAmmoMod() {
+		return 1.5f;
+	}
+	public override float whiteAxlFireRateMod() {
+		return 1.5f;
+	}
 }

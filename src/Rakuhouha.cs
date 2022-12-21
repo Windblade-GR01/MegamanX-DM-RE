@@ -29,6 +29,9 @@ public class Rakuhouha : CharState
 		bool isShinMessenkou = type == RakuhouhaType.ShinMessenkou;
 		float x = character.pos.x;
 		float y = character.pos.y;
+		if (character.reversedGravity) {
+			y -= character.reversedGravityOffset;
+		}
 		if (character.frameIndex > 7 && !fired)
 		{
 			fired = true;
@@ -40,13 +43,13 @@ public class Rakuhouha : CharState
 			else
 			{
 				new RakuhouhaProj(weapon, new Point(x, y), isCFlasher, -1f, 0f, base.player, base.player.getNextActorNetId(), 180, rpc: true);
-				new RakuhouhaProj(weapon, new Point(x, y), isCFlasher, -0.92f, -0.38f, base.player, base.player.getNextActorNetId(), 135, rpc: true);
-				new RakuhouhaProj(weapon, new Point(x, y), isCFlasher, -0.707f, -0.707f, base.player, base.player.getNextActorNetId(), 135, rpc: true);
-				new RakuhouhaProj(weapon, new Point(x, y), isCFlasher, -0.38f, -0.92f, base.player, base.player.getNextActorNetId(), 135, rpc: true);
-				new RakuhouhaProj(weapon, new Point(x, y), isCFlasher, 0f, -1f, base.player, base.player.getNextActorNetId(), 90, rpc: true);
-				new RakuhouhaProj(weapon, new Point(x, y), isCFlasher, 0.92f, -0.38f, base.player, base.player.getNextActorNetId(), 45, rpc: true);
-				new RakuhouhaProj(weapon, new Point(x, y), isCFlasher, 0.707f, -0.707f, base.player, base.player.getNextActorNetId(), 45, rpc: true);
-				new RakuhouhaProj(weapon, new Point(x, y), isCFlasher, 0.38f, -0.92f, base.player, base.player.getNextActorNetId(), 45, rpc: true);
+				new RakuhouhaProj(weapon, new Point(x, y), isCFlasher, -0.92f, -0.38f * character.getYMod(), base.player, base.player.getNextActorNetId(), 135, rpc: true);
+				new RakuhouhaProj(weapon, new Point(x, y), isCFlasher, -0.707f, -0.707f * character.getYMod(), base.player, base.player.getNextActorNetId(), 135, rpc: true);
+				new RakuhouhaProj(weapon, new Point(x, y), isCFlasher, -0.38f, -0.92f * character.getYMod(), base.player, base.player.getNextActorNetId(), 135, rpc: true);
+				new RakuhouhaProj(weapon, new Point(x, y), isCFlasher, 0f, -1f * character.getYMod(), base.player, base.player.getNextActorNetId(), 90, rpc: true);
+				new RakuhouhaProj(weapon, new Point(x, y), isCFlasher, 0.92f, -0.38f * character.getYMod(), base.player, base.player.getNextActorNetId(), 45, rpc: true);
+				new RakuhouhaProj(weapon, new Point(x, y), isCFlasher, 0.707f, -0.707f * character.getYMod(), base.player, base.player.getNextActorNetId(), 45, rpc: true);
+				new RakuhouhaProj(weapon, new Point(x, y), isCFlasher, 0.38f, -0.92f * character.getYMod(), base.player, base.player.getNextActorNetId(), 45, rpc: true);
 				new RakuhouhaProj(weapon, new Point(x, y), isCFlasher, 1f, 0f, base.player, base.player.getNextActorNetId(), 0, rpc: true);
 			}
 			if (!isCFlasher)

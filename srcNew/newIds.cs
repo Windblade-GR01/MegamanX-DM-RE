@@ -37,8 +37,6 @@ public enum NewProjIds {
 	BusterXtr2,
 	X3Saber,
 	ZSaberSpin,
-	ZSaberSpin2,
-	ZSaberSpin3,
 	RideStomp,
 	GatorStomp,
 	SnowRiderProj,

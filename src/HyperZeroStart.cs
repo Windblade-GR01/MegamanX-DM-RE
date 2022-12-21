@@ -54,6 +54,7 @@ public class HyperZeroStart : CharState
 	public override void onEnter(CharState oldState)
 	{
 		base.onEnter(oldState);
+		character.chargeTime = 0;
 		if (!character.hyperZeroUsed)
 		{
 			if (base.player.zeroHyperMode == 0)

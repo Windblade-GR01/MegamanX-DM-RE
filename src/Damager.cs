@@ -117,11 +117,12 @@ public class Damager
 		{
 			key[0] = key + "_" + damagingActor?.netId;
 		}
-		int multiHitNum = getMultiHitNum(projId);
+
+		(int multiHitNum, float multiHiCooldown) = getMultiHitNum(projId);
 		if (multiHitNum > 1) {
 			key = new string[multiHitNum];
 			for (int i = 0; i < multiHitNum; i++) {
-				key[i] = (projId + i).ToString() + "_" + owner.id;
+				key[i] = (projId + i).ToString() + "_n" + i + "_" + owner.id;
 			}
 		}
 
@@ -135,7 +136,6 @@ public class Damager
 		}
 
 		bool canHit = false;
-
 		for (int i = 0; i < multiHitNum && !canHit; i++) {
 			if (!damagable.projectileCooldown.ContainsKey(key[i])){
 				damagable.projectileCooldown[key[i]] = 0f;
@@ -149,12 +149,14 @@ public class Damager
 		if (!canHit) {
 			return false;
 		}
-		for (int i = 0; i < multiHitNum; i++) {
-			if (!damagable.projectileCooldown.ContainsKey(key[i])){
-				damagable.projectileCooldown[key[i]] = 0f;
-			}
-			if (damagable.projectileCooldown[key[i]] <= 0) {
-				damagable.projectileCooldown[key[i]] = 0.066f;
+		if (hitCooldown > 0 && multiHitNum > 1) {
+			for (int i = 0; i < multiHitNum; i++) {
+				if (!damagable.projectileCooldown.ContainsKey(key[i])){
+					damagable.projectileCooldown[key[i]] = 0f;
+				}
+				if (damagable.projectileCooldown[key[i]] <= 0) {
+					damagable.projectileCooldown[key[i]] = multiHiCooldown;
+				}
 			}
 		}
 		if (sendRpc && victim.netId.HasValue)
@@ -513,7 +515,7 @@ public class Damager
 				break;
 			case 162:
 			case 163:
-				character.addBurnTime(owner, new Napalm(NapalmType.FireGrenade), 1f);
+				character.addBurnTime(owner, new Napalm(NapalmType.FireGrenade), 1f, 1);
 				break;
 			case 164:
 				character.addBurnTime(owner, new Napalm(NapalmType.FireGrenade), 0.5f);
@@ -522,13 +524,13 @@ public class Damager
 				character.addBurnTime(owner, new RyuenjinWeapon(owner), 2f);
 				break;
 			case 210:
-				character.addBurnTime(owner, new FlameBurner(0), 0.5f);
+				character.addBurnTime(owner, new FlameBurner(0), 0.25f, 4);
 				break;
 			case 212:
-				character.addBurnTime(owner, new FlameBurner(0), 2f);
+				character.addBurnTime(owner, new FlameBurner(0), 0.25f, 6);
 				break;
 			case 214:
-				character.addBurnTime(owner, new FlameBurner(0), 2f);
+				character.addBurnTime(owner, new FlameBurner(0), 2f, 6);
 				break;
 			case 103:
 				character.addBurnTime(owner, new QuakeBlazerWeapon(null), 1f);
@@ -885,7 +887,6 @@ public class Damager
 			|| projId == (int)ProjIds.CFlasher //109
 			|| projId == (int)ProjIds.SpeedBurnerCharged //50
 			|| projId == (int)ProjIds.MetteurCrash //176
-			|| projId == (int)ProjIds.EBlade //96 
 		) {
 			return true;
 		}
@@ -1014,13 +1015,12 @@ public class Damager
 			&& projId != (int)ProjIds.FlameBurnerHyper // 212
 			&& projId != (int)ProjIds.BoomerangCharged // 22
 			&& projId != (int)ProjIds.Napalm2Flame // 164
-			&& projId != (int)ProjIds.Napalm2Wall // 163
+			//&& projId != (int)ProjIds.Napalm2Wall // 163
 			&& projId != (int)ProjIds.TunnelFang // 70
 			&& projId != (int)ProjIds.TunnelFang2 // 71
 			&& projId != (int)ProjIds.GravityWell // 65
 			&& projId != (int)ProjIds.SpinWheel // 33
-			&& projId != (int)ProjIds.Shingetsurin // 114
-			&& projId == (int)ProjIds.AwakenedAura //115
+			&& projId != (int)ProjIds.AwakenedAura //115
 		) {
 			return false;
 		}
@@ -1128,10 +1128,16 @@ public class Damager
 		return true;
 	}
 
-	public static int getMultiHitNum(int projId) {
+	public static (int, float) getMultiHitNum(int projId) {
 		if (projId == (int)NewProjIds.ZSaberSpin) {
-			return 2;
-		}
-		return 1;
+			return (2, 0.066f);
+		} else if (projId == (int)ProjIds.EBlade) {
+			return (5, 0.025f);
+		} else if (projId == (int)ProjIds.Raijingeki) {
+			return (3, 0.1f);
+		} else if (projId == (int)ProjIds.Raijingeki2) {
+			return (2, 0.1f);
+		} 
+		return (1, 10);
 	}
 }

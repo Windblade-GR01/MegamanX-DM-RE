@@ -199,10 +199,10 @@ public class Options
 
 	public void validate()
 	{
-		if (playerName != null && playerName.Length > 8)
+		/*if (playerName != null && playerName.Length > 8)
 		{
 			playerName = playerName.Substring(0, 8);
-		}
+		}*/
 		playerName = Helpers.censor(playerName);
 		playerName = Regex.Replace(playerName, "[^\\u0000-\\u007F]+", "?");
 		hyperChargeSlot = Helpers.clamp(hyperChargeSlot, 0, 2);

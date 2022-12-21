@@ -42,7 +42,7 @@ public class Hyouretsuzan : CharState
 		}
 		base.update();
 		airCode();
-		if (type == HyouretsuzanType.QuakeBlazer)
+		if (type == HyouretsuzanType.QuakeBlazer || type == HyouretsuzanType.Hyouretsuzan)
 		{
 			if (base.player.input.isHeld("left", base.player))
 			{
@@ -92,6 +92,11 @@ public class Hyouretsuzan : CharState
 	public override void onEnter(CharState oldState)
 	{
 		base.onEnter(oldState);
+		if (type == HyouretsuzanType.Rakukojin) {
+			character.deltaPos.y = 0;
+			character.prevPos.y = 0;
+			character.vel.y = 0f;
+		}
 		if (character.vel.y < 0f)
 		{
 			character.vel.y = 0f;

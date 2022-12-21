@@ -14,7 +14,7 @@ public class IceGattlingProj : Projectile
 		{
 			projId = 208;
 			reflectable = false;
-			damager.damage = 0.225f;
+			damager.damage = 0.27f;
 			speed *= 1.5f;
 			maxTime = 0.187f;
 		}

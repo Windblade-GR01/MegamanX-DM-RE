@@ -119,8 +119,10 @@ public class Ryuenjin : CharState
 		int fc = character.sprite.frames.Count;
 		if (character.sprite.frameIndex >= fc - 3)
 		{
-			if (base.player.input.isPressed("shoot", base.player) && base.player.input.isHeld("down", base.player))
-			{
+			if (player.input.isPressed("shoot", player) &&
+				((player.input.isHeld("down", player) && !character.reversedGravity) ||
+				(player.input.isHeld("up", player) && character.reversedGravity))
+			) {
 				if (!base.player.hasKnuckle())
 				{
 					character.changeState(new Hyouretsuzan(base.player.zeroDownThrustWeaponA), forceChange: true);
@@ -131,8 +133,10 @@ public class Ryuenjin : CharState
 				}
 				return;
 			}
-			if (base.player.input.isPressed("special1", base.player) && base.player.input.isHeld("down", base.player))
-			{
+			if (player.input.isPressed("special1", player) &&
+				((player.input.isHeld("down", player) && !character.reversedGravity) ||
+				(player.input.isHeld("up", player) && character.reversedGravity))
+			) {
 				if (!base.player.hasKnuckle())
 				{
 					character.changeState(new Hyouretsuzan(base.player.zeroDownThrustWeaponS), forceChange: true);

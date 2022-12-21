@@ -63,6 +63,7 @@ public class PlasmaGun : AxlWeapon
 			{
 				new VoltTornadoProj(weapon, player.character.pos, xDir, player, netId, sendRpc: true);
 				RPC.playSound.sendRpc(shootSounds[3], player.character?.netId);
+				shootTime = 0;
 			}
 			else if (player.character.plasmaGunAltProj == null)
 			{

@@ -903,7 +903,7 @@ public partial class Character : Actor, IDamagable
 		}
 	}
 
-	public void addBurnTime(Player attacker, Weapon weapon, float time)
+	public void addBurnTime(Player attacker, Weapon weapon, float time, float maxBurn = 8)
 	{
 		if (ownedByLocalPlayer && chargedRollingShieldProj == null && !isInvulnerable())
 		{
@@ -918,7 +918,12 @@ public partial class Character : Actor, IDamagable
 				return;
 			}
 			burnHurtCooldown = 0.5f;
-			burnTime += time;
+			if (burnTime < maxBurn) {
+				burnTime += time;
+				if (burnTime > maxBurn) {
+					burnTime = maxBurn;
+				}
+			}
 			if (oilTime > 0f)
 			{
 				playSound("flamemOilBurn", forcePlay: false, sendRpc: true);
@@ -2901,7 +2906,14 @@ public partial class Character : Actor, IDamagable
 
 	public int getChargeLevel()
 	{
-		bool clampTo3 = !isBlackZero();
+		bool clampTo3 = true;
+		if (isBlackZero() || isAwakenedZero() ||
+			(player.isZero && player.scrap >= 10 && !hyperZeroUsed) ||
+			(player.isAxl && player.scrap >= 10 && !hyperAxlUsed)
+		) {
+			clampTo3 = false;
+		}
+
 		if (chargeTime < 0.75f)
 		{
 			return 0;
@@ -3038,7 +3050,7 @@ public partial class Character : Actor, IDamagable
 			}
 
 			if (yDir == -1 && player.isZero) {
-				drawY -= 43;
+				drawY -= reversedGravityOffset+2;
 			}
 
 			// Draw aura.
@@ -3778,7 +3790,7 @@ public partial class Character : Actor, IDamagable
 		}
 		if (attacker == player && isWhiteAxl())
 		{
-			damage = 0f;
+			damage /= 2;
 		}
 		bool num = Damager.isArmorPiercing(projId);
 		if (projId == 27 && charState is Crystalized crystalizedState && damage > 0f)
@@ -5048,7 +5060,7 @@ public partial class Character : Actor, IDamagable
 			altShootRecentlyPressed = false;
 		}
 		bool bothHeld = shootHeld && altShootHeld;
-		float waMod = ((!isWhiteAxl()) ? 1 : 10);
+		float waMod = ((!isWhiteAxl()) ? 1 : 1);
 		if (player.weapon is AxlBullet || player.weapon is DoubleBullet)
 		{
 			if (shootTime == 0f && shootAnimTime == 0f && !shootHeld)
@@ -5074,7 +5086,7 @@ public partial class Character : Actor, IDamagable
 			}
 			else
 			{
-				if (isCharging() && getChargeLevel() >= 3 && player.scrap >= 10 && !isWhiteAxl() && !hyperAxlUsed)
+				if (isCharging() && getChargeLevel() >= 4 && player.scrap >= 10 && !isWhiteAxl() && !hyperAxlUsed)
 				{
 					if (player.axlHyperMode == 0)
 					{
@@ -5311,6 +5323,10 @@ public partial class Character : Actor, IDamagable
 					if (revTime > 1f)
 					{
 						revTime = 1f;
+					}
+					if (shootHeld && player.axlWeapon.shootTime <= 0 && revTime < 1) {
+						player.axlWeapon.axlShoot(player);
+						player.axlWeapon.shootTime = player.axlWeapon.rateOfFire / (revTime * 0.75f + 0.25f);
 					}
 				}
 				if (shootHeld && shootTime == 0f && revTime >= 1f)
@@ -8509,7 +8525,7 @@ public partial class Character : Actor, IDamagable
 				}
 				else if (chargeLevel >= 3)
 				{
-					if (player.scrap >= 10 && !hyperZeroUsed && flag == null)
+					if (chargeLevel >= 4 && player.scrap >= 10 && !hyperZeroUsed)
 					{
 						changeState(new HyperZeroStart(player.zeroHyperMode), forceChange: true);
 					}
@@ -8537,7 +8553,7 @@ public partial class Character : Actor, IDamagable
 		}
 		bool lenientAttackPressed = attackPressed || framesSinceLastAttack < 5;
 		bool spcPressed = player.input.isPressed("special1", player);
-		bool spcActivated = false;
+		//bool spcActivated = false;
 		/*
 		if (hyorogaCooldown > 0f && charState is HyorogaState)
 		{
@@ -8804,16 +8820,17 @@ public partial class Character : Actor, IDamagable
 			}
 		}
 		*/
-		if (charState is Idle || charState is Run || charState is Crouch || charState is Dash) {
-			updateZeroGroundCommands();
-		} else if (charState is Jump || charState is Fall
-			|| charState is LadderClimb || charState is WallKick
-		) {
-			updateZeroAirCommands();
-		} else if (charState is WallSlide && lenientAttackPressed && !isAttacking()) {
-			doZeroGenericAttack(charState.attackSprite, "saber1"); return;
+		if (!isInvulnerableAttack() && !sprite.name.Contains("shoot")) {
+			if (charState is Idle || charState is Run || charState is Crouch || charState is Dash) {
+				updateZeroGroundCommands();
+			} else if (charState is Jump || charState is Fall
+				|| charState is LadderClimb || charState is WallKick
+			) {
+				updateZeroAirCommands();
+			} else if (charState is WallSlide && lenientAttackPressed && !isAttacking()) {
+				doZeroGenericAttack(charState.attackSprite, "saber1"); return;
+			}
 		}
-
 		if (isAttacking() && isAnimOver() && sprite.name != "zero_attack_air2" && !(charState is ZSaberProjSwingState))
 		{
 			changeSprite(getSprite(charState.defaultSprite), resetFrame: true);
@@ -8844,12 +8861,7 @@ public partial class Character : Actor, IDamagable
 			float timeSinceStart = zero3SwingComboEndTime - zero3SwingComboStartTime;
 			float overrideDamage = 4f;
 			int overrideFlinch = 26;
-			if (timeSinceStart < 0.4f)
-			{
-				overrideDamage = 2f;
-				overrideFlinch = 13;
-			}
-			else if (timeSinceStart < 0.5f)
+			if (timeSinceStart < 0.5f)
 			{
 				overrideDamage = 3f;
 				overrideFlinch = 26;
@@ -8919,11 +8931,11 @@ public partial class Character : Actor, IDamagable
 		}
 		else if (sprite.name == "zero_raijingeki")
 		{
-			proj = new GenericMeleeProj(player.raijingekiWeapon, centerPoint, ProjIds.Raijingeki, player, 2f, 26, 0.05f);
+			proj = new GenericMeleeProj(player.raijingekiWeapon, centerPoint, ProjIds.Raijingeki, player, 2f, 26, 1.25f);
 		}
 		else if (sprite.name == "zero_raijingeki2")
 		{
-			proj = new GenericMeleeProj(player.raijingeki2Weapon, centerPoint, ProjIds.Raijingeki2, player, 2f, 26, 0.08f);
+			proj = new GenericMeleeProj(player.raijingeki2Weapon, centerPoint, ProjIds.Raijingeki2, player, 2f, 26, 1.25f);
 		}
 		else if (sprite.name == "zero_tbreaker")
 		{
@@ -8931,28 +8943,28 @@ public partial class Character : Actor, IDamagable
 		}
 		else if (sprite.name == "zero_ryuenjin")
 		{
-			proj = new GenericMeleeProj(new RyuenjinWeapon(player), centerPoint, ProjIds.Ryuenjin, player, 2f, 0, 0.2f);
+			proj = new GenericMeleeProj(new RyuenjinWeapon(player), centerPoint, ProjIds.Ryuenjin, player, 2f, 0, 0.75f);
 		}
 		else if (sprite.name == "zero_eblade")
 		{
-			proj = new GenericMeleeProj(new EBladeWeapon(player), centerPoint, ProjIds.EBlade, player, 3f, 26, 0.1f);
+			proj = new GenericMeleeProj(new EBladeWeapon(player), centerPoint, ProjIds.EBlade, player, 1f, 26, 1.25f);
 		}
 		else if (sprite.name == "zero_rising")
 		{
-			proj = new GenericMeleeProj(new RisingWeapon(player), centerPoint, ProjIds.Rising, player, 2f, 0, 0.5f);
+			proj = new GenericMeleeProj(new RisingWeapon(player), centerPoint, ProjIds.Rising, player, 2f, 0, 1.25f);
 		}
 		else if (sprite.name.Contains("hyouretsuzan"))
 		{
-			proj = new GenericMeleeProj(new HyouretsuzanWeapon(player), centerPoint, ProjIds.Hyouretsuzan2, player, 2f, 12, 0.5f);
+			proj = new GenericMeleeProj(new HyouretsuzanWeapon(player), centerPoint, ProjIds.Hyouretsuzan2, player, 2f, 12, 1.25f);
 		}
 		else if (sprite.name.Contains("rakukojin"))
 		{
-			float damage = 2 + Helpers.clamp(MathF.Floor(deltaPos.y), 0, 10);
-			proj = new GenericMeleeProj(new RakukojinWeapon(player), centerPoint, ProjIds.Rakukojin, player, damage, 12, 0.5f);
+			float damage = 3 + Helpers.clamp(MathF.Floor(deltaPos.y), 0, 11);
+			proj = new GenericMeleeProj(new RakukojinWeapon(player), centerPoint, ProjIds.Rakukojin, player, damage, 12, 1.25f);
 		}
 		else if (sprite.name.Contains("quakeblazer"))
 		{
-			proj = new GenericMeleeProj(new QuakeBlazerWeapon(player), centerPoint, ProjIds.QuakeBlazer, player, 2f, 0, 0.5f);
+			proj = new GenericMeleeProj(new QuakeBlazerWeapon(player), centerPoint, ProjIds.QuakeBlazer, player, 2f, 0, 1.25f);
 		}
 		else if (sprite.name.Contains("zero_projswing"))
 		{
@@ -9017,15 +9029,26 @@ public partial class Character : Actor, IDamagable
 		if (isAwakenedZero())
 		{
 			player.scrap--;
-			new ShingetsurinProj(new Shingetsurin(player), shootPos, xDir, 0f, player, player.getNextActorNetId(), rpc: true);
-			playSound("saber3", forcePlay: false, sendRpc: true);
-			if (chargeLevel >= 2)
-			{
-				Global.level.delayedActions.Add(new DelayedAction(delegate
-				{
-					new ShingetsurinProj(new Shingetsurin(player), getShootPos(), xDir, 0.15f, player, player.getNextActorNetId(), rpc: true);
-					playSound("saber3", forcePlay: false, sendRpc: true);
-				}, 0.15f));
+			if (chargeLevel == 1) {
+				playSound("zbuster2", forcePlay: false, sendRpc: true);
+				new ZBuster2Proj(player.zeroBusterWeapon, shootPos, xDir, player, player.getNextActorNetId(), rpc: true);
+			} else if (chargeLevel >= 2) {
+				new ShingetsurinProj(new Shingetsurin(player), shootPos, xDir, 0f, player, player.getNextActorNetId(), rpc: true);
+				playSound("saber3", forcePlay: false, sendRpc: true);
+				if (chargeLevel >= 3) {
+					Global.level.delayedActions.Add(new DelayedAction(delegate
+					{
+						new ShingetsurinProj(new Shingetsurin(player), getShootPos(), xDir, 0.15f, player, player.getNextActorNetId(), rpc: true);
+						playSound("saber3", forcePlay: false, sendRpc: true);
+					}, 0.15f));
+				}
+				if (chargeLevel >= 4) {
+					Global.level.delayedActions.Add(new DelayedAction(delegate
+					{
+						new ShingetsurinProj(new Shingetsurin(player), getShootPos(), xDir, 0.15f, player, player.getNextActorNetId(), rpc: true);
+						playSound("saber3", forcePlay: false, sendRpc: true);
+					}, 0.3f));
+				}
 			}
 		}
 		else
@@ -9111,12 +9134,10 @@ public partial class Character : Actor, IDamagable
 		return false;
 	}
 
-	public void updateAwakenedZero()
-	{
+	public void updateAwakenedZero() {
 		awakenedZeroTime += Global.spf;
-		//awakenedScrapTime += Global.spf;
-		
-		if (!Global.level.isHyperMatch() && awakenedZeroTime > 30) {
+
+		if (!Global.level.isHyperMatch() && awakenedZeroTime > 30 + Global.spf) {
 			awakenedZeroTime = 0f;
 		}
 		updateAwakenedAura();

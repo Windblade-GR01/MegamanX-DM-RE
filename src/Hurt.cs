@@ -54,7 +54,10 @@ public class Hurt : CharState
 			character.useGravity = true;
 			character.gravityModifier = 1f;
 			character.yDir = 1;
-			character.pos.y += 1;
+			character.yScale = 1;
+			if (character.grounded) {
+				character.pos.y += 2;
+			}
 		}
 		if (miniFlinchTime == 0f && !spiked)
 		{

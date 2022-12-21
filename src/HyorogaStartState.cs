@@ -39,8 +39,16 @@ public class HyorogaStartState : CharState
 
 	public override void onExit(CharState newState)
 	{
+		if (character.reversedGravity) {
+			character.yScale = 1;
+			character.gravityModifier = -1f;
+			character.yDir = -1;
+		} else {
+			character.yScale = 1;
+			character.gravityModifier = 1f;
+			character.yDir = 1;
+		}
 		character.useGravity = true;
-		//character.gravityModifier = 1f;
 		base.onExit(newState);
 	}
 }

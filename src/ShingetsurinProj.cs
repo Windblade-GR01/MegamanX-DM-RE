@@ -1,22 +1,18 @@
-namespace MMXOnline;
+namespace MMXOnline; 
 
 public class ShingetsurinProj : Projectile
 {
 	public Actor target;
 
 	public ShingetsurinProj(Weapon weapon, Point pos, int xDir, float startTime, Player player, ushort netProjId, bool rpc = false)
-		: base(weapon, pos, xDir, 150f, 2f, player, "shingetsurin_proj", 13, 0.5f, netProjId, player.ownedByLocalPlayer)
+		: base(weapon, pos, xDir, 150f, 2f, player, "shingetsurin_proj", 12, 0.5f, netProjId, player.ownedByLocalPlayer)
 	{
-		maxTime = 2f;
+		maxTime = 3.5f;
 		destroyOnHit = false;
 		time = startTime;
 		projId = 114;
 		ZBuster2Proj.hyorogaCode(this, player);
 		Character character = player.character;
-		if (character.isAwakenedZero()) //WHY IS NOT WORKINGGGGGG AAAAAAAAAAA
-		{
-			 reflectable = true;
-		}
 		if (rpc)
 		{
 			rpcCreate(pos, player, netProjId, xDir);

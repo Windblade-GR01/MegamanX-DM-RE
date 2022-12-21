@@ -33,7 +33,7 @@ public class IceGattling : AxlWeapon
 		{
 			return 4f;
 		}
-		return 0.4f;
+		return 0.3f;
 	}
 	public override void axlGetProjectile(Weapon weapon, Point bulletPos, int xDir, Player player, float angle, IDamagable target, Character headshotTarget, Point cursorPos, int chargeLevel, ushort netId)
 	{

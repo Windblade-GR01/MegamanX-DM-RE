@@ -71,14 +71,19 @@ public partial class Character : Actor, IDamagable {
 		// ----------------------------------------------------------------------
 		// Normal commands.
 		if (spcPressed) {
-			if (charState is Dash) {
-				slideVel = (float)xDir * getDashSpeed() * getRunSpeed();
-				player.raijingekiWeapon.attack(this); return;
-			}
-			if (!isAttacking()) {
-				player.raijingekiWeapon.attack(this); return;
-			} else if (canCancel || canCancel1) {
-				player.raijingekiWeapon.attack2(this); return;
+			if (reversedGravity && hyorogaCooldown <= 0 && !isAttacking()) {
+				hyorogaCooldown = 1.25f;
+				changeState(new HyorogaState(), true); return;
+			} else if (!reversedGravity) {
+				if (charState is Dash) {
+					slideVel = (float)xDir * getDashSpeed() * getRunSpeed();
+					player.raijingekiWeapon.attack(this); return;
+				}
+				if (!isAttacking()) {
+					player.raijingekiWeapon.attack(this); return;
+				} else if (canCancel || canCancel1) {
+					player.raijingekiWeapon.attack2(this); return;
+				}
 			}
 		}
 		if (attackPressed && charState.attackSprite != "" && !isAttacking()) {

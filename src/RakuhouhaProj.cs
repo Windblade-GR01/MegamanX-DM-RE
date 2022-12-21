@@ -44,6 +44,11 @@ public class RakuhouhaProj : Projectile
 			damager.flinch = 0;
 			destroyOnHit = false;
 		}
+		if (player?.character?.reversedGravity == true) {
+			yDir = -1;
+			pos.x -= player.character.reversedGravityOffset;
+			vel.y *= player.character.getYMod();
+		}
 		reflectable = true;
 		projId = 107;
 		if (isCFlasher)

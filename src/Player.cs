@@ -1027,6 +1027,9 @@ public class Player
 		{
 			return Global.level.server.customMatchSettings.startHeartTanks;
 		}
+		if (Global.level.server.disableHtSt) {
+			return maxHeartTanks;
+		}
 		return 0;
 	}
 

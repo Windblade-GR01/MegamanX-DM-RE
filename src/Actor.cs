@@ -91,6 +91,8 @@ public class Actor : GameObject
 
 	public bool reversedGravity;
 
+	public float reversedGravityOffset = 40;
+
 	public float gravityWellModifier = 1f;
 
 	public MusicWrapper musicSource;
@@ -2253,7 +2255,7 @@ public class Actor : GameObject
 		}
 		if (reversedGravity && this is Character chara && chara.player.isZero) {
 			Point retVal = pos.clone();
-			retVal.y = pos.y - 40;
+			retVal.y = pos.y - reversedGravityOffset;
 			return retVal;
 		}
 		return pos;
