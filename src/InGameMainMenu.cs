@@ -67,7 +67,7 @@ public class InGameMainMenu : IMainMenu
 				}
 				if (Global.level.mainPlayer.realCharNum == 0 || Global.level.mainPlayer.realCharNum == 2)
 				{
-					if (UpgradeMenu.onUpgradeMenu && !Global.level.server.disableHtSt)
+					if (UpgradeMenu.onUpgradeMenu) //&& !Global.level.server.disableHtSt)
 					{
 						Menu.change(new UpgradeMenu(this));
 					}
@@ -80,7 +80,7 @@ public class InGameMainMenu : IMainMenu
 						Menu.change(new SelectVileArmorMenu(this));
 					}
 				}
-				else if (!Global.level.server.disableHtSt)
+				else //if (!Global.level.server.disableHtSt)
 				{
 					Menu.change(new UpgradeMenu(this));
 				}
@@ -140,7 +140,7 @@ public class InGameMainMenu : IMainMenu
 		{
 			return false;
 		}
-		if (Global.level.server.disableHtSt)
+		/*if (Global.level.server.disableHtSt)
 		{
 			if (mainPlayer.realCharNum != 0)
 			{
@@ -151,7 +151,7 @@ public class InGameMainMenu : IMainMenu
 				return false;
 			}
 			return Global.level.server.disableHtSt;
-		}
+		}*/
 		return false;
 	}
 

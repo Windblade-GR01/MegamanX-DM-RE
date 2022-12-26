@@ -52,10 +52,10 @@ public class RPCPlayerToggle : RPC
 				player.character.barrierTime = 0f;
 				break;
 			case RPCToggleType.StockSaber:
-				player.character.stockedXSaber = true;
+				player.character.stockedXSaber = 1;
 				break;
 			case RPCToggleType.UnstockSaber:
-				player.character.stockedXSaber = false;
+				player.character.stockedXSaber = 0;
 				break;
 			case RPCToggleType.SetBlackZero:
 				player.character.blackZeroTime = player.character.maxHyperZeroTime;

@@ -31,7 +31,7 @@ public class IceGattling : AxlWeapon
 	{
 		if (chargeLevel == 3)
 		{
-			return 4f;
+			return 8f;
 		}
 		return 0.3f;
 	}

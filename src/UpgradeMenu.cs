@@ -46,6 +46,9 @@ public class UpgradeMenu : IMainMenu
 
 	public int getMaxIndex()
 	{
+		if (Global.level?.server?.disableHtSt == true) {
+			return 1;
+		}
 		Player mainPlayer = Global.level.mainPlayer;
 		if (mainPlayer.subtanks.Count == 0)
 		{
@@ -261,6 +264,7 @@ public class UpgradeMenu : IMainMenu
 		{
 			Helpers.drawTextStd($" ({getHeartTankCost()} scrap)", optionPositions[0].x + 20f + size.x, optionPositions[0].y, Alignment.Left, outline: true, 24u, soldOut ? Helpers.Gray : ((mainPlayer.scrap < getHeartTankCost()) ? Color.Red : Color.Green));
 		}
+		if (!Global.level.server.disableHtSt) {
 		for (int j = 0; j < 4; j++)
 		{
 			if (j > mainPlayer.subtanks.Count)
@@ -353,6 +357,7 @@ public class UpgradeMenu : IMainMenu
 		if (subtankTargets.Count > 1 && selectArrowPosY > 0)
 		{
 			Helpers.drawTextStd(TCat.BotHelp, "Left/Right: Change Heal Target", Global.halfScreenW, 202f, Alignment.Center, outline: true, 16u);
+		}
 		}
 		UpgradeArmorMenu.drawHyperArmorUpgrades(mainPlayer, 20);
 		Helpers.drawTextStd(TCat.BotHelp, "Up/Down: Select Item", Global.halfScreenW, 208f, Alignment.Center, outline: true, 16u);

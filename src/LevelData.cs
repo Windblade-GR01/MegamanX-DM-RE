@@ -154,13 +154,13 @@ public class LevelData
 		}
 		else if (isMedium())
 		{
-			maxPlayers = 10;
+			maxPlayers = 12;
 			supportedGameModesSet.Add("deathmatch");
 			supportedGameModesSet.Add("team deathmatch");
 		}
 		else
 		{
-			maxPlayers = 20;
+			maxPlayers = 12;
 			supportedGameModesSet.Add("deathmatch");
 			supportedGameModesSet.Add("team deathmatch");
 		}
@@ -279,7 +279,7 @@ public class LevelData
 			{
 				throw new Exception("Display name too long.");
 			}
-			if (maxPlayers > 20)
+			if (maxPlayers > 12)
 			{
 				throw new Exception("Max Players too high.");
 			}

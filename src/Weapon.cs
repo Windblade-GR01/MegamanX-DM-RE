@@ -352,15 +352,12 @@ public class Weapon
 		{
 			return;
 		}
-		if (player.character.stockedCharge > 0)
-		{
+		if (player.character.stockedCharge > 0 && !player.hasArmArmor((int)ArmorId.Xtreme)) {
 			chargeLevel = 3;
-			if (player.isX
-				&& player.hasArmArmor((int)ArmorId.Xtreme)
-				&& player.weapon is not Buster
-				&& player.weapon is not ParasiticBomb
-			) {
-				if (player.character.hasOverclock(ArmorP.Arm) && player.character.stockedCharge == 1) {
+		}
+		if (player.character.stockedCharge > 0 && player.hasArmArmor((int)ArmorId.Xtreme) && chargeLevel < 3) {
+			if (player.isX) {
+				if (player.character.hasOverclock(ArmorP.Arm) && player.character.stockedCharge % 2 == 1) {
 					player.character.changeState(new XtremeChargeShot(2), forceChange: true);
 				} else {
 					player.character.changeState(new XtremeChargeShot(1), forceChange: true);

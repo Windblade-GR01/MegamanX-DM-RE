@@ -111,7 +111,7 @@ public class RideArmorState
 			return;
 		}
 		RAJump raJump = rideArmor.rideArmorState as RAJump;
-		if (character?.ai != null && (rideArmor.gravityWellModifier > 0f && (raJump == null || !raJump.isLeapFrog)))
+		if (character?.ai == null && (rideArmor.gravityWellModifier >= 0f && (raJump == null || !raJump.isLeapFrog)))
 		{
 			if (!player.input.isHeld("jump", player) && rideArmor.vel.y < 0f)
 			{

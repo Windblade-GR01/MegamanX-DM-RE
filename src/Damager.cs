@@ -85,7 +85,7 @@ public class Damager
 				newDamage = MathF.Ceiling(newDamage * 1.25f);
 			}
 			if (newFlinch < 4) { newFlinch = 4; }
-			else if (newFlinch < 13) { newFlinch = 13; }
+			else if (newFlinch < 12) { newFlinch = 12; }
 			else if (newFlinch < 26) { newFlinch = 26; }
 		}
 		if (victim is Character chr && chr.isCCImmuneHyperMode())
@@ -274,13 +274,19 @@ public class Damager
 				damagerMessage = onTracerDamage(true, damagable, owner);
 				break;
 			case (int)NewProjIds.Gadoken:
-				damagerMessage = onStunShotDamage(damagable, owner);
+				damagerMessage = onStunShotDamage(1f, false, damagable, owner);
 				break;
 			case (int)NewProjIds.GadokenOverclock:
-				damagerMessage = onStunShotDamage(damagable, owner);
+				damagerMessage = onStunShotDamage(0.5f, false, damagable, owner);
 				if (character != null) {
 					character.addBurnTime(owner, Gadoken.defaultObj, 1f);
 				}
+				break;
+			case (int)ProjIds.Raijingeki:
+				damagerMessage = onStunShotDamage(1.25f, false, damagable, owner);
+				break;
+			case (int)ProjIds.Raijingeki2:
+				damagerMessage = onStunShotDamage(0.75f, false, damagable, owner);
 				break;
 			}
 			if (damagerMessage != null && damagerMessage.flinch.HasValue)
@@ -429,6 +435,9 @@ public class Damager
 				if (projId == (int)ProjIds.Shoryuken || projId == (int)ProjIds.Hadouken) {
 					damage = (float)Math.Floor((decimal)character.player.maxHealth * 0.625m);
 				}
+				if (projId == (int)ProjIds.Shoryuken || projId == (int)ProjIds.Hadouken) {
+					damage = (float)Math.Floor((decimal)character.player.maxHealth * 0.4375m);
+				}
 
 				if (character.scannerDamageStacks > 0) {
 					character.scannerDamageStacks -= 1;
@@ -439,8 +448,11 @@ public class Damager
 				}
 			}
 			if (maverick != null && damage > 0 && damagable != owner) {
-				if (projId == (int)ProjIds.Hadouken || projId == (int)ProjIds.Shoryuken ) {
-					damage = (float)Math.Floor((decimal)maverick.maxHealth * 0.625m);
+				if (projId == (int)ProjIds.Shoryuken || projId == (int)ProjIds.Hadouken) {
+					damage = (float)Math.Floor((decimal)character.player.maxHealth * 0.625m);
+				}
+				if (projId == (int)ProjIds.Shoryuken || projId == (int)ProjIds.Hadouken) {
+					damage = (float)Math.Floor((decimal)character.player.maxHealth * 0.4375m);
 				}
 
 				if (maverick.scannerDamageStacks > 0) {
@@ -450,8 +462,11 @@ public class Damager
 				maverick.subTankCooldown = Maverick.subTankCooldownMax;
 			}
 			if (rideArmor != null && damage > 0 && damagable != owner) {
-				if (projId == (int)ProjIds.Hadouken || projId == (int)ProjIds.Shoryuken ) {
-					damage = (float)Math.Floor((decimal)rideArmor.maxHealth * 0.625m);
+				if (projId == (int)ProjIds.Shoryuken || projId == (int)ProjIds.Hadouken) {
+					damage = (float)Math.Floor((decimal)character.player.maxHealth * 0.625m);
+				}
+				if (projId == (int)ProjIds.Shoryuken || projId == (int)ProjIds.Hadouken) {
+					damage = (float)Math.Floor((decimal)character.player.maxHealth * 0.4375m);
 				}
 
 				if (rideArmor.scannerDamageStacks > 0) {
@@ -575,8 +590,12 @@ public class Damager
 				character.addIgFreezeProgress(3f, 2);
 				break;
 			case 101:
-				character.freeze(2);
-				flinch = 0;
+				if (character.freezeInvulnTime <= 0f && character.charState is not Frozen
+					&& !character.isCCImmuneHyperMode() && !character.isInvulnerable()
+				) {
+					flinch = 0;
+					character.freeze(2);
+				}
 				break;
 			case 254:
 				character.addIgFreezeProgress(2f, 2, 0.5f);
@@ -1048,9 +1067,21 @@ public class Damager
 
 	public static DamagerMessage onStunShotDamage(float time, bool mashEnabled, IDamagable damagable, Player attacker)
 	{
-		if (damagable is Character character && !character.isInvulnerable() && !(character.charState is Hurt) && !(character.charState is Die) && character.player.alliance != attacker.alliance && !(character.charState is Stunned))
-		{
+		var character = damagable as Character;
+		if (character is null) {
+			return null;
+		}
+		if (!character.isInvulnerable()
+			&& character.charState is not Hurt
+			&& character.charState is not Die
+			&& character.player.alliance != attacker.alliance
+			&& character.charState is not Stunned
+			&& character.stunInvulnTime <= 0
+		) {
 			character.changeState(new Stunned(time, mashEnabled), forceChange: true);
+			DamagerMessage retVal = new();
+			retVal.flinch = 0;
+			return retVal;
 		}
 		return null;
 	}
@@ -1132,7 +1163,7 @@ public class Damager
 		if (projId == (int)NewProjIds.ZSaberSpin) {
 			return (2, 0.066f);
 		} else if (projId == (int)ProjIds.EBlade) {
-			return (5, 0.025f);
+			return (3, 0.05f);
 		} else if (projId == (int)ProjIds.Raijingeki) {
 			return (3, 0.1f);
 		} else if (projId == (int)ProjIds.Raijingeki2) {

@@ -70,7 +70,6 @@ public class AxlBullet : AxlWeapon {
 				sprite = "axl_arm_revolverbarrel";
 				flashSprite = "axl_pistol_flash";
 				chargedFlashSprite = "axl_pistol_flash_charged";
-				rateOfFire = 0.175f;
 				altFireCooldown = 0.3f;
 				displayName = "Revolver Barrel";
 				shootSounds = new List<string> { "revolverBarrel", "axlBullet", "axlBullet", "axlBulletCharged" };

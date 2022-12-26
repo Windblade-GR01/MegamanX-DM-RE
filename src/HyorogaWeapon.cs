@@ -14,9 +14,13 @@ public class HyorogaWeapon : Weapon
 
 	public override void attack(Character character)
 	{
-		for (int i = 1; i <= 4; i++)
+		if (character.reversedGravity) {
+			character.changeState(new HyorogaStartState(), forceChange: true);
+			return;
+		}
+		for (int i = 1; i <= 7; i++)
 		{
-			CollideData collideData = Global.level.checkCollisionActor(character, 0f, -10 * character.getYMod() * i, null, autoVel: true);
+			CollideData collideData = Global.level.checkCollisionActor(character, 0f, -15 * character.getYMod() * i, null, autoVel: true);
 			if (collideData != null && collideData.gameObject is Wall wall && !wall.isMoving && !wall.topWall)
 			{
 				character.changeState(new HyorogaStartState(), forceChange: true);

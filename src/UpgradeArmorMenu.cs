@@ -30,12 +30,12 @@ public class UpgradeArmorMenu : IMainMenu
 		if (mainPlayer.character == null) { return; }
 		
 		if (xGame == 3 && Player.getArmorNum(mainPlayer.armorFlag, (int)armor) == 3 && !mainPlayer.hasChip((int)armor)
-		&& (mainPlayer.character.chipPucrashed[(int)armor] || mainPlayer.scrap >= chipPrice())
+		&& (mainPlayer.character.chipPucrashed[(int)armor] || mainPlayer.scrap >= mainPlayer.chipPrice())
 		) {
 			mainPlayer.setChipNum((int)armor, remove: false);
 			Global.playSound("ching");
 			if (!mainPlayer.character.chipPucrashed[(int)armor]) {
-				mainPlayer.scrap -= chipPrice();
+				mainPlayer.scrap -= mainPlayer.chipPrice();
 				mainPlayer.character.enableOverclock((int)armor);
 				mainPlayer.character.chipPucrashed[(int)armor] = true;
 			}
@@ -47,32 +47,6 @@ public class UpgradeArmorMenu : IMainMenu
 				Global.playSound("ching");
 			}
 		}
-	}
-
-	private int overclockPrice() {
-		if (Global.level.isHyperDM()) { return 0; }
-		int hyperCount = 0;
-		if (mainPlayer.character != null) {
-			for (int i = 0; i < 4; i++) {
-				if (mainPlayer.character.hasOverclock((ArmorP)i)) hyperCount++;
-			}
-		}
-		if (hyperCount >= 3 && chipPrice() < 2) {
-			return 2;
-		}
-		return 1;
-	}
-
-	private int chipPrice() {
-		if (Global.level.isHyperDM()) { return 0; }
-		int chipCount = 0;
-		if (mainPlayer.character != null) {
-			for (int i = 0; i < 4; i++) {
-				if (mainPlayer.character.chipPucrashed[i]) chipCount++;
-			}
-		}
-		if (chipCount >= 3) return 2;
-		return 1;
 	}
 
 	private int armorPrice() {
@@ -119,12 +93,11 @@ public class UpgradeArmorMenu : IMainMenu
 			if (xGame < 1)
 			{
 				xGame = 1;
-				if (!Global.level.server.disableHtSt)
-				{
+				//if (!Global.level.server.disableHtSt) {
 					UpgradeMenu.onUpgradeMenu = true;
 					Menu.change(new UpgradeMenu(prevMenu));
 					return;
-				}
+				//}
 			}
 		}
 		else if (Global.input.isPressedMenu("menuright"))
@@ -134,11 +107,11 @@ public class UpgradeArmorMenu : IMainMenu
 			if (xGame > 14)
 			{
 				xGame = 14;
-				if (!Global.level.server.disableHtSt) {
+				//if (!Global.level.server.disableHtSt) {
 					UpgradeMenu.onUpgradeMenu = true;
 					Menu.change(new UpgradeMenu(prevMenu));
 					return;
-				}
+				//}
 			}
 		}
 		if (Global.input.isPressedMenu("menuback"))
@@ -709,7 +682,7 @@ public class UpgradeArmorMenu : IMainMenu
 		if (mainPlayer.character != null) {
 			if (hasChip) priceTag = " (Enabled)";
 			else if (mainPlayer.character.chipPucrashed[(int)armor]) priceTag = " (Bought)";
-			else priceTag = " (" + chipPrice() + " scrap)";
+			else priceTag = " (" + mainPlayer.chipPrice() + " scrap)";
 		}
 		Helpers.drawTextStd(TCat.Option, "ENHANCEMENT CHIP" + priceTag,
 			defOptionPos[option].x + 5f, defOptionPos[option].y + 11f,
@@ -733,7 +706,7 @@ public class UpgradeArmorMenu : IMainMenu
 			if (hasOverclock) priceTag = " (Fused)";
 			else if (mainPlayer.character.overclockTime[(int)armor] > 0)
 				priceTag = " (Cooldown: " + mainPlayer.character.overclockTime[(int)armor].ToString("00.0") + "s)";
-			else priceTag = " (" + overclockPrice() + " scrap)";
+			else priceTag = " (" + mainPlayer.overclockPrice() + " scrap)";
 		}
 		Helpers.drawTextStd(TCat.Option, "DNA Soul" + priceTag,
 			defOptionPos[option].x + 5f, defOptionPos[option].y + offset,

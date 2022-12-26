@@ -5,8 +5,8 @@ namespace MMXOnline;
 public class MettaurCrashProj : Projectile
 {
 	public MettaurCrashProj(Weapon weapon, Point pos, Player player, Point bulletDir, ushort netProjId, bool sendRpc = false)
-		: base(weapon, pos, 1, 600f, 1f, player, "axl_bullet", 0, 0.182f, netProjId, player.ownedByLocalPlayer)
-	{
+		: base(weapon, pos, 1, 600f, 1f, player, "axl_bullet", 0, 0.1f, netProjId, player.ownedByLocalPlayer)
+	{ 
 		fadeSprite = "axl_bullet_fade";
 		projId = 176;
 		base.angle = bulletDir.angle;

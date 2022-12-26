@@ -193,6 +193,9 @@ public class Sprite
 	{
 		frameTime += Global.spf * frameSpeed;
 		animTime += Global.spf * frameSpeed;
+		if (frames == null) {
+			return false;
+		}
 		if (frameTime >= getCurrentFrame().duration && (!(wrapMode == "once") || frameIndex != frames.Count - 1))
 		{
 			frameTime = 0f;

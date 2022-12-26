@@ -4,6 +4,8 @@ public class Stunned : CharState
 {
 	public float stunTime = 2f;
 
+	public float maxStunTime = 2f;
+
 	public bool mashEnabled = true;
 
 	public Anim stunAnim;
@@ -15,6 +17,7 @@ public class Stunned : CharState
 
 	public Stunned(float time, bool mashEnabled) : base("lose") {
 		stunTime = time;
+		maxStunTime = time;
 		this.mashEnabled = mashEnabled;
 	}
 

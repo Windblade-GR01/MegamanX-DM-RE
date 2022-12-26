@@ -1015,6 +1015,7 @@ public class Player
 
 	public int getStartHeartTanks()
 	{
+		/*
 		if (Global.level.isNon1v1Elimination() && Global.level.gameMode.playingTo <= 3)
 		{
 			return 8;
@@ -1023,6 +1024,7 @@ public class Player
 		{
 			return 8;
 		}
+		*/
 		if (Global.level?.server?.customMatchSettings != null)
 		{
 			return Global.level.server.customMatchSettings.startHeartTanks;
@@ -2085,12 +2087,30 @@ public class Player
 		return false;
 	}
 
-	public int overclockPrice () {
-		if (character != null && character.hasAnyOverclock()) {
-			return 1;
-		} else {
+	public int overclockPrice() {
+		if (Global.level.isHyperDM()) { return 0; }
+		int hyperCount = 0;
+		if (character != null) {
+			for (int i = 0; i < 4; i++) {
+				if (character.hasOverclock((ArmorP)i)) hyperCount++;
+			}
+		}
+		if (hyperCount >= 3 && chipPrice() < 2) {
 			return 2;
 		}
+		return 1;
+	}
+
+	public int chipPrice() {
+		if (Global.level.isHyperDM()) { return 0; }
+		int chipCount = 0;
+		if (character != null) {
+			for (int i = 0; i < 4; i++) {
+				if (character.chipPucrashed[i]) chipCount++;
+			}
+		}
+		if (chipCount >= 3) return 2;
+		return 1;
 	}
 
 	public bool hasAnyXtremeArmorPieces() {

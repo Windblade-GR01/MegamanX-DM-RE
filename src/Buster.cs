@@ -58,17 +58,8 @@ public class Buster : Weapon
 			shootSound = "buster4";
 		}
 		bool hasUltArmor = player.character.hasUltimateArmorBS.getValue();
-		if (player.character.stockedCharge > 0)
-		{
-			if (player.hasArmArmor((int)ArmorId.Xtreme)) {
-				if (player.character.hasOverclock(ArmorP.Arm) && player.character.stockedCharge == 1) {
-					player.character.changeState(new XtremeChargeShot(2), forceChange: true);
-				} else {
-					player.character.changeState(new XtremeChargeShot(1), forceChange: true);
-				}
-			} else { 
-				player.character.changeState(new X2ChargeShot(1), forceChange: true);
-			}
+		if (player.character.stockedCharge > 0 && !player.hasArmArmor((int)ArmorId.Xtreme)) {
+			player.character.changeState(new X2ChargeShot(1), forceChange: true);
 		}
 		else if (chargeLevel == 0f)
 		{

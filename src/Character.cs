@@ -29,7 +29,7 @@ public partial class Character : Actor, IDamagable
 
 	public const float charge3Time = 3f;
 
-	public const float charge4Time = 4.25f;
+	public const float charge4Time = 4f;
 
 	public float fgMoveAmmo = 8f;
 	
@@ -560,7 +560,7 @@ public partial class Character : Actor, IDamagable
 
 	public int stockedCharge = 0;
 
-	public bool stockedXSaber;
+	public int stockedXSaber;
 
 	public float xSaberCooldown;
 
@@ -1389,6 +1389,12 @@ public partial class Character : Actor, IDamagable
 
 	public bool canPickupFlag()
 	{
+		if (reversedGravity && grounded) {
+			return false;
+		}
+		if (charState?.invincible == true) {
+			return false;
+		}
 		if (player.isPossessed())
 		{
 			return false;
@@ -1653,6 +1659,11 @@ public partial class Character : Actor, IDamagable
 	{
 		if (player.isHunters) return;
 		base.onCollision(other);
+		if (player.isZero && reversedGravity) {
+			if (other.gameObject is Wall wall && wall.topWall && reversedGravity) {
+				changeState(new HyorogaStartState());
+			}
+		}
 		if (other.gameObject is KillZone killZone)
 		{
 			if (charState is WolfSigmaRevive wsr)
@@ -1998,7 +2009,7 @@ public partial class Character : Actor, IDamagable
 		{
 			addRenderEffect(RenderEffectType.StockedCharge, 0.05f, 0.1f);
 		}
-		if (stockedXSaber)
+		if (stockedXSaber >= 1)
 		{
 			addRenderEffect(RenderEffectType.StockedSaber, 0.05f, 0.1f);
 		}
@@ -2040,7 +2051,7 @@ public partial class Character : Actor, IDamagable
 			if (isNonOwnerRev)
 			{
 				iceGattlingSound.play();
-				revTime += Global.spf;
+				revTime += Global.spf/2;
 				if (revTime > 1f)
 				{
 					revTime = 1f;
@@ -2052,7 +2063,7 @@ public partial class Character : Actor, IDamagable
 				{
 					iceGattlingSound.stopRev(revTime);
 				}
-				Helpers.decrementTime(ref revTime);
+				revTime = Helpers.clampMin0(revTime - Global.spf/2);
 			}
 			if (netNonOwnerScopeEndPos.HasValue)
 			{
@@ -2914,26 +2925,20 @@ public partial class Character : Actor, IDamagable
 			clampTo3 = false;
 		}
 
-		if (chargeTime < 0.75f)
-		{
+		if (chargeTime < charge1Time) {
 			return 0;
 		}
-		if (chargeTime >= 0.75f && chargeTime < 1.75f)
-		{
+		if (chargeTime >= charge1Time && chargeTime < charge2Time) {
 			return 1;
 		}
-		if (chargeTime >= 1.75f && chargeTime < 3f)
-		{
+		if (chargeTime >= charge2Time && chargeTime < charge3Time) {
 			return 2;
 		}
-		if (chargeTime >= 3f && chargeTime < 4.25f)
-		{
+		if (chargeTime >= charge3Time && chargeTime < charge4Time) {
 			return 3;
 		}
-		if (chargeTime >= 4.25f)
-		{
-			if (!clampTo3)
-			{
+		if (chargeTime >= charge4Time) {
+			if (!clampTo3) {
 				return 4;
 			}
 			return 3;
@@ -3564,7 +3569,7 @@ public partial class Character : Actor, IDamagable
 		else if (charState is Stunned stunned)
 		{
 			statusIndex = 2;
-			totalMashTime = 2f;
+			totalMashTime = stunned.maxStunTime;
 			statusProgress = stunned.stunTime / totalMashTime;
 		}
 		else if (charState is Grabbed grabbed)
@@ -4985,7 +4990,7 @@ public partial class Character : Actor, IDamagable
 		Helpers.decrementTime(ref undisguiseTime);
 		Helpers.decrementTime(ref axlSwapTime);
 		Helpers.decrementTime(ref axlAltSwapTime);
-		Helpers.decrementTime(ref revTime);
+		revTime = Helpers.clampMin0(revTime - Global.spf/2);
 		Helpers.decrementTime(ref voltTornadoTime);
 		Helpers.decrementTime(ref stealthRevealTime);
 
@@ -5319,7 +5324,7 @@ public partial class Character : Actor, IDamagable
 				if (shootHeld || isAltRev)
 				{
 					isRevving = true;
-					revTime += Global.spf * 2f * (!isAltRev ? 1 : 2);
+					revTime += Global.spf * (!isAltRev ? 1 : 3);
 					if (revTime > 1f)
 					{
 						revTime = 1f;
@@ -7519,10 +7524,29 @@ public partial class Character : Actor, IDamagable
 
 	public void stockSaber(bool stockOrUnstock)
 	{
-		stockedXSaber = stockOrUnstock;
+		stockedXSaber = stockOrUnstock ? 1 : 0;
 		if (ownedByLocalPlayer)
 		{
 			RPC.playerToggle.sendRpc(player.id, stockOrUnstock ? RPCToggleType.StockSaber : RPCToggleType.UnstockSaber);
+		}
+	}
+
+	public void stockSaberStack(bool addCharge) {
+		if (addCharge) {
+			stockedXSaber++;
+			if (stockedXSaber > 2) {
+				stockedXSaber = 2;
+				return;
+			}
+		} else {
+			stockedXSaber--;
+			if (stockedXSaber < 0) {
+				stockedXSaber = 0;
+				return;
+			}
+		}
+		if (ownedByLocalPlayer) {
+			RPC.playerToggle.sendRpc(player.id, stockedXSaber >= 1 ? RPCToggleType.StockSaber : RPCToggleType.UnstockSaber);
 		}
 	}
 
@@ -7848,7 +7872,7 @@ public partial class Character : Actor, IDamagable
 			{
 				offCooldown = oldWeapon.shootTime < oldWeapon.rateOfFire * 0.5f && shootTime == 0f;
 			}
-			if (shootPressed && stockedXSaber && xSaberCooldown <= 0f) {
+			if (shootPressed && stockedXSaber >= 1 && xSaberCooldown <= 0f) {
 				shoot(doCharge: false, isRelease: false);
 			}
 			else if (!fgMotion && offCooldown && (shootPressed || (framesSinceLastShootPressed < Global.normalizeFrames(6) && framesSinceLastShootReleased > Global.normalizeFrames(30)) || (shootHeld && player.weapon.isStream)))
@@ -7983,7 +8007,7 @@ public partial class Character : Actor, IDamagable
 	public void shoot(bool doCharge, bool isRelease, bool isSpecialBuster = false)
 	{
 		int chargeLevel = getChargeLevel();
-		if (!(stockedXSaber && saberCooldown <= 0) &&
+		if (!(stockedXSaber >= 1 && saberCooldown <= 0) &&
 			((!doCharge && chargeLevel == 3)
 			|| !player.weapon.canShoot(chargeLevel, player)
 			)
@@ -8033,11 +8057,10 @@ public partial class Character : Actor, IDamagable
 				shootTime *= 0.5f;
 			}
 		}
-		if (stockedXSaber)
-		{
-			if (xSaberCooldown == 0f)
-			{
-				stockSaber(stockOrUnstock: false);
+		if (stockedXSaber >= 1 && chargeLevel < 3) {
+			if (xSaberCooldown == 0f) {
+				stockSaberStack(false);
+				player.weapon.shootTime = 0.25f;
 				changeState(new XSaberState(grounded), forceChange: true);
 			}
 			return;
@@ -8085,25 +8108,35 @@ public partial class Character : Actor, IDamagable
 			cl = ((!(player.weapon.ammo < 16f)) ? ((player.weapon.ammo >= 16f && player.weapon.ammo < 24f) ? 1 : ((!(player.weapon.ammo >= 24f) || !(player.weapon.ammo < 32f)) ? 3 : 2)) : 0);
 		}
 		shootRpc(getShootPos(), player.weapon.index, xDir, cl, player.getNextActorNetId(), sendRpc: true);
-		if ((chargeLevel == 3) && player.hasAllX3Armor())
-		{
-			stockSaber(stockOrUnstock: true);
+
+		if (chargeLevel >= 3 && player.hasAllX3Armor()) {
+			stockSaberStack(true);
 			xSaberCooldown = 0.2f;
 		}
-		if (chargeLevel == 3 && (player.hasArmArmor(2) || player.hasArmArmor((int)ArmorId.Xtreme)))
+		if (chargeLevel >= 3 && (player.hasArmArmor(2) || player.hasArmArmor((int)ArmorId.Xtreme)))
 		{
-			stockedCharge = 1;
-			if (player.hasArmArmor((int)ArmorId.Xtreme) && hasOverclock(ArmorP.Arm)) {
-				stockedCharge = 2;
+			if (player.hasArmArmor((int)ArmorId.Xtreme)) {
+				if (stockedCharge < 4) {
+					stockedCharge++;
+				}
+				if (hasOverclock(ArmorP.Arm) && stockedCharge < 3) {
+					stockedCharge++;
+				}
+				shootTime = 0.25f;
+			} else {
+				stockedCharge = 1;
+				if (player.weapon is Buster) {
+					shootTime = 0.25f;
+					if (!hasUltimateArmorBS.getValue()) {
+						shootTime = 0.5f;
+					}
+				} else {
+					if (player.weapon.rateOfFire < 0.5f) {
+						shootTime = 0.5f;
+					}
+				}
 			}
-			if (player.weapon is Buster)
-			{
-				shootTime = (hasUltimateArmorBS.getValue() ? 0.5f : 0.25f);
-			}
-			else
-			{
-				shootTime = 0.5f;
-			}
+
 			Global.serverClient?.rpc(RPC.playerToggle, (byte)player.id, 5);
 		}
 		else if (stockedCharge > 0)
@@ -8451,6 +8484,10 @@ public partial class Character : Actor, IDamagable
 
 	public void updateZero()
 	{
+		if (ownedByLocalPlayer && reversedGravity && pos.y < -10 && charState is not HyorogaStartState) {
+			changeState(new HyorogaStartState());
+		}
+
 		player.raijingekiWeapon.update();
 		player.zeroAirSpecialWeapon.update();
 		player.zeroUppercutWeaponA.update();
@@ -8854,7 +8891,7 @@ public partial class Character : Actor, IDamagable
 		}
 		else if (sprite.name == "zero_attack2")
 		{
-			proj = new GenericMeleeProj(player.zSaberWeapon, centerPoint, ProjIds.ZSaber2, player, 2f, 0, 0.25f);
+			proj = new GenericMeleeProj(player.zSaberWeapon, centerPoint, ProjIds.ZSaber2, player, 2f, 4, 0.25f);
 		}
 		else if (sprite.name == "zero_attack3")
 		{
@@ -8898,11 +8935,11 @@ public partial class Character : Actor, IDamagable
 		}
 		else if (sprite.name == "zero_hyoroga_attack")
 		{
-			proj = new GenericMeleeProj(player.zeroAirSpecialWeapon, centerPoint, ProjIds.HyorogaSwing, player, 4f, 0, 0.25f);
+			proj = new GenericMeleeProj(player.zeroAirSpecialWeapon, centerPoint, ProjIds.HyorogaSwing, player, 4f, 4, 0.25f);
 		}
 		else if (sprite.name == "zero_attack_dash")
 		{
-			proj = new GenericMeleeProj(player.zSaberWeapon, centerPoint, ProjIds.ZSaberdash, player, 2f, 0, 0.25f);
+			proj = new GenericMeleeProj(player.zSaberWeapon, centerPoint, ProjIds.ZSaberdash, player, 2f, 4, 0.25f);
 		}
 		else if (sprite.name == "zero_attack_dash2")
 		{
@@ -8919,15 +8956,15 @@ public partial class Character : Actor, IDamagable
 		}
 		else if (sprite.name == "zero_ladder_attack")
 		{
-			proj = new GenericMeleeProj(player.zSaberWeapon, centerPoint, ProjIds.ZSaberladder, player, 3f, 0, 0.25f);
+			proj = new GenericMeleeProj(player.zSaberWeapon, centerPoint, ProjIds.ZSaberladder, player, 3f, 4, 0.25f);
 		}
 		else if (sprite.name == "zero_wall_slide_attack")
 		{
-			proj = new GenericMeleeProj(player.zSaberWeapon, centerPoint, ProjIds.ZSaberslide, player, 3f, 0, 0.25f);
+			proj = new GenericMeleeProj(player.zSaberWeapon, centerPoint, ProjIds.ZSaberslide, player, 3f, 4, 0.25f);
 		}
 		else if (sprite.name == "zero_attack_crouch")
 		{
-			proj = new GenericMeleeProj(player.zSaberWeapon, centerPoint, ProjIds.ZSabercrouch, player, 3f, 0, 0.25f);
+			proj = new GenericMeleeProj(player.zSaberWeapon, centerPoint, ProjIds.ZSabercrouch, player, 3f, 4, 0.25f);
 		}
 		else if (sprite.name == "zero_raijingeki")
 		{
@@ -8947,7 +8984,7 @@ public partial class Character : Actor, IDamagable
 		}
 		else if (sprite.name == "zero_eblade")
 		{
-			proj = new GenericMeleeProj(new EBladeWeapon(player), centerPoint, ProjIds.EBlade, player, 1f, 26, 1.25f);
+			proj = new GenericMeleeProj(new EBladeWeapon(player), centerPoint, ProjIds.EBlade, player, 2f, 26, 1.25f);
 		}
 		else if (sprite.name == "zero_rising")
 		{
@@ -8955,7 +8992,7 @@ public partial class Character : Actor, IDamagable
 		}
 		else if (sprite.name.Contains("hyouretsuzan"))
 		{
-			proj = new GenericMeleeProj(new HyouretsuzanWeapon(player), centerPoint, ProjIds.Hyouretsuzan2, player, 2f, 12, 1.25f);
+			proj = new GenericMeleeProj(new HyouretsuzanWeapon(player), centerPoint, ProjIds.Hyouretsuzan2, player, 2f, 26, 1.25f);
 		}
 		else if (sprite.name.Contains("rakukojin"))
 		{

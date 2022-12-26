@@ -87,7 +87,7 @@ public partial class Character : Actor, IDamagable {
 			}
 		}
 		if (attackPressed && charState.attackSprite != "" && !isAttacking()) {
-			if (stockedXSaber && xSaberCooldown == 0f) {
+			if (stockedXSaber >= 1 && xSaberCooldown == 0f) {
 				xSaberCooldown = 1f;
 				stockSaber(stockOrUnstock: false);
 				changeState(new ZSaberProjSwingState(grounded, true), forceChange: true);
@@ -219,7 +219,7 @@ public partial class Character : Actor, IDamagable {
 
 		// ----------------------------------------------------------------------
 		if ((attackPressed || spcPressed) && charState.attackSprite != "" && !isAttacking()) {
-			if (stockedXSaber && xSaberCooldown == 0f) {
+			if (stockedXSaber >= 1 && xSaberCooldown == 0f) {
 				xSaberCooldown = 1f;
 				stockSaber(stockOrUnstock: false);
 				changeState(new ZSaberProjSwingState(grounded, true), forceChange: true);
