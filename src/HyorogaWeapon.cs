@@ -15,17 +15,25 @@ public class HyorogaWeapon : Weapon
 	public override void attack(Character character)
 	{
 		if (character.reversedGravity) {
-			character.changeState(new HyorogaStartState(), forceChange: true);
+			HyorogaWeapon.enterReversal(character);
 			return;
 		}
 		for (int i = 1; i <= 7; i++)
 		{
 			CollideData collideData = Global.level.checkCollisionActor(character, 0f, -15 * character.getYMod() * i, null, autoVel: true);
-			if (collideData != null && collideData.gameObject is Wall wall && !wall.isMoving && !wall.topWall)
-			{
-				character.changeState(new HyorogaStartState(), forceChange: true);
+			if (collideData != null && collideData.gameObject is Wall wall && !wall.isMoving && !wall.topWall) {
+				HyorogaWeapon.enterReversal(character);
 				break;
 			}
+		}
+	}
+
+	public static void enterReversal(Character character) {
+		if (character.charState is HyorogaStartState && character.charState.stateTime > Global.spf) {
+			character.charState.stateTime = 0;
+			character.charState.onEnter(null);
+		} else {
+			character.changeState(new HyorogaStartState(), true);
 		}
 	}
 }

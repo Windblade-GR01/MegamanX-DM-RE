@@ -19,14 +19,15 @@ public class HyorogaStartState : CharState
 				character.changeSprite("zero_hyoroga_start", resetFrame: true);
 				character.sprite.frameIndex = 1;
 				character.useGravity = true;
+				return;
 			}
 
 			if (base.player.input.isHeld("left", base.player)) {
 				character.xDir = -1;
-				character.move(new Point(-100f, 0f));
+				character.move(new Point(-character.getRunSpeed() * 1.5f, 0f));
 			} else if (base.player.input.isHeld("right", base.player)) {
 				character.xDir = 1;
-				character.move(new Point(100f, 0f));
+				character.move(new Point(character.getRunSpeed() * 1.5f, 0f));
 			}
 		}
 		else if (character.sprite.name == "zero_hyoroga_start" && character.isAnimOver())

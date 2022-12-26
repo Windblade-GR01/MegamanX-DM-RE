@@ -1264,7 +1264,7 @@ public partial class Character : Actor, IDamagable
 
 	public bool canClimb()
 	{
-		if (isSoftLocked())
+		if (isSoftLocked() || reversedGravity || charState is HyorogaStartState)
 		{
 			return false;
 		}
@@ -1661,7 +1661,7 @@ public partial class Character : Actor, IDamagable
 		base.onCollision(other);
 		if (player.isZero && reversedGravity) {
 			if (other.gameObject is Wall wall && wall.topWall && reversedGravity) {
-				changeState(new HyorogaStartState());
+				HyorogaWeapon.enterReversal(this);
 			}
 		}
 		if (other.gameObject is KillZone killZone)
@@ -8484,8 +8484,8 @@ public partial class Character : Actor, IDamagable
 
 	public void updateZero()
 	{
-		if (ownedByLocalPlayer && reversedGravity && pos.y < -10 && charState is not HyorogaStartState) {
-			changeState(new HyorogaStartState());
+		if (ownedByLocalPlayer && reversedGravity && pos.y < -10) {
+			HyorogaWeapon.enterReversal(this);
 		}
 
 		player.raijingekiWeapon.update();
