@@ -5,6 +5,7 @@ namespace MMXOnline;
 public class Buster : Weapon
 {
 	public List<BusterProj> lemonsOnField = new List<BusterProj>();
+	public List<Projectile> hyperLemonsOnField = new List<Projectile>();
 
 	public Buster()
 	{
@@ -23,21 +24,28 @@ public class Buster : Weapon
 		{
 			return false;
 		}
-		if (chargeLevel > 1)
+		int minimumCharge = 0;
+
+		if (player?.character != null && player.character.isHyperX) {
+			minimumCharge = 1;
+		}
+		if (chargeLevel > minimumCharge)
 		{
 			return true;
 		}
-		for (int i = lemonsOnField.Count - 1; i >= 0; i--)
-		{
-			if (lemonsOnField[i].destroyed)
-			{
+
+		for (int i = lemonsOnField.Count - 1; i >= 0; i--) {
+			if (lemonsOnField[i].destroyed) {
 				lemonsOnField.RemoveAt(i);
 			}
 		}
-		Character character = player.character;
-		if (character != null && character.isHyperX)
-		{
-			return true;
+		for (int i = hyperLemonsOnField.Count - 1; i >= 0; i--) {
+			if (hyperLemonsOnField[i].destroyed) {
+				hyperLemonsOnField.RemoveAt(i);
+			}
+		}
+		if (minimumCharge >= 1) {
+			return hyperLemonsOnField.Count < 2;
 		}
 		return lemonsOnField.Count < 3;
 	}
@@ -65,9 +73,13 @@ public class Buster : Weapon
 		{
 			lemonsOnField.Add(new BusterProj(this, pos, xDir, player, netProjId));
 		}
-		else if (chargeLevel == 1f)
-		{
-			new Buster2Proj(this, pos, xDir, player, netProjId);
+		else if (chargeLevel == 1f) {
+			var tempProj = new Buster2Proj(this, pos, xDir, player, netProjId);
+
+			if (player?.character != null && player.character.isHyperX) {
+				hyperLemonsOnField.Add(tempProj);
+			}
+		
 		}
 		else if (chargeLevel == 2f)
 		{

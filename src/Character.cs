@@ -7274,8 +7274,13 @@ public partial class Character : Actor, IDamagable
 		}
 		else
 		{
-			if (isInvulnerableAttack() || !player.canControl || charState is Die || charState is Hurt || charState is VileRevive || charState is ResistDeathVile || charState is Grabbed || charState is DeadLiftGrabbed || charState is WhirlpoolGrabbed || charState is UPGrabbed || charState is Taunt)
-			{
+			if (isInvulnerableAttack() || !player.canControl
+				|| charState is Die || charState is Hurt
+					|| charState is VileRevive || charState is ResistDeathVile
+					|| charState is Grabbed || charState is DeadLiftGrabbed
+					|| charState is WhirlpoolGrabbed || charState is UPGrabbed
+					|| charState is Taunt || charState is VileMK2GrabState
+			) {
 				return;
 			}
 			if ((charState is Dash || charState is AirDash) && isVileMK2 && player.input.isPressed("special1", player))
@@ -7745,14 +7750,14 @@ public partial class Character : Actor, IDamagable
 		Helpers.decrementTime(ref rechargeCooldown);
 		if (shootTime > 0f)
 		{
-			rechargeCooldown = 1f;
+			rechargeCooldown = 0.75f;
 		}
 		if (isHyperX && shootTime == 0f && rechargeCooldown == 0f)
 		{
 			Weapon busterWeapon = player.weapons.FirstOrDefault((Weapon w) => w is Buster);
 			if (busterWeapon != null)
 			{
-				busterWeapon.ammo += Global.spf * (float)((busterWeapon != player.weapon) ? 1 : 2);
+				busterWeapon.ammo += Global.spf * 4f;
 				if (busterWeapon.ammo > 32f)
 				{
 					busterWeapon.ammo = 32f;
@@ -8076,6 +8081,9 @@ public partial class Character : Actor, IDamagable
 				player.weapon.shootTime = 0.25f;
 				changeState(new XSaberState(grounded), forceChange: true);
 			}
+			return;
+		}
+		if (isHyperX && !player.weapon.canShoot(chargeLevel, player)) {
 			return;
 		}
 		bool hasShootSprite = !string.IsNullOrEmpty(charState.shootSprite);

@@ -30,7 +30,7 @@ public class VileCannon : Weapon
 			break;
 		case VileCannonType.FatBoy:
 			rateOfFire = 1f;
-			vileAmmoUsage = 16f;
+			vileAmmoUsage = 18f;
 			displayName = "Fat Boy";
 			projSprite = "vile_mk2_fb_proj";
 			fadeSprite = "vile_mk2_fb_proj_fade";

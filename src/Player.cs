@@ -4041,9 +4041,6 @@ public class Player
 		vileCutterWeapon = new VileCutter((VileCutterType)loadout.vileLoadout.cutter);
 		vileFlamethrowerWeapon = new VileFlamethrower((VileFlamethrowerType)loadout.vileLoadout.flamethrower);
 		vileLaserWeapon = new VileLaser((VileLaserType)loadout.vileLoadout.laser);
-		if (loadout.vileLoadout.core == 1) {
-			vileLaserWeapon = new VileLaser(VileLaserType.NecroBurst);
-		}
 		axlHyperMode = loadout.axlLoadout.hyperMode;
 		sigmaBallWeapon = new SigmaBallWeapon();
 		sigmaSlashWeapon = new SigmaSlashWeapon();
