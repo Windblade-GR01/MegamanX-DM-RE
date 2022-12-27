@@ -1264,7 +1264,7 @@ public partial class Character : Actor, IDamagable
 
 	public bool canClimb()
 	{
-		if (isSoftLocked() || reversedGravity || charState is HyorogaStartState)
+		if (isSoftLocked())
 		{
 			return false;
 		}
@@ -2027,6 +2027,19 @@ public partial class Character : Actor, IDamagable
 				destroyMusicSource();
 			}
 		}
+
+		/*
+		if (player.isX && !Global.level.isHyperDM()) {
+			if (hasUltimateArmorBS.getValue()) {
+				if (musicSource == null) {
+					addMusicSource("musictest_nltsdppc", getCenterPos(), moveWithActor: true);
+				}
+			} else {
+				destroyMusicSource();
+			}
+		}
+		*/
+
 		if (player.isVile && charState is not VileRevive) {
 			if (isLastStand && !Global.level.isHyperDM()) {
 				if (musicSource == null) addMusicSource("vile", getCenterPos(), moveWithActor: true);
@@ -2383,7 +2396,7 @@ public partial class Character : Actor, IDamagable
 
 	public bool isCCImmuneHyperMode()
 	{
-		if (!Global.level.isHyperDM() && isHyperXBS.getValue() || isHyperSigmaBS.getValue()) {
+		if ((!Global.level.isHyperDM() && isHyperXBS.getValue()) || isHyperSigmaBS.getValue()) {
 			return true;
 		}
 		return false;

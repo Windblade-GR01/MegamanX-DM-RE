@@ -484,8 +484,9 @@ public class CharState
 			{
 				character.changeState(new SwordBlock());
 			}
-			else if (player.input.isPressed("down", player) && character.canClimb())
-			{
+			else if (player.input.isPressed("down", player) && character.canClimb()
+				&& !character.reversedGravity && this is not HyorogaStartState
+			) {
 				character.checkLadderDown = true;
 				List<CollideData> ladders = Global.level.getTriggerList(character, 0f, 1f, null, typeof(Ladder));
 				if (ladders.Count > 0)
@@ -517,7 +518,7 @@ public class CharState
 			{
 				character.changeState(new Taunt());
 			}
-			else if (character.canClimb())
+			else if (character.canClimb() && !character.reversedGravity && this is not HyorogaStartState)
 			{
 				checkLadder(isGround: true);
 			}

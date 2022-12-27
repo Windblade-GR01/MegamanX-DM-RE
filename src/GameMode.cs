@@ -1414,14 +1414,17 @@ public class GameMode
 					|| (weapon is CFlasher && weapon.ammo < 8f)
 					|| (weapon is ShinMessenkou && weapon.ammo < 16f)
 					|| (weapon is GigaCrush && !weapon.canShoot(0, player))
-					|| (weapon is NovaStrike && weapon.ammo < 16)
+					|| (weapon is NovaStrike && weapon.ammo < NovaStrike.minimumAmmo)
 					|| (weapon is HyperBuster hb && !hb.canShootIncludeCooldown(level.mainPlayer))
 					|| (weapon is MegaCrush && weapon.ammo < 16f)
 				) {
 					spriteIndex = 30;
 				}
 
-				if (weapon is NovaStrike && i >= 28 * ammoDisplayMultiplier && weapon.ammo >= 28f) {
+				if (weapon is NovaStrike
+					&& i >= NovaStrike.exAmmo * ammoDisplayMultiplier
+					&& weapon.ammo >= NovaStrike.exAmmo
+				) {
 					spriteIndex = 39;
 				}
 				Global.sprites["hud_weapon_full"].drawToHUD(spriteIndex, baseX, baseY);
@@ -1774,6 +1777,13 @@ public class GameMode
 				drawWeaponInactiveState(x, y, true);
 			}
 		}
+		if (weapon is NovaStrike && weapon.shootTime <= 0) {
+			if (weapon.ammo < NovaStrike.minimumAmmo) {
+				drawWeaponInactiveState(x, y, false);
+			} else if (weapon.ammo >= NovaStrike.exAmmo) {
+				drawWeaponExState(x, y);
+			}
+		}
 		if (weapon.ammo < weapon.maxAmmo && !(weapon is UndisguiseWeapon) && !(weapon is MechMenuWeapon))
 		{
 			drawWeaponSlotAmmo(x, y, weapon.ammo / weapon.maxAmmo);
@@ -1822,10 +1832,10 @@ public class GameMode
 		{
 			drawWeaponSlotCooldown(x, y, hb.shootTime / hb.getRateOfFire(level.mainPlayer));
 		}
-		else if (weapon is NovaStrike ns)
+		/*else if (weapon is NovaStrike ns)
 		{
 			drawWeaponSlotCooldown(x, y, ns.shootTime / ns.rateOfFire);
-		}
+		}*/
 		if (weapon is SigmaMenuWeapon)
 		{
 			drawWeaponSlotCooldown(x, y, weapon.shootTime / 4f);
@@ -1950,6 +1960,17 @@ public class GameMode
 			1000000L, isWorldPos: false
 		);
 	}
+
+	private void drawWeaponExState(float x, float y) {
+		var cooldownColour = new Color(128, 160, 255);
+		DrawWrappers.DrawRectWH(
+			x - 6f, y - 6f,
+			12f, 12f, filled: false,
+			cooldownColour, 1,
+			1000000L, isWorldPos: false
+		);
+	}
+
 
 	public static void drawWeaponSlotCooldown(float x, float y, float val)
 	{

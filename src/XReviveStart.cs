@@ -58,8 +58,11 @@ public class XReviveStart : CharState
 	public override void update()
 	{
 		base.update();
-		if (cancellable() && Global.input.isPressed("special1", base.player))
-		{
+		if (player.hasUltimateArmor()) {
+			character.changeState(new XRevive(), forceChange: true);
+			return;
+		}
+		if (cancellable() && (Global.input.isPressed("special1", base.player))) {
 			character.changeState(new XRevive(), forceChange: true);
 			return;
 		}
@@ -81,7 +84,9 @@ public class XReviveStart : CharState
 		}
 		else if (state == 1)
 		{
-			drLightAnim.frameSpeed = 1f;
+			if (drLightAnim != null) {
+				drLightAnim.frameSpeed = 1f;
+			}
 			dialogTime += Global.spf;
 			float dialogWaitTime = 0.03f;
 			if (dialogIndex == 2)
@@ -114,8 +119,10 @@ public class XReviveStart : CharState
 		}
 		else if (state == 2)
 		{
-			drLightAnim.frameSpeed = 0f;
-			drLightAnim.frameIndex = 0;
+			if (drLightAnim != null) {
+				drLightAnim.frameSpeed = 0f;
+				drLightAnim.frameIndex = 0;
+			}
 			subStateTime += Global.spf;
 			if (subStateTime > 1.75f)
 			{
@@ -128,7 +135,9 @@ public class XReviveStart : CharState
 		}
 		else if (state == 3)
 		{
-			drLightAnim.frameSpeed = 1f;
+			if (drLightAnim != null) {
+				drLightAnim.frameSpeed = 1f;
+			}
 			dialogTime += Global.spf;
 			float dialogWaitTime2 = 0f;
 			if (dialogType == 0)
@@ -182,7 +191,7 @@ public class XReviveStart : CharState
 				dialogIndex++;
 			}
 		}
-		else if (state == 4)
+		else if (state == 4 && drLightAnim != null)
 		{
 			drLightAnim.frameSpeed = 0f;
 			drLightAnim.frameIndex = 0;
@@ -196,8 +205,10 @@ public class XReviveStart : CharState
 	public override void onEnter(CharState oldState)
 	{
 		base.onEnter(oldState);
-		drLightAnim = new Anim(character.pos.addxy(30 * character.xDir, -15f), "drlight", -character.xDir, base.player.getNextActorNetId(), destroyOnEnd: false, sendRpc: true);
-		drLightAnim.blink = true;
+		if (!player.hasUltimateArmor()) {
+			drLightAnim = new Anim(character.pos.addxy(30 * character.xDir, -15f), "drlight", -character.xDir, base.player.getNextActorNetId(), destroyOnEnd: false, sendRpc: true);
+			drLightAnim.blink = true;
+		}
 		int busterIndex = base.player.weapons.FindIndex((Weapon w) => w is Buster);
 		if (busterIndex >= 0)
 		{
@@ -208,6 +219,8 @@ public class XReviveStart : CharState
 	public override void onExit(CharState newState)
 	{
 		base.onExit(newState);
-		drLightAnim.destroySelf();
+		if (drLightAnim != null) {
+			drLightAnim.destroySelf();
+		}
 	}
 }

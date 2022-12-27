@@ -2217,10 +2217,17 @@ public class Player
 		Character obj = character;
 
 		if (!Global.level.isHyperDM()) {
-		if ((obj != null && obj.isCCImmuneHyperMode()) || (character != null && character.rideArmor != null && character.charState is InRideArmor && character.rideArmor.raNum == 4) || (isX && hasUltimateArmor()) || Global.level.is1v1())
-		{
-			return;
-		}
+			if (character?.isCCImmuneHyperMode() == true
+			|| (character?.rideArmor != null && character.charState is InRideArmor
+				&& character.rideArmor.raNum == 4
+			)){
+				if (isX && hasUltimateArmor() && character != null && health > 0) {
+					foreach (Weapon weapon in weapons) {
+						weapon.addAmmo(4, this);
+					}
+				}
+				return;
+			}
 		}
 		if (isHunters) {
 			fillSubtank(6f);
@@ -2235,7 +2242,15 @@ public class Player
 			fillSubtank(4f);
 		}
 		if (isX) {
-			fillSubtank(4f);
+			if (hasUltimateArmor() && character != null && health > 0) {
+				fillSubtank(3f);
+				if (shieldHealth < maxHealth) { shieldHealth++; }
+				foreach (Weapon weapon in weapons) {
+					weapon.addAmmo(4, this);
+				}
+			} else {
+				fillSubtank(4f);
+			}
 		}
 		if (Global.level.isElimination())
 		{

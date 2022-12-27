@@ -38,8 +38,12 @@ public class NovaStrikeState : CharState
 				{
 					upOrDown = -1;
 					sprite = "nova_strike_up";
+					if (character.grounded) {
+						character.vel.y = 0;
+						character.pos.y -= character.getYMod() * 6;
+					}
 				}
-				else if (base.player.input.isHeld("down", base.player))
+				else if (base.player.input.isHeld("down", base.player) && !character.grounded)
 				{
 					upOrDown = 1;
 					sprite = "nova_strike_down";
@@ -58,8 +62,8 @@ public class NovaStrikeState : CharState
 		}
 		else if (!character.tryMove(
 			new Point(
-				character.xDir * 350 * leftOrRight * speedMultiplier,
-				350 * upOrDown * speedMultiplier
+				character.xDir * 350f * (float)leftOrRight * (float)speedMultiplier,
+				350f * (float)upOrDown * speedMultiplier
 			),
 			out hit
 		))
