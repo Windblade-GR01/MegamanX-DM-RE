@@ -18,7 +18,7 @@ public class CrystalHunterCharged : Actor
 
 	public bool isSnails;
 
-	private float maxTime = 4f;
+	private float maxTime = 6f;
 
 	private float soundTime;
 

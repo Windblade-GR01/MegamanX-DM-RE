@@ -347,12 +347,6 @@ public class Damager
 				weakness = false;
 				flinch = 26;
 			}
-			if (projId == 68 && weakness) //frost shield proj air
-			{
-				damage = 5f;
-				weakness = false;
-				flinch = 26;
-			}
 			if (projId == 62 && weakness) //raysplasher charged
 			{
 				damage = 3f;

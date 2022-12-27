@@ -8900,7 +8900,7 @@ public partial class Character : Actor, IDamagable
 			int overrideFlinch = 26;
 			if (timeSinceStart < 0.5f)
 			{
-				overrideDamage = 3f;
+				overrideDamage = 4f;
 				overrideFlinch = 26;
 			}
 			proj = new GenericMeleeProj(player.zSaberWeapon, centerPoint, ProjIds.ZSaber3, player, overrideDamage, overrideFlinch, 0.25f);
@@ -8943,7 +8943,7 @@ public partial class Character : Actor, IDamagable
 		}
 		else if (sprite.name == "zero_attack_dash2")
 		{
-			proj = new GenericMeleeProj(player.zSaberWeapon, centerPoint, ProjIds.Shippuuga, player, 2f, 13, 0.25f);
+			proj = new GenericMeleeProj(player.zSaberWeapon, centerPoint, ProjIds.Shippuuga, player, 2f, 26, 0.25f);
 		}
 		else if (sprite.name == "zero_attack_air")
 		{

@@ -2,6 +2,7 @@ namespace MMXOnline;
 
 public class RekkohaProj : Projectile
 {
+	private Player player;
 	private float len;
 
 	public RekkohaProj(Weapon weapon, Point pos, Player player, ushort netProjId, bool rpc = false)
@@ -12,6 +13,10 @@ public class RekkohaProj : Projectile
 		maxTime = 1f;
 		destroyOnHit = false;
 		shouldShieldBlock = false;
+		if (player.character != null && player.character.isBlackZero())
+		{
+			damager.damage = 4f;
+		}
 		if (rpc)
 		{
 			rpcCreate(pos, player, netProjId, xDir);
