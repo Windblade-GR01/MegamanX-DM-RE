@@ -114,10 +114,6 @@ public class RideArmor : Actor, IDamagable
 		float extraHP = 0;
 		if (!isPilotRide || isNeutral) {extraHP = 4;}
 
-		if (raNum == 1) {
-			maxHealth = 28 + extraHP;
-			if (netOwner.disguise != null) { maxHealth = 18; }
-		}
 		else if (raNum == 2) {
 			maxHealth = 16 + extraHP;
 			if (netOwner.disguise != null) { maxHealth = 14; }
@@ -127,7 +123,7 @@ public class RideArmor : Actor, IDamagable
 			if (netOwner.disguise != null) { maxHealth = 14; }
 		}
 		else {
-			maxHealth = 24 + extraHP;
+			maxHealth = 20 + extraHP;
 			if (netOwner.disguise != null) { maxHealth = 16; }
 		}
 		
@@ -275,7 +271,9 @@ public class RideArmor : Actor, IDamagable
 			selfDestructTime += Global.spf;
 			if (selfDestructTime >= 10f && health > 0)
 			{
-				rideDeathAward(null);
+				if (ownedByLocalPlayer) {
+					rideDeathAward(null);
+				}
 				explode();
 				return;
 			}
@@ -621,10 +619,12 @@ public class RideArmor : Actor, IDamagable
 					return;
 				}
 			}
-			else if (chr?.vileStartRideArmor != this || selfDestructTime > 0f)
+			else if (chr?.vileStartRideArmor != this)
 			{
 				return;
 			}
+		} else if (!isNeutral && netOwner != chr?.player) {
+			return;
 		}
 		putCharInRideArmor(chr);
 	}
@@ -779,11 +779,11 @@ public class RideArmor : Actor, IDamagable
 			ref assisterProjId, ref assisterWeaponId
 		);
 		byte scrapReward = 1;
-		if (!isPilotRide || (character != null && character.isLastStand)) {
+		if (isPilotRide || (character != null && character.isLastStand)) {
 			scrapReward = 2;
 		}
-		creditRideKill(scrapReward, player, killer, assister, weaponIndex);
-		RPC.creditKillOther.sendRpc(0, 0, scrapReward, player, killer, assister, weaponIndex);
+		creditRideKill(scrapReward, netOwner, killer, assister, weaponIndex);
+		RPC.creditKillOther.sendRpc(0, 0, scrapReward, netOwner, killer, assister, weaponIndex);
 	}
 
 	// ------------------------------------------------

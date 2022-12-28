@@ -37,7 +37,7 @@ public class GrenadeProj : Projectile, IDamagable
 		base.collider.wallOnly = true;
 		destroyOnHit = false;
 		shouldShieldBlock = false;
-		reflectable2 = true;
+		reflectableByFlameBurner = true;
 		this.player = player;
 		updateAngle();
 	}

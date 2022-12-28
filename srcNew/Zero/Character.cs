@@ -29,6 +29,7 @@ public partial class Character : Actor, IDamagable {
 		// Up commands.
 		if (yDirPressed == -1 && ryuenjinCooldown <= 0f) {
 			if ((spcPressed || lenientAttackPressed) && (!isAttacking() || canCancel)) {
+				turnToInput(player.input, player);
 				changeState(
 					new Ryuenjin(
 						lenientAttackPressed ? player.zeroUppercutWeaponA : player.zeroUppercutWeaponS,
@@ -48,6 +49,7 @@ public partial class Character : Actor, IDamagable {
 				&& rakuhouhaCooldown <= 0
 				&& player.zeroGigaAttackWeapon.ammo >= player.zeroGigaAttackWeapon.getAmmoUsage(0)
 			) {
+				turnToInput(player.input, player);
 				player.zeroGigaAttackWeapon.addAmmo(0f - player.zeroGigaAttackWeapon.getAmmoUsage(0), player);
 				if (player.zeroGigaAttackWeapon is RekkohaWeapon) {
 					changeState(new Rekkoha(player.zeroGigaAttackWeapon), forceChange: true); return;
@@ -73,15 +75,19 @@ public partial class Character : Actor, IDamagable {
 		if (spcPressed) {
 			if (reversedGravity && hyorogaCooldown <= 0 && !isAttacking()) {
 				hyorogaCooldown = 1.25f;
+				turnToInput(player.input, player);
 				changeState(new HyorogaState(), true); return;
 			} else if (!reversedGravity) {
 				if (charState is Dash) {
+					turnToInput(player.input, player);
 					slideVel = (float)xDir * getDashSpeed() * getRunSpeed();
 					player.raijingekiWeapon.attack(this); return;
 				}
 				if (!isAttacking()) {
+					turnToInput(player.input, player);
 					player.raijingekiWeapon.attack(this); return;
 				} else if (canCancel || canCancel1) {
+					turnToInput(player.input, player);
 					player.raijingekiWeapon.attack2(this); return;
 				}
 			}
@@ -89,6 +95,7 @@ public partial class Character : Actor, IDamagable {
 		if (attackPressed && charState.attackSprite != "" && !isAttacking()) {
 			if (stockedXSaber >= 1 && xSaberCooldown == 0f) {
 				xSaberCooldown = 1f;
+				turnToInput(player.input, player);
 				stockSaber(stockOrUnstock: false);
 				changeState(new ZSaberProjSwingState(grounded, true), forceChange: true);
 				return;
@@ -108,6 +115,7 @@ public partial class Character : Actor, IDamagable {
 				doZeroGenericAttack("attack2", "saber2"); return;
 			} else if (sprite.name == "zero_attack2" || (sprite.name == "zero_punch2" && isAwakenedZero())) {
 				if (isAwakenedZero()) {
+					turnToInput(player.input, player);
 					if (isAwakenedGenmuZero()) {
 						changeState(new GenmuState(), forceChange: true);
 						return;
@@ -126,6 +134,8 @@ public partial class Character : Actor, IDamagable {
 	// Generic attack code
 	// ----------------------------------------------------------------------
 	public void doZeroGenericAttack(string attackSprite, string attackSound) {
+		turnToInput(player.input, player);
+
 		if (player.hasKnuckle()) {
 			if (charState is Crouch) {
 				changeState(new Idle(), forceChange: true);

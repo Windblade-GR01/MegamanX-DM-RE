@@ -42,17 +42,23 @@ public class Hyouretsuzan : CharState
 		}
 		base.update();
 		airCode();
-		if (type == HyouretsuzanType.QuakeBlazer || type == HyouretsuzanType.Hyouretsuzan)
+
+		float moveSpeed = character.getRunSpeed();
+		if (type == HyouretsuzanType.Rakukojin) {
+			moveSpeed *= 0.3f;
+		}
+
+		if (type != HyouretsuzanType.DropKick)
 		{
 			if (base.player.input.isHeld("left", base.player))
 			{
 				character.xDir = -1;
-				character.move(new Point(-100f, 0f));
+				character.move(new Point(-moveSpeed, 0f));
 			}
 			else if (base.player.input.isHeld("right", base.player))
 			{
 				character.xDir = 1;
-				character.move(new Point(100f, 0f));
+				character.move(new Point(moveSpeed, 0f));
 			}
 		}
 	}

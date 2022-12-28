@@ -39,7 +39,7 @@ public class HyperZeroStart : CharState
 				RPC.setHyperZeroTime.sendRpc(character.player.id, character.awakenedZeroTime, 2);
 			}
 			character.playSound("ching");
-			character.fillHealthToMax();
+			//character.fillHealthToMax();
 		}
 		else
 		{
@@ -59,14 +59,14 @@ public class HyperZeroStart : CharState
 		{
 			if (base.player.zeroHyperMode == 0)
 			{
-				character.player.scrap -= 10;
+				character.player.scrap -= Character.hyperZeroCost;
 			}
 			else
 			{
 				drWilyAnim = new Anim(character.pos.addxy(30 * character.xDir, -30f), "drwily", -character.xDir, base.player.getNextActorNetId(), destroyOnEnd: false, sendRpc: true);
 				drWilyAnim.fadeIn = true;
 				drWilyAnim.blink = true;
-				character.player.scrap -= 10;
+				character.player.scrap -= Character.hyperZeroCost;
 				//character.player.awakenedScrapEnd = character.player.scrap - 10;
 			}
 			character.hyperZeroUsed = true;

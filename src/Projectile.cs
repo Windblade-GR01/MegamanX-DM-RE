@@ -27,7 +27,7 @@ public class Projectile : Actor
 
 	public bool reflectable;
 
-	public bool reflectable2;
+	public bool reflectableByFlameBurner;
 
 	public int reflectCount;
 

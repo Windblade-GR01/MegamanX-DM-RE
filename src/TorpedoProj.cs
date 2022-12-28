@@ -40,7 +40,7 @@ public class TorpedoProj : Projectile, IDamagable
 		}
 		maxTime = 2f;
 		fadeOnAutoDestroy = true;
-		reflectable2 = true;
+		reflectableByFlameBurner = true;
 		customAngleRendering = true;
 		switch (type)
 		{

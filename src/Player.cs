@@ -1109,6 +1109,9 @@ public class Player
 		maxHealth = getMaxHealth();
 		health = maxHealth;
 		shieldHealth = getShieldlMaxHealth();
+		if (isPilotVile() && !Global.level.isHyperMatch() && disguise == null && character?.isVileMK2 != true) {
+			shieldHealth = MathF.Floor(shieldHealth/2);
+		}
 		aiArmorPath = new List<int> { 1, 2, 3, 14 }.GetRandomItem();
 		aiArmorUpgradeOrder = new List<int> { 0, 1, 2, 3 }.Shuffle();
 		this.serverPlayer = serverPlayer;
@@ -1669,6 +1672,9 @@ public class Player
 		}
 		health = maxHealth;
 		shieldHealth = getShieldlMaxHealth();
+		if (isPilotVile() && !Global.level.isHyperMatch() && disguise == null && character?.isVileMK2 != true) {
+			shieldHealth = MathF.Floor(shieldHealth/2);
+		}
 		assassinHitPos = null;
 		if (character == null)
 		{
@@ -2462,6 +2468,12 @@ public class Player
 		{
 			explodeDieEffect.destroySelf();
 			explodeDieEffect = null;
+		}
+		if (isPilotVile() && character.vileStartRideArmor != null) {
+			character.vileStartRideArmor.isPilotRide = false;
+			character.vileStartRideArmor.setMaxHealth();
+			character.vileStartRideArmor.health += character.vileStartRideArmor.maxHealth; 
+			character.vileStartRideArmor.goliathHealth += 2 + getHealthModifier();
 		}
 		limboChar = null;
 		character.changeState(new ResistDeathVile(), forceChange: true);

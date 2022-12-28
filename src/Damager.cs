@@ -1075,12 +1075,15 @@ public class Damager
 			&& character.charState is not Hurt
 			&& character.charState is not Die
 			&& character.player.alliance != attacker.alliance
-			&& character.charState is not Stunned
-			&& character.stunInvulnTime <= 0
 		) {
-			character.changeState(new Stunned(time, mashEnabled), forceChange: true);
 			DamagerMessage retVal = new();
-			retVal.flinch = 0;
+
+			if (character.charState is not Stunned && character.stunInvulnTime <= 0) {
+				character.changeState(new Stunned(time, mashEnabled), forceChange: true);
+				retVal.flinch = 0;
+			} else if (character.charState is Stunned) {
+				retVal.flinch = 0;
+			}
 			return retVal;
 		}
 		return null;

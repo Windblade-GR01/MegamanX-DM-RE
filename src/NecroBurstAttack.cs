@@ -18,7 +18,7 @@ public class NecroBurstAttack : CharState
 		if (!shot)
 		{
 			shot = true;
-			shoot(character);
+			shoot(character, false);
 		}
 		if (character.sprite.isAnimOver())
 		{
@@ -26,7 +26,7 @@ public class NecroBurstAttack : CharState
 		}
 	}
 
-	public static void shoot(Character character)
+	public static void shoot(Character character, bool inRideArmor)
 	{
 		Point poi = character.getCenterPos();
 		if (!character.sprite.getCurrentFrame().POIs.IsNullOrEmpty())
@@ -40,7 +40,7 @@ public class NecroBurstAttack : CharState
 			new NecroBurstProj(new VileLaser(VileLaserType.NecroBurst), poi, character.xDir, character.player, character.player.getNextActorNetId(), rpc: true);
 			character.playSound("necroburst", forcePlay: false, sendRpc: true);
 
-			if (!(character.charState is InRideArmor inRideArmor && inRideArmor.isHiding)) {
+			if (!inRideArmor) {
 				float selfDmg = 6;
 				if (character.player.health < 7) {
 					selfDmg = 5;

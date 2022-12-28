@@ -18,7 +18,7 @@ public class VileMissileProj : Projectile
 		destroyOnHit = true;
 		fadeOnAutoDestroy = true;
 		missileWeapon = weapon;
-		reflectable2 = true;
+		reflectableByFlameBurner = true;
 		this.type = type;
 		if (weapon.type == 1)
 		{

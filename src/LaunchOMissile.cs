@@ -19,7 +19,7 @@ public class LaunchOMissile : Projectile
 		fadeSound = "explosion";
 		vel = unitVel.times(speed);
 		vel.x *= xDir;
-		reflectable2 = true;
+		reflectableByFlameBurner = true;
 		if (rpc)
 		{
 			rpcCreate(pos, player, netProjId, xDir);

@@ -5,6 +5,7 @@ public class ResistDeathVile : CharState {
 	private bool once;
 	private float hpTimer = 0;
 	private bool enterRide = false;
+	private bool rideChecked = false;
 
 	public ResistDeathVile() : base("die") {
 		invincible = true;
@@ -32,7 +33,7 @@ public class ResistDeathVile : CharState {
 				hpTimer += Global.spf;
 			}
 		}*/
-		if (!enterRide && character.ownedByLocalPlayer && stateTime > 2.5) {
+		if (!rideChecked && character.ownedByLocalPlayer && stateTime > 2.5) {
 			if (player.isPilotVile() && character.vileStartRideArmor == null) {
 				character.vileStartRideArmor = new RideArmor(
 					player, character.pos, player.loadout.vileLoadout.ride, 0,
@@ -40,15 +41,18 @@ public class ResistDeathVile : CharState {
 					sendRpc: true, isPilotRide: true
 				);
 				character.vileStartRideArmor.goliathHealth = 0;
-				character.vileStartRideArmor.changeState(new RACalldownMK2(character.pos.clone()), true);
 				character.vileStartRideArmor.xDir = character.xDir;
 				enterRide = true;
 			}
+			if (character.vileStartRideArmor != null) {
+				character.vileStartRideArmor.changeState(new RACalldownMK2(character.pos.clone()), true);
+			}
+			rideChecked = true;
 		}
 		if (stateTime > 3) {
 			character.isLastStand = true;
 
-			if (character.ownedByLocalPlayer && enterRide) {
+			if (character.ownedByLocalPlayer && character.vileStartRideArmor != null) {
 				character.vileStartRideArmor.character = character;
 				character.rideArmor = character.vileStartRideArmor;
 				character.changeState(new InRideArmor(), true);
@@ -65,10 +69,6 @@ public class ResistDeathVile : CharState {
 	}
 
 	public override void onExit(CharState newState) {
-		if (character.vileStartRideArmor != null && !enterRide) {
-			character.vileStartRideArmor.isPilotRide = false;
-			character.vileStartRideArmor.setMaxHealth();
-		}
 		base.onExit(newState);
 		character.useGravity = true;
 		character.isLastStand = true;

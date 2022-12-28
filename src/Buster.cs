@@ -6,6 +6,7 @@ public class Buster : Weapon
 {
 	public List<BusterProj> lemonsOnField = new List<BusterProj>();
 	public List<Projectile> hyperLemonsOnField = new List<Projectile>();
+	float hyperBusterFireRate = 0.2f;
 
 	public Buster()
 	{
@@ -18,19 +19,18 @@ public class Buster : Weapon
 		rateOfFire = 0.15f;
 	}
 
-	public override bool canShoot(int chargeLevel, Player player)
-	{
-		if (!base.canShoot(chargeLevel, player))
-		{
-			return false;
-		}
+	public override bool canShoot(int chargeLevel, Player player) {
 		int minimumCharge = 0;
-
 		if (player?.character != null && player.character.isHyperX) {
 			minimumCharge = 1;
+		} else {
+			ammo = maxAmmo;
 		}
-		if (chargeLevel > minimumCharge)
-		{
+
+		if (!base.canShoot(chargeLevel, player)) {
+			return false;
+		}
+		if (chargeLevel > minimumCharge) {
 			return true;
 		}
 
@@ -45,7 +45,7 @@ public class Buster : Weapon
 			}
 		}
 		if (minimumCharge >= 1) {
-			return hyperLemonsOnField.Count < 2;
+			return hyperLemonsOnField.Count < 3;
 		}
 		return lemonsOnField.Count < 3;
 	}
@@ -78,6 +78,7 @@ public class Buster : Weapon
 
 			if (player?.character != null && player.character.isHyperX) {
 				hyperLemonsOnField.Add(tempProj);
+				shootTime = hyperBusterFireRate;
 			}
 		
 		}

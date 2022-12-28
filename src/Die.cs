@@ -23,8 +23,8 @@ public class Die : CharState
 
 		if (character.ownedByLocalPlayer) {
 			isLastStand = character.isLastStand;
+			saveRideArmorKill();
 		}
-		saveRideArmorKill();
 
 		character.useGravity = false;
 		character.stopMoving();
@@ -138,23 +138,20 @@ public class Die : CharState
 
 	public void destroyRideArmor()
 	{
-		if (character.vileStartRideArmor != null && character.ownedByLocalPlayer)
-		{
+		if (character.vileStartRideArmor != null && character.ownedByLocalPlayer) {
 			character.vileStartRideArmor.damageHistory = rideDeathHistory;
-			character.vileStartRideArmor.rideDeathAward(null);
-			character.vileStartRideArmor.selfDestructTime = Global.spf;
-			RPC.actorToggle.sendRpc(character.vileStartRideArmor.netId, RPCActorToggleType.StartMechSelfDestruct);
+			if (character.ownedByLocalPlayer) {
+				character.vileStartRideArmor.rideDeathAward(null);
+			}
+			character.vileStartRideArmor.explode();
 			character.vileStartRideArmor = null;
 		}
 	}
 
 	public void saveRideArmorKill() {
 		if (character.vileStartRideArmor != null && character.ownedByLocalPlayer) {
-			rideDeathHistory = new List<DamageEvent>();
-			
-			for (int i = 0; i < character.vileStartRideArmor.damageHistory.Count - 1; i++) {
-				rideDeathHistory.Add(character.vileStartRideArmor.damageHistory[i]);
-			}
+			rideDeathHistory = character.vileStartRideArmor.damageHistory;
+			character.vileStartRideArmor.damageHistory = new List<DamageEvent>();
 		}
 	}
 }

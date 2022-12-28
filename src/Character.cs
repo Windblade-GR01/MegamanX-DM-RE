@@ -647,6 +647,8 @@ public partial class Character : Actor, IDamagable
 
 	public bool hyperZeroUsed;
 
+	public static int hyperZeroCost = 6;
+
 	//public ShaderWrapper zeroPaletteShader;
 
 	public int quakeBlazerBounces;
@@ -2064,7 +2066,7 @@ public partial class Character : Actor, IDamagable
 			if (isNonOwnerRev)
 			{
 				iceGattlingSound.play();
-				revTime += Global.spf/2;
+				revTime += Global.spf;
 				if (revTime > 1f)
 				{
 					revTime = 1f;
@@ -2076,7 +2078,7 @@ public partial class Character : Actor, IDamagable
 				{
 					iceGattlingSound.stopRev(revTime);
 				}
-				revTime = Helpers.clampMin0(revTime - Global.spf/2);
+				revTime = Helpers.clampMin0(revTime - Global.spf);
 			}
 			if (netNonOwnerScopeEndPos.HasValue)
 			{
@@ -2932,7 +2934,7 @@ public partial class Character : Actor, IDamagable
 	{
 		bool clampTo3 = true;
 		if (isBlackZero() || isAwakenedZero() ||
-			(player.isZero && player.scrap >= 10 && !hyperZeroUsed) ||
+			(player.isZero && player.scrap >= hyperZeroCost && !hyperZeroUsed) ||
 			(player.isAxl && player.scrap >= 10 && !hyperAxlUsed)
 		) {
 			clampTo3 = false;
@@ -5003,7 +5005,7 @@ public partial class Character : Actor, IDamagable
 		Helpers.decrementTime(ref undisguiseTime);
 		Helpers.decrementTime(ref axlSwapTime);
 		Helpers.decrementTime(ref axlAltSwapTime);
-		revTime = Helpers.clampMin0(revTime - Global.spf/2);
+		revTime = Helpers.clampMin0(revTime - Global.spf);
 		Helpers.decrementTime(ref voltTornadoTime);
 		Helpers.decrementTime(ref stealthRevealTime);
 
@@ -5337,15 +5339,17 @@ public partial class Character : Actor, IDamagable
 				if (shootHeld || isAltRev)
 				{
 					isRevving = true;
-					revTime += Global.spf * (!isAltRev ? 1 : 3);
+					revTime += Global.spf * (!isAltRev ? 2 : 4);
 					if (revTime > 1f)
 					{
 						revTime = 1f;
 					}
+					/*
 					if (shootHeld && player.axlWeapon.shootTime <= 0 && revTime < 1) {
 						player.axlWeapon.axlShoot(player);
 						player.axlWeapon.shootTime = player.axlWeapon.rateOfFire / (revTime * 0.75f + 0.25f);
 					}
+					*/
 				}
 				if (shootHeld && shootTime == 0f && revTime >= 1f)
 				{
@@ -7461,7 +7465,7 @@ public partial class Character : Actor, IDamagable
 		}
 		if (rideArmor != null)
 		{
-			vel = ((!player.input.isHeld("up", player)) ? new Point(1f, 0.5f) : new Point(1f, -0.5f));
+			return new Point(0.4f, 0.25f);
 		}
 		else if (charState is VileMK2GrabState)
 		{
@@ -7750,14 +7754,14 @@ public partial class Character : Actor, IDamagable
 		Helpers.decrementTime(ref rechargeCooldown);
 		if (shootTime > 0f)
 		{
-			rechargeCooldown = 0.75f;
+			rechargeCooldown = 1.25f;
 		}
 		if (isHyperX && shootTime == 0f && rechargeCooldown == 0f)
 		{
 			Weapon busterWeapon = player.weapons.FirstOrDefault((Weapon w) => w is Buster);
 			if (busterWeapon != null)
 			{
-				busterWeapon.ammo += Global.spf * 4f;
+				busterWeapon.ammo += Global.spf * 10f;
 				if (busterWeapon.ammo > 32f)
 				{
 					busterWeapon.ammo = 32f;
@@ -8583,7 +8587,7 @@ public partial class Character : Actor, IDamagable
 				}
 				else if (chargeLevel >= 3)
 				{
-					if (chargeLevel >= 4 && player.scrap >= 10 && !hyperZeroUsed)
+					if (chargeLevel >= 4 && player.scrap >= hyperZeroCost && !hyperZeroUsed)
 					{
 						changeState(new HyperZeroStart(player.zeroHyperMode), forceChange: true);
 					}
@@ -8912,7 +8916,7 @@ public partial class Character : Actor, IDamagable
 		}
 		else if (sprite.name == "zero_attack2")
 		{
-			proj = new GenericMeleeProj(player.zSaberWeapon, centerPoint, ProjIds.ZSaber2, player, 2f, 4, 0.25f);
+			proj = new GenericMeleeProj(player.zSaberWeapon, centerPoint, ProjIds.ZSaber2, player, 2f, 12, 0.25f);
 		}
 		else if (sprite.name == "zero_attack3")
 		{
@@ -9009,7 +9013,7 @@ public partial class Character : Actor, IDamagable
 		}
 		else if (sprite.name == "zero_rising")
 		{
-			proj = new GenericMeleeProj(new RisingWeapon(player), centerPoint, ProjIds.Rising, player, 2f, 0, 1.25f);
+			proj = new GenericMeleeProj(new RisingWeapon(player), centerPoint, ProjIds.Rising, player, 2f, 4, 1.25f);
 		}
 		else if (sprite.name.Contains("hyouretsuzan"))
 		{
