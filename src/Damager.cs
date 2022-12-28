@@ -480,6 +480,10 @@ public class Damager
 		bool playHurtSound = false;
 		if (character != null)
 		{
+			if ((damagingActor as Projectile)?.flinchOnGuard == false && character.sprite.name.Contains("block")) {
+				flinch = 0;
+			}
+
 			bool isStompWeapon = (weaponKillFeedIndex == 19 || weaponKillFeedIndex == 58 || weaponKillFeedIndex == 51 || weaponKillFeedIndex == 59 || weaponKillFeedIndex == 60) && projId != 144;
 			if (projId == 248)
 			{

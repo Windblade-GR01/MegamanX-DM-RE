@@ -10,6 +10,7 @@ public class PlasmaGunProj : Projectile
 		: base(weapon, pos, 1, 600f, 3f, player, "plasmagun_proj", 16, 0.25f, netProjId, player.ownedByLocalPlayer)
 	{
 		projId = 201;
+		flinchOnGuard = false;
 		shouldShieldBlock = false;
 		shouldVortexSuck = false;
 		destroyOnHit = false;
