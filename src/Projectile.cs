@@ -29,7 +29,7 @@ public class Projectile : Actor
 
 	public bool reflectableByFlameBurner;
 
-	public bool	flinchOnGuard = true;
+	public bool flinchOnGuard = true;
 
 	public int reflectCount;
 
