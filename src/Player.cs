@@ -2434,8 +2434,8 @@ public class Player
 		if (isPilotVile() && character.vileStartRideArmor != null) {
 			character.vileStartRideArmor.isPilotRide = false;
 			character.vileStartRideArmor.setMaxHealth();
-			character.vileStartRideArmor.health += 4; 
-			character.vileStartRideArmor.goliathHealth += 2 + getHealthModifier();
+			character.vileStartRideArmor.health += RideArmor.scrapRideExtraHP; 
+			character.vileStartRideArmor.goliathHealth += 4 + getHealthModifier();
 		}
 		character.changeState(new VileRevive(), forceChange: true);
 		RPC.playerToggle.sendRpc(id, RPCToggleType.ReviveVile);
@@ -2472,8 +2472,8 @@ public class Player
 		if (isPilotVile() && character.vileStartRideArmor != null) {
 			character.vileStartRideArmor.isPilotRide = false;
 			character.vileStartRideArmor.setMaxHealth();
-			character.vileStartRideArmor.health += character.vileStartRideArmor.maxHealth; 
-			character.vileStartRideArmor.goliathHealth += 2 + getHealthModifier();
+			character.vileStartRideArmor.health = character.vileStartRideArmor.maxHealth; 
+			character.vileStartRideArmor.goliathHealth += 4 + getHealthModifier();
 		}
 		limboChar = null;
 		character.changeState(new ResistDeathVile(), forceChange: true);

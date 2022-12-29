@@ -10,6 +10,8 @@ public class RideArmor : Actor, IDamagable
 
 	public float maxHealth = 32f;
 
+	public static float scrapRideExtraHP = 8;
+
 	public float goliathHealth;
 
 	public float subTankCooldown = 0;
@@ -112,9 +114,11 @@ public class RideArmor : Actor, IDamagable
 	public void setMaxHealth()
 	{
 		float extraHP = 0;
-		if (!isPilotRide || isNeutral) {extraHP = 4;}
+		if (!isPilotRide || isNeutral) {extraHP = scrapRideExtraHP;}
 
-		else if (raNum == 2) {
+		if (raNum == 4) {
+			maxHealth = 28;
+		} else if (raNum == 2) {
 			maxHealth = 16 + extraHP;
 			if (netOwner.disguise != null) { maxHealth = 14; }
 		}
@@ -126,12 +130,13 @@ public class RideArmor : Actor, IDamagable
 			maxHealth = 20 + extraHP;
 			if (netOwner.disguise != null) { maxHealth = 16; }
 		}
-		
+
 		if (!maxHPSet && netOwner != null && netOwner.isPilotVile() && netOwner?.disguise == null) {
 			goliathHealth = netOwner.getShieldlMaxHealth();
 		}
 		if (!maxHPSet && raNum == 4) {
-			goliathHealth = maxHealth;
+			goliathHealth = MathF.Floor(maxHealth / 2f);
+			goliathHealth += netOwner.getShieldlMaxHealth() * 2;
 		}
 
 		maxHealth *= netOwner.getHealthModifier();

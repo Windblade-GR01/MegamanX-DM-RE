@@ -284,7 +284,7 @@ public class Damager
 				}
 				break;
 			case (int)ProjIds.Raijingeki:
-				damagerMessage = onStunShotDamage(1.25f, false, damagable, owner);
+				damagerMessage = onStunShotDamage(1f, false, damagable, owner);
 				break;
 			case (int)ProjIds.Raijingeki2:
 				damagerMessage = onStunShotDamage(0.75f, false, damagable, owner);
