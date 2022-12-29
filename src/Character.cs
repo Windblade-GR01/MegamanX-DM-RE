@@ -6362,7 +6362,7 @@ public partial class Character : Actor, IDamagable
 			whiteAxlTime -= Global.spf;
 		}
 		// Check if Stealth has run out.
-		if (stealthAxlTime <= 0) {
+		if (whiteAxlTime <= 0) {
 			whiteAxlTime = 0;
 			return; // This stops the function.
 		}
