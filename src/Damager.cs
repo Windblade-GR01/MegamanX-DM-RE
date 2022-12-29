@@ -741,9 +741,14 @@ public class Damager
 		}
 		else if (rideArmor != null)
 		{
+			float rideFlinch = flinch;
+			if (projId == 177) {
+				rideFlinch = 26;
+				damage *= 2f;
+			}
 			float tempPush = 0;
 			if (flinch > 0 && rideArmor.ownedByLocalPlayer && owner != null) {
-				tempPush = 240f * ((float)flinch / 26f);
+				tempPush = 240f * (rideFlinch / 26f);
 			}
 			if (tempPush > System.Math.Abs(rideArmor.xFlinchPushVel)) {
 				float pushDirection = -victim.xDir;
@@ -752,10 +757,6 @@ public class Damager
 					if (victim.pos.x < owner.character.pos.x) pushDirection = -1;
 				}
 				rideArmor.xFlinchPushVel = pushDirection * tempPush;
-			}
-			if (projId == 177)// || projId == 180)
-			{
-				damage *= 2f;
 			}
 			if (damage > 0f)
 			{
