@@ -148,6 +148,7 @@ public class KoryukenState : CharState {
 		if (wallAbove != null && wallAbove.gameObject is Wall) {
 			timeInWall += Global.spf;
 			if (timeInWall > 0.1f) {
+				character.pos.y =+ 1;
 				character.changeState(new Fall());
 				return;
 			}
@@ -213,6 +214,7 @@ public class KoryukenState : CharState {
 		if (character.hasFullOverclock()) {
 			isFire = true;
 		}
+		character.useGravity = true;
 	}
 
 	public override void onExit(CharState newState) {
@@ -222,5 +224,6 @@ public class KoryukenState : CharState {
 			fireAnim.destroySelf();
 			fireAnim = null;
 		}
+		character.useGravity = true;
 	}
 }

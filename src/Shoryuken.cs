@@ -72,6 +72,7 @@ public class Shoryuken : CharState
 			timeInWall += Global.spf;
 			if (timeInWall > 0.1f)
 			{
+				character.pos.y =+ 1;
 				character.changeState(new Fall());
 				return;
 			}
@@ -86,6 +87,7 @@ public class Shoryuken : CharState
 	{
 		base.onEnter(oldState);
 		character.shoryukenCooldownTime = character.maxShoryukenCooldownTime;
+		character.useGravity = true;
 	}
 
 	public override void onExit(CharState newState)
@@ -97,5 +99,6 @@ public class Shoryuken : CharState
 		}
 		base.onExit(newState);
 		character.shoryukenCooldownTime = character.maxShoryukenCooldownTime;
+		character.useGravity = true;
 	}
 }
