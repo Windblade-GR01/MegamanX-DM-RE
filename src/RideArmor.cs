@@ -271,7 +271,7 @@ public class RideArmor : Actor, IDamagable
 			selfDestructTime += Global.spf;
 			if (selfDestructTime >= 10f && health > 0)
 			{
-				if (ownedByLocalPlayer) {
+				if (ownedByLocalPlayer && !isNeutral) {
 					rideDeathAward(null);
 				}
 				explode();
@@ -760,7 +760,7 @@ public class RideArmor : Actor, IDamagable
 				character.invulnTime = 1f;
 			}
 
-			if (ownedByLocalPlayer) {
+			if (ownedByLocalPlayer && !isNeutral) {
 				// Award scrap to the killer.
 				rideDeathAward(weaponIndex);
 			}

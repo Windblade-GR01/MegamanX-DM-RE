@@ -43,11 +43,14 @@ public class VileLaser : Weapon
 			} else {
 				character.changeState(new RisingSpecterState(), forceChange: true);
 			}
-		} else if (character.charState is InRideArmor raState) {
+		} else if (character.charState is InRideArmor raState && character.rideArmor != null) {
 			if (type == 1) {
 				NecroBurstAttack.shoot(character, true);
-				character.rideArmor.rideDeathAward(null);
+				if (character.rideArmor.ownedByLocalPlayer && !character.rideArmor.isNeutral) {
+					character.rideArmor.rideDeathAward(null);
+				}
 				character.rideArmor.explode(raState.isHiding);
+				character.rideArmor = null;
 			} else if (!raState.isHiding) {
 				RisingSpecterState.shoot(character, true);
 			}
