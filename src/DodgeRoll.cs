@@ -17,7 +17,7 @@ public class DodgeRoll : CharState
 		character.isDashing = true;
 		character.burnTime -= 2f;
 		// just to test
-		invincible = true;
+		superArmor = true;
 		if (character.burnTime < 0f)
 		{
 			character.burnTime = 0f;

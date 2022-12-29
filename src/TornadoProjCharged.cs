@@ -24,7 +24,7 @@ public class TornadoProjCharged : Projectile
 	public float maxLengthTime;
 
 	public TornadoProjCharged(Weapon weapon, Point pos, int xDir, Player player, ushort netProjId)
-		: base(weapon, pos, xDir, 0f, 2f, player, "tornado_charge", 26, 0.33f, netProjId, player.ownedByLocalPlayer)
+		: base(weapon, pos, xDir, 0f, 3f, player, "tornado_charge", 26, 0.75f, netProjId, player.ownedByLocalPlayer)
 	{
 		projId = 18;
 		sprite.visible = false;
