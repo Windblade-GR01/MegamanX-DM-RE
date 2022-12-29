@@ -1940,10 +1940,12 @@ public partial class Character : Actor, IDamagable
 
 		if (!Global.level.isHyperMatch()) {
 			Helpers.decrementTime(ref blackZeroTime);
-			Helpers.decrementTime(ref whiteAxlTime);
 		}
 		if (stealthAxlTime > 0) {
 			updateStealthMode();
+		}
+		if (whiteAxlTime > 0) {
+			updateWhiteAxlMode();
 		}
 
 		if (!ownedByLocalPlayer && (charState is VileRevive || charState is ResistDeathVile))
@@ -6354,6 +6356,27 @@ public partial class Character : Actor, IDamagable
 		}
 	}
 
+	public void updateWhiteAxlMode() {
+		// Reduce time if not on a hypermatch.
+		if (!Global.level.isHyperMatch()) {
+			whiteAxlTime -= Global.spf;
+		}
+		// Check if Stealth has run out.
+		if (stealthAxlTime <= 0) {
+			whiteAxlTime = 0;
+			return; // This stops the function.
+		}
+		// If not (still active) reload weapons.
+		foreach (Weapon weapon in player.weapons) {
+			// We check if ammo is bellow max and if it's not th main weapon.
+			if (weapon is not AxlBullet && weapon is not DoubleBullet && weapon.ammo < weapon.maxAmmo) {
+				// Reload happens here.
+				weapon.ammo += 0.5f * Global.spf;
+				// If ammo is over the max by the reload we set it to max.
+				if (weapon.ammo > weapon.maxAmmo) { weapon.ammo = weapon.maxAmmo; }
+			}
+		}
+	}
 
 	public void getViralSigmaPossessTarget()
 	{
