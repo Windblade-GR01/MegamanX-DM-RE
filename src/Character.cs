@@ -6368,7 +6368,7 @@ public partial class Character : Actor, IDamagable
 		}
 		// If not (still active) reload weapons.
 		foreach (Weapon weapon in player.weapons) {
-			// We check if ammo is bellow max and if it's not th main weapon.
+			// We check if ammo is bellow max and if it's not the main weapon.
 			if (weapon is not AxlBullet && weapon is not DoubleBullet && weapon.ammo < weapon.maxAmmo) {
 				// Reload happens here.
 				weapon.ammo += 0.5f * Global.spf;
