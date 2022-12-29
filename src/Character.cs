@@ -6328,8 +6328,7 @@ public partial class Character : Actor, IDamagable
 		return false;
 	}
 
-	public void updateStealthMode()
-	{
+	public void updateStealthMode() {
 		if (!Global.level.isHyperMatch()) {
 			stealthAxlTime -= Global.spf;
 		}
@@ -6353,8 +6352,8 @@ public partial class Character : Actor, IDamagable
 				}
 			}
 		}
-		updateAwakenedAura();
 	}
+
 
 	public void getViralSigmaPossessTarget()
 	{

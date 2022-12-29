@@ -72,7 +72,7 @@ public class Shoryuken : CharState
 			timeInWall += Global.spf;
 			if (timeInWall > 0.1f)
 			{
-				character.pos.y =+ 1;
+				character.vel.y = 1;
 				character.changeState(new Fall());
 				return;
 			}
