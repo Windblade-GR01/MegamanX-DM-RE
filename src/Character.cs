@@ -6339,11 +6339,18 @@ public partial class Character : Actor, IDamagable
 			stealthAxlTime = 0;
 		} else {
 			var closestEnemy = Global.level.getClosestTarget(
-				new Point (pos.x, pos.y -23), player.alliance,
-				checkWalls: false, 50
+				new Point (pos.x, pos.y), player.alliance,
+				checkWalls: false, 60
 			);
 			if (closestEnemy != null) {
-				stingChargeTime = 0;
+				stealthRevealTime = stealthRevealTimeMax;
+			}
+
+			foreach (Weapon weapon in player.weapons) {
+				if (weapon is not AxlBullet && weapon is not DoubleBullet && weapon.ammo < weapon.maxAmmo) {
+					weapon.ammo += 2f * Global.spf;
+					if (weapon.ammo > weapon.maxAmmo) { weapon.ammo = weapon.maxAmmo; }
+				}
 			}
 		}
 		updateAwakenedAura();

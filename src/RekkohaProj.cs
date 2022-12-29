@@ -13,10 +13,6 @@ public class RekkohaProj : Projectile
 		maxTime = 1f;
 		destroyOnHit = false;
 		shouldShieldBlock = false;
-		if (player.character != null && player.character.isBlackZero())
-		{
-			damager.damage = 4f;
-		}
 		if (rpc)
 		{
 			rpcCreate(pos, player, netProjId, xDir);

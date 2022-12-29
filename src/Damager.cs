@@ -87,6 +87,7 @@ public class Damager
 			if (newFlinch < 4) { newFlinch = 4; }
 			else if (newFlinch < 12) { newFlinch = 12; }
 			else if (newFlinch < 26) { newFlinch = 26; }
+			else if (owner.character.isNightshadeZero()) { newFlinch = 36; }
 		}
 		if (victim is Character chr && chr.isCCImmuneHyperMode())
 		{
