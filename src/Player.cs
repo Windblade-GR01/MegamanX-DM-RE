@@ -1109,7 +1109,7 @@ public class Player
 		maxHealth = getMaxHealth();
 		health = maxHealth;
 		shieldHealth = getShieldlMaxHealth();
-		if (isPilotVile() && !Global.level.isHyperMatch() && disguise == null && character?.isVileMK2 != true) {
+		if (isVile && isPilotVile() && !Global.level.isHyperMatch() && disguise == null && character?.isVileMK2 != true) {
 			shieldHealth = MathF.Floor(shieldHealth/2);
 		}
 		aiArmorPath = new List<int> { 1, 2, 3, 14 }.GetRandomItem();
@@ -1672,7 +1672,7 @@ public class Player
 		}
 		health = maxHealth;
 		shieldHealth = getShieldlMaxHealth();
-		if (isPilotVile() && !Global.level.isHyperMatch() && disguise == null && character?.isVileMK2 != true) {
+		if (isVile && isPilotVile() && !Global.level.isHyperMatch() && disguise == null && character?.isVileMK2 != true) {
 			shieldHealth = MathF.Floor(shieldHealth/2);
 		}
 		assassinHitPos = null;
@@ -3394,7 +3394,7 @@ public class Player
 	}
 
 	public bool isPilotVile() {
-		if (loadout?.vileLoadout != null)
+		if (isVile && loadout?.vileLoadout != null)
 		{
 			return loadout.vileLoadout.core == 1;
 		}
@@ -3402,7 +3402,7 @@ public class Player
 	}
 
 	public bool isGunner() {
-		if (loadout?.vileLoadout != null)
+		if (isVile && loadout?.vileLoadout != null)
 		{
 			return loadout.vileLoadout.core == 0;
 		}
