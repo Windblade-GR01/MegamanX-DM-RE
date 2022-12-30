@@ -2238,10 +2238,13 @@ public class Player
 		if (isHunters) {
 			fillSubtank(6f);
 		}
-		if (isZero || isVile) {
+		if (isVile) {
 			fillSubtank(2f);
 		}
 		if (isAxl) {
+			fillSubtank(2f);
+		}
+		if (isZero) {
 			fillSubtank(3f);
 		}
 		if (isSigma) {
