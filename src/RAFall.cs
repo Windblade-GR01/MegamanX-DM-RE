@@ -25,7 +25,9 @@ public class RAFall : RideArmorState
 		if (base.player != null)
 		{
 			airCode();
-			if (rideArmor.raNum == 0 || rideArmor.raNum == 1 || rideArmor.raNum == 4) {
+			if (rideArmor.raNum == 0 || rideArmor.raNum == 4 ||
+				(rideArmor.raNum == 1 && rideArmor.xPushVel == 0)
+			) {
 				defaultHoverCode();
 			}
 			if (rideArmor.raNum == 2)

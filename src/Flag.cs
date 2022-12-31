@@ -143,8 +143,13 @@ public class Flag : Actor
 		updraftY = null;
 	}
 
-	public bool canTakeFlag(Character taker, Character holder)
-	{
+	public bool canTakeFlag(Character taker, Character holder) {
+		if (taker == null) {
+			return false;
+		}
+		if (taker != null && (holder == null || !holder.canPickupFlag())) {
+			return true;
+		}
 		return false;
 	}
 
@@ -153,10 +158,10 @@ public class Flag : Actor
 		base.onCollision(other);
 		if (ownedByLocalPlayer)
 		{
-			Character chr = other.gameObject as Character;
-			if ((this.chr == null || canTakeFlag(chr, this.chr)) && chr != null && chr.player.alliance != alliance && chr.canPickupFlag())
+			Character taker = other.gameObject as Character;
+			if (taker != null && canTakeFlag(taker, chr) && taker.player.alliance != alliance && taker.canPickupFlag())
 			{
-				pickupFlag(chr);
+				pickupFlag(taker);
 			}
 		}
 	}

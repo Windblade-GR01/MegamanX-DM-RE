@@ -7,7 +7,7 @@ public class MechFrogStompShockwave : Projectile
 	{
 		maxTime = 0.75f;
 		projId = 144;
-		yScale = 0.5f;
+		//yScale = 0.5f;
 		destroyOnHit = false;
 		shouldShieldBlock = false;
 		shouldVortexSuck = false;

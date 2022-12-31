@@ -427,10 +427,10 @@ public class Damager
 			}
 
 			if (character != null && damage > 0 && damagable != owner) {
-				if (projId == (int)ProjIds.Shoryuken || projId == (int)ProjIds.Hadouken) {
+				if (projId == (int)ProjIds.Shoryuken) {
 					damage = (float)Math.Floor((decimal)character.player.maxHealth * 0.625m);
 				}
-				if (projId == (int)ProjIds.Shoryuken || projId == (int)ProjIds.Hadouken) {
+				if (projId == (int)ProjIds.Hadouken) {
 					damage = (float)Math.Floor((decimal)character.player.maxHealth * 0.4375m);
 				}
 
@@ -443,11 +443,11 @@ public class Damager
 				}
 			}
 			if (maverick != null && damage > 0 && damagable != owner) {
-				if (projId == (int)ProjIds.Shoryuken || projId == (int)ProjIds.Hadouken) {
-					damage = (float)Math.Floor((decimal)maverick.player.maxHealth * 0.625m);
+				if (projId == (int)ProjIds.Shoryuken) {
+					damage = (float)Math.Floor((decimal)maverick.maxHealth * 0.625m);
 				}
-				if (projId == (int)ProjIds.Shoryuken || projId == (int)ProjIds.Hadouken) {
-					damage = (float)Math.Floor((decimal)maverick.player.maxHealth * 0.4375m);
+				if (projId == (int)ProjIds.Hadouken) {
+					damage = (float)Math.Floor((decimal)maverick.maxHealth * 0.4375m);
 				}
 
 				if (maverick.scannerDamageStacks > 0) {
@@ -457,11 +457,11 @@ public class Damager
 				maverick.subTankCooldown = Maverick.subTankCooldownMax;
 			}
 			if (rideArmor != null && damage > 0 && damagable != owner) {
-				if (projId == (int)ProjIds.Shoryuken || projId == (int)ProjIds.Hadouken) {
-					damage = (float)Math.Floor((decimal)maverick.player.maxHealth * 0.625m);
+				if (projId == (int)ProjIds.Shoryuken) {
+					damage = (float)Math.Floor((decimal)rideArmor.maxHealth * 0.625m);
 				}
-				if (projId == (int)ProjIds.Shoryuken || projId == (int)ProjIds.Hadouken) {
-					damage = (float)Math.Floor((decimal)maverick.player.maxHealth * 0.4375m);
+				if (projId == (int)ProjIds.Hadouken) {
+					damage = (float)Math.Floor((decimal)rideArmor.maxHealth * 0.4375m);
 				}
 
 				if (rideArmor.scannerDamageStacks > 0) {

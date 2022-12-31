@@ -13,8 +13,6 @@ public class GenmuProj : Projectile
 		initY = pos.y;
 		maxTime = 0.5f;
 		destroyOnHit = false;
-		xScale = 0.6f;
-		yScale = 0.6f;
 		projId = 106;
 		Character character = player.character;
 		reflectable = true;

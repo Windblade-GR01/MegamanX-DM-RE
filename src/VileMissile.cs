@@ -68,13 +68,23 @@ public class VileMissile : Weapon
 		{
 			if (!character.isVileMK2)
 			{
-				character.setVileShootTime(this);
-				new StunShotProj(this, character.pos.addxy(15 * character.xDir, -10f), character.getShootXDir(), 0, player, player.getNextActorNetId(), character.getVileShootVel(aimable: true), rpc: true);
+				character.setVileShootTime(this, 2);
+				if (player.vileMissileWeapon.type == 0) {
+					new StunShotProj(
+						player.vileMissileWeapon, character.pos.addxy(15 * character.xDir, -10f), character.getShootXDir(),
+						0, player, player.getNextActorNetId(), rpc: true
+					);
+				} else {
+					new VileMissileProj(
+						player.vileMissileWeapon, character.pos.addxy(15 * character.xDir, -10f), character.getShootXDir(),
+						0, player, player.getNextActorNetId(), rpc: true
+					);
+				}
 			}
 			else
 			{
-				character.setVileShootTime(this);
-				MissileAttack.mk2ShootLogic(character, isStunShot: true);
+				character.setVileShootTime(this, 3);
+				MissileAttack.mk2ShootLogic(character, player.vileMissileWeapon.type == 0);
 			}
 		}
 	}

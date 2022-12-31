@@ -280,6 +280,15 @@ public partial class Character : Actor, IDamagable
 	public float whiteAxlTime;
 	
 	public float stealthAxlTime;
+	
+	public int hyperAxlCost {
+		get {
+			if (player.axlLoadout?.hyperMode == 1) {
+				return 6;
+			}
+			return 8;
+		}
+	}
 
 	public float dodgeRollCooldown;
 
@@ -293,7 +302,7 @@ public partial class Character : Actor, IDamagable
 
 	public float maxHyperAxlTime = 30f;
 
-	public float maxStealthAxlTime = 30f;
+	public float maxStealthAxlTime = 60f;
 
 	public const float maxStealthRevealTime = 0.2f;
 
@@ -1391,10 +1400,7 @@ public partial class Character : Actor, IDamagable
 
 	public bool canPickupFlag()
 	{
-		if (reversedGravity && grounded) {
-			return false;
-		}
-		if (charState?.invincible == true) {
+		if (player.isZero && reversedGravity && grounded) {
 			return false;
 		}
 		if (player.isPossessed())
@@ -2408,12 +2414,12 @@ public partial class Character : Actor, IDamagable
 
 	public bool canHyperPickUpFlag()
 	{
-		// Invisible Alx and Wolf Sigma can't never pick up flags.
+		// Wolf Sigma can't never pick up flags.
 		if (isHyperSigmaBS.getValue()) {
 			return false;
 		}
-		// The other hyper modes can in HyperDM.
-		// Outside of it they cant.
+		// UPX can in HyperDM.
+		// Outside of it cannnot.
 		if (Global.level.isHyperMatch() || !isCCImmuneHyperMode()) {
 			return true;
 		}
@@ -2937,7 +2943,7 @@ public partial class Character : Actor, IDamagable
 		bool clampTo3 = true;
 		if (isBlackZero() || isAwakenedZero() ||
 			(player.isZero && player.scrap >= hyperZeroCost && !hyperZeroUsed) ||
-			(player.isAxl && player.scrap >= 10 && !hyperAxlUsed)
+			(player.isAxl && player.scrap >= hyperAxlCost && (!hyperAxlUsed || stealthAxlTime <= 0))
 		) {
 			clampTo3 = false;
 		}
@@ -3103,6 +3109,22 @@ public partial class Character : Actor, IDamagable
 				zIndex + 1
 			);
 			updateOmegaAura();
+		}
+
+		if (stealthAxlTime > 0 && stealthRevealTime > 0) {
+			float transparecy = Global.level.time % 4f / 2;
+			if (transparecy > 1) {
+				transparecy = 2 - transparecy;
+			}
+			Global.sprites["hud_stealth_frame"].draw(
+				0, 
+				pos.x, pos.y-20,
+				1, 1,
+				null, 0.15f + 0.6f * transparecy,
+				1, 1,
+				zIndex + 1,
+				useFrameOffsets: true
+			);
 		}
 
 		if (blackZeroTime > 0f || isInXtremeDash || trailActive
@@ -4260,7 +4282,7 @@ public partial class Character : Actor, IDamagable
 		{
 			player.setUltimateArmor(addOrRemove: false);
 		}
-		if (player.isX && player.hasAllX3Armor() && !Global.level.isHyperMatch()) {
+		if (player.isX && !Global.level.isHyperMatch()) {
 			for (int i = 0; i < 4; i++) {
 				if (player.hasChip(i)) {
 					player.setChipNum(i, remove: true);
@@ -5108,8 +5130,10 @@ public partial class Character : Actor, IDamagable
 			}
 			else
 			{
-				if (isCharging() && getChargeLevel() >= 4 && player.scrap >= 10 && !isWhiteAxl() && !hyperAxlUsed)
-				{
+				if (isCharging() && getChargeLevel() >= 4
+					&& player.scrap >= hyperAxlCost &&
+					((!isWhiteAxl() && !hyperAxlUsed) || stealthAxlTime <= 0)
+				) {
 					if (player.axlHyperMode == 0)
 					{
 						changeState(new HyperAxlStart(grounded), forceChange: true);
@@ -6341,10 +6365,19 @@ public partial class Character : Actor, IDamagable
 		} else {
 			var closestEnemy = Global.level.getClosestTarget(
 				new Point (pos.x, pos.y), player.alliance,
-				checkWalls: false, 60
+				checkWalls: false, 80
 			);
-			if (closestEnemy != null) {
+			if (closestEnemy != null
+				&& closestEnemy.pos.x >= pos.x - 65
+				&& closestEnemy.pos.x <= pos.x + 65
+			) {
 				stealthRevealTime = stealthRevealTimeMax;
+				if (player.ping.HasValue) {
+					int ping = player.ping.Value;
+					if (ping > 400) {
+						stealthRevealTime *= (float)ping / 400f;
+					}
+				}
 			}
 
 			foreach (Weapon weapon in player.weapons) {
@@ -6371,7 +6404,7 @@ public partial class Character : Actor, IDamagable
 			// We check if ammo is bellow max and if it's not the main weapon.
 			if (weapon is not AxlBullet && weapon is not DoubleBullet && weapon.ammo < weapon.maxAmmo) {
 				// Reload happens here.
-				weapon.ammo += 0.5f * Global.spf;
+				weapon.ammo += 1f * Global.spf;
 				// If ammo is over the max by the reload we set it to max.
 				if (weapon.ammo > weapon.maxAmmo) { weapon.ammo = weapon.maxAmmo; }
 			}
@@ -7494,7 +7527,7 @@ public partial class Character : Actor, IDamagable
 		}
 		if (rideArmor != null)
 		{
-			return new Point(0.4f, 0.25f);
+			return vel;
 		}
 		else if (charState is VileMK2GrabState)
 		{

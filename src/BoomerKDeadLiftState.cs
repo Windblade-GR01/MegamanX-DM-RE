@@ -21,8 +21,10 @@ public class BoomerKDeadLiftState : MaverickState
 	public override void update()
 	{
 		base.update();
-		if (!grabbedOnce && grabbedChar != null && !grabbedChar.sprite.name.EndsWith("_grabbed") && maverick.frameIndex > 1 && timeWaiting < 0.5f)
-		{
+		if (!grabbedOnce && grabbedChar != null &&
+			!grabbedChar.sprite.name.EndsWith("_grabbed") &&
+			maverick.frameIndex > 1 && timeWaiting < 0.5f
+		) {
 			maverick.frameSpeed = 0f;
 			timeWaiting += Global.spf;
 		}
@@ -33,10 +35,21 @@ public class BoomerKDeadLiftState : MaverickState
 		if (grabbedChar != null && grabbedChar.sprite.name.EndsWith("_grabbed"))
 		{
 			grabbedOnce = true;
+
 		}
 		if (maverick.isAnimOver())
 		{
 			maverick.changeState(new MIdle());
+		}
+	}
+
+	public override void onExit(MaverickState newState) {
+		base.onExit(newState);
+		if (grabbedOnce) {
+			MaverickStateCooldown mvrkCooldown = maverick.stateCooldowns[typeof(BoomerKDeadLiftState)];
+			if (mvrkCooldown != null) {
+				mvrkCooldown.cooldown = mvrkCooldown.maxCooldown;
+			}
 		}
 	}
 }

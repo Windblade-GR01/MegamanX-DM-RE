@@ -482,10 +482,10 @@ public class RideArmor : Actor, IDamagable
 				punchCooldown = 0.56f;
 			}
 			string attackSprite = rideArmorState.attackSprite;
-			if (raNum == 2 && character.player.input.isHeld("down", character.player) && !grounded && !rideArmorState.inTransition())
+			/*if (raNum == 2 && character.player.input.isHeld("down", character.player) && !grounded && !rideArmorState.inTransition())
 			{
 				attackSprite = "hawk_attack_air_down";
-			}
+			}*/
 			changeSprite(attackSprite, resetFrame: false);
 		}
 		else if (canAttack() && player.isVile
@@ -988,6 +988,9 @@ public class RideArmor : Actor, IDamagable
 		}
 
 		if (raNum != 2 && raNum != 3 && rideArmorState is RAFall jumpState && jumpState.hovering) {
+			if (raNum == 2) {
+				return runSpeed * 0.25f;
+			}
 			return runSpeed * 0.5f;
 		}
 		return runSpeed;

@@ -10,6 +10,8 @@ public class DeadLiftGrabbed : CharState
 
 	public bool launched;
 
+	public bool once;
+
 	public DeadLiftGrabbed(BoomerKuwanger grabber)
 		: base("grabbed")
 	{
@@ -20,6 +22,10 @@ public class DeadLiftGrabbed : CharState
 	{
 		base.update();
 		Sprite obj = grabber.sprite;
+		if (!once) {
+			new BoomerKDeadLiftWeapon2(grabber.player).applyDamage(character, false, character, 238);
+			once = true;
+		}
 		if (obj != null && obj.name.EndsWith("_deadlift"))
 		{
 			if (grabber.frameIndex < 4)
