@@ -2405,7 +2405,7 @@ public class Player
 			&& armorFlag == 0 && !hasAnyArmorEquipped()
 			&& character?.charState is Die && lastDeathCanRevive
 			&& isX && newCharNum == 0
-			&& (scrap >= 10 || (scrap >= 5 && Global.level.isHyperMatch()))
+			&& (scrap >= 10 || (scrap >= 5 && hasUltimateArmor()))
 		) {
 			return !lastDeathWasXHyper;
 		}

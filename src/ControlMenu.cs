@@ -63,7 +63,8 @@ public class ControlMenu : IMainMenu
 			new string[2] { "dash", "Dash" },
 			new string[2] { "special1", "Special" },
 			new string[2] { "weaponleft", "WeaponL" },
-			new string[2] { "weaponright", "WeaponR" }
+			new string[2] { "weaponright", "WeaponR" },
+			new string[2] { "special2", "Command" },
 		};
 		if (charNum == -1)
 		{

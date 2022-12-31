@@ -2823,6 +2823,7 @@ public class Level
 		{
 			typeof(Character),
 			typeof(Maverick),
+			typeof(RideArmor),
 			typeof(Hunter)
 		};
 		List<Actor> targets = getTargets(pos, alliance, checkWalls, aMaxDist, isRequesterAI, includeAllies, callingActor);

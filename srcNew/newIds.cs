@@ -15,6 +15,15 @@ public enum ArmorP {
 	Arm = 3,
 }
 
+public class ArmorParts {
+	public static string[] name = {
+		"Leg",
+		"Body",
+		"Helm",
+		"Arm"
+	};
+}
+
 public enum NewWeaponIds {
 	MegaCrush = 200,
 	EnemyTracer,

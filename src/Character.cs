@@ -475,6 +475,11 @@ public partial class Character : Actor, IDamagable
 		return overclockTime[(int)arg] > overclockCooldownTime;
 	}
 
+	public bool hasOverclock(int arg) {
+		if (Global.level.isHyperMatch()) { return true; }
+		return overclockTime[arg] > overclockCooldownTime;
+	}
+
 	public bool hasFullOverclock() {
 		if (Global.level.isHyperMatch()) { return true; }
 		if (hasOverclock(ArmorP.Boots) && hasOverclock(ArmorP.Body)
@@ -2941,10 +2946,7 @@ public partial class Character : Actor, IDamagable
 	public int getChargeLevel()
 	{
 		bool clampTo3 = true;
-		if (isBlackZero() || isAwakenedZero() ||
-			(player.isZero && player.scrap >= hyperZeroCost && !hyperZeroUsed) ||
-			(player.isAxl && player.scrap >= hyperAxlCost && (!hyperAxlUsed || stealthAxlTime <= 0))
-		) {
+		if (isBlackZero() || isAwakenedZero()) {
 			clampTo3 = false;
 		}
 
@@ -5130,27 +5132,7 @@ public partial class Character : Actor, IDamagable
 			}
 			else
 			{
-				if (isCharging() && getChargeLevel() >= 4
-					&& player.scrap >= hyperAxlCost &&
-					((!isWhiteAxl() && !hyperAxlUsed) || stealthAxlTime <= 0)
-				) {
-					if (player.axlHyperMode == 0)
-					{
-						changeState(new HyperAxlStart(grounded), forceChange: true);
-					}
-					else if (!hyperAxlUsed)
-					{
-						hyperAxlUsed = true;
-						foreach (Weapon weapon2 in player.weapons) {
-							weapon2.ammo = weapon2.maxAmmo;
-						}
-						stealthAxlTime = maxStealthAxlTime;
-						RPC.setHyperZeroTime.sendRpc(player.id, stealthAxlTime, 3);;
-						player.scrap -= 10;
-						playSound("stingCharge", forcePlay: false, sendRpc: true);
-					}
-				}
-				else if (isCharging() && (player.weapon is AxlBullet || player.weapon is DoubleBullet))
+				if (isCharging() && (player.weapon is AxlBullet || player.weapon is DoubleBullet))
 				{
 					recoilTime = 0.2f;
 					//if (!isWhiteAxl())
@@ -5165,6 +5147,30 @@ public partial class Character : Actor, IDamagable
 					*/
 				}
 				stopCharge();
+			}
+
+			if (player.input.isPressed("special2", player) &&
+				(!hyperAxlUsed || (player.axlHyperMode == 1 && stealthAxlTime <= 0))
+			) {
+				if (player.scrap >= hyperAxlCost) {
+					if (player.axlHyperMode == 0) {
+						changeState(new HyperAxlStart(grounded), forceChange: true);
+					} else {
+						hyperAxlUsed = true;
+						foreach (Weapon weapon2 in player.weapons) {
+							weapon2.ammo = weapon2.maxAmmo;
+						}
+						stealthAxlTime = maxStealthAxlTime;
+						RPC.setHyperZeroTime.sendRpc(player.id, stealthAxlTime, 3); ;
+						player.scrap -= 10;
+						playSound("stingCharge", forcePlay: false, sendRpc: true);
+					}
+				} else {
+					Global.level.gameMode.setHUDErrorMessage(
+						player, hyperAxlCost + " scrap needed to enter hypermode.",
+						playSound: false, resetCooldown: true
+					);
+				}
 			}
 		}
 		else if (shootHeld)
@@ -6362,8 +6368,8 @@ public partial class Character : Actor, IDamagable
 		if (stealthAxlTime <= 0) {
 			stingChargeTime = 0;
 			stealthAxlTime = 0;
-		} else {
-			var closestEnemy = Global.level.getClosestTarget(
+		} else if (ownedByLocalPlayer) {
+			Actor closestEnemy = Global.level.getClosestTarget(
 				new Point (pos.x, pos.y), player.alliance,
 				checkWalls: false, 80
 			);
@@ -6382,7 +6388,7 @@ public partial class Character : Actor, IDamagable
 
 			foreach (Weapon weapon in player.weapons) {
 				if (weapon is not AxlBullet && weapon is not DoubleBullet && weapon.ammo < weapon.maxAmmo) {
-					weapon.ammo += 2f * Global.spf;
+					weapon.ammo += 1.5f * Global.spf;
 					if (weapon.ammo > weapon.maxAmmo) { weapon.ammo = weapon.maxAmmo; }
 				}
 			}
@@ -6404,7 +6410,7 @@ public partial class Character : Actor, IDamagable
 			// We check if ammo is bellow max and if it's not the main weapon.
 			if (weapon is not AxlBullet && weapon is not DoubleBullet && weapon.ammo < weapon.maxAmmo) {
 				// Reload happens here.
-				weapon.ammo += 1f * Global.spf;
+				weapon.ammo += 0.5f * Global.spf;
 				// If ammo is over the max by the reload we set it to max.
 				if (weapon.ammo > weapon.maxAmmo) { weapon.ammo = weapon.maxAmmo; }
 			}
@@ -6544,9 +6550,12 @@ public partial class Character : Actor, IDamagable
 				becomeSigma(pos, xDir);
 			}
 		}
-		if (player.weapon is SigmaMenuWeapon && player.currentMaverick == null && player.mavericks.Count > 0 && grounded && player.input.isHeld("down", player) && (isPuppeteer || isSummoner) && !(charState is IssueGlobalCommand))
-		{
-			if (player.input.isPressed("special1", player))
+
+		if (player.mavericks.Count > 0
+			&& grounded && player.input.isHeld("down", player)
+			&& (isPuppeteer || isSummoner) && !(charState is IssueGlobalCommand)
+		) {
+			if (player.input.isPressed("special2", player))
 			{
 				Global.level.gameMode.hudErrorMsgTime = 0f;
 				if (player.currentMaverickCommand == MaverickAIBehavior.Defend)
@@ -6566,16 +6575,21 @@ public partial class Character : Actor, IDamagable
 				changeState(new IssueGlobalCommand(), forceChange: true);
 			}
 		}
-		else if (player.weapon is SigmaMenuWeapon && player.currentMaverick == null && player.mavericks.Count > 0 && grounded && player.input.isHeld("up", player) && (isPuppeteer || isSummoner) && !(charState is IssueGlobalCommand) && player.input.isPressed("special1", player))
-		{
+		else if (player.mavericks.Count > 0 && grounded && player.input.isHeld("up", player)
+			&& (isPuppeteer || isSummoner) && !(charState is IssueGlobalCommand)
+			&& player.input.isPressed("special2", player)
+		) {
 			foreach (Maverick maverick3 in player.mavericks)
 			{
 				maverick3.changeState(new MExit(maverick3.pos, isRecall: true), ignoreCooldown: true);
 			}
 			changeState(new IssueGlobalCommand(), forceChange: true);
 		}
-		if (player.weapon is SigmaMenuWeapon && player.currentMaverick == null && player.mavericks.Count > 0 && grounded && (player.input.isHeld("right", player) || player.input.isHeld("left", player)) && isSummoner && !(charState is IssueGlobalCommand) && !(charState is Dash) && player.input.isPressed("special1", player))
-		{
+		if (player.mavericks.Count > 0
+			&& grounded && (player.input.isHeld("right", player) || player.input.isHeld("left", player))
+			&& isSummoner && !(charState is IssueGlobalCommand)
+			&& !(charState is Dash) && player.input.isPressed("special2", player)
+		) {
 			Global.level.gameMode.hudErrorMsgTime = 0f;
 			player.currentMaverickCommand = MaverickAIBehavior.Attack;
 			Global.level.gameMode.setHUDErrorMessage(player, "Issued attack-move command.", playSound: false);
@@ -7788,6 +7802,8 @@ public partial class Character : Actor, IDamagable
 				}
 			}
 		}
+
+		quickArmorUpgrade();
 		/*
 		if (!(charState is Die) && player.input.isPressed("special1", player) && player.hasAllX3Armor() && !player.hasGoldenArmor() && !player.hasUltimateArmor())
 		{
@@ -8086,6 +8102,68 @@ public partial class Character : Actor, IDamagable
 		{
 			stopCharge();
 		}
+	}
+
+	public void quickArmorUpgrade() {
+		if (!player.input.isPressed("special2", player)) {
+			return;
+		}
+
+		int dirPressed = 0;
+		if (player.input.isHeld("up", player)) { dirPressed -= 10; }
+		if (player.input.isHeld("down", player)) { dirPressed += 10; }
+		if (player.input.isHeld("left", player)) { dirPressed -= 1; }
+		if (player.input.isHeld("right", player)) { dirPressed += 1; }
+
+		bool[] canUpgrade = new bool[4];
+		if (player.scrap >= player.overclockPrice()) {
+			for(int i = 0; i < 4; i++) {
+				int armorNum = Player.getArmorNum(player.armorFlag, i);
+				if (armorNum == (int)ArmorId.Max && !player.hasChip(i)) {
+					canUpgrade[i] = true;
+				}
+				else if (armorNum == (int)ArmorId.Xtreme && !hasOverclock(i)) {
+					canUpgrade[i] = true;
+				}
+			}
+		}
+
+		// Left
+		if (dirPressed == -1 && canUpgrade[(int)ArmorP.Arm]) {
+			upgradeHyperAmor(ArmorP.Arm);
+		}
+		// Rigth
+		else if (dirPressed == 1 && canUpgrade[(int)ArmorP.Body]) {
+			upgradeHyperAmor(ArmorP.Body);
+		}
+		// Up
+		else if (dirPressed == -10 && canUpgrade[(int)ArmorP.Helm]) {
+			upgradeHyperAmor(ArmorP.Helm);
+		}
+		// Down
+		else if (dirPressed == 10 && canUpgrade[(int)ArmorP.Boots]) {
+			upgradeHyperAmor(ArmorP.Boots);
+		}
+	}
+
+	public void upgradeHyperAmor(ArmorP arg) {
+		if (player.scrap < player.overclockPrice()) {
+			return;
+		}
+		player.scrap -= player.overclockPrice();
+
+		int armorPart = (int)arg;
+		enableOverclock(armorPart);
+		chipPucrashed[armorPart] = true;
+
+		if (Player.getArmorNum(player.armorFlag, armorPart) == 3) {
+			player.setChipNum(armorPart, remove: false);
+		}
+
+		Global.level.gameMode.setHUDErrorMessage(
+			player, "Upgraded all " + ArmorParts.name[armorPart] + " armors.",
+			playSound: false, resetCooldown: true
+		);
 	}
 
 	public void shoot(bool doCharge, bool isRelease, bool isSpecialBuster = false)
@@ -8649,19 +8727,24 @@ public partial class Character : Actor, IDamagable
 				}
 				else if (chargeLevel >= 3)
 				{
-					if (chargeLevel >= 4 && player.scrap >= hyperZeroCost && !hyperZeroUsed)
-					{
-						changeState(new HyperZeroStart(player.zeroHyperMode), forceChange: true);
-					}
-					else
-					{
-						zeroShoot(chargeLevel);
-					}
+					zeroShoot(chargeLevel);
 				}
 			}
 			stopCharge();
 		}
 		chargeLogic();
+
+		if (player.input.isPressed("special2", player) && !hyperZeroUsed) {
+			if (player.scrap >= hyperZeroCost) {
+				changeState(new HyperZeroStart(player.zeroHyperMode), forceChange: true);
+			} else {
+				Global.level.gameMode.setHUDErrorMessage(
+					player, hyperZeroCost + " scrap needed to enter hypermode.",
+					playSound: false, resetCooldown: true
+				);
+			}
+		}
+
 		bool attackPressed = false;
 		if (!(player.weapon is AssassinBullet) && player.weapon is not MechMenuWeapon)
 		{
