@@ -116,7 +116,7 @@ public class Player
 
 	public static int reviveSigmaScrapCost = 10;
 
-	public const int reviveXScrapCost = 10;
+	public const int reviveXScrapCost = 7;
 
 	public bool lastDeathCanRevive;
 
