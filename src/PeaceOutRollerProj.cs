@@ -23,8 +23,8 @@ public class PeaceOutRollerProj : Projectile
 		}
 		destroyOnHit = false;
 		this.type = type;
-		xScale = xDir; // xScale = 0.75f * (float)xDir;
-		//yScale = 0.75f;
+		xScale = 0.75f * (float)xDir;
+		yScale = 0.75f;
 		if (vel.HasValue)
 		{
 			base.vel = vel.Value;

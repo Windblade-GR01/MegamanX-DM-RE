@@ -37,8 +37,12 @@ public class Idle : CharState
 			}
 		}
 		groundCode();
-		if (!Options.main.disableDoubleDash && base.player.input.checkDoubleTap("dash") && character.canDash() && character.dodgeRollCooldown == 0f && base.player.isAxl && base.player.canControl)
-		{
+		if (!Options.main.disableDoubleDash
+			&& base.player.input.checkDoubleTap("dash")
+			&& character.canDash() && character.dodgeRollCooldown == 0f
+			&& base.player.isAxl && base.player.canControl
+			&& character.stealthAxlTime <= 0
+		) {
 			character.changeState(new DodgeRoll(), forceChange: true);
 			return;
 		}

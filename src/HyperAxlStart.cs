@@ -44,7 +44,7 @@ public class HyperAxlStart : CharState
 		if (!character.hyperAxlUsed)
 		{
 			character.hyperAxlUsed = true;
-			character.player.scrap -= 10;
+			character.player.scrap -= character.hyperAxlCost;
 		}
 		character.useGravity = false;
 		character.vel = default(Point);

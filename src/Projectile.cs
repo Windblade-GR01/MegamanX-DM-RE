@@ -471,7 +471,9 @@ public class Projectile : Actor
 		IDamagable damagable = other.gameObject as IDamagable;
 		Actor damagableActor = damagable as Actor;
 
-		if (ownedByLocalPlayer && character != null && character.player.isX && character.isInXtremeDash) {
+		if (ownedByLocalPlayer && character != null && character.player.isX && character.isInXtremeDash
+			&& (reflectable || reflectableByFlameBurner)
+		) {
 			reflect(character.player, playDingSound: false);
 			playSound("ding", forcePlay: false, sendRpc: false);
 		}

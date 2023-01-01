@@ -43,8 +43,12 @@ public class Run : CharState
 		}
 		groundCode();
 		string dashControl;
-		if (!Options.main.disableDoubleDash && base.player.input.checkDoubleTap("dash") && character.canDash() && character.dodgeRollCooldown == 0f && base.player.isAxl && base.player.canControl)
-		{
+		if (!Options.main.disableDoubleDash
+			&& base.player.input.checkDoubleTap("dash")
+			&& character.canDash() && character.dodgeRollCooldown == 0f
+			&& base.player.isAxl && base.player.canControl
+			&& character.stealthAxlTime <= 0
+		) {
 			character.changeState(new DodgeRoll(), forceChange: true);
 		}
 		else if (base.player.dashPressed(out dashControl) && character.canDash())

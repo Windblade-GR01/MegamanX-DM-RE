@@ -227,7 +227,7 @@ public partial class Character : Actor, IDamagable
 
 	public float stealthRevealTime;
 
-	public float stealthRevealTimeMax = 0.75f;
+	public float stealthRevealTimeMax = 1f;
 
 	private float transformSmokeTime;
 
@@ -661,7 +661,15 @@ public partial class Character : Actor, IDamagable
 
 	public bool hyperZeroUsed;
 
-	public static int hyperZeroCost = 6;
+	public int hyperZeroCost {
+		get {
+			if (player.zeroHyperMode == 1) {
+				return 4;
+			}
+			return 6;
+		}
+	}
+
 
 	//public ShaderWrapper zeroPaletteShader;
 
@@ -1504,6 +1512,9 @@ public partial class Character : Actor, IDamagable
 		}
 		if (player.isAxl && shootTime > 0) {
 			runSpeed = (100f - getAimBackwardsAmount() * 25f);
+			if (stealthAxlTime > 0) {
+				runSpeed *= 0.85f;
+			}
 		}
 
 		if (slowdownTime > 0f)
@@ -5162,7 +5173,7 @@ public partial class Character : Actor, IDamagable
 						}
 						stealthAxlTime = maxStealthAxlTime;
 						RPC.setHyperZeroTime.sendRpc(player.id, stealthAxlTime, 3); ;
-						player.scrap -= 10;
+						player.scrap -= hyperAxlCost;
 						playSound("stingCharge", forcePlay: false, sendRpc: true);
 					}
 				} else {
@@ -6373,10 +6384,7 @@ public partial class Character : Actor, IDamagable
 				new Point (pos.x, pos.y), player.alliance,
 				checkWalls: false, 80
 			);
-			if (closestEnemy != null
-				&& closestEnemy.pos.x >= pos.x - 65
-				&& closestEnemy.pos.x <= pos.x + 65
-			) {
+			if (closestEnemy != null) {
 				stealthRevealTime = stealthRevealTimeMax;
 				if (player.ping.HasValue) {
 					int ping = player.ping.Value;
@@ -6388,7 +6396,7 @@ public partial class Character : Actor, IDamagable
 
 			foreach (Weapon weapon in player.weapons) {
 				if (weapon is not AxlBullet && weapon is not DoubleBullet && weapon.ammo < weapon.maxAmmo) {
-					weapon.ammo += 1.5f * Global.spf;
+					weapon.ammo += 1f * Global.spf;
 					if (weapon.ammo > weapon.maxAmmo) { weapon.ammo = weapon.maxAmmo; }
 				}
 			}

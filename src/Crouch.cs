@@ -38,8 +38,11 @@ public class Crouch : CharState
 		string dashControl;
 		if (base.player.isAxl)
 		{
-			if (base.player.input.isHeld("dash", base.player) && character.canDash() && character.dodgeRollCooldown == 0f)
-			{
+			if (base.player.input.isHeld("dash", base.player)
+				&& character.canDash()
+				&& character.dodgeRollCooldown == 0f
+				&& character.stealthAxlTime <= 0	
+			) {
 				character.changeState(new DodgeRoll());
 			}
 		}

@@ -99,15 +99,11 @@ public class Damager
 
 	public static bool applyDamage(Player owner, float damage, float hitCooldown, int flinch, Actor victim, bool weakness, int weaponIndex, int weaponKillFeedIndex, Actor damagingActor, int projId, bool sendRpc = true)
 	{
-		if (victim is Character chr && chr.isInvulnBS.getValue())
-		{
-			return false;
-		}
 		if (projId == 58 && victim.ownedByLocalPlayer && isVictimImmuneToQuake(victim))
 		{
 			return false;
 		}
-		
+
 		string[] key = new string[1];
 		key[0] = projId + "_" + owner.id;
 		if (projId == 101)

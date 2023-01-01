@@ -115,7 +115,8 @@ public class Control
 								{ "menuback", 59 },
 								{ "menuteamchat", 19 },
 								{ "menuallchat", 24 },
-								{ "taunt", 6 }
+								{ "taunt", 6 },
+								{ "special2", (int)Keyboard.Key.M }
 							}
 						},
 						{

@@ -10,7 +10,8 @@ public class VileCannonProj : Projectile
 		maxTime = 0.5f;
 		destroyOnHit = true;
 		if (weapon.type == (int)VileCannonType.FrontRunner) {
-			xScale = xDir;
+			xScale = 0.75f * (float)xDir;
+			yScale = 0.75f;
 		} else if (weapon.type == (int)VileCannonType.FatBoy) {
 			xScale = xDir;
 			damager.damage = 4f;
@@ -19,7 +20,8 @@ public class VileCannonProj : Projectile
 			maxTime = 0.35f;
 			fadeOnAutoDestroy = true;
 		} else if (weapon.type == (int)VileCannonType.LongshotGizmo) {
-			xScale = xDir;
+			xScale = 0.75f * (float)xDir;
+			yScale = 0.75f;
 			damager.damage = 1f;
 			projId = 146;
 		}
