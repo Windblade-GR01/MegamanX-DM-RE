@@ -21,12 +21,9 @@ public class Hunter : Actor, IDamagable {
 	public bool healSoundPlayed = false;
 
 	// Movement variables.
-	public float walkSpeed = 1.6f;
-	public float jumpSpeed = -5f;
+	public float walkSpeed = 1.5f;
+	public float jumpSpeed = -5.325f;
 	public float wallJumpSpeed = 2f;
-	public float wallJumpTime = 0;
-	public int wallJumpDir = 1;
-	public float maxWallJumpTime = 4f;
 	public float gravity {
 		get {
 			if (isUnderwater()) return 0.125f;
@@ -39,6 +36,9 @@ public class Hunter : Actor, IDamagable {
 			return 5.75f;
 		}
 	}
+	public float wallJumpTime = 0;
+	public int wallJumpDir = 1;
+	public float maxWallJumpTime = 4f;
 	bool wasInWater = false;
 	public bool canFall = false;
 	public bool canDoubleJump = false;
