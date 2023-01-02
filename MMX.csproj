@@ -13,7 +13,15 @@
 		<ApplicationIcon>app.ico</ApplicationIcon>
 		<Version>19.0</Version>
 		<AssemblyVersion>19.0</AssemblyVersion>
+
+		<BeautyLibsDir>./libraries</BeautyLibsDir>
+		<DisableBeauty>False</DisableBeauty>
+		<BeautyOnPublishOnly>False</BeautyOnPublishOnly>
+		<BeautyEnableDebugging>True</BeautyEnableDebugging>
+		<BeautyUsePatch>False</BeautyUsePatch>
+		<BeautyLogLevel>Info</BeautyLogLevel>
 	</PropertyGroup>
+
 	<ItemGroup>
 		<PackageReference Include="nulastudio.NetBeauty" Version="2.0.0-beta.7" />
 		<PackageReference Include="protobuf-net" Version="3.1.26" />
@@ -29,13 +37,4 @@
 		<PackageReference Include="Profanity.Detector" Version="0.1.8" />
 		<PackageReference Include="SpaceWizards.Lidgren.Network" Version="0.2.3" />
 	</ItemGroup>
-
-	<PropertyGroup>
-		<BeautyLibsDir Condition="$(BeautySharedRuntimeMode) != 'True'">./libraries</BeautyLibsDir>
-		<DisableBeauty>False</DisableBeauty>
-		<BeautyOnPublishOnly>False</BeautyOnPublishOnly>
-		<BeautyEnableDebugging>True</BeautyEnableDebugging>
-		<BeautyUsePatch>False</BeautyUsePatch>
-		<BeautyLogLevel>Info</BeautyLogLevel>
-	</PropertyGroup>
 </Project>
