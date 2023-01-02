@@ -7,7 +7,7 @@ public class TriadThunderBall : Projectile
 	public TriadThunderBall(Weapon weapon, Point pos, int xDir, Player player, ushort netProjId, bool rpc = false)
 		: base(weapon, pos, xDir, 0f, 2f, player, "triadthunder_ball", 4, 0.5f, netProjId, player.ownedByLocalPlayer)
 	{
-		projId = 351;
+		projId = 56;
 		destroyOnHit = false;
 		shouldShieldBlock = false;
 		if (rpc)

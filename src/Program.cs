@@ -751,7 +751,10 @@ internal class Program
 		foreach (string file in Helpers.getFiles(Global.assetPath + overrideSpriteSource, false, "json"))
 		{
 			Sprite sprite = new Sprite(name: Path.GetFileNameWithoutExtension(file), spriteJsonStr: File.ReadAllText(file), customMapName: null);
-			Global.sprites[sprite.name].overrideSprite(sprite);
+			if (Global.sprites.ContainsKey(sprite.name))
+			{
+				Global.sprites[sprite.name].overrideSprite(sprite);
+			}
 		}
 		foreach (string spriteName in Global.sprites.Keys.ToList())
 		{

@@ -250,7 +250,7 @@ public class Options
 
 	public Region getRegion()
 	{
-		if (regionIndex.Value >= Global.regions.Count)
+		if (!regionIndex.HasValue || regionIndex.Value >= Global.regions.Count)
 		{
 			regionIndex = 0;
 		}

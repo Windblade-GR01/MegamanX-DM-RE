@@ -21,6 +21,7 @@ public class KaiserSigmaHoverState : KaiserSigmaBaseState
 			return;
 		}
 		Point moveAmount = base.player.input.getInputDir(base.player).times(75f);
+		moveAmount.y *= 0.5f;
 		exhaustMoveDir = 0;
 		if (moveAmount.isZero())
 		{
@@ -44,6 +45,6 @@ public class KaiserSigmaHoverState : KaiserSigmaBaseState
 	public override void onExit(CharState newState)
 	{
 		base.onExit(newState);
-		character.kaiserHoverCooldown = 0.75f;
+		character.kaiserHoverCooldown = 1f;
 	}
 }

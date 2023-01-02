@@ -24,6 +24,7 @@ public class DarkHoldState : CharState
 	public override void update()
 	{
 		base.update();
+		character.stopMoving();
 		stunTime -= base.player.mashValue();
 		if (stunTime <= 0f)
 		{

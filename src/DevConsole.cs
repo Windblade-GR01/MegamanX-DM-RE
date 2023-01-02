@@ -322,8 +322,11 @@ public class DevConsole
 
 	public static void aiRevive()
 	{
-		Global.shouldAiAutoRevive = true;
-		Global.level.otherPlayer.character?.applyDamage(null, null, 2000f, null);
+		if (Global.debug)
+		{
+			Global.shouldAiAutoRevive = true;
+			Global.level.otherPlayer.character?.applyDamage(null, null, 2000f, null);
+		}
 	}
 
 	public static void spawnRideChaser()

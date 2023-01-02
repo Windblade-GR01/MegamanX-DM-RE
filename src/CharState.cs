@@ -164,6 +164,14 @@ public class CharState
 			}
 			return true;
 		}
+		if (character.player.isKaiserSigma())
+		{
+			if (!(this is KaiserSigmaIdleState) && !(this is KaiserSigmaHoverState) && !(this is KaiserSigmaFallState) && !(this is KaiserSigmaTauntState) && !(this is KaiserSigmaVirusState) && !(this is KaiserSigmaBeamState))
+			{
+				return this is Die;
+			}
+			return true;
+		}
 		if (character.charState is WarpOut && !(this is WarpIn))
 		{
 			return false;

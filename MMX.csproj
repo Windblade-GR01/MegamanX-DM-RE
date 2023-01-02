@@ -9,8 +9,8 @@
 		<!--OutDir>C:\Games\MMXOD_HyperDM</OutDir-->
 		<!--RunWorkingDirectory>C:\Games\MMXOD_HyperDM</RunWorkingDirectory-->
 		<ApplicationIcon>app.ico</ApplicationIcon>
-		<Version>18.0</Version>
-		<AssemblyVersion>18.0</AssemblyVersion>
+		<Version>19.1</Version>
+		<AssemblyVersion>19.1</AssemblyVersion>
 	</PropertyGroup>
 	<ItemGroup>
 		<PackageReference Include="protobuf-net" Version="3.1.17" />

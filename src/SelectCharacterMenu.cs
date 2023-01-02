@@ -146,6 +146,11 @@ public class SelectCharacterMenu : IMainMenu
 
 	public void render()
 	{
+		if (!charSelections.InRange(playerData.uiSelectedCharIndex))
+		{
+			playerData.uiSelectedCharIndex = 0;
+		}
+		CharSelection charSelection = charSelections[playerData.uiSelectedCharIndex];
 		if (!isInGame)
 		{
 			DrawWrappers.DrawTextureHUD(Global.textures["menubackground"], 0f, 0f);
@@ -169,8 +174,8 @@ public class SelectCharacterMenu : IMainMenu
 		uint charPosX1 = Global.halfScreenW;
 		int charPosY1 = 85;
 		Global.sprites["playerbox"].drawToHUD(0, charPosX1, charPosY1);
-		string sprite = charSelections[playerData.uiSelectedCharIndex].sprite;
-		int frameIndex = charSelections[playerData.uiSelectedCharIndex].frameIndex;
+		string sprite = charSelection.sprite;
+		int frameIndex = charSelection.frameIndex;
 		float yOff = (sprite.EndsWith("_idle") ? (Global.sprites[sprite].frames[0].rect.h() * 0.5f) : 0f);
 		Global.sprites[sprite].drawToHUD(frameIndex, charPosX1, (float)charPosY1 + yOff);
 		if (Global.frameCount % 60 < 30)
@@ -178,7 +183,7 @@ public class SelectCharacterMenu : IMainMenu
 			Helpers.drawTextStd(TCat.Option, "<", Global.halfScreenW - 50, Global.halfScreenH + 19, Alignment.Center, outline: true, 32u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected: true);
 			Helpers.drawTextStd(TCat.Option, ">", Global.halfScreenW + 50, Global.halfScreenH + 19, Alignment.Center, outline: true, 32u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected: true);
 		}
-		Helpers.drawTextStd(TCat.Option, charSelections[playerData.uiSelectedCharIndex].name, Global.halfScreenW, Global.halfScreenH + 19, Alignment.Center, outline: true, 32u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected: true);
+		Helpers.drawTextStd(TCat.Option, charSelection.name, Global.halfScreenW, Global.halfScreenH + 19, Alignment.Center, outline: true, 32u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected: true);
 		string[] description = new string[0];
 		if (playerData.charNum == 0)
 		{
