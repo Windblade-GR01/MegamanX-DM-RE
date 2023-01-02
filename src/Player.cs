@@ -42,10 +42,10 @@ public class Player
 		};
 		// Other shaders.
 		zeroPaletteShader = Helpers.cloneShaderSafe("hyperzero");
-		nightmareZeroShader = Helpers.cloneShaderSafe("paletteNightmareZero");
+		nightmareZeroShader = Helpers.cloneNightmareZeroPaletteShader("paletteNightmareZero");
 		axlPaletteShader = Helpers.cloneShaderSafe("hyperaxl");
 		viralSigmaShader = Helpers.cloneShaderSafe("viralsigma");
-		sigmaShieldShader = Helpers.cloneShaderSafe("paletteSigma3Shield");
+		sigmaShieldShader = Helpers.cloneGenericPaletteShader("paletteSigma3Shield");
 
 		acidShader = Helpers.cloneShaderSafe("acid");
 		oilShader = Helpers.cloneShaderSafe("oil");
