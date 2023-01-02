@@ -25,6 +25,11 @@ public class RAChainAttack : RideArmorState
 		{
 			return;
 		}
+		if (base.player == null)
+		{
+			rideArmor.changeState(new RAIdle(), forceChange: true);
+			return;
+		}
 		if (base.player.input.isPressed("shoot", base.player) && rideArmor.frameIndex >= 8 && rideArmor.frameIndex == 8)
 		{
 			frame5Time = 1f;
@@ -32,7 +37,7 @@ public class RAChainAttack : RideArmorState
 		if (rideArmor.frameIndex == 1 && once == 0)
 		{
 			once = 1;
-			mcp = new MechChainProj(new MechChainWeapon(rideArmor.player), chainOrigin(), rideArmor.xDir, rideArmor.player, rideArmor.player.getNextActorNetId(), rpc: true);
+			mcp = new MechChainProj(new MechChainWeapon(base.player), chainOrigin(), rideArmor.xDir, rideArmor.player, base.player.getNextActorNetId(), rpc: true);
 		}
 		if (rideArmor.frameIndex == 14 && once == 1)
 		{

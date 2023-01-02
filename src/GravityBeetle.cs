@@ -1,0 +1,143 @@
+namespace MMXOnline;
+
+public class GravityBeetle : Maverick
+{
+	public Weapon meleeWeapon;
+
+	public GBeetleGravityWellProj well;
+
+	public static Weapon getWeapon()
+	{
+		return new Weapon(WeaponIds.GravityBeetle, 157);
+	}
+
+	public static Weapon getMeleeWeapon(Player player)
+	{
+		return new Weapon(WeaponIds.GravityBeetle, 157, new Damager(player, 6f, 26, 0.5f));
+	}
+
+	public GravityBeetle(Player player, Point pos, Point destPos, int xDir, ushort? netId, bool ownedByLocalPlayer, bool sendRpc = false)
+		: base(player, pos, destPos, xDir, netId, ownedByLocalPlayer)
+	{
+		stateCooldowns.Add(typeof(GBeetleShoot), new MaverickStateCooldown(isGlobal: false, startOnEnter: false, 1f));
+		stateCooldowns.Add(typeof(GBeetleGravityWellState), new MaverickStateCooldown(isGlobal: false, startOnEnter: false, 1f));
+		stateCooldowns.Add(typeof(GBeetleDashState), new MaverickStateCooldown(isGlobal: false, startOnEnter: false, 1.5f));
+		weapon = getWeapon();
+		meleeWeapon = getMeleeWeapon(player);
+		isHeavy = true;
+		awardWeaponId = WeaponIds.GravityWell;
+		weakWeaponId = WeaponIds.RaySplasher;
+		weakMaverickWeaponId = WeaponIds.NeonTGeneric;
+		netActorCreateId = NetActorCreateId.GravityBeetle;
+		netOwner = player;
+		if (sendRpc)
+		{
+			createActorRpc(player.id);
+		}
+	}
+
+	public override void update()
+	{
+		base.update();
+		GBeetleGravityWellProj gBeetleGravityWellProj = well;
+		if (gBeetleGravityWellProj != null && gBeetleGravityWellProj.destroyed)
+		{
+			well = null;
+		}
+		if (aiBehavior != MaverickAIBehavior.Control)
+		{
+			return;
+		}
+		if (state is MIdle || state is MRun)
+		{
+			if (base.input.isPressed("shoot", player))
+			{
+				changeState(new GBeetleShoot(isSecond: false));
+			}
+			else if (base.input.isPressed("special1", player) && well == null)
+			{
+				changeState(new GBeetleGravityWellState());
+			}
+			else if (base.input.isPressed("dash", player))
+			{
+				changeState(new GBeetleDashState());
+			}
+		}
+		else if (!(state is MJump))
+		{
+			_ = state is MFall;
+		}
+	}
+
+	public override float getRunSpeed()
+	{
+		return 80f;
+	}
+
+	public override string getMaverickPrefix()
+	{
+		return "gbeetle";
+	}
+
+	public override MaverickState getRandomAttackState()
+	{
+		return aiAttackStates().GetRandomItem();
+	}
+
+	public override MaverickState[] aiAttackStates()
+	{
+		return new MaverickState[3]
+		{
+			new GBeetleShoot(isSecond: false),
+			new GBeetleGravityWellState(),
+			new GBeetleDashState()
+		};
+	}
+
+	public float getStompDamage()
+	{
+		float damagePercent = 0f;
+		if (deltaPos.y > 150f * Global.spf)
+		{
+			damagePercent = 0.5f;
+		}
+		if (deltaPos.y > 225f * Global.spf)
+		{
+			damagePercent = 0.75f;
+		}
+		if (deltaPos.y > 300f * Global.spf)
+		{
+			damagePercent = 1f;
+		}
+		return damagePercent;
+	}
+
+	public override Projectile getProjFromHitbox(Collider hitbox, Point centerPoint)
+	{
+		if (sprite.name.Contains("gbeetle_dash"))
+		{
+			return new GenericMeleeProj(weapon, centerPoint, ProjIds.GBeetleLift, player, 0f, 0, 0f, this);
+		}
+		if (sprite.name.Contains("fall"))
+		{
+			float damagePercent = getStompDamage();
+			if (damagePercent > 0f)
+			{
+				return new GenericMeleeProj(weapon, centerPoint, ProjIds.GBeetleStomp, player, 4f * damagePercent, 26, 0.5f);
+			}
+		}
+		return null;
+	}
+
+	public override void updateProjFromHitbox(Projectile proj)
+	{
+		if (sprite.name.EndsWith("fall"))
+		{
+			float damagePercent = getStompDamage();
+			if (damagePercent > 0f)
+			{
+				proj.damager.damage = 4f * damagePercent;
+			}
+		}
+	}
+}

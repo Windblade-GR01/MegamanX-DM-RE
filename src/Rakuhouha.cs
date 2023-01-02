@@ -12,10 +12,12 @@ public class Rakuhouha : CharState
 
 	private const float shinMessenkouWidth = 40f;
 
+	public DarkHoldProj darkHoldProj;
+
 	private RakuhouhaType type => (RakuhouhaType)weapon.type;
 
 	public Rakuhouha(Weapon weapon)
-		: base((weapon.type == 1) ? "cflasher" : "rakuhouha", "", "", "")
+		: base((weapon.type == 1 || weapon.type == 4) ? "cflasher" : "rakuhouha", "", "", "")
 	{
 		this.weapon = weapon;
 		invincible = true;
@@ -27,6 +29,7 @@ public class Rakuhouha : CharState
 		bool isCFlasher = type == RakuhouhaType.CFlasher;
 		_ = type;
 		bool isShinMessenkou = type == RakuhouhaType.ShinMessenkou;
+		bool isDarkHold = type == RakuhouhaType.DarkHold;
 		float x = character.pos.x;
 		float y = character.pos.y;
 		if (character.frameIndex > 7 && !fired)
@@ -36,6 +39,10 @@ public class Rakuhouha : CharState
 			{
 				new ShinMessenkouProj(weapon, new Point(x - 40f, y), character.xDir, base.player, base.player.getNextActorNetId(), rpc: true);
 				new ShinMessenkouProj(weapon, new Point(x + 40f, y), character.xDir, base.player, base.player.getNextActorNetId(), rpc: true);
+			}
+			else if (isDarkHold)
+			{
+				darkHoldProj = new DarkHoldProj(weapon, new Point(x, y), character.xDir, base.player, base.player.getNextActorNetId(), rpc: true);
 			}
 			else
 			{
@@ -49,7 +56,7 @@ public class Rakuhouha : CharState
 				new RakuhouhaProj(weapon, new Point(x, y), isCFlasher, 0.38f, -0.92f, base.player, base.player.getNextActorNetId(), 45, rpc: true);
 				new RakuhouhaProj(weapon, new Point(x, y), isCFlasher, 1f, 0f, base.player, base.player.getNextActorNetId(), 0, rpc: true);
 			}
-			if (!isCFlasher)
+			if (!isCFlasher && !isDarkHold)
 			{
 				character.shakeCamera(sendRpc: true);
 				character.playSound("rakuhouha", forcePlay: false, sendRpc: true);

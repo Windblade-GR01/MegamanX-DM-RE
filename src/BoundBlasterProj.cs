@@ -29,7 +29,7 @@ public class BoundBlasterProj : Projectile
 		{
 			maxTime = 3f;
 		}
-		projId = 198;
+		projId = 216;
 		updateAngle();
 		if (rpc)
 		{
@@ -45,6 +45,13 @@ public class BoundBlasterProj : Projectile
 	public void reflectSide()
 	{
 		vel.x *= -1f;
+		len = 0f;
+		lenDelay = 0f;
+		updateAngle();
+	}
+
+	public void onDeflect()
+	{
 		len = 0f;
 		lenDelay = 0f;
 		updateAngle();

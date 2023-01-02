@@ -152,12 +152,43 @@ public class WaitMenu : IMainMenu
 				}));
 			}
 			Helpers.menuUpDown(ref selCursorY, 0, server.players.Count - 1);
-			if (Global.input.isPressedMenu("menuleft") || Global.input.isPressedMenu("menuright"))
+			bool isLeft = Global.input.isPressedMenu("menuleft");
+			bool isRight = Global.input.isPressedMenu("menuright");
+			if (isLeft || isRight)
 			{
 				ServerPlayer player = server.players[selCursorY];
 				if (isTeamMode())
 				{
-					player.alliance = ((player.alliance == 0) ? 1 : 0);
+					if (isLeft)
+					{
+						if (player.isSpectator)
+						{
+							player.isSpectator = false;
+							player.alliance = 1;
+						}
+						else if (player.alliance == 1)
+						{
+							player.alliance = 0;
+						}
+						else if (player.alliance == 0)
+						{
+							player.isSpectator = true;
+						}
+					}
+					else if (player.isSpectator)
+					{
+						player.isSpectator = false;
+						player.alliance = 0;
+					}
+					else if (player.alliance == 0)
+					{
+						player.alliance = 1;
+					}
+					else if (player.alliance == 1)
+					{
+						player.isSpectator = true;
+					}
+					RPC.makeSpectator.sendRpc(player.id, player.isSpectator);
 					Global.serverClient.rpc(RPC.switchTeam, RPCSwitchTeam.getSendMessage(player.id, player.alliance));
 					Global.serverClient.flush();
 				}
@@ -239,7 +270,12 @@ public class WaitMenu : IMainMenu
 			Helpers.drawTextStd(player.isHost ? "yes" : "no", col3Pos, startServerRow + (float)i * rowHeight2, Alignment.Left, outline: false, 24u, color);
 			if (isTeamMode())
 			{
-				Helpers.drawTextStd((player.alliance == 1) ? "red" : "blue", col4Pos, startServerRow + (float)i * rowHeight2, Alignment.Left, outline: false, 24u, color);
+				string team = ((player.alliance == 1) ? "red" : "blue");
+				if (player.isSpectator)
+				{
+					team = "spec";
+				}
+				Helpers.drawTextStd(team, col4Pos, startServerRow + (float)i * rowHeight2, Alignment.Left, outline: false, 24u, color);
 			}
 			else
 			{

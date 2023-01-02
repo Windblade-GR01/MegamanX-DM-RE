@@ -2,7 +2,7 @@ namespace MMXOnline;
 
 public enum VileCutterType
 {
-	None,
+	None = -1,
 	QuickHomesick,
 	ParasiteSword,
 	MaroonedTomahawk

@@ -4,6 +4,8 @@ public class MEnter : MaverickState
 {
 	public float destY;
 
+	private float dopplerWaitTime;
+
 	public MEnter(Point destPos)
 		: base("enter", "")
 	{
@@ -16,9 +18,34 @@ public class MEnter : MaverickState
 		maverick.alpha = Helpers.clamp01(stateTime * 2f);
 		maverick.incPos(new Point(0f, maverick.vel.y * Global.spf));
 		maverick.vel.y += 800f * Global.spf;
-		if (maverick.pos.y >= destY)
+		if (!(maverick.pos.y >= destY))
 		{
-			maverick.changePos(new Point(maverick.pos.x, destY));
+			return;
+		}
+		maverick.changePos(new Point(maverick.pos.x, destY));
+		if (maverick is DrDoppler)
+		{
+			dopplerWaitTime += Global.spf;
+			if (dopplerWaitTime > 0.15f)
+			{
+				if (!once)
+				{
+					once = true;
+					new Anim(maverick.getFirstPOIOrDefault(), "drdoppler_coat", maverick.xDir, base.player.getNextActorNetId(), destroyOnEnd: false, sendRpc: true)
+					{
+						vel = new Point(maverick.xDir * 50, 0f),
+						fadeOut = true
+					};
+					maverick.changeSpriteFromName("uncoat", resetFrame: true);
+				}
+				else if (maverick.isAnimOver())
+				{
+					landingCode();
+				}
+			}
+		}
+		else
+		{
 			landingCode();
 		}
 	}

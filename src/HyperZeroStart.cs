@@ -11,7 +11,7 @@ public class HyperZeroStart : CharState
 	private Anim drWilyAnim;
 
 	public HyperZeroStart(int type)
-		: base((type == 0) ? "hyper_start" : "hyper_start2", "", "", "")
+		: base((type == 1) ? "hyper_start2" : "hyper_start", "", "", "")
 	{
 		invincible = true;
 	}
@@ -33,10 +33,14 @@ public class HyperZeroStart : CharState
 				character.blackZeroTime = character.maxHyperZeroTime + 1f;
 				RPC.setHyperZeroTime.sendRpc(character.player.id, character.blackZeroTime, 0);
 			}
-			else
+			else if (base.player.zeroHyperMode == 1)
 			{
 				character.awakenedZeroTime = Global.spf;
 				RPC.setHyperZeroTime.sendRpc(character.player.id, character.awakenedZeroTime, 2);
+			}
+			else if (base.player.zeroHyperMode == 2)
+			{
+				character.isNightmareZero = true;
 			}
 			character.playSound("ching");
 			character.fillHealthToMax();
@@ -60,9 +64,16 @@ public class HyperZeroStart : CharState
 			{
 				character.player.scrap -= 10;
 			}
-			else
+			else if (base.player.zeroHyperMode == 1)
 			{
 				drWilyAnim = new Anim(character.pos.addxy(30 * character.xDir, -30f), "drwily", -character.xDir, base.player.getNextActorNetId(), destroyOnEnd: false, sendRpc: true);
+				drWilyAnim.fadeIn = true;
+				drWilyAnim.blink = true;
+				character.player.awakenedScrapEnd = character.player.scrap - 10;
+			}
+			else if (base.player.zeroHyperMode == 2)
+			{
+				drWilyAnim = new Anim(character.pos.addxy(30 * character.xDir, -30f), "gate", -character.xDir, base.player.getNextActorNetId(), destroyOnEnd: false, sendRpc: true);
 				drWilyAnim.fadeIn = true;
 				drWilyAnim.blink = true;
 				character.player.awakenedScrapEnd = character.player.scrap - 10;

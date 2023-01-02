@@ -14,6 +14,8 @@ public class FakeZero : Maverick
 
 	public const float topSpeed = 200f;
 
+	public float jumpXMomentum = 1f;
+
 	public static Weapon getWeapon()
 	{
 		return new Weapon(WeaponIds.FakeZeroGeneric, 150);
@@ -23,10 +25,13 @@ public class FakeZero : Maverick
 		: base(player, pos, destPos, xDir, netId, ownedByLocalPlayer)
 	{
 		stateCooldowns.Add(typeof(MShoot), new MaverickStateCooldown(isGlobal: false, startOnEnter: true, 0.5f));
-		stateCooldowns.Add(typeof(FakeZeroGroundPunchState), new MaverickStateCooldown(isGlobal: false, startOnEnter: false, 0.75f));
+		stateCooldowns.Add(typeof(FakeZeroGroundPunchState), new MaverickStateCooldown(isGlobal: false, startOnEnter: false, 1.5f));
+		stateCooldowns.Add(typeof(FakeZeroShootAirState), new MaverickStateCooldown(isGlobal: false, startOnEnter: true, 0.5f));
+		stateCooldowns.Add(typeof(FakeZeroShootAir2State), new MaverickStateCooldown(isGlobal: false, startOnEnter: true, 0.5f));
 		weapon = getWeapon();
 		weakWeaponId = WeaponIds.SpeedBurner;
 		weakMaverickWeaponId = WeaponIds.FlameStag;
+		canClimbWall = true;
 		exhaust = new Anim(pos, "fakezero_exhaust", xDir, null, destroyOnEnd: false, sendRpc: false, ownedByLocalPlayer);
 		netActorCreateId = NetActorCreateId.FakeZero;
 		netOwner = player;
@@ -52,6 +57,11 @@ public class FakeZero : Maverick
 		}
 	}
 
+	public override float getAirSpeed()
+	{
+		return jumpXMomentum;
+	}
+
 	public override void update()
 	{
 		base.update();
@@ -74,6 +84,10 @@ public class FakeZero : Maverick
 			{
 				accSpeed = 200f;
 			}
+		}
+		else if (state is MJumpStart)
+		{
+			jumpXMomentum = 1f + 0.5f * (accSpeed / 200f);
 		}
 		else
 		{
@@ -101,10 +115,21 @@ public class FakeZero : Maverick
 			{
 				changeState(new FakeZeroGroundPunchState());
 			}
+			else if (base.input.isHeld("down", player))
+			{
+				changeState(new FakeZeroGuardState());
+			}
 		}
-		else if (!(state is MJump))
+		else if (state is MJump || state is MFall || state is MWallKick)
 		{
-			_ = state is MFall;
+			if (base.input.isHeld("shoot", player) && ammo >= 2f)
+			{
+				changeState(new FakeZeroShootAirState());
+			}
+			else if (base.input.isPressed("special1", player) && ammo >= 8f)
+			{
+				changeState(new FakeZeroShootAir2State());
+			}
 		}
 	}
 

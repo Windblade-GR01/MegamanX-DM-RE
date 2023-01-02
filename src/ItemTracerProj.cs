@@ -13,7 +13,7 @@ public class ItemTracerProj : Projectile
 		destroyOnHit = false;
 		shouldShieldBlock = false;
 		base.frameSpeed = 0f;
-		projId = 74;
+		projId = 77;
 		this.target = target;
 		if (rpc)
 		{

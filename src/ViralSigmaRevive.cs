@@ -15,7 +15,6 @@ public class ViralSigmaRevive : CharState
 	public override void update()
 	{
 		base.update();
-		RPC.syncScale.sendRpc(character.netId, character.xScale, character.yScale);
 		if (state == 0)
 		{
 			if (explodeDieEffect == null || explodeDieEffect.destroyed)
@@ -99,6 +98,7 @@ public class ViralSigmaRevive : CharState
 	public override void onEnter(CharState oldState)
 	{
 		base.onEnter(oldState);
+		character.syncScale = true;
 		character.isHyperSigma = true;
 		character.frameSpeed = 0f;
 		character.frameIndex = 0;

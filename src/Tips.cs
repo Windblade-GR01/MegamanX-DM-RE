@@ -122,7 +122,8 @@ public class Tips
 		new string[3] { "As Axl, when disguised press SPECIAL button", "on the Assassination weapon slot to fire a very", "effective quick assassination shot for 2 scrap." },
 		new string[3] { "As Axl, when disguised press SPECIAL button", "on the Undisguise slot to be able to keep", "the transformation, at a cost of 2 scrap." },
 		new string[3] { "As Axl, change the alt fire of special weapons", "with WeaponL/WeaponR keys in the Axl weapon menu.", "Different alt fires have different effects." },
-		new string[3] { "As Axl, you can aim backwards in Directional aim", "mode (the default aim mode) by pressing the", "\"aim\" key (default SHIFT on keyboard)." }
+		new string[3] { "As Axl, you can aim backwards in Directional aim", "mode (the default aim mode) by pressing the", "\"aim\" key (default SHIFT on keyboard)." },
+		new string[2] { "As Axl, when disguised as Zero press DOWN", "and WEAPON L / WEAPON R to guard." }
 	};
 
 	public static List<string[]> sigmaTipsPool = new List<string[]>
@@ -173,28 +174,40 @@ public class Tips
 		new string[1] { "In CTF, hold the DASH key to drop the flag." }
 	};
 
+	public static List<string[]> raceTipsPool = new List<string[]>
+	{
+		new string[3] { "In RACE mode, you can push the camera left or right", "in a Ride Chaser by holding WEAPON L or WEAPON R.", "Use this to see further ahead or behind." },
+		new string[2] { "In RACE mode, you cannot exit a Ride Chaser", "once you have entered it." },
+		new string[2] { "In RACE mode, you can damage other Ride Chasers", "with your Ride Chaser gun by holding SHOOT." }
+	};
+
 	public static string[] getRandomTip(int charNum)
 	{
 		List<string[]> tipsPool = new List<string[]>(Tips.tipsPool);
-		if (charNum == 0)
+		if (Global.level.isRace())
 		{
-			tipsPool.AddRange(xTipsPool);
+			tipsPool = raceTipsPool;
 		}
-		if (charNum == 1)
+		else
 		{
-			tipsPool.AddRange(zeroTipsPool);
-		}
-		if (charNum == 2)
-		{
-			tipsPool.AddRange(vileTipsPool);
-		}
-		if (charNum == 3)
-		{
-			tipsPool.AddRange(axlTipsPool);
-		}
-		if (charNum == 4)
-		{
-			tipsPool.AddRange(sigmaTipsPool);
+			switch (charNum)
+			{
+			case 0:
+				tipsPool.AddRange(xTipsPool);
+				break;
+			case 1:
+				tipsPool.AddRange(zeroTipsPool);
+				break;
+			case 2:
+				tipsPool.AddRange(vileTipsPool);
+				break;
+			case 3:
+				tipsPool.AddRange(axlTipsPool);
+				break;
+			case 4:
+				tipsPool.AddRange(sigmaTipsPool);
+				break;
+			}
 		}
 		return tipsPool.GetRandomItem();
 	}

@@ -55,7 +55,7 @@ public class JoinMenu : IMainMenu
 	public JoinMenu(bool isLAN)
 	{
 		this.isLAN = isLAN;
-		if (!Global.regionPingTask.IsCompleted)
+		if (!isLAN && !Global.regionPingTask.IsCompleted)
 		{
 			Global.regionPingTask.Wait();
 		}
@@ -168,8 +168,14 @@ public class JoinMenu : IMainMenu
 			if (frameCount > 240)
 			{
 				frameCount = 0;
-				Global.updateRegionPings();
-				Global.updateLANRegionPings();
+				if (isLAN)
+				{
+					Global.updateLANRegionPings();
+				}
+				else
+				{
+					Global.updateRegionPings();
+				}
 			}
 		}
 		if (refreshFrames > 0)

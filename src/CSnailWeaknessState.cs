@@ -4,8 +4,6 @@ public class CSnailWeaknessState : MaverickState
 {
 	private float hurtSpeed;
 
-	private bool once;
-
 	private float soundTime;
 
 	public CSnailWeaknessState(bool wasMagnetMine)

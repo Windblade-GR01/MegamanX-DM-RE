@@ -220,7 +220,7 @@ public class DrawWrappers
 		}
 	}
 
-	public static void DrawMapTiles(Texture[,] textureMDA, float x, float y, RenderTexture screenRenderTexture = null)
+	public static void DrawMapTiles(Texture[,] textureMDA, float x, float y, RenderTexture screenRenderTexture = null, ShaderWrapper shaderWrapper = null)
 	{
 		float origX = x;
 		float origY = y;
@@ -236,6 +236,11 @@ public class DrawWrappers
 		{
 			x -= Global.level.camX;
 			y -= Global.level.camY;
+			if (Global.level?.gameMode is Race)
+			{
+				x = MathF.Floor(x);
+				y = MathF.Floor(y);
+			}
 		}
 		for (int i = 0; i < textureMDA.GetLength(0); i++)
 		{
@@ -261,17 +266,35 @@ public class DrawWrappers
 				}
 				Rect rect = Rect.createFromWH(origX + (float)xOffset, origY + (float)yOffset, tileW, tileH);
 				Rect camRect = new Rect(Global.level.camX, Global.level.camY, Global.level.camX + (float)Global.viewScreenW, Global.level.camY + (float)Global.viewScreenH);
-				if (rect.overlaps(camRect))
+				if (!rect.overlaps(camRect))
 				{
-					sprite.Position = new Vector2f(x + (float)xOffset, y + (float)yOffset);
-					if (screenRenderTexture == null)
+					continue;
+				}
+				RenderStates? renderStates = null;
+				Shader shader = shaderWrapper?.getShader();
+				if (shader != null)
+				{
+					renderStates = new RenderStates(shader);
+				}
+				sprite.Position = new Vector2f(x + (float)xOffset, y + (float)yOffset);
+				if (screenRenderTexture == null)
+				{
+					if (!renderStates.HasValue)
 					{
 						Global.window.Draw(sprite);
 					}
 					else
 					{
-						screenRenderTexture.Draw(sprite);
+						Global.window.Draw(sprite, renderStates.Value);
 					}
+				}
+				else if (!renderStates.HasValue)
+				{
+					screenRenderTexture.Draw(sprite);
+				}
+				else
+				{
+					screenRenderTexture.Draw(sprite, renderStates.Value);
 				}
 			}
 		}

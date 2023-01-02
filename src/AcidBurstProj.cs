@@ -7,7 +7,7 @@ public class AcidBurstProj : Projectile
 	{
 		useGravity = true;
 		maxTime = 1.5f;
-		projId = 47;
+		projId = 48;
 		vel = new Point(xDir * 100, -200f);
 		fadeSound = "acidBurst";
 		checkUnderwater();
@@ -43,7 +43,7 @@ public class AcidBurstProj : Projectile
 	{
 		if (ownedByLocalPlayer)
 		{
-			acidSplashEffect(other);
+			acidSplashEffect(other, ProjIds.AcidBurstSmall);
 			destroySelf();
 		}
 	}

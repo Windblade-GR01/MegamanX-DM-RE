@@ -72,7 +72,23 @@ public class LevelData
 
 	public string customMapUrl;
 
-	public List<string> gameModeSortOrder = new List<string> { "deathmatch", "team deathmatch", "ctf", "king of the hill", "control point", "elimination", "team elimination" };
+	public List<WallPathNode> wallPathNodes = new List<WallPathNode>();
+
+	public List<WallPathNode> wallPathNodesInverted = new List<WallPathNode>();
+
+	public string parallaxShader;
+
+	public string parallaxShaderImage;
+
+	public string backgroundShader;
+
+	public string backgroundShaderImage;
+
+	public bool supportsVehicles;
+
+	public bool raceOnly;
+
+	public List<string> gameModeSortOrder = new List<string> { "deathmatch", "team deathmatch", "ctf", "king of the hill", "control point", "elimination", "team elimination", "race" };
 
 	public LevelData()
 	{
@@ -93,6 +109,7 @@ public class LevelData
 		isMirrored = name.EndsWith("_mirrored");
 		supportsMirrored = mirrorX > 0;
 		mirroredOnly = levelJson.mirroredOnly ?? ((object)false);
+		supportsVehicles = levelJson.supportsVehicles ?? ((object)true);
 		supportsLargeCam = levelJson.supportsLargeCam ?? ((object)false);
 		defaultLargeCam = levelJson.defaultLargeCam ?? ((object)false);
 		shortName = levelJson.shortName ?? name;
@@ -116,6 +133,15 @@ public class LevelData
 				mapSpritePaths.Add(path);
 			}
 		}
+		string shaderPrefix = "";
+		if (isCustomMap)
+		{
+			shaderPrefix = name + ":";
+		}
+		parallaxShader = Helpers.addPrefix(levelJson.parallaxShader, shaderPrefix);
+		parallaxShaderImage = Helpers.addPrefix(levelJson.parallaxShaderImage, shaderPrefix);
+		backgroundShader = Helpers.addPrefix(levelJson.backgroundShader, shaderPrefix);
+		backgroundShaderImage = Helpers.addPrefix(levelJson.backgroundShaderImage, shaderPrefix);
 		backgroundPath = levelJson.backgroundPath ?? "";
 		backwallPath = levelJson.backwallPath ?? "";
 		foregroundPath = levelJson.foregroundPath ?? "";
@@ -136,6 +162,45 @@ public class LevelData
 					isLargeCamOverride = (parallaxJson.isLargeCamOverride ?? ((object)false))
 				};
 				rawParallaxes.Add(parallax);
+			}
+		}
+		wallPathNodes.Clear();
+		wallPathNodesInverted.Clear();
+		if (levelJson.mergedWalls != null)
+		{
+			foreach (dynamic mergedWall2 in levelJson.mergedWalls)
+			{
+				List<WallPathNode> currentShapeNodes2 = new List<WallPathNode>();
+				foreach (dynamic point2 in mergedWall2)
+				{
+					float x2 = Convert.ToSingle(point2[0]);
+					float y2 = Convert.ToSingle(point2[1]);
+					currentShapeNodes2.Add(new WallPathNode(new Point(x2, y2)));
+				}
+				for (int j = 0; j < currentShapeNodes2.Count; j++)
+				{
+					WallPathNode current2 = currentShapeNodes2[j];
+					WallPathNode next2 = ((j + 1 < currentShapeNodes2.Count) ? currentShapeNodes2[j + 1] : currentShapeNodes2[0]);
+					current2.next = next2;
+					wallPathNodes.Add(current2);
+				}
+			}
+			foreach (dynamic mergedWall in levelJson.mergedWalls)
+			{
+				List<WallPathNode> currentShapeNodes = new List<WallPathNode>();
+				foreach (dynamic point in mergedWall)
+				{
+					float x = Convert.ToSingle(point[0]);
+					float y = Convert.ToSingle(point[1]);
+					currentShapeNodes.Add(new WallPathNode(new Point(x, y)));
+				}
+				for (int i = currentShapeNodes.Count - 1; i >= 0; i--)
+				{
+					WallPathNode current = currentShapeNodes[i];
+					WallPathNode next = ((i - 1 >= 0) ? currentShapeNodes[i - 1] : currentShapeNodes[currentShapeNodes.Count - 1]);
+					current.next = next;
+					wallPathNodesInverted.Add(current);
+				}
 			}
 		}
 		HashSet<string> supportedGameModesSet = new HashSet<string>();
@@ -168,10 +233,20 @@ public class LevelData
 		{
 			supportedGameModesSet.Add("control point");
 		}
+		if (levelJson.supportsRace == true)
+		{
+			supportedGameModesSet.Add("race");
+		}
 		if (!is1v1())
 		{
 			supportedGameModesSet.Add("elimination");
 			supportedGameModesSet.Add("team elimination");
+		}
+		if (levelJson.raceOnly == true)
+		{
+			raceOnly = true;
+			supportedGameModesSet.Clear();
+			supportedGameModesSet.Add("race");
 		}
 		supportedGameModes = supportedGameModesSet.ToList();
 		supportedGameModes.Sort(gameModeSortFunc);
@@ -247,7 +322,7 @@ public class LevelData
 	{
 		if (!isMirrored && !name.EndsWith("inverted"))
 		{
-			if (width > 10000 || height > 10000)
+			if (width > 35000 || height > 35000)
 			{
 				throw new Exception("Map too big.");
 			}
@@ -416,7 +491,7 @@ public class LevelData
 		{
 			return;
 		}
-		Texture[,] tempTextureMDA = new Texture[10, 10];
+		Texture[,] tempTextureMDA = new Texture[50, 50];
 		int maxJ = 0;
 		int maxI = 0;
 		Image image = new Image(fullImagePath);
@@ -519,19 +594,35 @@ public class LevelData
 		}
 		if (players.Count == 2 && is1v1() && ((players[0].isZero && players[1].isX) || (players[0].isX && players[1].isZero)))
 		{
-			if (name == "hunterbase_1v1" || name.StartsWith("sigma1_1v1") || name.StartsWith("sigma4_1v1"))
-			{
-				return "x_vs_zero_x5";
-			}
-			return "x_vs_zero";
+			return "x_vs_zero_x5";
 		}
-		if (players.Count == 2 && is1v1() && ((players[0].isNon1v1MaverickSigma() && players[1].isAxl) || (players[0].isAxl && players[1].isNon1v1MaverickSigma())))
+		if (players.Count == 2 && is1v1() && (players[0].is1v1MaverickFakeZero() || players[1].is1v1MaverickFakeZero()))
 		{
-			return "our_blood_boils";
+			return "x_vs_zero";
 		}
 		if (players.Count == 2 && is1v1() && (players[0].isNon1v1MaverickSigma() || players[1].isNon1v1MaverickSigma()))
 		{
-			return "sigmabattle";
+			if (players[0].isSigma1AndSigma() || players[1].isSigma1AndSigma())
+			{
+				return "sigmabattle";
+			}
+			if (players[0].isSigma2AndSigma() || players[1].isSigma2AndSigma())
+			{
+				return "sigmabattle2";
+			}
+			return "sigmabattle3";
+		}
+		if (players.Count == 2 && is1v1() && (players[0].is1v1MaverickX1() || players[1].is1v1MaverickX1()))
+		{
+			return "bossroom";
+		}
+		if (players.Count == 2 && is1v1() && (players[0].is1v1MaverickX2() || players[1].is1v1MaverickX2()))
+		{
+			return "boss2";
+		}
+		if (players.Count == 2 && is1v1() && (players[0].is1v1MaverickX3() || players[1].is1v1MaverickX3()))
+		{
+			return "boss3";
 		}
 		if (players.Count == 2 && name == "highway_1v1" && (players[0].isVile || players[1].isVile))
 		{
@@ -549,6 +640,10 @@ public class LevelData
 		{
 			return "powerplant";
 		}
+		if (name == "giantdam2")
+		{
+			return "giantdam";
+		}
 		if (name.Contains("sigma4"))
 		{
 			return "bossroom";
@@ -562,7 +657,7 @@ public class LevelData
 		{
 			return "win_x2";
 		}
-		if (name == "hunterbase" || name == "giantdam" || name == "weaponsfactory" || name == "frozentown" || name == "aircraftcarrier" || name == "powercenter" || name == "shipyard" || name == "quarry" || name == "safaripark" || name == "dopplerlab")
+		if (name.Contains("hunterbase") || name.Contains("giantdam") || name.Contains("weaponsfactory") || name.Contains("frozentown") || name.Contains("aircraftcarrier") || name.Contains("powercenter") || name.Contains("shipyard") || name.Contains("quarry") || name.Contains("safaripark") || name.Contains("dopplerlab"))
 		{
 			return "win_x3";
 		}

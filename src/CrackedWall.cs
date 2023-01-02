@@ -38,6 +38,7 @@ public class CrackedWall : Actor, IDamagable
 		}
 		Global.level.crackedWallAutoIncId++;
 		useGravity = false;
+		base.collider.flag = 1;
 		List<Point> rect = base.collider.shape.getRect().getPoints();
 		wall = new Wall("crackedwall", new List<Point>
 		{
@@ -57,6 +58,21 @@ public class CrackedWall : Actor, IDamagable
 		updateProjectileCooldown();
 	}
 
+	public void move(Point deltaPos)
+	{
+		incPos(deltaPos);
+		Global.level.removeFromGridFast(wall);
+		List<Point> rect = base.collider.shape.getRect().getPoints();
+		wall.collider._shape.points = new List<Point>
+		{
+			rect[0].addxy(1f, 1f),
+			rect[1].addxy(-1f, 1f),
+			rect[2].addxy(-1f, -1f),
+			rect[3].addxy(1f, -1f)
+		};
+		Global.level.addGameObjectToGrid(wall);
+	}
+
 	public static float? canDamageCrackedWall(int projId, CrackedWall cw)
 	{
 		if (cw != null && cw.flag == 3)
@@ -65,47 +81,47 @@ public class CrackedWall : Actor, IDamagable
 		}
 		switch (projId)
 		{
-		case 73:
+		case 76:
 			return 12f;
-		case 107:
+		case 116:
 			return 12f;
-		case 108:
+		case 117:
 			return 12f;
-		case 141:
+		case 155:
 			return null;
-		case 142:
+		case 159:
 			return null;
-		case 148:
+		case 165:
 			return null;
-		case 149:
-			return null;
-		case 7:
+		case 166:
 			return null;
 		case 8:
 			return null;
 		case 9:
 			return null;
-		case 40:
+		case 10:
 			return null;
-		case 187:
+		case 41:
 			return null;
-		case 186:
+		case 205:
 			return null;
-		case 184:
+		case 204:
 			return null;
-		case 185:
+		case 202:
 			return null;
-		case 33:
+		case 203:
+			return null;
+		case 34:
 			return 1f;
-		case 70:
+		case 73:
 			return null;
-		case 71:
+		case 74:
 			return null;
-		case 72:
+		case 75:
 			return null;
-		case 58:
+		case 59:
 			return null;
-		case 79:
+		case 83:
 			if (cw != null && cw.flag == 1)
 			{
 				return 12f;
@@ -114,31 +130,41 @@ public class CrackedWall : Actor, IDamagable
 		}
 		switch (projId)
 		{
-		case 132:
+		case 146:
 			return null;
+		case 147:
+			return null;
+		case 148:
+			return null;
+		case 251:
+			return null;
+		case 252:
+			return null;
+		case 183:
+			return 12f;
+		case 245:
+			return 12f;
 		case 133:
-			return null;
+			return 12f;
 		case 134:
-			return null;
-		case 233:
-			return null;
-		case 234:
-			return null;
-		case 166:
 			return 12f;
-		case 227:
-			return 12f;
-		case 121:
-			return 12f;
-		case 122:
-			return 12f;
-		case 123:
-		case 124:
+		case 135:
+		case 136:
 			return null;
-		case 277:
+		case 141:
+			return null;
+		case 295:
 			return 3f;
-		case 276:
+		case 294:
 			return 3f;
+		case 345:
+			return null;
+		case 346:
+			return null;
+		case 347:
+			return null;
+		case 348:
+			return null;
 		default:
 			return 0f;
 		}

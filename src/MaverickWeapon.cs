@@ -74,7 +74,7 @@ public class MaverickWeapon : Weapon
 	{
 		base.update();
 		Helpers.decrementTime(ref cooldown);
-		if (player != null && !summonedOnce && !player.isStriker() && scrapGainCooldown < scrapGainMaxCooldown)
+		if (player != null && !summonedOnce && !player.isStriker() && player.character != null && scrapGainCooldown < scrapGainMaxCooldown)
 		{
 			scrapGainCooldown += Global.spf;
 			if (scrapGainCooldown >= scrapGainMaxCooldown)
@@ -174,6 +174,42 @@ public class MaverickWeapon : Weapon
 		else if (this is FakeZeroWeapon)
 		{
 			maverick = new FakeZero(player, pos, destPos, xDir, player.getNextActorNetId(), ownedByLocalPlayer: true, sendRpc: true);
+		}
+		else if (this is BlizzardBuffaloWeapon)
+		{
+			maverick = new BlizzardBuffalo(player, pos, destPos, xDir, player.getNextActorNetId(), ownedByLocalPlayer: true, sendRpc: true);
+		}
+		else if (this is ToxicSeahorseWeapon)
+		{
+			maverick = new ToxicSeahorse(player, pos, destPos, xDir, player.getNextActorNetId(), ownedByLocalPlayer: true, sendRpc: true);
+		}
+		else if (this is TunnelRhinoWeapon)
+		{
+			maverick = new TunnelRhino(player, pos, destPos, xDir, player.getNextActorNetId(), ownedByLocalPlayer: true, sendRpc: true);
+		}
+		else if (this is VoltCatfishWeapon)
+		{
+			maverick = new VoltCatfish(player, pos, destPos, xDir, player.getNextActorNetId(), ownedByLocalPlayer: true, sendRpc: true);
+		}
+		else if (this is CrushCrawfishWeapon)
+		{
+			maverick = new CrushCrawfish(player, pos, destPos, xDir, player.getNextActorNetId(), ownedByLocalPlayer: true, sendRpc: true);
+		}
+		else if (this is NeonTigerWeapon)
+		{
+			maverick = new NeonTiger(player, pos, destPos, xDir, player.getNextActorNetId(), ownedByLocalPlayer: true, sendRpc: true);
+		}
+		else if (this is GravityBeetleWeapon)
+		{
+			maverick = new GravityBeetle(player, pos, destPos, xDir, player.getNextActorNetId(), ownedByLocalPlayer: true, sendRpc: true);
+		}
+		else if (this is BlastHornetWeapon)
+		{
+			maverick = new BlastHornet(player, pos, destPos, xDir, player.getNextActorNetId(), ownedByLocalPlayer: true, sendRpc: true);
+		}
+		else if (this is DrDopplerWeapon)
+		{
+			maverick = new DrDoppler(player, pos, destPos, xDir, player.getNextActorNetId(), ownedByLocalPlayer: true, sendRpc: true);
 		}
 		if (maverick != null)
 		{

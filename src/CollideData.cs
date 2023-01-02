@@ -4,19 +4,22 @@ namespace MMXOnline;
 
 public class CollideData
 {
-	public Collider collider;
+	public Collider myCollider;
+
+	public Collider otherCollider;
+
+	public GameObject gameObject;
 
 	public Point? vel;
 
 	public bool isTrigger;
 
-	public GameObject gameObject;
-
 	public HitData hitData;
 
-	public CollideData(Collider collider, Point? vel, bool isTrigger, GameObject gameObject, HitData hitData)
+	public CollideData(Collider myCollider, Collider otherCollider, Point? vel, bool isTrigger, GameObject gameObject, HitData hitData)
 	{
-		this.collider = collider;
+		this.myCollider = myCollider;
+		this.otherCollider = otherCollider;
 		this.vel = vel;
 		this.isTrigger = isTrigger;
 		this.gameObject = gameObject;

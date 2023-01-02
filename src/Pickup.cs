@@ -32,6 +32,10 @@ public class Pickup : Actor
 	public override void onCollision(CollideData other)
 	{
 		base.onCollision(other);
+		if (other.otherCollider.flag == 0)
+		{
+			return;
+		}
 		if (other.gameObject is Character)
 		{
 			Character chr = other.gameObject as Character;
@@ -47,7 +51,7 @@ public class Pickup : Actor
 					destroySelf(null, null, rpc: false, doRpcEvenIfNotOwned: true);
 				}
 			}
-			else if (pickupType == PickupType.Ammo && (chr.player.isZero || chr.player.isVile || chr.player.isSigma || (chr.player.weapon != null && !(chr.player.weapon.ammo >= chr.player.weapon.maxAmmo))) && (!chr.player.isVile || !(chr.player.vileAmmo >= chr.player.vileMaxAmmo)) && !chr.isHyperSigmaBS.getValue() && (!chr.player.isSigma || !(chr.player.sigmaAmmo >= chr.player.sigmaMaxAmmo)))
+			else if (pickupType == PickupType.Ammo && !chr.player.isZBusterZero() && (chr.player.isZero || chr.player.isVile || chr.player.isSigma || (chr.player.weapon != null && !(chr.player.weapon.ammo >= chr.player.weapon.maxAmmo))) && (!chr.player.isVile || !(chr.player.vileAmmo >= chr.player.vileMaxAmmo)) && !chr.isHyperSigmaBS.getValue() && (!chr.player.isSigma || !(chr.player.sigmaAmmo >= chr.player.sigmaMaxAmmo)))
 			{
 				chr.addAmmo(healAmount);
 				destroySelf(null, null, rpc: false, doRpcEvenIfNotOwned: true);
@@ -64,7 +68,7 @@ public class Pickup : Actor
 			{
 				if (rideArmor.health >= rideArmor.maxHealth)
 				{
-					if (rideArmor.character != null && rideArmor.character.player.health >= rideArmor.character.player.maxHealth)
+					if (rideArmor.character != null && (rideArmor.character.player.health >= rideArmor.character.player.maxHealth || rideArmor.character.isVileMK5))
 					{
 						return;
 					}
@@ -81,6 +85,27 @@ public class Pickup : Actor
 				_ = pickupType;
 				_ = 1;
 			}
+		}
+		else if (other.gameObject is RideChaser)
+		{
+			RideChaser rideChaser = other.gameObject as RideChaser;
+			if (!rideChaser.ownedByLocalPlayer || rideChaser.character == null || pickupType != 0)
+			{
+				return;
+			}
+			if (rideChaser.health >= rideChaser.maxHealth)
+			{
+				if (rideChaser.character != null && rideChaser.character.player.health >= rideChaser.character.player.maxHealth)
+				{
+					return;
+				}
+				rideChaser.character.addHealth(healAmount);
+			}
+			else
+			{
+				rideChaser.addHealth(healAmount);
+			}
+			destroySelf(null, null, rpc: false, doRpcEvenIfNotOwned: true);
 		}
 		else if (other.gameObject is Maverick maverick && maverick.ownedByLocalPlayer)
 		{

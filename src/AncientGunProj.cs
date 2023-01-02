@@ -8,7 +8,7 @@ public class AncientGunProj : Projectile
 		: base(weapon, pos, 1, 600f, 1f, player, "ancientgun_proj", 0, 0.075f, netProjId, player.ownedByLocalPlayer)
 	{
 		fadeSprite = "axl_bullet_fade";
-		projId = 180;
+		projId = 198;
 		base.angle = bulletDir.angle;
 		vel.x = bulletDir.x * speed;
 		vel.y = bulletDir.y * speed;

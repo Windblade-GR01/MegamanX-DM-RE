@@ -64,6 +64,8 @@ public class RPC
 
 	public static RPCSyncGameTime syncGameTime;
 
+	public static RPCSyncSetupTime syncSetupTime;
+
 	public static RPCSendKillFeedEntry sendKillFeedEntry;
 
 	public static RPCSendChatMessage sendChatMessage;
@@ -90,7 +92,11 @@ public class RPC
 
 	public static RPCVoteKick voteKick;
 
+	public static RPCEndMatchRequest endMatchRequest;
+
 	public static RPCPeriodicServerSync periodicServerSync;
+
+	public static RPCPeriodicServerPing periodicServerPing;
 
 	public static RPCPeriodicHostSync periodicHostSync;
 
@@ -128,6 +134,8 @@ public class RPC
 
 	public static RPCCreditPlayerKillMaverick creditPlayerKillMaverick;
 
+	public static RPCCreditPlayerKillVehicle creditPlayerKillVehicle;
+
 	public static RPCChangeDamage changeDamage;
 
 	public static RPCLogWeaponKills logWeaponKills;
@@ -136,15 +144,21 @@ public class RPC
 
 	public static RPCRAEnter raEnter;
 
+	public static RPCCheckRCEnter checkRCEnter;
+
+	public static RPCRCEnter rcEnter;
+
 	public static RPCUseSubTank useSubtank;
 
 	public static RPCPossess possess;
 
-	public static RPCSyncScale syncScale;
-
 	public static RPCSyncPossessInput syncPossessInput;
 
 	public static RPCFeedWheelGator feedWheelGator;
+
+	public static RPCHealDoppler healDoppler;
+
+	public static RPCResetFlag resetFlags;
 
 	public static List<RPC> templates = new List<RPC>
 	{
@@ -173,6 +187,7 @@ public class RPC
 		switchTeam = new RPCSwitchTeam(),
 		syncTeamScores = new RPCSyncTeamScores(),
 		syncGameTime = new RPCSyncGameTime(),
+		syncSetupTime = new RPCSyncSetupTime(),
 		sendKillFeedEntry = new RPCSendKillFeedEntry(),
 		sendChatMessage = new RPCSendChatMessage(),
 		syncControlPoints = new RPCSyncControlPoints(),
@@ -186,7 +201,9 @@ public class RPC
 		voteKickStart = new RPCVoteKickStart(),
 		voteKickEnd = new RPCVoteKickEnd(),
 		voteKick = new RPCVoteKick(),
+		endMatchRequest = new RPCEndMatchRequest(),
 		periodicServerSync = new RPCPeriodicServerSync(),
+		periodicServerPing = new RPCPeriodicServerPing(),
 		periodicHostSync = new RPCPeriodicHostSync(),
 		updatePlayer = new RPCUpdatePlayer(),
 		addBot = new RPCAddBot(),
@@ -205,15 +222,19 @@ public class RPC
 		boundBlasterStick = new RPCBoundBlasterStick(),
 		broadcastLoadout = new RPCBroadcastLoadout(),
 		creditPlayerKillMaverick = new RPCCreditPlayerKillMaverick(),
+		creditPlayerKillVehicle = new RPCCreditPlayerKillVehicle(),
 		changeDamage = new RPCChangeDamage(),
 		logWeaponKills = new RPCLogWeaponKills(),
 		checkRAEnter = new RPCCheckRAEnter(),
 		raEnter = new RPCRAEnter(),
+		checkRCEnter = new RPCCheckRCEnter(),
+		rcEnter = new RPCRCEnter(),
 		useSubtank = new RPCUseSubTank(),
 		possess = new RPCPossess(),
-		syncScale = new RPCSyncScale(),
 		syncPossessInput = new RPCSyncPossessInput(),
-		feedWheelGator = new RPCFeedWheelGator()
+		feedWheelGator = new RPCFeedWheelGator(),
+		healDoppler = new RPCHealDoppler(),
+		resetFlags = new RPCResetFlag()
 	};
 
 	public virtual void invoke(params byte[] arguments)
@@ -235,7 +256,10 @@ public class RPC
 		byte[] argCountBytes = BitConverter.GetBytes((ushort)bytes.Length);
 		om.Write(argCountBytes[0]);
 		om.Write(argCountBytes[1]);
-		om.Write(bytes);
+		if (bytes.Length != 0)
+		{
+			om.Write(bytes);
+		}
 		s_server.SendMessage(om, s_server.Connections, netDeliveryMethod, 0);
 	}
 }

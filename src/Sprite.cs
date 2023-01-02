@@ -134,13 +134,18 @@ public class Sprite
 			float offsetY2 = (float)Convert.ToDouble(hitboxJson["offset"]["y"]);
 			bool isTrigger2 = Convert.ToBoolean(hitboxJson["isTrigger"]);
 			int flag2 = Convert.ToInt32(hitboxJson["flag"]);
+			string hitboxName2 = Convert.ToString(hitboxJson["name"]);
 			Collider hitbox2 = new Collider(new List<Point>
 			{
 				new Point(0f, 0f),
 				new Point(0f + width2, 0f),
 				new Point(0f + width2, 0f + height2),
 				new Point(0f, 0f + height2)
-			}, isTrigger2 ? true : false, null, isClimbable: false, isStatic: false, flag2, new Point(offsetX2, offsetY2));
+			}, isTrigger2 ? true : false, null, isClimbable: false, isStatic: false, (HitboxFlag)flag2, new Point(offsetX2, offsetY2))
+			{
+				name = hitboxName2,
+				originalSprite = this.name
+			};
 			hitboxes.Add(hitbox2);
 		}
 		foreach (dynamic frameJson in (JArray)spriteJson["frames"])
@@ -182,13 +187,18 @@ public class Sprite
 					int flag = Convert.ToInt32(hitboxFrameJson["flag"]);
 					float offsetX3 = (float)Convert.ToDouble(hitboxFrameJson["offset"]["x"]);
 					float offsetY3 = (float)Convert.ToDouble(hitboxFrameJson["offset"]["y"]);
+					string hitboxName = Convert.ToString(hitboxFrameJson["name"]);
 					Collider hitbox = new Collider(new List<Point>
 					{
 						new Point(0f, 0f),
 						new Point(0f + width, 0f),
 						new Point(0f + width, 0f + height),
 						new Point(0f, 0f + height)
-					}, isTrigger ? true : false, null, isClimbable: false, isStatic: false, flag, new Point(offsetX3, offsetY3));
+					}, isTrigger ? true : false, null, isClimbable: false, isStatic: false, (HitboxFlag)flag, new Point(offsetX3, offsetY3))
+					{
+						name = hitboxName,
+						originalSprite = this.name
+					};
 					frame.hitboxes.Add(hitbox);
 				}
 			}
@@ -319,10 +329,6 @@ public class Sprite
 		{
 			if (character.isInvisibleBS.getValue() && !Global.shaderWrappers.ContainsKey("invisible"))
 			{
-				if (character.player.alliance != Global.level.mainPlayer.alliance)
-				{
-					return;
-				}
 				alpha = 0.25f;
 			}
 			if (character.player.isX)
@@ -786,7 +792,7 @@ public class Sprite
 		float y = 0f;
 		if (alignment == "topleft")
 		{
-			x = 0f;
+			x = ((flipX == -1) ? (0f - w) : 0f);
 			y = 0f;
 		}
 		else if (alignment == "topmid")
@@ -796,7 +802,7 @@ public class Sprite
 		}
 		else if (alignment == "topright")
 		{
-			x = 0f - w;
+			x = ((flipX == -1) ? 0f : (0f - w));
 			y = 0f;
 		}
 		else if (alignment == "midleft")
@@ -816,7 +822,7 @@ public class Sprite
 		}
 		else if (alignment == "botleft")
 		{
-			x = 0f;
+			x = ((flipX == -1) ? (0f - w) : 0f);
 			y = 0f - h;
 		}
 		else if (alignment == "botmid")
@@ -826,7 +832,7 @@ public class Sprite
 		}
 		else if (alignment == "botright")
 		{
-			x = 0f - w;
+			x = ((flipX == -1) ? 0f : (0f - w));
 			y = 0f - h;
 		}
 		x += alignOffX;

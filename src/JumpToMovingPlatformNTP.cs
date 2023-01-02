@@ -2,26 +2,36 @@ namespace MMXOnline;
 
 public class JumpToMovingPlatformNTP : NodeTransitionPhase
 {
-	private int yDir;
-
 	private int currentPlatformMoveDir;
 
-	public JumpToMovingPlatformNTP(FindPlayer findPlayer, int yDir)
+	private float xDistThreshold;
+
+	public int yDir
+	{
+		get
+		{
+			if (!(findPlayer.nextNode.pos.y < character.pos.y))
+			{
+				return 1;
+			}
+			return -1;
+		}
+	}
+
+	public JumpToMovingPlatformNTP(FindPlayer findPlayer, float movingPlatXDist)
 		: base(findPlayer)
 	{
-		this.yDir = yDir;
+		xDistThreshold = movingPlatXDist;
 	}
 
 	public override void update()
 	{
 		base.update();
 		float distToNextNode = findPlayer.nextNode.pos.x - character.pos.x;
-		if (MathF.Abs(distToNextNode) < (float)((yDir == -1) ? 60 : ((currentPlatformMoveDir == 0) ? 60 : 120)))
+		float distThreshold = ((yDir != -1) ? ((currentPlatformMoveDir == 0) ? xDistThreshold : (xDistThreshold * 1.5f)) : xDistThreshold);
+		if (MathF.Abs(distToNextNode) < distThreshold)
 		{
-			if (yDir == -1)
-			{
-				ai.doJump(1f);
-			}
+			ai.doJump(1f);
 			if (distToNextNode > 0f && currentPlatformMoveDir >= 0)
 			{
 				player.press("right");
@@ -39,18 +49,14 @@ public class JumpToMovingPlatformNTP : NodeTransitionPhase
 
 	public override bool exitCondition()
 	{
-		if (yDir == -1)
+		if (!character.grounded)
 		{
-			if (character.pos.y < findPlayer.nextNode.pos.y + 15f)
-			{
-				return character.grounded;
-			}
 			return false;
 		}
-		if (character.pos.y > findPlayer.nextNode.pos.y - 15f)
+		if (findPlayer.nextNode.movingPlatform != null)
 		{
-			return character.grounded;
+			return character.checkCollision(0f, 1f)?.gameObject == findPlayer.nextNode.movingPlatform;
 		}
-		return false;
+		return !(character.checkCollision(0f, 1f)?.gameObject is MovingPlatform);
 	}
 }

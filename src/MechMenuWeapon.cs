@@ -4,10 +4,25 @@ public class MechMenuWeapon : Weapon
 {
 	public bool isMenuOpened;
 
-	public MechMenuWeapon()
+	public MechMenuWeapon(VileMechMenuType type)
 	{
 		ammo = 0f;
-		index = 90;
+		index = 94;
 		weaponSlotIndex = 46;
+		base.type = (int)type;
+		switch (type)
+		{
+		case VileMechMenuType.None:
+			displayName = "None";
+			description = new string[1] { "Do not equip Ride Armors." };
+			killFeedIndex = 126;
+			break;
+		case VileMechMenuType.All:
+			displayName = "All";
+			description = new string[2] { "Vile has all 4 Ride Armors available", "to call down on the battlefield." };
+			killFeedIndex = 178;
+			vileWeight = 16;
+			break;
+		}
 	}
 }

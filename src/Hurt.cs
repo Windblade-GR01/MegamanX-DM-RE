@@ -40,6 +40,14 @@ public class Hurt : CharState
 		{
 			return false;
 		}
+		if (character.vaccineTime > 0f)
+		{
+			return false;
+		}
+		if (character.mk5RideArmorPlatform != null)
+		{
+			return false;
+		}
 		return base.canEnter(character);
 	}
 

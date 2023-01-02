@@ -10,6 +10,8 @@ public class StormEDiveState : MaverickState
 
 	private float incAmount;
 
+	private bool wasPrevStateFly;
+
 	public StormEDiveState()
 		: base("dive", "")
 	{
@@ -58,11 +60,11 @@ public class StormEDiveState : MaverickState
 		CollideData hit = checkCollisionNormal(finalDiveVel.x * Global.spf, finalDiveVel.y * Global.spf);
 		if (hit != null && !hit.getNormalSafe().isGroundNormal())
 		{
-			maverick.changeState(new MFall());
+			maverick.changeState(wasPrevStateFly ? ((MaverickState)new MFly()) : ((MaverickState)new MFall()));
 		}
 		else if (stateTime > 1f)
 		{
-			maverick.changeState(new MFall());
+			maverick.changeState(wasPrevStateFly ? ((MaverickState)new MFly()) : ((MaverickState)new MFall()));
 		}
 		else if (base.input.isHeld("up", base.player) && stateTime > 0.1f)
 		{
@@ -83,5 +85,12 @@ public class StormEDiveState : MaverickState
 		diveVel = new Point(maverick.xDir * 250, maverick.yDir * 250);
 		maverick.playSound("stormeDive");
 		incAmount = 750f;
+		wasPrevStateFly = oldState is MFly;
+	}
+
+	public override void onExit(MaverickState newState)
+	{
+		base.onExit(newState);
+		maverick.useGravity = true;
 	}
 }

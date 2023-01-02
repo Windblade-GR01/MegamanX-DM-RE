@@ -7,7 +7,7 @@ public class LaunchOMissile : Projectile
 	public LaunchOMissile(Weapon weapon, Point pos, int xDir, Player player, Point unitVel, ushort netProjId, bool rpc = false)
 		: base(weapon, pos, xDir, 100f, 3f, player, "launcho_proj_missile", 0, 0.15f, netProjId, player.ownedByLocalPlayer)
 	{
-		projId = 233;
+		projId = 251;
 		maxTime = 0.75f;
 		fadeSprite = "explosion";
 		fadeSound = "explosion";

@@ -43,7 +43,7 @@ public class RAChainCharge : RideArmorState
 		}
 		if (base.player.dashPressed(out var dashControl))
 		{
-			bool isHiding = (base.character.charState as InRideArmor).isHiding;
+			bool isHiding = (base.character.charState as InRideArmor)?.isHiding ?? false;
 			rideArmor.changeState(new RAChainChargeDash(dashControl, isHiding), forceChange: true);
 			return;
 		}

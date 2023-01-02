@@ -23,7 +23,7 @@ public class StormEAirShootState : MaverickState
 			}
 			if (maverick.isAnimOver())
 			{
-				maverick.changeState(new MFall());
+				maverick.changeState(new MFly());
 			}
 		}
 	}

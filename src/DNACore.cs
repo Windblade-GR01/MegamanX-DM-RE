@@ -70,6 +70,10 @@ public class DNACore : AxlWeapon
 			{
 				hyperMode = DNACoreHyperMode.VileMK2;
 			}
+			else if (character.sprite.name.Contains("vilemk5"))
+			{
+				hyperMode = DNACoreHyperMode.VileMK5;
+			}
 			else if (character.isBlackZero())
 			{
 				hyperMode = DNACoreHyperMode.BlackZero;

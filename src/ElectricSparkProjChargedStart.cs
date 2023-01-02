@@ -5,7 +5,7 @@ public class ElectricSparkProjChargedStart : Projectile
 	public ElectricSparkProjChargedStart(Weapon weapon, Point pos, int xDir, Player player, ushort netProjId)
 		: base(weapon, pos, xDir, 0f, 4f, player, "electric_spark_charge_start", 26, 0.5f, netProjId, player.ownedByLocalPlayer)
 	{
-		projId = 20;
+		projId = 21;
 		destroyOnHit = false;
 		shouldShieldBlock = false;
 	}

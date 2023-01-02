@@ -5,7 +5,7 @@ public class SonicSlicerStart : Projectile
 	public SonicSlicerStart(Weapon weapon, Point pos, int xDir, Player player, ushort netProjId, bool rpc = false)
 		: base(weapon, pos, xDir, 0f, 1f, player, "sonicslicer_start", 0, 0f, netProjId, player.ownedByLocalPlayer)
 	{
-		projId = 37;
+		projId = 38;
 		if (rpc)
 		{
 			rpcCreate(pos, player, netProjId, xDir);

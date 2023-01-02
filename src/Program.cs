@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Linq;
@@ -78,10 +79,7 @@ internal class Program
 		loadMusics();
 		Global.computeChecksum();
 		Global.input = new Input(isAI: false);
-		if (Options.main.regionIndex.HasValue)
-		{
-			Global.fetchServerVersion();
-		}
+		_ = Global.regions;
 		Global.regionPingTask = Task.Run(delegate
 		{
 			foreach (Region region in Global.regions)
@@ -89,11 +87,44 @@ internal class Program
 				region.computePing();
 			}
 		});
+		Global.mainStartupNetworkTask = Task.Run(delegate
+		{
+			if (Global.ignoreUpgradeChecks)
+			{
+				Global.serverVersion = Global.version;
+			}
+			else
+			{
+				Task task = Task.Run(delegate
+				{
+					Global.fetchServerVersion();
+				});
+				Task task2 = Task.Run(delegate
+				{
+					Global.fetchLaunchDataFromGithub();
+				});
+				task.Wait();
+				if (Global.officialServerVersion == decimal.MaxValue)
+				{
+					task2.Wait();
+					Global.serverVersion = Global.githubServerVersion;
+				}
+				else
+				{
+					Global.serverVersion = Global.officialServerVersion;
+				}
+			}
+		});
+		if (Global.quickStartOnline)
+		{
+			Global.mainStartupNetworkTask.Wait();
+		}
 		setupControllers(window);
 		Menu.change(new MainMenu());
 		Global.changeMusic("menu");
 		Clock fpsClock = new Clock();
 		Clock diagnosticsClock = new Clock();
+		Stopwatch packetDiagStopwatch = new Stopwatch();
 		while (window.IsOpen)
 		{
 			if (Global.level != null && Global.level.started)
@@ -143,9 +174,29 @@ internal class Program
 				{
 					Global.lastFramePacketIncreases.RemoveAt(0);
 				}
+				if (!packetDiagStopwatch.IsRunning)
+				{
+					packetDiagStopwatch.Start();
+				}
+				if (packetDiagStopwatch.ElapsedMilliseconds > 1000)
+				{
+					long packetTotalDelta = getPacketsReceived() - Global.packetTotal1SecondAgo;
+					Global.packetTotal1SecondAgo = getPacketsReceived();
+					packetDiagStopwatch.Restart();
+					Global.last10SecondsPacketsReceived.Add(packetTotalDelta);
+					if (Global.last10SecondsPacketsReceived.Count > 10)
+					{
+						Global.last10SecondsPacketsReceived.RemoveAt(0);
+					}
+				}
 			}
 			window.Display();
 		}
+	}
+
+	private static long getPacketsReceived()
+	{
+		return Global.serverClient?.packetsReceived ?? 0;
 	}
 
 	private static long getBytesPerFrame()
@@ -372,6 +423,34 @@ internal class Program
 					AI.trainingBehavior = AITrainingBehavior.Default;
 				}
 			}
+			else if (Global.level.isTraining())
+			{
+				if (!Global.level.mainPlayer.isAI)
+				{
+					AI.trainingBehavior = AITrainingBehavior.Attack;
+					Global.level.mainPlayer.aiTakeover = true;
+					Global.level.mainPlayer.isAI = true;
+					Global.level.mainPlayer.character?.addAI();
+				}
+				else if (AI.trainingBehavior == AITrainingBehavior.Attack)
+				{
+					AI.trainingBehavior = AITrainingBehavior.Jump;
+				}
+				else if (AI.trainingBehavior == AITrainingBehavior.Jump)
+				{
+					AI.trainingBehavior = AITrainingBehavior.Default;
+				}
+				else if (AI.trainingBehavior == AITrainingBehavior.Default)
+				{
+					AI.trainingBehavior = AITrainingBehavior.Idle;
+					Global.level.mainPlayer.aiTakeover = false;
+					Global.level.mainPlayer.isAI = false;
+					if (Global.level.mainPlayer.character != null)
+					{
+						Global.level.mainPlayer.character.ai = null;
+					}
+				}
+			}
 			else if (!Global.level.mainPlayer.isAI)
 			{
 				Global.level.mainPlayer.aiTakeover = true;
@@ -566,12 +645,14 @@ internal class Program
 		}
 		foreach (string mapSpriteImage in Helpers.getFiles(Global.assetPath + "assets/maps_custom", true, "png", "psd"))
 		{
-			if (mapSpriteImage.EndsWith("/sprites/spritesheet.png"))
+			string[] pieces = mapSpriteImage.Split("/sprites/");
+			if (pieces.Length == 2 && pieces[1].EndsWith(".png"))
 			{
+				string spriteImageName = pieces[1].Replace(".png", "");
 				Texture texture2 = new Texture(mapSpriteImage);
-				string mapName = mapSpriteImage.Replace("/sprites/spritesheet.png", "").Split("/").ToList()
+				string mapName = mapSpriteImage.Replace("/sprites/" + pieces[1], "").Split("/").ToList()
 					.Pop();
-				Global.textures[mapName + ":spritesheet"] = texture2;
+				Global.textures[mapName + ":" + spriteImageName] = texture2;
 			}
 		}
 	}
@@ -658,8 +739,8 @@ internal class Program
 		{
 			string name = Path.GetFileNameWithoutExtension(item);
 			string json = (fileChecksumDict[name] = File.ReadAllText(item));
-			Sprite sprite3 = new Sprite(json, name, null);
-			Global.sprites[sprite3.name] = sprite3;
+			Sprite sprite2 = new Sprite(json, name, null);
+			Global.sprites[sprite2.name] = sprite2;
 		}
 		addToFileChecksumBlob(fileChecksumDict);
 		string overrideSpriteSource = "assets/sprites_visualmods";
@@ -669,26 +750,8 @@ internal class Program
 		}
 		foreach (string file in Helpers.getFiles(Global.assetPath + overrideSpriteSource, false, "json"))
 		{
-			Sprite sprite2 = new Sprite(name: Path.GetFileNameWithoutExtension(file), spriteJsonStr: File.ReadAllText(file), customMapName: null);
-			Global.sprites[sprite2.name].overrideSprite(sprite2);
-		}
-		foreach (string spriteName2 in Global.sprites.Keys.ToList())
-		{
-			Sprite sprite = Global.sprites.GetValueOrDefault(spriteName2);
-			if (spriteName2.StartsWith("neutralra_"))
-			{
-				Sprite clonedSprite2 = sprite.clone();
-				clonedSprite2.name = clonedSprite2.name.Replace("neutralra_", "neutralra2_");
-				clonedSprite2.bitmap = Global.textures["ra_neutral2"];
-				Global.sprites[clonedSprite2.name] = clonedSprite2;
-			}
-			if (spriteName2.StartsWith("kangaroo_"))
-			{
-				Sprite clonedSprite = sprite.clone();
-				clonedSprite.name = clonedSprite.name.Replace("kangaroo_", "kangaroo2_");
-				clonedSprite.bitmap = Global.textures["ra_kangaroo2"];
-				Global.sprites[clonedSprite.name] = clonedSprite;
-			}
+			Sprite sprite = new Sprite(name: Path.GetFileNameWithoutExtension(file), spriteJsonStr: File.ReadAllText(file), customMapName: null);
+			Global.sprites[sprite.name].overrideSprite(sprite);
 		}
 		foreach (string spriteName in Global.sprites.Keys.ToList())
 		{
@@ -752,11 +815,12 @@ internal class Program
 		{
 			string[] pieces = Path.GetFileNameWithoutExtension(files[i]).Split('.');
 			string baseName = pieces[0];
-			if (baseName == "music")
+			if (files[i].Contains("assets/maps_custom"))
 			{
 				List<string> list = files[i].Split('/').ToList();
 				list.Pop();
-				baseName = list.Pop();
+				string customMapName = list.Pop();
+				baseName = ((!(baseName == "music")) ? (customMapName + ":" + baseName) : customMapName);
 			}
 			int pieceIndex = 1;
 			double startPos = 0.0;
@@ -778,20 +842,28 @@ internal class Program
 	private static void loadShaders()
 	{
 		List<string> files = Helpers.getFiles(Global.assetPath + "assets/shaders", false, "frag");
+		files = files.Concat(Helpers.getFiles(Global.assetPath + "assets/maps_custom", true, "frag")).ToList();
 		for (int i = 0; i < files.Count; i++)
 		{
 			if (files[i].Contains("standard.vertex"))
 			{
 				continue;
 			}
+			bool num = files[i].Contains("assets/maps_custom");
+			string customMapName = "";
+			if (num)
+			{
+				List<string> list = files[i].Split('/').ToList();
+				list.Pop();
+				customMapName = list.Pop();
+			}
 			string shaderContents = File.ReadAllText(files[i]);
 			string shaderName = Path.GetFileNameWithoutExtension(files[i]);
-			string fallbackPath = Global.assetPath + "assets/shaders2/" + shaderName + ".frag";
-			Global.shaderCodes[shaderName] = shaderContents;
-			if (!Global.debug)
+			if (num)
 			{
-				Global.shaderFallbackCodes[shaderName] = File.ReadAllText(fallbackPath);
+				shaderName = customMapName + ":" + shaderName;
 			}
+			Global.shaderCodes[shaderName] = shaderContents;
 			try
 			{
 				Global.shaders[shaderName] = Helpers.createShader(shaderName);

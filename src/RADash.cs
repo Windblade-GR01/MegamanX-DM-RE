@@ -19,7 +19,7 @@ public class RADash : RideArmorState
 		base.onEnter(oldState);
 		rideArmor.playSound("rideArmorDash");
 		rideArmor.isDashing = true;
-		new Anim(rideArmor.pos, "dash_sparks", rideArmor.xDir, null, destroyOnEnd: true);
+		new Anim(rideArmor.pos.addxy(rideArmor.xDir * -15, 0f), "dash_sparks", rideArmor.xDir, null, destroyOnEnd: true);
 	}
 
 	public override void onExit(RideArmorState newState)
@@ -54,7 +54,7 @@ public class RADash : RideArmorState
 				rideArmor.changeState(new RAIdle());
 				if (draggedChar != null)
 				{
-					new MechGoliathPunchWeapon(base.player).applyDamage(draggedChar, weakness: false, rideArmor, 141);
+					new MechGoliathPunchWeapon(base.player).applyDamage(draggedChar, weakness: false, rideArmor, 155);
 				}
 				return;
 			}
@@ -72,7 +72,7 @@ public class RADash : RideArmorState
 		else if ((double)stateTime > 0.1)
 		{
 			stateTime = 0f;
-			new Anim(rideArmor.pos.addxy(0f, -4f), "dust", rideArmor.xDir, null, destroyOnEnd: true);
+			new Anim(rideArmor.pos.addxy(rideArmor.xDir * -15, -4f), "dust", rideArmor.xDir, null, destroyOnEnd: true);
 		}
 	}
 

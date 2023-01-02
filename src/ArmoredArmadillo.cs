@@ -16,7 +16,7 @@ public class ArmoredArmadillo : Maverick
 		: base(player, pos, destPos, xDir, netId, ownedByLocalPlayer)
 	{
 		rollWeapon = new ArmoredARollWeapon(player);
-		stateCooldowns.Add(typeof(MShoot), new MaverickStateCooldown(isGlobal: false, startOnEnter: true, 0.75f));
+		stateCooldowns.Add(typeof(MShoot), new MaverickStateCooldown(isGlobal: false, startOnEnter: true, 0.6f));
 		spriteToCollider.Add("roll", getRollCollider());
 		awardWeaponId = WeaponIds.RollingShield;
 		weakWeaponId = WeaponIds.ElectricSpark;
@@ -36,7 +36,7 @@ public class ArmoredArmadillo : Maverick
 
 	public void removeArmor(bool playAnim)
 	{
-		if (!noArmor)
+		if (ownedByLocalPlayer && !noArmor)
 		{
 			noArmor = true;
 			changeSpriteFromName(state.sprite, resetFrame: true);
@@ -133,7 +133,7 @@ public class ArmoredArmadillo : Maverick
 
 	public Collider getRollCollider()
 	{
-		return new Collider(new Rect(0f, 0f, 32f, 26f).getPoints(), isTrigger: false, this, isClimbable: false, isStatic: false, 0, new Point(0f, 0f));
+		return new Collider(new Rect(0f, 0f, 32f, 26f).getPoints(), isTrigger: false, this, isClimbable: false, isStatic: false, HitboxFlag.Hitbox, new Point(0f, 0f));
 	}
 
 	public override MaverickState[] aiAttackStates()

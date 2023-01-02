@@ -1,0 +1,50 @@
+namespace MMXOnline;
+
+public class DarkHoldState : CharState
+{
+	public float stunTime = 5f;
+
+	public const float totalStunTime = 5f;
+
+	private int frameIndex;
+
+	public bool shouldDrawAxlArm;
+
+	public float lastArmAngle;
+
+	public DarkHoldState(Character character)
+		: base(character?.sprite?.name ?? "grabbed")
+	{
+		immuneToWind = true;
+		frameIndex = character.frameIndex;
+		shouldDrawAxlArm = character.shouldDrawArm();
+		lastArmAngle = character.netArmAngle;
+	}
+
+	public override void update()
+	{
+		base.update();
+		stunTime -= base.player.mashValue();
+		if (stunTime <= 0f)
+		{
+			stunTime = 0f;
+			character.changeToIdleOrFall();
+		}
+	}
+
+	public override void onEnter(CharState oldState)
+	{
+		base.onEnter(oldState);
+		character.useGravity = false;
+		character.frameSpeed = 0f;
+		character.frameIndex = frameIndex;
+		character.stopMoving();
+	}
+
+	public override void onExit(CharState newState)
+	{
+		base.onExit(newState);
+		character.useGravity = true;
+		character.frameSpeed = 1f;
+	}
+}

@@ -44,7 +44,7 @@ public class XLoadout
 			weapon2 = 1;
 			weapon3 = 2;
 		}
-		if (melee < 0 || melee > 2)
+		if (melee < 0 || melee > 1)
 		{
 			melee = 0;
 		}
@@ -66,7 +66,7 @@ public class XLoadout
 		}
 		if (player.hasUltimateArmor())
 		{
-			indices.Add(33);
+			indices.Add(35);
 		}
 		return indices.Select((byte index) => Weapon.getAllSwitchableWeapons(new AxlLoadout()).Find((Weapon w) => w.index == index).clone()).ToList();
 	}

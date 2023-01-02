@@ -17,6 +17,7 @@ public class StrikeChainHooked : CharState
 	{
 		this.scp = scp;
 		this.flinch = flinch;
+		isGrabbedState = true;
 		lastScpPos = scp.pos;
 	}
 
@@ -51,6 +52,7 @@ public class StrikeChainHooked : CharState
 		base.onEnter(oldState);
 		base.player.character.useGravity = false;
 		base.player.character.vel.y = 0f;
+		base.player.character.mk5RideArmorPlatform = null;
 	}
 
 	public override void onExit(CharState newState)

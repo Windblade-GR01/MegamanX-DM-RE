@@ -2,8 +2,6 @@ namespace MMXOnline;
 
 public class BCrabShieldStartState : MaverickState
 {
-	private bool once;
-
 	public BCrabShieldStartState()
 		: base("shield_start", "")
 	{

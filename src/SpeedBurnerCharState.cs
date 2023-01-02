@@ -23,7 +23,7 @@ public class SpeedBurnerCharState : CharState
 		CollideData collideData = Global.level.checkCollisionActor(character, character.xDir, 0f);
 		if (collideData != null && collideData.isSideWallHit())
 		{
-			character.applyDamage(base.player, 16, 2f, 46);
+			character.applyDamage(base.player, 16, 2f, 47);
 			character.changeState(new Idle(), forceChange: true);
 			character.playSound("hurt", forcePlay: false, sendRpc: true);
 		}

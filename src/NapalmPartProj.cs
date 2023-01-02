@@ -17,7 +17,7 @@ public class NapalmPartProj : Projectile
 	public NapalmPartProj(Weapon weapon, Point pos, int xDir, Player player, ushort netProjId, bool isTimeOffset, float xDist, bool rpc = false)
 		: base(weapon, pos, xDir, 0f, 1f, player, "napalm_part", 0, 0.5f, netProjId, player.ownedByLocalPlayer)
 	{
-		projId = 161;
+		projId = 178;
 		if (rpc)
 		{
 			rpcCreate(pos, player, netProjId, xDir, (byte)(isTimeOffset ? 1 : 0));

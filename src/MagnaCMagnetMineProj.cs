@@ -9,7 +9,7 @@ public class MagnaCMagnetMineProj : Projectile
 	public MagnaCMagnetMineProj(Weapon weapon, Point pos, Point originalOffset, float spinAngle, Player player, ushort netProjId, bool rpc = false)
 		: base(weapon, pos, 1, 0f, 3f, player, "magnac_tail_part", 26, 1f, netProjId, player.ownedByLocalPlayer)
 	{
-		projId = 303;
+		projId = 321;
 		setIndestructableProperties();
 		this.spinAngle = spinAngle;
 		this.originalOffset = originalOffset;

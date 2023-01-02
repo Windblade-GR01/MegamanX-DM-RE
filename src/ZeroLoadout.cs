@@ -41,10 +41,10 @@ public class ZeroLoadout
 			downThrustS = Helpers.randomRange(0, 2),
 			downThrustA = Helpers.randomRange(0, 2),
 			gigaAttack = Helpers.randomRange(0, 2),
-			hyperMode = Helpers.randomRange(0, 1),
+			hyperMode = Helpers.randomRange(0, 2),
 			groundSpecial = Helpers.randomRange(0, 2),
 			airSpecial = Helpers.randomRange(0, 2),
-			melee = Helpers.randomRange(0, 1)
+			melee = Helpers.randomRange(0, 2)
 		};
 	}
 
@@ -94,11 +94,11 @@ public class ZeroLoadout
 				downThrustA = 0;
 			}
 		}
-		if (hyperMode < 0 || hyperMode > 1)
+		if (hyperMode < 0 || hyperMode > 2)
 		{
 			hyperMode = 0;
 		}
-		if (melee < 0 || melee > 1)
+		if (melee < 0 || melee > 2)
 		{
 			melee = 0;
 		}

@@ -18,7 +18,7 @@ public class RisingSpecterProj : Projectile
 		destroyOnHit = false;
 		shouldShieldBlock = false;
 		vel = default(Point);
-		projId = 168;
+		projId = 185;
 		shouldVortexSuck = false;
 		float destX = xDir * 150;
 		float destY = -100f;
@@ -47,7 +47,7 @@ public class RisingSpecterProj : Projectile
 			points.Add(new Point(poi.x + sideX, poi.y - sideY));
 			points.Add(new Point(poi.x - sideX, poi.y + sideY));
 		}
-		globalCollider = new Collider(points, isTrigger: true, null, isClimbable: false, isStatic: false, 0, Point.zero);
+		base.globalCollider = new Collider(points, isTrigger: true, null, isClimbable: false, isStatic: false, HitboxFlag.Hitbox, Point.zero);
 		if (rpc)
 		{
 			rpcCreate(pos, player, netProjId, xDir);

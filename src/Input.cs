@@ -1117,6 +1117,24 @@ public class Input
 		return false;
 	}
 
+	public bool isWeaponLeftOrRightPressed(Player player)
+	{
+		if (!isPressed("weaponleft", player))
+		{
+			return isPressed("weaponright", player);
+		}
+		return true;
+	}
+
+	public bool isWeaponLeftOrRightHeld(Player player)
+	{
+		if (!isHeld("weaponleft", player))
+		{
+			return isHeld("weaponright", player);
+		}
+		return true;
+	}
+
 	public Point getInputDir(Player player)
 	{
 		Point dir = default(Point);

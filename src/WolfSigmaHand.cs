@@ -49,8 +49,6 @@ public class WolfSigmaHand : Actor, IDamagable
 
 	public float maxOffscreenTime = 16f;
 
-	public WolfSigmaHandWall wall;
-
 	public WolfSigmaHandWeapon weapon;
 
 	public Anim beamMuzzle1;
@@ -86,18 +84,13 @@ public class WolfSigmaHand : Actor, IDamagable
 		fadeinShader = new WolfSigmaFadeInShader();
 		startMoving = true;
 		useFrameProjs = true;
+		isPlatform = true;
 		netOwner = player;
 		netActorCreateId = NetActorCreateId.WolfSigmaHand;
 		if (rpc)
 		{
 			createActorRpc(player.id);
 		}
-	}
-
-	public override void preUpdate()
-	{
-		base.preUpdate();
-		wall?.move(base.collider.shape.getRect().center().add(deltaPos));
 	}
 
 	public override void update()
@@ -146,6 +139,7 @@ public class WolfSigmaHand : Actor, IDamagable
 			{
 				base.frameSpeed = 0f;
 				base.frameIndex = 0;
+				base.frameTime = 0f;
 				lungeTime = 0f;
 				lungeReturnTime = Global.spf;
 			}
@@ -183,6 +177,7 @@ public class WolfSigmaHand : Actor, IDamagable
 			{
 				base.frameIndex = 0;
 				base.frameSpeed = 0f;
+				base.frameTime = 0f;
 				beamTime = 0f;
 				beamShot = false;
 				beamLetGo = false;
@@ -276,7 +271,11 @@ public class WolfSigmaHand : Actor, IDamagable
 
 	public override Projectile getProjFromHitbox(Collider hitbox, Point centerPoint)
 	{
-		return new GenericMeleeProj(weapon ?? new WolfSigmaHandWeapon(owner, this), centerPoint, ProjIds.SigmaHand, owner);
+		if (hitbox.flag == 0)
+		{
+			return new GenericMeleeProj(weapon ?? new WolfSigmaHandWeapon(owner, this), centerPoint, ProjIds.SigmaHand, owner);
+		}
+		return null;
 	}
 
 	public override void updateProjFromHitbox(Projectile proj)
@@ -293,7 +292,7 @@ public class WolfSigmaHand : Actor, IDamagable
 
 	public bool canHandDamage()
 	{
-		if (base.frameIndex == 2)
+		if (base.frameIndex >= 1)
 		{
 			return deltaPos.magnitude > 1f;
 		}
@@ -303,10 +302,6 @@ public class WolfSigmaHand : Actor, IDamagable
 	public override void onDestroy()
 	{
 		base.onDestroy();
-		if (wall != null)
-		{
-			Global.level.gameObjects.Remove(wall);
-		}
 	}
 
 	public override List<ShaderWrapper> getShaders()

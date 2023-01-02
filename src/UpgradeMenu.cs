@@ -47,35 +47,27 @@ public class UpgradeMenu : IMainMenu
 	public int getMaxIndex()
 	{
 		Player mainPlayer = Global.level.mainPlayer;
-		if (mainPlayer.subtanks.Count == 0)
-		{
-			return 2;
-		}
-		if (mainPlayer.subtanks.Count == 1)
-		{
-			return 3;
-		}
-		if (mainPlayer.subtanks.Count == 2)
-		{
-			return 4;
-		}
-		return 5;
+		return MathF.Clamp(2 + mainPlayer.subtanks.Count, 1, getMaxSubTanks() + 1);
 	}
 
 	public int getHeartTankCost()
 	{
-		return Global.level.mainPlayer.heartTanks switch
+		Server server = Global.level.server;
+		if (server != null && server.customMatchSettings?.heartTankHp == 2)
 		{
-			0 => 2, 
-			1 => 2, 
-			2 => 2, 
-			3 => 2, 
-			4 => 2, 
-			5 => 2, 
-			6 => 2, 
-			7 => 2, 
-			_ => 2, 
-		};
+			return 4;
+		}
+		return 2;
+	}
+
+	public int getMaxHeartTanks()
+	{
+		return Global.level.server?.customMatchSettings?.maxHeartTanks ?? 8;
+	}
+
+	public int getMaxSubTanks()
+	{
+		return Global.level.server?.customMatchSettings?.maxSubTanks ?? 4;
 	}
 
 	public bool canUseSubtankInMenu(bool canUseSubtank)
@@ -151,7 +143,7 @@ public class UpgradeMenu : IMainMenu
 		{
 			if (selectArrowPosY == 0)
 			{
-				if (mainPlayer.heartTanks < 8 && mainPlayer.scrap >= getHeartTankCost())
+				if (mainPlayer.heartTanks < getMaxHeartTanks() && mainPlayer.scrap >= getHeartTankCost())
 				{
 					mainPlayer.scrap -= getHeartTankCost();
 					mainPlayer.heartTanks++;
@@ -201,10 +193,11 @@ public class UpgradeMenu : IMainMenu
 		Global.sprites["cursor"].drawToHUD(0, optionPositions[0].x - 8f, optionPositions[selectArrowPosY].y + 4f);
 		Helpers.drawTextStd(TCat.Title, "Upgrade Menu", 149f, 8f, Alignment.Center, outline: true, 48u);
 		Helpers.drawTextStd("Scrap: " + mainPlayer.scrap, 149f, 25f, Alignment.Center, outline: true, 24u);
-		for (int i = 0; i < 8; i++)
+		int maxHeartTanks = getMaxHeartTanks();
+		for (int i = 0; i < maxHeartTanks; i++)
 		{
 			bool isBought = mainPlayer.heartTanks > i;
-			Global.sprites["menu_hearttank"].drawToHUD((!isBought) ? 2 : 0, 71 + i * 20, 37f);
+			Global.sprites["menu_hearttank"].drawToHUD((!isBought) ? 2 : 0, 71 + i * 20 + (8 - maxHeartTanks) * 10, 37f);
 		}
 		if (Global.frameCount % 60 < 30 && mainPlayer.realCharNum == 2)
 		{
@@ -219,7 +212,7 @@ public class UpgradeMenu : IMainMenu
 			Helpers.drawTextStd(TCat.Option, "X1", 279f, Global.halfScreenH + 15, Alignment.Center, outline: true, 20u);
 		}
 		bool soldOut = false;
-		if (mainPlayer.heartTanks + 1 == 9)
+		if (mainPlayer.heartTanks == getMaxHeartTanks())
 		{
 			soldOut = true;
 		}
@@ -235,7 +228,7 @@ public class UpgradeMenu : IMainMenu
 		{
 			Helpers.drawTextStd($" ({getHeartTankCost()} scrap)", optionPositions[0].x + 20f + size.x, optionPositions[0].y, Alignment.Left, outline: true, 24u, soldOut ? Helpers.Gray : ((mainPlayer.scrap < getHeartTankCost()) ? Color.Red : Color.Green));
 		}
-		for (int j = 0; j < 4; j++)
+		for (int j = 0; j < getMaxSubTanks(); j++)
 		{
 			if (j > mainPlayer.subtanks.Count)
 			{

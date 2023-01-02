@@ -5,11 +5,15 @@ public class CopyShotProj : Projectile
 	public CopyShotProj(Weapon weapon, Point pos, int chargeLevel, Player player, Point bulletDir, ushort netProjId)
 		: base(weapon, pos, 1, 250f, 2f, player, "axl_bullet_charged", 0, 0f, netProjId, player.ownedByLocalPlayer)
 	{
-		projId = 181;
+		projId = 199;
 		xScale = 0.75f;
 		yScale = 0.75f;
 		reflectable = true;
 		maxTime = 0.5f;
+		if (player != null && player.character?.isWhiteAxl() == true)
+		{
+			damager.flinch = 1;
+		}
 		if (chargeLevel == 2)
 		{
 			damager.damage = 3f;

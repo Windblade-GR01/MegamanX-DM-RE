@@ -17,7 +17,7 @@ public class MagnetMineProj : Projectile, IDamagable
 		fadeSprite = "explosion";
 		fadeSound = "explosion";
 		reflectable = false;
-		projId = 40;
+		projId = 41;
 		this.player = player;
 		vel.y = (float)yDir * speed;
 		if (rpc)
@@ -34,21 +34,13 @@ public class MagnetMineProj : Projectile, IDamagable
 			time = 0f;
 		}
 		updateProjectileCooldown();
-		if (!landed || !ownedByLocalPlayer)
+		if (landed && ownedByLocalPlayer)
 		{
-			return;
-		}
-		if (Global.level?.levelData?.name != "sigma1")
-		{
-			isStatic = true;
-		}
-		foreach (CollideData trigger in Global.level.getTriggerList(this, 0f, 1f, null, typeof(Wall)))
-		{
-			if (trigger?.gameObject is Wall hitWall && hitWall.isMoving)
+			if (!Global.level.hasMovingPlatforms)
 			{
-				move(hitWall.deltaMove, useDeltaTime: false);
-				break;
+				isStatic = true;
 			}
+			moveWithMovingPlatform();
 		}
 	}
 

@@ -6,7 +6,7 @@ public class MechKangarooStompWeapon : Weapon
 	{
 		damager = new Damager(player, 3f, 26, 0.75f);
 		ammo = 0f;
-		index = 97;
+		index = 102;
 		killFeedIndex = 58;
 	}
 }

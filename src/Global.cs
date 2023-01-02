@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Globalization;
 using System.Linq;
+using System.Net;
 using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
@@ -17,11 +19,11 @@ namespace MMXOnline;
 
 public class Global
 {
-	public static int quickStartCharNum = 4;
+	public static int quickStartCharNum = 0;
 
-	public static int quickStartBotCharNum = 1;
+	public static int quickStartBotCharNum = 2;
 
-	public static bool _quickStart = true;
+	public static bool _quickStart = false;
 
 	public static string quickStartMap = "training";
 
@@ -31,13 +33,15 @@ public class Global
 
 	public static string quickStartTrainingGameMode = "deathmatch";
 
-	public static bool spawnTrainingHealth = false;
+	public static bool spawnTrainingHealth = true;
 
 	public static bool underwaterTraining = false;
 
-	public static bool spawnTrainingRideArmor = false;
-
 	public static bool quickStartTrainingLoadout = true;
+
+	public static bool disableBackwalls = true;
+
+	public static bool quickStartDisableVehiclesTraining = true;
 
 	public static string quickStartGameMode = "deathmatch";
 
@@ -45,7 +49,9 @@ public class Global
 
 	public static int quickStartPlayTo = 40;
 
-	public static int quickStartTeam = 0;
+	public static int quickStartTeam = 1;
+
+	public static bool quickStartDisableVehicles = false;
 
 	public static bool quickStartFixedCam = false;
 
@@ -57,6 +63,10 @@ public class Global
 
 	public static bool? quickStartVileMK2 = false;
 
+	public static bool? quickStartVileMK5 = false;
+
+	public static string overrideSpawnPoint = null;
+
 	public static bool quickStartOnline = false;
 
 	public static string quickStartOnlineMap = "training";
@@ -67,7 +77,7 @@ public class Global
 
 	public static int quickStartNetcodePing = 500;
 
-	public static int quickStartOnlineHostCharNum = 3;
+	public static int quickStartOnlineHostCharNum = 4;
 
 	public static int quickStartOnlineClientCharNum = 0;
 
@@ -81,7 +91,7 @@ public class Global
 
 	public static int quickStartOnlineBotCount = 0;
 
-	public static float simulatedLatency = 0.1f;
+	public static float simulatedLatency = 0.05f;
 
 	public static float simulatedPacketLoss = 0f;
 
@@ -94,6 +104,10 @@ public class Global
 	public static bool? autoFire = false;
 
 	public static bool quickStartDisableHtSt = false;
+
+	public static bool simultaneousMK5 = true;
+
+	public static bool maverickWallClimb = false;
 
 	public static bool debug = false;
 
@@ -137,7 +151,15 @@ public class Global
 
 	public static int? fontTypeOverride = null;
 
-	public static decimal version = 18.2m;
+	public static bool shouldAiAutoRevive;
+
+	public static bool overrideDrawCursorChar = false;
+
+	public static bool overrideDrawName = false;
+
+	public static bool overrideDrawHealth = false;
+
+	public static decimal version = 19.0m;
 
 	public static bool hideMouse = false;
 
@@ -170,8 +192,6 @@ public class Global
 	public static Dictionary<string, ShaderWrapper> shaderWrappers = new Dictionary<string, ShaderWrapper>();
 
 	public static Dictionary<string, string> shaderCodes = new Dictionary<string, string>();
-
-	public static Dictionary<string, string> shaderFallbackCodes = new Dictionary<string, string>();
 
 	private static List<string> _spriteNames;
 
@@ -208,7 +228,7 @@ public class Global
 		{ "velg_fall", "velg_enter" },
 		{ "velg_jump", "velg_exit" },
 		{ "velg_die", "velg_hurt" },
-		{ "sigma2_viral_enter", "sigma2_viral_tackle,sigma2_viral_possess,sigma2_viral_exit" },
+		{ "sigma2_viral_enter", "sigma2_viral_possess,sigma2_viral_exit" },
 		{ "wsponge_fall", "wsponge_enter" },
 		{ "wsponge_jump", "wsponge_exit" },
 		{ "wsponge_die", "wsponge_hurt" },
@@ -237,7 +257,25 @@ public class Global
 		{ "overdriveo_die", "overdriveo_hurt" },
 		{ "fakezero_fall", "fakezero_enter" },
 		{ "fakezero_jump", "fakezero_exit" },
-		{ "fakezero_die", "fakezero_hurt" }
+		{ "fakezero_die", "fakezero_hurt" },
+		{ "bbuffalo_fall", "bbuffalo_enter" },
+		{ "bbuffalo_jump", "bbuffalo_exit" },
+		{ "tseahorse_fall", "tseahorse_enter" },
+		{ "tseahorse_jump", "tseahorse_exit" },
+		{ "tunnelr_fall", "tunnelr_enter" },
+		{ "tunnelr_jump", "tunnelr_exit" },
+		{ "voltc_fall", "voltc_enter" },
+		{ "voltc_jump", "voltc_exit" },
+		{ "crushc_fall", "crushc_enter" },
+		{ "crushc_jump", "crushc_exit" },
+		{ "neont_fall", "neont_enter" },
+		{ "neont_jump", "neont_exit" },
+		{ "gbeetle_fall", "gbeetle_enter" },
+		{ "gbeetle_jump", "gbeetle_exit" },
+		{ "bhornet_fall", "bhornet_enter" },
+		{ "bhornet_jump", "bhornet_exit" },
+		{ "drdoppler_jump", "drdoppler_exit" },
+		{ "sigma3_kaiser_idle_body", "sigma3_kaiser_taunt_body" }
 	};
 
 	private static MatchmakingQuerier _matchmakingQuerier;
@@ -246,7 +284,7 @@ public class Global
 
 	public static string checksum = "";
 
-	public static string prodChecksum = "0B254A480267BA75D82C3EAE19D393BE";
+	public static string prodChecksum = "E0980DFC154E385BA05BB1A116A2D072";
 
 	public static string assetPath = "./";
 
@@ -258,11 +296,15 @@ public class Global
 
 	public static List<long> lastFramePacketIncreases = new List<long>(120);
 
+	public static List<long> last10SecondsPacketsReceived = new List<long>();
+
+	public static long packetTotal1SecondAgo;
+
 	public const int fpsCap = 60;
 
 	public static float currentFPS = 60f;
 
-	public static int crystalSlow;
+	public static float crystalSlowAmount = 1f;
 
 	private static float _spf = 1f / 60f;
 
@@ -281,6 +323,8 @@ public class Global
 	public static Input input;
 
 	public static bool once = false;
+
+	public static bool isMouseLocked;
 
 	public static int defaultMusicVolume = 50;
 
@@ -310,12 +354,6 @@ public class Global
 
 	private static string _deviceId;
 
-	private static List<Region> _regions;
-
-	public static List<Region> lanRegions = new List<Region>();
-
-	public static Task regionPingTask;
-
 	public const int maxServers = 5;
 
 	public const int tickRate = 2;
@@ -324,9 +362,23 @@ public class Global
 
 	public const int halfFlinch = 13;
 
+	public const int miniFlinch = 1;
+
+	public static bool ignoreUpgradeChecks;
+
+	private static List<Region> _regions;
+
+	public static List<Region> lanRegions = new List<Region>();
+
+	public static Task mainStartupNetworkTask;
+
+	public static Task regionPingTask;
+
 	public static decimal serverVersion = decimal.MaxValue;
 
-	public static bool isMouseLocked;
+	public static decimal officialServerVersion = decimal.MaxValue;
+
+	public static decimal githubServerVersion = decimal.MaxValue;
 
 	public static RenderWindow window;
 
@@ -445,13 +497,9 @@ public class Global
 	{
 		get
 		{
-			if (crystalSlow == 1)
+			if (crystalSlowAmount != 1f)
 			{
-				return _spf * 0.75f;
-			}
-			if (crystalSlow == 2)
-			{
-				return _spf * 0.5f;
+				return _spf * crystalSlowAmount;
 			}
 			return _spf;
 		}
@@ -550,6 +598,7 @@ public class Global
 							throw new Exception("region.txt has invalid ip.");
 						}
 						_regions = new List<Region> { region };
+						ignoreUpgradeChecks = true;
 					}
 					else
 					{
@@ -602,6 +651,7 @@ public class Global
 			quickStartMechNum = null;
 			quickStartVileMK2 = null;
 			spawnTrainingHealth = true;
+			disableBackwalls = false;
 			quickStartFixedCam = false;
 			quickStartSameChar = null;
 			breakpoint = false;
@@ -611,13 +661,24 @@ public class Global
 			quickStartTrainingLoadout = false;
 			quickStartDisableHtSt = false;
 			fontTypeOverride = 0;
+			shouldAiAutoRevive = false;
+			overrideDrawCursorChar = false;
+			overrideDrawName = false;
+			overrideDrawHealth = false;
+			overrideSpawnPoint = null;
 		}
 	}
 
 	public static void cheats()
 	{
-		input.isPressed(Keyboard.Key.F1);
-		input.isPressed(Keyboard.Key.F1);
+		if (level == null)
+		{
+			return;
+		}
+		if (input.isPressed(Keyboard.Key.F1))
+		{
+			DevConsole.toggleFTD();
+		}
 		if (input.isPressed(Keyboard.Key.F2))
 		{
 			showHitboxes = !showHitboxes;
@@ -640,12 +701,9 @@ public class Global
 		}
 		if (input.isPressed(Keyboard.Key.F7))
 		{
-			level?.mainPlayer?.character?.setHurt(1, 26, 0f, spiked: false);
+			DevConsole.toggleInvulnFrames(10);
 		}
-		if (input.isPressed(Keyboard.Key.F8))
-		{
-			leaveMatchSignal = new LeaveMatchSignal(LeaveMatchScenario.LeftManually, null, null);
-		}
+		input.isPressed(Keyboard.Key.F8);
 		if (input.isPressed(Keyboard.Key.F9))
 		{
 			if (AI.trainingBehavior == AITrainingBehavior.Default)
@@ -752,34 +810,6 @@ public class Global
 		return frameCount % frames * 2 < frames;
 	}
 
-	public static void updateRegionPings()
-	{
-		Task.Run(delegate
-		{
-			lock (regions)
-			{
-				foreach (Region region in regions)
-				{
-					region.computePing();
-				}
-			}
-		});
-	}
-
-	public static void updateLANRegionPings()
-	{
-		Task.Run(delegate
-		{
-			lock (lanRegions)
-			{
-				foreach (Region lanRegion in lanRegions)
-				{
-					lanRegion.computePing();
-				}
-			}
-		});
-	}
-
 	public static bool levelStarted()
 	{
 		if (level != null)
@@ -840,13 +870,74 @@ public class Global
 		music.play();
 	}
 
+	public static void updateRegionPings()
+	{
+		Task.Run(delegate
+		{
+			lock (regions)
+			{
+				foreach (Region region in regions)
+				{
+					region.computePing();
+				}
+			}
+		});
+	}
+
+	public static void updateLANRegionPings()
+	{
+		Task.Run(delegate
+		{
+			lock (lanRegions)
+			{
+				foreach (Region lanRegion in lanRegions)
+				{
+					lanRegion.computePing();
+				}
+			}
+		});
+	}
+
 	public static void fetchServerVersion()
 	{
-		int timeoutMs = (debug ? 500 : 5000);
-		string response = matchmakingQuerier.send(Options.main.getRegion().ip, "GetVersion", "GetVersion", timeoutMs);
-		if (response != null)
+		Region mainRegion = Options.main.getRegionOrDefault();
+		if (mainRegion != null)
 		{
-			serverVersion = decimal.Parse(response, CultureInfo.InvariantCulture);
+			int timeoutMs = (debug ? 500 : 5000);
+			string response = matchmakingQuerier.send(mainRegion.ip, "GetVersion", "GetVersion", timeoutMs);
+			if (response != null)
+			{
+				officialServerVersion = decimal.Parse(response, CultureInfo.InvariantCulture);
+			}
+		}
+	}
+
+	public static void fetchLaunchDataFromGithub()
+	{
+		if (debug)
+		{
+			return;
+		}
+		Stopwatch stopWatch = new Stopwatch();
+		try
+		{
+			stopWatch.Start();
+			ServicePointManager.Expect100Continue = true;
+			ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls | SecurityProtocolType.Tls11 | SecurityProtocolType.Tls12;
+			FastWebClient wc = new FastWebClient();
+			try
+			{
+				githubServerVersion = decimal.Parse(wc.DownloadString("http://gamemaker19.github.io/MMXOnlineDesktop/launchData.txt").Split(',')[0], CultureInfo.InvariantCulture);
+			}
+			finally
+			{
+				((IDisposable)wc)?.Dispose();
+			}
+		}
+		catch (Exception ex)
+		{
+			string additionalDetails = "Failed to fetch github server version. Elapsed ms: " + stopWatch.ElapsedMilliseconds;
+			Logger.logException(ex, isServer: false, additionalDetails);
 		}
 	}
 
@@ -875,6 +966,7 @@ public class Global
 		if (!fullscreen)
 		{
 			window = new RenderWindow(new VideoMode(windowW, windowH), "MMX Online: Deathmatch");
+			window.SetVerticalSyncEnabled(options.vsync);
 			if (hideMouse)
 			{
 				window.SetMouseCursorVisible(visible: false);
@@ -909,12 +1001,14 @@ public class Global
 	public static FloatRect getFullScreenViewPort()
 	{
 		float desktopWidth = VideoMode.DesktopMode.Width;
+		float desktopHeight = VideoMode.DesktopMode.Height;
 		float heightMultiple = (float)VideoMode.DesktopMode.Height / 224f;
 		if (Options.main.integerFullscreen)
 		{
-			heightMultiple = MathF.Floor(VideoMode.DesktopMode.Height / 224u);
+			heightMultiple = MathF.Floor((float)VideoMode.DesktopMode.Height / 224f);
 		}
 		float extraWidthPercent = (desktopWidth - 298f * heightMultiple) / desktopWidth;
-		return new FloatRect(extraWidthPercent / 2f, 0f, 1f - extraWidthPercent, 1f);
+		float extraHeightPercent = (desktopHeight - 224f * heightMultiple) / desktopHeight;
+		return new FloatRect(extraWidthPercent / 2f, extraHeightPercent / 2f, 1f - extraWidthPercent, 1f - extraHeightPercent);
 	}
 }

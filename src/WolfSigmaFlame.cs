@@ -7,7 +7,7 @@ public class WolfSigmaFlame : Projectile
 	public WolfSigmaFlame(Weapon weapon, Point pos, Point dir, Player player, ushort netProjId, bool rpc = false)
 		: base(weapon, pos, 1, 0f, 3f, player, "ws_proj_flame", 0, 0.25f, netProjId, player.ownedByLocalPlayer)
 	{
-		projId = 218;
+		projId = 236;
 		destroyOnHit = false;
 		maxTime = 0.35f;
 		vel = dir.times(400f);

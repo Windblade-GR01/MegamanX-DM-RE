@@ -50,6 +50,8 @@ public class Weapon
 
 	public int weaknessIndex;
 
+	public int vileWeight;
+
 	public float rechargeTime;
 
 	public float rechargeCooldown;
@@ -125,6 +127,18 @@ public class Weapon
 			weapons.Add(new OverdriveOstrichWeapon(player));
 			weapons.Add(new FakeZeroWeapon(player));
 		}
+		if (!sigmaForm.HasValue || sigmaForm == 2)
+		{
+			weapons.Add(new BlizzardBuffaloWeapon(player));
+			weapons.Add(new ToxicSeahorseWeapon(player));
+			weapons.Add(new TunnelRhinoWeapon(player));
+			weapons.Add(new VoltCatfishWeapon(player));
+			weapons.Add(new CrushCrawfishWeapon(player));
+			weapons.Add(new NeonTigerWeapon(player));
+			weapons.Add(new GravityBeetleWeapon(player));
+			weapons.Add(new BlastHornetWeapon(player));
+			weapons.Add(new DrDopplerWeapon(player));
+		}
 		return weapons;
 	}
 
@@ -197,15 +211,15 @@ public class Weapon
 	{
 		return weaponIndex switch
 		{
-			116 => 0, 
-			118 => 1, 
-			117 => 2, 
-			122 => 3, 
-			123 => 4, 
-			124 => 5, 
-			125 => 6, 
-			126 => 7, 
-			127 => 8, 
+			123 => 0, 
+			125 => 1, 
+			124 => 2, 
+			129 => 3, 
+			130 => 4, 
+			131 => 5, 
+			132 => 6, 
+			133 => 7, 
+			134 => 8, 
 			_ => 0, 
 		};
 	}
@@ -369,7 +383,7 @@ public class Weapon
 		}
 		if (player.character.ownedByLocalPlayer)
 		{
-			float ammoUsage = ((player.character.isInvisibleBS.getValue() && chargeLevel != 3) ? 4f : ((this is FireWave) ? ((chargeLevel == 3) ? 8f : ((!(player.character.chargeTime < 1f)) ? (Global.spf * 20f) : (Global.spf * 10f))) : ((this is BubbleSplash) ? ((chargeLevel == 3) ? 8f : ((!(player.character.chargeTime < 0.75f)) ? (Global.spf * 30f) : (Global.spf * 15f))) : ((!(this is Buster)) ? getAmmoUsage(chargeLevel) : ((!player.character.isHyperX) ? 0f : ((float)(chargeLevel * 2)))))));
+			float ammoUsage = ((player.character.isInvisibleBS.getValue() && chargeLevel != 3) ? 4f : ((this is FireWave) ? ((chargeLevel == 3) ? 8f : ((!(player.character.chargeTime < 1f)) ? (Global.spf * 20f) : (Global.spf * 10f))) : ((this is BubbleSplash) ? ((chargeLevel == 3) ? 8f : ((!(player.character.chargeTime < 0.75f)) ? (Global.spf * 30f) : (Global.spf * 15f))) : ((!(this is Buster buster)) ? getAmmoUsage(chargeLevel) : ((!buster.isUnpoBuster) ? 0f : 8f)))));
 			addAmmo(0f - ammoUsage, player);
 		}
 	}

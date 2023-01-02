@@ -20,7 +20,7 @@ public class FlamethrowerState : CharState
 		{
 			if (!character.tryUseVileAmmo(2f))
 			{
-				character.changeState(new Fall(), forceChange: true);
+				character.changeToIdleOrFall();
 				return;
 			}
 			shootTime = 0f;
@@ -29,7 +29,7 @@ public class FlamethrowerState : CharState
 		}
 		if (character.loopCount > 4 || base.player.input.isPressed("special1", base.player))
 		{
-			character.changeState(new Fall(), forceChange: true);
+			character.changeToIdleOrFall();
 		}
 	}
 

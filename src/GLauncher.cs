@@ -8,7 +8,7 @@ public class GLauncher : AxlWeapon
 		: base(altFire)
 	{
 		shootSounds = new List<string> { "grenadeShoot", "grenadeShoot", "grenadeShoot", "rocketShoot" };
-		index = 117;
+		index = 124;
 		weaponBarBaseIndex = 29;
 		weaponBarIndex = weaponBarBaseIndex;
 		weaponSlotIndex = 29;

@@ -4,7 +4,7 @@ public class ViralSigmaTackleWeapon : Weapon
 {
 	public ViralSigmaTackleWeapon(Player player)
 	{
-		index = 174;
+		index = 181;
 		damager = new Damager(player, 6f, 26, 1f);
 		killFeedIndex = 136;
 	}

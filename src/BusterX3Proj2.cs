@@ -15,7 +15,7 @@ public class BusterX3Proj2 : Projectile
 		this.type = type;
 		reflectable = true;
 		maxTime = 0.675f;
-		projId = 4;
+		projId = 5;
 		if (type == 0)
 		{
 			vel = new Point(-200 * xDir, -100f);

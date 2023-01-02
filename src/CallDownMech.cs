@@ -23,7 +23,7 @@ public class CallDownMech : CharState
 		}
 		else if (!(rideArmor.rideArmorState is RACalldown))
 		{
-			if (MathF.Abs(character.pos.x - rideArmor.pos.x) < 10f)
+			if (!character.isVileMK5 && MathF.Abs(character.pos.x - rideArmor.pos.x) < 10f)
 			{
 				rideArmor.putCharInRideArmor(character);
 			}

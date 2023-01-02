@@ -4,8 +4,6 @@ public class UPGrabbed : CharState
 {
 	public const float maxGrabTime = 4f;
 
-	public float grabTime = 4f;
-
 	public Character grabber;
 
 	public long savedZIndex;

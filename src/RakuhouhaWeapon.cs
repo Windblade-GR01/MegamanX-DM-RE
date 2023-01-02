@@ -9,7 +9,7 @@ public class RakuhouhaWeapon : Weapon
 		damager = new Damager(player, 4f, 26, 0.5f);
 		ammo = 0f;
 		rateOfFire = 1f;
-		index = 71;
+		index = 73;
 		weaponBarBaseIndex = 27;
 		weaponBarIndex = 33;
 		killFeedIndex = 16;

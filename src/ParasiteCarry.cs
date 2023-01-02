@@ -75,8 +75,8 @@ public class ParasiteCarry : CharState
 		if (character.getCenterPos().distanceTo(otherChar.getCenterPos()) < 5f)
 		{
 			Damager parasiteDamager = character.parasiteDamager;
-			parasiteDamager.applyDamage(character, base.player.weapon is FrostShield, new ParasiticBomb(), otherChar, 52, 4f, 26);
-			parasiteDamager.applyDamage(otherChar, base.player.weapon is FrostShield, new ParasiticBomb(), character, 52, 4f, 26);
+			parasiteDamager.applyDamage(character, base.player.weapon is FrostShield, new ParasiticBomb(), otherChar, 53, 4f, 26);
+			parasiteDamager.applyDamage(otherChar, base.player.weapon is FrostShield, new ParasiticBomb(), character, 53, 4f, 26);
 			character.removeParasite(ejected: false, carried: true);
 		}
 		else if (moveAmount > maxMoveAmount)

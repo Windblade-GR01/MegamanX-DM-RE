@@ -8,7 +8,7 @@ public class SpeedBurnerProjGround : Projectile
 		maxTime = 0.4f;
 		destroyOnHit = true;
 		base.frameIndex = Helpers.randomRange(0, 2);
-		projId = 44;
+		projId = 45;
 		if (rpc)
 		{
 			rpcCreate(pos, player, netProjId, xDir);

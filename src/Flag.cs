@@ -26,6 +26,8 @@ public class Flag : Actor
 
 	public List<UpdraftParticle> particles = new List<UpdraftParticle>();
 
+	public float pickupCooldown;
+
 	public Flag(int alliance, Point pos, ushort? netId, bool ownedByLocalPlayer)
 		: base((alliance == 0) ? "blue_flag" : "red_flag", pos, netId, ownedByLocalPlayer, dontAddToLevel: false)
 	{
@@ -53,6 +55,7 @@ public class Flag : Actor
 	public override void update()
 	{
 		base.update();
+		Helpers.decrementTime(ref pickupCooldown);
 		if (!ownedByLocalPlayer)
 		{
 			return;
@@ -129,9 +132,9 @@ public class Flag : Actor
 			return Global.level.killY - 175f;
 		}
 		List<CollideData> hitKillZones = Global.level.getTriggerList(this, 0f, 0f, null, typeof(KillZone));
-		if (hitKillZones.Count > 0 && hitKillZones[0].collider != null && hitKillZones[0].gameObject is KillZone kz && kz.killInvuln)
+		if (hitKillZones.Count > 0 && hitKillZones[0].otherCollider != null && hitKillZones[0].gameObject is KillZone kz && kz.killInvuln)
 		{
-			return hitKillZones[0].collider.shape.minY - 175f;
+			return hitKillZones[0].otherCollider.shape.minY - 175f;
 		}
 		return null;
 	}
@@ -151,7 +154,12 @@ public class Flag : Actor
 	public override void onCollision(CollideData other)
 	{
 		base.onCollision(other);
-		if (ownedByLocalPlayer)
+		if (!ownedByLocalPlayer)
+		{
+			return;
+		}
+		Collider otherCollider = other.otherCollider;
+		if ((otherCollider == null || otherCollider.flag != 0) && !(pickupCooldown > 0f))
 		{
 			Character chr = other.gameObject as Character;
 			if ((this.chr == null || canTakeFlag(chr, this.chr)) && chr != null && chr.player.alliance != alliance && chr.canPickupFlag())
@@ -199,6 +207,10 @@ public class Flag : Actor
 			Global.level.gameMode.addKillFeedEntry(new KillFeedEntry(team + "flag returned", alliance), sendRpc: true);
 		}
 		useGravity = true;
+		if (chr != null)
+		{
+			chr.flag = null;
+		}
 		chr = null;
 		pos = pedestalPos.clone();
 	}

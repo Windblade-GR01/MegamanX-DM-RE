@@ -5,7 +5,7 @@ public class RollingShieldProj : Projectile
 	public RollingShieldProj(Weapon weapon, Point pos, int xDir, Player player, ushort netProjId)
 		: base(weapon, pos, xDir, 200f, 2f, player, "rolling_shield", 0, 0f, netProjId, player.ownedByLocalPlayer)
 	{
-		projId = 12;
+		projId = 13;
 		fadeSprite = "explosion";
 		fadeSound = "explosion";
 		useGravity = true;

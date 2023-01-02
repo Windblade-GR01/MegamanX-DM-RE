@@ -4,8 +4,6 @@ public class WSpongeHangSeedThrowState : MaverickState
 {
 	private WSpongeUpChainProj proj;
 
-	private bool once;
-
 	private string shootControl;
 
 	private int framesShootHeld;
@@ -55,6 +53,8 @@ public class WSpongeHangSeedThrowState : MaverickState
 				vel.y /= 0.75f;
 			}
 			new WSpongeSeedProj(maverick.weapon, maverick.getFirstPOIOrDefault(), maverick.xDir, vel, base.player, base.player.getNextActorNetId(), rpc: true);
+			new WSpongeSeedProj(maverick.weapon, maverick.getFirstPOIOrDefault(), maverick.xDir, vel.addxy(-50f, 0f), base.player, base.player.getNextActorNetId(), rpc: true);
+			new WSpongeSeedProj(maverick.weapon, maverick.getFirstPOIOrDefault(), maverick.xDir, vel.addxy(50f, 0f), base.player, base.player.getNextActorNetId(), rpc: true);
 		}
 		if (maverick.isAnimOver())
 		{

@@ -7,7 +7,7 @@ public class MorphMPowderProj : Projectile
 	public MorphMPowderProj(Weapon weapon, Point pos, int xDir, Player player, ushort netProjId, bool rpc = false)
 		: base(weapon, pos, xDir, 0f, 1f, player, "morphm_sparkles", 0, 0f, netProjId, player.ownedByLocalPlayer)
 	{
-		projId = 296;
+		projId = 314;
 		maxTime = 1f;
 		vel = new Point(0f, 100f);
 		healAmount = 1;

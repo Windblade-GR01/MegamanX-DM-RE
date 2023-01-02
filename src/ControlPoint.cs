@@ -56,7 +56,6 @@ public class ControlPoint : Actor
 		this.num = num;
 		this.isHill = isHill;
 		useGravity = false;
-		base.collider.wallOnly = true;
 		setzIndex(-2000002L);
 		this.maxCaptureTime = maxCaptureTime;
 		sprite.frameSpeed = 0f;
@@ -320,7 +319,8 @@ public class ControlPoint : Actor
 	public override void onCollision(CollideData other)
 	{
 		base.onCollision(other);
-		if (ownedByLocalPlayer && !captured && !locked && other.gameObject is Character chr)
+		Collider otherCollider = other.otherCollider;
+		if ((otherCollider == null || otherCollider.flag != 0) && ownedByLocalPlayer && !captured && !locked && other.gameObject is Character chr)
 		{
 			chrsOnPoint.Add(chr);
 		}

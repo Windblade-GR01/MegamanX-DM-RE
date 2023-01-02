@@ -9,7 +9,7 @@ public class ParasiticBombProj : Projectile
 	{
 		base.weapon = weapon;
 		maxTime = 0.6f;
-		projId = 51;
+		projId = 52;
 		destroyOnHit = true;
 		shouldShieldBlock = true;
 		if (rpc)

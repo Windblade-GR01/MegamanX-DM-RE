@@ -4,8 +4,6 @@ public class WheelGBiteState : MaverickState
 {
 	private int state;
 
-	private bool once;
-
 	public WheelGBiteState()
 		: base("eat_start", "")
 	{
@@ -14,6 +12,27 @@ public class WheelGBiteState : MaverickState
 	public override void update()
 	{
 		base.update();
+		if (state == 0)
+		{
+			if (base.input.isHeld("shoot", base.player) && maverick.frameIndex == 4)
+			{
+				state = 1;
+			}
+		}
+		else if (state == 1)
+		{
+			if (base.input.isHeld("shoot", base.player))
+			{
+				maverick.frameIndex = 4;
+				maverick.frameSpeed = 0f;
+				maverick.turnToInput(base.input, base.player);
+			}
+			else
+			{
+				state = 2;
+				maverick.frameSpeed = 1f;
+			}
+		}
 		if (maverick.frameIndex == 6 && !once)
 		{
 			maverick.playSound("wheelgBite", forcePlay: false, sendRpc: true);

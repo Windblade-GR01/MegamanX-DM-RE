@@ -11,7 +11,7 @@ public class DoubleBullet : AxlWeapon
 		flashSprite = "axl_pistol_flash";
 		chargedFlashSprite = "axl_pistol_flash_charged";
 		shootSounds = new List<string> { "axlBullet", "axlBullet", "axlBullet", "axlBulletCharged" };
-		index = 119;
+		index = 126;
 		weaponBarBaseIndex = 31;
 		weaponBarIndex = 28;
 		weaponSlotIndex = 35;
@@ -19,6 +19,7 @@ public class DoubleBullet : AxlWeapon
 		altFireCooldown = 0.225f;
 		rateOfFire = 0.1f;
 		displayName = "Double Bullets";
+		type = 4;
 	}
 
 	public override float getAmmoUsage(int chargeLevel)

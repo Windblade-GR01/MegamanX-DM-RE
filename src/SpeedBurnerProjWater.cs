@@ -14,7 +14,7 @@ public class SpeedBurnerProjWater : Projectile
 		: base(weapon, pos, xDir, 275f, 1f, player, "speedburner_underwater", 0, 0f, netProjId, player.ownedByLocalPlayer)
 	{
 		maxTime = 0.6f;
-		projId = 43;
+		projId = 44;
 		initY = pos.y;
 		if (type == 1)
 		{

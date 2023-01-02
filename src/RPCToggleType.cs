@@ -17,7 +17,8 @@ public enum RPCToggleType
 	UnstockSaber,
 	SetBlackZero,
 	SetWhiteAxl,
-	ReviveVile,
+	ReviveVileTo2,
+	ReviveVileTo5,
 	ReviveX,
 	StartRev,
 	StopRev

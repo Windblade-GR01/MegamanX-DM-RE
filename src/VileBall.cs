@@ -10,23 +10,30 @@ public class VileBall : Weapon
 	public VileBall(VileBallType vileBallType)
 	{
 		rateOfFire = 1f;
-		index = 109;
+		index = 115;
 		weaponBarBaseIndex = 27;
 		weaponBarIndex = weaponBarBaseIndex;
 		killFeedIndex = 15;
 		type = (int)vileBallType;
 		switch (vileBallType)
 		{
+		case VileBallType.None:
+			displayName = "None";
+			description = new string[1] { "Do not equip a Ball." };
+			killFeedIndex = 126;
+			break;
 		case VileBallType.AirBombs:
 			displayName = "Air Bombs";
 			vileAmmoUsage = 8f;
 			description = new string[2] { "Three energy bombs split into two", "upon contact with the ground." };
+			vileWeight = 2;
 			break;
 		case VileBallType.StunBalls:
 			displayName = "Stun Balls";
 			vileAmmoUsage = 5f;
 			description = new string[2] { "Unleash a fan of energy balls", "that stun enemies in their tracks." };
 			killFeedIndex = 55;
+			vileWeight = 4;
 			break;
 		case VileBallType.PeaceOutRoller:
 			displayName = "Peace Out Roller";
@@ -34,6 +41,7 @@ public class VileBall : Weapon
 			rateOfFire = 1.25f;
 			description = new string[2] { "This electric ball splits into two upon", "upon contact with the ground." };
 			killFeedIndex = 80;
+			vileWeight = 6;
 			break;
 		}
 	}

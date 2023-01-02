@@ -19,7 +19,7 @@ public class SpinningBladeProjCharged : Projectile
 	public SpinningBladeProjCharged(Weapon weapon, Point pos, int xDir, Player player, ushort netProjId, bool rpc = false)
 		: base(weapon, pos, xDir, 250f, 2f, player, "spinningblade_charged", 26, 0.5f, netProjId, player.ownedByLocalPlayer)
 	{
-		projId = 60;
+		projId = 61;
 		shouldShieldBlock = false;
 		destroyOnHit = false;
 		character = player.character;

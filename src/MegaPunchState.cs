@@ -2,8 +2,6 @@ namespace MMXOnline;
 
 public class MegaPunchState : CharState
 {
-	private bool once;
-
 	private bool isAlt;
 
 	public MegaPunchState(bool isAlt)

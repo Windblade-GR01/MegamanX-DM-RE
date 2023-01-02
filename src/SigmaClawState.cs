@@ -2,15 +2,11 @@ namespace MMXOnline;
 
 public class SigmaClawState : CharState
 {
-	private bool once;
-
 	private CharState prevCharState;
 
 	private float slideVel;
 
 	private bool isAir;
-
-	private bool shootHeldContinuously = true;
 
 	public SigmaClawState(CharState prevCharState, bool isAir)
 		: base(prevCharState.attackSprite, "", "", "")

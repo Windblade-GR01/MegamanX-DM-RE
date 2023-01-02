@@ -18,7 +18,7 @@ public class WindCutterProj : Projectile
 		maxTime = 1f;
 		vel.x = bulletDir.x * speed;
 		vel.y = bulletDir.y * speed;
-		projId = 193;
+		projId = 211;
 		updateAngle();
 		destroyOnHit = true;
 		int startXDir = MathF.Sign(bulletDir.x);
@@ -62,10 +62,10 @@ public class WindCutterProj : Projectile
 		}
 		if (target != null)
 		{
-			Point dTo = pos.directionTo(target.colliderCenterPos).normalize();
+			Point dTo = pos.directionTo(target.getCenterPos()).normalize();
 			float destAngle = MathF.Atan2(dTo.y, dTo.x) * 180f / (float)Math.PI;
 			destAngle = Helpers.to360(destAngle);
-			float distFactor = pos.distanceTo(target.colliderCenterPos) / 100f;
+			float distFactor = pos.distanceTo(target.getCenterPos()) / 100f;
 			if (MathF.Abs(base.angle.Value - destAngle) > 5f)
 			{
 				base.angle = Helpers.moveAngle(base.angle.Value, destAngle, Global.spf * 400f * distFactor);

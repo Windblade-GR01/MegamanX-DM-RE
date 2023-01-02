@@ -4,7 +4,7 @@ public class GenericMeleeProj : Projectile
 {
 	public Actor owningActor;
 
-	public GenericMeleeProj(Weapon weapon, Point pos, ProjIds projId, Player player, float? damage = null, int? flinch = null, float? hitCooldown = null, Actor owningActor = null)
+	public GenericMeleeProj(Weapon weapon, Point pos, ProjIds projId, Player player, float? damage = null, int? flinch = null, float? hitCooldown = null, Actor owningActor = null, bool isShield = false, bool isDeflectShield = false, bool isReflectShield = false)
 		: base(weapon, pos, 1, 0f, 2f, player, "empty", 0, 0.25f, null, player.ownedByLocalPlayer)
 	{
 		destroyOnHit = false;
@@ -14,8 +14,15 @@ public class GenericMeleeProj : Projectile
 		damager.damage = damage ?? weapon.damager.damage;
 		damager.flinch = flinch ?? weapon.damager.flinch;
 		damager.hitCooldown = hitCooldown ?? weapon.damager.hitCooldown;
+		if (damager.hitCooldown == 0f)
+		{
+			damager.hitCooldown = 0.5f;
+		}
 		this.owningActor = owningActor;
 		xDir = owningActor?.xDir ?? player.character?.xDir ?? 1;
+		base.isShield = isShield;
+		base.isDeflectShield = isDeflectShield;
+		base.isReflectShield = isReflectShield;
 	}
 
 	public override void update()
@@ -23,232 +30,121 @@ public class GenericMeleeProj : Projectile
 		base.update();
 	}
 
+	public void charGrabCode(CommandGrabScenario scenario, Character grabber, IDamagable damagable, CharState grabState, CharState grabbedState)
+	{
+		if (grabber == null || !(damagable is Character grabbedChar) || !grabbedChar.canBeGrabbed())
+		{
+			return;
+		}
+		if (!base.owner.isDefenderFavored)
+		{
+			if (ownedByLocalPlayer && !Helpers.isOfClass(grabber.charState, grabState.GetType()))
+			{
+				base.owner.character.changeState(grabState, forceChange: true);
+				if (Global.isOffline)
+				{
+					grabbedChar.changeState(grabbedState, forceChange: true);
+				}
+				else
+				{
+					RPC.commandGrabPlayer.sendRpc(grabber.netId, grabbedChar.netId, scenario, isDefenderFavored: false);
+				}
+			}
+		}
+		else if (grabbedChar.ownedByLocalPlayer && !Helpers.isOfClass(grabbedChar.charState, grabbedState.GetType()))
+		{
+			grabbedChar.changeState(grabbedState);
+			if (Helpers.isOfClass(grabbedChar.charState, grabbedState.GetType()))
+			{
+				RPC.commandGrabPlayer.sendRpc(grabber.netId, grabbedChar.netId, scenario, isDefenderFavored: true);
+			}
+		}
+	}
+
+	public void maverickGrabCode(CommandGrabScenario scenario, Maverick grabber, IDamagable damagable, CharState grabbedState)
+	{
+		if (!(damagable is Character chr) || !chr.canBeGrabbed())
+		{
+			return;
+		}
+		if (!base.owner.isDefenderFavored)
+		{
+			if (ownedByLocalPlayer && grabber.state.trySetGrabVictim(chr))
+			{
+				if (Global.isOffline)
+				{
+					chr.changeState(grabbedState, forceChange: true);
+				}
+				else
+				{
+					RPC.commandGrabPlayer.sendRpc(grabber.netId, chr.netId, scenario, isDefenderFavored: false);
+				}
+			}
+		}
+		else if (chr.ownedByLocalPlayer && !Helpers.isOfClass(chr.charState, grabbedState.GetType()))
+		{
+			chr.changeState(grabbedState);
+			if (Helpers.isOfClass(chr.charState, grabbedState.GetType()))
+			{
+				RPC.commandGrabPlayer.sendRpc(grabber.netId, chr.netId, scenario, isDefenderFavored: true);
+			}
+		}
+	}
+
 	public override void onHitDamagable(IDamagable damagable)
 	{
 		base.onHitDamagable(damagable);
-		Character grabber = base.owner.character;
-		if (projId == 103)
+		if (projId == 112 && base.owner.character?.charState is Hyouretsuzan hyouretsuzanState)
 		{
-			if (base.owner.character?.charState is Hyouretsuzan hyouretsuzanState)
-			{
-				hyouretsuzanState.quakeBlazerExplode(hitGround: false);
-			}
+			hyouretsuzanState.quakeBlazerExplode(hitGround: false);
 		}
-		else if (projId == 80)
+		Character grabberChar = base.owner.character;
+		Character grabbedChar = damagable as Character;
+		if (projId == 84)
 		{
-			if (grabber == null || !(damagable is Character upGrabbedChar) || upGrabbedChar.grabInvulnTime != 0f)
-			{
-				return;
-			}
-			if (!base.owner.isDefenderFavored)
-			{
-				if (ownedByLocalPlayer && !(grabber.charState is XUPGrabState))
-				{
-					grabber.changeState(new XUPGrabState(upGrabbedChar), forceChange: true);
-					if (Global.isOffline)
-					{
-						upGrabbedChar.changeState(new UPGrabbed(grabber), forceChange: true);
-					}
-					else
-					{
-						RPC.commandGrabPlayer.sendRpc(grabber.netId, upGrabbedChar.netId, CommandGrabScenario.UPGrab, isDefenderFavored: false);
-					}
-				}
-			}
-			else if (upGrabbedChar.ownedByLocalPlayer && !(upGrabbedChar.charState is UPGrabbed))
-			{
-				upGrabbedChar.changeState(new UPGrabbed(grabber));
-				if (upGrabbedChar.charState is UPGrabbed)
-				{
-					RPC.commandGrabPlayer.sendRpc(grabber.netId, upGrabbedChar.netId, CommandGrabScenario.UPGrab, isDefenderFavored: true);
-				}
-			}
+			charGrabCode(CommandGrabScenario.UPGrab, grabberChar, damagable, new XUPGrabState(grabbedChar), new UPGrabbed(grabberChar));
 		}
-		else if (projId == 165)
+		else if (projId == 182)
 		{
-			if (grabber == null || !(damagable is Character mk2GrabbedChar) || mk2GrabbedChar.grabInvulnTime != 0f || mk2GrabbedChar.isCCImmuneHyperMode())
-			{
-				return;
-			}
-			if (!base.owner.isDefenderFavored)
-			{
-				if (ownedByLocalPlayer && !(grabber.charState is VileMK2GrabState))
-				{
-					base.owner.character.changeState(new VileMK2GrabState(mk2GrabbedChar), forceChange: true);
-					if (Global.isOffline)
-					{
-						mk2GrabbedChar.changeState(new Grabbed(grabber), forceChange: true);
-					}
-					else
-					{
-						RPC.commandGrabPlayer.sendRpc(grabber.netId, mk2GrabbedChar.netId, CommandGrabScenario.MK2Grab, isDefenderFavored: false);
-					}
-				}
-			}
-			else if (mk2GrabbedChar.ownedByLocalPlayer && !(mk2GrabbedChar.charState is Grabbed))
-			{
-				mk2GrabbedChar.changeState(new Grabbed(grabber));
-				if (mk2GrabbedChar.charState is Grabbed)
-				{
-					RPC.commandGrabPlayer.sendRpc(grabber.netId, mk2GrabbedChar.netId, CommandGrabScenario.MK2Grab, isDefenderFavored: true);
-				}
-			}
+			charGrabCode(CommandGrabScenario.MK2Grab, grabberChar, damagable, new VileMK2GrabState(grabbedChar), new VileMK2Grabbed(grabberChar));
 		}
-		else if (projId == 236)
+		else if (projId == 254 && owningActor is LaunchOctopus lo)
 		{
-			if (!(owningActor is LaunchOctopus launcho) || !(damagable is Character chr5) || chr5.grabInvulnTime != 0f || chr5.isCCImmuneHyperMode())
-			{
-				return;
-			}
-			if (!base.owner.isDefenderFavored)
-			{
-				if (ownedByLocalPlayer && !(launcho.state is LaunchODrainState))
-				{
-					launcho.changeState(new LaunchODrainState(chr5));
-					if (Global.isOffline)
-					{
-						chr5.changeState(new WhirlpoolGrabbed(launcho), forceChange: true);
-					}
-					else
-					{
-						RPC.commandGrabPlayer.sendRpc(launcho.netId, chr5.netId, CommandGrabScenario.WhirlpoolGrab, isDefenderFavored: false);
-					}
-				}
-			}
-			else if (chr5.ownedByLocalPlayer && !(chr5.charState is WhirlpoolGrabbed))
-			{
-				chr5.changeState(new WhirlpoolGrabbed(launcho));
-				if (chr5.charState is WhirlpoolGrabbed)
-				{
-					RPC.commandGrabPlayer.sendRpc(launcho.netId, chr5.netId, CommandGrabScenario.WhirlpoolGrab, isDefenderFavored: true);
-				}
-			}
+			maverickGrabCode(CommandGrabScenario.WhirlpoolGrab, lo, damagable, new WhirlpoolGrabbed(lo));
 		}
-		else if (projId == 238)
+		else if (projId == 311 && owningActor is FlameStag fs)
 		{
-			if (!(owningActor is BoomerKuwanger bk) || !(damagable is Character chr4) || chr4.grabInvulnTime != 0f || chr4.charState is DeadLiftGrabbed || chr4.isCCImmuneHyperMode())
-			{
-				return;
-			}
-			if (!base.owner.isDefenderFavored)
-			{
-				if (ownedByLocalPlayer && bk.state is BoomerKDeadLiftState deadliftState)
-				{
-					deadliftState.grabbedChar = chr4;
-					if (Global.isOffline)
-					{
-						chr4.changeState(new DeadLiftGrabbed(bk), forceChange: true);
-					}
-					else
-					{
-						RPC.commandGrabPlayer.sendRpc(bk.netId, chr4.netId, CommandGrabScenario.DeadLiftGrab, isDefenderFavored: false);
-					}
-				}
-			}
-			else if (chr4.ownedByLocalPlayer && !(chr4.charState is DeadLiftGrabbed))
-			{
-				chr4.changeState(new DeadLiftGrabbed(bk));
-				if (chr4.charState is DeadLiftGrabbed)
-				{
-					RPC.commandGrabPlayer.sendRpc(bk.netId, chr4.netId, CommandGrabScenario.DeadLiftGrab, isDefenderFavored: true);
-				}
-			}
+			maverickGrabCode(CommandGrabScenario.FStagGrab, fs, damagable, new FStagGrabbed(fs));
 		}
-		else if (projId == 293)
+		else if (projId == 299 && owningActor is WheelGator wg)
 		{
-			if (!(owningActor is FlameStag fs) || !(damagable is Character chr3) || chr3.grabInvulnTime != 0f || chr3.charState is FStagGrabbed || chr3.isCCImmuneHyperMode())
-			{
-				return;
-			}
-			if (!base.owner.isDefenderFavored)
-			{
-				if (ownedByLocalPlayer && fs.state is FStagGrabState grabState2)
-				{
-					grabState2.victim = chr3;
-					if (Global.isOffline)
-					{
-						chr3.changeState(new FStagGrabbed(fs), forceChange: true);
-					}
-					else
-					{
-						RPC.commandGrabPlayer.sendRpc(fs.netId, chr3.netId, CommandGrabScenario.FStagGrab, isDefenderFavored: false);
-					}
-				}
-			}
-			else if (chr3.ownedByLocalPlayer && !(chr3.charState is FStagGrabbed))
-			{
-				chr3.changeState(new FStagGrabbed(fs));
-				if (chr3.charState is FStagGrabbed)
-				{
-					RPC.commandGrabPlayer.sendRpc(fs.netId, chr3.netId, CommandGrabScenario.FStagGrab, isDefenderFavored: true);
-				}
-			}
+			maverickGrabCode(CommandGrabScenario.WheelGGrab, wg, damagable, new WheelGGrabbed(wg));
 		}
-		else if (projId == 281)
+		else if (projId == 323 && owningActor is MagnaCentipede ms)
 		{
-			if (!(owningActor is WheelGator wg) || !(damagable is Character chr2) || chr2.grabInvulnTime != 0f || chr2.charState is WheelGGrabbed || chr2.isCCImmuneHyperMode())
-			{
-				return;
-			}
-			if (!base.owner.isDefenderFavored)
-			{
-				if (ownedByLocalPlayer && wg.state is WheelGUpBiteState grabState)
-				{
-					grabState.setGrabbedChar(chr2);
-					if (Global.isOffline)
-					{
-						chr2.changeState(new WheelGGrabbed(wg), forceChange: true);
-					}
-					else
-					{
-						RPC.commandGrabPlayer.sendRpc(wg.netId, chr2.netId, CommandGrabScenario.WheelGGrab, isDefenderFavored: false);
-					}
-				}
-			}
-			else if (chr2.ownedByLocalPlayer && !(chr2.charState is WheelGGrabbed))
-			{
-				chr2.changeState(new WheelGGrabbed(wg));
-				if (chr2.charState is WheelGGrabbed)
-				{
-					RPC.commandGrabPlayer.sendRpc(wg.netId, chr2.netId, CommandGrabScenario.WheelGGrab, isDefenderFavored: true);
-				}
-			}
+			maverickGrabCode(CommandGrabScenario.MagnaCGrab, ms, damagable, new MagnaCDrainGrabbed(ms));
 		}
-		else
+		else if (projId == 256 && owningActor is BoomerKuwanger bk)
 		{
-			if (projId != 305 || !(owningActor is MagnaCentipede magnac) || !(damagable is Character chr) || chr.grabInvulnTime != 0f || chr.isCCImmuneHyperMode())
-			{
-				return;
-			}
-			if (!base.owner.isDefenderFavored)
-			{
-				if (ownedByLocalPlayer && !(magnac.state is MagnaCDrainState))
-				{
-					magnac.changeState(new MagnaCDrainState(chr));
-					if (Global.isOffline)
-					{
-						chr.changeState(new MagnaCDrainGrabbed(magnac), forceChange: true);
-					}
-					else
-					{
-						RPC.commandGrabPlayer.sendRpc(magnac.netId, chr.netId, CommandGrabScenario.MagnaCGrab, isDefenderFavored: false);
-					}
-				}
-			}
-			else if (chr.ownedByLocalPlayer && !(chr.charState is MagnaCDrainGrabbed))
-			{
-				chr.changeState(new MagnaCDrainGrabbed(magnac));
-				if (chr.charState is MagnaCDrainGrabbed)
-				{
-					RPC.commandGrabPlayer.sendRpc(magnac.netId, chr.netId, CommandGrabScenario.MagnaCGrab, isDefenderFavored: true);
-				}
-			}
+			maverickGrabCode(CommandGrabScenario.DeadLiftGrab, bk, damagable, new DeadLiftGrabbed(bk));
+		}
+		else if (projId == 371 && owningActor is GravityBeetle gb)
+		{
+			maverickGrabCode(CommandGrabScenario.BeetleLiftGrab, gb, damagable, new BeetleGrabbedState(gb));
+		}
+		else if (projId == 360 && owningActor is CrushCrawfish cc)
+		{
+			maverickGrabCode(CommandGrabScenario.CrushCGrab, cc, damagable, new CrushCGrabbed(cc));
+		}
+		else if (projId == 338 && owningActor is BlizzardBuffalo bb)
+		{
+			maverickGrabCode(CommandGrabScenario.BBuffaloGrab, bb, damagable, new BBuffaloDragged(bb));
 		}
 	}
 
 	public override DamagerMessage onDamage(IDamagable damagable, Player attacker)
 	{
-		if (isZSaber() || projId == 82 || projId == 78)
+		if (isZSaber() || projId == 90 || projId == 81)
 		{
 			Point hitPoint = (damagable as Actor).getCenterPos();
 			Collider hitbox = getGlobalCollider();
@@ -264,7 +160,7 @@ public class GenericMeleeProj : Projectile
 					hitPoint = new Point((hitboxCenter.x + hitCenter.x) * 0.5f, (hitboxCenter.y + hitCenter.y) * 0.5f);
 				}
 			}
-			string swordSparkSprite = ((projId == 86) ? "sword_sparks_horizontal" : "sword_sparks_angled");
+			string swordSparkSprite = ((projId == 94) ? "sword_sparks_horizontal" : "sword_sparks_angled");
 			new Anim(hitPoint, swordSparkSprite, 1, Global.level.mainPlayer.getNextActorNetId(), destroyOnEnd: true, sendRpc: true);
 		}
 		return null;
@@ -272,19 +168,15 @@ public class GenericMeleeProj : Projectile
 
 	public bool isZSaber()
 	{
-		if (projId != 85 && projId != 87 && projId != 90 && projId != 89 && projId != 88 && projId != 91 && projId != 92)
+		if (projId != 93 && projId != 95 && projId != 99 && projId != 98 && projId != 97 && projId != 100 && projId != 101)
 		{
-			return projId == 93;
+			return projId == 102;
 		}
 		return true;
 	}
 
-	public void feedWheelGator(float damage)
+	public override void onDestroy()
 	{
-		if (projId == 280 && owningActor is WheelGator wg && ownedByLocalPlayer)
-		{
-			wg.damageEaten = damage;
-			wg.changeState(new WheelGEatState());
-		}
+		base.onDestroy();
 	}
 }

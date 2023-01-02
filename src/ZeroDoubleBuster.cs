@@ -26,17 +26,18 @@ public class ZeroDoubleBuster : CharState
 				character.isDashing = true;
 			}
 		}
+		int type = (base.player.isZBusterZero() ? 1 : 0);
 		if (!fired1 && character.frameIndex == 3)
 		{
 			fired1 = true;
 			character.playSound("buster4", forcePlay: false, sendRpc: true);
-			new ZBuster4Proj(base.player.zeroBusterWeapon, character.getShootPos(), character.getShootXDir(), base.player, base.player.getNextActorNetId(), rpc: true);
+			new ZBuster4Proj(base.player.zeroBusterWeapon, character.getShootPos(), character.getShootXDir(), type, base.player, base.player.getNextActorNetId(), rpc: true);
 		}
 		if (!fired2 && character.frameIndex == 7)
 		{
 			fired2 = true;
 			character.playSound("buster4", forcePlay: false, sendRpc: true);
-			new ZBuster4Proj(base.player.zeroBusterWeapon, character.getShootPos(), character.getShootXDir(), base.player, base.player.getNextActorNetId(), rpc: true);
+			new ZBuster4Proj(base.player.zeroBusterWeapon, character.getShootPos(), character.getShootXDir(), type, base.player, base.player.getNextActorNetId(), rpc: true);
 		}
 		if (character.isAnimOver())
 		{

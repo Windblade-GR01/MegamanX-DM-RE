@@ -122,11 +122,11 @@ public class MatchOptionsMenu : IMainMenu
 				}
 			}, delegate(Point pos, int index)
 			{
-				float x11 = pos.x;
-				float y11 = pos.y;
-				Color? color11 = (canSuicide() ? Color.White : Helpers.Gray);
-				bool selected11 = selectY == index;
-				Helpers.drawTextStd(TCat.Option, "Suicide", x11, y11, Alignment.Left, outline: true, 24u, color11, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected11);
+				float x12 = pos.x;
+				float y12 = pos.y;
+				Color? color12 = (canSuicide() ? Color.White : Helpers.Gray);
+				bool selected12 = selectY == index;
+				Helpers.drawTextStd(TCat.Option, "Suicide", x12, y12, Alignment.Left, outline: true, 24u, color12, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected12);
 			}),
 			new MenuOption(90, 60 + 10 * lineNum++, delegate
 			{
@@ -140,11 +140,11 @@ public class MatchOptionsMenu : IMainMenu
 				}
 			}, delegate(Point pos, int index)
 			{
-				float x10 = pos.x;
-				float y10 = pos.y;
-				Color? color10 = (canChangeToTeam() ? Color.White : Helpers.Gray);
-				bool selected10 = selectY == index;
-				Helpers.drawTextStd(TCat.Option, "Change Team", x10, y10, Alignment.Left, outline: true, 24u, color10, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected10);
+				float x11 = pos.x;
+				float y11 = pos.y;
+				Color? color11 = (canChangeToTeam() ? Color.White : Helpers.Gray);
+				bool selected11 = selectY == index;
+				Helpers.drawTextStd(TCat.Option, "Change Team", x11, y11, Alignment.Left, outline: true, 24u, color11, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected11);
 			}),
 			new MenuOption(90, 60 + 10 * lineNum++, delegate
 			{
@@ -160,163 +160,12 @@ public class MatchOptionsMenu : IMainMenu
 			}, delegate(Point pos, int index)
 			{
 				Global.level.spectatablePlayers();
-				string textStr6 = (Global.level.mainPlayer.isSpectator ? "Stop spectating" : "Spectate");
-				float x9 = pos.x;
-				float y9 = pos.y;
-				Color? color9 = (canSpectate() ? Color.White : Helpers.Gray);
-				bool selected9 = selectY == index;
-				Helpers.drawTextStd(TCat.Option, textStr6, x9, y9, Alignment.Left, outline: true, 24u, color9, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected9);
-			}),
-			new MenuOption(90, 60 + 10 * lineNum++, delegate
-			{
-				if (Global.input.isPressedMenu("menuselectprimary"))
-				{
-					Menu.change(new ChatHistoryMenu(this));
-				}
-			}, delegate(Point pos, int index)
-			{
-				float x8 = pos.x;
-				float y8 = pos.y;
-				Color? color8 = Color.White;
-				bool selected8 = selectY == index;
-				Helpers.drawTextStd(TCat.Option, "Chat History", x8, y8, Alignment.Left, outline: true, 24u, color8, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected8);
-			}),
-			new MenuOption(90, 60 + 10 * lineNum++, delegate
-			{
-				if (Global.input.isPressedMenu("menuselectprimary"))
-				{
-					Global.level.gameMode.chatMenu.chatEnabled = !Global.level.gameMode.chatMenu.chatEnabled;
-				}
-			}, delegate(Point pos, int index)
-			{
-				string textStr5 = (Global.level.gameMode.chatMenu.chatEnabled ? "Disable Chat" : "Enable Chat");
-				float x7 = pos.x;
-				float y7 = pos.y;
-				Color? color7 = Color.White;
-				bool selected7 = selectY == index;
-				Helpers.drawTextStd(TCat.Option, textStr5, x7, y7, Alignment.Left, outline: true, 24u, color7, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected7);
-			}),
-			new MenuOption(90, 60 + 10 * lineNum++, delegate
-			{
-				if (playerToMute != null)
-				{
-					if (Global.input.isPressedMenu("menuleft"))
-					{
-						playerMuteIndex--;
-						if (playerMuteIndex < 0)
-						{
-							playerMuteIndex = players.Count - 1;
-						}
-					}
-					else if (Global.input.isPressedMenu("menuright"))
-					{
-						playerMuteIndex++;
-						if (playerMuteIndex >= players.Count)
-						{
-							playerMuteIndex = 0;
-						}
-					}
-					if (Global.input.isPressedMenu("menuselectprimary") && muteCooldown == 0f)
-					{
-						muteCooldown += Global.spf;
-						string text2 = " muted ";
-						if (!playerToMute.isMuted)
-						{
-							playerToMute.isMuted = true;
-						}
-						else
-						{
-							playerToMute.isMuted = false;
-							text2 = " unmuted ";
-						}
-						Global.level.gameMode.chatMenu.addChatEntry(new ChatEntry(Global.level.mainPlayer.name + text2 + playerToMute.name + ".", null, null, alwaysShow: true), sendRpc: true);
-					}
-				}
-			}, delegate(Point pos, int index)
-			{
-				string textStr4 = "Mute: " + getPlayerMuteMsg(playerToMute);
-				float x6 = pos.x;
-				float y6 = pos.y;
-				Color? color6 = Color.White;
-				bool selected6 = selectY == index;
-				Helpers.drawTextStd(TCat.Option, textStr4, x6, y6, Alignment.Left, outline: true, 24u, color6, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected6);
-			}),
-			new MenuOption(90, 60 + 10 * lineNum++, delegate
-			{
-				if (playerToReport != null)
-				{
-					if (Global.input.isPressedMenu("menuleft"))
-					{
-						playerReportIndex--;
-						if (playerReportIndex < 0)
-						{
-							playerReportIndex = playersIncludingSelf.Count - 1;
-						}
-					}
-					else if (Global.input.isPressedMenu("menuright"))
-					{
-						playerReportIndex++;
-						if (playerReportIndex >= playersIncludingSelf.Count)
-						{
-							playerReportIndex = 0;
-						}
-					}
-					if (Global.input.isPressedMenu("menuselectprimary"))
-					{
-						Menu.change(new ConfirmLeaveMenu(this, "Report player " + playerToReport.name + "?\nThis will generate a report_[name].txt\nfile in your game folder;\nreport it in the Discord server.", delegate
-						{
-							Global.serverClient?.rpc(RPC.reportPlayerRequest, playerToReport.name);
-							Menu.change(this);
-						}));
-					}
-				}
-			}, delegate(Point pos, int index)
-			{
-				string textStr3 = "Report: " + (playerToReport?.name ?? "(No players)");
-				float x5 = pos.x;
-				float y5 = pos.y;
-				Color? color5 = Color.White;
-				bool selected5 = selectY == index;
-				Helpers.drawTextStd(TCat.Option, textStr3, x5, y5, Alignment.Left, outline: true, 24u, color5, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected5);
-			}),
-			new MenuOption(90, 60 + 10 * lineNum++, delegate
-			{
-				if (playerToKick != null && canKick())
-				{
-					if (Global.input.isPressedMenu("menuleft"))
-					{
-						playerKickIndex--;
-						if (playerKickIndex < 0)
-						{
-							playerKickIndex = players.Count - 1;
-						}
-					}
-					else if (Global.input.isPressedMenu("menuright"))
-					{
-						playerKickIndex++;
-						if (playerKickIndex >= players.Count)
-						{
-							playerKickIndex = 0;
-						}
-					}
-					if (Global.input.isPressedMenu("menuselectprimary"))
-					{
-						Menu.change(new KickMenu(this, playerToKick));
-					}
-				}
-			}, delegate(Point pos, int index)
-			{
-				string text = "";
-				if (!KickMenu.hasDirectKickPower())
-				{
-					text = "Vote ";
-				}
-				string textStr2 = text + "Kick: " + (playerToKick?.name ?? "(No players)");
-				float x4 = pos.x;
-				float y4 = pos.y;
-				Color? color4 = (canKick() ? Color.White : Helpers.Gray);
-				bool selected4 = selectY == index;
-				Helpers.drawTextStd(TCat.Option, textStr2, x4, y4, Alignment.Left, outline: true, 24u, color4, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected4);
+				string textStr8 = (Global.level.mainPlayer.isSpectator ? "Stop spectating" : "Spectate");
+				float x10 = pos.x;
+				float y10 = pos.y;
+				Color? color10 = (canSpectate() ? Color.White : Helpers.Gray);
+				bool selected10 = selectY == index;
+				Helpers.drawTextStd(TCat.Option, textStr8, x10, y10, Alignment.Left, outline: true, 24u, color10, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected10);
 			}),
 			new MenuOption(90, 60 + 10 * lineNum++, delegate
 			{
@@ -326,11 +175,11 @@ public class MatchOptionsMenu : IMainMenu
 				}
 			}, delegate(Point pos, int index)
 			{
-				float x3 = pos.x;
-				float y3 = pos.y;
-				Color? color3 = (canAddBot() ? Color.White : Helpers.Gray);
-				bool selected3 = selectY == index;
-				Helpers.drawTextStd(TCat.Option, "Add Bot", x3, y3, Alignment.Left, outline: true, 24u, color3, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected3);
+				float x9 = pos.x;
+				float y9 = pos.y;
+				Color? color9 = (canAddBot() ? Color.White : Helpers.Gray);
+				bool selected9 = selectY == index;
+				Helpers.drawTextStd(TCat.Option, "Add Bot", x9, y9, Alignment.Left, outline: true, 24u, color9, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected9);
 			}),
 			new MenuOption(90, 60 + 10 * lineNum++, delegate
 			{
@@ -375,39 +224,266 @@ public class MatchOptionsMenu : IMainMenu
 				}
 			}, delegate(Point pos, int index)
 			{
-				string textStr = "Remove Bot: " + (botToRemove?.name ?? "(No bots)");
-				float x2 = pos.x;
-				float y2 = pos.y;
-				Color? color2 = (canRemoveBot() ? Color.White : Helpers.Gray);
-				bool selected2 = selectY == index;
-				Helpers.drawTextStd(TCat.Option, textStr, x2, y2, Alignment.Left, outline: true, 24u, color2, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected2);
+				string textStr7 = "Remove Bot: " + (botToRemove?.name ?? "(No bots)");
+				float x8 = pos.x;
+				float y8 = pos.y;
+				Color? color8 = (canRemoveBot() ? Color.White : Helpers.Gray);
+				bool selected8 = selectY == index;
+				Helpers.drawTextStd(TCat.Option, textStr7, x8, y8, Alignment.Left, outline: true, 24u, color8, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected8);
 			}),
 			new MenuOption(90, 60 + 10 * lineNum++, delegate
 			{
-				if (canEndMatch() && Global.input.isPressedMenu("menuselectprimary"))
+				if (Global.input.isPressedMenu("menuselectprimary"))
 				{
-					Menu.change(new ConfirmLeaveMenu(this, "End match: are you sure?", delegate
+					Menu.change(new ChatHistoryMenu(this));
+				}
+			}, delegate(Point pos, int index)
+			{
+				float x7 = pos.x;
+				float y7 = pos.y;
+				Color? color7 = Color.White;
+				bool selected7 = selectY == index;
+				Helpers.drawTextStd(TCat.Option, "Chat History", x7, y7, Alignment.Left, outline: true, 24u, color7, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected7);
+			}),
+			new MenuOption(90, 60 + 10 * lineNum++, delegate
+			{
+				if (Global.input.isPressedMenu("menuselectprimary"))
+				{
+					Global.level.gameMode.chatMenu.chatEnabled = !Global.level.gameMode.chatMenu.chatEnabled;
+				}
+			}, delegate(Point pos, int index)
+			{
+				string textStr6 = (Global.level.gameMode.chatMenu.chatEnabled ? "Disable Chat" : "Enable Chat");
+				float x6 = pos.x;
+				float y6 = pos.y;
+				Color? color6 = Color.White;
+				bool selected6 = selectY == index;
+				Helpers.drawTextStd(TCat.Option, textStr6, x6, y6, Alignment.Left, outline: true, 24u, color6, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected6);
+			}),
+			new MenuOption(90, 60 + 10 * lineNum++, delegate
+			{
+				if (playerToMute != null)
+				{
+					if (Global.input.isPressedMenu("menuleft"))
 					{
-						Global.level.gameMode.noContest = true;
+						playerMuteIndex--;
+						if (playerMuteIndex < 0)
+						{
+							playerMuteIndex = players.Count - 1;
+						}
+					}
+					else if (Global.input.isPressedMenu("menuright"))
+					{
+						playerMuteIndex++;
+						if (playerMuteIndex >= players.Count)
+						{
+							playerMuteIndex = 0;
+						}
+					}
+					if (Global.input.isPressedMenu("menuselectprimary") && muteCooldown == 0f)
+					{
+						muteCooldown += Global.spf;
+						string text2 = " muted ";
+						if (!playerToMute.isMuted)
+						{
+							playerToMute.isMuted = true;
+						}
+						else
+						{
+							playerToMute.isMuted = false;
+							text2 = " unmuted ";
+						}
+						Global.level.gameMode.chatMenu.addChatEntry(new ChatEntry(Global.level.mainPlayer.name + text2 + playerToMute.name + ".", null, null, alwaysShow: true));
+					}
+				}
+			}, delegate(Point pos, int index)
+			{
+				string textStr5 = "Mute: " + getPlayerMuteMsg(playerToMute);
+				float x5 = pos.x;
+				float y5 = pos.y;
+				Color? color5 = Color.White;
+				bool selected5 = selectY == index;
+				Helpers.drawTextStd(TCat.Option, textStr5, x5, y5, Alignment.Left, outline: true, 24u, color5, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected5);
+			}),
+			new MenuOption(90, 60 + 10 * lineNum++, delegate
+			{
+				if (playerToReport != null)
+				{
+					if (Global.input.isPressedMenu("menuleft"))
+					{
+						playerReportIndex--;
+						if (playerReportIndex < 0)
+						{
+							playerReportIndex = playersIncludingSelf.Count - 1;
+						}
+					}
+					else if (Global.input.isPressedMenu("menuright"))
+					{
+						playerReportIndex++;
+						if (playerReportIndex >= playersIncludingSelf.Count)
+						{
+							playerReportIndex = 0;
+						}
+					}
+					if (Global.input.isPressedMenu("menuselectprimary"))
+					{
+						Menu.change(new ConfirmLeaveMenu(this, "Report player " + playerToReport.name + "?\nThis will generate a report_[name].txt\nfile in your game folder;\nreport it in the Discord server.", delegate
+						{
+							Global.serverClient?.rpc(RPC.reportPlayerRequest, playerToReport.name);
+							Menu.change(this);
+						}));
+					}
+				}
+			}, delegate(Point pos, int index)
+			{
+				string textStr4 = "Report: " + (playerToReport?.name ?? "(No players)");
+				float x4 = pos.x;
+				float y4 = pos.y;
+				Color? color4 = Color.White;
+				bool selected4 = selectY == index;
+				Helpers.drawTextStd(TCat.Option, textStr4, x4, y4, Alignment.Left, outline: true, 24u, color4, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected4);
+			}),
+			new MenuOption(90, 60 + 10 * lineNum++, delegate
+			{
+				if (playerToKick != null && canKick())
+				{
+					if (Global.input.isPressedMenu("menuleft"))
+					{
+						playerKickIndex--;
+						if (playerKickIndex < 0)
+						{
+							playerKickIndex = players.Count - 1;
+						}
+					}
+					else if (Global.input.isPressedMenu("menuright"))
+					{
+						playerKickIndex++;
+						if (playerKickIndex >= players.Count)
+						{
+							playerKickIndex = 0;
+						}
+					}
+					if (Global.input.isPressedMenu("menuselectprimary"))
+					{
+						Menu.change(new KickMenu(this, playerToKick));
+					}
+				}
+			}, delegate(Point pos, int index)
+			{
+				string text = "";
+				if (!KickMenu.hasDirectKickPower())
+				{
+					text = "Vote ";
+				}
+				string textStr3 = text + "Kick: " + (playerToKick?.name ?? "(No players)");
+				float x3 = pos.x;
+				float y3 = pos.y;
+				Color? color3 = (canKick() ? Color.White : Helpers.Gray);
+				bool selected3 = selectY == index;
+				Helpers.drawTextStd(TCat.Option, textStr3, x3, y3, Alignment.Left, outline: true, 24u, color3, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected3);
+			}),
+			new MenuOption(90, 60 + 10 * lineNum++, delegate
+			{
+				if (canResetFlags() && Global.input.isPressedMenu("menuselectprimary"))
+				{
+					string message2 = "Vote Reset Flags: are you sure?";
+					Menu.change(new ConfirmLeaveMenu(this, message2, delegate
+					{
+						VoteKick.initiate(Global.level.mainPlayer, VoteType.ResetFlags, 0, "");
 						Menu.exit();
 					}));
 				}
 			}, delegate(Point pos, int index)
 			{
+				string textStr2 = "Vote Reset Flags";
+				float x2 = pos.x;
+				float y2 = pos.y;
+				Color? color2 = (canResetFlags() ? Color.White : Helpers.Gray);
+				bool selected2 = selectY == index;
+				Helpers.drawTextStd(TCat.Option, textStr2, x2, y2, Alignment.Left, outline: true, 24u, color2, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected2);
+			}),
+			new MenuOption(90, 60 + 10 * lineNum++, delegate
+			{
+				if (canEndMatch() && Global.input.isPressedMenu("menuselectprimary"))
+				{
+					string message = (canEndMatchWithoutVote() ? "End Match: are you sure?" : "Vote End Match: are you sure?");
+					Menu.change(new ConfirmLeaveMenu(this, message, delegate
+					{
+						if (canEndMatchWithoutVote())
+						{
+							Global.level.gameMode.noContest = true;
+						}
+						else
+						{
+							VoteKick.initiate(Global.level.mainPlayer, VoteType.EndMatch, 0, "");
+							Menu.exit();
+						}
+						Menu.exit();
+					}));
+				}
+			}, delegate(Point pos, int index)
+			{
+				string textStr = (canEndMatchWithoutVote() ? "End Match" : "Vote End Match");
 				float x = pos.x;
 				float y = pos.y;
 				Color? color = (canEndMatch() ? Color.White : Helpers.Gray);
 				bool selected = selectY == index;
-				Helpers.drawTextStd(TCat.Option, "End Match", x, y, Alignment.Left, outline: true, 24u, color, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected);
+				Helpers.drawTextStd(TCat.Option, textStr, x, y, Alignment.Left, outline: true, 24u, color, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected);
 			})
 		};
 	}
 
+	private bool canResetFlags()
+	{
+		if (Global.level.gameMode.isOver)
+		{
+			return false;
+		}
+		if (Global.level.gameMode.currentVoteKick != null)
+		{
+			return false;
+		}
+		if (Global.level.gameMode.voteKickCooldown > 0f)
+		{
+			return false;
+		}
+		if (!(Global.level.gameMode is CTF))
+		{
+			return false;
+		}
+		return true;
+	}
+
 	private bool canEndMatch()
 	{
-		if (Global.isHost)
+		if (Global.level.gameMode.isOver)
 		{
-			return !Global.level.gameMode.isOver;
+			return false;
+		}
+		if (Global.level.gameMode.currentVoteKick != null)
+		{
+			return false;
+		}
+		if (Global.level.gameMode.voteKickCooldown > 0f)
+		{
+			return false;
+		}
+		return true;
+	}
+
+	private bool canEndMatchWithoutVote()
+	{
+		if (!Global.isHost)
+		{
+			return false;
+		}
+		if (Global.level.server.hidden)
+		{
+			return true;
+		}
+		if (Global.level.time < 45f)
+		{
+			return true;
 		}
 		return false;
 	}
@@ -502,6 +578,10 @@ public class MatchOptionsMenu : IMainMenu
 		{
 			return false;
 		}
+		if (Global.level.isRace() && Global.level.mainPlayer.isSpectator)
+		{
+			return false;
+		}
 		if (Global.isHost)
 		{
 			return true;
@@ -550,6 +630,10 @@ public class MatchOptionsMenu : IMainMenu
 
 	public bool canChangeToTeam()
 	{
+		if (Global.level.isTraining())
+		{
+			return true;
+		}
 		if (!Global.level.gameMode.isTeamMode)
 		{
 			return false;

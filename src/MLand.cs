@@ -4,8 +4,6 @@ public class MLand : MaverickState
 {
 	private float landingVelY;
 
-	private bool once;
-
 	private bool jumpHeldOnce;
 
 	public MLand(float landingVelY)

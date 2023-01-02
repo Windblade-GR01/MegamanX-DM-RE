@@ -6,10 +6,13 @@ public class JumpToPlatformNTP : NodeTransitionPhase
 
 	private int state;
 
-	public JumpToPlatformNTP(FindPlayer findPlayer, float platformJumpDir)
+	private int platformJumpDirDist;
+
+	public JumpToPlatformNTP(FindPlayer findPlayer, float platformJumpDir, int platformJumpDirDist)
 		: base(findPlayer)
 	{
 		this.platformJumpDir = platformJumpDir;
+		this.platformJumpDirDist = platformJumpDirDist;
 	}
 
 	public override void update()
@@ -24,7 +27,7 @@ public class JumpToPlatformNTP : NodeTransitionPhase
 			ai.doJump(1f);
 			if (platformJumpDir >= 1f)
 			{
-				CollideData rightWall = Global.level.checkCollisionActor(character, 30f, 0f);
+				CollideData rightWall = Global.level.checkCollisionActor(character, platformJumpDirDist, 0f);
 				if (rightWall != null && rightWall.gameObject is Wall && ai.jumpTime > 0.5f)
 				{
 					state = 1;
@@ -32,7 +35,7 @@ public class JumpToPlatformNTP : NodeTransitionPhase
 			}
 			else if (platformJumpDir <= -1f)
 			{
-				CollideData leftWall = Global.level.checkCollisionActor(character, -30f, 0f);
+				CollideData leftWall = Global.level.checkCollisionActor(character, -platformJumpDirDist, 0f);
 				if (leftWall != null && leftWall.gameObject is Wall && ai.jumpTime > 0.5f)
 				{
 					state = 1;

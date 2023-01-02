@@ -19,7 +19,7 @@ public class BoomerKBoomerangProj : Projectile
 	public BoomerKBoomerangProj(Weapon weapon, Point pos, int xDir, BoomerKuwanger maverick, float throwDirAngle, Player player, ushort netProjId, bool sendRpc = false)
 		: base(weapon, pos, xDir, 250f, 4f, player, "boomerk_proj_horn", 26, 0.5f, netProjId, player.ownedByLocalPlayer)
 	{
-		projId = 237;
+		projId = 255;
 		base.angle = throwDirAngle;
 		this.maverick = maverick;
 		if (xDir == -1)
@@ -74,7 +74,7 @@ public class BoomerKBoomerangProj : Projectile
 			}
 			else if (maverick != null && !maverick.destroyed)
 			{
-				Point dTo = pos.directionTo(maverick.colliderCenterPos).normalize();
+				Point dTo = pos.directionTo(maverick.getCenterPos()).normalize();
 				float destAngle = MathF.Atan2(dTo.y, dTo.x) * 180f / (float)Math.PI;
 				destAngle = Helpers.to360(destAngle);
 				base.angle = Helpers.lerpAngle(base.angle.Value, destAngle, Global.spf * 10f);

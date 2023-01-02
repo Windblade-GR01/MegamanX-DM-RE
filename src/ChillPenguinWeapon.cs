@@ -5,7 +5,7 @@ public class ChillPenguinWeapon : MaverickWeapon
 	public ChillPenguinWeapon(Player player)
 		: base(player)
 	{
-		index = 36;
+		index = 38;
 		weaponSlotIndex = 66;
 		displayName = "Chill Penguin";
 	}

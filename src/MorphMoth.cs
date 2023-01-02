@@ -31,6 +31,19 @@ public class MorphMoth : Maverick
 	public override void update()
 	{
 		base.update();
+		if (!isUnderwater())
+		{
+			spriteFrameToSounds["morphm_fly/0"] = "morphmFlap";
+			spriteFrameToSounds["morphm_fly/4"] = "morphmFlap";
+			spriteFrameToSounds["morphm_fly/8"] = "morphmFlap";
+			spriteFrameToSounds["morphm_fly_fall/0"] = "morphmFlap";
+			spriteFrameToSounds["morphm_fly_fall/4"] = "morphmFlap";
+			spriteFrameToSounds["morphm_fly_fall/8"] = "morphmFlap";
+		}
+		else
+		{
+			spriteFrameToSounds.Clear();
+		}
 		if (!ownedByLocalPlayer || aiBehavior != MaverickAIBehavior.Control)
 		{
 			return;
@@ -42,7 +55,7 @@ public class MorphMoth : Maverick
 				changeState(new MorphMShoot());
 			}
 		}
-		else if (state is MJump || state is MFall)
+		else if (state is MFly)
 		{
 			if (base.input.isPressed("dash", player))
 			{

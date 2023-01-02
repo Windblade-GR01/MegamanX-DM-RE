@@ -4,7 +4,7 @@ public class ZSaberProjSwing : Weapon
 {
 	public ZSaberProjSwing(Player player)
 	{
-		index = 64;
+		index = 66;
 		killFeedIndex = 9;
 		damager = new Damager(player, 4f, 26, 0.5f);
 	}

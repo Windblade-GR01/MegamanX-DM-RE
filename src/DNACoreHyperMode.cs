@@ -4,7 +4,9 @@ public enum DNACoreHyperMode
 {
 	None,
 	VileMK2,
+	VileMK5,
 	BlackZero,
 	WhiteAxl,
-	AwakenedZero
+	AwakenedZero,
+	NightmareZero
 }

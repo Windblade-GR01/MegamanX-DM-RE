@@ -65,7 +65,7 @@ public class SigmaWallDashState : CharState
 		{
 			if (Global.level.checkCollisionActor(character, vel.x * Global.spf, 0f)?.gameObject is Wall wall2 && wall2.collider.isClimbable)
 			{
-				character.changeState(new WallSlide(character.xDir, wall2), forceChange: true);
+				character.changeState(new WallSlide(character.xDir, wall2.collider), forceChange: true);
 			}
 			else if (vel.y > 0f)
 			{

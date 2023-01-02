@@ -6,7 +6,7 @@ public class TriadThunderQuake : Projectile
 		: base(weapon, pos, xDir, 0f, 3f, player, "triadthunder_charged_quake", 26, 1f, netProjId, player.ownedByLocalPlayer)
 	{
 		useGravity = false;
-		projId = 58;
+		projId = 59;
 		maxTime = 0.25f;
 		destroyOnHit = false;
 		shouldShieldBlock = false;

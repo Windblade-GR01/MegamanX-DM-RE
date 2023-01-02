@@ -4,8 +4,6 @@ namespace MMXOnline;
 
 public class SuiretsusanState : CharState
 {
-	private bool once;
-
 	public bool isAlt;
 
 	public SuiretsusanState(bool isAlt)

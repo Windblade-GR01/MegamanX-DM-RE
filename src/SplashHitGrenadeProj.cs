@@ -10,7 +10,7 @@ public class SplashHitGrenadeProj : Projectile
 	public SplashHitGrenadeProj(Weapon weapon, Point pos, int xDir, Player player, ushort netProjId, bool rpc = false)
 		: base(weapon, pos, xDir, 150f, 2f, player, "napalm_sh_grenade", 0, 0.2f, netProjId, player.ownedByLocalPlayer)
 	{
-		projId = 159;
+		projId = 176;
 		if (rpc)
 		{
 			rpcCreate(pos, player, netProjId, xDir);

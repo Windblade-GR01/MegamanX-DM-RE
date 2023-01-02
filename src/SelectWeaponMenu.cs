@@ -123,9 +123,9 @@ public class SelectWeaponMenu : IMainMenu
 				cursors[selCursorIndex].cycleRight();
 			}
 		}
-		else if (isMeleeEnabled())
+		else
 		{
-			Helpers.menuLeftRightInc(ref cursors[selCursorIndex].index, 0, 2, wrap: false, playSound: true);
+			Helpers.menuLeftRightInc(ref cursors[selCursorIndex].index, 0, 1, wrap: false, playSound: true);
 		}
 		Helpers.menuUpDown(ref selCursorIndex, 0, 3);
 		for (int i = 0; i < 3; i++)
@@ -215,19 +215,20 @@ public class SelectWeaponMenu : IMainMenu
 			bool selected;
 			if (i == 3)
 			{
-				Color? color = (isMeleeEnabled() ? Color.White : Helpers.Gray);
+				Color? color = Color.White;
 				selected = selCursorIndex == i;
 				Helpers.drawTextStd(TCat.Option, "Special ", 40f, yPos, Alignment.Left, outline: true, 36u, color, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected);
-				for (int k = 0; k < 3; k++)
+				for (int k = 0; k < 2; k++)
 				{
-					if (k < 2)
+					switch (k)
 					{
-						Global.sprites["hud_weapon_icon"].drawToHUD(101 + k, startX2 + k * wepW, startY + i * wepH);
-					}
-					else
-					{
+					case 0:
 						Global.sprites["hud_weapon_icon"].drawToHUD(0, startX2 + k * wepW, startY + i * wepH);
 						Helpers.drawWeaponSlotSymbol(startX2 + k * wepW - 8, startY + i * wepH - 8, "S");
+						break;
+					case 1:
+						Global.sprites["hud_weapon_icon"].drawToHUD(102, startX2 + k * wepW, startY + i * wepH);
+						break;
 					}
 					if (cursors[3].index == k)
 					{
@@ -273,21 +274,15 @@ public class SelectWeaponMenu : IMainMenu
 			Helpers.drawTextStd(TCat.Title, "Special Key", Global.halfScreenW, 124f, Alignment.Center, outline: true, 32u);
 			if (cursors[3].index == 0)
 			{
-				Helpers.drawTextStd(TCat.Option, "Default", Global.halfScreenW, 144f, Alignment.Center, outline: true, 36u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected: true);
-				Helpers.drawTextStd("SPECIAL will activate armor abilities", Global.halfScreenW, wsy, Alignment.Center, outline: true, 24u, null, null, Text.Styles.Italic);
-				Helpers.drawTextStd("purchased in the upgrade menu.", Global.halfScreenW, wsy + 14, Alignment.Center, outline: true, 24u, null, null, Text.Styles.Italic);
+				Helpers.drawTextStd(TCat.Option, "X Buster", Global.halfScreenW, 144f, Alignment.Center, outline: true, 36u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected: true);
+				Helpers.drawTextStd("If no armor is equipped,", Global.halfScreenW, wsy, Alignment.Center, outline: true, 24u, null, null, Text.Styles.Italic);
+				Helpers.drawTextStd("SPECIAL will fire the X Buster.", Global.halfScreenW, wsy + 14, Alignment.Center, outline: true, 24u, null, null, Text.Styles.Italic);
 			}
 			if (cursors[3].index == 1)
 			{
 				Helpers.drawTextStd(TCat.Option, "Beam Saber", Global.halfScreenW, 144f, Alignment.Center, outline: true, 36u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected: true);
-				Helpers.drawTextStd("SPECIAL will swing a beam saber.", Global.halfScreenW, wsy, Alignment.Center, outline: true, 24u, null, null, Text.Styles.Italic);
-				Helpers.drawTextStd("Incompatible with armor upgrades.", Global.halfScreenW, wsy + 14, Alignment.Center, outline: true, 24u, null, null, Text.Styles.Italic);
-			}
-			if (cursors[3].index == 2)
-			{
-				Helpers.drawTextStd(TCat.Option, "X Buster", Global.halfScreenW, 144f, Alignment.Center, outline: true, 36u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected: true);
-				Helpers.drawTextStd("SPECIAL will fire the X Buster.", Global.halfScreenW, wsy, Alignment.Center, outline: true, 24u, null, null, Text.Styles.Italic);
-				Helpers.drawTextStd("Incompatible with armor upgrades.", Global.halfScreenW, wsy + 14, Alignment.Center, outline: true, 24u, null, null, Text.Styles.Italic);
+				Helpers.drawTextStd("If no armor is equipped,", Global.halfScreenW, wsy, Alignment.Center, outline: true, 24u, null, null, Text.Styles.Italic);
+				Helpers.drawTextStd("SPECIAL will swing a beam saber.", Global.halfScreenW, wsy + 14, Alignment.Center, outline: true, 24u, null, null, Text.Styles.Italic);
 			}
 		}
 		else
@@ -360,6 +355,14 @@ public class SelectWeaponMenu : IMainMenu
 			15 => new MorphMothWeapon(null).weaponSlotIndex, 
 			9 => new MagnaCentipedeWeapon(null).weaponSlotIndex, 
 			13 => new CrystalSnailWeapon(null).weaponSlotIndex, 
+			17 => new BlizzardBuffaloWeapon(null).weaponSlotIndex, 
+			18 => new GravityBeetleWeapon(null).weaponSlotIndex, 
+			19 => new TunnelRhinoWeapon(null).weaponSlotIndex, 
+			20 => new VoltCatfishWeapon(null).weaponSlotIndex, 
+			21 => new CrushCrawfishWeapon(null).weaponSlotIndex, 
+			22 => new NeonTigerWeapon(null).weaponSlotIndex, 
+			23 => new BlastHornetWeapon(null).weaponSlotIndex, 
+			24 => new ToxicSeahorseWeapon(null).weaponSlotIndex, 
 			_ => 0, 
 		};
 	}
@@ -392,34 +395,19 @@ public class SelectWeaponMenu : IMainMenu
 			15 => new int[1] { new CrystalSnailWeapon(null).weaponSlotIndex }, 
 			9 => new int[1] { new OverdriveOstrichWeapon(null).weaponSlotIndex }, 
 			13 => new int[1] { new WireSpongeWeapon(null).weaponSlotIndex }, 
+			17 => new int[2]
+			{
+				new TunnelRhinoWeapon(null).weaponSlotIndex,
+				new DrDopplerWeapon(null).weaponSlotIndex
+			}, 
+			18 => new int[1] { new BlizzardBuffaloWeapon(null).weaponSlotIndex }, 
+			19 => new int[1] { new CrushCrawfishWeapon(null).weaponSlotIndex }, 
+			20 => new int[1] { new NeonTigerWeapon(null).weaponSlotIndex }, 
+			21 => new int[1] { new GravityBeetleWeapon(null).weaponSlotIndex }, 
+			22 => new int[1] { new BlastHornetWeapon(null).weaponSlotIndex }, 
+			23 => new int[1] { new ToxicSeahorseWeapon(null).weaponSlotIndex }, 
+			24 => new int[1] { new VoltCatfishWeapon(null).weaponSlotIndex }, 
 			_ => new int[1], 
 		};
-	}
-
-	private bool isMeleeEnabled()
-	{
-		if (Global.level?.mainPlayer != null)
-		{
-			return !Global.level.mainPlayer.hasAnyArmor();
-		}
-		return true;
-	}
-
-	public string getMeleeWeaponName()
-	{
-		if (cursors[3].index == 0)
-		{
-			return "None";
-		}
-		return "Beam Saber";
-	}
-
-	public int getMeleeWeaponSlotIndex()
-	{
-		if (cursors[3].index == 0)
-		{
-			return 101;
-		}
-		return 102;
 	}
 }

@@ -7,7 +7,7 @@ public class NapalmGrenadeProj : Projectile
 	public NapalmGrenadeProj(Weapon weapon, Point pos, int xDir, Player player, ushort netProjId, bool rpc = false)
 		: base(weapon, pos, xDir, 150f, 2f, player, "napalm_grenade", 0, 0.2f, netProjId, player.ownedByLocalPlayer)
 	{
-		projId = 157;
+		projId = 174;
 		if (rpc)
 		{
 			rpcCreate(pos, player, netProjId, xDir);

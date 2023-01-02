@@ -8,7 +8,7 @@ public class NovaStrike : Weapon
 	{
 		damager = new Damager(player, 4f, 26, 0.5f);
 		rateOfFire = 1.5f;
-		index = 33;
+		index = 35;
 		weaponBarBaseIndex = 42;
 		weaponBarIndex = 36;
 		weaponSlotIndex = 95;
@@ -36,6 +36,10 @@ public class NovaStrike : Weapon
 
 	public override bool canShoot(int chargeLevel, Player player)
 	{
-		return ammo >= (player.hasChip(3) ? 8f : 16f);
+		if (player.character?.flag == null)
+		{
+			return ammo >= (player.hasChip(3) ? 8f : 16f);
+		}
+		return false;
 	}
 }

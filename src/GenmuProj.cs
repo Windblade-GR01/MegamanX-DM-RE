@@ -15,7 +15,7 @@ public class GenmuProj : Projectile
 		destroyOnHit = false;
 		xScale = 0.75f;
 		yScale = 0.75f;
-		projId = 106;
+		projId = 115;
 		if (rpc)
 		{
 			rpcCreate(pos, player, netProjId, xDir);

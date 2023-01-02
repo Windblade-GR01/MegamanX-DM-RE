@@ -10,7 +10,7 @@ public class TriadThunderBeamPiece : Projectile
 		this.type = type;
 		base.yDir = yDir;
 		maxTime = 0.125f;
-		projId = 56;
+		projId = 57;
 		destroyOnHit = false;
 		shouldShieldBlock = false;
 		if (type == 0)

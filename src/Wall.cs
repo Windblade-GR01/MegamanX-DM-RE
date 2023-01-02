@@ -14,6 +14,8 @@ public class Wall : Geometry
 
 	public bool topWall;
 
+	public float moveX;
+
 	public Wall()
 		: base("", new List<Point>())
 	{
@@ -24,20 +26,5 @@ public class Wall : Geometry
 	{
 		base.collider.isClimbable = true;
 		base.collider.wallOnly = false;
-	}
-
-	public void move(Point newOrigin)
-	{
-		Point oldPos = base.collider.shape.points[0];
-		Global.level.removeGameObject(this);
-		List<Point> points = new List<Point>();
-		points.Add(newOrigin.addxy(-16f, -5f));
-		points.Add(newOrigin.addxy(16f, -5f));
-		points.Add(newOrigin.addxy(16f, 5f));
-		points.Add(newOrigin.addxy(-16f, 5f));
-		base.collider._shape = new Shape(points);
-		Global.level.addGameObject(this);
-		Point newPos = base.collider.shape.points[0];
-		deltaMove = new Point(newPos.x - oldPos.x, newPos.y - oldPos.y);
 	}
 }

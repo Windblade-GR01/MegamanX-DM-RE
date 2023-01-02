@@ -18,7 +18,8 @@ public class SelectZeroWeaponMenu : IMainMenu
 	public static List<Weapon> meleeWeapons = new List<Weapon>
 	{
 		new ZSaber(null),
-		new KKnuckleWeapon(null)
+		new KKnuckleWeapon(null),
+		new ZeroBuster()
 	};
 
 	public static List<Weapon> groundSpecialWeapons = new List<Weapon>
@@ -58,7 +59,7 @@ public class SelectZeroWeaponMenu : IMainMenu
 
 	public static List<Tuple<string, List<Weapon>>> zeroWeaponCategories = new List<Tuple<string, List<Weapon>>>
 	{
-		Tuple.Create("Melee", meleeWeapons),
+		Tuple.Create("Ground Atk", meleeWeapons),
 		Tuple.Create("Ground Spc", groundSpecialWeapons),
 		Tuple.Create("Air Spc", airSpecialWeapons),
 		Tuple.Create("Uppercut(Spc)", uppercutWeapons),
@@ -96,7 +97,7 @@ public class SelectZeroWeaponMenu : IMainMenu
 			}
 			return;
 		}
-		int maxCatCount = 2;
+		int maxCatCount = 3;
 		if (selCursorIndex < 8)
 		{
 			maxCatCount = zeroWeaponCategories[selCursorIndex].Item2.Count;
@@ -205,10 +206,13 @@ public class SelectZeroWeaponMenu : IMainMenu
 		float wepPosX = 155f;
 		float wepTextX = 167f;
 		Global.sprites["cursor"].drawToHUD(0, startX, startY + selCursorIndex * wepH - 2);
+		Color color;
+		float alpha;
 		bool selected;
 		for (int i = 0; i < 8; i++)
 		{
-			Color color = (isIndexDisabled(i) ? Helpers.Gray : Color.White);
+			color = (isIndexDisabled(i) ? Helpers.Gray : Color.White);
+			alpha = (isIndexDisabled(i) ? 0.5f : 1f);
 			float yPos = startY - 6 + i * wepH;
 			string textStr = zeroWeaponCategories[i].Item1 + ": ";
 			Color? color2 = color;
@@ -219,25 +223,34 @@ public class SelectZeroWeaponMenu : IMainMenu
 			Color? color3 = color;
 			selected = selCursorIndex == i;
 			Helpers.drawTextStd(TCat.Option, displayName, wepTextX, yPos, Alignment.Left, outline: true, 24u, color3, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected);
-			Global.sprites["hud_killfeed_weapon"].drawToHUD(weapon.killFeedIndex, wepPosX, yPos + 3f, isIndexDisabled(i) ? 0.5f : 1f);
+			Global.sprites["hud_killfeed_weapon"].drawToHUD(weapon.killFeedIndex, wepPosX, yPos + 3f, alpha);
 		}
+		color = (isIndexDisabled(8) ? Helpers.Gray : Color.White);
+		alpha = (isIndexDisabled(8) ? 0.5f : 1f);
 		float hyperModeYPos = startY - 6 + wepH * 8;
-		Color? color4 = Color.White;
+		Color? color4 = color;
 		selected = selCursorIndex == 8;
 		Helpers.drawTextStd(TCat.Option, "Hyper Mode:", 40f, hyperModeYPos, Alignment.Left, outline: true, 24u, color4, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected);
 		if (cursors[8].index == 0)
 		{
-			Color? color5 = Color.White;
+			Color? color5 = color;
 			selected = selCursorIndex == 8;
 			Helpers.drawTextStd(TCat.Option, "Black Zero", wepTextX, hyperModeYPos, Alignment.Left, outline: true, 24u, color5, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected);
-			Global.sprites["hud_killfeed_weapon"].drawToHUD(122, wepPosX, hyperModeYPos + 3f);
+			Global.sprites["hud_killfeed_weapon"].drawToHUD(122, wepPosX, hyperModeYPos + 3f, alpha);
 		}
-		else
+		else if (cursors[8].index == 1)
 		{
-			Color? color6 = Color.White;
+			Color? color6 = color;
 			selected = selCursorIndex == 8;
 			Helpers.drawTextStd(TCat.Option, "Awakened Zero", wepTextX, hyperModeYPos, Alignment.Left, outline: true, 24u, color6, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected);
-			Global.sprites["hud_killfeed_weapon"].drawToHUD(87, wepPosX, hyperModeYPos + 3f);
+			Global.sprites["hud_killfeed_weapon"].drawToHUD(87, wepPosX, hyperModeYPos + 3f, alpha);
+		}
+		else if (cursors[8].index == 2)
+		{
+			Color? color7 = color;
+			selected = selCursorIndex == 8;
+			Helpers.drawTextStd(TCat.Option, "Nightmare Zero", wepTextX, hyperModeYPos, Alignment.Left, outline: true, 24u, color7, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected);
+			Global.sprites["hud_killfeed_weapon"].drawToHUD(173, wepPosX, hyperModeYPos + 3f, alpha);
 		}
 		int wsy = 167;
 		DrawWrappers.DrawRect(25f, wsy + 2, 268f, wsy + 28, filled: true, new Color(0, 0, 0, 100), 0.5f, 1000000L, isWorldPos: false, outlineColor);
@@ -273,6 +286,11 @@ public class SelectZeroWeaponMenu : IMainMenu
 			Helpers.drawTextStd("This hyper form grants powerful ranged attacks.", 40f, wsy + 8, Alignment.Left, outline: true, 18u, null, null, Text.Styles.Italic);
 			Helpers.drawTextStd("Lasts until scrap is depleted.", 40f, wsy + 17, Alignment.Left, outline: true, 18u, null, null, Text.Styles.Italic);
 		}
+		else if (cursors[8].index == 2)
+		{
+			Helpers.drawTextStd("This hyper form infects and disrupts foes on each hit.", 40f, wsy + 8, Alignment.Left, outline: true, 18u, null, null, Text.Styles.Italic);
+			Helpers.drawTextStd("Lasts until death.", 40f, wsy + 17, Alignment.Left, outline: true, 18u, null, null, Text.Styles.Italic);
+		}
 		Helpers.drawTextStd(TCat.BotHelp, "Left/Right: Change Technique", 149f, 200f + botOffY, Alignment.Center, outline: true, 18u);
 		Helpers.drawTextStd(TCat.BotHelp, "Up/Down: Change Category", 149f, 205f + botOffY, Alignment.Center, outline: true, 18u);
 		string helpText = "[Z]: Back, [X]: Confirm";
@@ -297,6 +315,14 @@ public class SelectZeroWeaponMenu : IMainMenu
 			if (index >= 1)
 			{
 				return index < 7;
+			}
+			return false;
+		}
+		if (cursors[0].index == 2)
+		{
+			if (index >= 1)
+			{
+				return index < 9;
 			}
 			return false;
 		}

@@ -29,7 +29,7 @@ public class SpinWheelProj : Projectile
 	public override void update()
 	{
 		base.update();
-		projId = 33;
+		projId = 34;
 		if (base.collider != null)
 		{
 			base.collider.isTrigger = false;

@@ -8,16 +8,13 @@ public class MWallSlide : MaverickState
 
 	public Wall wall;
 
+	public bool leftOff;
+
 	public MWallSlide(int wallDir, Wall wall)
 		: base("wall_slide")
 	{
 		this.wallDir = wallDir;
 		this.wall = wall;
-	}
-
-	public override void onEnter(MaverickState oldState)
-	{
-		base.onEnter(oldState);
 	}
 
 	public override void update()
@@ -55,6 +52,13 @@ public class MWallSlide : MaverickState
 				}
 				maverick.xDir *= -1;
 			}
+			else if (maverick is NeonTiger nt)
+			{
+				nt.isDashing = true;
+				maverick.changeState(new NeonTPounceState());
+				maverick.vel.y = -100f;
+				maverick.xDir *= -1;
+			}
 			return;
 		}
 		maverick.useGravity = false;
@@ -65,13 +69,42 @@ public class MWallSlide : MaverickState
 			{
 				maverick.changeState(new MFall());
 			}
-			maverick.move(new Point(0f, 100f));
+			if (!(maverick is NeonTiger))
+			{
+				maverick.move(new Point(0f, 100f));
+			}
+			else
+			{
+				maverick.stopMoving();
+			}
 		}
-		dustTime += Global.spf;
-		if ((double)stateTime > 0.2 && (double)dustTime > 0.1)
+		if (!(maverick is NeonTiger))
 		{
-			dustTime = 0f;
-			new Anim(maverick.pos.addxy(maverick.xDir * 12, 0f), "dust", maverick.xDir, null, destroyOnEnd: true);
+			dustTime += Global.spf;
+			if ((double)stateTime > 0.2 && (double)dustTime > 0.1)
+			{
+				dustTime = 0f;
+				new Anim(maverick.pos.addxy(maverick.xDir * 12, 0f), "dust", maverick.xDir, null, destroyOnEnd: true);
+			}
+		}
+	}
+
+	public MWallSlide cloneLeaveOff()
+	{
+		return new MWallSlide(wallDir, wall)
+		{
+			leftOff = true
+		};
+	}
+
+	public override void onEnter(MaverickState oldState)
+	{
+		base.onEnter(oldState);
+		maverick.stopMoving();
+		if (leftOff)
+		{
+			maverick.frameIndex = maverick.sprite.frames.Count - 1;
+			maverick.useGravity = false;
 		}
 	}
 

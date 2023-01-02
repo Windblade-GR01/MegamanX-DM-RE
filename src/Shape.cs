@@ -63,11 +63,24 @@ public struct Shape
 		{
 			return null;
 		}
-		if (points[0].x == points[3].x && points[1].x == points[2].x && points[0].y == points[1].y && points[2].y == points[3].y)
+		if (isRect())
 		{
 			return new Rect(points[0], points[2]);
 		}
 		return null;
+	}
+
+	public bool isRect()
+	{
+		if (points.Count != 4)
+		{
+			return false;
+		}
+		if (points[0].x == points[3].x && points[1].x == points[2].x && points[0].y == points[1].y && points[2].y == points[3].y)
+		{
+			return true;
+		}
+		return false;
 	}
 
 	public Rect getRect()
@@ -119,7 +132,7 @@ public struct Shape
 			if (point.HasValue)
 			{
 				Point normal = normals[i];
-				CollideData collideData = new CollideData(null, null, isTrigger: false, null, new HitData(normal, new List<Point> { point.Value }, new List<Line> { myLine }));
+				CollideData collideData = new CollideData(null, null, null, isTrigger: false, null, new HitData(normal, new List<Point> { point.Value }, new List<Line> { myLine }));
 				collideDatas.Add(collideData);
 			}
 		}
@@ -175,7 +188,6 @@ public struct Shape
 		{
 			return null;
 		}
-		_ = Global.breakpoint;
 		if (vel.HasValue)
 		{
 			foreach (Point normal in hitNormals)
@@ -195,6 +207,11 @@ public struct Shape
 
 	public bool containsPoint(Point point)
 	{
+		Rect? rect = getNullableRect();
+		if (rect.HasValue)
+		{
+			return rect.Value.containsPoint(point);
+		}
 		float x = point.x;
 		float y = point.y;
 		List<Point> vertices = points;

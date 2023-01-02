@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using Lidgren.Network;
 
 namespace MMXOnline;
@@ -46,10 +48,17 @@ public class RPCCreateAnim : RPC
 			new ParasiteAnim(new Point(xPos, yPos), Global.spriteNames[spriteIndex], netProjByte, sendRpc: false, ownedByLocalPlayer: false);
 			return;
 		}
-		Anim anim = new Anim(new Point(xPos, yPos), Global.spriteNames[spriteIndex], xDir, netProjByte, destroyOnEnd: true, sendRpc: false, ownedByLocalPlayer: false);
-		if (Global.spriteNames[spriteIndex] == "hover_exhaust")
+		RPCAnimModel extendedAnimModel = null;
+		Actor zIndexRelActor = null;
+		if (arguments.Length > 13)
 		{
-			anim.setzIndex(-2000100L);
+			List<byte> argumentsList = arguments.ToList();
+			extendedAnimModel = Helpers.deserialize<RPCAnimModel>(argumentsList.GetRange(13, argumentsList.Count - 13).ToArray());
+			if (extendedAnimModel.zIndexRelActorNetId.HasValue)
+			{
+				zIndexRelActor = Global.level.getActorByNetId(extendedAnimModel.zIndexRelActorNetId.Value);
+			}
 		}
+		new Anim(new Point(xPos, yPos), Global.spriteNames[spriteIndex], xDir, netProjByte, destroyOnEnd: true, sendRpc: false, ownedByLocalPlayer: false, null, extendedAnimModel?.zIndex, zIndexRelActor, extendedAnimModel?.fadeIn ?? false, extendedAnimModel?.hasRaColorShader ?? false);
 	}
 }

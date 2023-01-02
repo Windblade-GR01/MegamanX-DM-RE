@@ -87,13 +87,13 @@ public class KickMenu : IMainMenu
 			{
 				if (hasDirectKickPower())
 				{
-					RPCKickPlayerJson value = new RPCKickPlayerJson(player.name, player.serverPlayer.deviceId, kickDuration, kickReasons[kickReasonIndex]);
+					RPCKickPlayerJson value = new RPCKickPlayerJson(VoteType.Kick, player.name, player.serverPlayer.deviceId, kickDuration, kickReasons[kickReasonIndex]);
 					Global.serverClient?.rpc(RPC.kickPlayerRequest, JsonConvert.SerializeObject(value));
 					Menu.exit();
 				}
 				else
 				{
-					VoteKick.initiate(player, kickDuration, kickReasons[kickReasonIndex]);
+					VoteKick.initiate(player, VoteType.Kick, kickDuration, kickReasons[kickReasonIndex]);
 					Menu.exit();
 				}
 			}));
