@@ -331,7 +331,7 @@ public class MatchOptionsMenu : IMainMenu
 						{
 							Global.serverClient?.rpc(RPC.reportPlayerRequest, playerToReport.name);
 							Menu.change(this);
-						}));
+						}, true));
 					}
 				}
 			}, delegate(Point pos, int index)
@@ -419,7 +419,7 @@ public class MatchOptionsMenu : IMainMenu
 							Menu.exit();
 						}
 						Menu.exit();
-					}));
+					}, true));
 				}
 			}, delegate(Point pos, int index)
 			{

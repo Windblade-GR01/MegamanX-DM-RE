@@ -200,7 +200,10 @@ public class SelectVileWeaponMenu : IMainMenu
 
 	public int getWeightSum()
 	{
-		int total = Global.level.mainPlayer.getVileWeight(0);
+		int total = 0;
+		if (Global.level != null) {
+			total = Global.level.mainPlayer.getVileWeight(0);
+		}
 		for (int i = 0; i < vileWeaponCategories.Count; i++)
 		{
 			total += vileWeaponCategories[i].Item2[cursors[i].index].vileWeight;
