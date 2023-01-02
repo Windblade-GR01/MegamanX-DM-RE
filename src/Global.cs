@@ -19,11 +19,11 @@ namespace MMXOnline;
 
 public class Global
 {
-	public static int quickStartCharNum = 0;
+	public static int quickStartCharNum = 3;
 
 	public static int quickStartBotCharNum = 2;
 
-	public static bool _quickStart = false;
+	public static bool _quickStart = true;
 
 	public static string quickStartMap = "training";
 
@@ -79,7 +79,7 @@ public class Global
 
 	public static int quickStartOnlineHostCharNum = 4;
 
-	public static int quickStartOnlineClientCharNum = 0;
+	public static int quickStartOnlineClientCharNum = 1;
 
 	public static int quickStartOnlineHostSound = 0;
 
@@ -91,7 +91,7 @@ public class Global
 
 	public static int quickStartOnlineBotCount = 0;
 
-	public static float simulatedLatency = 0.05f;
+	public static float simulatedLatency = 0.1f;
 
 	public static float simulatedPacketLoss = 0f;
 
@@ -159,7 +159,7 @@ public class Global
 
 	public static bool overrideDrawHealth = false;
 
-	public static decimal version = 19.0m;
+	public static decimal version = 19.1m;
 
 	public static bool hideMouse = false;
 
@@ -284,7 +284,7 @@ public class Global
 
 	public static string checksum = "";
 
-	public static string prodChecksum = "E0980DFC154E385BA05BB1A116A2D072";
+	public static string prodChecksum = "EF85B75A2E8B8C94A29D605847511578";
 
 	public static string assetPath = "./";
 

@@ -89,6 +89,9 @@ public class Anim : Actor
 		case "drdoppler_barrier":
 			alpha = 0.5f;
 			break;
+		case "drdoppler_coat":
+			fadeOut = true;
+			break;
 		}
 		if (zIndex.HasValue)
 		{

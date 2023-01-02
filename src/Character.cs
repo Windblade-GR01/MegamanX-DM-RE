@@ -4451,15 +4451,15 @@ public class Character : Actor, IDamagable
 	public float getKaiserStompDamage()
 	{
 		float damagePercent = 0.25f;
-		if (deltaPos.y > 10f * Global.spf)
+		if (deltaPos.y > 150f * Global.spf)
 		{
 			damagePercent = 0.5f;
 		}
-		if (deltaPos.y > 25f * Global.spf)
+		if (deltaPos.y > 210f * Global.spf)
 		{
 			damagePercent = 0.75f;
 		}
-		if (deltaPos.y > 50f * Global.spf)
+		if (deltaPos.y > 300f * Global.spf)
 		{
 			damagePercent = 1f;
 		}

@@ -35,6 +35,7 @@ public class XRevive : CharState
 			{
 				busterWeapon.setUnpoBuster();
 			}
+			base.player.weaponSlot = 0;
 			once = true;
 			new Anim(character.pos.addxy(0f, -33f), "up_flash", character.xDir, base.player.getNextActorNetId(), destroyOnEnd: true, sendRpc: true).grow = true;
 		}

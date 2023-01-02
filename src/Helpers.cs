@@ -750,6 +750,7 @@ public class Helpers
 		}
 		text = text.Replace("[X]", Control.getKeyOrButtonName("menuselectprimary", isController));
 		text = text.Replace("[C]", Control.getKeyOrButtonName("menuselectsecondary", isController));
+		text = text.Replace("[ATTACK]", Control.getKeyOrButtonName("shoot", isController));
 		text = text.Replace("[Z]", Control.getKeyOrButtonName("menuback", isController));
 		text = text.Replace("[D]", Control.getKeyOrButtonName("special1", isController));
 		text = text.Replace("[ESC]", Control.getKeyOrButtonName("menuenter", isController));
@@ -908,12 +909,23 @@ public class Helpers
 	{
 		if (weaponOrdering == 1)
 		{
-			return new List<Weapon>
+			if (weapons.Count == 3)
 			{
-				weapons[1],
-				weapons[0],
-				weapons[2]
-			};
+				return new List<Weapon>
+				{
+					weapons[1],
+					weapons[0],
+					weapons[2]
+				};
+			}
+			if (weapons.Count == 2)
+			{
+				return new List<Weapon>
+				{
+					weapons[1],
+					weapons[0]
+				};
+			}
 		}
 		return weapons;
 	}

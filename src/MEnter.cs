@@ -31,11 +31,7 @@ public class MEnter : MaverickState
 				if (!once)
 				{
 					once = true;
-					new Anim(maverick.getFirstPOIOrDefault(), "drdoppler_coat", maverick.xDir, base.player.getNextActorNetId(), destroyOnEnd: false, sendRpc: true)
-					{
-						vel = new Point(maverick.xDir * 50, 0f),
-						fadeOut = true
-					};
+					new Anim(maverick.getFirstPOIOrDefault(), "drdoppler_coat", maverick.xDir, base.player.getNextActorNetId(), destroyOnEnd: false, sendRpc: true).vel = new Point(maverick.xDir * 50, 0f);
 					maverick.changeSpriteFromName("uncoat", resetFrame: true);
 				}
 				else if (maverick.isAnimOver())

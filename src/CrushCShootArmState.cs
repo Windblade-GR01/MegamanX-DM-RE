@@ -38,6 +38,6 @@ public class CrushCShootArmState : MaverickState
 	public override void onExit(MaverickState newState)
 	{
 		base.onExit(newState);
-		proj.destroySelf();
+		proj?.destroySelf();
 	}
 }

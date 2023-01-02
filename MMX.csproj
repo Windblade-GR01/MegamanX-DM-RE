@@ -11,8 +11,8 @@
 		<OutputPath>.\bin\vanilla</OutputPath>
 		<AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
 		<ApplicationIcon>app.ico</ApplicationIcon>
-		<Version>19.0</Version>
-		<AssemblyVersion>19.0</AssemblyVersion>
+		<Version>19.1</Version>
+		<AssemblyVersion>19.1</AssemblyVersion>
 
 		<BeautyLibsDir>./libraries</BeautyLibsDir>
 		<DisableBeauty>False</DisableBeauty>
