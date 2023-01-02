@@ -16,5 +16,10 @@ public enum RPCActorToggleType
 	DropFlagManual,
 	AwardScrap,
 	AddViralSigmaMusicSource,
-	MorphMothCocoonSelfDestruct
+	MorphMothCocoonSelfDestruct,
+	AddKaiserSigmaMusicSource,
+	AddKaiserViralSigmaMusicSource,
+	ChangeToParriedState,
+	KaiserShellFadeOut,
+	AddVaccineTime
 }

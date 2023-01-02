@@ -5,7 +5,7 @@ public class HyorogaWeapon : Weapon
 	public HyorogaWeapon(Player player)
 	{
 		damager = new Damager(player, 3f, 26, 0.06f);
-		index = 84;
+		index = 86;
 		killFeedIndex = 108;
 		type = 2;
 		displayName = "Hyoroga";

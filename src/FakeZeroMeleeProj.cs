@@ -5,7 +5,7 @@ public class FakeZeroMeleeProj : Projectile
 	public FakeZeroMeleeProj(Weapon weapon, Point pos, int xDir, Player player, ushort netProjId, bool rpc = false)
 		: base(weapon, pos, xDir, 0f, 2f, player, "fakezero_run_sword", 0, 0.5f, netProjId, player.ownedByLocalPlayer)
 	{
-		projId = 312;
+		projId = 330;
 		setIndestructableProperties();
 		if (rpc)
 		{

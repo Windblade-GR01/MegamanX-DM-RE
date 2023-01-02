@@ -5,7 +5,7 @@ public class SuiretsusenWeapon : Weapon
 	public SuiretsusenWeapon(Player player)
 	{
 		damager = new Damager(player, 3f, 26, 0.06f);
-		index = 81;
+		index = 83;
 		killFeedIndex = 110;
 		type = 1;
 		displayName = "Suiretsusen";

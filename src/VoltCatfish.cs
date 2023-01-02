@@ -1,0 +1,164 @@
+using System.Collections.Generic;
+using System.Linq;
+
+namespace MMXOnline;
+
+public class VoltCatfish : Maverick
+{
+	public Weapon meleeWeapon;
+
+	public List<VoltCTriadThunderProj> mines = new List<VoltCTriadThunderProj>();
+
+	public ShaderWrapper chargeShader;
+
+	public bool bouncedOnce;
+
+	public static Weapon getWeapon()
+	{
+		return new Weapon(WeaponIds.VoltCatfish, 154);
+	}
+
+	public static Weapon getMeleeWeapon(Player player)
+	{
+		return new Weapon(WeaponIds.VoltCatfish, 154);
+	}
+
+	public VoltCatfish(Player player, Point pos, Point destPos, int xDir, ushort? netId, bool ownedByLocalPlayer, bool sendRpc = false)
+		: base(player, pos, destPos, xDir, netId, ownedByLocalPlayer)
+	{
+		stateCooldowns.Add(typeof(MShoot), new MaverickStateCooldown(isGlobal: false, startOnEnter: false, 1f));
+		stateCooldowns.Add(typeof(VoltCTriadThunderState), new MaverickStateCooldown(isGlobal: false, startOnEnter: true, 0.75f));
+		weapon = getWeapon();
+		meleeWeapon = getMeleeWeapon(player);
+		awardWeaponId = WeaponIds.TriadThunder;
+		weakWeaponId = WeaponIds.TunnelFang;
+		weakMaverickWeaponId = WeaponIds.TunnelRhino;
+		ammo = 0f;
+		netActorCreateId = NetActorCreateId.VoltCatfish;
+		bouncedOnce = true;
+		chargeShader = Helpers.cloneGenericPaletteShader("paletteVoltCatfishCharge");
+		netOwner = player;
+		if (sendRpc)
+		{
+			createActorRpc(player.id);
+		}
+	}
+
+	public override void update()
+	{
+		base.update();
+		if (aiBehavior != MaverickAIBehavior.Control)
+		{
+			return;
+		}
+		if (state is MIdle || state is MRun)
+		{
+			if (base.input.isPressed("shoot", player))
+			{
+				changeState(getShootState(isAI: false));
+			}
+			else if (base.input.isPressed("special1", player))
+			{
+				if (!mines.Any((VoltCTriadThunderProj m) => m.electrified))
+				{
+					changeState(new VoltCTriadThunderState());
+					if (state is VoltCTriadThunderState)
+					{
+						return;
+					}
+					{
+						foreach (VoltCTriadThunderProj mine in mines)
+						{
+							mine.stopMoving();
+						}
+						return;
+					}
+				}
+				changeState(new VoltCSuckState());
+			}
+			else if (base.input.isPressed("dash", player))
+			{
+				if (ammo >= 32f)
+				{
+					changeState(new VoltCSpecialState());
+				}
+				else if (ammo >= 8f)
+				{
+					changeState(new VoltCUpBeamState());
+				}
+			}
+		}
+		else if (!(state is MJump))
+		{
+			_ = state is MFall;
+		}
+	}
+
+	public override string getMaverickPrefix()
+	{
+		return "voltc";
+	}
+
+	public override MaverickState getRandomAttackState()
+	{
+		return aiAttackStates().GetRandomItem();
+	}
+
+	public override MaverickState[] aiAttackStates()
+	{
+		return new List<MaverickState>
+		{
+			getShootState(isAI: true),
+			getSpecialState(),
+			new VoltCUpBeamState()
+		}.ToArray();
+	}
+
+	public MaverickState getSpecialState()
+	{
+		if (!mines.Any((VoltCTriadThunderProj m) => m.electrified))
+		{
+			return new VoltCTriadThunderState();
+		}
+		return new VoltCSuckState();
+	}
+
+	public MaverickState getDashState()
+	{
+		if (ammo >= 32f)
+		{
+			return new VoltCSpecialState();
+		}
+		if (ammo >= 8f)
+		{
+			return new VoltCUpBeamState();
+		}
+		return null;
+	}
+
+	public override List<ShaderWrapper> getShaders()
+	{
+		if (chargeShader == null || !sprite.name.EndsWith("_charge"))
+		{
+			return new List<ShaderWrapper>();
+		}
+		if (Global.isOnFrameCycle(4))
+		{
+			chargeShader.SetUniform("palette", 1);
+		}
+		else
+		{
+			chargeShader.SetUniform("palette", 2);
+		}
+		return new List<ShaderWrapper> { chargeShader };
+	}
+
+	public MaverickState getShootState(bool isAI)
+	{
+		return new MShoot(delegate(Point pos, int xDir)
+		{
+			playSound("voltcCrash", forcePlay: false, sendRpc: true);
+			new TriadThunderProjCharged(weapon, pos, xDir, 2, player, player.getNextActorNetId(), rpc: true);
+		}, null);
+	}
+}

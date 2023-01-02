@@ -6,6 +6,8 @@ public class FStagGrabState : MaverickState
 
 	public Character victim;
 
+	private float endLagTime;
+
 	private float waitTime;
 
 	public FStagGrabState(bool fromDash)
@@ -39,8 +41,8 @@ public class FStagGrabState : MaverickState
 			}
 			if (victim != null)
 			{
-				waitTime += Global.spf;
-				if (waitTime > 0.25f)
+				endLagTime += Global.spf;
+				if (endLagTime > 0.25f)
 				{
 					maverick.changeState(new FStagUppercutState(victim));
 				}
@@ -50,5 +52,15 @@ public class FStagGrabState : MaverickState
 				maverick.changeToIdleOrFall();
 			}
 		}
+	}
+
+	public override bool trySetGrabVictim(Character grabbed)
+	{
+		if (victim == null)
+		{
+			victim = grabbed;
+			return true;
+		}
+		return false;
 	}
 }

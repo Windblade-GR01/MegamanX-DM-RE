@@ -5,7 +5,7 @@ public class FireWaveProjChargedStart : Projectile
 	public FireWaveProjChargedStart(Weapon weapon, Point pos, int xDir, Player player, ushort netProjId)
 		: base(weapon, pos, xDir, 150f, 2f, player, "fire_wave_charge", 0, 0.222f, netProjId, player.ownedByLocalPlayer)
 	{
-		projId = 15;
+		projId = 16;
 		base.collider.wallOnly = true;
 		destroyOnHit = false;
 		shouldShieldBlock = false;

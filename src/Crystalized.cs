@@ -28,6 +28,10 @@ public class Crystalized : CharState
 		{
 			return false;
 		}
+		if (character.isVaccinated())
+		{
+			return false;
+		}
 		if (!character.isCCImmuneHyperMode())
 		{
 			return !character.charState.invincible;

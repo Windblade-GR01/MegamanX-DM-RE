@@ -55,7 +55,7 @@ public class LadderClimb : CharState
 		{
 			character.changeSpriteFromName(sprite, resetFrame: true);
 		}
-		if (character.isAttacking())
+		if (character.isAttacking() || character.isSigmaShooting())
 		{
 			character.frameSpeed = 1f;
 		}
@@ -77,8 +77,8 @@ public class LadderClimb : CharState
 			}
 		}
 		float ladderTop = ladder.collider.shape.getRect().y1;
-		float yDist = character.collider.shape.getRect().y2 - ladderTop;
-		if (!ladder.collider.isCollidingWith(character.collider) || MathF.Abs(yDist) < 12f)
+		float yDist = character.physicsCollider.shape.getRect().y2 - ladderTop;
+		if (!ladder.collider.isCollidingWith(character.physicsCollider) || MathF.Abs(yDist) < 12f)
 		{
 			if (base.player.input.isHeld("up", base.player))
 			{

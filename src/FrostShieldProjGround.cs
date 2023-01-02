@@ -8,9 +8,9 @@ public class FrostShieldProjGround : Projectile, IDamagable
 		: base(weapon, pos, xDir, 0f, 2f, player, "frostshield_ground_start", 0, 0.5f, netProjId, player.ownedByLocalPlayer)
 	{
 		maxTime = 5f;
-		projId = 69;
+		projId = 70;
 		destroyOnHit = true;
-		iceShield = true;
+		isShield = true;
 		playSound("frostShield");
 		if (rpc)
 		{

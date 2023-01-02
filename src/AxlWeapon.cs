@@ -86,7 +86,7 @@ public class AxlWeapon : Weapon
 		{
 			chargeLevel = overrideChargeLevel.Value;
 		}
-		if (chr.isWhiteAxl())
+		if (chr.isWhiteAxl() && !(this is IceGattling))
 		{
 			chargeLevel += 2;
 			if (chargeLevel >= 3)

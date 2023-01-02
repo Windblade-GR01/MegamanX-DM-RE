@@ -26,7 +26,7 @@ public class TornadoProjCharged : Projectile
 	public TornadoProjCharged(Weapon weapon, Point pos, int xDir, Player player, ushort netProjId)
 		: base(weapon, pos, xDir, 0f, 2f, player, "tornado_charge", 26, 0.33f, netProjId, player.ownedByLocalPlayer)
 	{
-		projId = 18;
+		projId = 19;
 		sprite.visible = false;
 		spriteStart = Global.sprites["tornado_charge"].clone();
 		for (int i = 0; i < 10; i++)
@@ -66,7 +66,7 @@ public class TornadoProjCharged : Projectile
 	{
 		base.update();
 		float botY = 32f + (float)length * 32f;
-		globalCollider = new Collider(new Rect(0f, 0f, 64f, botY).getPoints(), isTrigger: true, this, isClimbable: false, isStatic: false, 0, new Point(0f, 0f));
+		base.globalCollider = new Collider(new Rect(0f, 0f, 64f, botY).getPoints(), isTrigger: true, this, isClimbable: false, isStatic: false, HitboxFlag.Hitbox, new Point(0f, 0f));
 		growTime += Global.spf;
 		if ((double)growTime > 0.01)
 		{

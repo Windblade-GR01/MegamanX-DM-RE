@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 using SFML.Graphics;
 using SFML.Window;
 
@@ -32,13 +33,33 @@ public class MainMenu : IMainMenu
 
 	public string playerName = "";
 
+	public int state;
+
+	private float state1Time;
+
 	private List<Region> sortedRegionsByPing;
 
 	private int frames;
 
-	public void update()
+	public MainMenu()
 	{
 		if (string.IsNullOrWhiteSpace(Options.main.playerName))
+		{
+			state = 0;
+		}
+		else if (!Options.main.regionIndex.HasValue)
+		{
+			state = 1;
+		}
+		else
+		{
+			state = 3;
+		}
+	}
+
+	public void update()
+	{
+		if (state == 0)
 		{
 			blinkTime += Global.spf;
 			if (blinkTime >= 1f)
@@ -50,10 +71,37 @@ public class MainMenu : IMainMenu
 			{
 				Options.main.playerName = Helpers.censor(playerName).Trim();
 				Options.main.saveToFile();
+				state = 1;
 			}
 			return;
 		}
-		if (!Options.main.regionIndex.HasValue)
+		if (state == 1)
+		{
+			Task mainStartupNetworkTask = Global.mainStartupNetworkTask;
+			if (mainStartupNetworkTask != null && mainStartupNetworkTask.IsCompleted)
+			{
+				Task regionPingTask = Global.regionPingTask;
+				if (regionPingTask != null && regionPingTask.IsCompleted)
+				{
+					if (Global.officialServerVersion != decimal.MaxValue)
+					{
+						state = 2;
+						return;
+					}
+					Options.main.regionIndex = 0;
+					Options.main.saveToFile();
+					state = 3;
+					return;
+				}
+			}
+			state1Time += Global.spf;
+			if (state1Time > 5f)
+			{
+				state = 3;
+			}
+			return;
+		}
+		if (state == 2)
 		{
 			Helpers.menuUpDown(ref selectY, 0, Global.regions.Count - 1);
 			if (Global.input.isPressedMenu("menuselectprimary"))
@@ -62,6 +110,7 @@ public class MainMenu : IMainMenu
 				Options.main.regionIndex = Global.regions.IndexOf(sortedRegions[selectY]);
 				selectY = 0;
 				Options.main.saveToFile();
+				state = 3;
 			}
 			return;
 		}
@@ -117,7 +166,7 @@ public class MainMenu : IMainMenu
 				Menu.change(new HostMenu(this, null, isOffline: false, isLAN: false));
 				Options.main.soundVolume = Global.quickStartOnlineHostSound;
 				Options.main.musicVolume = Global.quickStartOnlineHostMusic;
-				Server serverData2 = new Server(Global.version, Options.main.getRegion(), "testserver", Global.quickStartOnlineMap, Global.quickStartOnlineMap, Global.quickStartOnlineGameMode, 100, Global.quickStartOnlineBotCount, 2, 300, fixedCamera: false, hidden: false, Global.quickStartNetcodeModel, Global.quickStartNetcodePing, isLAN: true, Global.quickStartMirrored, Global.quickStartTrainingLoadout, Global.checksum, null, null, SavedMatchSettings.mainOffline.extraCpuCharData, null, Global.quickStartDisableHtSt);
+				Server serverData2 = new Server(Global.version, Options.main.getRegion(), "testserver", Global.quickStartOnlineMap, Global.quickStartOnlineMap, Global.quickStartOnlineGameMode, 100, Global.quickStartOnlineBotCount, 2, 300, fixedCamera: false, hidden: false, Global.quickStartNetcodeModel, Global.quickStartNetcodePing, isLAN: true, Global.quickStartMirrored, Global.quickStartTrainingLoadout, Global.checksum, null, null, SavedMatchSettings.mainOffline.extraCpuCharData, null, Global.quickStartDisableHtSt, Global.quickStartDisableVehicles);
 				HostMenu.createServer(Global.quickStartOnlineHostCharNum, serverData2, null, isRecreate: false, new MainMenu(), out errorMessage);
 			}
 			else
@@ -132,7 +181,7 @@ public class MainMenu : IMainMenu
 		{
 			Global.skipCharWepSel = true;
 			Menu.change(new HostMenu(this, null, isOffline: false, isLAN: false));
-			Server serverData = new Server(Global.version, Options.main.getRegion(), "testserver", Global.quickStartOnlineMap, Global.quickStartOnlineMap, Global.quickStartOnlineGameMode, 100, Global.quickStartOnlineBotCount, 2, 300, fixedCamera: false, hidden: false, Global.quickStartNetcodeModel, Global.quickStartNetcodePing, isLAN: true, Global.quickStartMirrored, Global.quickStartTrainingLoadout, Global.checksum, null, null, SavedMatchSettings.mainOffline.extraCpuCharData, null, Global.quickStartDisableHtSt);
+			Server serverData = new Server(Global.version, Options.main.getRegion(), "testserver", Global.quickStartOnlineMap, Global.quickStartOnlineMap, Global.quickStartOnlineGameMode, 100, Global.quickStartOnlineBotCount, 2, 300, fixedCamera: false, hidden: false, Global.quickStartNetcodeModel, Global.quickStartNetcodePing, isLAN: true, Global.quickStartMirrored, Global.quickStartTrainingLoadout, Global.checksum, null, null, SavedMatchSettings.mainOffline.extraCpuCharData, null, Global.quickStartDisableHtSt, Global.quickStartDisableVehicles);
 			HostMenu.createServer(Global.quickStartCharNum, serverData, null, isRecreate: false, new MainMenu(), out errorMessage);
 		}
 		else if (Global.input.isPressed(Keyboard.Key.Num2))
@@ -163,7 +212,8 @@ public class MainMenu : IMainMenu
 			}
 			string gameMode = ((selectedLevel.name == "training") ? Global.quickStartTrainingGameMode : Global.quickStartGameMode);
 			int botCount = ((selectedLevel.name == "training") ? Global.quickStartTrainingBotCount : Global.quickStartBotCount);
-			Server localServer = new Server(Global.version, null, null, selectedLevel.name, selectedLevel.shortName, gameMode, Global.quickStartPlayTo, botCount, selectedLevel.maxPlayers, 0, fixedCamera: false, hidden: false, NetcodeModel.FavorAttacker, 200, isLAN: true, Global.quickStartMirrored, Global.quickStartTrainingLoadout, Global.checksum, selectedLevel.checksum, selectedLevel.customMapUrl, SavedMatchSettings.mainOffline.extraCpuCharData, null, Global.quickStartDisableHtSt);
+			bool disableVehicles = ((selectedLevel.name == "training") ? Global.quickStartDisableVehiclesTraining : Global.quickStartDisableVehicles);
+			Server localServer = new Server(Global.version, null, null, selectedLevel.name, selectedLevel.shortName, gameMode, Global.quickStartPlayTo, botCount, selectedLevel.maxPlayers, 0, fixedCamera: false, hidden: false, NetcodeModel.FavorAttacker, 200, isLAN: true, Global.quickStartMirrored, Global.quickStartTrainingLoadout, Global.checksum, selectedLevel.checksum, selectedLevel.customMapUrl, SavedMatchSettings.mainOffline.extraCpuCharData, null, Global.quickStartDisableHtSt, disableVehicles);
 			localServer.players = new List<ServerPlayer> { me };
 			Global.level = new Level(localServer.getLevelData(), SelectCharacterMenu.playerData, localServer.extraCpuCharData, joinedLate: false);
 			Global.level.startLevel(localServer, joinedLate: false);
@@ -238,7 +288,7 @@ public class MainMenu : IMainMenu
 		selected = selectY == 6;
 		Helpers.drawTextStd(TCat.Option, "QUIT", startX, y7, Alignment.Left, outline: true, 36u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected);
 		Helpers.drawTextStd(TCat.BotHelp, "Up/down: Change selection, [X]: Choose", 149f, 209f, Alignment.Center, outline: true, 24u);
-		if (string.IsNullOrEmpty(Options.main.playerName))
+		if (state == 0)
 		{
 			float top = 89.6f;
 			DrawWrappers.DrawRect(5f, 5f, 293f, 219f, filled: true, new Color(0, 0, 0), 0f, 1000000L, isWorldPos: false);
@@ -252,13 +302,19 @@ public class MainMenu : IMainMenu
 			}
 			Helpers.drawTextStd("Press Enter to continue", 149f, 40f + top, Alignment.Center);
 		}
-		else if (!Options.main.regionIndex.HasValue)
+		else if (state == 1)
 		{
 			float top2 = 56f;
 			DrawWrappers.DrawRect(5f, 5f, 293f, 219f, filled: true, new Color(0, 0, 0), 0f, 1000000L, isWorldPos: false);
-			Helpers.drawTextStd("Select a multiplayer region closest", 149f, top2, Alignment.Center, outline: true, 24u);
-			Helpers.drawTextStd("to your current geographical location.", 149f, 12f + top2, Alignment.Center, outline: true, 24u);
-			Helpers.drawTextStd("You can change this anytime later in Settings.", 149f, 24f + top2, Alignment.Center, outline: true, 24u);
+			Helpers.drawTextStd("Loading...", 149f, top2, Alignment.Center, outline: true, 24u);
+		}
+		else if (state == 2)
+		{
+			float top3 = 56f;
+			DrawWrappers.DrawRect(5f, 5f, 293f, 219f, filled: true, new Color(0, 0, 0), 0f, 1000000L, isWorldPos: false);
+			Helpers.drawTextStd("Select a multiplayer region closest", 149f, top3, Alignment.Center, outline: true, 24u);
+			Helpers.drawTextStd("to your current geographical location.", 149f, 12f + top3, Alignment.Center, outline: true, 24u);
+			Helpers.drawTextStd("You can change this anytime later in Settings.", 149f, 24f + top3, Alignment.Center, outline: true, 24u);
 			List<Region> regions = getSortedRegionsByPing();
 			for (int i = 0; i < regions.Count; i++)
 			{

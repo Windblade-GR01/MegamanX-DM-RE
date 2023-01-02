@@ -198,4 +198,19 @@ public struct Line
 		}
 		return true;
 	}
+
+	public Point closestPointOnLine(Point pos)
+	{
+		return FindNearestPointOnLine(point1, point2, pos);
+	}
+
+	private Point FindNearestPointOnLine(Point origin, Point end, Point point)
+	{
+		Point heading = end.subtract(origin);
+		float magnitudeMax = heading.magnitude;
+		heading = heading.normalize();
+		float dotP = point.subtract(origin).dotProduct(heading);
+		dotP = Math.Clamp(dotP, 0f, magnitudeMax);
+		return origin.add(heading.times(dotP));
+	}
 }

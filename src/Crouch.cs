@@ -35,17 +35,9 @@ public class Crouch : CharState
 			character.changeState(new Idle("crouch_start"));
 			return;
 		}
-		string dashControl;
-		if (base.player.isAxl)
+		if (base.player.isAxl && base.player.input.isHeld("dash", base.player) && character.canDash() && character.dodgeRollCooldown == 0f)
 		{
-			if (base.player.input.isHeld("dash", base.player) && character.canDash() && character.dodgeRollCooldown == 0f)
-			{
-				character.changeState(new DodgeRoll());
-			}
-		}
-		else if (base.player.dashPressed(out dashControl) && character.canDash())
-		{
-			character.changeState(new Dash(dashControl));
+			character.changeState(new DodgeRoll());
 		}
 		if (!Global.level.gameMode.isOver)
 		{

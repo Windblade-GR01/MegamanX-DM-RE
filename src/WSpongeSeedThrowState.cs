@@ -2,8 +2,6 @@ namespace MMXOnline;
 
 public class WSpongeSeedThrowState : MaverickState
 {
-	private bool once;
-
 	private string shootControl;
 
 	private int framesShootHeld;

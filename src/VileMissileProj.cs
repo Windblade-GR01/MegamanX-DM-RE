@@ -13,7 +13,7 @@ public class VileMissileProj : Projectile
 	{
 		fadeSprite = "explosion";
 		fadeSound = "explosion";
-		projId = 132;
+		projId = 146;
 		maxTime = 0.6f;
 		destroyOnHit = true;
 		fadeOnAutoDestroy = true;
@@ -28,12 +28,12 @@ public class VileMissileProj : Projectile
 		}
 		if (weapon.type == 2)
 		{
-			projId = 133;
+			projId = 147;
 			damager.damage = 2f;
 		}
 		if (type == 1)
 		{
-			projId = 134;
+			projId = 148;
 			base.xDir = 1;
 			base.vel = vel.Value.times(speed);
 			base.angle = base.vel.angle;

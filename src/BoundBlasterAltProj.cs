@@ -33,7 +33,7 @@ public class BoundBlasterAltProj : Projectile
 		maxTime = float.MaxValue;
 		goto IL_009a;
 		IL_009a:
-		projId = 199;
+		projId = 217;
 		if (ownedByLocalPlayer)
 		{
 			Global.level.boundBlasterAltProjs.Add(this);

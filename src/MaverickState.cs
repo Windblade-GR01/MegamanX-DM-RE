@@ -20,6 +20,8 @@ public class MaverickState
 
 	public float flySoundTime;
 
+	public bool once;
+
 	public string enterSound;
 
 	public bool stopMoving;
@@ -31,6 +33,12 @@ public class MaverickState
 	public bool superArmor;
 
 	public float consecutiveWaitTime;
+
+	public bool stopMovingOnEnter;
+
+	public bool exitOnAnimEnd;
+
+	public bool wasFlying;
 
 	public Collider lastLeftWallCollider;
 
@@ -79,47 +87,43 @@ public class MaverickState
 		}
 		stateTime += Global.spf;
 		stateFrame++;
-		if (!maverick.canClimbWall)
-		{
-			return;
-		}
-		CollideData lastLeftWallData = Global.level.checkCollisionActor(maverick, (0f - Global.spf) * 60f, 0f);
-		lastLeftWallCollider = lastLeftWallData?.collider;
+		CollideData lastLeftWallData = maverick.getHitWall((0f - Global.spf) * 60f, 0f);
+		lastLeftWallCollider = lastLeftWallData?.otherCollider;
 		if (lastLeftWallCollider != null && !lastLeftWallCollider.isClimbable)
 		{
 			lastLeftWallCollider = null;
 		}
 		lastLeftWall = lastLeftWallData?.gameObject as Wall;
-		CollideData lastRightWallData = Global.level.checkCollisionActor(maverick, Global.spf * 60f, 0f);
-		lastRightWallCollider = lastRightWallData?.collider;
+		CollideData lastRightWallData = maverick.getHitWall(Global.spf * 60f, 0f);
+		lastRightWallCollider = lastRightWallData?.otherCollider;
 		if (lastRightWallCollider != null && !lastRightWallCollider.isClimbable)
 		{
 			lastRightWallCollider = null;
 		}
 		lastRightWall = lastRightWallData?.gameObject as Wall;
-		if (Global.level.movingPlatforms.Count <= 0)
+		CollideData leftWallPlat = maverick.getHitWall((0f - Global.spf) * 300f, 0f);
+		if (leftWallPlat?.gameObject is Wall leftWall && leftWall.isMoving)
 		{
-			return;
+			maverick.move(leftWall.deltaMove);
+			lastLeftWallCollider = leftWall.collider;
 		}
-		CollideData leftWallPlat = Global.level.checkCollisionActor(maverick, (0f - Global.spf) * 300f, 0f);
-		if (leftWallPlat?.gameObject is Wall)
+		else if (leftWallPlat?.gameObject is Actor leftActor && leftActor.isPlatform && leftActor.pos.x < maverick.pos.x)
 		{
-			Wall wall2 = leftWallPlat.gameObject as Wall;
-			if (wall2.isMoving)
-			{
-				maverick.move(wall2.deltaMove);
-				lastLeftWallCollider = wall2.collider;
-			}
+			lastLeftWallCollider = leftActor.collider;
 		}
-		CollideData rightWallPlat = Global.level.checkCollisionActor(maverick, Global.spf * 300f, 0f);
-		if (rightWallPlat?.gameObject is Wall)
+		CollideData rightWallPlat = maverick.getHitWall(Global.spf * 300f, 0f);
+		if (rightWallPlat?.gameObject is Wall rightWall && rightWall.isMoving)
 		{
-			Wall wall = rightWallPlat.gameObject as Wall;
-			if (wall.isMoving)
-			{
-				maverick.move(wall.deltaMove);
-				lastRightWallCollider = wall.collider;
-			}
+			maverick.move(rightWall.deltaMove);
+			lastRightWallCollider = rightWall.collider;
+		}
+		else if (rightWallPlat?.gameObject is Actor rightActor && rightActor.isPlatform && rightActor.pos.x > maverick.pos.x)
+		{
+			lastRightWallCollider = rightActor.collider;
+		}
+		if (exitOnAnimEnd && maverick.isAnimOver())
+		{
+			maverick.changeToIdleOrFall();
 		}
 	}
 
@@ -134,6 +138,10 @@ public class MaverickState
 
 	public virtual void onEnter(MaverickState oldState)
 	{
+		if (oldState is MFly)
+		{
+			wasFlying = true;
+		}
 		if (stopMoving)
 		{
 			maverick.stopMoving();
@@ -146,10 +154,18 @@ public class MaverickState
 		{
 			maverick.useGravity = false;
 		}
+		if (stopMovingOnEnter)
+		{
+			maverick.stopMoving();
+		}
 	}
 
 	public virtual void onExit(MaverickState newState)
 	{
+		if (maverick is NeonTiger nt && !(newState is MJumpStart) && !(newState is MJump) && !(newState is MFall) && !(newState is NeonTPounceState) && !(newState is NeonTAirClawState))
+		{
+			nt.isDashing = false;
+		}
 		if (!(this is MLand) && !(this is MEnter) && (newState is MIdle || newState is MFall))
 		{
 			maverick.aiCooldown = maverick.maxAICooldown;
@@ -218,6 +234,23 @@ public class MaverickState
 		return 0f;
 	}
 
+	public bool isHoldStateOver(float minTime, float maxTime, float aiTime, string control)
+	{
+		if (isAI)
+		{
+			return stateTime > aiTime;
+		}
+		if (!(stateTime > maxTime))
+		{
+			if (!input.isHeld(control, player))
+			{
+				return stateTime > minTime;
+			}
+			return false;
+		}
+		return true;
+	}
+
 	public void genericJumpCode()
 	{
 		if (!maverick.grounded)
@@ -251,11 +284,21 @@ public class MaverickState
 		{
 			new FlameMStompShockwave(fm.stompWeapon, fm.pos, fm.xDir, player, player.getNextActorNetId(), rpc: true);
 		}
+		if (maverick is VoltCatfish vc)
+		{
+			if (!vc.bouncedOnce)
+			{
+				vc.bouncedOnce = true;
+				maverick.changeState(new VoltCBounce(), ignoreCooldown: true);
+				return;
+			}
+			vc.bouncedOnce = false;
+		}
 		maverick.dashSpeed = 1f;
 		maverick.changeState(new MLand(maverick.landingVelY));
 	}
 
-	public void airCode()
+	public void airCode(bool canMove = true)
 	{
 		if (player == null || maverick == null)
 		{
@@ -271,64 +314,27 @@ public class MaverickState
 			maverick.vel.y = 0f;
 		}
 		Point move = new Point(0f, 0f);
-		MWallKick wallKick = this as MWallKick;
-		if (input.isHeld("left", player))
+		if (canMove)
 		{
-			if (wallKick == null || wallKick.kickSpeed <= 0f)
+			MWallKick wallKick = this as MWallKick;
+			if (input.isHeld("left", player))
 			{
-				move.x = (0f - maverick.getRunSpeed()) * maverick.getDashSpeed();
-				maverick.xDir = -1;
+				if (wallKick == null || wallKick.kickSpeed <= 0f)
+				{
+					move.x = (0f - maverick.getRunSpeed()) * maverick.getDashSpeed() * maverick.getAirSpeed();
+					maverick.xDir = -1;
+				}
+			}
+			else if (input.isHeld("right", player) && (wallKick == null || wallKick.kickSpeed >= 0f))
+			{
+				move.x = maverick.getRunSpeed() * maverick.getDashSpeed() * maverick.getAirSpeed();
+				maverick.xDir = 1;
 			}
 		}
-		else if (input.isHeld("right", player) && (wallKick == null || wallKick.kickSpeed >= 0f))
+		if (maverick.canFly && (input.isPressed("up", player) || (input.isPressed("jump", player) && !isAI)))
 		{
-			move.x = maverick.getRunSpeed() * maverick.getDashSpeed();
-			maverick.xDir = 1;
-		}
-		flySoundCode();
-		if (maverick.canFly)
-		{
-			if (maverick.ammo > 0f)
-			{
-				if (input.isHeld("up", player))
-				{
-					if (maverick.pos.y > -5f)
-					{
-						move.y = (0f - maverick.getRunSpeed()) * maverick.getDashSpeed();
-					}
-				}
-				else if (input.isHeld("down", player))
-				{
-					move.y = maverick.getRunSpeed() * maverick.getDashSpeed();
-				}
-			}
-			else
-			{
-				move.y = maverick.getRunSpeed() * maverick.getDashSpeed();
-			}
-			if (!maverick.isUnderwater())
-			{
-				move.x *= 1.25f;
-			}
-			else
-			{
-				move.x *= 0.75f;
-				move.y *= 0.75f;
-				maverick.frameSpeed = 0.75f;
-			}
-			if (move.y != 0f)
-			{
-				if (sprite != "fall2")
-				{
-					sprite = "fall2";
-					maverick.changeSpriteFromName(sprite, resetFrame: false);
-				}
-			}
-			else if (sprite != "fall")
-			{
-				sprite = "fall";
-				maverick.changeSpriteFromName(sprite, resetFrame: false);
-			}
+			maverick.changeState(new MFly());
+			return;
 		}
 		if (maverick.canClimb)
 		{
@@ -374,47 +380,41 @@ public class MaverickState
 		return false;
 	}
 
-	public void flySoundCode()
-	{
-		if (!maverick.canFly)
-		{
-			return;
-		}
-		flySoundTime -= Global.spf;
-		if (!(flySoundTime < 0f))
-		{
-			return;
-		}
-		flySoundTime = 0.5f;
-		if (!maverick.isUnderwater())
-		{
-			if (maverick is StormEagle)
-			{
-				maverick.playSound("stormeFlap", forcePlay: false, sendRpc: true);
-			}
-			else if (maverick is MorphMoth)
-			{
-				maverick.playSound("morphmFlap", forcePlay: false, sendRpc: true);
-			}
-		}
-	}
-
 	public void wallClimbCode()
 	{
-		if (!maverick.canClimbWall)
-		{
-			return;
-		}
 		if ((input.isPressed("left", player) && !player.isAI) || (input.isHeld("left", player) && (maverick.vel.y > -150f || lastLeftWallCollider == null)))
 		{
-			if (lastLeftWallCollider != null)
+			if (maverick.canClimbWall)
 			{
-				maverick.changeState(new MWallSlide(-1, lastLeftWall));
+				if (lastLeftWallCollider != null)
+				{
+					maverick.changeState(new MWallSlide(-1, lastLeftWall));
+				}
+			}
+			else if (lastLeftWallCollider != null && input.isPressed("jump", player) && Global.maverickWallClimb)
+			{
+				maverick.vel.y = (0f - maverick.getJumpPower()) * maverick.getYMod();
+				maverick.changeState(new MWallKick(1, "jump"));
 			}
 		}
-		else if (((input.isPressed("right", player) && !player.isAI) || (input.isHeld("right", player) && (maverick.vel.y > -150f || lastRightWallCollider == null))) && lastRightWallCollider != null)
+		else
 		{
-			maverick.changeState(new MWallSlide(1, lastRightWall));
+			if ((!input.isPressed("right", player) || player.isAI) && (!input.isHeld("right", player) || (!(maverick.vel.y > -150f) && lastRightWallCollider != null)))
+			{
+				return;
+			}
+			if (maverick.canClimbWall)
+			{
+				if (lastRightWallCollider != null)
+				{
+					maverick.changeState(new MWallSlide(1, lastRightWall));
+				}
+			}
+			else if (lastRightWallCollider != null && input.isPressed("jump", player) && Global.maverickWallClimb)
+			{
+				maverick.vel.y = (0f - maverick.getJumpPower()) * maverick.getYMod();
+				maverick.changeState(new MWallKick(-1, "jump"));
+			}
 		}
 	}
 
@@ -433,7 +433,7 @@ public class MaverickState
 		{
 			return;
 		}
-		if (input.isPressed("jump", player) && !maverick.canFly)
+		if (input.isPressed("jump", player))
 		{
 			maverick.changeState(new MJumpStart());
 		}
@@ -441,7 +441,7 @@ public class MaverickState
 		{
 			maverick.stopMoving();
 			maverick.incPos(new Point(0f, -10f));
-			maverick.changeState(new MFall());
+			maverick.changeState(new MFly());
 		}
 		else if (input.isPressed("taunt", player))
 		{
@@ -453,7 +453,7 @@ public class MaverickState
 			List<CollideData> ladders = Global.level.getTriggerList(maverick, 0f, 1f, null, typeof(Ladder));
 			if (ladders.Count > 0)
 			{
-				Rect rect = ladders[0].collider.shape.getRect();
+				Rect rect = ladders[0].otherCollider.shape.getRect();
 				float snapX = (rect.x1 + rect.x2) / 2f;
 				float xDist = snapX - maverick.pos.x;
 				if (MathF.Abs(xDist) < 10f && Global.level.checkCollisionActor(maverick, xDist, 30f) == null)
@@ -528,5 +528,10 @@ public class MaverickState
 			}
 		}
 		return hitWall;
+	}
+
+	public virtual bool trySetGrabVictim(Character grabbed)
+	{
+		return false;
 	}
 }

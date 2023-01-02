@@ -141,6 +141,36 @@ public class RPCCreateActor : RPC
 			case 19:
 				new Mechaniloid(pos, player, xDir, new MechaniloidWeapon(player, MechaniloidType.Fish), MechaniloidType.Fish, netProjByte, ownedByLocalPlayer: false);
 				break;
+			case 33:
+				new BlizzardBuffalo(player, pos, pos, xDir, netProjByte, ownedByLocalPlayer: false);
+				break;
+			case 34:
+				new ToxicSeahorse(player, pos, pos, xDir, netProjByte, ownedByLocalPlayer: false);
+				break;
+			case 35:
+				new TunnelRhino(player, pos, pos, xDir, netProjByte, ownedByLocalPlayer: false);
+				break;
+			case 36:
+				new VoltCatfish(player, pos, pos, xDir, netProjByte, ownedByLocalPlayer: false);
+				break;
+			case 37:
+				new CrushCrawfish(player, pos, pos, xDir, netProjByte, ownedByLocalPlayer: false);
+				break;
+			case 38:
+				new NeonTiger(player, pos, pos, xDir, netProjByte, ownedByLocalPlayer: false);
+				break;
+			case 39:
+				new GravityBeetle(player, pos, pos, xDir, netProjByte, ownedByLocalPlayer: false);
+				break;
+			case 40:
+				new BlastHornet(player, pos, pos, xDir, netProjByte, ownedByLocalPlayer: false);
+				break;
+			case 41:
+				new DrDoppler(player, pos, pos, xDir, netProjByte, ownedByLocalPlayer: false);
+				break;
+			case 42:
+				new RideChaser(player, pos, 0, netProjByte, ownedByLocalPlayer: false);
+				break;
 			}
 		}
 	}

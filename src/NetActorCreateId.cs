@@ -34,5 +34,15 @@ public enum NetActorCreateId
 	OverdriveOstrich,
 	FakeZero,
 	CrystalHunterCharged,
-	CrystalSnailShell
+	CrystalSnailShell,
+	BlizzardBuffalo,
+	ToxicSeahorse,
+	TunnelRhino,
+	VoltCatfish,
+	CrushCrawfish,
+	NeonTiger,
+	GravityBeetle,
+	BlastHornet,
+	DrDoppler,
+	RideChaser
 }

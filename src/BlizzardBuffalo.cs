@@ -1,0 +1,167 @@
+namespace MMXOnline;
+
+public class BlizzardBuffalo : Maverick
+{
+	public Weapon meleeWeapon;
+
+	public static Weapon getWeapon()
+	{
+		return new Weapon(WeaponIds.BBuffaloGeneric, 151);
+	}
+
+	public static Weapon getMeleeWeapon(Player player)
+	{
+		return new Weapon(WeaponIds.BBuffaloGeneric, 151, new Damager(player, 4f, 26, 1f));
+	}
+
+	public BlizzardBuffalo(Player player, Point pos, Point destPos, int xDir, ushort? netId, bool ownedByLocalPlayer, bool sendRpc = false)
+		: base(player, pos, destPos, xDir, netId, ownedByLocalPlayer)
+	{
+		stateCooldowns.Add(typeof(MShoot), new MaverickStateCooldown(isGlobal: false, startOnEnter: true, 0.75f));
+		stateCooldowns.Add(typeof(BBuffaloDashState), new MaverickStateCooldown(isGlobal: false, startOnEnter: true, 1.25f));
+		stateCooldowns.Add(typeof(BBuffaloShootBeamState), new MaverickStateCooldown(isGlobal: false, startOnEnter: false, 2f));
+		isHeavy = true;
+		spriteFrameToSounds["bbuffalo_run/2"] = "walkStomp";
+		spriteFrameToSounds["bbuffalo_run/6"] = "walkStomp";
+		weapon = getWeapon();
+		meleeWeapon = getMeleeWeapon(player);
+		awardWeaponId = WeaponIds.FrostShield;
+		weakWeaponId = WeaponIds.ParasiticBomb;
+		weakMaverickWeaponId = WeaponIds.BlastHornet;
+		netActorCreateId = NetActorCreateId.BlizzardBuffalo;
+		netOwner = player;
+		if (sendRpc)
+		{
+			createActorRpc(player.id);
+		}
+	}
+
+	public override void update()
+	{
+		base.update();
+		if (aiBehavior != MaverickAIBehavior.Control)
+		{
+			return;
+		}
+		if (state is MIdle || state is MRun)
+		{
+			if (base.input.isPressed("shoot", player))
+			{
+				changeState(getShootState(isAI: false));
+			}
+			else if (base.input.isPressed("special1", player))
+			{
+				changeState(new BBuffaloShootBeamState());
+			}
+			else if (base.input.isPressed("dash", player))
+			{
+				changeState(new BBuffaloDashState());
+			}
+		}
+		else if (!(state is MJump))
+		{
+			_ = state is MFall;
+		}
+	}
+
+	public override float getRunSpeed()
+	{
+		return 75f;
+	}
+
+	public override string getMaverickPrefix()
+	{
+		return "bbuffalo";
+	}
+
+	public override MaverickState getRandomAttackState()
+	{
+		return aiAttackStates().GetRandomItem();
+	}
+
+	public override MaverickState[] aiAttackStates()
+	{
+		return new MaverickState[3]
+		{
+			getShootState(isAI: false),
+			new BBuffaloShootBeamState(),
+			new BBuffaloDashState()
+		};
+	}
+
+	public MaverickState getShootState(bool isAI)
+	{
+		MShoot mshoot = new MShoot(delegate(Point pos, int xDir)
+		{
+			playSound("bbuffaloShoot", forcePlay: false, sendRpc: true);
+			Point point = new Point(xDir, -1f);
+			Point inputDir = base.input.getInputDir(player);
+			if (inputDir.y == -1f)
+			{
+				point.y = -2f;
+			}
+			if (inputDir.y == 1f)
+			{
+				point.y = 0f;
+			}
+			if (inputDir.x == (float)xDir)
+			{
+				point.x = xDir * 2;
+			}
+			float speedModifier = Helpers.clamp((float)(((state as MShoot)?.shootFramesHeld ?? 0) + 3) / 10f, 0.5f, 1.5f);
+			new BBuffaloIceProj(weapon, pos, xDir, point.normalize(), speedModifier, player, player.getNextActorNetId(), sendRpc: true);
+		}, null);
+		if (isAI)
+		{
+			mshoot.consecutiveData = new MaverickStateConsecutiveData(0, 4, 0.75f);
+		}
+		return mshoot;
+	}
+
+	public float getStompDamage()
+	{
+		float damagePercent = 0f;
+		if (deltaPos.y > 150f * Global.spf)
+		{
+			damagePercent = 0.5f;
+		}
+		if (deltaPos.y > 225f * Global.spf)
+		{
+			damagePercent = 0.75f;
+		}
+		if (deltaPos.y > 300f * Global.spf)
+		{
+			damagePercent = 1f;
+		}
+		return damagePercent;
+	}
+
+	public override Projectile getProjFromHitbox(Collider hitbox, Point centerPoint)
+	{
+		if (sprite.name.EndsWith("_dash"))
+		{
+			return new GenericMeleeProj(weapon, centerPoint, ProjIds.BBuffaloDrag, player, 0f, 0, 0.5f, this);
+		}
+		if (sprite.name.Contains("fall"))
+		{
+			float damagePercent = getStompDamage();
+			if (damagePercent > 0f)
+			{
+				return new GenericMeleeProj(weapon, centerPoint, ProjIds.BBuffaloStomp, player, 4f * damagePercent, 26, 0.5f);
+			}
+		}
+		return null;
+	}
+
+	public override void updateProjFromHitbox(Projectile proj)
+	{
+		if (sprite.name.EndsWith("fall"))
+		{
+			float damagePercent = getStompDamage();
+			if (damagePercent > 0f)
+			{
+				proj.damager.damage = 4f * damagePercent;
+			}
+		}
+	}
+}

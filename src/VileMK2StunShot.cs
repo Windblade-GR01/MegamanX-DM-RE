@@ -5,7 +5,7 @@ public class VileMK2StunShot : Weapon
 	public VileMK2StunShot()
 	{
 		rateOfFire = 0.75f;
-		index = 105;
+		index = 111;
 		killFeedIndex = 67;
 	}
 

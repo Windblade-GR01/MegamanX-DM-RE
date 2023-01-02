@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Threading;
 using Lidgren.Network;
 using Newtonsoft.Json;
@@ -14,7 +15,13 @@ public class ServerClient
 
 	public ServerPlayer serverPlayer;
 
-	private DateTime? lastLatencyHeartbeat;
+	private Stopwatch packetLossStopwatch = new Stopwatch();
+
+	private Stopwatch gameLoopStopwatch = new Stopwatch();
+
+	public long packetsReceived;
+
+	private float gameLoopLagTime;
 
 	private ServerClient(NetClient client, bool isHost)
 	{
@@ -78,11 +85,7 @@ public class ServerClient
 
 	public bool isLagging()
 	{
-		if (!lastLatencyHeartbeat.HasValue)
-		{
-			return false;
-		}
-		if ((DateTime.Now - lastLatencyHeartbeat.Value).TotalSeconds > 8.5)
+		if (packetLossStopwatch.ElapsedMilliseconds > 2000 || gameLoopLagTime > 0f)
 		{
 			return true;
 		}
@@ -131,10 +134,18 @@ public class ServerClient
 
 	public void getMessages(out List<string> stringMessages, bool invokeRpcs)
 	{
+		if (gameLoopStopwatch.ElapsedMilliseconds > 250)
+		{
+			Level level = Global.level;
+			if (level != null && level.time > 1f)
+			{
+				gameLoopLagTime = (float)gameLoopStopwatch.ElapsedMilliseconds / 1000f;
+			}
+		}
+		gameLoopStopwatch.Restart();
+		Helpers.decrementTime(ref gameLoopLagTime);
 		stringMessages = new List<string>();
 		NetIncomingMessage im;
-		byte[] bytes;
-		string message;
 		while ((im = client.ReadMessage()) != null)
 		{
 			switch (im.MessageType)
@@ -144,9 +155,6 @@ public class ServerClient
 			case NetIncomingMessageType.WarningMessage:
 			case NetIncomingMessageType.ErrorMessage:
 				im.ReadString();
-				break;
-			case NetIncomingMessageType.ConnectionLatencyUpdated:
-				lastLatencyHeartbeat = DateTime.Now;
 				break;
 			case NetIncomingMessageType.StatusChanged:
 			{
@@ -162,10 +170,15 @@ public class ServerClient
 			{
 				byte rpcIndexByte = im.ReadByte();
 				RPC rpcTemplate = RPC.templates[rpcIndexByte];
+				if (rpcTemplate is RPCPeriodicServerPing)
+				{
+					packetLossStopwatch.Restart();
+					packetsReceived++;
+				}
 				if (!rpcTemplate.isString)
 				{
 					ushort argCount = BitConverter.ToUInt16(im.ReadBytes(2), 0);
-					bytes = im.ReadBytes(argCount);
+					byte[] bytes = im.ReadBytes(argCount);
 					if (invokeRpcs)
 					{
 						Helpers.tryWrap(delegate
@@ -175,7 +188,7 @@ public class ServerClient
 					}
 					break;
 				}
-				message = im.ReadString();
+				string message = im.ReadString();
 				if (invokeRpcs)
 				{
 					if (rpcTemplate is RPCJoinLateResponse)

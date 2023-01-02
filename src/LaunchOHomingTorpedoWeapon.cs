@@ -4,7 +4,7 @@ public class LaunchOHomingTorpedoWeapon : Weapon
 {
 	public LaunchOHomingTorpedoWeapon()
 	{
-		index = 151;
+		index = 158;
 		killFeedIndex = 96;
 	}
 }

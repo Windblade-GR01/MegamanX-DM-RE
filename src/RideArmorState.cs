@@ -30,7 +30,22 @@ public class RideArmorState
 
 	public Character character => rideArmor.character;
 
-	public Player player => character?.player;
+	public Player player
+	{
+		get
+		{
+			Player charPlayer = character?.player;
+			if (charPlayer != null)
+			{
+				return charPlayer;
+			}
+			if (rideArmor.ownedByMK5)
+			{
+				return rideArmor.netOwner;
+			}
+			return null;
+		}
+	}
 
 	public RideArmorState(string sprite, string attackSprite = null, string carrySprite = null, string transitionSprite = null)
 	{
@@ -69,6 +84,10 @@ public class RideArmorState
 
 	public bool inTransition()
 	{
+		if (Global.level.rideArmorFlight)
+		{
+			return false;
+		}
 		string realTransitionSprite = transitionSprite?.Replace("ridearmor", rideArmor?.getRaTypeName() ?? "") ?? transitionSprite;
 		if (!string.IsNullOrEmpty(transitionSprite) && sprite == transitionSprite && rideArmor?.sprite?.name != null)
 		{
@@ -84,7 +103,7 @@ public class RideArmorState
 
 	public void airCode()
 	{
-		if (player == null || character == null)
+		if (player == null)
 		{
 			return;
 		}
@@ -161,6 +180,15 @@ public class RideArmorState
 		}
 	}
 
+	public bool jumpPressed()
+	{
+		if (player.input.isPressed("jump", player))
+		{
+			return !player.input.isHeld("up", player);
+		}
+		return false;
+	}
+
 	public void groundCode()
 	{
 		commonGroundCode();
@@ -168,7 +196,7 @@ public class RideArmorState
 		{
 			return;
 		}
-		if (player.input.isPressed("jump", player))
+		if (jumpPressed())
 		{
 			if (rideArmor.raNum != 3)
 			{

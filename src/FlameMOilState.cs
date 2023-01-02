@@ -2,8 +2,6 @@ namespace MMXOnline;
 
 public class FlameMOilState : MaverickState
 {
-	private bool once;
-
 	public FlameMOilState()
 		: base("shoot2", "")
 	{

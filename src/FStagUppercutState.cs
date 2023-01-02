@@ -101,7 +101,7 @@ public class FStagUppercutState : MaverickState
 	{
 		if (getVictim() != null)
 		{
-			(maverick as FlameStag).uppercutWeapon.applyDamage(victim, weakness: false, maverick, 293, isCeiling ? 3 : 5, (!isCeiling) ? 26 : 0);
+			(maverick as FlameStag).uppercutWeapon.applyDamage(victim, weakness: false, maverick, 311, isCeiling ? 3 : 5, (!isCeiling) ? 26 : 0);
 		}
 		maverick.playSound("crash", forcePlay: false, sendRpc: true);
 		maverick.shakeCamera(sendRpc: true);
@@ -131,8 +131,7 @@ public class FStagUppercutState : MaverickState
 		proj?.destroySelf();
 		if (getVictim() != null)
 		{
-			victim.releaseFStagGrab();
-			RPC.commandGrabPlayer.sendRpc(maverick.netId, victim.netId, CommandGrabScenario.FStagGrabRelease, maverick.isDefenderFavored());
+			victim.releaseGrab(maverick);
 		}
 	}
 }

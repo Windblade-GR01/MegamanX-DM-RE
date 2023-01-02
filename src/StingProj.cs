@@ -9,7 +9,7 @@ public class StingProj : Projectile
 	public StingProj(Weapon weapon, Point pos, int xDir, Player player, int type, ushort netProjId, Point? vel = null, bool rpc = false)
 		: base(weapon, pos, xDir, 300f, 2f, player, "sting_start", 0, 0.25f, netProjId, player.ownedByLocalPlayer)
 	{
-		projId = 10;
+		projId = 11;
 		maxTime = 0.6f;
 		switch (type)
 		{
@@ -34,7 +34,7 @@ public class StingProj : Projectile
 			changeSprite(sprite, resetFrame: false);
 			reflectable = true;
 			damager.damage = 2f;
-			projId = 11;
+			projId = 12;
 			break;
 		}
 		}

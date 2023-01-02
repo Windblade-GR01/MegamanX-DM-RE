@@ -6,7 +6,7 @@ public class MechHawkStompWeapon : Weapon
 	{
 		damager = new Damager(player, 3f, 26, 0.75f);
 		ammo = 0f;
-		index = 98;
+		index = 103;
 		killFeedIndex = 59;
 	}
 }

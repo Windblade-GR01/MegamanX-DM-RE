@@ -10,7 +10,7 @@ public class WSpongeSeedProj : Projectile
 	public WSpongeSeedProj(Weapon weapon, Point pos, int xDir, Point vel, Player player, ushort netProjId, bool rpc = false)
 		: base(weapon, pos, xDir, 0f, 3f, player, "wsponge_seed", 0, 0.5f, netProjId, player.ownedByLocalPlayer)
 	{
-		projId = 270;
+		projId = 288;
 		maxTime = 2f;
 		destroyOnHit = true;
 		useGravity = true;

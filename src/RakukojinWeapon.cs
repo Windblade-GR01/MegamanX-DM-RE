@@ -5,7 +5,7 @@ public class RakukojinWeapon : Weapon
 	public RakukojinWeapon(Player player)
 	{
 		damager = new Damager(player, 4f, 12, 0.5f);
-		index = 69;
+		index = 71;
 		rateOfFire = 0f;
 		weaponBarBaseIndex = 38;
 		killFeedIndex = 37;

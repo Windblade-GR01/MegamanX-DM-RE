@@ -40,6 +40,12 @@ public class MagnaCMagnetPullState : MaverickState
 		}
 	}
 
+	public override bool trySetGrabVictim(Character grabbed)
+	{
+		maverick.changeState(new MagnaCDrainState(grabbed), ignoreCooldown: true);
+		return true;
+	}
+
 	public override bool canEnter(Maverick maverick)
 	{
 		if (maverick is MagnaCentipede ms && ms.noTail)

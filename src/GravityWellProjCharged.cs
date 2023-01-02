@@ -14,7 +14,7 @@ public class GravityWellProjCharged : Projectile, IDamagable
 		: base(weapon, pos, xDir, 0f, 0f, player, "gravitywell_charged", 0, 0f, netProjId, player.ownedByLocalPlayer)
 	{
 		maxTime = 4f;
-		projId = 66;
+		projId = 67;
 		shouldShieldBlock = false;
 		destroyOnHit = false;
 		shouldVortexSuck = false;
@@ -62,7 +62,9 @@ public class GravityWellProjCharged : Projectile, IDamagable
 			Actor actor = item.gameObject as Actor;
 			Character chr = item.gameObject as Character;
 			RideArmor ra = item.gameObject as RideArmor;
-			if (actor == null || !actor.ownedByLocalPlayer || (chr != null && chr.player.alliance == damager.owner.alliance) || (chr != null && chr.isCCImmuneHyperMode()) || (ra != null && ra.character == null) || (ra != null && ra.player != null && ra.player.alliance == damager.owner.alliance) || !actor.gravityWellable)
+			RideChaser rc = item.gameObject as RideChaser;
+			_ = item.gameObject;
+			if (actor == null || !actor.ownedByLocalPlayer || (chr != null && chr.player.alliance == damager.owner.alliance) || (chr != null && chr.isCCImmuneHyperMode()) || (ra != null && ra.character == null) || (ra != null && ra.player != null && ra.player.alliance == damager.owner.alliance) || (rc != null && rc.character == null) || (rc != null && rc.player != null && rc.player.alliance == damager.owner.alliance) || !actor.gravityWellable)
 			{
 				continue;
 			}
@@ -73,6 +75,7 @@ public class GravityWellProjCharged : Projectile, IDamagable
 			if (yDir == 1)
 			{
 				actor.gravityWellModifier = -1f;
+				actor.gravityWellTime = 0.15f;
 				actor.grounded = false;
 				if (actor.vel.y >= 0f)
 				{
@@ -82,8 +85,13 @@ public class GravityWellProjCharged : Projectile, IDamagable
 			else
 			{
 				actor.gravityWellModifier = 2f;
+				actor.gravityWellTime = 0.15f;
 			}
-			chr?.damageHistory.Add(new DamageEvent(base.owner, weapon.killFeedIndex, projId, envKillOnly: true, Global.time));
+			if (chr != null)
+			{
+				chr.damageHistory.Add(new DamageEvent(base.owner, weapon.killFeedIndex, projId, envKillOnly: true, Global.time));
+				chr.mk5RideArmorPlatform = null;
+			}
 		}
 	}
 
@@ -98,7 +106,7 @@ public class GravityWellProjCharged : Projectile, IDamagable
 
 	public void applyDamage(Player owner, int? weaponIndex, float damage, int? projId)
 	{
-		if (projId == 61 || projId == 63)
+		if (projId == 62 || projId == 64)
 		{
 			damage *= 2f;
 		}

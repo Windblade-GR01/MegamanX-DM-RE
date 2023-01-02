@@ -12,7 +12,7 @@ public class MorphMBeamProj : Projectile
 	public MorphMBeamProj(Weapon weapon, Point pos, Point endPos, int xDir, Player player, ushort netProjId, bool rpc = false)
 		: base(weapon, pos, xDir, 0f, 5f, player, "morphm_beam", 26, 0.5f, netProjId, player.ownedByLocalPlayer)
 	{
-		projId = 295;
+		projId = 313;
 		maxTime = 0.33f;
 		setIndestructableProperties();
 		CollideData hit = Global.level.raycastAllSorted(pos, endPos, new List<Type> { typeof(Wall) }).FirstOrDefault();
@@ -50,7 +50,7 @@ public class MorphMBeamProj : Projectile
 			points.Add(new Point(pos.x + sideX, pos.y - sideY));
 			points.Add(new Point(pos.x - sideX, pos.y + sideY));
 		}
-		globalCollider = new Collider(points, isTrigger: true, null, isClimbable: false, isStatic: false, 0, Point.zero);
+		base.globalCollider = new Collider(points, isTrigger: true, null, isClimbable: false, isStatic: false, HitboxFlag.Hitbox, Point.zero);
 	}
 
 	public override void render(float x, float y)

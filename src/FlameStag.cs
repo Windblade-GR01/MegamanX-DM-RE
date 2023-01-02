@@ -162,6 +162,11 @@ public class FlameStag : Maverick
 		return 200f;
 	}
 
+	public override float getDashSpeed()
+	{
+		return 1.5f;
+	}
+
 	public Point? getAttackPOI()
 	{
 		Sprite obj = sprite;

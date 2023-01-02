@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using SFML.Graphics;
 
@@ -14,6 +15,8 @@ public class Actor : GameObject
 	public Dictionary<string, List<Projectile>> spriteFrameToProjs = new Dictionary<string, List<Projectile>>();
 
 	public List<Projectile> globalProjs = new List<Projectile>();
+
+	public Dictionary<string, string> spriteFrameToSounds = new Dictionary<string, string>();
 
 	public int xDir;
 
@@ -37,13 +40,13 @@ public class Actor : GameObject
 
 	public bool immuneToKnockback;
 
+	public bool isPlatform;
+
 	public Dictionary<int, SoundWrapper> netSounds = new Dictionary<int, SoundWrapper>();
 
 	public string startSound;
 
 	public bool isStatic;
-
-	public bool isMovementStopped;
 
 	public bool startMethodCalled;
 
@@ -53,15 +56,13 @@ public class Actor : GameObject
 
 	public bool useGravity;
 
+	public float gravityWellTime;
+
 	public bool canBeGrounded = true;
 
 	public bool grounded;
 
 	public bool groundedIce;
-
-	public Collider globalCollider;
-
-	public HashSet<Collider> collidedInFrame;
 
 	public Dictionary<RenderEffectType, RenderEffect> renderEffects = new Dictionary<RenderEffectType, RenderEffect>();
 
@@ -72,6 +73,8 @@ public class Actor : GameObject
 	public bool timeSlow;
 
 	public bool destroyed;
+
+	public ShaderWrapper genericShader;
 
 	public float alpha = 1f;
 
@@ -86,8 +89,6 @@ public class Actor : GameObject
 	public float gravityWellModifier = 1f;
 
 	public MusicWrapper musicSource;
-
-	public Dictionary<string, Collider> spriteToCollider = new Dictionary<string, Collider>();
 
 	public bool checkLadderDown;
 
@@ -120,6 +121,8 @@ public class Actor : GameObject
 	public float? netAngle;
 
 	public bool stopSyncingNetPos;
+
+	public bool syncScale;
 
 	private Point lastPos;
 
@@ -160,6 +163,32 @@ public class Actor : GameObject
 	public float destroyPosTime;
 
 	public float maxDestroyTime;
+
+	public const int labelCursorOffY = 5;
+
+	public const int labelWeaponIconOffY = 18;
+
+	public const int labelKillFeedIconOffY = 9;
+
+	public const int labelAxlAimModeIconOffY = 15;
+
+	public const int labelCooldownOffY = 15;
+
+	public const int labelSubtankOffY = 17;
+
+	public const int labelStatusOffY = 20;
+
+	public const int labelHealthOffY = 6;
+
+	public const int labelNameOffY = 10;
+
+	public float currentLabelY;
+
+	private Collider _globalCollider;
+
+	public HashSet<Tuple<Collider, Collider>> collidedInFrame = new HashSet<Tuple<Collider, Collider>>();
+
+	public Dictionary<string, Collider> spriteToCollider = new Dictionary<string, Collider>();
 
 	public int frameIndex
 	{
@@ -227,9 +256,9 @@ public class Actor : GameObject
 	{
 		get
 		{
-			if (!(this is Character))
+			if (!(this is Character) && !(this is RideArmor) && !(this is Maverick))
 			{
-				return this is RideArmor;
+				return this is RideChaser;
 			}
 			return true;
 		}
@@ -293,83 +322,31 @@ public class Actor : GameObject
 		}
 	}
 
-	public Collider collider
+	public Collider globalCollider
 	{
 		get
 		{
-			if (globalCollider != null)
-			{
-				return globalCollider;
-			}
-			if (sprite?.hitboxes != null && sprite.hitboxes.Count > 0)
-			{
-				return sprite.hitboxes[0];
-			}
-			List<Collider> currentFrameHitboxes = sprite?.getCurrentFrame()?.hitboxes;
-			if (currentFrameHitboxes != null && currentFrameHitboxes.Count > 0)
-			{
-				return currentFrameHitboxes[0];
-			}
-			return null;
+			return _globalCollider;
+		}
+		set
+		{
+			Global.level.removeFromGridFast(this);
+			_globalCollider = value;
+			Global.level.addGameObjectToGrid(this);
 		}
 	}
 
-	public Collider triggerCollider
-	{
-		get
-		{
-			if (useTriggerCollider())
-			{
-				if (globalCollider != null && globalCollider.isTrigger)
-				{
-					return globalCollider;
-				}
-				if (sprite?.hitboxes != null && sprite.hitboxes.Count > 0)
-				{
-					Collider hit2 = sprite.hitboxes.FirstOrDefault((Collider h) => h.isTrigger);
-					if (hit2 != null)
-					{
-						return hit2;
-					}
-				}
-				List<Collider> currentFrameHitboxes = sprite?.getCurrentFrame()?.hitboxes;
-				if (currentFrameHitboxes != null && currentFrameHitboxes.Count > 0)
-				{
-					Collider hit = currentFrameHitboxes.FirstOrDefault((Collider h) => h.isTrigger);
-					if (hit != null)
-					{
-						return hit;
-					}
-				}
-			}
-			return collider;
-		}
-	}
+	public Collider collider => getAllColliders().FirstOrDefault();
 
-	public Point colliderCenterPos
-	{
-		get
-		{
-			if (collider == null)
-			{
-				return pos;
-			}
-			Rect? rect = collider.shape.getNullableRect();
-			if (!rect.HasValue)
-			{
-				return pos;
-			}
-			if (sprite.alignment.Contains("bot"))
-			{
-				return pos.addxy(0f, (0f - rect.Value.h()) / 2f);
-			}
-			return pos;
-		}
-	}
+	public Collider physicsCollider => getAllColliders().FirstOrDefault((Collider c) => !c.isTrigger);
 
 	public virtual List<ShaderWrapper> getShaders()
 	{
-		return null;
+		if (genericShader == null)
+		{
+			return null;
+		}
+		return new List<ShaderWrapper> { genericShader };
 	}
 
 	public virtual List<ShaderWrapper>[] getShadersArmor() {
@@ -429,7 +406,6 @@ public class Actor : GameObject
 		xDir = 1;
 		yDir = 1;
 		grounded = false;
-		collidedInFrame = new HashSet<Collider>();
 		zIndex = ++Global.level.autoIncActorZIndex;
 		changeSprite(spriteName, resetFrame: true);
 		lastNetUpdate = Global.time;
@@ -471,34 +447,12 @@ public class Actor : GameObject
 		}
 	}
 
-	public bool spriteToColliderMatch(string spriteName, out Collider overrideGlobalCollider)
+	public void changeSpriteIfDifferent(string spriteName, bool resetFrame)
 	{
-		int underscorePos = spriteName.IndexOf('_');
-		if (underscorePos >= 0)
+		if (!(sprite?.name == spriteName))
 		{
-			spriteName = spriteName.Substring(underscorePos + 1);
+			changeSprite(spriteName, resetFrame);
 		}
-		foreach (KeyValuePair<string, Collider> kvp in spriteToCollider)
-		{
-			string spriteKey = kvp.Key;
-			Collider colliderValue = kvp.Value;
-			if (spriteKey.Contains("*"))
-			{
-				spriteKey = spriteKey.Replace("*", "");
-				if (spriteName.StartsWith(spriteKey))
-				{
-					overrideGlobalCollider = colliderValue;
-					return true;
-				}
-			}
-			else if (spriteName == spriteKey)
-			{
-				overrideGlobalCollider = colliderValue;
-				return true;
-			}
-		}
-		overrideGlobalCollider = null;
-		return false;
 	}
 
 	public virtual void changeSprite(string spriteName, bool resetFrame)
@@ -508,7 +462,7 @@ public class Actor : GameObject
 		{
 			return;
 		}
-		if (sprite != null && collider != null)
+		if (sprite != null)
 		{
 			Global.level.removeFromGridFast(this);
 		}
@@ -516,15 +470,7 @@ public class Actor : GameObject
 		float oldFrameTime = sprite?.frameTime ?? 0f;
 		float oldAnimTime = sprite?.animTime ?? 0f;
 		sprite = Global.sprites[spriteName].clone();
-		_ = globalCollider;
-		if (spriteToColliderMatch(spriteName, out var overrideGlobalCollider))
-		{
-			globalCollider = overrideGlobalCollider;
-		}
-		else
-		{
-			globalCollider = getGlobalCollider();
-		}
+		changeGlobalColliderOnSpriteChange(spriteName);
 		foreach (Collider hitbox in sprite.hitboxes)
 		{
 			hitbox.actor = this;
@@ -554,10 +500,7 @@ public class Actor : GameObject
 			frameTime = 0f;
 			animTime = 0f;
 		}
-		if (collider != null)
-		{
-			Global.level.addGameObjectToGrid(this);
-		}
+		Global.level.addGameObjectToGrid(this);
 		if ((!(this is Character) && !(this is Maverick)) || !(spriteName != oldSpriteName))
 		{
 			return;
@@ -631,28 +574,28 @@ public class Actor : GameObject
 		if (sprite != null)
 		{
 			spriteKey = sprite.name + "_" + sprite.frameIndex;
-			List<Collider> hitboxes = sprite.getCurrentFrame().hitboxes.FindAll((Collider h) => h.flag > 0);
-			hitboxes.AddRange(sprite.hitboxes.FindAll((Collider h) => h.flag > 0));
+			List<Collider> hitboxes = sprite.getCurrentFrame().hitboxes.ToList();
+			hitboxes.AddRange(sprite.hitboxes);
 			if (spriteFrameToProjs.ContainsKey(spriteKey) && spriteFrameToProjs[spriteKey] != null)
 			{
-				foreach (Projectile proj4 in spriteFrameToProjs[spriteKey])
+				foreach (Projectile proj3 in spriteFrameToProjs[spriteKey])
 				{
-					proj4.incPos(deltaPos);
-					updateProjFromHitbox(proj4);
+					proj3.incPos(deltaPos);
+					updateProjFromHitbox(proj3);
 				}
 			}
 			else if (hitboxes != null)
 			{
 				foreach (Collider hitbox in hitboxes)
 				{
-					Projectile proj3 = getProjFromHitboxBase(hitbox);
-					if (proj3 != null)
+					Projectile proj2 = getProjFromHitboxBase(hitbox);
+					if (proj2 != null)
 					{
 						if (!spriteFrameToProjs.ContainsKey(spriteKey) || spriteFrameToProjs[spriteKey] == null)
 						{
 							spriteFrameToProjs[spriteKey] = new List<Projectile>();
 						}
-						spriteFrameToProjs[spriteKey].Add(proj3);
+						spriteFrameToProjs[spriteKey].Add(proj2);
 					}
 				}
 			}
@@ -672,58 +615,30 @@ public class Actor : GameObject
 			}
 			spriteFrameToProjs.Remove(key);
 		}
-		foreach (Projectile proj2 in globalProjs)
+		foreach (Projectile proj in globalProjs)
 		{
-			proj2.incPos(deltaPos);
-			updateProjFromHitbox(proj2);
+			proj.incPos(deltaPos);
+			updateProjFromHitbox(proj);
 		}
-		List<Projectile> projectiles = getGlobalProjs(globalProjs.Select((Projectile p) => p.projId).ToList());
-		int i;
-		for (i = globalProjs.Count - 1; i >= 0; i--)
+		Dictionary<int, Func<Projectile>> projToCreateDict = getGlobalProjs();
+		for (int i = globalProjs.Count - 1; i >= 0; i--)
 		{
-			if (!projectiles.Any((Projectile p) => p.projId == globalProjs[i].projId))
+			if (!projToCreateDict.ContainsKey(globalProjs[i].projId))
 			{
 				globalProjs[i].destroySelf();
 				globalProjs.RemoveAt(i);
 			}
 		}
-		foreach (Projectile proj in projectiles)
+		foreach (KeyValuePair<int, Func<Projectile>> kvp in projToCreateDict)
 		{
-			if (!globalProjs.Any((Projectile p) => p.projId == proj.projId))
+			int projIdToCreate = kvp.Key;
+			Func<Projectile> projFunction = kvp.Value;
+			if (!globalProjs.Any((Projectile p) => p.projId == projIdToCreate))
 			{
-				Global.level.addGameObject(proj);
-				globalProjs.Add(proj);
+				Projectile newlyCreatedProj = projFunction();
+				globalProjs.Add(newlyCreatedProj);
 			}
 		}
-	}
-
-	public virtual List<Projectile> getGlobalProjs(List<int> currentProjIds)
-	{
-		return new List<Projectile>();
-	}
-
-	public virtual Projectile getProjFromHitboxBase(Collider hitbox)
-	{
-		if (hitbox.flag == 0)
-		{
-			return null;
-		}
-		Point centerPoint = hitbox.shape.getRect().center();
-		Projectile proj = getProjFromHitbox(hitbox, centerPoint);
-		if (proj != null)
-		{
-			proj.globalCollider = hitbox.clone();
-		}
-		return proj;
-	}
-
-	public virtual Projectile getProjFromHitbox(Collider hitbox, Point centerPoint)
-	{
-		return null;
-	}
-
-	public virtual void updateProjFromHitbox(Projectile proj)
-	{
 	}
 
 	public virtual void update()
@@ -770,7 +685,19 @@ public class Actor : GameObject
 		{
 			frameSpeed = 0f;
 		}
-		sprite?.update();
+		if (ownedByLocalPlayer && sprite != null)
+		{
+			int oldFrameIndex = sprite.frameIndex;
+			sprite?.update();
+			if (sprite != null && sprite.frameIndex != oldFrameIndex)
+			{
+				string spriteFrameKey = sprite.name + "/" + sprite.frameIndex.ToString(CultureInfo.InvariantCulture);
+				if (spriteFrameToSounds.ContainsKey(spriteFrameKey))
+				{
+					playSound(spriteFrameToSounds[spriteFrameKey], forcePlay: false, sendRpc: true);
+				}
+			}
+		}
 		bool wading = isWading();
 		bool underwater = isUnderwater();
 		float terminalVelUp = 1000f;
@@ -894,6 +821,15 @@ public class Actor : GameObject
 					}
 				}
 			}
+			if (this is RideChaser && isWading())
+			{
+				grounded = true;
+				changePos(new Point(pos.x, lastWaterY + 1f));
+				if (vel.y > 0f)
+				{
+					vel.y = 0f;
+				}
+			}
 			if (this is Character)
 			{
 				move(vel.addxy(xIceVel + xPushVel + xSwingVel, 0f), useDeltaTime: true, pushIncline: false, useIce: false);
@@ -903,11 +839,11 @@ public class Actor : GameObject
 				move(vel.addxy(xIceVel + xPushVel + xSwingVel, 0f), useDeltaTime: true, pushIncline: true, useIce: false);
 			}
 			float yMod = ((!reversedGravity) ? 1 : (-1));
-			if (chr?.charState is Grabbed)
+			if (chr?.charState is VileMK2Grabbed)
 			{
 				grounded = false;
 			}
-			else if (collider != null && !collider.isTrigger && !isStatic && (canBeGrounded || useGravity))
+			else if (physicsCollider != null && !isStatic && (canBeGrounded || useGravity))
 			{
 				float yDist = 1f;
 				if (grounded)
@@ -915,7 +851,24 @@ public class Actor : GameObject
 					yDist = 300f * Global.spf;
 				}
 				yDist *= yMod;
-				CollideData collideData = Global.level.checkCollisionActor(this, 0f, yDist);
+				CollideData collideData = Global.level.checkCollisionActor(this, 0f, yDist, null, autoVel: false, checkPlatforms: true);
+				Actor hitActor = collideData?.gameObject as Actor;
+				bool isPlatform = false;
+				bool tooLowOnPlatform = false;
+				if (hitActor != null && hitActor.isPlatform)
+				{
+					isPlatform = true;
+					if (pos.y > hitActor.getTopY() + 10f)
+					{
+						tooLowOnPlatform = true;
+						isPlatform = false;
+					}
+				}
+				if (tooLowOnPlatform)
+				{
+					tooLowOnPlatform = false;
+					collideData = Global.level.checkCollisionActor(this, 0f, yDist);
+				}
 				if (collideData != null && vel.y * yMod >= 0f)
 				{
 					grounded = true;
@@ -925,6 +878,14 @@ public class Actor : GameObject
 					if (hitWall != null && hitWall.isMoving)
 					{
 						move(hitWall.deltaMove, useDeltaTime: false);
+					}
+					else if (hitWall != null && hitWall.moveX != 0f)
+					{
+						move(new Point(hitWall.moveX, 0f));
+					}
+					if (isPlatform)
+					{
+						move(hitActor.deltaPos, useDeltaTime: false);
 					}
 					groundedIce = false;
 					if (hitWall != null && hitWall.slippery)
@@ -953,9 +914,13 @@ public class Actor : GameObject
 				}
 			}
 		}
-		if (grounded && useGravity && Global.level.levelData.name == "factory_1v1")
+		if (this is RideChaser && isWading())
 		{
-			move(new Point(-25f, 0f));
+			grounded = true;
+			if (vel.y > 0f)
+			{
+				vel.y = 0f;
+			}
 		}
 		bool isRaSpawning = ra?.isSpawning() ?? false;
 		bool isChrSpawning = chr?.isSpawning() ?? false;
@@ -1030,13 +995,29 @@ public class Actor : GameObject
 		}
 		if (gravityWellable)
 		{
-			gravityWellModifier = 1f;
+			Helpers.decrementTime(ref gravityWellTime);
+			if (gravityWellTime <= 0f)
+			{
+				gravityWellModifier = 1f;
+			}
 		}
 		if (!(this is CrackedWall))
 		{
-			foreach (CollideData trigger in Global.level.getTriggerList(this, 0f, 0f, null))
+			foreach (CollideData trigger2 in Global.level.getTriggerList(this, 0f, 0f, null).OrderBy(delegate(CollideData trigger)
 			{
-				registerCollision(trigger);
+				if (trigger.gameObject is GenericMeleeProj && trigger.otherCollider.flag == 3 && (trigger.otherCollider.originalSprite == "sigma_block" || trigger.otherCollider.originalSprite == "zero_block"))
+				{
+					return 0;
+				}
+				string originalSprite = trigger.otherCollider.originalSprite;
+				if (originalSprite != null && originalSprite.StartsWith("sigma3_kaiser") && trigger.otherCollider.name == "head")
+				{
+					return 0;
+				}
+				return (!(trigger.gameObject is GenericMeleeProj) || trigger.otherCollider.flag != 3 || !(trigger.otherCollider.originalSprite == "drdoppler_absorb")) ? 1 : 0;
+			}).ToList())
+			{
+				registerCollision(trigger2);
 			}
 		}
 		for (int i = damageHistory.Count - 1; i >= 0; i--)
@@ -1046,6 +1027,49 @@ public class Actor : GameObject
 				damageHistory.RemoveAt(i);
 			}
 		}
+	}
+
+	public float getTopY()
+	{
+		Collider collider = this.collider;
+		float cy = 0f;
+		if (sprite.alignment == "topleft")
+		{
+			cy = 0f;
+		}
+		else if (sprite.alignment == "topmid")
+		{
+			cy = 0f;
+		}
+		else if (sprite.alignment == "topright")
+		{
+			cy = 0f;
+		}
+		else if (sprite.alignment == "midleft")
+		{
+			cy = 0.5f;
+		}
+		else if (sprite.alignment == "center")
+		{
+			cy = 0.5f;
+		}
+		else if (sprite.alignment == "midright")
+		{
+			cy = 0.5f;
+		}
+		else if (sprite.alignment == "botleft")
+		{
+			cy = 1f;
+		}
+		else if (sprite.alignment == "botmid")
+		{
+			cy = 1f;
+		}
+		else if (sprite.alignment == "botright")
+		{
+			cy = 1f;
+		}
+		return pos.y - collider.shape.getRect().h() * cy;
 	}
 
 	public float getYMod()
@@ -1073,15 +1097,15 @@ public class Actor : GameObject
 		}
 		if (this is Character character)
 		{
+			if (character.isStealthModeSynced() && character.isInvisibleEnemy())
+			{
+				return false;
+			}
 			if (character.isCStingInvisible() && character.cStingPaletteTime % 3f == 0f)
 			{
 				return false;
 			}
 			if (character.isInvulnBS.getValue() && Global.level.frameCount % 4 < 2)
-			{
-				return false;
-			}
-			if (character.isInvisibleBS.getValue() && !Global.shaderWrappers.ContainsKey("invisible") && character.player.alliance != Global.level.mainPlayer.alliance)
 			{
 				return false;
 			}
@@ -1093,40 +1117,46 @@ public class Actor : GameObject
 		return true;
 	}
 
-	public void getKillerAndAssister(ref Player killer, ref Player assister, ref int? weaponIndex, ref int? assisterProjId, ref int? assisterWeaponId)
+	public void getKillerAndAssister(Player ownPlayer, ref Player killer, ref Player assister, ref int? weaponIndex, ref int? assisterProjId, ref int? assisterWeaponId)
 	{
 		if (damageHistory.Count > 0)
 		{
 			for (int j = damageHistory.Count - 1; j >= 0; j--)
 			{
-				if (!damageHistory[j].envKillOnly || !weaponIndex.HasValue)
+				DamageEvent lastAttacker = damageHistory[j];
+				if ((!lastAttacker.envKillOnly || !weaponIndex.HasValue) && !(Global.time - lastAttacker.time > 10f))
 				{
-					DamageEvent lastAttacker = damageHistory[j];
-					if (!(Global.time - lastAttacker.time > 10f))
-					{
-						killer = lastAttacker.attacker;
-						weaponIndex = lastAttacker.weapon;
-						break;
-					}
+					killer = lastAttacker.attacker;
+					weaponIndex = lastAttacker.weapon;
+					break;
 				}
 			}
 		}
-		if (damageHistory.Count <= 1)
+		if (damageHistory.Count <= 0)
 		{
 			return;
 		}
-		for (int i = damageHistory.Count - 2; i >= 0; i--)
+		for (int i = damageHistory.Count - 1; i >= 0; i--)
 		{
-			if (!damageHistory[i].envKillOnly || !weaponIndex.HasValue)
+			DamageEvent secondLastAttacker = damageHistory[i];
+			if (secondLastAttacker.attacker == killer)
 			{
-				DamageEvent secondLastAttacker = damageHistory[i];
-				if (secondLastAttacker.attacker != killer && !Damager.unassistable(secondLastAttacker.projId) && !(Global.time - secondLastAttacker.time > 2f))
+				continue;
+			}
+			if (killer != ownPlayer)
+			{
+				if ((secondLastAttacker.envKillOnly && weaponIndex.HasValue) || Damager.unassistable(secondLastAttacker.projId) || Global.time - secondLastAttacker.time > 2f)
 				{
-					assister = secondLastAttacker.attacker;
-					assisterProjId = secondLastAttacker.projId;
-					assisterWeaponId = secondLastAttacker.weapon;
+					continue;
 				}
 			}
+			else if (Global.time - secondLastAttacker.time > 10f)
+			{
+				continue;
+			}
+			assister = secondLastAttacker.attacker;
+			assisterProjId = secondLastAttacker.projId;
+			assisterWeaponId = secondLastAttacker.weapon;
 		}
 	}
 
@@ -1188,11 +1218,6 @@ public class Actor : GameObject
 		return true;
 	}
 
-	public virtual Collider getGlobalCollider()
-	{
-		return null;
-	}
-
 	public virtual void postUpdate()
 	{
 	}
@@ -1227,237 +1252,10 @@ public class Actor : GameObject
 		}
 		if (ownedByLocalPlayer)
 		{
-			if (!Global.level.isSendMessageFrame())
+			if (Global.level.isSendMessageFrame())
 			{
-				return;
+				sendActorNetData();
 			}
-			byte[] networkIdBytes = Helpers.convertToBytes(netId.Value);
-			List<byte> args = new List<byte>
-			{
-				networkIdBytes[0],
-				networkIdBytes[1]
-			};
-			int spriteIndex = Global.spriteNames.IndexOf(sprite.name);
-			List<bool> mask = new List<bool>();
-			for (int i = 0; i < 8; i++)
-			{
-				mask.Add(item: false);
-			}
-			mask[0] = !isStatic;
-			mask[1] = !isStatic;
-			mask[2] = true;
-			mask[3] = sprite.frames.Count > 1;
-			mask[4] = angle.HasValue;
-			mask[5] = visible;
-			mask[6] = xDir != -1;
-			mask[7] = yDir != -1;
-			byte maskByte = Convert.ToByte(string.Join("", mask.Select((bool b) => b ? 1 : 0)), 2);
-			args.Add(maskByte);
-			if (mask[0])
-			{
-				byte[] xBytes = BitConverter.GetBytes(pos.x);
-				args.AddRange(xBytes);
-			}
-			if (mask[1])
-			{
-				byte[] yBytes = BitConverter.GetBytes(pos.y);
-				args.AddRange(yBytes);
-			}
-			if (mask[2])
-			{
-				byte[] spriteBytes = BitConverter.GetBytes((ushort)spriteIndex);
-				args.AddRange(spriteBytes);
-			}
-			if (mask[3])
-			{
-				args.Add((byte)frameIndex);
-			}
-			if (mask[4])
-			{
-				byte[] angleBytes = BitConverter.GetBytes(angle.Value);
-				args.AddRange(angleBytes);
-			}
-			if (this is Character character)
-			{
-				List<bool> charMask = new List<bool>();
-				for (int j = 0; j < 8; j++)
-				{
-					charMask.Add(item: false);
-				}
-				charMask[0] = character.player.isX;
-				charMask[1] = true;
-				charMask[2] = character.player.isAxl;
-				charMask[3] = character.acidTime > 0f;
-				charMask[4] = character.burnTime > 0f;
-				charMask[5] = character.chargeTime > 0f;
-				charMask[6] = character.igFreezeProgress > 0f;
-				charMask[7] = character.oilTime > 0f;
-				byte charMaskByte = Convert.ToByte(string.Join("", charMask.Select((bool b) => b ? 1 : 0)), 2);
-				int weaponIndex = character.player.weapon.index;
-				if (weaponIndex == 28)
-				{
-					weaponIndex = character.player.weapons[character.player.hyperChargeSlot].index;
-				}
-				int health = MathF.Ceiling(character.player.health);
-				int maxHealth = MathF.Ceiling(character.player.maxHealth);
-				if (character.player.currentMaverick != null)
-				{
-					health = MathF.Ceiling(character.player.currentMaverick.health);
-					maxHealth = MathF.Ceiling(character.player.currentMaverick.maxHealth);
-				}
-				int ammo = ((character.player.weapon != null) ? ((int)character.player.weapon.ammo) : 0);
-				int charIndex = character.player.charNum;
-				int alliance = character.player.alliance;
-				if (character.player.isZero)
-				{
-					ammo = (int)character.player.zeroGigaAttackWeapon.ammo;
-				}
-				if (character.player.isVile)
-				{
-					ammo = (int)character.player.vileAmmo;
-				}
-				if (character.player.isSigma)
-				{
-					ammo = (int)character.player.sigmaAmmo;
-				}
-				if (character.player.isVile && character.rideArmor != null)
-				{
-					ammo = MathF.Ceiling(character.rideArmor.health);
-				}
-				args.Add(charMaskByte);
-				args.Add((byte)weaponIndex);
-				args.Add((byte)health);
-				args.Add((byte)maxHealth);
-				args.Add((byte)ammo);
-				args.Add((byte)charIndex);
-				args.Add((byte)alliance);
-				args.Add(character.updateAndGetNetCharState1());
-				args.Add(character.updateAndGetNetCharState2());
-				if (charMask[0])
-				{
-					byte[] armorBytes = BitConverter.GetBytes(character.player.armorFlag);
-					args.AddRange(armorBytes);
-				}
-				if (charMask[1])
-				{
-					byte[] raNetIdBytes = BitConverter.GetBytes((character.rideArmor?.netId).GetValueOrDefault());
-					args.AddRange(raNetIdBytes);
-				}
-				if (charMask[2])
-				{
-					byte axlArmAngle = Helpers.angleToByte(character.netArmAngle);
-					args.Add(axlArmAngle);
-					byte[] netAxlArmSpriteIndexBytes = BitConverter.GetBytes((ushort)Global.spriteNames.IndexOf(character.getAxlArmSpriteName()));
-					args.AddRange(netAxlArmSpriteIndexBytes);
-					args.Add((byte)character.player.axlBulletType);
-				}
-				if (charMask[3])
-				{
-					args.Add((byte)(int)(character.acidTime * 20f));
-				}
-				if (charMask[4])
-				{
-					args.Add((byte)(int)(character.burnTime * 20f));
-				}
-				if (charMask[5])
-				{
-					args.Add((byte)(int)(character.chargeTime * 20f));
-				}
-				if (charMask[6])
-				{
-					args.Add((byte)(int)(character.igFreezeProgress * 20f));
-				}
-				if (charMask[7])
-				{
-					args.Add((byte)(int)(character.oilTime * 20f));
-				}
-			}
-			else if (this is Maverick maverick)
-			{
-				args.Add((byte)(int)(maverick.alpha * 100f));
-				args.Add((byte)MathF.Ceiling(maverick.health));
-				args.Add((byte)(int)(maverick.invulnTime * 20f));
-				if (this is StingChameleon sc)
-				{
-					args.Add((byte)(sc.isInvisible ? 1u : 0u));
-				}
-				else if (this is WireSponge ws)
-				{
-					byte[] chargeTime = BitConverter.GetBytes(ws.chargeTime);
-					args.AddRange(chargeTime);
-				}
-				else if (this is WheelGator wg)
-				{
-					args.Add((byte)(int)(wg.damageEaten * 10f));
-				}
-				else if (this is MorphMothCocoon mmc)
-				{
-					args.Add((byte)mmc.scrapAbsorbed);
-					byte[] xBytes5 = BitConverter.GetBytes(mmc.latchPos.x);
-					args.AddRange(xBytes5);
-					byte[] yBytes5 = BitConverter.GetBytes(mmc.latchPos.y);
-					args.AddRange(yBytes5);
-				}
-				else if (this is MagnaCentipede ms)
-				{
-					args.Add((byte)(ms.reversedGravity ? 1u : 0u));
-				}
-			}
-			else if (this is RideArmor ra)
-			{
-				args.Add((byte)ra.raNum);
-				args.Add((ra.character != null) ? ((byte)1) : ((byte)0));
-				args.Add((byte)ra.neutralId);
-				args.Add((byte)MathF.Ceiling(ra.health));
-			}
-			else if (this is Flag flag)
-			{
-				byte[] chrNetIdBytes = BitConverter.GetBytes((flag.chr?.netId).GetValueOrDefault());
-				args.AddRange(chrNetIdBytes);
-				args.Add((byte)(flag.hasUpdraft() ? 1 : 0));
-				args.Add((byte)(flag.pickedUpOnce ? 1 : 0));
-				args.Add((byte)(int)flag.timeDropped);
-			}
-			else if (this is WSpongeSideChainProj sideChain)
-			{
-				byte[] xBytes4 = BitConverter.GetBytes(sideChain.netOrigin.x);
-				args.AddRange(xBytes4);
-				byte[] yBytes4 = BitConverter.GetBytes(sideChain.netOrigin.y);
-				args.AddRange(yBytes4);
-			}
-			else if (this is WSpongeUpChainProj upChain)
-			{
-				byte[] xBytes3 = BitConverter.GetBytes(upChain.netOrigin.x);
-				args.AddRange(xBytes3);
-				byte[] yBytes3 = BitConverter.GetBytes(upChain.netOrigin.y);
-				args.AddRange(yBytes3);
-			}
-			else if (this is BCrabShieldProj || this is BCrabSummonBubbleProj)
-			{
-				byte xScaleByte = (byte)(int)(xScale * 20f);
-				byte yScaleByte = (byte)(int)(yScale * 20f);
-				args.Add(xScaleByte);
-				args.Add(yScaleByte);
-			}
-			else if (this is MorphMBeamProj beamProj)
-			{
-				byte[] xBytes2 = BitConverter.GetBytes(beamProj.endPos.x);
-				args.AddRange(xBytes2);
-				byte[] yBytes2 = BitConverter.GetBytes(beamProj.endPos.y);
-				args.AddRange(yBytes2);
-			}
-			else if (this is ViralSigmaBeamProj vsBeamProj)
-			{
-				byte[] botY = BitConverter.GetBytes(vsBeamProj.bottomY);
-				args.AddRange(botY);
-			}
-			Global.serverClient?.rpc(RPC.updateActor, args.ToArray());
-			lastPos = pos;
-			lastSpriteIndex = spriteIndex;
-			lastFrameIndex = frameIndex;
-			lastXDir = xDir;
-			lastYDir = yDir;
-			lastAngle = angle;
 			return;
 		}
 		if (Global.time - lastNetUpdate > 5f && cleanUpOnNoResponse())
@@ -1480,8 +1278,8 @@ public class Actor : GameObject
 		{
 			changePos(framePos);
 		}
-		int spriteIndex2 = Global.spriteNames.IndexOf(sprite.name);
-		if (netSpriteIndex.HasValue && netSpriteIndex != spriteIndex2)
+		int spriteIndex = Global.spriteNames.IndexOf(sprite.name);
+		if (netSpriteIndex.HasValue && netSpriteIndex != spriteIndex)
 		{
 			int index = netSpriteIndex.Value;
 			if (index >= 0 && index < Global.spriteNames.Count)
@@ -1508,162 +1306,6 @@ public class Actor : GameObject
 		}
 	}
 
-	public void incPos(Point amount)
-	{
-		if (!isMovementStopped)
-		{
-			if (collider != null)
-			{
-				Global.level.removeFromGridFast(this);
-			}
-			pos.inc(amount);
-			if (collider != null)
-			{
-				Global.level.addGameObjectToGrid(this);
-			}
-		}
-	}
-
-	public void changePos(Point newPos)
-	{
-		if (!isMovementStopped)
-		{
-			if (collider != null)
-			{
-				Global.level.removeFromGridFast(this);
-			}
-			pos = newPos;
-			if (collider != null)
-			{
-				Global.level.addGameObjectToGrid(this);
-			}
-		}
-	}
-
-	public CollideData sweepTest(Point offset)
-	{
-		Point inc = offset.clone();
-		CollideData collideData = Global.level.checkCollisionActor(this, inc.x, inc.y);
-		if (collideData != null)
-		{
-			return collideData;
-		}
-		return null;
-	}
-
-	public void moveToPos(Point dest, float speed)
-	{
-		move(pos.directionToNorm(dest).times(speed));
-	}
-
-	public void moveToXPos(Point dest, float speed)
-	{
-		Point dir = pos.directionToNorm(dest);
-		dir.y = 0f;
-		move(dir.times(speed));
-	}
-
-	public bool tryMoveExact(Point amount, out CollideData hit)
-	{
-		hit = Global.level.checkCollisionActor(this, amount.x, amount.y);
-		if (hit != null)
-		{
-			return false;
-		}
-		move(amount, useDeltaTime: false);
-		return true;
-	}
-
-	public bool tryMove(Point amount, out CollideData hit)
-	{
-		hit = Global.level.checkCollisionActor(this, amount.x * Global.spf * 2f, amount.y * Global.spf * 2f);
-		if (hit != null)
-		{
-			return false;
-		}
-		move(amount);
-		return true;
-	}
-
-	public void moveMaxDist(Point amount, Point origin, float maxDist)
-	{
-		move(amount);
-		float xDiff = pos.x - origin.x;
-		float yDiff = pos.y - origin.y;
-		if (MathF.Abs(xDiff) > maxDist)
-		{
-			changePos(new Point(origin.x + maxDist * (float)MathF.Sign(xDiff), pos.y));
-		}
-		if (MathF.Abs(yDiff) > maxDist)
-		{
-			changePos(new Point(pos.x, origin.y + maxDist * (float)MathF.Sign(yDiff)));
-		}
-	}
-
-	public void move(Point amount, bool useDeltaTime = true, bool pushIncline = true, bool useIce = true, MoveClampMode clampMode = MoveClampMode.None)
-	{
-		float times = (useDeltaTime ? Global.spf : 1f);
-		if (grounded && groundedIce && useIce && this is Character)
-		{
-			if (amount.x > 0f)
-			{
-				if (xIceVel < amount.x)
-				{
-					xIceVel += amount.x * Global.spf * 5f;
-				}
-			}
-			else if (xIceVel > amount.x)
-			{
-				xIceVel += amount.x * Global.spf * 5f;
-			}
-			return;
-		}
-		if (clampMode != 0)
-		{
-			_ = pos.add(amount.times(times)).x;
-			_ = 0f;
-		}
-		if (collider == null)
-		{
-			pos.inc(amount.times(times));
-			return;
-		}
-		freeFromCollision();
-		Point incAmount = amount.clone().multiply(times);
-		Point? mtv = Global.level.getMtvDir(this, incAmount.x, incAmount.y, incAmount, pushIncline);
-		if (mtv.HasValue && mtv.HasValue && mtv.GetValueOrDefault().magnitude > 10f)
-		{
-			mtv = Global.level.getMtvDir(this, incAmount.x, incAmount.y, null, pushIncline: false);
-		}
-		incPos(incAmount);
-		if (mtv.HasValue)
-		{
-			incPos(mtv.Value.unitInc(0.01f));
-		}
-		freeFromCollision();
-	}
-
-	public void freeFromCollision()
-	{
-		List<CollideData> allCollideDatas = Global.level.getAllCollideDatas(this, 0f, 0f);
-		allCollideDatas.RemoveAll((CollideData cd) => cd.gameObject is WolfSigmaHandWall);
-		foreach (CollideData collideData in allCollideDatas)
-		{
-			if (this is Character && collideData.gameObject is Character)
-			{
-				(this as Character).insideCharacter = true;
-				(collideData.gameObject as Character).insideCharacter = true;
-				continue;
-			}
-			Point? freeVec = collider.shape.getMinTransVector(collideData.collider.shape);
-			if (!freeVec.HasValue || (this is Character && freeVec.Value.magnitude > 20f))
-			{
-				break;
-			}
-			incPos(freeVec.Value.unitInc(0.01f));
-		}
-	}
-
 	public bool isRollingShield()
 	{
 		return this is RollingShieldProj;
@@ -1678,33 +1320,19 @@ public class Actor : GameObject
 		float ry = pos.y + offsetY + alignOffset.y;
 		Rect rect = new Rect(rx, ry, rx + currentFrame.rect.w(), ry + currentFrame.rect.h());
 		Rect camRect = new Rect(Global.level.camX, Global.level.camY, Global.level.camX + (float)Global.viewScreenW, Global.level.camY + (float)Global.viewScreenH);
-		if (!rect.overlaps(camRect))
+		if (rect.overlaps(camRect))
 		{
-			return;
-		}
-		float drawX = pos.x + x + offsetX;
-		float drawY = pos.y + y + offsetY;
-		if (customAngleRendering)
-		{
-			renderFromAngle(x, y);
-		}
-		else
-		{
-			sprite.draw(frameIndex, drawX, drawY, xDir, yDir, getRenderEffectSet(), alpha, xScale, yScale, zIndex, getShaders(), angle.GetValueOrDefault(), this
-			, armorShaders: getShadersArmor());
-		}
-		if (!Global.showHitboxes || collider == null)
-		{
-			return;
-		}
-		foreach (Collider allCollider in getAllColliders())
-		{
-			Color hitboxColor = new Color(173, 216, 230, 128);
-			if (allCollider.flag == 1)
+			float drawX = pos.x + x + offsetX;
+			float drawY = pos.y + y + offsetY;
+			if (customAngleRendering)
 			{
-				hitboxColor = new Color(byte.MaxValue, 0, 0, 128);
+				renderFromAngle(x, y);
 			}
-			DrawWrappers.DrawPolygon(allCollider.shape.points, hitboxColor, fill: true, zIndex + 1);
+			else
+			{
+				sprite.draw(frameIndex, drawX, drawY, xDir, yDir, getRenderEffectSet(), alpha, xScale, yScale, zIndex, getShaders(), angle.GetValueOrDefault(), this);
+			}
+			renderHitboxes();
 		}
 	}
 
@@ -1805,59 +1433,6 @@ public class Actor : GameObject
 		sprite.draw(0, pos.x + x, pos.y + y, 1, 1, getRenderEffectSet(), 1f, 1f, 1f, zIndex);
 	}
 
-	public void registerCollision(CollideData other)
-	{
-		if (!collidedInFrame.Contains(other.collider))
-		{
-			collidedInFrame.Add(other.collider);
-			onCollision(other);
-		}
-	}
-
-	public virtual void onCollision(CollideData other)
-	{
-	}
-
-	public bool useTriggerCollider()
-	{
-		if (this is Character chr && chr.isHyperSigmaBS.getValue())
-		{
-			return true;
-		}
-		return false;
-	}
-
-	public List<Collider> getAllColliders()
-	{
-		List<Collider> colliders = new List<Collider>();
-		if (globalCollider != null)
-		{
-			colliders.Add(globalCollider);
-		}
-		foreach (Collider collider2 in sprite.hitboxes)
-		{
-			colliders.Add(collider2);
-		}
-		foreach (Collider collider in currentFrame.hitboxes)
-		{
-			colliders.Add(collider);
-		}
-		return colliders;
-	}
-
-	public bool hasCollisionBox()
-	{
-		if (sprite.hitboxes.Count == 0)
-		{
-			return false;
-		}
-		if (sprite.hitboxes[0].isTrigger)
-		{
-			return false;
-		}
-		return true;
-	}
-
 	public bool isAnimOver()
 	{
 		if (frameIndex == sprite.frames.Count - 1)
@@ -1914,7 +1489,7 @@ public class Actor : GameObject
 
 	public virtual void destroySelf(string spriteName = null, string fadeSound = null, bool rpc = false, bool doRpcEvenIfNotOwned = false, bool favorDefenderProjDestroy = false)
 	{
-		if (destroyed)
+		if (this is Flag || this is FlagPedestal || this is ControlPoint || this is VictoryPoint || destroyed)
 		{
 			return;
 		}
@@ -2081,7 +1656,20 @@ public class Actor : GameObject
 
 	public virtual Point getCenterPos()
 	{
-		return colliderCenterPos;
+		if (collider == null)
+		{
+			return pos;
+		}
+		Rect? rect = collider.shape.getNullableRect();
+		if (!rect.HasValue)
+		{
+			return pos;
+		}
+		if (sprite.alignment.Contains("bot"))
+		{
+			return pos.addxy(0f, (0f - rect.Value.h()) / 2f);
+		}
+		return pos;
 	}
 
 	public void breakFreeze(Player player, Point? pos = null, bool sendRpc = false)
@@ -2199,15 +1787,15 @@ public class Actor : GameObject
 		return getCenterPos();
 	}
 
-	public Point getFirstPOIOrDefault(string tag)
+	public Point getFirstPOIOrDefault(string tag, int? frameIndex = null)
 	{
-		Sprite obj = sprite;
-		if (obj != null && obj.getCurrentFrame()?.POIs?.Count > 0)
+		Frame frame = ((!frameIndex.HasValue) ? sprite?.getCurrentFrame() : sprite?.frames?[frameIndex.Value]);
+		if (frame != null && frame.POIs?.Count > 0)
 		{
-			int poiIndex = sprite.getCurrentFrame().POITags.FindIndex((string t) => t == tag);
+			int poiIndex = frame.POITags.FindIndex((string t) => t == tag);
 			if (poiIndex >= 0)
 			{
-				Point poi = sprite.getCurrentFrame().POIs[poiIndex];
+				Point poi = frame.POIs[poiIndex];
 				return getPoiOrigin().addxy(poi.x * (float)xDir * xScale, poi.y * yScale);
 			}
 		}
@@ -2292,6 +1880,409 @@ public class Actor : GameObject
 		return -1f;
 	}
 
+	public void moveWithMovingPlatform()
+	{
+		foreach (CollideData trigger in Global.level.getTriggerList(this, 0f, 1f, null, typeof(Wall)))
+		{
+			if (trigger?.gameObject is Wall hitWall && hitWall.isMoving)
+			{
+				move(hitWall.deltaMove, useDeltaTime: false);
+				break;
+			}
+		}
+	}
+
+	public void deductLabelY(float amount)
+	{
+		currentLabelY -= amount;
+	}
+
+	public void drawFuelMeter(float healthPct, float sx, float sy)
+	{
+		float healthBarInnerWidth = 30f;
+		Color color = default(Color);
+		float width = Helpers.clampMax(MathF.Ceiling(healthBarInnerWidth * healthPct), healthBarInnerWidth);
+		if ((double)healthPct > 0.66)
+		{
+			color = Color.Green;
+		}
+		else if ((double)healthPct <= 0.66 && (double)healthPct >= 0.33)
+		{
+			color = Color.Yellow;
+		}
+		else if ((double)healthPct < 0.33)
+		{
+			color = Color.Red;
+		}
+		DrawWrappers.DrawRect(pos.x - 47f + sx, pos.y - 16f + sy, pos.x - 42f + sx, pos.y + 16f + sy, filled: true, Color.Black, 0f, 999999L, isWorldPos: true, Color.White);
+		DrawWrappers.DrawRect(pos.x - 46f + sx, pos.y + 15f - width + sy, pos.x - 43f + sx, pos.y + 15f + sy, filled: true, color, 0f, 999999L);
+	}
+
+	public CollideData getHitWall(float x, float y)
+	{
+		List<CollideData> hits = Global.level.checkCollisionsActor(this, x, y, null, autoVel: false, returnOne: false, checkPlatforms: true);
+		CollideData bestWall = hits.FirstOrDefault((CollideData h) => h.gameObject is Wall wall && !wall.collider.isClimbable);
+		if (bestWall != null)
+		{
+			return bestWall;
+		}
+		return hits.FirstOrDefault();
+	}
+
+	public void setRaColorShader()
+	{
+		if (sprite.name == "neutralra_pieces")
+		{
+			genericShader = Helpers.cloneGenericPaletteShader("paletteChimera");
+			genericShader.SetUniform("palette", 1);
+		}
+		else if (sprite.name == "kangaroo_pieces")
+		{
+			genericShader = Helpers.cloneGenericPaletteShader("paletteKangaroo");
+			genericShader.SetUniform("palette", 1);
+		}
+		else if (sprite.name == "hawk_pieces")
+		{
+			genericShader = Helpers.cloneGenericPaletteShader("paletteHawk");
+			genericShader.SetUniform("palette", 1);
+		}
+		else if (sprite.name == "frog_pieces")
+		{
+			genericShader = Helpers.cloneGenericPaletteShader("paletteFrog");
+			genericShader.SetUniform("palette", 1);
+		}
+	}
+
+	public void changeGlobalColliderWithoutGridChange(Collider newGlobalCollider)
+	{
+		_globalCollider = newGlobalCollider;
+	}
+
+	public void changeGlobalCollider(List<Point> newPoints)
+	{
+		Global.level.removeFromGridFast(this);
+		_globalCollider._shape.points = newPoints;
+		Global.level.addGameObjectToGrid(this);
+	}
+
+	public Shape? getAllCollidersShape()
+	{
+		List<Collider> allColliders = getAllColliders();
+		if (allColliders.Count == 0)
+		{
+			return null;
+		}
+		if (allColliders.Count == 1)
+		{
+			return allColliders[0].shape;
+		}
+		bool found = false;
+		float minX = float.MaxValue;
+		float minY = float.MaxValue;
+		float maxX = float.MinValue;
+		float maxY = float.MinValue;
+		foreach (Collider item in allColliders)
+		{
+			foreach (Point point in item.shape.points)
+			{
+				if (point.x < minX)
+				{
+					minX = point.x;
+				}
+				if (point.x > maxX)
+				{
+					maxX = point.x;
+				}
+				if (point.y < minY)
+				{
+					minY = point.y;
+				}
+				if (point.y > maxY)
+				{
+					maxY = point.y;
+				}
+				found = true;
+			}
+		}
+		if (!found)
+		{
+			return null;
+		}
+		return new Rect(minX, minY, maxX, maxY).getShape();
+	}
+
+	public List<Collider> getAllColliders()
+	{
+		List<Collider> colliders = new List<Collider>();
+		if (globalCollider != null)
+		{
+			colliders.Add(globalCollider);
+		}
+		foreach (Collider collider2 in sprite.hitboxes)
+		{
+			colliders.Add(collider2);
+		}
+		foreach (Collider collider in currentFrame.hitboxes)
+		{
+			colliders.Add(collider);
+		}
+		return colliders;
+	}
+
+	public void renderHitboxes()
+	{
+		if (!Global.showHitboxes)
+		{
+			return;
+		}
+		foreach (Collider allCollider in getAllColliders())
+		{
+			Color hitboxColor = new Color(173, 216, 230, 128);
+			if (allCollider.isAttack())
+			{
+				hitboxColor = new Color(byte.MaxValue, 0, 0, 128);
+			}
+			DrawWrappers.DrawPolygon(allCollider.shape.points, hitboxColor, fill: true, zIndex + 1);
+		}
+	}
+
+	public void registerCollision(CollideData collideData)
+	{
+		Tuple<Collider, Collider> tuple = new Tuple<Collider, Collider>(collideData.myCollider, collideData.otherCollider);
+		if (!collidedInFrame.Contains(tuple))
+		{
+			collidedInFrame.Add(tuple);
+			onCollision(collideData);
+		}
+	}
+
+	public virtual void onCollision(CollideData other)
+	{
+	}
+
+	public virtual Collider getGlobalCollider()
+	{
+		return null;
+	}
+
+	public void changeGlobalColliderOnSpriteChange(string newSpriteName)
+	{
+		if (spriteToColliderMatch(newSpriteName, out var overrideGlobalCollider))
+		{
+			changeGlobalColliderWithoutGridChange(overrideGlobalCollider);
+		}
+		else
+		{
+			changeGlobalColliderWithoutGridChange(getGlobalCollider());
+		}
+	}
+
+	public bool spriteToColliderMatch(string spriteName, out Collider overrideGlobalCollider)
+	{
+		int underscorePos = spriteName.IndexOf('_');
+		if (underscorePos >= 0)
+		{
+			spriteName = spriteName.Substring(underscorePos + 1);
+		}
+		foreach (KeyValuePair<string, Collider> kvp in spriteToCollider)
+		{
+			string spriteKey = kvp.Key;
+			Collider colliderValue = kvp.Value;
+			if (spriteKey.Contains("*"))
+			{
+				spriteKey = spriteKey.Replace("*", "");
+				if (spriteName.StartsWith(spriteKey))
+				{
+					overrideGlobalCollider = colliderValue;
+					return true;
+				}
+			}
+			else if (spriteName == spriteKey)
+			{
+				overrideGlobalCollider = colliderValue;
+				return true;
+			}
+		}
+		overrideGlobalCollider = null;
+		return false;
+	}
+
+	public virtual Dictionary<int, Func<Projectile>> getGlobalProjs()
+	{
+		return new Dictionary<int, Func<Projectile>>();
+	}
+
+	public virtual Projectile getProjFromHitboxBase(Collider hitbox)
+	{
+		Point centerPoint = hitbox.shape.getRect().center();
+		Projectile proj = getProjFromHitbox(hitbox, centerPoint);
+		if (proj != null)
+		{
+			proj.globalCollider = hitbox.clone();
+		}
+		return proj;
+	}
+
+	public virtual Projectile getProjFromHitbox(Collider hitbox, Point centerPoint)
+	{
+		return null;
+	}
+
+	public virtual void updateProjFromHitbox(Projectile proj)
+	{
+	}
+
+	public void incPos(Point amount)
+	{
+		Global.level.removeFromGridFast(this);
+		pos.inc(amount);
+		Global.level.addGameObjectToGrid(this);
+	}
+
+	public void changePos(Point newPos)
+	{
+		Global.level.removeFromGridFast(this);
+		pos = newPos;
+		Global.level.addGameObjectToGrid(this);
+	}
+
+	public CollideData sweepTest(Point offset)
+	{
+		Point inc = offset.clone();
+		CollideData collideData = Global.level.checkCollisionActor(this, inc.x, inc.y);
+		if (collideData != null)
+		{
+			return collideData;
+		}
+		return null;
+	}
+
+	public void moveToPos(Point dest, float speed)
+	{
+		move(pos.directionToNorm(dest).times(speed));
+	}
+
+	public void moveToXPos(Point dest, float speed)
+	{
+		Point dir = pos.directionToNorm(dest);
+		dir.y = 0f;
+		move(dir.times(speed));
+	}
+
+	public bool tryMoveExact(Point amount, out CollideData hit)
+	{
+		hit = Global.level.checkCollisionActor(this, amount.x, amount.y);
+		if (hit != null)
+		{
+			return false;
+		}
+		move(amount, useDeltaTime: false);
+		return true;
+	}
+
+	public bool tryMove(Point amount, out CollideData hit)
+	{
+		hit = Global.level.checkCollisionActor(this, amount.x * Global.spf * 2f, amount.y * Global.spf * 2f);
+		if (hit != null)
+		{
+			return false;
+		}
+		move(amount);
+		return true;
+	}
+
+	public void moveMaxDist(Point amount, Point origin, float maxDist)
+	{
+		move(amount);
+		float xDiff = pos.x - origin.x;
+		float yDiff = pos.y - origin.y;
+		if (MathF.Abs(xDiff) > maxDist)
+		{
+			changePos(new Point(origin.x + maxDist * (float)MathF.Sign(xDiff), pos.y));
+		}
+		if (MathF.Abs(yDiff) > maxDist)
+		{
+			changePos(new Point(pos.x, origin.y + maxDist * (float)MathF.Sign(yDiff)));
+		}
+	}
+
+	public void move(Point amount, bool useDeltaTime = true, bool pushIncline = true, bool useIce = true, MoveClampMode clampMode = MoveClampMode.None)
+	{
+		float times = (useDeltaTime ? Global.spf : 1f);
+		if (grounded && groundedIce && useIce && this is Character)
+		{
+			if (amount.x > 0f)
+			{
+				if (xIceVel < amount.x)
+				{
+					xIceVel += amount.x * Global.spf * 5f;
+				}
+			}
+			else if (xIceVel > amount.x)
+			{
+				xIceVel += amount.x * Global.spf * 5f;
+			}
+			return;
+		}
+		Point moveAmount = amount.times(times);
+		if (physicsCollider == null)
+		{
+			incPos(moveAmount);
+			return;
+		}
+		freeFromCollision();
+		Point incAmount = amount.clone().multiply(times);
+		if (this is RideChaser)
+		{
+			incPos(incAmount);
+			freeFromCollision();
+			return;
+		}
+		Point? mtv = Global.level.getMtvDir(this, incAmount.x, incAmount.y, incAmount, pushIncline);
+		if (mtv.HasValue && mtv.HasValue && mtv.GetValueOrDefault().magnitude > 10f)
+		{
+			mtv = Global.level.getMtvDir(this, incAmount.x, incAmount.y, null, pushIncline: false);
+		}
+		incPos(incAmount);
+		if (mtv.HasValue)
+		{
+			incPos(mtv.Value.unitInc(0.01f));
+		}
+		freeFromCollision();
+	}
+
+	public void freeFromCollision()
+	{
+		foreach (CollideData collideData in Global.level.checkCollisionsActor(this, 0f, 0f))
+		{
+			if (this is Character && collideData.gameObject is Character)
+			{
+				(this as Character).insideCharacter = true;
+				(collideData.gameObject as Character).insideCharacter = true;
+				continue;
+			}
+			Point? freeVec = null;
+			if (this is RideChaser)
+			{
+				freeVec = physicsCollider.shape.getMinTransVectorDir(collideData.otherCollider.shape, new Point(0f, -1f));
+			}
+			if (!freeVec.HasValue || freeVec.Value.magnitude > 20f)
+			{
+				freeVec = physicsCollider.shape.getMinTransVector(collideData.otherCollider.shape);
+			}
+			if (!freeVec.HasValue || (this is Character && freeVec.Value.magnitude > 20f))
+			{
+				break;
+			}
+			incPos(freeVec.Value.unitInc(0.01f));
+		}
+	}
+
+	public Point? getGroundHit(float dist = 1000f)
+	{
+		return Global.level.raycast(pos, pos.addxy(0f, dist), new List<Type> { typeof(Wall) })?.hitData?.hitPoint;
+	}
+
 	public void setGlobalColliderTrigger(bool boolValue)
 	{
 		if (globalCollider != null)
@@ -2306,5 +2297,287 @@ public class Actor : GameObject
 		{
 			vel.y = 0f;
 		}
+	}
+
+	public CollideData checkCollision(float incX, float incY)
+	{
+		return Global.level.checkCollisionActor(this, incX, incY, null, autoVel: true);
+	}
+
+	public void sendActorNetData()
+	{
+		byte[] networkIdBytes = Helpers.convertToBytes(netId.Value);
+		List<byte> args = new List<byte>
+		{
+			networkIdBytes[0],
+			networkIdBytes[1]
+		};
+		int spriteIndex = Global.spriteNames.IndexOf(sprite.name);
+		List<bool> mask = new List<bool>();
+		for (int i = 0; i < 8; i++)
+		{
+			mask.Add(item: false);
+		}
+		mask[0] = !isStatic;
+		mask[1] = !isStatic;
+		mask[2] = syncScale;
+		mask[3] = sprite.frames.Count > 1;
+		mask[4] = angle.HasValue;
+		mask[5] = visible;
+		mask[6] = xDir != -1;
+		mask[7] = yDir != -1;
+		byte maskByte = Convert.ToByte(string.Join("", mask.Select((bool b) => b ? 1 : 0)), 2);
+		args.Add(maskByte);
+		if (mask[0])
+		{
+			byte[] xBytes5 = BitConverter.GetBytes(pos.x);
+			args.AddRange(xBytes5);
+		}
+		if (mask[1])
+		{
+			byte[] yBytes6 = BitConverter.GetBytes(pos.y);
+			args.AddRange(yBytes6);
+		}
+		if (mask[2])
+		{
+			args.Add((byte)(int)(xScale * 20f));
+			args.Add((byte)(int)(yScale * 20f));
+		}
+		if (mask[3])
+		{
+			args.Add((byte)frameIndex);
+		}
+		if (mask[4])
+		{
+			byte[] angleBytes = BitConverter.GetBytes(angle.Value);
+			args.AddRange(angleBytes);
+		}
+		byte[] spriteBytes = BitConverter.GetBytes((ushort)spriteIndex);
+		args.AddRange(spriteBytes);
+		if (this is Character character)
+		{
+			List<bool> charMask = new List<bool>();
+			for (int j = 0; j < 8; j++)
+			{
+				charMask.Add(item: false);
+			}
+			charMask[0] = character.player.isX;
+			charMask[1] = character.vaccineTime > 0f;
+			charMask[2] = character.player.isAxl;
+			charMask[3] = character.acidTime > 0f;
+			charMask[4] = character.burnTime > 0f;
+			charMask[5] = character.chargeTime > 0f;
+			charMask[6] = character.igFreezeProgress > 0f;
+			charMask[7] = character.oilTime > 0f || character.infectedTime > 0f;
+			byte charMaskByte = Convert.ToByte(string.Join("", charMask.Select((bool b) => b ? 1 : 0)), 2);
+			int weaponIndex = character.player.weapon.index;
+			if (weaponIndex == 28)
+			{
+				weaponIndex = character.player.weapons[character.player.hyperChargeSlot].index;
+			}
+			int health = MathF.Ceiling(character.player.health);
+			int maxHealth = MathF.Ceiling(character.player.maxHealth);
+			if (character.player.currentMaverick != null)
+			{
+				health = MathF.Ceiling(character.player.currentMaverick.health);
+				maxHealth = MathF.Ceiling(character.player.currentMaverick.maxHealth);
+			}
+			int ammo = ((character.player.weapon != null) ? ((int)character.player.weapon.ammo) : 0);
+			int charIndex = character.player.charNum;
+			int alliance = character.player.alliance;
+			if (character.player.isZero)
+			{
+				ammo = (int)character.player.zeroGigaAttackWeapon.ammo;
+			}
+			if (character.player.isVile)
+			{
+				ammo = (int)character.player.vileAmmo;
+			}
+			if (character.player.isSigma)
+			{
+				ammo = (int)character.player.sigmaAmmo;
+			}
+			if (character.rideArmor != null)
+			{
+				ammo = MathF.Ceiling(character.rideArmor.health);
+			}
+			args.Add(charMaskByte);
+			args.Add((byte)weaponIndex);
+			args.Add((byte)health);
+			args.Add((byte)maxHealth);
+			args.Add((byte)ammo);
+			args.Add((byte)charIndex);
+			args.Add((byte)alliance);
+			args.Add(character.updateAndGetNetCharState1());
+			args.Add(character.updateAndGetNetCharState2());
+			if (charMask[0])
+			{
+				byte[] armorBytes = BitConverter.GetBytes(character.player.armorFlag);
+				args.AddRange(armorBytes);
+			}
+			if (charMask[1])
+			{
+				args.Add((byte)(int)(character.vaccineTime * 20f));
+			}
+			if (charMask[2])
+			{
+				byte axlArmAngle = Helpers.angleToByte(character.netArmAngle);
+				args.Add(axlArmAngle);
+				byte[] netAxlArmSpriteIndexBytes = BitConverter.GetBytes((ushort)Global.spriteNames.IndexOf(character.getAxlArmSpriteName()));
+				args.AddRange(netAxlArmSpriteIndexBytes);
+				args.Add((byte)character.player.axlBulletType);
+			}
+			if (charMask[3])
+			{
+				args.Add((byte)(int)(character.acidTime * 20f));
+			}
+			if (charMask[4])
+			{
+				args.Add((byte)(int)(character.burnTime * 20f));
+			}
+			if (charMask[5])
+			{
+				args.Add((byte)(int)(character.chargeTime * 20f));
+			}
+			if (charMask[6])
+			{
+				args.Add((byte)(int)(character.igFreezeProgress * 20f));
+			}
+			if (charMask[7])
+			{
+				args.Add((byte)(int)(character.oilTime * 20f));
+				args.Add((byte)(int)(character.infectedTime * 20f));
+			}
+			byte[] raNetIdBytes = BitConverter.GetBytes((character.rideArmor?.netId).GetValueOrDefault());
+			args.AddRange(raNetIdBytes);
+			if (Global.level.supportsRideChasers)
+			{
+				byte[] rcNetIdBytes = BitConverter.GetBytes((character.rideChaser?.netId).GetValueOrDefault());
+				args.AddRange(rcNetIdBytes);
+			}
+		}
+		else if (this is Maverick maverick)
+		{
+			args.Add((byte)(int)(maverick.alpha * 100f));
+			args.Add((byte)MathF.Ceiling(maverick.health));
+			args.Add((byte)(int)(maverick.invulnTime * 20f));
+			if (this is StingChameleon sc)
+			{
+				args.Add((byte)(sc.isInvisible ? 1u : 0u));
+			}
+			else if (this is WireSponge ws)
+			{
+				byte[] chargeTime = BitConverter.GetBytes(ws.chargeTime);
+				args.AddRange(chargeTime);
+			}
+			else if (this is WheelGator wg)
+			{
+				args.Add((byte)(int)(wg.damageEaten * 10f));
+			}
+			else if (this is MorphMothCocoon mmc)
+			{
+				args.Add((byte)mmc.scrapAbsorbed);
+				byte[] xBytes6 = BitConverter.GetBytes(mmc.latchPos.x);
+				args.AddRange(xBytes6);
+				byte[] yBytes5 = BitConverter.GetBytes(mmc.latchPos.y);
+				args.AddRange(yBytes5);
+			}
+			else if (this is MagnaCentipede ms)
+			{
+				args.Add((byte)(ms.reversedGravity ? 1u : 0u));
+			}
+		}
+		else if (this is RideArmor ra)
+		{
+			args.Add((byte)ra.raNum);
+			args.Add((ra.character != null) ? ((byte)1) : ((byte)0));
+			args.Add((byte)ra.neutralId);
+			args.Add((byte)MathF.Ceiling(ra.health));
+		}
+		else if (this is RideChaser rc)
+		{
+			args.Add((byte)rc.drawState);
+			args.Add((rc.character != null) ? ((byte)1) : ((byte)0));
+			args.Add((byte)rc.neutralId);
+			args.Add((byte)MathF.Ceiling(rc.health));
+		}
+		else if (this is Flag flag)
+		{
+			byte[] chrNetIdBytes = BitConverter.GetBytes((flag.chr?.netId).GetValueOrDefault());
+			args.AddRange(chrNetIdBytes);
+			args.Add((byte)(flag.hasUpdraft() ? 1 : 0));
+			args.Add((byte)(flag.pickedUpOnce ? 1 : 0));
+			args.Add((byte)(int)flag.timeDropped);
+		}
+		else if (this is WSpongeSideChainProj sideChain)
+		{
+			byte[] xBytes4 = BitConverter.GetBytes(sideChain.netOrigin.x);
+			args.AddRange(xBytes4);
+			byte[] yBytes4 = BitConverter.GetBytes(sideChain.netOrigin.y);
+			args.AddRange(yBytes4);
+		}
+		else if (this is WSpongeUpChainProj upChain)
+		{
+			byte[] xBytes3 = BitConverter.GetBytes(upChain.netOrigin.x);
+			args.AddRange(xBytes3);
+			byte[] yBytes3 = BitConverter.GetBytes(upChain.netOrigin.y);
+			args.AddRange(yBytes3);
+		}
+		else if (this is BBuffaloBeamProj bbBeamProj)
+		{
+			byte[] xBytes2 = BitConverter.GetBytes(bbBeamProj.startPos.x);
+			args.AddRange(xBytes2);
+			byte[] yBytes2 = BitConverter.GetBytes(bbBeamProj.startPos.y);
+			args.AddRange(yBytes2);
+		}
+		else if (this is MorphMBeamProj beamProj)
+		{
+			byte[] xBytes = BitConverter.GetBytes(beamProj.endPos.x);
+			args.AddRange(xBytes);
+			byte[] yBytes = BitConverter.GetBytes(beamProj.endPos.y);
+			args.AddRange(yBytes);
+		}
+		else if (this is ViralSigmaBeamProj vsBeamProj)
+		{
+			byte[] botY = BitConverter.GetBytes(vsBeamProj.bottomY);
+			args.AddRange(botY);
+		}
+		else if (this is KaiserSigmaBeamProj ksBeamProj)
+		{
+			byte[] beamAngle = BitConverter.GetBytes(ksBeamProj.beamAngle);
+			byte[] beamWidth = BitConverter.GetBytes(ksBeamProj.beamWidth);
+			args.AddRange(beamAngle);
+			args.AddRange(beamWidth);
+		}
+		else if (this is GBeetleGravityWellProj wellProj)
+		{
+			args.Add((byte)wellProj.state);
+			byte[] radiusFactor = BitConverter.GetBytes(wellProj.radiusFactor);
+			args.AddRange(radiusFactor);
+			byte[] maxRadius = BitConverter.GetBytes(wellProj.maxRadius);
+			args.AddRange(maxRadius);
+		}
+		else if (this is VoltCSuckProj voltcSuckProj)
+		{
+			byte[] voltCatfishNetId = BitConverter.GetBytes((voltcSuckProj.vc?.netId).GetValueOrDefault());
+			args.AddRange(voltCatfishNetId);
+		}
+		else if (this is BHornetCursorProj cursorProj)
+		{
+			byte[] targetNetId2 = BitConverter.GetBytes((cursorProj.target?.netId).GetValueOrDefault());
+			args.AddRange(targetNetId2);
+		}
+		else if (this is BHornetBeeProj beeProj)
+		{
+			byte[] targetNetId = BitConverter.GetBytes((beeProj.latchTarget?.netId).GetValueOrDefault());
+			args.AddRange(targetNetId);
+		}
+		Global.serverClient?.rpc(RPC.updateActor, args.ToArray());
+		lastPos = pos;
+		lastSpriteIndex = spriteIndex;
+		lastFrameIndex = frameIndex;
+		lastXDir = xDir;
+		lastYDir = yDir;
+		lastAngle = angle;
 	}
 }

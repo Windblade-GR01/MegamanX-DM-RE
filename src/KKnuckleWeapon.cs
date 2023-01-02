@@ -5,10 +5,10 @@ public class KKnuckleWeapon : Weapon
 	public KKnuckleWeapon(Player player)
 	{
 		damager = new Damager(player, 3f, 26, 0.25f);
-		index = 86;
+		index = 88;
 		weaponBarBaseIndex = 21;
 		weaponBarIndex = weaponBarBaseIndex;
-		weaponSlotIndex = 48;
+		weaponSlotIndex = 120;
 		killFeedIndex = 106;
 		type = 1;
 		displayName = "K-Knuckle";

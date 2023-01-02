@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using ProtoBuf;
 
 namespace MMXOnline;
@@ -33,14 +34,28 @@ public class VileLoadout
 	[ProtoMember(9)]
 	public int flamethrower;
 
+	[ProtoMember(10)]
+	public int rideArmor;
+
+	[ProtoMember(11)]
+	public int hyperMode;
+
+	public const int maxWeight = 32;
+
 	public List<Weapon> getWeaponsFromLoadout(bool includeMech)
 	{
 		List<Weapon> weapons = new List<Weapon>();
-		weapons.Add(new VileCannon((VileCannonType)cannon));
-		weapons.Add(new Vulcan((VulcanType)vulcan));
-		if (includeMech)
+		if (cannon > -1)
 		{
-			weapons.Add(new MechMenuWeapon());
+			weapons.Add(new VileCannon((VileCannonType)cannon));
+		}
+		if (vulcan > -1)
+		{
+			weapons.Add(new Vulcan((VulcanType)vulcan));
+		}
+		if (includeMech && rideArmor > -1)
+		{
+			weapons.Add(new MechMenuWeapon((VileMechMenuType)rideArmor));
 			weapons = Helpers.sortWeapons(weapons, Options.main.weaponOrderingVile);
 		}
 		return weapons;
@@ -55,9 +70,9 @@ public class VileLoadout
 			missile = Helpers.randomRange(0, 2),
 			rocketPunch = Helpers.randomRange(0, 2),
 			napalm = Helpers.randomRange(0, 2),
-			ball = Helpers.randomRange(0, 1),
-			laser = Helpers.randomRange(0, 1),
-			cutter = Helpers.randomRange(0, 3),
+			ball = Helpers.randomRange(0, 2),
+			laser = Helpers.randomRange(0, 2),
+			cutter = Helpers.randomRange(0, 2),
 			flamethrower = Helpers.randomRange(0, 2)
 		};
 	}
@@ -88,11 +103,11 @@ public class VileLoadout
 		{
 			ball = 0;
 		}
-		if (!inRange(laser) || laser > 1)
+		if (!inRange(laser))
 		{
 			laser = 0;
 		}
-		if (cutter < 0 || cutter > 3)
+		if (cutter < -1 || cutter > 2)
 		{
 			cutter = 0;
 		}
@@ -100,11 +115,41 @@ public class VileLoadout
 		{
 			flamethrower = 0;
 		}
+		if (rideArmor < -1 || rideArmor > 0)
+		{
+			rideArmor = 0;
+		}
+		if (hyperMode < 0 || hyperMode > 2)
+		{
+			hyperMode = 0;
+		}
+		if (cannon == -1 && vulcan == -1)
+		{
+			cannon = 0;
+		}
+		if (getTotalWeight() > 32)
+		{
+			cannon = 0;
+			vulcan = 0;
+			missile = 0;
+			rocketPunch = 0;
+			napalm = 0;
+			ball = 0;
+			laser = -1;
+			cutter = -1;
+			flamethrower = -1;
+			rideArmor = 0;
+		}
+	}
+
+	public int getTotalWeight()
+	{
+		return SelectVileWeaponMenu.vileWeaponCategories[0].Item2.FirstOrDefault((Weapon w) => w.type == cannon).vileWeight + SelectVileWeaponMenu.vileWeaponCategories[1].Item2.FirstOrDefault((Weapon w) => w.type == vulcan).vileWeight + SelectVileWeaponMenu.vileWeaponCategories[2].Item2.FirstOrDefault((Weapon w) => w.type == missile).vileWeight + SelectVileWeaponMenu.vileWeaponCategories[3].Item2.FirstOrDefault((Weapon w) => w.type == rocketPunch).vileWeight + SelectVileWeaponMenu.vileWeaponCategories[4].Item2.FirstOrDefault((Weapon w) => w.type == napalm).vileWeight + SelectVileWeaponMenu.vileWeaponCategories[5].Item2.FirstOrDefault((Weapon w) => w.type == ball).vileWeight + SelectVileWeaponMenu.vileWeaponCategories[6].Item2.FirstOrDefault((Weapon w) => w.type == cutter).vileWeight + SelectVileWeaponMenu.vileWeaponCategories[7].Item2.FirstOrDefault((Weapon w) => w.type == flamethrower).vileWeight + SelectVileWeaponMenu.vileWeaponCategories[8].Item2.FirstOrDefault((Weapon w) => w.type == laser).vileWeight + SelectVileWeaponMenu.vileWeaponCategories[9].Item2.FirstOrDefault((Weapon w) => w.type == rideArmor).vileWeight;
 	}
 
 	private bool inRange(int weaponNum)
 	{
-		if (weaponNum >= 0)
+		if (weaponNum >= -1)
 		{
 			return weaponNum <= 2;
 		}

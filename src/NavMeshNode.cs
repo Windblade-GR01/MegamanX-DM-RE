@@ -13,6 +13,10 @@ public class NavMeshNode
 
 	public List<NavMeshNeighbor> neighbors = new List<NavMeshNeighbor>();
 
+	public MovingPlatform movingPlatform;
+
+	public bool isMovingPlatform => movingPlatform != null;
+
 	public NavMeshNode(string name, Point pos, dynamic neighborJson)
 	{
 		this.name = name;

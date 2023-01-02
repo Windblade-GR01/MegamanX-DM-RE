@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Net;
 using System.Text.RegularExpressions;
 using Newtonsoft.Json;
@@ -57,6 +58,8 @@ public class Options
 
 	public bool disableShaders;
 
+	public bool vsync;
+
 	public int textQuality;
 
 	public int fontType;
@@ -64,6 +67,8 @@ public class Options
 	public bool enablePostProcessing = true;
 
 	public int particleQuality;
+
+	public bool enableMapSprites = true;
 
 	public int gridModeX;
 
@@ -86,6 +91,8 @@ public class Options
 	public bool swapGoliathInputs;
 
 	public bool blockMechSlotScroll;
+
+	public bool mk5PuppeteerHoldOrToggle;
 
 	public VileLoadout vileLoadout = new VileLoadout();
 
@@ -245,6 +252,19 @@ public class Options
 
 	public Region getRegion()
 	{
+		if (regionIndex.Value >= Global.regions.Count)
+		{
+			regionIndex = 0;
+		}
+		return Global.regions[regionIndex.Value];
+	}
+
+	public Region getRegionOrDefault()
+	{
+		if (!regionIndex.HasValue)
+		{
+			return Global.regions.ElementAtOrDefault(0);
+		}
 		if (regionIndex.Value >= Global.regions.Count)
 		{
 			regionIndex = 0;

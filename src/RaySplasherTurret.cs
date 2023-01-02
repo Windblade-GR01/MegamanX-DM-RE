@@ -144,7 +144,7 @@ public class RaySplasherTurret : Actor, IDamagable
 
 	public void applyDamage(Player owner, int? weaponIndex, float damage, int? projId)
 	{
-		if (projId == 59)
+		if (projId == 60)
 		{
 			damage *= 2f;
 		}
@@ -162,7 +162,11 @@ public class RaySplasherTurret : Actor, IDamagable
 
 	public bool canBeDamaged(int damagerAlliance, int? damagerPlayerId, int? projId)
 	{
-		if (projId != 64)
+		if (sprite.name == "raysplasher_turret_start")
+		{
+			return false;
+		}
+		if (projId != 65)
 		{
 			return netOwner.alliance != damagerAlliance;
 		}

@@ -16,7 +16,6 @@ public class ViralSigmaPossess : CharState
 	public override void update()
 	{
 		base.update();
-		RPC.syncScale.sendRpc(character.netId, character.xScale, character.yScale);
 		if (state == 0)
 		{
 			character.xScale -= Global.spf;

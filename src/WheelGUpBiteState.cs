@@ -58,17 +58,19 @@ public class WheelGUpBiteState : MaverickState
 		return victim;
 	}
 
-	public void setGrabbedChar(Character chr)
+	public override bool trySetGrabVictim(Character grabbed)
 	{
 		if (victim == null)
 		{
-			victim = chr;
+			victim = grabbed;
 			if (maverick.ownedByLocalPlayer)
 			{
-				(maverick as WheelGator).upBiteWeapon.applyDamage(victim, weakness: false, maverick, 282);
+				(maverick as WheelGator).upBiteWeapon.applyDamage(victim, weakness: false, maverick, 300);
 				maverick.playSound("wheelgBite", forcePlay: false, sendRpc: true);
 			}
+			return true;
 		}
+		return false;
 	}
 
 	public override void onExit(MaverickState newState)
@@ -76,8 +78,7 @@ public class WheelGUpBiteState : MaverickState
 		base.onExit(newState);
 		if (getVictim() != null)
 		{
-			victim.releaseWheelGGrab();
-			RPC.commandGrabPlayer.sendRpc(maverick.netId, victim.netId, CommandGrabScenario.WheelGGrabRelease, maverick.isDefenderFavored());
+			victim?.releaseGrab(maverick);
 		}
 	}
 }

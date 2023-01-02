@@ -23,6 +23,8 @@ public class GameMode
 
 	public const string KingOfTheHill = "king of the hill";
 
+	public const string Race = "race";
+
 	public static List<string> allGameModes = new List<string> { "deathmatch", "team deathmatch", "ctf", "king of the hill", "control point", "elimination", "team elimination" };
 
 	public const int blueAlliance = 0;
@@ -36,6 +38,8 @@ public class GameMode
 	public float overTime;
 
 	public float secondsBeforeLeave = 7f;
+
+	public float? setupTime;
 
 	public float? remainingTime;
 
@@ -71,6 +75,8 @@ public class GameMode
 
 	public int lastTimeInt;
 
+	public int lastSetupTimeInt;
+
 	public float periodicHostSyncTime;
 
 	public float syncValueTime;
@@ -84,6 +90,8 @@ public class GameMode
 	public List<KillFeedEntry> killFeed = new List<KillFeedEntry>();
 
 	public List<string> killFeedHistory = new List<string>();
+
+	private bool removedGates;
 
 	public HostMenu nextMatchHostMenu;
 
@@ -110,6 +118,8 @@ public class GameMode
 	private bool hudPositionsAssigned;
 
 	private const int grayAmmoIndex = 30;
+
+	private int currentLineH;
 
 	private bool loggedStatsOnce;
 
@@ -176,6 +186,7 @@ public class GameMode
 			"elimination" => "elim", 
 			"team elimination" => "t.elim", 
 			"king of the hill" => "koth", 
+			"race" => "race", 
 			_ => "dm", 
 		};
 	}
@@ -225,6 +236,31 @@ public class GameMode
 			test.Add(new ChatEntry("chat entry " + i, "gm19", null, alwaysShow: false));
 		}
 		return test;
+	}
+
+	public void removeAllGates()
+	{
+		if (removedGates)
+		{
+			return;
+		}
+		removedGates = true;
+		for (int i = Global.level.gates.Count - 1; i >= 0; i--)
+		{
+			Global.level.removeGameObject(Global.level.gates[i]);
+			Global.level.gates.RemoveAt(i);
+		}
+		if (!Global.level.isRace())
+		{
+			return;
+		}
+		foreach (Player player in Global.level.players)
+		{
+			if (player.character != null && player.character.ownedByLocalPlayer)
+			{
+				player.character.invulnTime = 1f;
+			}
+		}
 	}
 
 	public virtual void update()
@@ -332,9 +368,31 @@ public class GameMode
 		}
 		if (!isOver)
 		{
-			if (remainingTime.HasValue && Global.isHost)
+			if (setupTime == 0f && Global.isHost && Global.frameCount % 30 == 0)
 			{
-				byte[] timeBytes = BitConverter.GetBytes((ushort)MathF.Round(remainingTime.Value));
+				Global.serverClient?.rpc(RPC.syncSetupTime, default(byte), default(byte));
+			}
+			if (setupTime > 0f && Global.isHost)
+			{
+				byte[] timeBytes = BitConverter.GetBytes((ushort)MathF.Round(setupTime.Value));
+				if (setupTime > 0f)
+				{
+					setupTime -= Global.spf;
+					if (setupTime <= 0f)
+					{
+						setupTime = 0f;
+						removeAllGates();
+					}
+				}
+				if (setupTime.Value < (float)lastSetupTimeInt)
+				{
+					Global.serverClient?.rpc(RPC.syncSetupTime, timeBytes);
+				}
+				lastSetupTimeInt = MathF.Floor(setupTime.Value);
+			}
+			else if (remainingTime.HasValue && Global.isHost)
+			{
+				byte[] timeBytes2 = BitConverter.GetBytes((ushort)MathF.Round(remainingTime.Value));
 				int elimTime = MathF.Round(eliminationTime);
 				byte[] elimTimeBytes = BitConverter.GetBytes((ushort)elimTime);
 				if (remainingTime > 0f)
@@ -362,11 +420,11 @@ public class GameMode
 					}
 					if (elimTime > 0)
 					{
-						Global.serverClient?.rpc(RPC.syncGameTime, timeBytes[0], timeBytes[1], elimTimeBytes[0], elimTimeBytes[1]);
+						Global.serverClient?.rpc(RPC.syncGameTime, timeBytes2[0], timeBytes2[1], elimTimeBytes[0], elimTimeBytes[1]);
 					}
 					else
 					{
-						Global.serverClient?.rpc(RPC.syncGameTime, timeBytes[0], timeBytes[1]);
+						Global.serverClient?.rpc(RPC.syncGameTime, timeBytes2[0], timeBytes2[1]);
 					}
 				}
 				lastTimeInt = MathF.Floor(remainingTime.Value);
@@ -506,7 +564,7 @@ public class GameMode
 		bool stalemate = false;
 		if (remainingTime <= 0f)
 		{
-			if (this is CTF && (level.redFlag.pickedUpOnce || level.blueFlag.pickedUpOnce))
+			if (this is CTF && ((level.redFlag.pickedUpOnce && redPoints >= bluePoints - 1) || (level.blueFlag.pickedUpOnce && bluePoints >= redPoints - 1)))
 			{
 				return;
 			}
@@ -571,6 +629,7 @@ public class GameMode
 			return;
 		}
 		Character c = level.mainPlayer.character;
+		Point spawnPos;
 		if (c != null)
 		{
 			Player p = c.player;
@@ -636,7 +695,10 @@ public class GameMode
 			}
 			else if (c.isAnyZoom() && Global.level.isSendMessageFrame())
 			{
-				RPC.syncAxlScopePos.sendRpc(p.id, isZooming: false, default(Point), default(Point));
+				RPCSyncAxlScopePos syncAxlScopePos = RPC.syncAxlScopePos;
+				int id = p.id;
+				spawnPos = default(Point);
+				syncAxlScopePos.sendRpc(id, isZooming: false, default(Point), spawnPos);
 			}
 		}
 		if (!Global.level.mainPlayer.isSpectator)
@@ -648,6 +710,10 @@ public class GameMode
 				Helpers.drawTextStd(TCat.HUD, "x" + Global.level.mainPlayer.scrap, 17f, 139f, Alignment.Left, outline: true, 32u);
 			}
 			if (level.mainPlayer.weapons.Count > 1)
+			{
+				drawWeaponSwitchHUD();
+			}
+			else if (level.mainPlayer.weapons.Count == 1 && level.mainPlayer.weapons[0] is MechMenuWeapon)
 			{
 				drawWeaponSwitchHUD();
 			}
@@ -697,16 +763,29 @@ public class GameMode
 		{
 			Helpers.drawTextStd(TCat.HUD, hudErrorMsg, Global.halfScreenW - 2, 50f, Alignment.Center, outline: true, 24u);
 		}
-		else if (mainPlayer?.character?.charState is ViralSigmaPossess vsp && vsp.target != null)
-		{
-			Helpers.drawTextStd(TCat.HUD, "Controlling possessed player " + vsp.target.player.name, Global.halfScreenW - 2, 50f, Alignment.Center, outline: true, 24u);
-		}
 		else
 		{
 			Player player2 = mainPlayer;
-			if (player2 != null && player2.isPossessed() && mainPlayer.possesser != null)
+			if (player2 != null && player2.isKaiserViralSigma())
 			{
-				Helpers.drawTextStd(TCat.HUD, mainPlayer.possesser.name + " is possessing you!", Global.halfScreenW - 2, 50f, Alignment.Center, outline: true, 24u);
+				string msg = "[DASH]: Return";
+				if (mainPlayer.character.canKaiserSpawn(out spawnPos))
+				{
+					msg += ", [JUMP]: Relocate";
+				}
+				Helpers.drawTextStd(TCat.HUD, Helpers.controlText(msg), Global.halfScreenW - 2, 50f, Alignment.Center, outline: true, 24u);
+			}
+			else if (mainPlayer?.character?.charState is ViralSigmaPossess vsp && vsp.target != null)
+			{
+				Helpers.drawTextStd(TCat.HUD, "Controlling possessed player " + vsp.target.player.name, Global.halfScreenW - 2, 50f, Alignment.Center, outline: true, 24u);
+			}
+			else
+			{
+				Player player3 = mainPlayer;
+				if (player3 != null && player3.isPossessed() && mainPlayer.possesser != null)
+				{
+					Helpers.drawTextStd(TCat.HUD, mainPlayer.possesser.name + " is possessing you!", Global.halfScreenW - 2, 50f, Alignment.Center, outline: true, 24u);
+				}
 			}
 		}
 		if (currentVoteKick != null)
@@ -736,7 +815,23 @@ public class GameMode
 		}
 		else if (level.mainPlayer.isPuppeteer() && level.mainPlayer.currentMaverick != null && level.mainPlayer.weapon is MaverickWeapon mw)
 		{
-			Helpers.drawTextStd(TCat.HUD, Helpers.controlText("Controlling " + mw.displayName), Global.halfScreenW, 190f, Alignment.Center, outline: true, 24u);
+			if (level.mainPlayer.currentMaverick.isPuppeteerTooFar())
+			{
+				Helpers.drawTextStd(TCat.HUD, mw.displayName + " too far to control", Global.halfScreenW, 190f, Alignment.Center, outline: true, 24u);
+			}
+			else
+			{
+				Helpers.drawTextStd(TCat.HUD, "Controlling " + mw.displayName, Global.halfScreenW, 190f, Alignment.Center, outline: true, 24u);
+			}
+		}
+		else
+		{
+			Character character = level.mainPlayer.character;
+			if (character != null && character.isVileMK5Linked())
+			{
+				string rideArmorName = level.mainPlayer.character.vileStartRideArmor?.getRaTypeFriendlyName() ?? "Ride Armor";
+				Helpers.drawTextStd(TCat.HUD, "Controlling " + rideArmorName, Global.halfScreenW, 190f, Alignment.Center, outline: true, 24u);
+			}
 		}
 		drawDiagnostics();
 		if (Global.level.mainPlayer.isAxl)
@@ -771,11 +866,11 @@ public class GameMode
 		{
 			return;
 		}
-		Character character = level.mainPlayer.character;
+		Character character2 = level.mainPlayer.character;
 		float boxHeight = xrs.boxHeight;
 		float boxEndY = 219f;
 		float boxStartY = boxEndY - boxHeight;
-		if (character.pos.y - level.camCenterY > 0f)
+		if (character2.pos.y - level.camCenterY > 0f)
 		{
 			boxStartY = 5f;
 			boxEndY = 5f + boxHeight;
@@ -824,6 +919,10 @@ public class GameMode
 
 	public bool shouldDrawRadar()
 	{
+		if (Global.level.isRace())
+		{
+			return true;
+		}
 		if (level.is1v1())
 		{
 			return false;
@@ -886,6 +985,15 @@ public class GameMode
 			}
 			revealedRadius = Global.viewScreenW;
 		}
+		float borderThickness = 1f;
+		float dotRadius = 0.75f;
+		if (Global.level.isRace())
+		{
+			revealedSpots.Add(new Point(level.camX, level.camY));
+			revealedRadius = float.MaxValue;
+			borderThickness = 0.5f;
+			dotRadius = 0.75f;
+		}
 		Global.radarRenderTexture.Clear(Color.Transparent);
 		RenderStates states = new RenderStates(Global.radarRenderTexture.Texture);
 		states.BlendMode = new BlendMode(BlendMode.Factor.SrcColor, BlendMode.Factor.Zero, BlendMode.Equation.Add);
@@ -925,11 +1033,17 @@ public class GameMode
 			{
 				if (maverick2 != level.mainPlayer.currentMaverick || level.mainPlayer.isAlivePuppeteer())
 				{
-					float xPos2 = maverick2.pos.x * scaleW;
-					float yPos2 = maverick2.pos.y * scaleH;
-					DrawWrappers.DrawCircle(radarX + xPos2, radarY + yPos2, 0.75f, filled: true, new Color(byte.MaxValue, 128, 0), 0f, 1000000L, isWorldPos: false);
+					float xPos3 = maverick2.pos.x * scaleW;
+					float yPos3 = maverick2.pos.y * scaleH;
+					DrawWrappers.DrawCircle(radarX + xPos3, radarY + yPos3, dotRadius, filled: true, new Color(byte.MaxValue, 128, 0), 0f, 1000000L, isWorldPos: false);
 				}
 			}
+		}
+		if (level.isRace())
+		{
+			float xPos2 = level.goal.pos.x * scaleW;
+			float yPos2 = level.goal.pos.y * scaleH;
+			DrawWrappers.DrawCircle(radarX + xPos2, radarY + yPos2, dotRadius, filled: true, Color.White, 0f, 1000000L, isWorldPos: false);
 		}
 		foreach (Player player in level.nonSpecPlayers())
 		{
@@ -948,13 +1062,13 @@ public class GameMode
 			{
 				if (player.isMainPlayer || new Point(xPos, yPos).distanceTo(new Point(spot.x * scaleW, spot.y * scaleH)) < revealedRadius * scaleW)
 				{
-					DrawWrappers.DrawCircle(radarX + xPos, radarY + yPos, 0.75f, filled: true, color, 0f, 1000000L, isWorldPos: false);
+					DrawWrappers.DrawCircle(radarX + xPos, radarY + yPos, dotRadius, filled: true, color, 0f, 1000000L, isWorldPos: false);
 					break;
 				}
 			}
 		}
-		DrawWrappers.DrawRect(radarX, radarY, 292f, 218f, filled: true, Color.Transparent, 1f, 1000000L, isWorldPos: false, Color.White);
-		DrawWrappers.DrawRect(radarX + camStartX, radarY + camStartY, radarX + camEndX, radarY + camEndY, filled: true, new Color(0, 0, 0, 0), 0.5f, 1000000L, isWorldPos: false, new Color(byte.MaxValue, byte.MaxValue, byte.MaxValue));
+		DrawWrappers.DrawRect(radarX, radarY, 292f, 218f, filled: true, Color.Transparent, borderThickness, 1000000L, isWorldPos: false, Color.White);
+		DrawWrappers.DrawRect(radarX + camStartX, radarY + camStartY, radarX + camEndX, radarY + camEndY, filled: true, new Color(0, 0, 0, 0), borderThickness * 0.5f, 1000000L, isWorldPos: false, new Color(byte.MaxValue, byte.MaxValue, byte.MaxValue));
 	}
 
 	public void draw1v1PlayerTopHUD(Player player, HUDHealthPosition position)
@@ -1136,6 +1250,15 @@ public class GameMode
 			baseX = getHUDHealthPosition(position, isHealth: false).x;
 			mechBarExists = true;
 		}
+		if (isMech && player.character?.rideChaser != null)
+		{
+			spriteName = "hud_health_base_bike";
+			health = player.character.rideChaser.health;
+			maxHealth = player.character.rideChaser.maxHealth;
+			frameIndex = 0;
+			baseX = getHUDHealthPosition(position, isHealth: false).x;
+			mechBarExists = true;
+		}
 		maxHealth /= player.getHealthModifier();
 		health /= player.getHealthModifier();
 		baseY += 25f;
@@ -1194,6 +1317,43 @@ public class GameMode
 		Global.sprites["hud_health_top"].drawToHUD(0, baseX, baseY);
 	}
 
+	public bool shouldDrawWeaponAmmo(Player player, Weapon weapon)
+	{
+		if (weapon == null)
+		{
+			return false;
+		}
+		if (weapon.index == 0 && !(weapon is Buster))
+		{
+			return false;
+		}
+		if (weapon is AbsorbWeapon)
+		{
+			return false;
+		}
+		if (weapon is DNACore)
+		{
+			return false;
+		}
+		if (weapon is AssassinBullet)
+		{
+			return false;
+		}
+		if (weapon is UndisguiseWeapon)
+		{
+			return false;
+		}
+		if (weapon is NovaStrike && level.isHyper1v1())
+		{
+			return false;
+		}
+		if (weapon is Buster buster && !buster.isUnpoBuster)
+		{
+			return false;
+		}
+		return true;
+	}
+
 	public void renderWeapon(Player player, HUDHealthPosition position)
 	{
 		Point hUDHealthPosition = getHUDHealthPosition(position, isHealth: false);
@@ -1226,7 +1386,7 @@ public class GameMode
 
 		if (player.isSigma)
 		{
-			if (player.character == null || (player.isSigma1() && player.character.isHyperSigmaBS.getValue()))
+			if (player.character == null || (player.isSigma3() && player.currentMaverick == null) || (player.isSigma1() && player.character.isHyperSigmaBS.getValue()))
 			{
 				return;
 			}
@@ -1273,6 +1433,22 @@ public class GameMode
 			else if (player.isMainPlayer && player.currentMaverick is BubbleCrab)
 			{
 				renderAmmo(baseX, ref baseY, 62, 51, player.currentMaverick.ammo, 8f);
+			}
+			else if (player.isMainPlayer && player.currentMaverick is VoltCatfish)
+			{
+				renderAmmo(baseX, ref baseY, 65, 54, player.currentMaverick.ammo, 8f);
+			}
+			else if (player.isMainPlayer && player.currentMaverick is DrDoppler)
+			{
+				renderAmmo(baseX, ref baseY, 66, 55, player.currentMaverick.ammo, 8f);
+			}
+			else if (player.isMainPlayer && player.currentMaverick is ToxicSeahorse)
+			{
+				renderAmmo(baseX, ref baseY, 67, 56, player.currentMaverick.ammo, 8f);
+			}
+			else if (player.isMainPlayer && player.currentMaverick is BlastHornet bh && bh.ammo < 32f)
+			{
+				renderAmmo(baseX, ref baseY, 68, 57, player.currentMaverick.ammo);
 			}
 			else
 			{
@@ -1329,17 +1505,11 @@ public class GameMode
 			return;
 		}
 		Weapon weapon = player.weapon;
-		if (player.isZero)
+		if (player.isZero && !player.isZBusterZero())
 		{
 			weapon = player.zeroGigaAttackWeapon;
 		}
-		if (weapon == null)
-		{
-			return;
-		}
-		bool novaStrikeLogic = !(weapon is NovaStrike) || !level.isHyper1v1();
-		bool busterLogic = !(weapon is Buster) || (player.character?.isHyperX ?? false);
-		if (!(!(weapon is DNACore) && busterLogic && !(weapon is AssassinBullet) && !(weapon is UndisguiseWeapon) && novaStrikeLogic))
+		if (!shouldDrawWeaponAmmo(player, weapon))
 		{
 			return;
 		}
@@ -1356,7 +1526,7 @@ public class GameMode
 			if ((double)i < floorOrCeiling)
 			{
 				int spriteIndex = weapon.weaponBarIndex;
-				if ((weapon is RakuhouhaWeapon && weapon.ammo < 16f) || (weapon is RekkohaWeapon && weapon.ammo < 32f) || (weapon is CFlasher && weapon.ammo < 8f) || (weapon is ShinMessenkou && weapon.ammo < 16f) || (weapon is GigaCrush && !weapon.canShoot(0, player)) || (weapon is NovaStrike && !weapon.canShoot(0, player)) || (weapon is HyperBuster hb && !hb.canShootIncludeCooldown(level.mainPlayer)))
+				if ((weapon is RakuhouhaWeapon && weapon.ammo < 16f) || (weapon is RekkohaWeapon && weapon.ammo < 32f) || (weapon is CFlasher && weapon.ammo < 8f) || (weapon is ShinMessenkou && weapon.ammo < 16f) || (weapon is DarkHoldWeapon && weapon.ammo < 16f) || (weapon is GigaCrush && !weapon.canShoot(0, player)) || (weapon is NovaStrike && !weapon.canShoot(0, player)) || (weapon is HyperBuster hb && !hb.canShootIncludeCooldown(level.mainPlayer)))
 				{
 					spriteIndex = 30;
 				}
@@ -1508,11 +1678,10 @@ public class GameMode
 		int topLeftX = 10;
 		int topLeftY = 35;
 		int w = 120;
-		int h = 40;
-		int currentLineH = -6;
 		int lineHeight = 4;
 		uint fontSize = 12u;
-		DrawWrappers.DrawRect(topLeftX - 5, topLeftY - 5, topLeftX + w, topLeftY + h, filled: true, Helpers.MenuBgColor, 1f, 1000000L, isWorldPos: false);
+		DrawWrappers.DrawRect(topLeftX - 5, topLeftY - 5, topLeftX + w, topLeftY + 6 + currentLineH, filled: true, Helpers.MenuBgColor, 1f, 999990L, isWorldPos: false);
+		currentLineH = -6;
 		Color? outlineColor;
 		if (Global.debug)
 		{
@@ -1548,41 +1717,46 @@ public class GameMode
 			outlineColor = Color.Black;
 			Helpers.drawTextStd(textStr4, x4, y4, Alignment.Left, outline: true, fontSize, null, outlineColor);
 		}
-		string textStr5 = "Start GameObject Count: " + level.startGoCount;
+		string textStr5 = "Ping Packets / sec: " + ((Global.last10SecondsPacketsReceived.Count == 0) ? 0.0 : Global.last10SecondsPacketsReceived.Average()).ToString("0.0");
 		float x5 = topLeftX;
 		float y5 = topLeftY + (currentLineH += lineHeight);
 		outlineColor = Color.Black;
 		Helpers.drawTextStd(textStr5, x5, y5, Alignment.Left, outline: true, fontSize, null, outlineColor);
-		string textStr6 = "Current GameObject Count: " + level.gameObjects.Count;
+		string textStr6 = "Start GameObject Count: " + level.startGoCount;
 		float x6 = topLeftX;
 		float y6 = topLeftY + (currentLineH += lineHeight);
 		outlineColor = Color.Black;
 		Helpers.drawTextStd(textStr6, x6, y6, Alignment.Left, outline: true, fontSize, null, outlineColor);
-		string textStr7 = "Start GridItem Count: " + level.startGridCount;
+		string textStr7 = "Current GameObject Count: " + level.gameObjects.Count;
 		float x7 = topLeftX;
 		float y7 = topLeftY + (currentLineH += lineHeight);
 		outlineColor = Color.Black;
 		Helpers.drawTextStd(textStr7, x7, y7, Alignment.Left, outline: true, fontSize, null, outlineColor);
-		string textStr8 = "Current GridItem Count: " + level.getGridCount();
+		string textStr8 = "Start GridItem Count: " + level.startGridCount;
 		float x8 = topLeftX;
 		float y8 = topLeftY + (currentLineH += lineHeight);
 		outlineColor = Color.Black;
 		Helpers.drawTextStd(textStr8, x8, y8, Alignment.Left, outline: true, fontSize, null, outlineColor);
-		string textStr9 = "Sound Count: " + Global.sounds.Count;
+		string textStr9 = "Current GridItem Count: " + level.getGridCount();
 		float x9 = topLeftX;
 		float y9 = topLeftY + (currentLineH += lineHeight);
 		outlineColor = Color.Black;
 		Helpers.drawTextStd(textStr9, x9, y9, Alignment.Left, outline: true, fontSize, null, outlineColor);
-		string textStr10 = "List Counts: " + Global.level.getListCounts();
+		string textStr10 = "Sound Count: " + Global.sounds.Count;
 		float x10 = topLeftX;
 		float y10 = topLeftY + (currentLineH += lineHeight);
 		outlineColor = Color.Black;
 		Helpers.drawTextStd(textStr10, x10, y10, Alignment.Left, outline: true, fontSize, null, outlineColor);
-		string textStr11 = "Avg frame process time: " + ((Global.lastFrameProcessTimes.Count == 0) ? 0f : Global.lastFrameProcessTimes.Average()).ToString("0.00") + " ms";
+		string textStr11 = "List Counts: " + Global.level.getListCounts();
 		float x11 = topLeftX;
 		float y11 = topLeftY + (currentLineH += lineHeight);
 		outlineColor = Color.Black;
 		Helpers.drawTextStd(textStr11, x11, y11, Alignment.Left, outline: true, fontSize, null, outlineColor);
+		string textStr12 = "Avg frame process time: " + ((Global.lastFrameProcessTimes.Count == 0) ? 0f : Global.lastFrameProcessTimes.Average()).ToString("0.00") + " ms";
+		float x12 = topLeftX;
+		float y12 = topLeftY + (currentLineH += lineHeight);
+		outlineColor = Color.Black;
+		Helpers.drawTextStd(textStr12, x12, y12, Alignment.Left, outline: true, fontSize, null, outlineColor);
 	}
 
 	public void drawDiagnosticsGraph(List<float> values, float startX, float startY, float yScale)
@@ -1603,7 +1777,14 @@ public class GameMode
 		{
 			drawRideArmorIcons();
 		}
-		if (level.mainPlayer.character?.rideArmor != null)
+		if (mainPlayer.isVile && mainPlayer.character != null && mainPlayer.character.rideArmor != null && mainPlayer.character.rideArmor == mainPlayer.character.vileStartRideArmor && mainPlayer.character.rideArmor.raNum == 2 && mainPlayer.loadout.vileLoadout.napalm > -1)
+		{
+			int x2 = 10;
+			int y2 = 155;
+			Global.sprites["hud_hawk_bombs"].drawToHUD(mainPlayer.loadout.vileLoadout.napalm, x2, y2, (mainPlayer.vileNapalmWeapon.shootTime == 0f) ? 1f : 0.5f);
+			Helpers.drawTextStd(TCat.HUD, "x" + mainPlayer.character.rideArmor.hawkBombCount, x2 + 10, y2 - 2, Alignment.Left, outline: true, 24u, Color.White);
+		}
+		if (level.mainPlayer.character?.rideArmor != null || level.mainPlayer.character?.rideChaser != null)
 		{
 			return;
 		}
@@ -1614,11 +1795,44 @@ public class GameMode
 		uint startY = 212u;
 		if (mainPlayer.character != null && mainPlayer.character.hasFgMoveEquipped() && mainPlayer.character.canAffordFgMove())
 		{
-			int x4 = 10;
-			int y4 = 159;
-			Global.sprites["hud_weapon_icon"].drawToHUD(mainPlayer.character.hasHadoukenEquipped() ? 112 : 113, x4, y4);
+			int x5 = 10;
+			int y6 = 159;
+			Global.sprites["hud_weapon_icon"].drawToHUD(mainPlayer.character.hasHadoukenEquipped() ? 112 : 113, x5, y6);
 			float cooldown = Helpers.progress(mainPlayer.character.fgMoveAmmo, 32f);
-			drawWeaponSlotCooldown(x4, y4, cooldown);
+			drawWeaponSlotCooldown(x5, y6, cooldown);
+		}
+		if (mainPlayer.isAxl && mainPlayer.weapons[0].type > 0)
+		{
+			int x6 = 10;
+			int y5 = 156;
+			int index = 0;
+			if (mainPlayer.weapons[0].type == 1)
+			{
+				index = 0;
+			}
+			if (mainPlayer.weapons[0].type == 2)
+			{
+				index = 1;
+			}
+			if (mainPlayer.weapons[0].type == 3)
+			{
+				index = 2;
+			}
+			if (mainPlayer.weapons[0].type == 4)
+			{
+				index = 3;
+			}
+			if (mainPlayer.weapons[0].type == 5)
+			{
+				index = 4;
+			}
+			if (mainPlayer.weapons[0].type == 6)
+			{
+				index = 5;
+			}
+			Global.sprites["hud_axl_ammo"].drawToHUD(index, x6, y5);
+			MathF.Ceiling(mainPlayer.weapons[0].ammo);
+			Helpers.drawTextStd(TCat.HUD, MathF.Ceiling(mainPlayer.axlBulletTypeAmmo[mainPlayer.weapons[0].type]).ToString(), x6 + 10, y5 - 4, Alignment.Left, outline: true, 24u, Color.White);
 		}
 		if (level.mainPlayer.isGridModeEnabled())
 		{
@@ -1629,9 +1843,9 @@ public class GameMode
 				{
 					Point pos = gridPoints[k];
 					Weapon weapon2 = level.mainPlayer.weapons[k];
-					float x3 = (float)Global.halfScreenW + pos.x * 20f;
-					float y3 = 194f + pos.y * 20f;
-					drawWeaponSlot(weapon2, x3, y3);
+					float x4 = (float)Global.halfScreenW + pos.x * 20f;
+					float y4 = 194f + pos.y * 20f;
+					drawWeaponSlot(weapon2, x4, y4);
 				}
 			}
 			return;
@@ -1639,19 +1853,19 @@ public class GameMode
 		for (int j = 0; j < level.mainPlayer.weapons.Count; j++)
 		{
 			Weapon weapon3 = level.mainPlayer.weapons[j];
-			float x2 = startX + (float)(j * width);
-			uint y2 = startY;
+			float x3 = startX + (float)(j * width);
+			uint y3 = startY;
 			if (weapon3 is HyperBuster hb)
 			{
 				Color lineColor = (hb.canShootIncludeCooldown(level.mainPlayer) ? Color.White : Helpers.Gray);
 				float slotPosX = startX + (float)(level.mainPlayer.hyperChargeSlot * width);
 				int yOff = -1;
-				DrawWrappers.DrawRect(slotPosX, y2 - 9 + yOff, x2, y2 - 12 + yOff, filled: true, Color.Black, 1f, 1000000L, isWorldPos: false);
-				DrawWrappers.DrawRect(x2 - 1f, y2 - 7, x2 + 2f, y2 - 12 + yOff, filled: true, Color.Black, 1f, 1000000L, isWorldPos: false);
-				DrawWrappers.DrawRect(x2, y2 - 8, x2 + 1f, y2 - 11 + yOff, filled: true, lineColor, 1f, 1000000L, isWorldPos: false);
-				DrawWrappers.DrawRect(slotPosX - 1f, y2 - 7, slotPosX + 2f, y2 - 12 + yOff, filled: true, Color.Black, 1f, 1000000L, isWorldPos: false);
-				DrawWrappers.DrawRect(slotPosX, y2 - 8, slotPosX + 1f, y2 - 11 + yOff, filled: true, lineColor, 1f, 1000000L, isWorldPos: false);
-				DrawWrappers.DrawRect(slotPosX, y2 - 10 + yOff, x2, y2 - 11 + yOff, filled: true, lineColor, 1f, 1000000L, isWorldPos: false);
+				DrawWrappers.DrawRect(slotPosX, y3 - 9 + yOff, x3, y3 - 12 + yOff, filled: true, Color.Black, 1f, 1000000L, isWorldPos: false);
+				DrawWrappers.DrawRect(x3 - 1f, y3 - 7, x3 + 2f, y3 - 12 + yOff, filled: true, Color.Black, 1f, 1000000L, isWorldPos: false);
+				DrawWrappers.DrawRect(x3, y3 - 8, x3 + 1f, y3 - 11 + yOff, filled: true, lineColor, 1f, 1000000L, isWorldPos: false);
+				DrawWrappers.DrawRect(slotPosX - 1f, y3 - 7, slotPosX + 2f, y3 - 12 + yOff, filled: true, Color.Black, 1f, 1000000L, isWorldPos: false);
+				DrawWrappers.DrawRect(slotPosX, y3 - 8, slotPosX + 1f, y3 - 11 + yOff, filled: true, lineColor, 1f, 1000000L, isWorldPos: false);
+				DrawWrappers.DrawRect(slotPosX, y3 - 10 + yOff, x3, y3 - 11 + yOff, filled: true, lineColor, 1f, 1000000L, isWorldPos: false);
 				break;
 			}
 		}
@@ -1672,7 +1886,12 @@ public class GameMode
 	{
 		if (weapon is MechMenuWeapon && level.mainPlayer.character?.vileStartRideArmor != null)
 		{
-			Global.sprites["hud_weapon_icon"].drawToHUD(37 + level.mainPlayer.character.vileStartRideArmor.raNum, x, y);
+			int index = 37 + level.mainPlayer.character.vileStartRideArmor.raNum;
+			if (index == 42)
+			{
+				index = 119;
+			}
+			Global.sprites["hud_weapon_icon"].drawToHUD(index, x, y);
 		}
 		else
 		{
@@ -1680,7 +1899,10 @@ public class GameMode
 			{
 				return;
 			}
-			Global.sprites["hud_weapon_icon"].drawToHUD(weapon.weaponSlotIndex, x, y);
+			if (!(weapon is AbsorbWeapon))
+			{
+				Global.sprites["hud_weapon_icon"].drawToHUD(weapon.weaponSlotIndex, x, y);
+			}
 		}
 		if (weapon.ammo < weapon.maxAmmo && !(weapon is UndisguiseWeapon) && !(weapon is MechMenuWeapon))
 		{
@@ -1821,6 +2043,16 @@ public class GameMode
 			Global.sprites["hud_scrap"].drawToHUD(0, x - 6f, y - yOff - 10f, alpha);
 			Color color = new Color(0, byte.MaxValue, 0, (byte)(int)(alpha * 255f));
 			Helpers.drawTextStd(outlineColor: new Color(0, 0, 0, (byte)(int)(alpha * 255f)), textStr: "+1", x: x - 4f, y: y - yOff - 15f, alignment: Alignment.Left, outline: true, fontSize: 18u, color: color);
+		}
+		if (weapon is AbsorbWeapon aw)
+		{
+			Sprite sprite = Global.sprites[aw.absorbedProj.sprite.name];
+			float w = sprite.getCurrentFrame().rect.w();
+			float h = sprite.getCurrentFrame().rect.h();
+			float scaleX = Helpers.clampMax(10f / w, 1f);
+			float scaleY = Helpers.clampMax(10f / h, 1f);
+			Global.sprites["hud_weapon_icon"].draw(weapon.weaponSlotIndex, Global.level.camX + x, Global.level.camY + y, 1, 1, null, 1f, 1f, 1f, 1000000L);
+			Global.sprites[aw.absorbedProj.sprite.name].draw(0, Global.level.camX + x, Global.level.camY + y, 1, 1, null, 1f, scaleX, scaleY, 1000000L);
 		}
 	}
 
@@ -1999,20 +2231,29 @@ public class GameMode
 		}
 		else if (dnaCore.charNum == 1)
 		{
-			int index = 0;
+			int index2 = 0;
 			if (dnaCore.hyperMode == DNACoreHyperMode.BlackZero)
 			{
-				index = 1;
+				index2 = 1;
 			}
 			if (dnaCore.hyperMode == DNACoreHyperMode.AwakenedZero)
 			{
-				index = 2;
+				index2 = 2;
 			}
-			Global.sprites["menu_zero"].drawToHUD(index, x, sy + 1f);
+			Global.sprites["menu_zero"].drawToHUD(index2, x, sy + 1f);
 		}
 		else if (dnaCore.charNum == 2)
 		{
-			Global.sprites["menu_vile"].drawToHUD((dnaCore.hyperMode == DNACoreHyperMode.VileMK2) ? 1 : 0, x, sy + 2f);
+			int index = 0;
+			if (dnaCore.hyperMode == DNACoreHyperMode.VileMK2)
+			{
+				index = 1;
+			}
+			if (dnaCore.hyperMode == DNACoreHyperMode.VileMK5)
+			{
+				index = 2;
+			}
+			Global.sprites["menu_vile"].drawToHUD(index, x, sy + 2f);
 			if (dnaCore.frozenCastle)
 			{
 				Helpers.drawTextStd("F", x - 25f, sy, Alignment.Left, outline: true, 24u, new Color(23, 232, byte.MaxValue));
@@ -2036,7 +2277,7 @@ public class GameMode
 		{
 			weapons.Add(dnaCore.weapons[i]);
 		}
-		if (dnaCore.charNum == 1)
+		if (dnaCore.charNum == 1 && dnaCore.loadout.zeroLoadout.melee != 2)
 		{
 			weapons.Add(RakuhouhaWeapon.getWeaponFromIndex(null, dnaCore.loadout.zeroLoadout.gigaAttack));
 		}
@@ -2124,27 +2365,45 @@ public class GameMode
 
 	public void drawRideArmorIcons()
 	{
+		int num = mainPlayer.weapons.FindIndex((Weapon w) => w is MechMenuWeapon);
 		float startX = 168f;
+		if (num == 0)
+		{
+			startX = 148f;
+		}
+		if (num == 1)
+		{
+			startX = 158f;
+		}
 		float startY = 212f;
 		float height = 15f;
 		Player player = level.mainPlayer;
-		bool isMK2 = player != null && player.character?.isVileMK2 == true;
-		for (int k = 0; k < 5; k++)
+		bool num2 = player != null && player.character?.isVileMK2 == true;
+		Player player2 = level.mainPlayer;
+		bool isMK5 = player2 != null && player2.character?.isVileMK5 == true;
+		bool isMK2Or5 = num2 || isMK5;
+		int maxIndex = (isMK2Or5 ? 5 : 4);
+		for (int k = 0; k < maxIndex; k++)
 		{
 			float x = startX;
 			float y = startY - (float)k * height;
-			Global.sprites["hud_weapon_icon"].drawToHUD(37 + k, x, y);
+			int iconIndex = 37 + k;
+			if (k == 4 && isMK5)
+			{
+				iconIndex = 119;
+			}
+			Global.sprites["hud_weapon_icon"].drawToHUD(iconIndex, x, y);
 		}
-		for (int j = 0; j < 5; j++)
+		for (int j = 0; j < maxIndex; j++)
 		{
 			float x2 = startX;
 			float y2 = startY - (float)j * height;
-			if (j == 4 && (!isMK2 || level.mainPlayer.scrap < 10))
+			if (j == 4 && (!isMK2Or5 || level.mainPlayer.scrap < 10))
 			{
 				DrawWrappers.DrawRectWH(x2 - 8f, y2 - 8f, 16f, 16f, filled: true, new Color(0, 0, 0, 128), 1, 1000000L, isWorldPos: false);
 			}
 		}
-		for (int i = 0; i < 5; i++)
+		for (int i = 0; i < maxIndex; i++)
 		{
 			float x3 = startX;
 			float y3 = startY - (float)i * height;
@@ -2209,6 +2468,10 @@ public class GameMode
 		{
 			Helpers.drawTextStd(TCat.HUD, "Mode: Elimination", padding + 10, top, Alignment.Left, outline: true, (uint)fontSize);
 		}
+		else if (this is Race)
+		{
+			Helpers.drawTextStd(TCat.HUD, "Mode: Race", padding + 10, top, Alignment.Left, outline: true, (uint)fontSize);
+		}
 		drawMapName(padding + 10, top + 10, (uint)fontSize);
 		if (Global.serverClient != null)
 		{
@@ -2227,6 +2490,10 @@ public class GameMode
 		DrawWrappers.DrawLine(padding + 10, line2Y, 298L - (long)padding - 10, line2Y, Color.White, 1f, 1000000L, isWorldPos: false);
 		int rowH = 10;
 		List<Player> players = level.players.Where((Player p) => !p.isSpectator).ToList();
+		if (this is Race race)
+		{
+			players = race.getSortedPlayers();
+		}
 		for (int i = 0; i < 12; i++)
 		{
 			if (i < players.Count)
@@ -2548,18 +2815,23 @@ public class GameMode
 
 	public void drawTimeIfSet(int yPos)
 	{
-		if (remainingTime.HasValue)
+		if (setupTime > 0f)
 		{
-			string timeStr = new TimeSpan(0, 0, MathF.Ceiling(remainingTime.Value)).ToString("m\\:ss");
+			string timeStr = "Setup: " + new TimeSpan(0, 0, MathF.Ceiling(setupTime.Value)).ToString("m\\:ss");
+			Helpers.drawTextStd(TCat.HUD, timeStr, 5f, yPos, Alignment.Left, outline: true, 32u, getTimeColor());
+		}
+		else if (remainingTime.HasValue)
+		{
+			string timeStr2 = new TimeSpan(0, 0, MathF.Ceiling(remainingTime.Value)).ToString("m\\:ss");
 			if (!level.isNon1v1Elimination() || virusStarted >= 2)
 			{
-				timeStr += " Left";
+				timeStr2 += " Left";
 			}
 			if (isOvertime())
 			{
-				timeStr = "Overtime!";
+				timeStr2 = "Overtime!";
 			}
-			Helpers.drawTextStd(TCat.HUD, timeStr, 5f, yPos, Alignment.Left, outline: true, 32u, getTimeColor());
+			Helpers.drawTextStd(TCat.HUD, timeStr2, 5f, yPos, Alignment.Left, outline: true, 32u, getTimeColor());
 		}
 	}
 
@@ -2651,6 +2923,7 @@ public class GameMode
 			return;
 		}
 		string respawnStr = ((level.mainPlayer.respawnTime > 0f) ? ("Respawn in " + Math.Round(level.mainPlayer.respawnTime)) : Helpers.controlText("Press [X] to respawn"));
+		Point spawnPoint;
 		if (level.mainPlayer.eliminated())
 		{
 			Helpers.drawTextStd(TCat.HUD, "You were eliminated!", Global.halfScreenW, Global.halfScreenH - 15, Alignment.Center);
@@ -2658,11 +2931,22 @@ public class GameMode
 		}
 		else if (level.mainPlayer.canReviveVile())
 		{
-			Helpers.drawTextStd(TCat.HUD, respawnStr, Global.halfScreenW, Global.halfScreenH-10, Alignment.Center);
-			string reviveText = Helpers.controlText("Press [D] to revive as MK2 Vile (" + 5 + " scrap)");
-			Helpers.drawTextStd(TCat.HUD, reviveText, Global.halfScreenW, Global.halfScreenH, Alignment.Center, outline: true, 24u);
+			if (level.mainPlayer.lastDeathWasVileMK2)
+			{
+				Helpers.drawTextStd(TCat.HUD, respawnStr, Global.halfScreenW, Global.halfScreenH - 10, Alignment.Center);
+				string reviveText = Helpers.controlText("Press [D] to revive as Vile V (" + 5 + " scrap)");
+				Helpers.drawTextStd(TCat.HUD, reviveText, Global.halfScreenW, Global.halfScreenH, Alignment.Center, outline: true, 24u);
+			}
+			else
+			{
+				Helpers.drawTextStd(TCat.HUD, respawnStr, Global.halfScreenW, Global.halfScreenH - 10, Alignment.Center);
+				string reviveText2 = Helpers.controlText("Press [D] to revive as MK-2 (" + 5 + " scrap)");
+				Helpers.drawTextStd(TCat.HUD, reviveText2, Global.halfScreenW, Global.halfScreenH, Alignment.Center, outline: true, 24u);
+				string reviveText4 = Helpers.controlText("Press [C] to revive as MK-V (" + 5 + " scrap)");
+				Helpers.drawTextStd(TCat.HUD, reviveText4, Global.halfScreenW,  Global.halfScreenH + 10, Alignment.Center, outline: true, 24u);
+			}
 		}
-		else if (level.mainPlayer.canReviveSigma())
+		else if (level.mainPlayer.canReviveSigma(out spawnPoint))
 		{
 			Helpers.drawTextStd(TCat.HUD, respawnStr, Global.halfScreenW, Global.halfScreenH - 10, Alignment.Center);
 			string hyperType = "Wolf";
@@ -2674,8 +2958,8 @@ public class GameMode
 			{
 				hyperType = "Kaiser";
 			}
-			string reviveText2 = Helpers.controlText("Press [D] to revive as " + hyperType + " Sigma (" + 10 + " scrap)");
-			Helpers.drawTextStd(TCat.HUD, reviveText2, Global.halfScreenW, Global.halfScreenH, Alignment.Center, outline: true, 24u);
+			string reviveText3 = Helpers.controlText("Press [D] to revive as " + hyperType + " Sigma (" + 10 + " scrap)");
+			Helpers.drawTextStd(TCat.HUD, reviveText3, Global.halfScreenW, Global.halfScreenH, Alignment.Center, outline: true, 24u);
 		}
 		else
 		{
@@ -2685,7 +2969,7 @@ public class GameMode
 		{
 			return;
 		}
-		DrawWrappers.DrawRect(5f, Global.halfScreenH + 40, 293f, Global.halfScreenH + 40 + 14 * level.mainPlayer.randomTip.Length, filled: true, new Color(0, 0, 0, 224), 0f, 1000000L, isWorldPos: false);
+		DrawWrappers.DrawRect(0f, Global.halfScreenH + 40, 298f, Global.halfScreenH + 40 + 14 * level.mainPlayer.randomTip.Length, filled: true, new Color(0, 0, 0, 224), 0f, 1000000L, isWorldPos: false);
 		for (int i = 0; i < level.mainPlayer.randomTip.Length; i++)
 		{
 			string line = level.mainPlayer.randomTip[i];

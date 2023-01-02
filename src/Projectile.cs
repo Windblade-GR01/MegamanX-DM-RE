@@ -1,10 +1,20 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace MMXOnline;
 
 public class Projectile : Actor
 {
+	public struct WallPathNodeData
+	{
+		public WallPathNode bestStartNode;
+
+		public Point? bestPointOnLine;
+
+		public float minDist;
+	}
+
 	public Damager damager;
 
 	public string fadeSprite;
@@ -25,6 +35,8 @@ public class Projectile : Actor
 
 	public bool destroyOnHit = true;
 
+	public bool destroyOnHitWall;
+
 	public bool reflectable;
 
 	public bool reflectable2;
@@ -39,11 +51,17 @@ public class Projectile : Actor
 
 	public int healAmount;
 
-	public bool iceShield;
+	public bool isShield;
+
+	public bool isReflectShield;
+
+	public bool isDeflectShield;
 
 	public bool shouldVortexSuck = true;
 
 	private bool damagedOnce;
+
+	public ShaderWrapper nightmareZeroShader;
 
 	private const float leeway = 500f;
 
@@ -54,6 +72,24 @@ public class Projectile : Actor
 	public float shieldBounceTimeY;
 
 	public float shieldBounceMaxTime = 0.25f;
+
+	public float wallCrawlSpeed = 250f;
+
+	public bool wallCrawlUpdateAngle;
+
+	private int wallCrawlDir = 1;
+
+	private WallPathNode currentNode;
+
+	private bool useLegacyWallCrawl;
+
+	private GameObject currentWall;
+
+	private List<Point> dests;
+
+	private int? destIndex;
+
+	private float initWallCooldown;
 
 	public Player owner => damager.owner;
 
@@ -120,6 +156,25 @@ public class Projectile : Actor
 		}
 	}
 
+	public override List<ShaderWrapper> getShaders()
+	{
+		List<ShaderWrapper> shaders = new List<ShaderWrapper>();
+		Player player = owner;
+		if (player != null && player.character?.isNightmareZeroBS.getValue() == true && Global.shaders.ContainsKey("nightmareZero"))
+		{
+			if (nightmareZeroShader == null)
+			{
+				nightmareZeroShader = Helpers.cloneNightmareZeroPaletteShader("paletteNightmareZero");
+			}
+			shaders.Add(nightmareZeroShader);
+		}
+		if (shaders.Count > 0)
+		{
+			return shaders;
+		}
+		return base.getShaders();
+	}
+
 	public void reflect(Player player, bool playDingSound = true)
 	{
 		if (reflectCount > 0)
@@ -161,6 +216,45 @@ public class Projectile : Actor
 			yDir *= -1;
 		}
 		vel.x *= -1f;
+	}
+
+	public void deflect(Player player, bool playDingSound = true)
+	{
+		if (reflectCount <= 0)
+		{
+			reflectCount++;
+			if (playDingSound)
+			{
+				playSound("ding");
+			}
+			damager.owner = player;
+			time = 0f;
+			if (damager.damage > 1f)
+			{
+				destroySelf();
+			}
+			float velAngle = vel.angle;
+			if ((velAngle > 45f && velAngle < 135f) || (velAngle > 225f && velAngle < 315f))
+			{
+				base.angle = Helpers.to360(velAngle + (float)(Helpers.SignOr1(vel.x) * 135));
+				vel = Point.createFromAngle(base.angle.Value).times(vel.magnitude);
+				xDir = 1;
+			}
+			else
+			{
+				base.angle = Helpers.to360(velAngle - (float)(Helpers.SignOr1(vel.x) * 135));
+				vel = Point.createFromAngle(base.angle.Value).times(vel.magnitude);
+				xDir = 1;
+			}
+			if (this is RayGunProj)
+			{
+				(this as RayGunProj).onDeflect();
+			}
+			else if (this is BoundBlasterProj)
+			{
+				(this as BoundBlasterProj).onDeflect();
+			}
+		}
 	}
 
 	public void reflect2(Player player, float reflectAngle, bool sendRpc = false)
@@ -274,47 +368,32 @@ public class Projectile : Actor
 		return true;
 	}
 
-	public bool canReflect()
-	{
-		if (this is GaeaShieldProj)
-		{
-			return true;
-		}
-		if (this is WSpongeChainSpinProj)
-		{
-			return true;
-		}
-		if (this is GenericMeleeProj gmp)
-		{
-			if (gmp.isZSaber())
-			{
-				return true;
-			}
-			if (gmp.projId == 94)
-			{
-				return true;
-			}
-		}
-		return false;
-	}
-
 	public bool canClangChar()
 	{
-		if (this is GenericMeleeProj otherGmp && (otherGmp.projId == 94 || otherGmp.projId == 216 || otherGmp.isZSaber()))
+		if (!isShield && !isDeflectShield)
 		{
-			return true;
+			return isReflectShield;
 		}
-		return false;
+		return true;
+	}
+
+	public bool canBeParried()
+	{
+		if (!(this is GenericMeleeProj))
+		{
+			return this is SigmaSlashProj;
+		}
+		return true;
 	}
 
 	public override void onCollision(CollideData other)
 	{
-		if (weapon == null)
+		if (weapon == null || destroyed)
 		{
 			return;
 		}
 		Projectile otherProj = other.gameObject as Projectile;
-		if (otherProj != null && ((Damager.isSonicSlicer(projId) && otherProj.projId == 272) || (Damager.isSonicSlicer(otherProj.projId) && projId == 272)))
+		if (otherProj != null && ((Damager.isSonicSlicer(projId) && otherProj.projId == 290) || (Damager.isSonicSlicer(otherProj.projId) && projId == 290)))
 		{
 			return;
 		}
@@ -323,7 +402,7 @@ public class Projectile : Actor
 			Character character2 = owner.character;
 			if (character2 == null || !character2.isCCImmuneHyperMode())
 			{
-				if (ownedByLocalPlayer && otherProj != null && otherProj.owner.alliance != owner.alliance && ((otherProj.canClangChar() && charsCanClang(owner.character, otherProj.owner.character)) || otherProj.iceShield))
+				if (ownedByLocalPlayer && otherProj != null && otherProj.owner.alliance != owner.alliance && ((otherProj.canClangChar() && charsCanClang(owner.character, otherProj.owner.character)) || otherProj.isShield))
 				{
 					owner.character.changeState(new ZeroClang(-owner.character.xDir), forceChange: true);
 					owner.character.playSound("ding", forcePlay: false, sendRpc: true);
@@ -342,6 +421,32 @@ public class Projectile : Actor
 		}
 		if (ownedByLocalPlayer)
 		{
+			if (shouldVortexSuck && otherProj is GenericMeleeProj otherGmp && otherProj.projId == 298 && damager.owner.alliance != otherProj.damager.owner.alliance && otherGmp.owningActor is WheelGator wheelGator)
+			{
+				destroySelfNoEffect();
+				if (wheelGator.ownedByLocalPlayer)
+				{
+					wheelGator.feedWheelGator(damager.damage);
+				}
+				else
+				{
+					RPC.feedWheelGator.sendRpc(wheelGator, damager.damage);
+				}
+				return;
+			}
+			if (shouldVortexSuck && otherProj is GenericMeleeProj otherGmp2 && otherProj.projId == 382 && damager.owner.alliance != otherProj.damager.owner.alliance && otherGmp2.owningActor is DrDoppler drDoppler)
+			{
+				destroySelfNoEffect();
+				if (drDoppler.ownedByLocalPlayer)
+				{
+					drDoppler.healDrDoppler(damager.owner, damager.damage);
+				}
+				else
+				{
+					RPC.healDoppler.sendRpc(drDoppler, damager.damage, damager.owner);
+				}
+				return;
+			}
 			if (this is ShotgunIceProj && this as ShotgunIceProj == other.gameObject)
 			{
 				return;
@@ -350,7 +455,7 @@ public class Projectile : Actor
 			RollingShieldProjCharged otherRsc = other.gameObject as RollingShieldProjCharged;
 			if ((otherRs != null || otherRsc != null) && damager.owner.alliance != otherProj.damager.owner.alliance)
 			{
-				if (this is ElectricSparkProj || this is ElectricSparkProjCharged || this is PlasmaGunProj || projId == 229)
+				if (this is ElectricSparkProj || this is ElectricSparkProjCharged || this is PlasmaGunProj || projId == 247)
 				{
 					otherRs?.destroySelf(null, null, rpc: false, doRpcEvenIfNotOwned: true);
 					otherRsc?.destroySelf(null, null, rpc: false, doRpcEvenIfNotOwned: true);
@@ -371,16 +476,25 @@ public class Projectile : Actor
 					}
 				}
 			}
-			if (otherProj != null && otherProj.canReflect() && reflectable && damager.owner.alliance != otherProj.damager.owner.alliance && Math.Sign(deltaPos.x) != otherProj.xDir)
+			if (otherProj != null && otherProj.isReflectShield && reflectable && damager.owner.alliance != otherProj.damager.owner.alliance && deltaPos.x != 0f && Math.Sign(deltaPos.x) != otherProj.xDir)
 			{
 				reflect(otherProj.owner, playDingSound: false);
 				playSound("ding", forcePlay: false, sendRpc: true);
 			}
-			if (otherProj != null && otherProj.projId == 216 && reflectable && damager.owner.alliance != otherProj.damager.owner.alliance && Math.Sign(deltaPos.x) != otherProj.xDir)
+			if (otherProj != null && otherProj.isDeflectShield && reflectable && damager.owner.alliance != otherProj.damager.owner.alliance && deltaPos.x != 0f && Math.Sign(deltaPos.x) != otherProj.xDir)
 			{
+				deflect(otherProj.owner, playDingSound: false);
 				playSound("ding", forcePlay: false, sendRpc: true);
-				destroySelf(fadeSprite, fadeSound);
-				return;
+			}
+			if (otherProj != null && otherProj.isShield && damager.owner.alliance != otherProj.damager.owner.alliance && ((!(this is ParasiticBombProj) && !(this is ParasiticBombProjCharged)) || (otherProj.projId != 68 && otherProj.projId != 69 && otherProj.projId != 70)))
+			{
+				bool isDestroyable = otherProj is IDamagable;
+				if (shouldShieldBlock && !isDestroyable)
+				{
+					destroySelf(fadeSprite, fadeSound);
+					playSound("ding", forcePlay: false, sendRpc: true);
+					return;
+				}
 			}
 			if (other.gameObject is BubbleSplashProjCharged otherBsc && damager.owner.alliance != otherProj.damager.owner.alliance)
 			{
@@ -391,17 +505,7 @@ public class Projectile : Actor
 					return;
 				}
 			}
-			if (otherProj != null && otherProj.iceShield && damager.owner.alliance != otherProj.damager.owner.alliance && !(this is ParasiticBombProj) && !(this is ParasiticBombProjCharged))
-			{
-				bool isDestroyable = otherProj is IDamagable;
-				if (shouldShieldBlock && !isDestroyable)
-				{
-					destroySelf(fadeSprite, fadeSound);
-					playSound("ding");
-					return;
-				}
-			}
-			if (otherProj != null && otherProj is FrostShieldProj && projId == 121)
+			if (otherProj != null && otherProj is FrostShieldProj && projId == 133)
 			{
 				otherProj.destroySelf(null, null, rpc: false, doRpcEvenIfNotOwned: true);
 			}
@@ -434,11 +538,11 @@ public class Projectile : Actor
 		Character character = other.gameObject as Character;
 		IDamagable damagable = other.gameObject as IDamagable;
 		Actor damagableActor = damagable as Actor;
-		if (damagable != null && !damagedOnce)
+		if (damagable != null && !damagedOnce && other.otherCollider.isHurtBox())
 		{
 			if (damagable.canBeDamaged(damager.owner.alliance, damager.owner.id, projId))
 			{
-				Point? hitPos = other.collider.shape.getIntersectPoint(pos, vel);
+				Point? hitPos = other.otherCollider.shape.getIntersectPoint(pos, vel);
 				if (hitPos.HasValue && destroyOnHit)
 				{
 					changePos(hitPos.Value);
@@ -456,11 +560,11 @@ public class Projectile : Actor
 				{
 					return;
 				}
-				if ((this is BlackArrowProj || this is SpiralMagnumProj) && character != null && character.sprite?.name?.Contains("_ra_") == true)
+				if ((this is BlackArrowProj || this is SpiralMagnumProj) && character != null && character.isAlwaysHeadshot())
 				{
 					weakness = true;
 				}
-				if (owner.ownedByLocalPlayer && projId == 181 && character != null)
+				if (owner.ownedByLocalPlayer && projId == 199 && character != null)
 				{
 					owner.copyShotDamageEvents.Add(new CopyShotDamageEvent(character));
 				}
@@ -480,7 +584,7 @@ public class Projectile : Actor
 				}
 				onHitDamagable(damagable);
 			}
-			bool isMaverickHealProj = projId == 300 || projId == 296;
+			bool isMaverickHealProj = projId == 318 || projId == 314;
 			if (ownedByLocalPlayer && (damagable != damager.owner.character || isMaverickHealProj) && !damager.owner.mavericks.Contains(damagable as Maverick) && damagable.canBeHealed(damager.owner.alliance) && healAmount > 0)
 			{
 				if (Global.serverClient == null || damagableActor.ownedByLocalPlayer)
@@ -492,6 +596,13 @@ public class Projectile : Actor
 					RPC.heal.sendRpc(owner, damagableActor.netId.Value, healAmount);
 				}
 				onHitDamagable(damagable);
+			}
+			if (projId == 379 && ownedByLocalPlayer && damagable is Character damagableChr && damagableChr.player.alliance == damager.owner.alliance)
+			{
+				playSound("drDopplerVaccine", forcePlay: false, sendRpc: true);
+				damagableChr.addVaccineTime(1.5f);
+				RPC.actorToggle.sendRpc(damagableChr.netId, RPCActorToggleType.AddVaccineTime);
+				destroySelf();
 			}
 		}
 		if (other.gameObject is Wall)
@@ -534,6 +645,10 @@ public class Projectile : Actor
 
 	public virtual void onHitWall(CollideData other)
 	{
+		if (ownedByLocalPlayer && destroyOnHitWall)
+		{
+			destroySelf();
+		}
 	}
 
 	private void rpcCreateHelper(Point pos, Player player, ushort netProjId, int xDirOrAngle, bool isAngle, float damage, int flinch, params byte[] extraData)
@@ -595,7 +710,7 @@ public class Projectile : Actor
 		}
 	}
 
-	public void acidSplashEffect(CollideData other)
+	public void acidSplashEffect(CollideData other, ProjIds projId)
 	{
 		Point hitPoint = other.hitData.hitPoint ?? pos;
 		int yDir = 1;
@@ -607,28 +722,28 @@ public class Projectile : Actor
 			yDir = -1;
 			downY = 0;
 		}
-		acidSplashParticles(hitPoint, isSide, yDir, downY);
+		acidSplashParticles(hitPoint, isSide, yDir, downY, projId);
 		new Anim(hitPoint, isSide ? "acidburst_splash_side" : "acidburst_splash", xDir, owner.getNextActorNetId(), destroyOnEnd: true, sendRpc: true, ownedByLocalPlayer).yDir = yDir;
 		new Anim(hitPoint.addxy(-5f, 0f), "dust", 1, owner.getNextActorNetId(), destroyOnEnd: true, sendRpc: true, ownedByLocalPlayer).vel = new Point(0f, -25f);
 		new Anim(hitPoint.addxy(0f, -5f), "dust", 1, owner.getNextActorNetId(), destroyOnEnd: true, sendRpc: true, ownedByLocalPlayer).vel = new Point(0f, -25f);
 		new Anim(hitPoint.addxy(-2.5f, 5f), "dust", 1, owner.getNextActorNetId(), destroyOnEnd: true, sendRpc: true, ownedByLocalPlayer).vel = new Point(0f, -25f);
 	}
 
-	public void acidSplashParticles(Point hitPoint, bool isSide, int yDir, int downY)
+	public void acidSplashParticles(Point hitPoint, bool isSide, int yDir, int downY, ProjIds projId)
 	{
 		if (!isSide)
 		{
-			new AcidBurstProjSmall(weapon, hitPoint.addxy(0f, -5 * yDir), 1, new Point(xDir * 50, -150 * downY), owner, owner.getNextActorNetId(), rpc: true);
-			new AcidBurstProjSmall(weapon, hitPoint.addxy(0f, -5 * yDir), 1, new Point(xDir * 25, -150 * downY), owner, owner.getNextActorNetId(), rpc: true);
-			new AcidBurstProjSmall(weapon, hitPoint.addxy(0f, -5 * yDir), 1, new Point(xDir * -25, -150 * downY), owner, owner.getNextActorNetId(), rpc: true);
-			new AcidBurstProjSmall(weapon, hitPoint.addxy(0f, -5 * yDir), 1, new Point(xDir * -50, -150 * downY), owner, owner.getNextActorNetId(), rpc: true);
+			new AcidBurstProjSmall(weapon, hitPoint.addxy(0f, -5 * yDir), 1, new Point(xDir * 50, -150 * downY), projId, owner, owner.getNextActorNetId(), rpc: true);
+			new AcidBurstProjSmall(weapon, hitPoint.addxy(0f, -5 * yDir), 1, new Point(xDir * 25, -150 * downY), projId, owner, owner.getNextActorNetId(), rpc: true);
+			new AcidBurstProjSmall(weapon, hitPoint.addxy(0f, -5 * yDir), 1, new Point(xDir * -25, -150 * downY), projId, owner, owner.getNextActorNetId(), rpc: true);
+			new AcidBurstProjSmall(weapon, hitPoint.addxy(0f, -5 * yDir), 1, new Point(xDir * -50, -150 * downY), projId, owner, owner.getNextActorNetId(), rpc: true);
 		}
 		else
 		{
-			new AcidBurstProjSmall(weapon, hitPoint.addxy(-5 * xDir, 0f), 1, new Point(-xDir * 10, -150f), owner, owner.getNextActorNetId(), rpc: true);
-			new AcidBurstProjSmall(weapon, hitPoint.addxy(-5 * xDir, 0f), 1, new Point(-xDir * 20, -75f), owner, owner.getNextActorNetId(), rpc: true);
-			new AcidBurstProjSmall(weapon, hitPoint.addxy(-5 * xDir, 0f), 1, new Point(-xDir * 30, -35f), owner, owner.getNextActorNetId(), rpc: true);
-			new AcidBurstProjSmall(weapon, hitPoint.addxy(-5 * xDir, 0f), 1, new Point(-xDir * 40, 0f), owner, owner.getNextActorNetId(), rpc: true);
+			new AcidBurstProjSmall(weapon, hitPoint.addxy(-5 * xDir, 0f), 1, new Point(-xDir * 10, -150f), projId, owner, owner.getNextActorNetId(), rpc: true);
+			new AcidBurstProjSmall(weapon, hitPoint.addxy(-5 * xDir, 0f), 1, new Point(-xDir * 20, -75f), projId, owner, owner.getNextActorNetId(), rpc: true);
+			new AcidBurstProjSmall(weapon, hitPoint.addxy(-5 * xDir, 0f), 1, new Point(-xDir * 30, -35f), projId, owner, owner.getNextActorNetId(), rpc: true);
+			new AcidBurstProjSmall(weapon, hitPoint.addxy(-5 * xDir, 0f), 1, new Point(-xDir * 40, 0f), projId, owner, owner.getNextActorNetId(), rpc: true);
 		}
 	}
 
@@ -688,6 +803,275 @@ public class Projectile : Actor
 		if (shieldBounceTimeY == 0f)
 		{
 			shieldBounceTimeY = Global.spf;
+		}
+	}
+
+	public void setupWallCrawl(Point initialMoveDir)
+	{
+		useLegacyWallCrawl = Global.level.levelData.wallPathNodes.Count == 0;
+		if (ownedByLocalPlayer)
+		{
+			if (useLegacyWallCrawl)
+			{
+				setupLegacyWallCrawl();
+			}
+			else
+			{
+				setupModernWallCrawl(initialMoveDir);
+			}
+		}
+	}
+
+	public void updateWallCrawl()
+	{
+		if (useLegacyWallCrawl)
+		{
+			updateLegacyWallCrawl();
+		}
+		else
+		{
+			updateModernWallCrawl();
+		}
+	}
+
+	public WallPathNodeData getBestWallPath(List<WallPathNode> wallPaths)
+	{
+		WallPathNode bestStartNode = null;
+		Point? bestPointOnLine = null;
+		float minDist = float.MaxValue;
+		foreach (WallPathNode node in wallPaths)
+		{
+			if (!node.isPointTooFar(pos, 30))
+			{
+				Point closestPointOnLine = node.line.closestPointOnLine(pos);
+				float distToLine = pos.distanceTo(closestPointOnLine);
+				if (distToLine < minDist)
+				{
+					minDist = distToLine;
+					bestStartNode = node;
+					bestPointOnLine = closestPointOnLine;
+				}
+			}
+		}
+		WallPathNodeData result = default(WallPathNodeData);
+		result.bestStartNode = bestStartNode;
+		result.bestPointOnLine = bestPointOnLine;
+		result.minDist = minDist;
+		return result;
+	}
+
+	public void setupModernWallCrawl(Point initialMoveDir)
+	{
+		WallPathNodeData bestWallPath1 = getBestWallPath(Global.level.levelData.wallPathNodes);
+		WallPathNodeData bestWallPath2 = getBestWallPath(Global.level.levelData.wallPathNodesInverted);
+		if (bestWallPath1.bestStartNode == null || bestWallPath2.bestStartNode == null)
+		{
+			useLegacyWallCrawl = true;
+			setupLegacyWallCrawl();
+			return;
+		}
+		float initialMoveAngle = initialMoveDir.angle;
+		float crawlAngle1 = bestWallPath1.bestStartNode.angle;
+		float crawlAngle2 = bestWallPath2.bestStartNode.angle;
+		WallPathNodeData bestWallPathToUse;
+		if (Helpers.getClosestAngleDiff(initialMoveAngle, crawlAngle1) < Helpers.getClosestAngleDiff(initialMoveAngle, crawlAngle2))
+		{
+			bestWallPathToUse = bestWallPath1;
+			wallCrawlDir = 1;
+		}
+		else
+		{
+			bestWallPathToUse = bestWallPath2;
+			wallCrawlDir = -1;
+		}
+		if (bestWallPathToUse.minDist > 30f)
+		{
+			useLegacyWallCrawl = true;
+			setupLegacyWallCrawl();
+		}
+		else
+		{
+			currentNode = bestWallPathToUse.bestStartNode;
+			changePos(bestWallPathToUse.bestPointOnLine.Value);
+		}
+	}
+
+	public void updateModernWallCrawl()
+	{
+		WallPathNode nextNode = currentNode.next;
+		Point destPoint = nextNode.point;
+		Point dirToDest = pos.directionToNorm(destPoint);
+		move(dirToDest.times(wallCrawlSpeed));
+		if (wallCrawlUpdateAngle)
+		{
+			base.angle = dirToDest.angle;
+		}
+		if (pos.distanceTo(destPoint) < 5f)
+		{
+			currentNode = nextNode;
+		}
+	}
+
+	public void setupLegacyWallCrawl()
+	{
+		List<CollideData> wallCollideDatas = Global.level.getTriggerList(this, 0f, 0f, null, typeof(Wall));
+		if (wallCollideDatas.Count == 0)
+		{
+			initWall(null, null, useCooldown: false);
+			return;
+		}
+		Tuple<Line, CollideData> bestWallCollideData = getAllowedWallCollideDatas(wallCollideDatas).OrderBy(delegate(Tuple<Line, CollideData> cd)
+		{
+			Line item = cd.Item1;
+			return MathF.Abs(item.y2 - item.y1) / Helpers.clampMin(MathF.Abs(item.x2 - item.x1), 1f);
+		}).FirstOrDefault();
+		if (bestWallCollideData != null)
+		{
+			initWall(bestWallCollideData.Item2, bestWallCollideData.Item1, useCooldown: false);
+		}
+		else
+		{
+			initWall(null, null, useCooldown: false);
+		}
+	}
+
+	public void updateLegacyWallCrawl()
+	{
+		Helpers.decrementTime(ref initWallCooldown);
+		if (!destIndex.HasValue)
+		{
+			return;
+		}
+		Point destPoint = dests[destIndex.Value];
+		Point dirToDest = pos.directionToNorm(destPoint);
+		move(dirToDest.times(wallCrawlSpeed));
+		if (pos.distanceTo(destPoint) < 5f)
+		{
+			destIndex += wallCrawlDir;
+			if (destIndex >= dests.Count)
+			{
+				destIndex = 0;
+			}
+			else if (destIndex < 0)
+			{
+				destIndex = dests.Count - 1;
+			}
+		}
+		Point origin = pos;
+		List<CollideData> collideDatas = Global.level.raycastAll(origin, origin.add(dirToDest.times(12f)), new List<Type> { typeof(Wall) });
+		Point origin2 = origin.add(dirToDest.leftNormal().times(12f));
+		collideDatas.AddRange(Global.level.raycastAll(origin2, origin2.add(dirToDest.times(12f)), new List<Type> { typeof(Wall) }));
+		Point origin3 = origin.add(dirToDest.rightNormal().times(12f));
+		collideDatas.AddRange(Global.level.raycastAll(origin3, origin3.add(dirToDest.times(12f)), new List<Type> { typeof(Wall) }));
+		if (!collideDatas.Any((CollideData cd) => currentWall.name != cd.gameObject.name))
+		{
+			return;
+		}
+		Global.breakpoint = true;
+		collideDatas = Global.level.checkCollisionsShape(base.collider.shape, null).FindAll((CollideData cd) => cd.gameObject is Wall);
+		Tuple<Line, CollideData> bestWallCollideData = getAllowedWallCollideDatas(collideDatas).FirstOrDefault((Tuple<Line, CollideData> cd) => cd.Item2.gameObject.name != currentWall.name);
+		Global.breakpoint = false;
+		if (bestWallCollideData != null)
+		{
+			CollideData collideData = bestWallCollideData.Item2;
+			Line line = bestWallCollideData.Item1;
+			if (!(collideData?.hitData?.normal ?? new Point(0f, 0f)).isZero())
+			{
+				initWall(collideData, line, useCooldown: true);
+			}
+		}
+	}
+
+	private List<Tuple<Line, CollideData>> getAllowedWallCollideDatas(List<CollideData> wallCollideDatas)
+	{
+		List<Tuple<Line, CollideData>> results = new List<Tuple<Line, CollideData>>();
+		_ = Global.breakpoint;
+		foreach (CollideData wallCollideData in wallCollideDatas)
+		{
+			foreach (Line line in wallCollideData.hitData.distinctHitLines)
+			{
+				results.Add(new Tuple<Line, CollideData>(line, wallCollideData));
+			}
+		}
+		foreach (Tuple<Line, CollideData> item in results)
+		{
+			_ = item;
+		}
+		return results;
+	}
+
+	public void initWall(CollideData wallCollideData, Line? line, bool useCooldown)
+	{
+		if (useCooldown)
+		{
+			if (initWallCooldown > 0f)
+			{
+				return;
+			}
+			initWallCooldown = 0.1f;
+		}
+		destIndex = null;
+		if (wallCollideData != null && line.HasValue)
+		{
+			currentWall = wallCollideData.gameObject;
+			dests = currentWall.collider.shape.points;
+			Point firstPoint = ((xDir == -1) ? line.Value.point1 : line.Value.point2);
+			for (int i = 0; i < dests.Count; i++)
+			{
+				if (dests[i].equals(firstPoint))
+				{
+					destIndex = i;
+					break;
+				}
+			}
+		}
+		if (!destIndex.HasValue)
+		{
+			vel = new Point((float)xDir * wallCrawlSpeed, 0f);
+		}
+	}
+
+	public bool isUpperPoint(Point point, List<Point> points)
+	{
+		int yLessThanCount = 0;
+		foreach (Point p in points)
+		{
+			if (point.y < p.y)
+			{
+				yLessThanCount++;
+			}
+		}
+		return yLessThanCount >= points.Count / 2;
+	}
+
+	public bool isLeftPoint(Point point, List<Point> points)
+	{
+		int xLessThanCount = 0;
+		foreach (Point p in points)
+		{
+			if (point.x < p.x)
+			{
+				xLessThanCount++;
+			}
+		}
+		return xLessThanCount >= points.Count / 2;
+	}
+
+	public void checkBigAcidUnderwater()
+	{
+		if (isUnderwater())
+		{
+			new BubbleAnim(pos, "bigbubble1").vel = new Point(0f, -75f);
+			Global.level.delayedActions.Add(new DelayedAction(delegate
+			{
+				new BubbleAnim(pos, "bigbubble2").vel = new Point(0f, -75f);
+			}, 0.1f));
+			new BubbleAnim(pos.addxy(5f, -5f), "bigbubble1").vel = new Point(0f, -75f);
+			Global.level.delayedActions.Add(new DelayedAction(delegate
+			{
+				new BubbleAnim(pos.addxy(5f, -5f), "bigbubble2").vel = new Point(0f, -75f);
+			}, 0.1f));
+			destroySelf();
 		}
 	}
 }

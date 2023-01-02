@@ -10,7 +10,7 @@ public class AcidBurstProjCharged : Projectile
 		: base(weapon, pos, xDir, 300f, 0f, player, "acidburst_charged_start", 0, 0f, netProjId, player.ownedByLocalPlayer)
 	{
 		maxTime = 4f;
-		projId = 49;
+		projId = 50;
 		useGravity = true;
 		fadeSound = "acidBurst";
 		switch (type)
@@ -26,7 +26,7 @@ public class AcidBurstProjCharged : Projectile
 		{
 			rpcCreate(pos, player, netProjId, xDir);
 		}
-		checkUnderwater();
+		checkBigAcidUnderwater();
 	}
 
 	public override void update()
@@ -39,25 +39,7 @@ public class AcidBurstProjCharged : Projectile
 				changeSprite("acidburst_charged", resetFrame: true);
 				vel.x = xDir * 100;
 			}
-			checkUnderwater();
-		}
-	}
-
-	public void checkUnderwater()
-	{
-		if (isUnderwater())
-		{
-			new BubbleAnim(pos, "bigbubble1").vel = new Point(0f, -75f);
-			Global.level.delayedActions.Add(new DelayedAction(delegate
-			{
-				new BubbleAnim(pos, "bigbubble2").vel = new Point(0f, -75f);
-			}, 0.1f));
-			new BubbleAnim(pos.addxy(5f, -5f), "bigbubble1").vel = new Point(0f, -75f);
-			Global.level.delayedActions.Add(new DelayedAction(delegate
-			{
-				new BubbleAnim(pos.addxy(5f, -5f), "bigbubble2").vel = new Point(0f, -75f);
-			}, 0.1f));
-			destroySelf();
+			checkBigAcidUnderwater();
 		}
 	}
 
@@ -67,7 +49,7 @@ public class AcidBurstProjCharged : Projectile
 		{
 			return;
 		}
-		acidSplashEffect(other);
+		acidSplashEffect(other, ProjIds.AcidBurstSmall);
 		bounces++;
 		if (bounces > 4)
 		{
@@ -96,7 +78,7 @@ public class AcidBurstProjCharged : Projectile
 		if (ownedByLocalPlayer && !acidSplashOnce)
 		{
 			acidSplashOnce = true;
-			acidSplashParticles(pos, isSide: false, 1, 1);
+			acidSplashParticles(pos, isSide: false, 1, 1, ProjIds.AcidBurstSmall);
 			acidFadeEffect();
 		}
 		base.onHitDamagable(damagable);

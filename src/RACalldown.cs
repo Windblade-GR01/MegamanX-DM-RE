@@ -32,12 +32,23 @@ public class RACalldown : RideArmorState
 				phase = 1;
 			}
 		}
-		else if (phase == 1)
+		else
 		{
+			if (phase != 1)
+			{
+				return;
+			}
 			rideArmor.incPos(new Point(0f, Global.spf * 450f));
 			if (rideArmor.pos.y >= summonPos.y)
 			{
-				rideArmor.changeState(new RADeactive(), forceChange: true);
+				if (!rideArmor.ownedByMK5)
+				{
+					rideArmor.changeState(new RADeactive(), forceChange: true);
+				}
+				else
+				{
+					rideArmor.changeState(new RAIdle(), forceChange: true);
+				}
 			}
 		}
 	}
@@ -51,7 +62,7 @@ public class RACalldown : RideArmorState
 		rideArmor.xPushVel = 0f;
 		rideArmor.useGravity = false;
 		origYPos = rideArmor.pos.y;
-		if (rideArmor.character != null)
+		if (rideArmor.character != null && !rideArmor.character.isVileMK5)
 		{
 			rideArmor.character.changeState(new Fall(), forceChange: true);
 			rideArmor.character.changePos(rideArmor.pos.addxy(0f, -10f));

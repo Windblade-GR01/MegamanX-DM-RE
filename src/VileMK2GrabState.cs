@@ -6,8 +6,6 @@ public class VileMK2GrabState : CharState
 
 	private float leechTime = 1f;
 
-	public float grabTime = 4f;
-
 	public bool victimWasGrabbedSpriteOnce;
 
 	private float timeWaiting;
@@ -16,6 +14,7 @@ public class VileMK2GrabState : CharState
 		: base("grab", "", "", "")
 	{
 		this.victim = victim;
+		grabTime = 4f;
 	}
 
 	public override void update()
@@ -53,7 +52,7 @@ public class VileMK2GrabState : CharState
 		{
 			leechTime = 0f;
 			character.addHealth(1f);
-			new Damager(base.player, 1f, 0, 0f).applyDamage(victim, weakness: false, new VileMK2Grab(), character, 165);
+			new Damager(base.player, 1f, 0, 0f).applyDamage(victim, weakness: false, new VileMK2Grab(), character, 182);
 		}
 		if (base.player.input.isPressed("special1", base.player))
 		{
@@ -75,7 +74,6 @@ public class VileMK2GrabState : CharState
 		base.onExit(newState);
 		character.grabCooldown = 1f;
 		victim.grabInvulnTime = 2f;
-		victim.releaseMk2Grab();
-		RPC.commandGrabPlayer.sendRpc(character.netId, victim.netId, CommandGrabScenario.MK2GrabRelease, character.isDefenderFavored());
+		victim?.releaseGrab(character);
 	}
 }

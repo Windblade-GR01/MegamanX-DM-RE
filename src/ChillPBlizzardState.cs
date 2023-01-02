@@ -9,8 +9,6 @@ public class ChillPBlizzardState : MaverickState
 
 	private int state;
 
-	private bool once;
-
 	private new bool isAI;
 
 	public const float switchSpriteHeight = 60f;

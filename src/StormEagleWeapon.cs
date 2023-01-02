@@ -5,7 +5,7 @@ public class StormEagleWeapon : MaverickWeapon
 	public StormEagleWeapon(Player player)
 		: base(player)
 	{
-		index = 42;
+		index = 44;
 		weaponSlotIndex = 72;
 		displayName = "Storm Eagle";
 	}

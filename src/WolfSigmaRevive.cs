@@ -49,12 +49,14 @@ public class WolfSigmaRevive : CharState
 			else
 			{
 				character.useGravity = true;
+				character.immuneToKnockback = false;
 			}
 		}
 		else if (state == 2)
 		{
 			if (stateTime > 1f)
 			{
+				character.immuneToKnockback = true;
 				character.useGravity = false;
 				character.grounded = false;
 				character.collider.isTrigger = true;
@@ -129,15 +131,5 @@ public class WolfSigmaRevive : CharState
 		character.immuneToKnockback = true;
 		Global.level.addGameObjectToGrid(character);
 		groundStart = false;
-	}
-
-	public override void onExit(CharState newState)
-	{
-		base.onExit(newState);
-	}
-
-	public override bool canExit(Character character, CharState newState)
-	{
-		return base.canExit(character, newState);
 	}
 }

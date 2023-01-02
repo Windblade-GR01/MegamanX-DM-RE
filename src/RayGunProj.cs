@@ -25,7 +25,7 @@ public class RayGunProj : Projectile
 		vel.x = bulletDir.x * speed;
 		vel.y = bulletDir.y * speed;
 		maxTime = 0.35f;
-		projId = 188;
+		projId = 206;
 		updateAngle();
 	}
 
@@ -75,6 +75,13 @@ public class RayGunProj : Projectile
 	public void reflectSide()
 	{
 		vel.x *= -1f;
+		len = 0f;
+		lenDelay = 0f;
+		updateAngle();
+	}
+
+	public void onDeflect()
+	{
 		len = 0f;
 		lenDelay = 0f;
 		updateAngle();

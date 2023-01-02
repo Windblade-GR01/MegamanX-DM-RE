@@ -7,7 +7,7 @@ public class KuuenbuWeapon : Weapon
 	public KuuenbuWeapon(Player player)
 	{
 		damager = new Damager(player, 3f, 0, 0.5f);
-		index = 85;
+		index = 87;
 		weaponBarBaseIndex = 21;
 		weaponBarIndex = weaponBarBaseIndex;
 		weaponSlotIndex = 48;

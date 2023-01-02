@@ -63,8 +63,11 @@ public class RPCPlayerToggle : RPC
 			case RPCToggleType.SetWhiteAxl:
 				player.character.whiteAxlTime = player.character.maxHyperAxlTime;
 				break;
-			case RPCToggleType.ReviveVile:
-				player.reviveVileNonOwner();
+			case RPCToggleType.ReviveVileTo2:
+				player.reviveVileNonOwner(toMK5: false);
+				break;
+			case RPCToggleType.ReviveVileTo5:
+				player.reviveVileNonOwner(toMK5: true);
 				break;
 			case RPCToggleType.ReviveX:
 				player.reviveXNonOwner();

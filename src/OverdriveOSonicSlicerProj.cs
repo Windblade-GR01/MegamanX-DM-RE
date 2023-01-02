@@ -7,7 +7,7 @@ public class OverdriveOSonicSlicerProj : Projectile
 	public OverdriveOSonicSlicerProj(Weapon weapon, Point pos, int xDir, Player player, ushort netProjId, bool rpc = false)
 		: base(weapon, pos, xDir, 0f, 3f, player, "overdriveo_slicer_start", 0, 0.5f, netProjId, player.ownedByLocalPlayer)
 	{
-		projId = 310;
+		projId = 328;
 		maxTime = 0.5f;
 		destroyOnHit = false;
 		if (rpc)

@@ -14,7 +14,10 @@ public class ClimbWallNTP : NodeTransitionPhase
 	public override void update()
 	{
 		base.update();
-		ai.doJump();
+		if (character.pos.y > findPlayer.nextNode.pos.y)
+		{
+			ai.doJump();
+		}
 		if (xDir == -1)
 		{
 			player.press("left");

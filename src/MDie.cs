@@ -2,8 +2,6 @@ namespace MMXOnline;
 
 public class MDie : MaverickState
 {
-	private bool once;
-
 	private bool isEnvDeath;
 
 	private Point deathPos;
@@ -19,7 +17,6 @@ public class MDie : MaverickState
 		base.onEnter(oldState);
 		maverick.useGravity = false;
 		maverick.stopMoving();
-		Global.level.removeFromGrid(maverick);
 		maverick.globalCollider = null;
 		deathPos = maverick.pos;
 		if (maverick is Velguarder)

@@ -5,7 +5,7 @@ public class MegaPunchWeapon : Weapon
 	public MegaPunchWeapon(Player player)
 	{
 		damager = new Damager(player, 3f, 26, 0.06f);
-		index = 88;
+		index = 91;
 		killFeedIndex = 106;
 		type = 3;
 	}

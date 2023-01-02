@@ -19,15 +19,15 @@ public class SigmaLoadout
 	[ProtoMember(5)]
 	public int commandMode;
 
-	private int startMaverick => 36;
+	private int startMaverick => 38;
 
-	private int endMaverick => 17;
+	private int endMaverick => 26;
 
 	public List<int> getWeaponIndices()
 	{
 		return new List<int>
 		{
-			35,
+			37,
 			maverick1 + startMaverick,
 			maverick2 + startMaverick
 		};
@@ -49,7 +49,7 @@ public class SigmaLoadout
 			maverick2 = 1;
 		}
 		commandMode = Helpers.clamp(commandMode, 0, 3);
-		sigmaForm = Helpers.clamp(sigmaForm, 0, 1);
+		sigmaForm = Helpers.clamp(sigmaForm, 0, 2);
 	}
 
 	public List<Weapon> getWeaponsFromLoadout(Player player, int sigmaWeaponSlot)
@@ -58,7 +58,7 @@ public class SigmaLoadout
 		List<byte> list = new List<byte>();
 		list.Add((byte)(maverick1 + startMaverick));
 		list.Add((byte)(maverick2 + startMaverick));
-		list.Insert(sigmaWeaponSlot, 35);
+		list.Insert(sigmaWeaponSlot, 37);
 		return list.Select((byte index) => Weapon.getAllSigmaWeapons(player).Find((Weapon w) => w.index == index).clone()).ToList();
 	}
 

@@ -1,0 +1,27 @@
+namespace MMXOnline;
+
+public class FakeZeroShootAir2State : MaverickState
+{
+	public FakeZeroShootAir2State()
+		: base("shoot_air2", "")
+	{
+	}
+
+	public override void update()
+	{
+		base.update();
+		airCode();
+		Point? shootPos = maverick.getFirstPOI();
+		if (shootPos.HasValue && !once)
+		{
+			once = true;
+			maverick.deductAmmo(8);
+			maverick.playSound("zbuster3", forcePlay: false, sendRpc: true);
+			new FakeZeroBuster2Proj(maverick.weapon, shootPos.Value, maverick.xDir, base.player, base.player.getNextActorNetId(), rpc: true);
+		}
+		if (maverick.isAnimOver() || maverick.grounded)
+		{
+			maverick.changeToIdleOrFall();
+		}
+	}
+}

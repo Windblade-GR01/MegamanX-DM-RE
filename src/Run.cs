@@ -42,14 +42,5 @@ public class Run : CharState
 			character.changeState(new Idle());
 		}
 		groundCode();
-		string dashControl;
-		if (!Options.main.disableDoubleDash && base.player.input.checkDoubleTap("dash") && character.canDash() && character.dodgeRollCooldown == 0f && base.player.isAxl && base.player.canControl)
-		{
-			character.changeState(new DodgeRoll(), forceChange: true);
-		}
-		else if (base.player.dashPressed(out dashControl) && character.canDash())
-		{
-			character.changeState(new Dash(dashControl), forceChange: true);
-		}
 	}
 }

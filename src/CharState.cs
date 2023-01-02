@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 
 namespace MMXOnline;
 
@@ -36,7 +35,7 @@ public class CharState
 
 	public float framesJumpNotHeld;
 
-	public bool isGrabbing;
+	public bool once;
 
 	public bool invincible;
 
@@ -46,9 +45,22 @@ public class CharState
 
 	public int accuracy;
 
+	public bool isGrabbedState;
+
+	public bool wasVileHovering;
+
+	public bool isGrabbing;
+
+	public float grabTime = 4f;
+
 	private float lastJumpPressedTime;
 
 	public Player player => character.player;
+
+	public virtual void releaseGrab()
+	{
+		grabTime = 0f;
+	}
 
 	public CharState(string sprite, string shootSprite = null, string attackSprite = null, string transitionSprite = null)
 	{
@@ -80,7 +92,7 @@ public class CharState
 
 	public virtual void onExit(CharState newState)
 	{
-		if (!(newState is Jump) && !(newState is Fall) && !(newState is WallKick) && !(newState is Dash) && !(newState is X2ChargeShot) && !(newState is VulcanCharState) && !(newState is StrikeChainPullToWall) && !(newState is SigmaSlashState) && !(newState is SigmaClawState) && !(newState is SigmaWallDashState) && !(newState is X6SaberState))
+		if (!(newState is Jump) && !(newState is Fall) && !(newState is WallKick) && !(newState is Dash) && !(newState is X2ChargeShot) && !(newState is VulcanCharState) && !(newState is StrikeChainPullToWall) && !(newState is SigmaSlashState) && !(newState is SigmaClawState) && !(newState is SigmaWallDashState) && !(newState is X6SaberState) && !(newState is Sigma3ShootAir) && !(newState is XUPPunchState) && !(newState is VileHover))
 		{
 			if (character.isDashing && newState is AirDash)
 			{
@@ -95,7 +107,7 @@ public class CharState
 		if (newState is Hurt || newState is Die || newState is Frozen || newState is Crystalized || newState is Stunned)
 		{
 			character.strikeChainProj?.destroySelf();
-			if (!(newState is Hurt hurtState) || !hurtState.isMiniFlinch())
+			if (!(newState is Hurt))
 			{
 				character.beeSwarm?.destroy();
 			}
@@ -103,6 +115,10 @@ public class CharState
 		if (!(newState is Idle) && !(newState is Run) && !(newState is Crouch) && !(newState is Taunt) && !(newState is GigaCrushCharState) && !(newState is XSaberState) && !(newState is X6SaberState) && !(newState is X2ChargeShot) && !(newState is X3ChargeShot) && !(newState is GravityWellChargedState) && !(newState is RaySplasherChargedState) && !(newState is TriadThunderChargedState))
 		{
 			character.iceSled = null;
+		}
+		if (newState is Hurt || newState is Die || newState is CallDownMech || (newState != null && newState.isGrabbedState))
+		{
+			character.mk5RideArmorPlatform = null;
 		}
 		if (string.IsNullOrEmpty(newState?.shootSprite))
 		{
@@ -124,11 +140,19 @@ public class CharState
 		{
 			character.playSound(enterSound, forcePlay: false, sendRpc: true);
 		}
+		if (oldState is VileHover)
+		{
+			wasVileHovering = true;
+		}
 	}
 
 	public virtual bool canEnter(Character character)
 	{
-		if (character.charState is InRideArmor && !(this is Die) && !(this is Idle) && !(this is Jump) && !(this is Fall) && !(this is StrikeChainHooked) && !(this is ParasiteCarry) && !(this is Grabbed) && !(this is NecroBurstAttack) && !(this is UPGrabbed) && !(this is WhirlpoolGrabbed) && !(this is DeadLiftGrabbed))
+		if (character.charState is InRideArmor && !(this is Die) && !(this is Idle) && !(this is Jump) && !(this is Fall) && !(this is StrikeChainHooked) && !(this is ParasiteCarry) && !(this is VileMK2Grabbed) && !(this is NecroBurstAttack) && !(this is UPGrabbed) && !(this is WhirlpoolGrabbed) && !(this is DeadLiftGrabbed) && !Helpers.isOfClass(this, typeof(GenericGrabbedState)))
+		{
+			return false;
+		}
+		if (character.charState is DarkHoldState dhs && dhs.stunTime > 0f && !(this is Die))
 		{
 			return false;
 		}
@@ -149,7 +173,7 @@ public class CharState
 
 	public virtual bool canExit(Character character, CharState newState)
 	{
-		if (character.charState is Die && !(newState is VileRevive) && !(newState is WolfSigmaRevive) && !(newState is ViralSigmaRevive) && !(newState is XReviveStart))
+		if (character.charState is Die && !(newState is VileRevive) && !(newState is WolfSigmaRevive) && !(newState is ViralSigmaRevive) && !(newState is KaiserSigmaRevive) && !(newState is XReviveStart))
 		{
 			return false;
 		}
@@ -169,17 +193,6 @@ public class CharState
 	{
 	}
 
-	public CollideData getHitWall(Character character, float x, float y)
-	{
-		List<CollideData> hits = Global.level.checkCollisionsActor(character, x, y);
-		CollideData bestWall = hits.FirstOrDefault((CollideData h) => h.gameObject is Wall wall && !wall.collider.isClimbable);
-		if (bestWall != null)
-		{
-			return bestWall;
-		}
-		return hits.FirstOrDefault();
-	}
-
 	public virtual void update()
 	{
 		if (inTransition())
@@ -192,42 +205,39 @@ public class CharState
 			}
 		}
 		stateTime += Global.spf;
-		CollideData lastLeftWallData = getHitWall(character, (0f - Global.spf) * 60f, 0f);
-		lastLeftWallCollider = lastLeftWallData?.collider;
+		CollideData lastLeftWallData = character.getHitWall((0f - Global.spf) * 60f, 0f);
+		lastLeftWallCollider = lastLeftWallData?.otherCollider;
 		if (lastLeftWallCollider != null && !lastLeftWallCollider.isClimbable)
 		{
 			lastLeftWallCollider = null;
 		}
 		lastLeftWall = lastLeftWallData?.gameObject as Wall;
-		CollideData lastRightWallData = getHitWall(character, Global.spf * 60f, 0f);
-		lastRightWallCollider = lastRightWallData?.collider;
+		CollideData lastRightWallData = character.getHitWall(Global.spf * 60f, 0f);
+		lastRightWallCollider = lastRightWallData?.otherCollider;
 		if (lastRightWallCollider != null && !lastRightWallCollider.isClimbable)
 		{
 			lastRightWallCollider = null;
 		}
 		lastRightWall = lastRightWallData?.gameObject as Wall;
-		if (Global.level.movingPlatforms.Count > 0)
+		CollideData leftWallPlat = character.getHitWall((0f - Global.spf) * 300f, 0f);
+		if (leftWallPlat?.gameObject is Wall leftWall && leftWall.isMoving)
 		{
-			CollideData leftWallPlat = getHitWall(character, (0f - Global.spf) * 300f, 0f);
-			if (leftWallPlat?.gameObject is Wall)
-			{
-				Wall wall2 = leftWallPlat.gameObject as Wall;
-				if (wall2.isMoving)
-				{
-					character.move(wall2.deltaMove);
-					lastLeftWallCollider = wall2.collider;
-				}
-			}
-			CollideData rightWallPlat = getHitWall(character, Global.spf * 300f, 0f);
-			if (rightWallPlat?.gameObject is Wall)
-			{
-				Wall wall = rightWallPlat.gameObject as Wall;
-				if (wall.isMoving)
-				{
-					character.move(wall.deltaMove);
-					lastRightWallCollider = wall.collider;
-				}
-			}
+			character.move(leftWall.deltaMove);
+			lastLeftWallCollider = leftWall.collider;
+		}
+		else if (leftWallPlat?.gameObject is Actor leftActor && leftActor.isPlatform && leftActor.pos.x < character.pos.x)
+		{
+			lastLeftWallCollider = leftActor.collider;
+		}
+		CollideData rightWallPlat = character.getHitWall(Global.spf * 300f, 0f);
+		if (rightWallPlat?.gameObject is Wall rightWall && rightWall.isMoving)
+		{
+			character.move(rightWall.deltaMove);
+			lastRightWallCollider = rightWall.collider;
+		}
+		else if (rightWallPlat?.gameObject is Actor rightActor && rightActor.isPlatform && rightActor.pos.x > character.pos.x)
+		{
+			lastRightWallCollider = rightActor.collider;
 		}
 		if (character.grounded && !string.IsNullOrEmpty(landSprite) && sprite != landSprite)
 		{
@@ -285,11 +295,15 @@ public class CharState
 			}
 			return;
 		}
+		if (character.canVileHover() && player.input.isPressed("jump", player) && !(character.charState is VileHover))
+		{
+			character.changeState(new VileHover(), forceChange: true);
+		}
 		if (character.vel.y < 0f && Global.level.checkCollisionActor(character, 0f, -1f) != null)
 		{
 			if (character.gravityWellModifier < 0f && character.vel.y < -300f)
 			{
-				Damager.applyDamage(character.lastGravityWellDamager, 4f, 0.5f, 13, character, weakness: false, 22, 45, character, 66);
+				Damager.applyDamage(character.lastGravityWellDamager, 4f, 0.5f, 13, character, weakness: false, 22, 45, character, 67);
 			}
 			character.vel.y = 0f;
 			if (this is Hyouretsuzan || this is DropKickState)
@@ -337,7 +351,7 @@ public class CharState
 			character.dashedInAir++;
 			character.changeState(new Hover(), forceChange: true);
 		}
-		if (player.isX && !player.isAI && player.hasUltimateArmor() && player.input.isPressed("jump", player) && character.canJump() && !character.isDashing && character.canAirDash())
+		if (player.isX && !player.isAI && player.hasUltimateArmor() && player.input.isPressed("jump", player) && character.canJump() && !character.isDashing && character.canAirDash() && character.flag == null)
 		{
 			character.dashedInAir++;
 			character.changeState(new XHover(), forceChange: true);
@@ -361,29 +375,32 @@ public class CharState
 		checkLadder(isGround: false);
 		Point move = new Point(0f, 0f);
 		WallKick wallKick = this as WallKick;
-		if (player.input.isHeld("left", player))
+		if (!(this is VileHover))
 		{
-			if (wallKick == null || wallKick.kickSpeed <= 0f)
+			if (player.input.isHeld("left", player))
+			{
+				if (wallKick == null || wallKick.kickSpeed <= 0f)
+				{
+					if (player.character.canMove())
+					{
+						move.x = (0f - character.getRunSpeed()) * character.getDashSpeed();
+					}
+					if (player.character.canTurn())
+					{
+						character.xDir = -1;
+					}
+				}
+			}
+			else if (player.input.isHeld("right", player) && (wallKick == null || wallKick.kickSpeed >= 0f))
 			{
 				if (player.character.canMove())
 				{
-					move.x = (0f - character.getRunSpeed()) * character.getDashSpeed();
+					move.x = character.getRunSpeed() * character.getDashSpeed();
 				}
 				if (player.character.canTurn())
 				{
-					character.xDir = -1;
+					character.xDir = 1;
 				}
-			}
-		}
-		else if (player.input.isHeld("right", player) && (wallKick == null || wallKick.kickSpeed >= 0f))
-		{
-			if (player.character.canMove())
-			{
-				move.x = character.getRunSpeed() * character.getDashSpeed();
-			}
-			if (player.character.canTurn())
-			{
-				character.xDir = 1;
 			}
 		}
 		if (move.magnitude > 0f)
@@ -394,16 +411,17 @@ public class CharState
 		{
 			return;
 		}
-		if ((player.input.isPressed("left", player) && !player.isAI) || (player.input.isHeld("left", player) && (character.vel.y > 0f || lastLeftWallCollider == null)))
+		bool velYRequirementMet = character.vel.y > 0f || (this is VileHover vh && vh.fallY > 0f);
+		if ((player.input.isPressed("left", player) && !player.isAI) || (player.input.isHeld("left", player) && (velYRequirementMet || lastLeftWallCollider == null)))
 		{
 			if (lastLeftWallCollider != null)
 			{
-				player.character.changeState(new WallSlide(-1, lastLeftWall));
+				player.character.changeState(new WallSlide(-1, lastLeftWallCollider));
 			}
 		}
-		else if (((player.input.isPressed("right", player) && !player.isAI) || (player.input.isHeld("right", player) && (character.vel.y > 0f || lastRightWallCollider == null))) && lastRightWallCollider != null)
+		else if (((player.input.isPressed("right", player) && !player.isAI) || (player.input.isHeld("right", player) && (velYRequirementMet || lastRightWallCollider == null))) && lastRightWallCollider != null)
 		{
-			player.character.changeState(new WallSlide(1, lastRightWall));
+			player.character.changeState(new WallSlide(1, lastRightWallCollider));
 		}
 	}
 
@@ -419,7 +437,11 @@ public class CharState
 			{
 				return;
 			}
-
+			if (!Options.main.disableDoubleDash && player.input.isPressed("dash", player) && player.input.checkDoubleTap("dash") && character.canDash() && character.dodgeRollCooldown == 0f && player.isAxl && player.canControl)
+			{
+				character.changeState(new DodgeRoll(), forceChange: true);
+				return;
+			}
 			bool usedQCF = false;
 			bool usedDP = false;
 			if (player.isX) {
@@ -434,8 +456,9 @@ public class CharState
 				}
 				character.fgMoveAmmo = 0f;
 				character.changeState(new Hadouken(), forceChange: true);
+				return;
 			}
-			else if (player.isX && character.hasShoryukenEquipped() && character.canUseFgMove() && usedDP)
+			if (player.isX && character.hasShoryukenEquipped() && character.canUseFgMove() && usedDP)
 			{
 				if (!player.hasAllItems())
 				{
@@ -443,16 +466,42 @@ public class CharState
 				}
 				character.fgMoveAmmo = 0f;
 				character.changeState(new Shoryuken(character.isUnderwater()), forceChange: true);
+				return;
 			}
-			else if (player.input.isPressed("jump", player) && character.canJump())
+			if (player.input.isPressed("jump", player) && player.input.isHeld("up", player) && character.mk5RideArmorPlatform != null && character.canEjectFromRideArmor())
+			{
+				character.mk5RideArmorPlatform.character = null;
+				character.mk5RideArmorPlatform = null;
+			}
+			string dashControl2;
+			if (player.input.isPressed("jump", player) && character.canJump())
 			{
 				bool hasIceSled = character.iceSled != null;
 				character.vel.y = 0f - character.getJumpPower();
+				character.isDashing = character.isDashing || player.dashPressed(out var _);
 				character.changeState(new Jump(), hasIceSled);
 			}
-			else if (player.isZero && !character.isDashing && !player.hasKnuckle() && (player.input.isHeld("weaponleft", player) || player.input.isHeld("weaponright", player)) && (!player.isDisguisedAxl || player.input.isHeld("down", player)))
+			else if (player.dashPressed(out dashControl2))
+			{
+				if (character.canDash() && (!(this is Crouch) || !player.isAxl))
+				{
+					character.changeState(new Dash(dashControl2), forceChange: true);
+				}
+			}
+			else if (player.isZero && !player.isZBusterZero() && !character.isDashing && !player.hasKnuckle() && (player.input.isHeld("weaponleft", player) || player.input.isHeld("weaponright", player)) && (!player.isDisguisedAxl || player.input.isHeld("down", player)))
 			{
 				character.changeState(new SwordBlock());
+			}
+			else if (player.isZero && !player.isZBusterZero() && !character.isDashing && (player.input.isPressed("weaponleft", player) || player.input.isPressed("weaponright", player)) && (!player.isDisguisedAxl || player.input.isHeld("down", player)))
+			{
+				if (!player.hasKnuckle())
+				{
+					character.changeState(new SwordBlock());
+				}
+				else
+				{
+					character.changeState(new KKnuckleParryStartState());
+				}
 			}
 			else if (player.input.isPressed("down", player) && character.canClimb())
 			{
@@ -460,11 +509,11 @@ public class CharState
 				List<CollideData> ladders = Global.level.getTriggerList(character, 0f, 1f, null, typeof(Ladder));
 				if (ladders.Count > 0)
 				{
-					Rect rect = ladders[0].collider.shape.getRect();
+					Rect rect = ladders[0].otherCollider.shape.getRect();
 					float xDist = (rect.x1 + rect.x2) / 2f - character.pos.x;
 					if (MathF.Abs(xDist) < 10f && Global.level.checkCollisionActor(character, xDist, 30f) == null)
 					{
-						float midX = ladders[0].collider.shape.getRect().center().x;
+						float midX = ladders[0].otherCollider.shape.getRect().center().x;
 						character.changeState(new LadderClimb(ladders[0].gameObject as Ladder, midX));
 						character.move(new Point(0f, 30f), useDeltaTime: false);
 						character.stopCamUpdate = true;
@@ -537,12 +586,12 @@ public class CharState
 		{
 			return;
 		}
-		float midX = ladders[0].collider.shape.getRect().center().x;
+		float midX = ladders[0].otherCollider.shape.getRect().center().x;
 		if (!(Math.Abs(character.pos.x - midX) < 12f))
 		{
 			return;
 		}
-		Rect rect = ladders[0].collider.shape.getRect();
+		Rect rect = ladders[0].otherCollider.shape.getRect();
 		float snapX = (rect.x1 + rect.x2) / 2f;
 		if (Global.level.checkCollisionActor(character, snapX - character.pos.x, 0f) == null)
 		{

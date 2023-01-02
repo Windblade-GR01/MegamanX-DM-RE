@@ -81,6 +81,12 @@ public class WheelGator : Maverick
 		}
 	}
 
+	public void feedWheelGator(float damage)
+	{
+		damageEaten = damage;
+		changeState(new WheelGEatState());
+	}
+
 	public override string getMaverickPrefix()
 	{
 		return "wheelg";
@@ -112,14 +118,11 @@ public class WheelGator : Maverick
 		}
 		if (sprite.name.Contains("eat_start"))
 		{
-			if (hitbox.flag == 1)
-			{
-				return new GenericMeleeProj(weapon, centerPoint, ProjIds.WheelGBite, player, 6f, 26, 0.5f, this);
-			}
-			if (hitbox.flag == 2)
+			if (hitbox.name == "eat")
 			{
 				return new GenericMeleeProj(weapon, centerPoint, ProjIds.WheelGEat, player, 0f, 0, 0.5f, this);
 			}
+			return new GenericMeleeProj(weapon, centerPoint, ProjIds.WheelGBite, player, 6f, 26, 0.5f, this);
 		}
 		if (sprite.name.Contains("grab_start") && deltaPos.y <= 0f)
 		{
@@ -142,7 +145,7 @@ public class WheelGator : Maverick
 			}
 			if (damagePercent > 0f)
 			{
-				return new GenericMeleeProj(weapon, centerPoint, ProjIds.SparkMStomp, player, 4f * damagePercent, 26, 1f);
+				return new GenericMeleeProj(weapon, centerPoint, ProjIds.WheelGStomp, player, 4f * damagePercent, 26, 1f);
 			}
 		}
 		return null;

@@ -13,7 +13,7 @@ public class BeeSwarm
 
 	private float currentTime;
 
-	private const float beeCooldown = 0.5f;
+	private const float beeCooldown = 1f;
 
 	public BeeSwarm(Character character)
 	{
@@ -61,7 +61,7 @@ public class BeeSwarm
 			if (target != null)
 			{
 				beeCursors[currentIndex].target = target;
-				currentTime = 0.5f;
+				currentTime = 1f;
 				currentIndex++;
 				if (currentIndex > 3)
 				{

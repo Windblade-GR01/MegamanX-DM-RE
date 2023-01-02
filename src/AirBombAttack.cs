@@ -41,7 +41,7 @@ public class AirBombAttack : CharState
 			}
 			if (stateTime > 0.45f)
 			{
-				character.changeState(new Fall(), forceChange: true);
+				character.changeToIdleOrFall();
 			}
 		}
 		else if (base.player.vileBallWeapon.type == 1)
@@ -49,7 +49,7 @@ public class AirBombAttack : CharState
 			VileElectricBomb ebw = new VileElectricBomb();
 			if (bombNum > 0 && base.player.input.isPressed("special1", base.player))
 			{
-				character.changeState(new Fall(), forceChange: true);
+				character.changeToIdleOrFall();
 				return;
 			}
 			if (stateTime > 0f && bombNum == 0)
@@ -61,7 +61,7 @@ public class AirBombAttack : CharState
 			{
 				if (!character.tryUseVileAmmo(base.player.vileBallWeapon.getAmmoUsage(0)))
 				{
-					character.changeState(new Fall(), forceChange: true);
+					character.changeToIdleOrFall();
 					return;
 				}
 				bombNum++;
@@ -71,7 +71,7 @@ public class AirBombAttack : CharState
 			{
 				if (!character.tryUseVileAmmo(base.player.vileBallWeapon.getAmmoUsage(0)))
 				{
-					character.changeState(new Fall(), forceChange: true);
+					character.changeToIdleOrFall();
 					return;
 				}
 				bombNum++;
@@ -81,7 +81,7 @@ public class AirBombAttack : CharState
 			{
 				if (!character.tryUseVileAmmo(base.player.vileBallWeapon.getAmmoUsage(0)))
 				{
-					character.changeState(new Fall(), forceChange: true);
+					character.changeToIdleOrFall();
 					return;
 				}
 				bombNum++;
@@ -91,7 +91,7 @@ public class AirBombAttack : CharState
 			{
 				if (!character.tryUseVileAmmo(base.player.vileBallWeapon.getAmmoUsage(0)))
 				{
-					character.changeState(new Fall(), forceChange: true);
+					character.changeToIdleOrFall();
 					return;
 				}
 				bombNum++;
@@ -101,7 +101,7 @@ public class AirBombAttack : CharState
 			{
 				if (!character.tryUseVileAmmo(base.player.vileBallWeapon.getAmmoUsage(0)))
 				{
-					character.changeState(new Fall(), forceChange: true);
+					character.changeToIdleOrFall();
 					return;
 				}
 				bombNum++;
@@ -111,7 +111,7 @@ public class AirBombAttack : CharState
 			{
 				if (!character.tryUseVileAmmo(base.player.vileBallWeapon.getAmmoUsage(0)))
 				{
-					character.changeState(new Fall(), forceChange: true);
+					character.changeToIdleOrFall();
 					return;
 				}
 				bombNum++;
@@ -119,7 +119,7 @@ public class AirBombAttack : CharState
 			}
 			if (stateTime > 0.66f)
 			{
-				character.changeState(new Fall(), forceChange: true);
+				character.changeToIdleOrFall();
 			}
 		}
 		else if (base.player.vileBallWeapon.type == 2)
@@ -131,7 +131,7 @@ public class AirBombAttack : CharState
 			}
 			if (stateTime > 0.25f)
 			{
-				character.changeState(new Fall(), forceChange: true);
+				character.changeToIdleOrFall();
 			}
 		}
 	}

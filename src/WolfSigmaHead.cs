@@ -181,9 +181,10 @@ public class WolfSigmaHead : Actor, IDamagable
 		base.render(x, y);
 		if (visible)
 		{
-			if (isControlling && explodeTime == 0f)
+			if (isControlling)
 			{
-				Global.sprites["cursorchar"].draw(0, pos.x + x, pos.y + y - 25f, 1, 1, null, 1f, 1f, 1f, 1000000L);
+				_ = explodeTime;
+				_ = 0f;
 			}
 			Global.sprites["sigma_wolf_body"].draw(0, pos.x + x, pos.y + y + 57f, 1, 1, null, alpha, 1f, 1f, -3999900L, getShaders());
 		}

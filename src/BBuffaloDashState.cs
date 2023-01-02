@@ -1,0 +1,90 @@
+namespace MMXOnline;
+
+public class BBuffaloDashState : MaverickState
+{
+	private float dustTime;
+
+	private Character victim;
+
+	public BBuffaloDashState()
+		: base("dash", "dash_start")
+	{
+	}
+
+	public override void update()
+	{
+		base.update();
+		if (inTransition())
+		{
+			return;
+		}
+		Helpers.decrementTime(ref dustTime);
+		if (dustTime == 0f)
+		{
+			new Anim(maverick.pos.addxy(-maverick.xDir * 30, 0f), "dust", maverick.xDir, null, destroyOnEnd: true).vel = new Point(0f, -25f);
+			dustTime = 0.1f;
+		}
+		if (!base.player.ownedByLocalPlayer)
+		{
+			return;
+		}
+		Point move = new Point(150 * maverick.xDir, 0f);
+		if (Global.level.checkCollisionActor(maverick, move.x * Global.spf * 5f, 20f) == null)
+		{
+			maverick.changeToIdleOrFall();
+			return;
+		}
+		CollideData collideData = Global.level.checkCollisionActor(maverick, maverick.xDir * 20, -5f);
+		if (collideData != null && collideData.isSideWallHit())
+		{
+			crashAndDamage();
+			maverick.playSound("crash", forcePlay: false, sendRpc: true);
+			maverick.shakeCamera(sendRpc: true);
+			maverick.changeState(new MIdle());
+		}
+		else
+		{
+			maverick.move(move);
+			if (isHoldStateOver(1f, 4f, 2f, "dash"))
+			{
+				maverick.changeToIdleOrFall();
+			}
+		}
+	}
+
+	public Character getVictim()
+	{
+		if (victim == null)
+		{
+			return null;
+		}
+		if (!victim.sprite.name.EndsWith("_grabbed"))
+		{
+			return null;
+		}
+		return victim;
+	}
+
+	public void crashAndDamage()
+	{
+		new BBuffaloCrashProj(maverick.weapon, maverick.pos, maverick.xDir, base.player, base.player.getNextActorNetId(), rpc: true);
+		maverick.playSound("crash", forcePlay: false, sendRpc: true);
+		maverick.shakeCamera(sendRpc: true);
+	}
+
+	public override bool trySetGrabVictim(Character grabbed)
+	{
+		if (victim == null)
+		{
+			victim = grabbed;
+			maverick.changeSpriteFromName("dash_grab", resetFrame: false);
+		}
+		return true;
+	}
+
+	public override void onExit(MaverickState newState)
+	{
+		base.onExit(newState);
+		victim?.releaseGrab(maverick);
+	}
+}

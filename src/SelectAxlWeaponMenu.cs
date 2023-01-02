@@ -97,7 +97,7 @@ public class SelectAxlWeaponMenu : IMainMenu
 				new AxlBullet(AxlBulletWeaponType.RevolverBarrel),
 				new AxlBullet(AxlBulletWeaponType.AncientGun)
 			};
-			selectedWeaponIndices[0] = Global.level.mainPlayer.axlBulletType;
+			selectedWeaponIndices[0] = mainPlayer.axlBulletType;
 		}
 		cursors = new List<WeaponCursor>();
 		foreach (int selectedWeaponIndex in selectedWeaponIndices)
@@ -248,7 +248,7 @@ public class SelectAxlWeaponMenu : IMainMenu
 		{
 			Helpers.menuLeftRightInc(ref cursors[selCursorIndex].index, 0, craftableWeapons.Count - 1, wrap: true, playSound: true);
 			int index = selectedWeaponIndices[0];
-			if (index > 0 && !Global.level.mainPlayer.axlBulletTypeBought[index])
+			if (index > 0)
 			{
 				int missingScrap;
 				if (Global.input.isPressedMenu("weaponleft"))
@@ -276,7 +276,15 @@ public class SelectAxlWeaponMenu : IMainMenu
 					recipeManager(recipe, buyIfCanAfford: true, out var canAfford, out missingScrap, out var _);
 					if (canAfford)
 					{
-						Global.level.mainPlayer.axlBulletTypeBought[index] = true;
+						if (!mainPlayer.axlBulletTypeBought[index])
+						{
+							mainPlayer.axlBulletTypeBought[index] = true;
+							mainPlayer.axlBulletTypeAmmo[index] = 32f;
+						}
+						else
+						{
+							mainPlayer.axlBulletTypeAmmo[index] += 32f;
+						}
 						Global.playSound("ching");
 					}
 					else
@@ -336,7 +344,7 @@ public class SelectAxlWeaponMenu : IMainMenu
 			}
 			if (mainPlayer != null && !mainPlayer.axlBulletTypeBought[selectedWeaponIndices[0]])
 			{
-				error = "Must craft the Axl Bullets upgrade first.";
+				error = "Must craft this upgrade first.";
 				return;
 			}
 			if (mainPlayer != null)
@@ -351,14 +359,14 @@ public class SelectAxlWeaponMenu : IMainMenu
 			if (mainPlayer != null && mainPlayer.axlBulletType != selectedWeaponIndices[0])
 			{
 				mainPlayer.axlBulletType = selectedWeaponIndices[0];
-				float oldAmmo = mainPlayer.weapons[0].ammo;
+				_ = mainPlayer.weapons[0].ammo;
 				mainPlayer.weapons[0] = mainPlayer.getAxlBulletWeapon(selectedWeaponIndices[0]);
 				List<Weapon> oldWeapons = mainPlayer.oldWeapons;
 				if (oldWeapons != null && oldWeapons.Count > 0)
 				{
 					mainPlayer.oldWeapons[0] = mainPlayer.getAxlBulletWeapon(selectedWeaponIndices[0]);
 				}
-				mainPlayer.weapons[0].ammo = oldAmmo;
+				mainPlayer.weapons[0].ammo = mainPlayer.axlBulletTypeLastAmmo[mainPlayer.weapons[0].type];
 			}
 			if (!areWeaponArrSame(selectedWeaponIndices, Options.main.axlLoadout.getAxlWeaponFIs()) || altCustomizeDirty || Options.main.axlLoadout.hyperMode != cursors[3].index)
 			{
@@ -368,7 +376,7 @@ public class SelectAxlWeaponMenu : IMainMenu
 				}
 				if (Global.level?.mainPlayer != null)
 				{
-					Global.level.mainPlayer.axlBulletType = selectedWeaponIndices[0];
+					mainPlayer.axlBulletType = selectedWeaponIndices[0];
 				}
 				Options.main.axlLoadout.weapon2 = selectedWeaponIndices[1];
 				Options.main.axlLoadout.weapon3 = selectedWeaponIndices[2];
@@ -379,11 +387,11 @@ public class SelectAxlWeaponMenu : IMainMenu
 				{
 					if (Options.main.killOnLoadoutChange)
 					{
-						Global.level.mainPlayer.forceKill();
+						mainPlayer.forceKill();
 					}
-					else if (!Global.level.mainPlayer.isDead)
+					else if (!mainPlayer.isDead)
 					{
-						Global.level.gameMode.setHUDErrorMessage(Global.level.mainPlayer, "Change will apply on next death", playSound: false);
+						Global.level.gameMode.setHUDErrorMessage(mainPlayer, "Change will apply on next death", playSound: false);
 					}
 				}
 			}
@@ -444,7 +452,7 @@ public class SelectAxlWeaponMenu : IMainMenu
 				for (int k = 0; k < craftableWeapons.Count; k++)
 				{
 					Global.sprites["hud_weapon_icon"].drawToHUD(craftableWeapons[k].weaponSlotIndex, startX2 + k * wepW, startY + i * wepH);
-					if (Global.level?.mainPlayer != null && !Global.level.mainPlayer.axlBulletTypeBought[k])
+					if (Global.level?.mainPlayer != null && !mainPlayer.axlBulletTypeBought[k])
 					{
 						Global.sprites["hud_weapon_locked"].drawToHUD(0, startX2 + k * wepW, startY + i * wepH);
 					}
@@ -502,48 +510,54 @@ public class SelectAxlWeaponMenu : IMainMenu
 		{
 			Weapon weapon = craftableWeapons[selectedWeaponIndices[0]];
 			Helpers.drawTextStd(TCat.Title, "PRIMARY WEAPON", Global.halfScreenW, 125f, Alignment.Center, outline: true, 32u);
-			Helpers.drawTextStd(TCat.Option, weapon.displayName, Global.halfScreenW, 144f, Alignment.Center, outline: true, 36u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected: true);
-			if (selectedWeaponIndices[0] == 0 || Global.level.mainPlayer.axlBulletTypeBought[selectedWeaponIndices[0]])
+			if (selectedWeaponIndices[0] == 0)
 			{
-				if (selectedWeaponIndices[0] == 0)
-				{
-					description = "Basic pistol. Reloads ammo over time.";
-				}
-				else
-				{
-					if (selectedWeaponIndices[0] == 1)
-					{
-						description = "Pierces enemies, walls and defenses.";
-					}
-					if (selectedWeaponIndices[0] == 2)
-					{
-						description = "2x damage vs Mavericks and Ride Armors.";
-					}
-					if (selectedWeaponIndices[0] == 3)
-					{
-						description = "2 bullets per shot, but inaccurate.";
-					}
-					if (selectedWeaponIndices[0] == 4)
-					{
-						description = "2x fire rate, but 2x ammo usage.";
-					}
-					if (selectedWeaponIndices[0] == 5)
-					{
-						description = "Can headshot, but 1/2 damage on body.";
-					}
-					if (selectedWeaponIndices[0] == 6)
-					{
-						description = "Has all bonuses in one. Lost on death.";
-					}
-				}
-				if (description != null)
-				{
-					Helpers.drawTextStd(description, Global.halfScreenW, row1Y + 5f, Alignment.Center, outline: true, 24u, null, null, Text.Styles.Italic);
-				}
+				Helpers.drawTextStd(TCat.Option, weapon.displayName, Global.halfScreenW, 144f, Alignment.Center, outline: true, 36u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected: true);
+				description = "Basic pistol with infinite ammo.";
+				Helpers.drawTextStd(description, Global.halfScreenW, row1Y + 3f, Alignment.Center, outline: true, 24u, null, null, Text.Styles.Italic);
 			}
 			else
 			{
-				Helpers.drawTextStd("Crafting Recipes:", Global.halfScreenW, 160f, Alignment.Center, outline: true, 24u, null, null, Text.Styles.Italic);
+				if (selectedWeaponIndices[0] == 1)
+				{
+					description = "Pierces enemies, walls and defenses.";
+				}
+				if (selectedWeaponIndices[0] == 2)
+				{
+					description = "2x damage vs Mavericks and Ride Armors.";
+				}
+				if (selectedWeaponIndices[0] == 3)
+				{
+					description = "2 bullets per shot, but inaccurate.";
+				}
+				if (selectedWeaponIndices[0] == 4)
+				{
+					description = "2x fire rate, but 2x ammo usage.";
+				}
+				if (selectedWeaponIndices[0] == 5)
+				{
+					description = "Can headshot, but 1/2 damage on body.";
+				}
+				if (selectedWeaponIndices[0] == 6)
+				{
+					description = "Has all bonuses in one.";
+				}
+				if (mainPlayer.axlBulletTypeBought[selectedWeaponIndices[0]])
+				{
+					float ammo = mainPlayer.axlBulletTypeAmmo[selectedWeaponIndices[0]];
+					description = "Remaining Ammo: " + MathF.Ceiling(ammo);
+				}
+				Helpers.drawTextStd(TCat.Option, weapon.displayName, Global.halfScreenW, 140f, Alignment.Center, outline: true, 36u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected: true);
+				Helpers.drawTextStd(description, Global.halfScreenW, row1Y - 9f, Alignment.Center, outline: true, 24u, null, null, Text.Styles.Italic);
+			}
+			if (selectedWeaponIndices[0] > 0)
+			{
+				string label = "[C]: Craft Weapon";
+				if (mainPlayer.axlBulletTypeBought[selectedWeaponIndices[0]])
+				{
+					label = "[C]: Craft More Ammo";
+				}
+				Helpers.drawTextStd(Helpers.controlText(label), Global.halfScreenW, 163f, Alignment.Center, outline: true, 24u, null, null, Text.Styles.Italic);
 				drawCraftingRecipes(selectedWeaponIndices[0], 172f);
 			}
 		}
@@ -594,7 +608,7 @@ public class SelectAxlWeaponMenu : IMainMenu
 		{
 			if (mainPlayer != null && selectedWeaponIndices[0] > 0 && !mainPlayer.axlBulletTypeBought[selectedWeaponIndices[0]])
 			{
-				Helpers.drawTextStd(TCat.BotHelp, "WeaponL/R: Change Recipe, [C]: Craft", 149f, 195f + botOffY, Alignment.Center, outline: true, 18u);
+				Helpers.drawTextStd(TCat.BotHelp, "WeaponL/R: Change Recipe", 149f, 195f + botOffY, Alignment.Center, outline: true, 18u);
 			}
 			Helpers.drawTextStd(TCat.BotHelp, "Left/Right: Change Weapon", 149f, 200f + botOffY, Alignment.Center, outline: true, 18u);
 			Helpers.drawTextStd(TCat.BotHelp, "Up/Down: Change Slot", 149f, 205f + botOffY, Alignment.Center, outline: true, 18u);

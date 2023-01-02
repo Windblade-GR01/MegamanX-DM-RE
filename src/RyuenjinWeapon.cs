@@ -7,7 +7,7 @@ public class RyuenjinWeapon : Weapon
 	public RyuenjinWeapon(Player player)
 	{
 		damager = new Damager(player, 4f, 0, 0.2f);
-		index = 67;
+		index = 69;
 		rateOfFire = 0.25f;
 		weaponBarBaseIndex = 23;
 		weaponBarIndex = weaponBarBaseIndex;

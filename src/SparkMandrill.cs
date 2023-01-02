@@ -124,7 +124,7 @@ public class SparkMandrill : Maverick
 			}
 			if (damagePercent > 0f)
 			{
-				return new GenericMeleeProj(stompWeapon, centerPoint, ProjIds.SparkMStomp, player, stompWeapon.damager.damage * damagePercent);
+				return new GenericMeleeProj(stompWeapon, centerPoint, ProjIds.GBeetleStomp, player, stompWeapon.damager.damage * damagePercent);
 			}
 		}
 		return null;

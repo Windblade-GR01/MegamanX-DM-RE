@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Linq;
 using SFML.Graphics;
 
 namespace MMXOnline;
@@ -17,6 +16,8 @@ public class RideArmor : Actor, IDamagable
 	public float healTime;
 
 	public RideArmorState rideArmorState;
+
+	public Character mk5Rider;
 
 	public Character character;
 
@@ -44,9 +45,25 @@ public class RideArmor : Actor, IDamagable
 
 	public bool claimed;
 
+	public ShaderWrapper colorShader;
+
+	public bool ownedByMK5;
+
+	public int hawkBombCount;
+
+	public int maxHawkBombCount;
+
 	public float consecutiveJumpTimeout;
 
 	public int consecutiveJump;
+
+	private bool colorShadersSet;
+
+	private bool wasColorSwapped;
+
+	private float dashOffsetTime;
+
+	private int dashOffset;
 
 	private float soundTime;
 
@@ -78,15 +95,79 @@ public class RideArmor : Actor, IDamagable
 		health = maxHealth;
 		this.neutralId = neutralId;
 		changeState(new RADeactive(""));
+		spriteFrameToSounds["ridearmor_run/2"] = "rideArmorWalk";
+		spriteFrameToSounds["ridearmor_run/6"] = "rideArmorWalk2";
+		spriteFrameToSounds["goliath_run/2"] = "rideArmorWalk";
+		spriteFrameToSounds["goliath_run/6"] = "rideArmorWalk2";
+		spriteFrameToSounds["hawk_run/4"] = "rideArmorWalk";
+		spriteFrameToSounds["hawk_run/9"] = "rideArmorWalk2";
+		spriteFrameToSounds["kangaroo_run/4"] = "rideArmorWalk";
+		spriteFrameToSounds["kangaroo_run/9"] = "rideArmorWalk2";
+		spriteFrameToSounds["neutralra_run/2"] = "rideArmorWalk";
+		spriteFrameToSounds["neutralra_run/6"] = "rideArmorWalk2";
+		spriteFrameToSounds["devilbear_run/2"] = "rideArmorWalk";
+		spriteFrameToSounds["devilbear_run/7"] = "rideArmorWalk2";
+		if (ownedByLocalPlayer)
+		{
+			setColorShaders();
+		}
 		useFrameProjs = true;
 		splashable = true;
 		Global.level.addGameObject(this);
 		spriteToCollider["deact*"] = getLowCollider();
 		spriteToCollider["warp_beam"] = null;
+		if (ownedByLocalPlayer && raNum == 2)
+		{
+			if (owner.vileNapalmWeapon.type == 0)
+			{
+				maxHawkBombCount = 3;
+			}
+			if (owner.vileNapalmWeapon.type == 1)
+			{
+				maxHawkBombCount = 2;
+			}
+			if (owner.vileNapalmWeapon.type == 2)
+			{
+				maxHawkBombCount = 2;
+			}
+			hawkBombCount = maxHawkBombCount;
+		}
 		netActorCreateId = NetActorCreateId.RideArmor;
 		if (sendRpc)
 		{
 			createActorRpc(owner.id);
+		}
+	}
+
+	public void setColorShaders()
+	{
+		if (colorShadersSet)
+		{
+			return;
+		}
+		colorShadersSet = true;
+		if (raNum == 0 && isNeutral)
+		{
+			if (neutralId % 2 == 1)
+			{
+				colorShader = Helpers.cloneGenericPaletteShader("paletteChimera");
+				colorShader.SetUniform("palette", 1);
+			}
+		}
+		else if (raNum == 1 && isNeutral)
+		{
+			colorShader = Helpers.cloneGenericPaletteShader("paletteKangaroo");
+			colorShader.SetUniform("palette", 1);
+		}
+		else if (raNum == 2 && !isNeutral)
+		{
+			colorShader = Helpers.cloneGenericPaletteShader("paletteHawk");
+			colorShader.SetUniform("palette", 1);
+		}
+		else if (raNum == 3 && !isNeutral)
+		{
+			colorShader = Helpers.cloneGenericPaletteShader("paletteFrog");
+			colorShader.SetUniform("palette", 1);
 		}
 	}
 
@@ -121,42 +202,77 @@ public class RideArmor : Actor, IDamagable
 	{
 		base.render(x, y);
 		renderDamageText(35f);
-		if (player == null || !player.isMainPlayer || !(flyTime > 0f))
+		if (player != null && player.isMainPlayer && flyTime > 0f)
+		{
+			float healthPct = Helpers.clamp01((6f - flyTime) / 6f);
+			float sy = -40f;
+			float sx = 0f;
+			if (xDir == -1)
+			{
+				sx = 90f;
+			}
+			if (raNum == 3)
+			{
+				sx = 10f;
+				if (xDir == -1)
+				{
+					sx = 80f;
+				}
+			}
+			drawFuelMeter(healthPct, sx, sy);
+		}
+		if (ownedByLocalPlayer && character != null && character.isVileMK5 && !isInvincible(null, null))
+		{
+			float healthBarInnerWidth = 30f;
+			Color color = default(Color);
+			float healthPct2 = health / maxHealth;
+			float width = Helpers.clampMax(MathF.Ceiling(healthBarInnerWidth * healthPct2), healthBarInnerWidth);
+			if ((double)healthPct2 > 0.66)
+			{
+				color = Color.Green;
+			}
+			else if ((double)healthPct2 <= 0.66 && (double)healthPct2 >= 0.33)
+			{
+				color = Color.Yellow;
+			}
+			else if ((double)healthPct2 < 0.33)
+			{
+				color = Color.Red;
+			}
+			float botY = pos.y - 60f;
+			DrawWrappers.DrawRect(pos.x - 16f, botY - 5f, pos.x + 16f, botY, filled: true, Color.Black, 0f, 999999L, isWorldPos: true, Color.White);
+			DrawWrappers.DrawRect(pos.x - 15f, botY - 4f, pos.x - 15f + width, botY - 1f, filled: true, color, 0f, 999999L);
+		}
+		if (character == null || !character.isVileMK5)
 		{
 			return;
 		}
-		float healthBarInnerWidth = 30f;
-		Color color = default(Color);
-		float healthPct = Helpers.clamp01((6f - flyTime) / 6f);
-		float width = Helpers.clampMax(MathF.Ceiling(healthBarInnerWidth * healthPct), healthBarInnerWidth);
-		if ((double)healthPct > 0.66)
+		Point charPos = character.getCenterPos().addxy(0f, -10f);
+		Point raPos = getCenterPos().addxy(0f, -10f);
+		Point dirTo = charPos.directionTo(raPos);
+		float dist = charPos.distanceTo(raPos);
+		float dashLen = 4f;
+		dashOffsetTime += Global.spf;
+		if (dashOffsetTime > 0f)
 		{
-			color = Color.Green;
-		}
-		else if ((double)healthPct <= 0.66 && (double)healthPct >= 0.33)
-		{
-			color = Color.Yellow;
-		}
-		else if ((double)healthPct < 0.33)
-		{
-			color = Color.Red;
-		}
-		float sy = -40f;
-		float sx = 0f;
-		if (xDir == -1)
-		{
-			sx = 90f;
-		}
-		if (raNum == 3)
-		{
-			sx = 10f;
-			if (xDir == -1)
+			dashOffsetTime = 0f;
+			dashOffset++;
+			if ((float)dashOffset >= dashLen * 2f)
 			{
-				sx = 80f;
+				dashOffset = 0;
 			}
 		}
-		DrawWrappers.DrawRect(pos.x - 47f + sx, pos.y - 16f + sy, pos.x - 42f + sx, pos.y + 16f + sy, filled: true, Color.Black, 0f, 999999L, isWorldPos: true, Color.White);
-		DrawWrappers.DrawRect(pos.x - 46f + sx, pos.y + 15f - width + sy, pos.x - 43f + sx, pos.y + 15f + sy, filled: true, color, 0f, 999999L);
+		for (int i = 0; i < MathF.Floor(dist / dashLen); i++)
+		{
+			Point dash = dirTo.normalize().times(dashLen);
+			Point offset = dirTo.normalize().times(dashOffset);
+			if (i % 2 == 0)
+			{
+				DrawWrappers.DrawLine(charPos.x + offset.x, charPos.y + offset.y, charPos.x + dash.x + offset.x, charPos.y + dash.y + offset.y, new Color(byte.MaxValue, 0, 0, 128), 1f, 1000000L);
+			}
+			charPos.x += dash.x;
+			charPos.y += dash.y;
+		}
 	}
 
 	public override void preUpdate()
@@ -168,6 +284,24 @@ public class RideArmor : Actor, IDamagable
 	public override void update()
 	{
 		base.update();
+		if (raNum == 5)
+		{
+			if (!ownedByLocalPlayer)
+			{
+				zIndex = -2000100L;
+			}
+			else if (!isNeutral)
+			{
+				if (netOwner.character != null)
+				{
+					zIndex = netOwner.character.zIndex - 1;
+				}
+				else
+				{
+					zIndex = -2000100L;
+				}
+			}
+		}
 		if (raNum == 4 && character != null && musicSource == null)
 		{
 			addMusicSource("goliath", getCenterPos(), moveWithActor: true);
@@ -176,6 +310,33 @@ public class RideArmor : Actor, IDamagable
 		{
 			destroyMusicSource();
 		}
+		if (!ownedByLocalPlayer || !ownedByMK5 || rideArmorState is RADeactive)
+		{
+			return;
+		}
+		Point mk5Pos = getMK5Pos();
+		foreach (CollideData trigger in Global.level.getTriggerList(this, 0f, -2f, null))
+		{
+			if (trigger.gameObject is Character chr && chr.isVileMK5 && chr.player == netOwner && chr.pos.y <= mk5Pos.y + 10f && chr.canLandOnRideArmor())
+			{
+				mk5Rider = chr;
+				chr.mk5RideArmorPlatform = this;
+				break;
+			}
+		}
+		if (mk5Rider != null)
+		{
+			mk5Rider.changePos(mk5Pos);
+		}
+		if (mk5Rider?.mk5RideArmorPlatform == null)
+		{
+			mk5Rider = null;
+		}
+	}
+
+	public Point getMK5Pos()
+	{
+		return getFirstPOIOrDefault().addxy(0f, 0f);
 	}
 
 	public bool isVileNArmor()
@@ -189,6 +350,7 @@ public class RideArmor : Actor, IDamagable
 
 	public override void postUpdate()
 	{
+		Player player = this.player ?? netOwner;
 		base.postUpdate();
 		updateProjectileCooldown();
 		if (grounded && flyTime > 0f)
@@ -270,10 +432,6 @@ public class RideArmor : Actor, IDamagable
 			}
 			return;
 		}
-		if (!(rideArmorState is RADropIn) && character != null && Global.level.getAllCollideDatas(this, 0f, 0f).Any((CollideData c) => c.gameObject is Wall))
-		{
-			globalCollider = getLowCollider();
-		}
 		if (pos.y > Global.level.killY)
 		{
 			incPos(new Point(0f, 50f));
@@ -288,7 +446,7 @@ public class RideArmor : Actor, IDamagable
 			rideArmorState.sprite = rideArmorState.defaultSprite;
 			changeSprite(rideArmorState.sprite, resetFrame: true);
 		}
-		if (grabbedCharacter != null && (!Global.level.gameObjects.Contains(grabbedCharacter) || !(grabbedCharacter.charState is Grabbed)))
+		if (grabbedCharacter != null && (!Global.level.gameObjects.Contains(grabbedCharacter) || !(grabbedCharacter.charState is VileMK2Grabbed)))
 		{
 			grabbedCharacter = null;
 			rideArmorState.sprite = rideArmorState.defaultSprite;
@@ -318,6 +476,10 @@ public class RideArmor : Actor, IDamagable
 		if (isExploding)
 		{
 			return;
+		}
+		if (ownedByMK5 && (netOwner.character == null || netOwner.character.charState is Die))
+		{
+			changeState(new RADeactive(), forceChange: true);
 		}
 		if (character != null)
 		{
@@ -403,7 +565,12 @@ public class RideArmor : Actor, IDamagable
 				playSound("frogShoot", forcePlay: false, sendRpc: true);
 			}
 		}
-		if (canAttack() && character.player.input.isPressed("shoot", character.player) && punchCooldown == 0f)
+		bool attackConditionMet = canAttack() && character.player.input.isPressed("shoot", character.player) && punchCooldown == 0f;
+		if (raNum == 5)
+		{
+			attackConditionMet = canAttack() && character.player.input.isHeld("shoot", character.player);
+		}
+		if (attackConditionMet)
 		{
 			if (rideArmorState is RARun)
 			{
@@ -428,8 +595,9 @@ public class RideArmor : Actor, IDamagable
 			}
 			changeSprite(attackSprite, resetFrame: false);
 		}
-		else if (canAttack() && player.isVile && player.input.isPressed("special1", player) && punchCooldown == 0f && player.input.isHeld("down", player) && raNum == 2 && player.vileNapalmWeapon.shootTime == 0f && !rideArmorState.inTransition())
+		else if (canAttack() && player.isVile && player.input.isPressed("special1", player) && punchCooldown == 0f && player.input.isHeld("down", player) && raNum == 2 && player.vileNapalmWeapon.type > -1 && player.vileNapalmWeapon.shootTime == 0f && !rideArmorState.inTransition() && hawkBombCount > 0)
 		{
+			hawkBombCount--;
 			character.setVileShootTime(player.vileNapalmWeapon, 2f);
 			punchCooldown = 0.56f;
 			changeSprite("hawk_attack_air_down2", resetFrame: false);
@@ -438,16 +606,27 @@ public class RideArmor : Actor, IDamagable
 		{
 			changeSprite(rideArmorState.defaultSprite, resetFrame: true);
 		}
-		if (character != null && (!Global.level.gameObjects.Contains(character) || !(character.charState is InRideArmor)))
+		if (character != null && !character.isVileMK5 && (character.destroyed || !(character.charState is InRideArmor)))
 		{
 			enterCooldown = 0.5f;
 			character.rideArmor = null;
 			removeCharacter();
 			changeState(new RADeactive(), forceChange: true);
 		}
+		else if (character != null && character.isVileMK5 && (character.destroyed || !character.canLinkMK5()))
+		{
+			enterCooldown = 0.5f;
+			unlinkMK5();
+		}
 		else
 		{
 			rideArmorState.update();
+		}
+		if (character != null && !character.isVileMK5)
+		{
+			Point charPos = character.getCharRideArmorPos();
+			character.xDir = xDir;
+			character.changePos(pos.add(charPos));
 		}
 	}
 
@@ -523,9 +702,9 @@ public class RideArmor : Actor, IDamagable
 
 	public bool canBeEntered()
 	{
-		if (rideArmorState is RADeactive && !rideArmorState.inTransition())
+		if (rideArmorState is RADeactive && !rideArmorState.inTransition() && character == null)
 		{
-			return character == null;
+			return raNum != 5;
 		}
 		return false;
 	}
@@ -533,7 +712,7 @@ public class RideArmor : Actor, IDamagable
 	public override void onCollision(CollideData other)
 	{
 		base.onCollision(other);
-		if (isExploding || enterCooldown > 0f || !canBeEntered() || !(other.collider.actor is Character chr) || !(chr.charState is Fall fallState) || !(MathF.Abs(chr.pos.x - pos.x) < 10f) || !chr.canEnterRideArmor())
+		if (isExploding || enterCooldown > 0f || !canBeEntered() || !(other.otherCollider.actor is Character chr) || !chr.canEnterRideArmor() || !(chr.charState is Fall fallState) || !(MathF.Abs(chr.pos.x - pos.x) < 10f))
 		{
 			return;
 		}
@@ -547,7 +726,7 @@ public class RideArmor : Actor, IDamagable
 				}
 				if (!ownedByLocalPlayer && chr.ownedByLocalPlayer)
 				{
-					fallState.setLimboRACheck(this);
+					fallState.setLimboVehicleCheck(this);
 					return;
 				}
 				if (!ownedByLocalPlayer || !chr.ownedByLocalPlayer)
@@ -559,6 +738,10 @@ public class RideArmor : Actor, IDamagable
 			{
 				return;
 			}
+		}
+		else if (!isNeutral && chr.player != netOwner)
+		{
+			return;
 		}
 		putCharInRideArmor(chr);
 	}
@@ -574,44 +757,57 @@ public class RideArmor : Actor, IDamagable
 		{
 			if (raNum == 0)
 			{
-				proj = new GenericMeleeProj(player.mechPunchWeapon, centerPoint, ProjIds.MechPunch, player);
+				proj = new GenericMeleeProj(new MechPunchWeapon(player), centerPoint, ProjIds.MechPunch, player);
 			}
 			else if (raNum == 1)
 			{
-				proj = new GenericMeleeProj(player.mechKPunchWeapon, centerPoint, ProjIds.MechPunch, player);
+				proj = new GenericMeleeProj(new MechKangarooPunchWeapon(player), centerPoint, ProjIds.MechKangarooPunch, player);
 			}
 			else if (raNum == 4)
 			{
-				proj = new GenericMeleeProj(player.mechGPunchWeapon, centerPoint, ProjIds.MechPunch, player);
+				proj = new GenericMeleeProj(new MechGoliathPunchWeapon(player), centerPoint, ProjIds.MechGoliathPunch, player);
+			}
+			else if (raNum == 5)
+			{
+				proj = new GenericMeleeProj(new MechDevilBearPunchWeapon(player), centerPoint, ProjIds.MechDevilBearPunch, player);
 			}
 		}
 		else if (sprite.name.Contains("charge"))
 		{
 			proj = new GenericMeleeProj(new MechChainChargeWeapon(player), centerPoint, ProjIds.MechChain, player);
 		}
-		else if (hitbox.flag == 3 && (sprite.name.EndsWith("fall") || sprite.name.EndsWith("groundpound") || sprite.name.EndsWith("hover")) && deltaPos.y > 150f * Global.spf && character != null && !character.isInvulnBS.getValue())
+		else if (hitbox.name == "stomp" && deltaPos.y > 150f * Global.spf && character != null && !character.isInvulnBS.getValue())
 		{
+			bool canDamage = deltaPos.y > 150f * Global.spf;
 			float? overrideDamage = (sprite.name.EndsWith("groundpound") ? new float?(4f) : null);
+			if (!canDamage)
+			{
+				overrideDamage = 0f;
+			}
 			ProjIds overrideProjId = (sprite.name.EndsWith("groundpound") ? ProjIds.MechFrogGroundPound : ProjIds.MechStomp);
 			if (raNum == 0)
 			{
-				proj = new GenericMeleeProj(player.mechStompWeapon, centerPoint, ProjIds.MechStomp, player);
+				proj = new GenericMeleeProj(new MechStompWeapon(player), centerPoint, ProjIds.MechStomp, player, (!canDamage) ? new float?(0f) : null);
 			}
 			if (raNum == 1)
 			{
-				proj = new GenericMeleeProj(player.mechKStompWeapon, centerPoint, ProjIds.MechStomp, player);
+				proj = new GenericMeleeProj(new MechKangarooStompWeapon(player), centerPoint, ProjIds.MechStomp, player, (!canDamage) ? new float?(0f) : null);
 			}
 			if (raNum == 2)
 			{
-				proj = new GenericMeleeProj(player.mechHStompWeapon, centerPoint, ProjIds.MechStomp, player);
+				proj = new GenericMeleeProj(new MechHawkStompWeapon(player), centerPoint, ProjIds.MechStomp, player, (!canDamage) ? new float?(0f) : null);
 			}
 			if (raNum == 3)
 			{
-				proj = new GenericMeleeProj(player.mechFStompWeapon, centerPoint, overrideProjId, player, overrideDamage);
+				proj = new GenericMeleeProj(new MechFrogStompWeapon(player), centerPoint, overrideProjId, player, overrideDamage);
 			}
 			if (raNum == 4)
 			{
-				proj = new GenericMeleeProj(player.mechGStompWeapon, centerPoint, ProjIds.MechStomp, player);
+				proj = new GenericMeleeProj(new MechGoliathStompWeapon(player), centerPoint, ProjIds.MechStomp, player, (!canDamage) ? new float?(0f) : null);
+			}
+			if (raNum == 5)
+			{
+				proj = new GenericMeleeProj(new MechDevilBearStompWeapon(player), centerPoint, ProjIds.MechStomp, player, (!canDamage) ? new float?(0f) : null);
 			}
 		}
 		return proj;
@@ -630,22 +826,41 @@ public class RideArmor : Actor, IDamagable
 		}
 	}
 
+	public void linkMK5(Character character)
+	{
+		addCharacter(character);
+		changeState(new RAIdle("ridearmor_activating"), forceChange: true);
+	}
+
+	public void unlinkMK5()
+	{
+		removeCharacter();
+		if (!(rideArmorState is RACalldown))
+		{
+			changeState(new RADeactive(), forceChange: true);
+		}
+	}
+
 	public void addDamageText(string text)
 	{
-		if (character == null)
-		{
-			return;
-		}
 		int xOff = 0;
 		int yOff = 0;
-		for (int i = character.damageTexts.Count - 1; i >= 0; i--)
+		for (int i = damageTexts.Count - 1; i >= 0; i--)
 		{
-			if (character.damageTexts[i].time < 0.1f)
+			if (damageTexts[i].time < 0.1f)
 			{
 				yOff -= 8;
 			}
 		}
-		character.damageTexts.Add(new DamageText(text, 0f, pos, new Point(xOff, yOff), isHeal: false));
+		damageTexts.Add(new DamageText(text, 0f, pos, new Point(xOff, yOff), isHeal: false));
+	}
+
+	public void playHurtAnim()
+	{
+		if (ownedByLocalPlayer)
+		{
+			new Anim(pos.addxy(0f, -25f), "ra_elec", 1, player.getNextActorNetId(), destroyOnEnd: true, sendRpc: true, ownedByLocalPlayer: true, this);
+		}
 	}
 
 	public void applyDamage(Player owner, int? weaponIndex, float damage, int? projId)
@@ -670,16 +885,26 @@ public class RideArmor : Actor, IDamagable
 		{
 			health -= damage;
 		}
+		if (owner != null && weaponIndex.HasValue)
+		{
+			damageHistory.Add(new DamageEvent(owner, weaponIndex.Value, projId, envKillOnly: false, Global.time));
+		}
 		if (health <= 0f)
 		{
 			health = 0f;
 		}
 		if (health <= 0f)
 		{
-			if (character != null && character.vileStartRideArmor == this)
+			if (character != null && !character.isVileMK5 && character.vileStartRideArmor == this)
 			{
 				character.invulnTime = 1f;
 			}
+			int? assisterProjId = null;
+			int? assisterWeaponId = null;
+			Player killer = null;
+			Player assister = null;
+			getKillerAndAssister(player, ref killer, ref assister, ref weaponIndex, ref assisterProjId, ref assisterWeaponId);
+			creditKill(killer, assister, weaponIndex);
 			explode();
 		}
 	}
@@ -712,18 +937,23 @@ public class RideArmor : Actor, IDamagable
 		}
 		int frameCount = Global.sprites[piecesSpriteName].frames.Count;
 		List<Point> shrapnelVels = getShrapnelVels(frameCount);
+		bool hasRaColorShader = colorShader != null;
 		for (int i = 0; i < frameCount; i++)
 		{
 			Actor piece;
 			if (!shrapnel)
 			{
-				piece = new Anim(centerPos.addxy(Helpers.randomRange(-20, 20), Helpers.randomRange(-20, 20)), piecesSpriteName, 1, netOwner.getNextActorNetId(), destroyOnEnd: false, sendRpc: true);
+				Point point = centerPos.addxy(Helpers.randomRange(-20, 20), Helpers.randomRange(-20, 20));
+				string spriteName = piecesSpriteName;
+				ushort? num = netOwner.getNextActorNetId();
+				bool hasRaColorShader2 = hasRaColorShader;
+				piece = new Anim(point, spriteName, 1, num, destroyOnEnd: false, sendRpc: true, ownedByLocalPlayer: true, null, null, null, fadeIn: false, hasRaColorShader2);
 				piece.useGravity = true;
 				piece.vel = new Point(Helpers.randomRange(-300, 300), Helpers.randomRange(-300, 25));
 			}
 			else
 			{
-				piece = new RAShrapnelProj(new VileLaser(VileLaserType.NecroBurst), centerPos, piecesSpriteName, 1, netOwner, netOwner.getNextActorNetId(), rpc: true);
+				piece = new RAShrapnelProj(new VileLaser(VileLaserType.NecroBurst), centerPos, piecesSpriteName, 1, hasRaColorShader, netOwner, netOwner.getNextActorNetId(), rpc: true);
 				piece.vel = shrapnelVels[i];
 			}
 			piece.frameIndex = i;
@@ -758,6 +988,10 @@ public class RideArmor : Actor, IDamagable
 
 	public bool isInvincible(Player attacker, int? projId)
 	{
+		if (raNum == 5)
+		{
+			return true;
+		}
 		return false;
 	}
 
@@ -786,12 +1020,16 @@ public class RideArmor : Actor, IDamagable
 	public override Collider getGlobalCollider()
 	{
 		int yHeight = 50;
-		return new Collider(new Rect(0f, 0f, 26f, yHeight).getPoints(), isTrigger: false, this, isClimbable: false, isStatic: false, 0, new Point(0f, 0f));
+		if (raNum == 5)
+		{
+			yHeight = 60;
+		}
+		return new Collider(new Rect(0f, 0f, 26f, yHeight).getPoints(), isTrigger: false, this, isClimbable: false, isStatic: false, HitboxFlag.Hurtbox, new Point(0f, 0f));
 	}
 
 	public Collider getLowCollider()
 	{
-		return new Collider(new Rect(0f, 0f, 26f, 40f).getPoints(), isTrigger: false, this, isClimbable: false, isStatic: false, 0, new Point(0f, 0f));
+		return new Collider(new Rect(0f, 0f, 26f, 40f).getPoints(), isTrigger: false, this, isClimbable: false, isStatic: false, HitboxFlag.Hurtbox, new Point(0f, 0f));
 	}
 
 	public bool isAttacking()
@@ -934,11 +1172,7 @@ public class RideArmor : Actor, IDamagable
 	{
 		if (raNum == 1)
 		{
-			if (!isNeutral)
-			{
-				return "kangaroo";
-			}
-			return "kangaroo2";
+			return "kangaroo";
 		}
 		if (raNum == 2)
 		{
@@ -952,15 +1186,40 @@ public class RideArmor : Actor, IDamagable
 		{
 			return "goliath";
 		}
+		if (raNum == 5)
+		{
+			return "devilbear";
+		}
 		if (!isNeutral)
 		{
 			return "ridearmor";
 		}
-		if (neutralId % 2 == 0)
+		return "neutralra";
+	}
+
+	public string getRaTypeFriendlyName()
+	{
+		if (raNum == 1)
 		{
-			return "neutralra";
+			return "Kangaroo Armor";
 		}
-		return "neutralra2";
+		if (raNum == 2)
+		{
+			return "Hawk Armor";
+		}
+		if (raNum == 3)
+		{
+			return "Frog Armor";
+		}
+		if (raNum == 4)
+		{
+			return "Goliath Armor";
+		}
+		if (raNum == 5)
+		{
+			return "Devil Bear";
+		}
+		return "Ride Armor";
 	}
 
 	public override void destroySelf(string spriteName = null, string fadeSound = null, bool rpc = false, bool doRpcEvenIfNotOwned = false, bool favorDefenderProjDestroy = false)
@@ -983,11 +1242,40 @@ public class RideArmor : Actor, IDamagable
 			{
 				player.weapons.RemoveAll((Weapon w) => w is MechMenuWeapon);
 			}
-			character.changeState(new Fall(), forceChange: true);
-			character.player.vileBallWeapon.shootTime = 1f;
-			character.changePos(pos.addxy(0f, -10f));
+			if (!character.isVileMK5)
+			{
+				character.changeState(new Fall(), forceChange: true);
+				character.player.vileBallWeapon.shootTime = 1f;
+				character.changePos(pos.addxy(0f, -10f));
+			}
 			removeCharacter();
 		}
 		base.destroySelf(spriteName, fadeSound, rpc, doRpcEvenIfNotOwned);
+	}
+
+	public override List<ShaderWrapper> getShaders()
+	{
+		List<ShaderWrapper> shaders = base.getShaders() ?? new List<ShaderWrapper>();
+		if (colorShader != null)
+		{
+			shaders.Add(colorShader);
+		}
+		return shaders;
+	}
+
+	public void creditKill(Player killer, Player assister, int? weaponIndex)
+	{
+		if (killer != null && killer != player)
+		{
+			killer.awardScrap(2);
+		}
+		if (assister != null && assister != player)
+		{
+			assister.awardScrap(2);
+		}
+		if (ownedByLocalPlayer)
+		{
+			RPC.creditPlayerKillVehicle.sendRpc(killer, assister, this, weaponIndex);
+		}
 	}
 }

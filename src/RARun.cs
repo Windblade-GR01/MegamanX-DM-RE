@@ -2,8 +2,6 @@ namespace MMXOnline;
 
 public class RARun : RideArmorState
 {
-	private float soundTime = 0.23f;
-
 	public RARun()
 		: base("ridearmor_run", "ridearmor_attack_dash", "ridearmor_carry_run")
 	{
@@ -11,6 +9,11 @@ public class RARun : RideArmorState
 
 	public override void update()
 	{
+		if (base.character == null)
+		{
+			rideArmor.changeState(new RAIdle());
+			return;
+		}
 		base.update();
 		Point move = new Point(0f, 0f);
 		if (base.player.input.isHeld("left", base.player))
@@ -25,19 +28,6 @@ public class RARun : RideArmorState
 		}
 		if (move.magnitude > 0f)
 		{
-			soundTime += Global.spf;
-			if (soundTime > 0.45f)
-			{
-				soundTime = 0f;
-				if (Helpers.randomRange(0, 1) == 0)
-				{
-					rideArmor.playSound("rideArmorWalk");
-				}
-				else
-				{
-					rideArmor.playSound("rideArmorWalk2");
-				}
-			}
 			rideArmor.move(move);
 		}
 		else

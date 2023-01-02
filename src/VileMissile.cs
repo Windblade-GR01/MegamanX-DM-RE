@@ -8,7 +8,7 @@ public class VileMissile : Weapon
 
 	public VileMissile(VileMissileType vileMissileType)
 	{
-		index = 104;
+		index = 110;
 		weaponBarBaseIndex = 26;
 		weaponBarIndex = weaponBarBaseIndex;
 		weaponSlotIndex = 42;
@@ -16,11 +16,17 @@ public class VileMissile : Weapon
 		type = (int)vileMissileType;
 		switch (vileMissileType)
 		{
+		case VileMissileType.None:
+			displayName = "None";
+			description = new string[1] { "Do not equip a Missile." };
+			killFeedIndex = 126;
+			break;
 		case VileMissileType.StunShot:
 			rateOfFire = 0.75f;
 			displayName = "Stun Shot";
 			vileAmmo = 8f;
 			description = new string[2] { "Stops enemies in their tracks,", "but deals no damage." };
+			vileWeight = 4;
 			break;
 		case VileMissileType.HumerusCrush:
 			rateOfFire = 0.75f;
@@ -29,6 +35,7 @@ public class VileMissile : Weapon
 			vileAmmo = 8f;
 			description = new string[2] { "This missile shoots straight", "and deals decent damage." };
 			killFeedIndex = 74;
+			vileWeight = 4;
 			break;
 		case VileMissileType.PopcornDemon:
 			rateOfFire = 0.75f;
@@ -37,6 +44,7 @@ public class VileMissile : Weapon
 			vileAmmo = 12f;
 			description = new string[2] { "This missile splits into 3", "and can cause great damage." };
 			killFeedIndex = 76;
+			vileWeight = 6;
 			break;
 		}
 	}

@@ -26,7 +26,7 @@ public class MorphMShootAir : MaverickState
 			}
 			if (maverick.isAnimOver())
 			{
-				maverick.changeState(new MIdle());
+				maverick.changeState(new MFly());
 			}
 		}
 	}

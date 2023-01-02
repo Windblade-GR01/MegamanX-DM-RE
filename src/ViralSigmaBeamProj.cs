@@ -15,7 +15,7 @@ public class ViralSigmaBeamProj : Projectile
 	public ViralSigmaBeamProj(Weapon weapon, Point pos, Player player, ushort netProjId, bool rpc = false)
 		: base(weapon, pos, 1, 0f, 1f, player, "empty", 26, 0.15f, netProjId, player.ownedByLocalPlayer)
 	{
-		projId = 264;
+		projId = 282;
 		destroyOnHit = false;
 		reflectable = false;
 		shouldShieldBlock = false;
@@ -35,21 +35,25 @@ public class ViralSigmaBeamProj : Projectile
 			float beamLength = ((base.owner?.character == null) ? 150f : (base.owner.character.viralSigmaBeamLength * 150f));
 			bottomY = Global.level.raycast(pos.addxy(0f, -10f), pos.addxy(0f, beamLength), new List<Type> { typeof(Wall) })?.hitData?.hitPoint?.y ?? (pos.y + beamLength);
 		}
-		if (globalCollider == null)
+		if (base.globalCollider == null)
 		{
-			List<Point> points = new List<Point>
-			{
-				default(Point),
-				default(Point),
-				default(Point),
-				default(Point)
-			};
-			globalCollider = new Collider(points, isTrigger: true, null, isClimbable: false, isStatic: false, 0, new Point(0f, 0f));
+			base.globalCollider = new Collider(getPoints(), isTrigger: true, null, isClimbable: false, isStatic: false, HitboxFlag.Hitbox, new Point(0f, 0f));
 		}
-		globalCollider._shape.points[0] = pos.addxy(-9f, 0f);
-		globalCollider._shape.points[1] = pos.addxy(8f, 0f);
-		globalCollider._shape.points[2] = pos.addxy(8f, bottomY - pos.y);
-		globalCollider._shape.points[3] = pos.addxy(-9f, bottomY - pos.y);
+		else
+		{
+			changeGlobalCollider(getPoints());
+		}
+	}
+
+	public List<Point> getPoints()
+	{
+		return new List<Point>
+		{
+			pos.addxy(-9f, 0f),
+			pos.addxy(8f, 0f),
+			pos.addxy(8f, bottomY - pos.y),
+			pos.addxy(-9f, bottomY - pos.y)
+		};
 	}
 
 	public override void update()

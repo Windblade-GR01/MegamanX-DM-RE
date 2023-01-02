@@ -111,11 +111,12 @@ public class MagnaCTeleportState : MaverickState
 				{
 					maverick.reverseGravity();
 				}
+				Point prevCamPos = base.player.character.getCamCenterPos();
 				base.player.character.stopCamUpdate = true;
 				maverick.changePos(clone.pos);
 				if (base.player.isTagTeam())
 				{
-					Global.level.snapCamPos(base.player.character.getCamCenterPos());
+					Global.level.snapCamPos(base.player.character.getCamCenterPos(), prevCamPos);
 				}
 				maverick.xDir = clone.xDir;
 			}
@@ -146,8 +147,8 @@ public class MagnaCTeleportState : MaverickState
 		base.onEnter(oldState);
 		clone = new Actor("empty", maverick.pos, null, ownedByLocalPlayer: true, dontAddToLevel: false);
 		Rect rect = new Rect(0f, 0f, maverick.width, maverick.height);
-		clone.spriteToCollider["teleport_out"] = new Collider(rect.getPoints(), isTrigger: false, clone, isClimbable: false, isStatic: false, 0, new Point(0f, 0f));
-		clone.spriteToCollider["notail_teleport_out"] = new Collider(rect.getPoints(), isTrigger: false, clone, isClimbable: false, isStatic: false, 0, new Point(0f, 0f));
+		clone.spriteToCollider["teleport_out"] = new Collider(rect.getPoints(), isTrigger: false, clone, isClimbable: false, isStatic: false, HitboxFlag.Hitbox, new Point(0f, 0f));
+		clone.spriteToCollider["notail_teleport_out"] = new Collider(rect.getPoints(), isTrigger: false, clone, isClimbable: false, isStatic: false, HitboxFlag.Hitbox, new Point(0f, 0f));
 		clone.changeSprite((maverick as MagnaCentipede).noTail ? "magnac_notail_teleport_out" : "magnac_teleport_out", resetFrame: false);
 		clone.frameSpeed = 0f;
 		clone.alpha = 0.5f;

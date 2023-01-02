@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 
 namespace MMXOnline;
@@ -284,21 +285,22 @@ public class Mechaniloid : Actor, IDamagable
 		}
 	}
 
-	public override List<Projectile> getGlobalProjs(List<int> currentProjIds)
+	public override Dictionary<int, Func<Projectile>> getGlobalProjs()
 	{
-		List<Projectile> retProjs = new List<Projectile>();
+		Dictionary<int, Func<Projectile>> retProjs = new Dictionary<int, Func<Projectile>>();
 		if (base.collider == null || weapon == null)
 		{
 			return retProjs;
 		}
-		if (!currentProjIds.Contains((int)weapon.projId))
+		retProjs[(int)weapon.projId] = delegate
 		{
-			Point centerPoint = base.collider.shape.getRect().center();
-			Projectile proj = new GenericMeleeProj(weapon, centerPoint, weapon.projId, netOwner);
-			proj.globalCollider = base.collider.clone();
-			proj.netcodeOverride = NetcodeModel.FavorDefender;
-			retProjs.Add(proj);
-		}
+			Point point = base.collider.shape.getRect().center();
+			return new GenericMeleeProj(weapon, point, weapon.projId, netOwner)
+			{
+				globalCollider = base.collider.clone(),
+				netcodeOverride = NetcodeModel.FavorDefender
+			};
+		};
 		return retProjs;
 	}
 
@@ -386,9 +388,9 @@ public class Mechaniloid : Actor, IDamagable
 	public override void onCollision(CollideData other)
 	{
 		base.onCollision(other);
-		if (ownedByLocalPlayer && other.gameObject is KillZone)
+		if (ownedByLocalPlayer && other.gameObject is KillZone killZone)
 		{
-			applyDamage(null, null, 2000f, null);
+			killZone.applyDamage(this);
 		}
 	}
 }

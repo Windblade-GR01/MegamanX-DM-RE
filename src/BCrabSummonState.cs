@@ -2,8 +2,6 @@ namespace MMXOnline;
 
 public class BCrabSummonState : MaverickState
 {
-	private bool once;
-
 	public BCrabSummonState()
 		: base("summon", "")
 	{

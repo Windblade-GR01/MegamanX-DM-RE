@@ -2,8 +2,6 @@ namespace MMXOnline;
 
 public class SparkMFrozenState : MaverickState
 {
-	private bool once;
-
 	public SparkMFrozenState()
 		: base("freeze")
 	{

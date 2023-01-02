@@ -4,8 +4,6 @@ public class ViralSigmaShoot : CharState
 {
 	private int xDir;
 
-	private bool once;
-
 	private ViralSigmaShootProj proj;
 
 	public ViralSigmaShoot(float xDir)

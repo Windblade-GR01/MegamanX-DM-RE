@@ -11,7 +11,7 @@ public class WheelGSpinWheelProj : Projectile
 	public WheelGSpinWheelProj(Weapon weapon, Point pos, int xDir, Player player, ushort netProjId, bool rpc = false)
 		: base(weapon, pos, xDir, 250f, 1f, player, "wheelg_proj_wheel", 26, 0.2f, netProjId, player.ownedByLocalPlayer)
 	{
-		projId = 277;
+		projId = 295;
 		maxTime = 2f;
 		destroyOnHit = false;
 		vel = new Point(xDir * 200, -200f);

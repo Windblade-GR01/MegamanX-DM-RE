@@ -17,7 +17,7 @@ public class RPCVoteKickStart : RPC
 		Player player = Global.level.getPlayerByName(rpcKickPlayerObj.playerName);
 		if (player != null)
 		{
-			VoteKick.sync(player, rpcKickPlayerObj.banTimeMinutes, rpcKickPlayerObj.banReason);
+			VoteKick.sync(player, rpcKickPlayerObj.type, rpcKickPlayerObj.banTimeMinutes, rpcKickPlayerObj.banReason);
 		}
 	}
 }

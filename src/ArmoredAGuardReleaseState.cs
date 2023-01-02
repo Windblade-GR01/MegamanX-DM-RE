@@ -2,8 +2,6 @@ namespace MMXOnline;
 
 public class ArmoredAGuardReleaseState : MaverickState
 {
-	private bool once;
-
 	private float damage;
 
 	public ArmoredAGuardReleaseState(float damage)

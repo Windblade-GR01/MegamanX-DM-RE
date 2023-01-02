@@ -14,15 +14,17 @@ public class NavMeshNeighbor
 
 	public int platformJumpDir;
 
+	public int platformJumpDirDist;
+
 	public bool dropFromLadder;
 
 	public string includeJumpZones;
 
-	public int movingPlatform;
-
 	public bool isDestNodeInAir;
 
 	public bool dash;
+
+	public float movingPlatXDist;
 
 	public NavMeshNeighbor(NavMeshNode baseNode, NavMeshNode neighborNode, dynamic neighborJson)
 	{
@@ -31,10 +33,11 @@ public class NavMeshNeighbor
 		ladderDir = Helpers.convertDynamicToDir(neighborJson.ladderDir);
 		wallDir = Helpers.convertDynamicToDir(neighborJson.wallDir);
 		platformJumpDir = Helpers.convertDynamicToDir(neighborJson.platformJumpDir);
+		platformJumpDirDist = neighborJson.platformJumpDirDist ?? ((object)30);
 		dropFromLadder = neighborJson.dropFromLadder ?? ((object)false);
 		includeJumpZones = neighborJson.includeJumpZones ?? null;
-		movingPlatform = neighborJson.movingPlatform ?? ((object)0);
 		isDestNodeInAir = neighborJson.isDestNodeInAir ?? ((object)false);
+		movingPlatXDist = neighborJson.movingPlatXDist ?? ((object)60);
 		dash = neighborJson.dash ?? ((object)false);
 	}
 
@@ -66,9 +69,9 @@ public class NavMeshNeighbor
 		{
 			return phases;
 		}
-		if (movingPlatform != 0)
+		if (baseNode.isMovingPlatform || neighborNode.isMovingPlatform)
 		{
-			phases.Add(new JumpToMovingPlatformNTP(findPlayer, movingPlatform));
+			phases.Add(new JumpToMovingPlatformNTP(findPlayer, movingPlatXDist));
 		}
 		else if (ladderDir != 0)
 		{
@@ -81,7 +84,7 @@ public class NavMeshNeighbor
 		}
 		else if (platformJumpDir != 0)
 		{
-			phases.Add(new JumpToPlatformNTP(findPlayer, platformJumpDir));
+			phases.Add(new JumpToPlatformNTP(findPlayer, platformJumpDir, platformJumpDirDist));
 		}
 		else if (dropFromLadder)
 		{

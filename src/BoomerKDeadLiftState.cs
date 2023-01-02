@@ -2,7 +2,7 @@ namespace MMXOnline;
 
 public class BoomerKDeadLiftState : MaverickState
 {
-	public Character grabbedChar;
+	private Character grabbedChar;
 
 	private float timeWaiting;
 
@@ -38,5 +38,15 @@ public class BoomerKDeadLiftState : MaverickState
 		{
 			maverick.changeState(new MIdle());
 		}
+	}
+
+	public override bool trySetGrabVictim(Character grabbed)
+	{
+		if (grabbedChar == null)
+		{
+			grabbedChar = grabbed;
+			return true;
+		}
+		return false;
 	}
 }

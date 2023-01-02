@@ -6,7 +6,7 @@ public class MechGoliathStompWeapon : Weapon
 	{
 		damager = new Damager(player, 3f, 26, 0.75f);
 		ammo = 0f;
-		index = 95;
+		index = 100;
 		killFeedIndex = 60;
 	}
 }

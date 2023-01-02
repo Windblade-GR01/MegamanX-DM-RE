@@ -4,16 +4,17 @@ namespace MMXOnline;
 
 public class VileRevive : CharState
 {
-	private bool once;
-
 	public float radius = 200f;
 
 	private Anim drDopplerAnim;
 
-	public VileRevive()
-		: base("revive")
+	private bool isMK5;
+
+	public VileRevive(bool isMK5)
+		: base(isMK5 ? "revive_to5" : "revive")
 	{
 		invincible = true;
+		this.isMK5 = isMK5;
 	}
 
 	public override void update()
@@ -49,14 +50,26 @@ public class VileRevive : CharState
 		{
 			if (character.isAnimOver())
 			{
-				character.isVileMK2 = true;
+				setFlags();
 				character.changeState(new Fall(), forceChange: true);
 			}
 		}
-		else if (character.sprite?.name != "vile_revive" && radius <= 0f)
+		else if (character?.sprite?.name != null && !character.sprite.name.EndsWith("_revive") && !character.sprite.name.EndsWith("_revive_to5") && radius <= 0f)
 		{
-			character.isVileMK2 = true;
+			setFlags();
 			character.changeState(new Fall(), forceChange: true);
+		}
+	}
+
+	public void setFlags()
+	{
+		if (!isMK5)
+		{
+			character.vileForm = 1;
+		}
+		else
+		{
+			character.vileForm = 2;
 		}
 	}
 
@@ -65,16 +78,23 @@ public class VileRevive : CharState
 		base.onEnter(oldState);
 		character.playSound("revive");
 		character.addMusicSource("drdoppler", character.getCenterPos(), moveWithActor: false);
-		drDopplerAnim = new Anim(character.pos.addxy(30 * character.xDir, -15f), "drdoppler", -character.xDir, null, destroyOnEnd: false);
-		drDopplerAnim.fadeIn = true;
-		drDopplerAnim.blink = true;
+		if (!isMK5)
+		{
+			drDopplerAnim = new Anim(character.pos.addxy(30 * character.xDir, -15f), "drdoppler", -character.xDir, null, destroyOnEnd: false);
+			drDopplerAnim.fadeIn = true;
+			drDopplerAnim.blink = true;
+		}
+		else if (character.vileStartRideArmor != null)
+		{
+			character.vileStartRideArmor.ownedByMK5 = true;
+		}
 	}
 
 	public override void onExit(CharState newState)
 	{
 		base.onExit(newState);
 		character.useGravity = true;
-		character.isVileMK2 = true;
+		setFlags();
 		character.removeRenderEffect(RenderEffectType.Flash);
 		Global.level.delayedActions.Add(new DelayedAction(delegate
 		{

@@ -5,7 +5,7 @@ public class WireSpongeWeapon : MaverickWeapon
 	public WireSpongeWeapon(Player player)
 		: base(player)
 	{
-		index = 45;
+		index = 47;
 		weaponSlotIndex = 75;
 		displayName = "Wire Sponge";
 	}

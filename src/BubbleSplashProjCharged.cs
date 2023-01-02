@@ -26,7 +26,7 @@ public class BubbleSplashProjCharged : Projectile
 		initTime = time;
 		base.time = time;
 		sprite.wrapMode = "loop";
-		projId = 29;
+		projId = 30;
 		if (rpc)
 		{
 			rpcCreate(pos, player, netProjId, xDir);

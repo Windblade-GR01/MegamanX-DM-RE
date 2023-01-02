@@ -10,7 +10,7 @@ public class Vulcan : Weapon
 
 	public Vulcan(VulcanType vulcanType)
 	{
-		index = 106;
+		index = 112;
 		weaponBarBaseIndex = 26;
 		weaponBarIndex = weaponBarBaseIndex;
 		killFeedIndex = 62;
@@ -18,6 +18,11 @@ public class Vulcan : Weapon
 		type = (int)vulcanType;
 		switch (vulcanType)
 		{
+		case VulcanType.None:
+			displayName = "None";
+			description = new string[1] { "Do not equip a Vulcan." };
+			killFeedIndex = 126;
+			break;
 		case VulcanType.CherryBlast:
 			rateOfFire = 0.1f;
 			displayName = "Cherry Blast";
@@ -25,6 +30,7 @@ public class Vulcan : Weapon
 			muzzleSprite = "vulcan_muzzle";
 			projSprite = "vulcan_proj";
 			description = new string[2] { "With a range of approximately 20 feet,", "this vulcan is easy to use." };
+			vileWeight = 2;
 			break;
 		case VulcanType.DistanceNeedler:
 			rateOfFire = 0.25f;
@@ -35,6 +41,7 @@ public class Vulcan : Weapon
 			killFeedIndex = 88;
 			weaponSlotIndex = 59;
 			description = new string[2] { "This vulcan has good range and speed,", "but cannot fire rapidly." };
+			vileWeight = 4;
 			break;
 		case VulcanType.BuckshotDance:
 			rateOfFire = 0.1f;
@@ -45,6 +52,7 @@ public class Vulcan : Weapon
 			killFeedIndex = 89;
 			weaponSlotIndex = 60;
 			description = new string[2] { "The scattering power of this vulcan", "results in less than perfect aiming." };
+			vileWeight = 8;
 			break;
 		}
 	}

@@ -29,7 +29,11 @@ public class SigmaWeaponCursor
 
 	public void cycleLeft()
 	{
-		if (index >= 9 && index <= 17)
+		if (index < 9)
+		{
+			index = 18;
+		}
+		else if (index >= 9 && index <= 17)
 		{
 			index = 0;
 		}
@@ -47,7 +51,11 @@ public class SigmaWeaponCursor
 		}
 		else if (index >= 9 && index <= 17)
 		{
-			index = 9;
+			index = 18;
+		}
+		else if (index > 17)
+		{
+			index = 0;
 		}
 	}
 }

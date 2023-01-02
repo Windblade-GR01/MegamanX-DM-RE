@@ -5,7 +5,7 @@ public class SpinWheelProjChargedStart : Projectile
 	public SpinWheelProjChargedStart(Weapon weapon, Point pos, int xDir, Player player, ushort netProjId, bool rpc = false)
 		: base(weapon, pos, xDir, 0f, 4f, player, "spinwheel_charged_start", 26, 0.5f, netProjId, player.ownedByLocalPlayer)
 	{
-		projId = 34;
+		projId = 35;
 		if (rpc)
 		{
 			rpcCreate(pos, player, netProjId, xDir);

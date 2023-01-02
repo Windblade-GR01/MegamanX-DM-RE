@@ -2,8 +2,6 @@ namespace MMXOnline;
 
 public class StormEEggState : MaverickState
 {
-	private bool once;
-
 	private bool isGrounded;
 
 	public StormEEggState(bool isGrounded)
@@ -40,7 +38,7 @@ public class StormEEggState : MaverickState
 			}
 			if (maverick.isAnimOver())
 			{
-				maverick.changeState(isGrounded ? ((MaverickState)new MIdle()) : ((MaverickState)new MFall()));
+				maverick.changeState(isGrounded ? ((MaverickState)new MIdle()) : ((MaverickState)new MFly()));
 			}
 		}
 	}
