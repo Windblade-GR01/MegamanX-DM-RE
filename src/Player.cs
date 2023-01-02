@@ -12,12 +12,17 @@ public class Player
 	public ShaderWrapper xPaletteShader;
 	public ShaderWrapper[] xPaletteShaderSub;
 	public ShaderWrapper zeroPaletteShader;
+	public ShaderWrapper nightmareZeroShader;
 	public ShaderWrapper axlPaletteShader;
 	public ShaderWrapper viralSigmaShader;
+	public ShaderWrapper sigmaShieldShader;
 	public ShaderWrapper acidShader;
 	public ShaderWrapper oilShader;
 	public ShaderWrapper igShader;
+	public ShaderWrapper infectedShader;
 	public ShaderWrapper frozenCastleShader;
+	public ShaderWrapper vaccineShader;
+	public ShaderWrapper darkHoldShader;
 	public ShaderWrapper possessedShader;
 	// From "actor" class.
 	public ShaderWrapper invisibleShader;
@@ -37,13 +42,19 @@ public class Player
 		};
 		// Other shaders.
 		zeroPaletteShader = Helpers.cloneShaderSafe("hyperzero");
+		nightmareZeroShader = Helpers.cloneShaderSafe("paletteNightmareZero");
 		axlPaletteShader = Helpers.cloneShaderSafe("hyperaxl");
 		viralSigmaShader = Helpers.cloneShaderSafe("viralsigma");
+		sigmaShieldShader = Helpers.cloneShaderSafe("paletteSigma3Shield");
+
 		acidShader = Helpers.cloneShaderSafe("acid");
 		oilShader = Helpers.cloneShaderSafe("oil");
 		igShader = Helpers.cloneShaderSafe("igIce");
+		infectedShader = Helpers.cloneShaderSafe("infected");
 		frozenCastleShader = Helpers.cloneShaderSafe("frozenCastle");
 		possessedShader = Helpers.cloneShaderSafe("possessed");
+		vaccineShader = Helpers.cloneShaderSafe("vaccine");
+		darkHoldShader = Helpers.cloneShaderSafe("darkhold");
 
 		// Shaders outside character classs
 		invisibleShader = Helpers.cloneShaderSafe("invisible");

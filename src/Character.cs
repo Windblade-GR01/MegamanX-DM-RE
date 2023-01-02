@@ -1017,7 +1017,7 @@ public class Character : Actor, IDamagable
 			palette?.SetUniform("paletteTexture", Global.textures["hyperZeroPalette"]);
 			if (isNightmareZeroBS.getValue())
 			{
-				palette = nightmareZeroShader;
+				palette = player.nightmareZeroShader;
 			}
 		}
 		else if (player.isAxl)
@@ -1049,7 +1049,7 @@ public class Character : Actor, IDamagable
 		}
 		else if (player.isSigma3() && Global.isOnFrameCycle(8))
 		{
-			palette = sigmaShieldShader;
+			palette = player.sigmaShieldShader;
 		}
 		if (palette != null)
 		{
@@ -1061,19 +1061,19 @@ public class Character : Actor, IDamagable
 			player.possessedShader?.SetUniform("paletteTexture", Global.textures["palettePossessed"]);
 			shaders.Add(player.possessedShader);
 		}
-		if (isDarkHoldBS.getValue() && darkHoldShader != null && !Global.level.darkHoldProjs.Any((DarkHoldProj dhp) => dhp.screenShader != null && dhp.inRange(this)))
+		if (isDarkHoldBS.getValue() && player.darkHoldShader != null && !Global.level.darkHoldProjs.Any((DarkHoldProj dhp) => dhp.screenShader != null && dhp.inRange(this)))
 		{
-			shaders.Add(darkHoldShader);
+			shaders.Add(player.darkHoldShader);
 		}
-		if (darkHoldShader != null)
+		if (player.darkHoldShader != null)
 		{
 			DarkHoldProj myDarkHold = Global.level.darkHoldProjs.FirstOrDefault((DarkHoldProj dhp) => dhp.owner == player);
 			if (myDarkHold != null && myDarkHold.inRange(this))
 			{
-				shaders.Add(darkHoldShader);
+				shaders.Add(player.darkHoldShader);
 			}
 		}
-		if (acidTime > 0f && acidShader != null)
+		if (acidTime > 0f && player.acidShader != null)
 		{
 			player.acidShader?.SetUniform("acidFactor", 0.25f + acidTime / 8f * 0.75f);
 			shaders.Add(player.acidShader);
@@ -1083,20 +1083,20 @@ public class Character : Actor, IDamagable
 			player.oilShader?.SetUniform("oilFactor", 0.25f + oilTime / 8f * 0.75f);
 			shaders.Add(player.oilShader);
 		}
-		if (vaccineTime > 0f && vaccineShader != null)
+		if (vaccineTime > 0f && player.vaccineShader != null)
 		{
-			vaccineShader?.SetUniform("vaccineFactor", vaccineTime / 8f);
-			shaders.Add(vaccineShader);
+			player.vaccineShader?.SetUniform("vaccineFactor", vaccineTime / 8f);
+			shaders.Add(player.vaccineShader);
 		}
-		if (igFreezeProgress > 0f && !sprite.name.Contains("frozen") && igShader != null)
+		if (igFreezeProgress > 0f && !sprite.name.Contains("frozen") && player.igShader != null)
 		{
 			player.igShader?.SetUniform("igFreezeProgress", igFreezeProgress / 4f);
 			shaders.Add(player.igShader);
 		}
-		if (infectedTime > 0f && infectedShader != null)
+		if (infectedTime > 0f && player.infectedShader != null)
 		{
-			infectedShader?.SetUniform("infectedFactor", infectedTime / 8f);
-			shaders.Add(infectedShader);
+			player.infectedShader?.SetUniform("infectedFactor", infectedTime / 8f);
+			shaders.Add(player.infectedShader);
 		}
 		else if (player.isVile && isFrozenCastleActiveBS.getValue())
 		{
@@ -3368,7 +3368,7 @@ public class Character : Actor, IDamagable
 				Global.sprites["hud_killfeed_weapon"].draw(125, pos.x, pos.y - 6f + currentLabelY, 1, 1, null, 1f, 1f, 1f, 1000000L);
 				deductLabelY(9f);
 			}
-			else if (player.isZero && isNightmareZeroBS.getValue() && nightmareZeroShader == null)
+			else if (player.isZero && isNightmareZeroBS.getValue() && player.nightmareZeroShader == null)
 			{
 				Global.sprites["hud_killfeed_weapon"].draw(174, pos.x, pos.y - 6f + currentLabelY, 1, 1, null, 1f, 1f, 1f, 1000000L);
 				deductLabelY(9f);
@@ -6601,12 +6601,12 @@ public class Character : Actor, IDamagable
 				playSound("heal", forcePlay: true);
 			}
 		}
-		if (
-			player.maverick1v1.HasValue && player.readyTextOver
+		if (player.maverick1v1.HasValue && player.readyTextOver
 			&& !player.maverick1v1Spawned && player.respawnTime <= 0f
 			&& player.weapons.Count > 0
 		) {
-			if (player.weapons[0] as MaverickWeapon mw && mw != null) {
+			var mw = player.weapons[0] as MaverickWeapon;
+			if (mw != null) {
 				player.maverick1v1Spawned = true;
 				mw.summon(player, pos.addxy(0f, -112f), pos, xDir);
 				mw.maverick.health = mw.lastHealth;
