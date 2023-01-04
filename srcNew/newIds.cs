@@ -1,10 +1,11 @@
 namespace MMXOnline;
 
-public enum ArmorID {
+public enum ArmorId {
 	None = 0,
 	Ligth = 1,
 	Giga = 2,
-	Max = 3
+	Max = 3,
+	Xtreme = 14
 }
 
 public enum ArmorP {
@@ -12,4 +13,41 @@ public enum ArmorP {
 	Body = 1,
 	Helm = 2,
 	Arm = 3,
+}
+
+public class ArmorParts {
+	public static string[] name = {
+		"Leg",
+		"Body",
+		"Helm",
+		"Arm"
+	};
+}
+
+public enum NewWeaponIds {
+	MegaCrush = 200,
+	EnemyTracer,
+	Gadoken,
+	VileCore,
+	VileRideCore,
+	vileSharpnel = 248
+}
+
+public enum NewProjIds {
+	vileSharpnel = 1000,
+	SelfDmg = 1100,
+	MegaCrush,
+	MegaCrushOverclock,
+	EnemyTracer,
+	EnemyTracerOverclock,
+	Gadoken,
+	GadokenOverclock,
+	Koryuken,
+	BusterXtr2,
+	X3Saber,
+	ZSaberSpin,
+	RideStomp,
+	GatorStomp,
+	SnowRiderProj,
+	HeadGunnerMissile,
 }
