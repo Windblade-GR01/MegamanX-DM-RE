@@ -1,6 +1,6 @@
 namespace MMXOnline;
 
-public class GravityWellProj : Projectile
+public class GravityWellProj : Projectile, IDamagable
 {
 	public int state;
 
@@ -21,9 +21,9 @@ public class GravityWellProj : Projectile
 	public GravityWellProj(Weapon weapon, Point pos, int xDir, Player player, ushort netProjId, bool rpc = false)
 		: base(weapon, pos, xDir, 0f, 2f, player, "gravitywell_start", 0, 0.5f, netProjId, player.ownedByLocalPlayer)
 	{
-		maxActiveTime = 1f;
-		maxTime = maxActiveTime + 4f;
-		projId = 65;
+		maxActiveTime = 1f; // 2
+		maxTime = maxActiveTime + 5f;
+		projId = 66;
 		shouldShieldBlock = false;
 		destroyOnHit = false;
 		velX = 300 * xDir;
@@ -183,7 +183,7 @@ public class GravityWellProj : Projectile
 
 	public void applyDamage(Player owner, int? weaponIndex, float damage, int? projId)
 	{
-		if (projId == 61 || projId == 63)
+		if (projId == 62 || projId == 64)
 		{
 			damage *= 2f;
 		}

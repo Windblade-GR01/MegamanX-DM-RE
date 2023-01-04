@@ -6,17 +6,25 @@ public class Napalm : Weapon
 
 	public Napalm(NapalmType napalmType)
 	{
-		index = 111;
+		index = 117;
 		weaponBarBaseIndex = 0;
 		weaponBarIndex = weaponBarBaseIndex;
 		killFeedIndex = 30;
 		type = (int)napalmType;
-		if (napalmType == NapalmType.RumblingBang)
+		switch (napalmType)
 		{
+		case NapalmType.None:
+			displayName = "None";
+			description = new string[1] { "Do not equip a Napalm." };
+			killFeedIndex = 126;
+			break;
+		case NapalmType.RumblingBang:
 			displayName = "Rumbling Bang";
 			vileAmmoUsage = 8f;
 			rateOfFire = 2f;
 			description = new string[2] { "This napalm sports a wide horizontal", "range but cannot attack upward." };
+			vileWeight = 2;
+			break;
 		}
 		if (napalmType == NapalmType.FireGrenade)
 		{
@@ -25,6 +33,7 @@ public class Napalm : Weapon
 			rateOfFire = 4f;
 			description = new string[2] { "This napalm travels along the", "ground, laying a path of fire." };
 			killFeedIndex = 54;
+			vileWeight = 4;
 		}
 		if (napalmType == NapalmType.SplashHit)
 		{
@@ -33,6 +42,7 @@ public class Napalm : Weapon
 			rateOfFire = 3f;
 			description = new string[2] { "This napalm can attack foes above,", "but has a narrow horizontal range." };
 			killFeedIndex = 79;
+			vileWeight = 6;
 		}
 	}
 

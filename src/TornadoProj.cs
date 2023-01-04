@@ -21,7 +21,7 @@ public class TornadoProj : Projectile
 	public TornadoProj(Weapon weapon, Point pos, int xDir, bool isStormE, Player player, ushort netProjId, bool sendRpc = false)
 		: base(weapon, pos, xDir, 400f, 1f, player, "tornado_mid", 0, 0.25f, netProjId, player.ownedByLocalPlayer)
 	{
-		projId = (isStormE ? 244 : 17);
+		projId = (isStormE ? 262 : 18);
 		if (isStormE)
 		{
 			blowModifier = 1f;
@@ -72,7 +72,7 @@ public class TornadoProj : Projectile
 		int spriteEndLen = 14;
 		float botX = length * (float)spriteMidLen + (float)spriteEndLen;
 		int botY = 32;
-		globalCollider = new Collider(new Rect(topX, topY, botX, botY).getPoints(), isTrigger: true, this, isClimbable: false, isStatic: false, 0, new Point(0f, 0f));
+		base.globalCollider = new Collider(new Rect(topX, topY, botX, botY).getPoints(), isTrigger: true, this, isClimbable: false, isStatic: false, HitboxFlag.Hitbox, new Point(0f, 0f));
 		tornadoTime += Global.spf;
 		if (tornadoTime > 0.2f)
 		{

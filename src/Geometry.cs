@@ -9,12 +9,10 @@ public class Geometry : GameObject
 
 	public Collider collider { get; set; }
 
-	public Collider triggerCollider => collider;
-
 	public Geometry(string name, List<Point> points)
 	{
 		this.name = name;
-		collider = new Collider(points, isTrigger: false, null, isClimbable: true, isStatic: true, 0, new Point(0f, 0f));
+		collider = new Collider(points, isTrigger: false, null, isClimbable: true, isStatic: true, HitboxFlag.Hitbox, new Point(0f, 0f));
 	}
 
 	public virtual void preUpdate()
@@ -51,5 +49,19 @@ public class Geometry : GameObject
 
 	public void postUpdate()
 	{
+	}
+
+	public List<Collider> getAllColliders()
+	{
+		if (collider != null)
+		{
+			return new List<Collider> { collider };
+		}
+		return new List<Collider>();
+	}
+
+	public Shape? getAllCollidersShape()
+	{
+		return collider?.shape;
 	}
 }

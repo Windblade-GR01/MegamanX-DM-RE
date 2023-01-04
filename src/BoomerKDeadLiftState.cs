@@ -2,7 +2,7 @@ namespace MMXOnline;
 
 public class BoomerKDeadLiftState : MaverickState
 {
-	public Character grabbedChar;
+	private Character grabbedChar;
 
 	private float timeWaiting;
 
@@ -51,5 +51,14 @@ public class BoomerKDeadLiftState : MaverickState
 				mvrkCooldown.cooldown = mvrkCooldown.maxCooldown;
 			}
 		}
+	}
+	public override bool trySetGrabVictim(Character grabbed)
+	{
+		if (grabbedChar == null)
+		{
+			grabbedChar = grabbed;
+			return true;
+		}
+		return false;
 	}
 }

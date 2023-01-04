@@ -1,5 +1,6 @@
 using System;
 using System.Globalization;
+using System.Threading.Tasks;
 using Newtonsoft.Json;
 using SFML.Graphics;
 
@@ -21,6 +22,10 @@ public class PreJoinOrHostMenu : IMainMenu
 
 	public const float startX = 120f;
 
+	public int state;
+
+	public float state1Time;
+
 	public PreJoinOrHostMenu(MainMenu prevMenu, bool isJoin)
 	{
 		this.prevMenu = prevMenu;
@@ -31,39 +36,62 @@ public class PreJoinOrHostMenu : IMainMenu
 
 	public void update()
 	{
-		Helpers.menuUpDown(ref selectY, 0, 1);
-		if (Global.input.isPressedMenu("menuselectprimary"))
+		if (state == 0)
 		{
-			if (selectY == 0)
+			Helpers.menuUpDown(ref selectY, 0, 1);
+			if (Global.input.isPressedMenu("menuselectprimary"))
 			{
-				IMainMenu nextMenu2 = null;
-				nextMenu2 = ((!isJoin) ? ((IMainMenu)new HostMenu(prevMenu, null, isOffline: false, isLAN: false)) : ((IMainMenu)new JoinMenu(isLAN: false)));
-				if (canPlayOnline(out var warningMessage))
+				if (selectY == 0)
 				{
-					if (!Options.main.cheatWarningShown)
-					{
-						showCheatWarning(nextMenu2);
-					}
-					else if (warningMessage != null)
-					{
-						Menu.change(new ErrorMenu(warningMessage, nextMenu2));
-					}
-					else
-					{
-						Menu.change(nextMenu2);
-					}
+					state = 1;
+					return;
 				}
+				IMainMenu nextMenu2 = null;
+				nextMenu2 = ((!isJoin) ? ((IMainMenu)new HostMenu(prevMenu, null, isOffline: false, isLAN: true)) : ((IMainMenu)new JoinMenu(isLAN: true)));
+				Menu.change(nextMenu2);
 			}
-			else
+			else if (Global.input.isPressedMenu("menuback"))
 			{
-				IMainMenu nextMenu = null;
-				nextMenu = ((!isJoin) ? ((IMainMenu)new HostMenu(prevMenu, null, isOffline: false, isLAN: true)) : ((IMainMenu)new JoinMenu(isLAN: true)));
-				Menu.change(nextMenu);
+				Menu.change(prevMenu);
 			}
 		}
-		else if (Global.input.isPressedMenu("menuback"))
+		else
 		{
-			Menu.change(prevMenu);
+			if (state != 1)
+			{
+				return;
+			}
+			Task mainStartupNetworkTask = Global.mainStartupNetworkTask;
+			if (mainStartupNetworkTask == null || !mainStartupNetworkTask.IsCompleted)
+			{
+				state1Time += Global.spf;
+				if (state1Time > 5f)
+				{
+					state1Time = 0f;
+					state = 0;
+					Menu.change(new ErrorMenu("Could not load server data. Try again later.", this));
+				}
+				return;
+			}
+			state1Time = 0f;
+			state = 0;
+			IMainMenu nextMenu = null;
+			nextMenu = ((!isJoin) ? ((IMainMenu)new HostMenu(prevMenu, null, isOffline: false, isLAN: false)) : ((IMainMenu)new JoinMenu(isLAN: false)));
+			if (canPlayOnline(out var warningMessage))
+			{
+				if (!Options.main.cheatWarningShown)
+				{
+					showCheatWarning(nextMenu);
+				}
+				else if (warningMessage != null)
+				{
+					Menu.change(new ErrorMenu(warningMessage, nextMenu));
+				}
+				else
+				{
+					Menu.change(nextMenu);
+				}
+			}
 		}
 	}
 
@@ -123,7 +151,8 @@ public class PreJoinOrHostMenu : IMainMenu
 		warningMessage = null;
 		if (Global.serverVersion == decimal.MaxValue)
 		{
-			Global.fetchServerVersion();
+			Menu.change(new ErrorMenu(new string[2] { "Could not fetch server version.", "Close and re-open game to try again." }, new MainMenu()));
+			return false;
 		}
 		if (Global.version < Global.serverVersion)
 		{
@@ -212,12 +241,22 @@ public class PreJoinOrHostMenu : IMainMenu
 		DrawWrappers.DrawTextureHUD(Global.textures["menubackground"], 0f, 0f);
 		Global.sprites["cursor"].drawToHUD(0, 110f, 73 + selectY * 15);
 		Helpers.drawTextStd(TCat.Title, "SELECT OPTION", 149f, 20f, Alignment.Center, outline: true, 40u);
-		float y = optionPos1.y;
-		bool selected = selectY == 0;
-		Helpers.drawTextStd(TCat.Option, "INTERNET", 120f, y, Alignment.Left, outline: true, 24u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected);
-		float y2 = optionPos2.y;
+		bool selected;
+		if (state == 0)
+		{
+			float y = optionPos1.y;
+			selected = selectY == 0;
+			Helpers.drawTextStd(TCat.Option, "INTERNET", 120f, y, Alignment.Left, outline: true, 24u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected);
+		}
+		else
+		{
+			float y2 = optionPos1.y;
+			selected = selectY == 0;
+			Helpers.drawTextStd(TCat.Option, "LOADING...", 120f, y2, Alignment.Left, outline: true, 24u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected);
+		}
+		float y3 = optionPos2.y;
 		selected = selectY == 1;
-		Helpers.drawTextStd(TCat.Option, "LAN", 120f, y2, Alignment.Left, outline: true, 24u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected);
+		Helpers.drawTextStd(TCat.Option, "LAN", 120f, y3, Alignment.Left, outline: true, 24u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected);
 		Helpers.drawTextStd(TCat.BotHelp, "[X]: Choose, [Z]: Back", Global.halfScreenW, 200f, Alignment.Center, outline: true, 24u);
 	}
 }

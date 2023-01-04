@@ -19,7 +19,7 @@ public class BlackArrowProj : Projectile
 		vel.x = bulletDir.x * speed;
 		vel.y = bulletDir.y * speed;
 		this.type = type;
-		projId = 192;
+		projId = 210;
 		useGravity = true;
 		updateAngle();
 		if (rpc)
@@ -52,10 +52,10 @@ public class BlackArrowProj : Projectile
 				if (target != null)
 				{
 					useGravity = false;
-					Point dTo = pos.directionTo(target.colliderCenterPos).normalize();
+					Point dTo = pos.directionTo(target.getCenterPos()).normalize();
 					float destAngle = MathF.Atan2(dTo.y, dTo.x) * 180f / (float)Math.PI;
 					destAngle = Helpers.to360(destAngle);
-					float distFactor = pos.distanceTo(target.colliderCenterPos) / 100f;
+					float distFactor = pos.distanceTo(target.getCenterPos()) / 100f;
 					base.angle = Helpers.moveAngle(base.angle.Value, destAngle, Global.spf * 200f * distFactor);
 					vel.x = Helpers.cosd(base.angle.Value) * speed;
 					vel.y = Helpers.sind(base.angle.Value) * speed;

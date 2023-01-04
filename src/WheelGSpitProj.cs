@@ -5,7 +5,7 @@ public class WheelGSpitProj : Projectile
 	public WheelGSpitProj(Weapon weapon, Point pos, int xDir, Point unitVel, Player player, ushort netProjId, bool rpc = false)
 		: base(weapon, pos, xDir, 0f, 1f, player, "wheelg_proj_spit", 0, 0.01f, netProjId, player.ownedByLocalPlayer)
 	{
-		projId = 278;
+		projId = 296;
 		maxDistance = 150f;
 		vel = unitVel.times(400f);
 		if (rpc)

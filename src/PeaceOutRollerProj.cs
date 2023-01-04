@@ -13,7 +13,7 @@ public class PeaceOutRollerProj : Projectile
 	public PeaceOutRollerProj(Weapon weapon, Point pos, int xDir, Player player, int type, ushort netProjId, Point? vel = null, bool rpc = false)
 		: base(weapon, pos, xDir, 75f, 3f, player, "ball_por_proj", 1, 0.5f, netProjId, player.ownedByLocalPlayer)
 	{
-		projId = 156;
+		projId = 173;
 		maxTime = 1f;
 		if (type == 1)
 		{

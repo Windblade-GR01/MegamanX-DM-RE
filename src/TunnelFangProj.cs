@@ -15,8 +15,8 @@ public class TunnelFangProj : Projectile
 	public TunnelFangProj(Weapon weapon, Point pos, int xDir, int type, Player player, ushort netProjId, bool rpc = false)
 		: base(weapon, pos, xDir, 100f, 1f, player, "tunnelfang_proj", 0, 0.5f, netProjId, player.ownedByLocalPlayer)
 	{
-		maxTime = 1.25f;
-		projId = 70;
+		maxTime = 1.5f;
+		projId = 73;
 		exhaust = new Anim(pos, "tunnelfang_exhaust", xDir, null, destroyOnEnd: false);
 		exhaust.setzIndex(zIndex - 100);
 		destroyOnHit = false;
@@ -25,7 +25,7 @@ public class TunnelFangProj : Projectile
 		{
 			vel.x = 0f;
 			vel.y = ((type == 1) ? (-100) : 100);
-			projId = 71;
+			projId = 74;
 		}
 		if (rpc)
 		{

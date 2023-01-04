@@ -24,17 +24,17 @@ public class RPCFeedWheelGator : RPC
 			arguments[4],
 			arguments[5]
 		}, 0);
-		if (Global.level.getActorByNetId(netId) is GenericMeleeProj proj)
+		if (Global.level.getActorByNetId(netId) is WheelGator wheelGator)
 		{
-			proj.feedWheelGator(damage);
+			wheelGator.feedWheelGator(damage);
 		}
 	}
 
-	public void sendRpc(ushort? netId, float damage)
+	public void sendRpc(WheelGator wheelGator, float damage)
 	{
-		if (netId.HasValue && Global.serverClient != null)
+		if (wheelGator != null && wheelGator.netId.HasValue && Global.serverClient != null)
 		{
-			byte[] netIdBytes = BitConverter.GetBytes(netId.Value);
+			byte[] netIdBytes = BitConverter.GetBytes(wheelGator.netId.Value);
 			byte[] damageBytes = BitConverter.GetBytes(damage);
 			Global.serverClient.rpc(RPC.feedWheelGator, netIdBytes[0], netIdBytes[1], damageBytes[0], damageBytes[1], damageBytes[2], damageBytes[3]);
 		}

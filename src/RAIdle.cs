@@ -14,17 +14,11 @@ public class RAIdle : RideArmorState
 	public override void update()
 	{
 		base.update();
-		if ((inTransition() && (!(transitionSprite == "frog_land") || rideArmor.frameIndex <= 1)) || base.character == null || !(base.character.charState is InRideArmor))
+		if ((inTransition() && (!(transitionSprite == "frog_land") || rideArmor.frameIndex <= 1)) || base.character == null || (!(base.character.charState is InRideArmor) && !base.character.isVileMK5))
 		{
 			return;
 		}
 		Helpers.decrementTime(ref attackCooldown);
-		if (rideArmor.grabbedCharacter != null && rideArmor.sprite.name == "ridearmor_grab_punch" && rideArmor.sprite.frameIndex == 2 && attackCooldown == 0f)
-		{
-			attackCooldown = 0.5f;
-			base.character.player.mechPunchWeapon.applyDamage(rideArmor.grabbedCharacter, weakness: false, rideArmor, 141, 3f, 0);
-			rideArmor.playSound("hurt");
-		}
 		if (rideArmor.raNum == 1 && base.player.input.isHeld("shoot", base.player) && !rideArmor.isAttacking() && !base.character.isInvulnBS.getValue())
 		{
 			shootHeldTime += Global.spf;
@@ -43,7 +37,7 @@ public class RAIdle : RideArmorState
 		{
 			if (base.player != null && base.player.isVile && base.player.input.isHeld("down", base.player))
 			{
-				(base.character.charState as InRideArmor).setHiding(isHiding: true);
+				(base.character.charState as InRideArmor)?.setHiding(isHiding: true);
 				if (!rideArmor.isAttacking())
 				{
 					if (base.player.input.isHeld("left", base.player))
@@ -58,7 +52,7 @@ public class RAIdle : RideArmorState
 				commonGroundCode();
 				return;
 			}
-			(base.character.charState as InRideArmor).setHiding(isHiding: false);
+			(base.character.charState as InRideArmor)?.setHiding(isHiding: false);
 		}
 		bool num = base.player.input.isHeld("jump", base.player);
 		bool dashHeld = base.player.input.isHeld("dash", base.player) && base.character.flag == null;

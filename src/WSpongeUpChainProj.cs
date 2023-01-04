@@ -17,7 +17,7 @@ public class WSpongeUpChainProj : Projectile
 	public WSpongeUpChainProj(Weapon weapon, Point pos, int xDir, Actor wireSponge, float spinTime, Player player, ushort netProjId, bool rpc = false)
 		: base(weapon, pos, xDir, 0f, 3f, player, "wsponge_vine_spike_up", 26, 0.25f, netProjId, player.ownedByLocalPlayer)
 	{
-		projId = 274;
+		projId = 292;
 		setIndestructableProperties();
 		this.wireSponge = wireSponge;
 		vel = new Point(0f, -350f);
@@ -40,7 +40,8 @@ public class WSpongeUpChainProj : Projectile
 				latched = true;
 				vel.y = 0f;
 				base.collider.isTrigger = true;
-				changePos(new Point(y: hit.getHitPointSafe().y + 8f, x: pos.x));
+				Point hitPoint = hit.getHitPointSafe();
+				changePos(new Point(pos.x, hitPoint.y + 8f));
 				updateDamager(0f);
 			}
 			dist += MathF.Abs(vel.y * Global.spf);

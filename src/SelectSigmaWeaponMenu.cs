@@ -53,7 +53,7 @@ public class SelectSigmaWeaponMenu : IMainMenu
 				cursors[selCursorIndex].index--;
 				if (cursors[selCursorIndex].index == -1)
 				{
-					cursors[selCursorIndex].index = 17;
+					cursors[selCursorIndex].index = 26;
 				}
 				else if (cursors[selCursorIndex].index == 8)
 				{
@@ -74,7 +74,7 @@ public class SelectSigmaWeaponMenu : IMainMenu
 				}
 				else if (cursors[selCursorIndex].index == 18)
 				{
-					cursors[selCursorIndex].index = 0;
+					cursors[selCursorIndex].index = 18;
 				}
 				else if (cursors[selCursorIndex].index == 27)
 				{
@@ -93,7 +93,7 @@ public class SelectSigmaWeaponMenu : IMainMenu
 		}
 		else if (selCursorIndex == 2)
 		{
-			Helpers.menuLeftRightInc(ref cursors[2].index, 0, 1, wrap: false, playSound: true);
+			Helpers.menuLeftRightInc(ref cursors[2].index, 0, 2, wrap: false, playSound: true);
 		}
 		else if (selCursorIndex == 3)
 		{
@@ -352,6 +352,15 @@ public class SelectSigmaWeaponMenu : IMainMenu
 			15 => "Crystal Snail", 
 			16 => "Overdrive Ostrich", 
 			17 => "Fake Zero", 
+			18 => "Blizzard Buffalo", 
+			19 => "Toxic Seahorse", 
+			20 => "Tunnel Rhino", 
+			21 => "Volt Catfish", 
+			22 => "Crush Crawfish", 
+			23 => "Neon Tiger", 
+			24 => "Gravity Beetle", 
+			25 => "Blast Hornet", 
+			26 => "Dr. Doppler", 
 			_ => "", 
 		};
 	}
@@ -450,6 +459,51 @@ public class SelectSigmaWeaponMenu : IMainMenu
 				new FlameStagWeapon(null).weaponSlotIndex,
 				new SpeedBurner(null).weaponSlotIndex
 			}, 
+			18 => new int[2]
+			{
+				new BlastHornetWeapon(null).weaponSlotIndex,
+				new ParasiticBomb().weaponSlotIndex
+			}, 
+			19 => new int[2]
+			{
+				new BlizzardBuffaloWeapon(null).weaponSlotIndex,
+				new FrostShield().weaponSlotIndex
+			}, 
+			20 => new int[2]
+			{
+				new ToxicSeahorseWeapon(null).weaponSlotIndex,
+				new AcidBurst().weaponSlotIndex
+			}, 
+			21 => new int[2]
+			{
+				new TunnelRhinoWeapon(null).weaponSlotIndex,
+				new TunnelFang().weaponSlotIndex
+			}, 
+			22 => new int[2]
+			{
+				new VoltCatfishWeapon(null).weaponSlotIndex,
+				new TriadThunder().weaponSlotIndex
+			}, 
+			23 => new int[2]
+			{
+				new CrushCrawfishWeapon(null).weaponSlotIndex,
+				new SpinningBlade().weaponSlotIndex
+			}, 
+			24 => new int[2]
+			{
+				new NeonTigerWeapon(null).weaponSlotIndex,
+				new RaySplasher().weaponSlotIndex
+			}, 
+			25 => new int[2]
+			{
+				new GravityBeetleWeapon(null).weaponSlotIndex,
+				new GravityWell().weaponSlotIndex
+			}, 
+			26 => new int[2]
+			{
+				new ToxicSeahorseWeapon(null).weaponSlotIndex,
+				new AcidBurst().weaponSlotIndex
+			}, 
 			_ => new int[1], 
 		};
 	}
@@ -538,6 +592,47 @@ public class SelectSigmaWeaponMenu : IMainMenu
 			{
 				new WireSpongeWeapon(null).weaponSlotIndex,
 				new StrikeChain().weaponSlotIndex
+			}, 
+			18 => new int[2]
+			{
+				new ToxicSeahorseWeapon(null).weaponSlotIndex,
+				new AcidBurst().weaponSlotIndex
+			}, 
+			19 => new int[3]
+			{
+				new TunnelRhinoWeapon(null).weaponSlotIndex,
+				new TunnelFang().weaponSlotIndex,
+				new DrDopplerWeapon(null).weaponSlotIndex
+			}, 
+			20 => new int[2]
+			{
+				new VoltCatfishWeapon(null).weaponSlotIndex,
+				new TriadThunder().weaponSlotIndex
+			}, 
+			21 => new int[2]
+			{
+				new CrushCrawfishWeapon(null).weaponSlotIndex,
+				new SpinningBlade().weaponSlotIndex
+			}, 
+			22 => new int[2]
+			{
+				new NeonTigerWeapon(null).weaponSlotIndex,
+				new RaySplasher().weaponSlotIndex
+			}, 
+			23 => new int[2]
+			{
+				new GravityBeetleWeapon(null).weaponSlotIndex,
+				new GravityWell().weaponSlotIndex
+			}, 
+			24 => new int[2]
+			{
+				new BlastHornetWeapon(null).weaponSlotIndex,
+				new ParasiticBomb().weaponSlotIndex
+			}, 
+			25 => new int[2]
+			{
+				new BlizzardBuffaloWeapon(null).weaponSlotIndex,
+				new FrostShield().weaponSlotIndex
 			}, 
 			_ => new int[1], 
 		};

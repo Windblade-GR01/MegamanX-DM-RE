@@ -13,7 +13,7 @@ public class ShotgunIceProj : Projectile
 	public ShotgunIceProj(Weapon weapon, Point pos, int xDir, Player player, int type, ushort netProjId, Point? vel = null, Character hitChar = null, bool rpc = false)
 		: base(weapon, pos, xDir, 400f, 2f, player, "shotgun_ice", 0, 0.01f, netProjId, player.ownedByLocalPlayer)
 	{
-		projId = 23;
+		projId = 24;
 		maxTime = 0.4f;
 		this.hitChar = hitChar;
 		if (type == 1)

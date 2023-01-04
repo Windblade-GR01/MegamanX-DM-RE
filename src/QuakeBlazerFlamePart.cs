@@ -5,7 +5,7 @@ public class QuakeBlazerFlamePart : Projectile
 	public QuakeBlazerFlamePart(Weapon weapon, Point pos, int xDir, Point vel, Player player, ushort netProjId, bool rpc = false)
 		: base(weapon, pos, xDir, 0f, 0f, player, "quakeblazer_part", 0, 1f, netProjId, player.ownedByLocalPlayer)
 	{
-		projId = 104;
+		projId = 113;
 		useGravity = true;
 		base.collider.wallOnly = true;
 		destroyOnHit = false;

@@ -6,14 +6,12 @@ public class MJump : MaverickState
 
 	public bool fromCling;
 
-	private float wallKickMultiplier = 0.5f;
+	public MaverickState followUpAiState;
 
-	public MJump(bool isWallKick = false)
+	public MJump(MaverickState followUpAiState = null)
 		: base("jump", "")
 	{
-		if (!isWallKick) {
-			wallKickMultiplier = 1;
-		}
+		this.followUpAiState = followUpAiState;
 	}
 
 	public override void update()
@@ -31,21 +29,11 @@ public class MJump : MaverickState
 		}
 		if (maverick.vel.y * maverick.getYMod() > 0f)
 		{
-			maverick.changeState(new MFall());
+			maverick.changeState(followUpAiState ?? new MFall());
 		}
 		else
 		{
 			airCode();
 		}
-	}
-
-	public override void onEnter(MaverickState oldState)
-	{
-		base.onEnter(oldState);
-	}
-
-	public override void onExit(MaverickState newState)
-	{
-		base.onExit(newState);
 	}
 }

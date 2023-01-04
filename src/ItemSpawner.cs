@@ -22,6 +22,10 @@ public class ItemSpawner
 
 	public int xDir;
 
+	public bool isStacked;
+
+	public int stackAssignedPlayerId;
+
 	public ItemSpawner(Point pos, Type itemType, int rideArmorType, float respawnTime, int xDir)
 	{
 		this.pos = pos;
@@ -39,13 +43,19 @@ public class ItemSpawner
 		{
 			return;
 		}
+		RideArmor myRideArmor = null;
 		foreach (GameObject gameObject in Global.level.gameObjects)
 		{
-			if (gameObject is RideArmor ra && ra.isNeutral && ra.neutralId == id)
+			if (gameObject is RideArmor ra2 && ra2.neutralId == id)
 			{
-				time = 0f;
-				return;
+				myRideArmor = ra2;
+				break;
 			}
+		}
+		if (myRideArmor != null && !myRideArmor.destroyed)
+		{
+			time = 0f;
+			return;
 		}
 		time += Global.spf;
 		if (Global.level.levelData.isTraining())
@@ -59,11 +69,68 @@ public class ItemSpawner
 		}
 	}
 
+	public void rcUpdate()
+	{
+		if (!Global.isHost)
+		{
+			return;
+		}
+		RideChaser myRideChaser = null;
+		foreach (GameObject gameObject in Global.level.gameObjects)
+		{
+			if (gameObject is RideChaser rc && rc.neutralId == id)
+			{
+				myRideChaser = rc;
+				break;
+			}
+		}
+		if (myRideChaser != null && !myRideChaser.destroyed)
+		{
+			time = 0f;
+			return;
+		}
+		time += Global.spf;
+		if (Global.level.levelData.isTraining())
+		{
+			respawnTime = 1f;
+		}
+		if (Global.level.isRace())
+		{
+			respawnTime = 1f;
+		}
+		if (!(time > respawnTime))
+		{
+			return;
+		}
+		if (!isStacked)
+		{
+			spawnRc();
+			return;
+		}
+		foreach (Player player in Global.level.players)
+		{
+			if (player.id == stackAssignedPlayerId && player.character != null && player.character.rideChaser == null && player.character.pos.distanceTo(pos) < 100f)
+			{
+				spawnRc();
+			}
+		}
+	}
+
+	public void spawnRc()
+	{
+		time = 0f;
+		new RideChaser(Global.level.mainPlayer, pos.clone(), id, Global.level.mainPlayer.getNextActorNetId(), ownedByLocalPlayer: true, sendRpc: true).xDir = xDir;
+	}
+
 	public void update()
 	{
 		if (itemType == typeof(RideArmor))
 		{
 			raUpdate();
+		}
+		else if (itemType == typeof(RideChaser))
+		{
+			rcUpdate();
 		}
 		else
 		{

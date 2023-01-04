@@ -5,7 +5,7 @@ public class EBladeWeapon : Weapon
 	public EBladeWeapon(Player player)
 	{
 		damager = new Damager(player, 3f, 26, 0.1f);
-		index = 75;
+		index = 77;
 		rateOfFire = 0.25f;
 		weaponBarBaseIndex = 41;
 		killFeedIndex = 36;

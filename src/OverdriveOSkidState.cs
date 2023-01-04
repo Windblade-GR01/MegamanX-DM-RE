@@ -4,8 +4,6 @@ public class OverdriveOSkidState : MaverickState
 {
 	private float dustTime;
 
-	private bool once;
-
 	public OverdriveOSkidState()
 		: base("skid", "")
 	{

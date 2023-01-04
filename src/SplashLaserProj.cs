@@ -8,7 +8,7 @@ public class SplashLaserProj : Projectile
 		: base(weapon, pos, 1, 400f, 1f, player, "splashlaser_proj", 0, 0.3f, netProjId, player.ownedByLocalPlayer)
 	{
 		fadeSprite = "splashlaser_fade";
-		projId = 190;
+		projId = 208;
 		maxTime = 0.4f;
 		useGravity = false;
 		gravityModifier = 0.5f;

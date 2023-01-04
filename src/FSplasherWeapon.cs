@@ -5,7 +5,7 @@ public class FSplasherWeapon : Weapon
 	public FSplasherWeapon(Player player)
 	{
 		damager = new Damager(player, 3f, 26, 0.06f);
-		index = 65;
+		index = 85;
 		killFeedIndex = 109;
 		type = 1;
 		displayName = "Hisuishou";

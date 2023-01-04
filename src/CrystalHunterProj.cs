@@ -10,7 +10,7 @@ public class CrystalHunterProj : Projectile
 		destroyOnHit = true;
 		reflectable = true;
 		gravityModifier = 0.4f;
-		projId = 26;
+		projId = 27;
 		if (rpc)
 		{
 			rpcCreate(pos, player, netProjId, xDir);

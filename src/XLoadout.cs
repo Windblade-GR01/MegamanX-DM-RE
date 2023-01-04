@@ -44,7 +44,7 @@ public class XLoadout
 			weapon2 = 1;
 			weapon3 = 2;
 		}
-		if (melee < 0 || melee > 2)
+		if (melee < 0 || melee > 1)
 		{
 			melee = 0;
 		}

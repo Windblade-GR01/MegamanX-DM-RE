@@ -77,7 +77,6 @@ public class MorphMCHangState : MaverickState
 		latchPos = mmCocoon.latchPos;
 		len = mmCocoon.latchLen;
 		origin = latchPos.addxy(0f, len);
-		mmCocoon.globalCollider = mmCocoon.getHangingCollider();
 		float swingMod = Helpers.clamp01(len / 75f);
 		swingVel.y += 800f * Global.spf * swingMod;
 		Point vec = latchPos.directionToNorm(maverick.pos);
@@ -151,9 +150,5 @@ public class MorphMCHangState : MaverickState
 	{
 		base.onExit(newState);
 		maverick.useGravity = true;
-		if (newState is MFall || newState is MIdle)
-		{
-			mmCocoon.globalCollider = mmCocoon.getGlobalCollider();
-		}
 	}
 }

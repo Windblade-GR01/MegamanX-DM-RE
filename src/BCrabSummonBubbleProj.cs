@@ -7,8 +7,9 @@ public class BCrabSummonBubbleProj : Projectile, IDamagable
 	public BCrabSummonBubbleProj(Weapon weapon, Point pos, int xDir, Player player, ushort netProjId, bool rpc = false)
 		: base(weapon, pos, xDir, 0f, 0f, player, "bcrab_summon_bubble", 0, 1f, netProjId, player.ownedByLocalPlayer)
 	{
-		projId = 288;
+		projId = 306;
 		setIndestructableProperties();
+		syncScale = true;
 		if (rpc)
 		{
 			rpcCreate(pos, player, netProjId, xDir);
@@ -28,7 +29,7 @@ public class BCrabSummonBubbleProj : Projectile, IDamagable
 	{
 		if (ownedByLocalPlayer)
 		{
-			if (projId == 33 || projId == 35 || projId == 277)
+			if (projId == 34 || projId == 36 || projId == 295)
 			{
 				damage = health;
 			}

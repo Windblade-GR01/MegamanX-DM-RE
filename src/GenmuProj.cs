@@ -12,14 +12,12 @@ public class GenmuProj : Projectile
 		this.type = type;
 		initY = pos.y;
 		maxTime = 0.5f;
+		destroyOnHit = false;
 		xScale = 0.6f;
 		yScale = 0.6f;
-		destroyOnHit = false;
-		projId = 106;
-		Character character = player.character;
-		reflectable = true;
-
-		if (rpc) {
+		projId = 115;
+		if (rpc)
+		{
 			rpcCreate(pos, player, netProjId, xDir);
 		}
 	}

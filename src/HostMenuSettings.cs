@@ -40,4 +40,6 @@ public class HostMenuSettings
 	public bool fixedCamera;
 
 	public bool disableHtSt;
+
+	public bool disableVehicles;
 }

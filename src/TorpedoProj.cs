@@ -25,16 +25,16 @@ public class TorpedoProj : Projectile, IDamagable
 		switch (type)
 		{
 		case 0:
-			projId = 7;
-			break;
-		case 1:
 			projId = 8;
 			break;
-		case 2:
+		case 1:
 			projId = 9;
 			break;
+		case 2:
+			projId = 10;
+			break;
 		case 3:
-			projId = 234;
+			projId = 252;
 			changeSprite("launcho_proj_ht", resetFrame: true);
 			break;
 		}

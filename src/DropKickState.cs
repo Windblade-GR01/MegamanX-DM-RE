@@ -2,8 +2,6 @@ namespace MMXOnline;
 
 public class DropKickState : CharState
 {
-	private bool once;
-
 	private float stuckTime;
 
 	public DropKickState()

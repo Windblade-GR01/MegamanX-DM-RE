@@ -27,7 +27,7 @@ public class MusicWrapper
 
 	public Point? musicSourcePos;
 
-	public Actor? musicSourceActor;
+	public Actor musicSourceActor;
 
 	public bool moveWithActor;
 

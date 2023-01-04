@@ -208,7 +208,11 @@ public class Control
 	{
 		if (isController)
 		{
-			return getButtonName(getControllerMapping(-1, 0)[inputName]);
+			Dictionary<string, int?> cMap = getControllerMapping(-1, 0);
+			if (cMap.ContainsKey(inputName))
+			{
+				return getButtonName(cMap[inputName]);
+			}
 		}
 		return getKeyName(getKeyboardMapping(-1, 0).GetValueOrDefault(inputName));
 	}
@@ -326,22 +330,29 @@ public class Control
 
 	public static Dictionary<string, int?> getControllerMapping(int charNum, int aimMode, bool inControlMenu = false)
 	{
-		string controllerName = getControllerName();
-		string charSpecificName = getCharSpecificName(controllerName, charNum, aimMode);
-		Dictionary<string, int?> baseControllerMapping = new Dictionary<string, int?>(controllerNameToMapping[controllerName]);
-		Dictionary<string, int?> charSpecificMapping = controllerNameToMapping.GetValueOrCreate(charSpecificName, new Dictionary<string, int?>());
-		if (inControlMenu)
+		try
 		{
-			return charSpecificMapping;
-		}
-		foreach (KeyValuePair<string, int?> kvp in charSpecificMapping)
-		{
-			if (kvp.Value.HasValue)
+			string controllerName = getControllerName();
+			string charSpecificName = getCharSpecificName(controllerName, charNum, aimMode);
+			Dictionary<string, int?> baseControllerMapping = new Dictionary<string, int?>(controllerNameToMapping[controllerName]);
+			Dictionary<string, int?> charSpecificMapping = controllerNameToMapping.GetValueOrCreate(charSpecificName, new Dictionary<string, int?>());
+			if (inControlMenu)
 			{
-				baseControllerMapping[kvp.Key] = kvp.Value;
+				return charSpecificMapping;
 			}
+			foreach (KeyValuePair<string, int?> kvp in charSpecificMapping)
+			{
+				if (kvp.Value.HasValue)
+				{
+					baseControllerMapping[kvp.Key] = kvp.Value;
+				}
+			}
+			return baseControllerMapping;
 		}
-		return baseControllerMapping;
+		catch
+		{
+			return new Dictionary<string, int?>();
+		}
 	}
 
 	public static void setControllerMapping(Dictionary<string, int?> val, int charNum, int aimMode)

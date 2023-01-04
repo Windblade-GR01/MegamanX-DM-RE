@@ -12,7 +12,7 @@ public class VileCannon : Weapon
 
 	public VileCannon(VileCannonType vileCannonType)
 	{
-		index = 108;
+		index = 114;
 		weaponBarBaseIndex = 56;
 		weaponBarIndex = 56;
 		killFeedIndex = 56;
@@ -20,6 +20,11 @@ public class VileCannon : Weapon
 		type = (int)vileCannonType;
 		switch (vileCannonType)
 		{
+		case VileCannonType.None:
+			displayName = "None";
+			description = new string[1] { "Do not equip a cannon." };
+			killFeedIndex = 126;
+			break;
 		case VileCannonType.FrontRunner:
 			rateOfFire = 0.75f;
 			vileAmmoUsage = 8f;
@@ -27,6 +32,7 @@ public class VileCannon : Weapon
 			projSprite = "vile_mk2_proj";
 			fadeSprite = "vile_mk2_proj_fade";
 			description = new string[2] { "This cannon not only offers power,", "but can be aimed up and down." };
+			vileWeight = 2;
 			break;
 		case VileCannonType.FatBoy:
 			rateOfFire = 1f;
@@ -37,6 +43,7 @@ public class VileCannon : Weapon
 			killFeedIndex = 90;
 			weaponSlotIndex = 61;
 			description = new string[2] { "The most powerful cannon around,", "it consumes a lot of energy." };
+			vileWeight = 4;
 			break;
 		}
 		if (vileCannonType == VileCannonType.LongshotGizmo)
@@ -49,6 +56,7 @@ public class VileCannon : Weapon
 			killFeedIndex = 91;
 			weaponSlotIndex = 62;
 			description = new string[2] { "This cannon fires 5 shots at once,", "but leaves you open to attack." };
+			vileWeight = 6;
 		}
 	}
 

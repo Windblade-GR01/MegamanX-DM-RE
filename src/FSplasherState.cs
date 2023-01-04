@@ -19,7 +19,6 @@ public class FSplasherState : CharState
 		character.useGravity = false;
 		character.vel = new Point(0f, 0f);
 		character.dashedInAir++;
-		character.globalCollider = character.getDashingCollider();
 		character.lastAirDashWasSide = true;
 		fSplasherProj = new FSplasherProj(base.player.zeroAirSpecialWeapon, character.pos, character.xDir, base.player, base.player.getNextActorNetId(), sendRpc: true);
 	}
@@ -60,7 +59,7 @@ public class FSplasherState : CharState
 			character.changeState(new Fall(), forceChange: true);
 			return;
 		}
-		float modifier = 1.5f;
+		float modifier = 1f;
 		dashTime += Global.spf;
 		if ((double)dashTime > 0.6)
 		{

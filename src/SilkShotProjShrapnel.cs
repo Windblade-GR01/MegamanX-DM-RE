@@ -13,7 +13,7 @@ public class SilkShotProjShrapnel : Projectile
 		{
 			changeSprite("silkshot_proj", resetFrame: true);
 		}
-		projId = 31;
+		projId = 32;
 		healAmount = 1;
 		if (rpc)
 		{

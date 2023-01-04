@@ -56,7 +56,7 @@ public class LaunchODrainState : MaverickState
 		{
 			leechTime = 0f;
 			maverick.addHealth(2f, fillSubtank: true);
-			new Damager(base.player, 2f, 0, 0f).applyDamage(victim, weakness: false, new LaunchODrainWeapon(base.player), maverick, 236);
+			new Damager(base.player, 2f, 0, 0f).applyDamage(victim, weakness: false, new LaunchODrainWeapon(base.player), maverick, 254);
 		}
 		soundTime += Global.spf;
 		if (soundTime > 1f)
@@ -86,8 +86,7 @@ public class LaunchODrainState : MaverickState
 	{
 		base.onExit(newState);
 		maverick.useGravity = true;
-		victim?.releaseWhirlpoolGrab();
-		RPC.commandGrabPlayer.sendRpc(maverick.netId, victim?.netId, CommandGrabScenario.WhirlpoolGrabRelease, maverick.isDefenderFavored());
+		victim?.releaseGrab(maverick);
 		MaverickStateCooldown maverickStateCooldown = maverick.stateCooldowns[typeof(LaunchOWhirlpoolState)];
 		maverickStateCooldown.cooldown = maverickStateCooldown.maxCooldown;
 	}

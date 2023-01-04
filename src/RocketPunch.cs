@@ -8,7 +8,7 @@ public class RocketPunch : Weapon
 
 	public RocketPunch(RocketPunchType rocketPunchType)
 	{
-		index = 107;
+		index = 113;
 		weaponBarBaseIndex = 0;
 		weaponBarIndex = weaponBarBaseIndex;
 		killFeedIndex = 31;
@@ -16,12 +16,18 @@ public class RocketPunch : Weapon
 		type = (int)rocketPunchType;
 		switch (rocketPunchType)
 		{
+		case RocketPunchType.None:
+			displayName = "None";
+			description = new string[1] { "Do not equip a Rocket Punch." };
+			killFeedIndex = 126;
+			break;
 		case RocketPunchType.GoGetterRight:
 			rateOfFire = 1f;
 			displayName = "Go-Getter Right";
 			vileAmmoUsage = 8f;
 			projSprite = "rocket_punch_proj";
 			description = new string[2] { "A rocket punch sends your fist", "flying to teach enemies a lesson." };
+			vileWeight = 4;
 			break;
 		case RocketPunchType.SpoiledBrat:
 			rateOfFire = 0.2f;
@@ -30,6 +36,7 @@ public class RocketPunch : Weapon
 			projSprite = "rocket_punch_sb_proj";
 			description = new string[2] { "Though lacking in power, this", "rocket punch offers intense speed." };
 			killFeedIndex = 77;
+			vileWeight = 4;
 			break;
 		}
 		if (rocketPunchType == RocketPunchType.InfinityGig)
@@ -40,6 +47,7 @@ public class RocketPunch : Weapon
 			projSprite = "rocket_punch_ig_proj";
 			description = new string[2] { "Advanced homing technology can be", "difficult to get a handle on." };
 			killFeedIndex = 78;
+			vileWeight = 4;
 		}
 	}
 

@@ -200,7 +200,7 @@ public class RAFall : RideArmorState
 	public override void onEnter(RideArmorState oldState)
 	{
 		base.onEnter(oldState);
-		hoverExhaust = new Anim(base.character.pos, "ridearmor_hover", base.character.xDir, null, destroyOnEnd: false);
+		hoverExhaust = new Anim(rideArmor.pos, "ridearmor_hover", rideArmor.xDir, null, destroyOnEnd: false);
 		hoverExhaust.visible = false;
 		hoverExhaust.setzIndex(-2000001L);
 		updateHoverExhaustPos();

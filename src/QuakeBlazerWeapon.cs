@@ -5,7 +5,7 @@ public class QuakeBlazerWeapon : Weapon
 	public QuakeBlazerWeapon(Player player)
 	{
 		damager = new Damager(player, 2f, 0, 0.5f);
-		index = 70;
+		index = 72;
 		rateOfFire = 0.3f;
 		weaponBarBaseIndex = 38;
 		killFeedIndex = 82;

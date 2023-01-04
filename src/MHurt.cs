@@ -19,8 +19,14 @@ public class MHurt : MaverickState
 	public override void onEnter(MaverickState oldState)
 	{
 		base.onEnter(oldState);
-		if (maverick.canFly)
+		if (oldState is MFly)
 		{
+			wasFlying = true;
+			maverick.useGravity = false;
+		}
+		else if (oldState.wasFlying && (oldState is StormEDiveState || oldState is StormEAirShootState || oldState is StormEEggState || oldState is MorphMSweepState || oldState is MorphMShootAir || oldState is BHornetShootState || oldState is BHornetShoot2State || oldState is BHornetStingState))
+		{
+			wasFlying = true;
 			maverick.useGravity = false;
 		}
 		if (shouldKnockUp())
@@ -65,7 +71,7 @@ public class MHurt : MaverickState
 			}
 			if (stateTime >= flinchTime)
 			{
-				maverick.changeToIdleOrFall();
+				maverick.changeToIdleFallOrFly();
 			}
 		}
 	}

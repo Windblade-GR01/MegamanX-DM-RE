@@ -35,6 +35,16 @@ public enum NetActorCreateId
 	FakeZero,
 	CrystalHunterCharged,
 	CrystalSnailShell,
+	BlizzardBuffalo,
+	ToxicSeahorse,
+	TunnelRhino,
+	VoltCatfish,
+	CrushCrawfish,
+	NeonTiger,
+	GravityBeetle,
+	BlastHornet,
+	DrDoppler,
+	RideChaser
 
 	Hoganmer = 150,
 	SnowRider,

@@ -43,7 +43,6 @@ public class MagnaCDrainState : MaverickState
 				if (leechTime > 0.5f)
 				{
 					leechTime = 0f;
-					maverick.addHealth(2f, fillSubtank: true);
 				}
 				return;
 			}
@@ -51,8 +50,7 @@ public class MagnaCDrainState : MaverickState
 		if (leechTime > 0.5f)
 		{
 			leechTime = 0f;
-			maverick.addHealth(2f, fillSubtank: true);
-			new Damager(base.player, 2f, 0, 0f).applyDamage(victim, weakness: false, maverick.weapon, maverick, 305);
+			new Damager(base.player, 0f, 0, 0f).applyDamage(victim, weakness: false, maverick.weapon, maverick, 323);
 		}
 		soundTime += Global.spf;
 		if (soundTime > 1f)
@@ -69,7 +67,6 @@ public class MagnaCDrainState : MaverickState
 	public override void onExit(MaverickState newState)
 	{
 		base.onExit(newState);
-		victim?.releaseMagnaCGrab();
-		RPC.commandGrabPlayer.sendRpc(maverick.netId, victim?.netId, CommandGrabScenario.MagnaCGrabRelease, maverick.isDefenderFavored());
+		victim?.releaseGrab(maverick);
 	}
 }

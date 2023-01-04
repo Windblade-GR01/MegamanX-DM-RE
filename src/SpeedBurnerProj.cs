@@ -15,7 +15,7 @@ public class SpeedBurnerProj : Projectile
 		: base(weapon, pos, xDir, 275f, 2f, player, "speedburner_start", 0, 0f, netProjId, player.ownedByLocalPlayer)
 	{
 		maxTime = 0.6f;
-		projId = 42;
+		projId = 43;
 		if (rpc)
 		{
 			rpcCreate(pos, player, netProjId, xDir);

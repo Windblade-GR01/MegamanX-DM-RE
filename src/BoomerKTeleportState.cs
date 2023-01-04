@@ -11,8 +11,6 @@ public class BoomerKTeleportState : MaverickState
 
 	private bool isInvisible;
 
-	private bool phasedThruWall;
-
 	private Actor clone;
 
 	public BoomerKTeleportState()
@@ -28,7 +26,7 @@ public class BoomerKTeleportState : MaverickState
 			isInvisible = true;
 			clone = new Actor("empty", maverick.pos, null, ownedByLocalPlayer: true, dontAddToLevel: false);
 			Rect rect = new Rect(0f, 0f, maverick.width, maverick.height);
-			clone.spriteToCollider["teleport"] = new Collider(rect.getPoints(), isTrigger: false, clone, isClimbable: false, isStatic: false, 0, new Point(0f, 0f));
+			clone.spriteToCollider["teleport"] = new Collider(rect.getPoints(), isTrigger: false, clone, isClimbable: false, isStatic: false, HitboxFlag.Hitbox, new Point(0f, 0f));
 			clone.changeSprite("boomerk_teleport", resetFrame: false);
 			clone.alpha = 0.5f;
 			clone.xDir = maverick.xDir;
@@ -41,11 +39,12 @@ public class BoomerKTeleportState : MaverickState
 			isInvisible = false;
 			if (canChangePos())
 			{
+				Point prevCamPos = base.player.character.getCamCenterPos();
 				base.player.character.stopCamUpdate = true;
 				maverick.changePos(clone.pos);
 				if (base.player.isTagTeam())
 				{
-					Global.level.snapCamPos(base.player.character.getCamCenterPos());
+					Global.level.snapCamPos(base.player.character.getCamCenterPos(), prevCamPos);
 				}
 			}
 			clone.destroySelf();
@@ -58,7 +57,7 @@ public class BoomerKTeleportState : MaverickState
 			CollideData hitWall = Global.level.checkCollisionActor(clone, moveAmount, -2f);
 			if (hitWall != null && hitWall.getNormalSafe().y == 0f)
 			{
-				float rectW = hitWall.collider.shape.getRect().w();
+				float rectW = hitWall.otherCollider.shape.getRect().w();
 				if (rectW < 75f)
 				{
 					float wallClipAmount = moveAmount + dir.x * (rectW + maverick.width);

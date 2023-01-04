@@ -16,6 +16,8 @@ public class Helpers
 
 	public static Color LoadoutBorderColor = new Color(138, 192, byte.MaxValue);
 
+	public static List<Type> wallTypeList = new List<Type> { typeof(Wall) };
+
 	private static Random rnd = new Random();
 
 	public static string[] openglversions = new string[13]
@@ -352,6 +354,16 @@ public class Helpers
 		DrawWrappers.DrawText(textStr, x, y, alignment, outline, (float)fontSize / 8f, color, outlineColor, style, outlineThickness.Value, isWorldPos, 0L, font, vAlignment, lineMargin, alpha);
 	}
 
+	public static string addPrefix(dynamic dStr, string prefix)
+	{
+		string str = dStr ?? "";
+		if (!string.IsNullOrEmpty(str))
+		{
+			return prefix + str;
+		}
+		return str;
+	}
+
 	public static Point measureTextStd(TCat textCategory, string textStr, bool outline = true, uint fontSize = 36u, float outlineThickness = 0f)
 	{
 		fontSize = normalizeFontSize(fontSize);
@@ -513,11 +525,6 @@ public class Helpers
 		{
 			throw new Exception("The system does not support shaders.");
 		}
-		result = createShaderHelper(Global.shaderFallbackCodes[shaderName], "");
-		if (result != null)
-		{
-			return result;
-		}
 		throw new Exception("Could not load shaders after trying all possible opengl versions.");
 	}
 
@@ -546,6 +553,36 @@ public class Helpers
 			return null;
 		}
 		return new ShaderWrapper(shaderName);
+	}
+
+	public static ShaderWrapper cloneGenericPaletteShader(string textureName)
+	{
+		Texture texture = Global.textures[textureName];
+		ShaderWrapper shaderWrapper = cloneShaderSafe("genericPalette");
+		shaderWrapper?.SetUniform("paletteTexture", texture);
+		shaderWrapper?.SetUniform("palette", 1);
+		shaderWrapper?.SetUniform("rows", texture.Size.Y);
+		if (shaderWrapper != null)
+		{
+			shaderWrapper.SetUniform("cols", texture.Size.X);
+			return shaderWrapper;
+		}
+		return shaderWrapper;
+	}
+
+	public static ShaderWrapper cloneNightmareZeroPaletteShader(string textureName)
+	{
+		Texture texture = Global.textures[textureName];
+		ShaderWrapper shaderWrapper = cloneShaderSafe("nightmareZero");
+		shaderWrapper?.SetUniform("paletteTexture", texture);
+		shaderWrapper?.SetUniform("palette", 1);
+		shaderWrapper?.SetUniform("rows", texture.Size.Y);
+		if (shaderWrapper != null)
+		{
+			shaderWrapper.SetUniform("cols", texture.Size.X);
+			return shaderWrapper;
+		}
+		return shaderWrapper;
 	}
 
 	public static float toZero(float num, float inc, int dir)
@@ -653,6 +690,18 @@ public class Helpers
 		return angle;
 	}
 
+	public static float getClosestAngleDiff(float angle1, float angle2)
+	{
+		angle1 = to360(angle1);
+		angle2 = to360(angle2);
+		float diff = Math.Abs(angle1 - angle2);
+		if (diff > 180f)
+		{
+			return 360f - diff;
+		}
+		return diff;
+	}
+
 	public static int incrementRange(int num, int min, int max)
 	{
 		num++;
@@ -736,11 +785,13 @@ public class Helpers
 		}
 		text = text.Replace("[X]", Control.getKeyOrButtonName("menuselectprimary", isController));
 		text = text.Replace("[C]", Control.getKeyOrButtonName("menuselectsecondary", isController));
+		text = text.Replace("[ATTACK]", Control.getKeyOrButtonName("shoot", isController));
 		text = text.Replace("[Z]", Control.getKeyOrButtonName("menuback", isController));
 		text = text.Replace("[D]", Control.getKeyOrButtonName("special1", isController));
 		text = text.Replace("[ESC]", Control.getKeyOrButtonName("menuenter", isController));
 		text = text.Replace("[TAB]", Control.getKeyOrButtonName("scoreboard", isController));
 		text = text.Replace("[JUMP]", Control.getKeyOrButtonName("jump", isController));
+		text = text.Replace("[DASH]", Control.getKeyOrButtonName("dash", isController));
 		text = text.Replace("[WeaponL]", Control.getKeyOrButtonName("weaponleft", isController));
 		text = text.Replace("[WeaponR]", Control.getKeyOrButtonName("weaponright", isController));
 		return text;
@@ -893,12 +944,23 @@ public class Helpers
 	{
 		if (weaponOrdering == 1)
 		{
-			return new List<Weapon>
+			if (weapons.Count == 3)
 			{
-				weapons[1],
-				weapons[0],
-				weapons[2]
-			};
+				return new List<Weapon>
+				{
+					weapons[1],
+					weapons[0],
+					weapons[2]
+				};
+			}
+			if (weapons.Count == 2)
+			{
+				return new List<Weapon>
+				{
+					weapons[1],
+					weapons[0]
+				};
+			}
 		}
 		return weapons;
 	}
@@ -1101,6 +1163,19 @@ public class Helpers
 		return bestPoint;
 	}
 
+	public static bool isOfClass(object go, Type type)
+	{
+		if (go == null)
+		{
+			return false;
+		}
+		if (go.GetType() == type || go.GetType().IsSubclassOf(type))
+		{
+			return true;
+		}
+		return false;
+	}
+
 	public static bool isOfClass(object go, List<Type> classNames)
 	{
 		if (classNames == null || classNames.Count == 0)
@@ -1250,5 +1325,15 @@ public class Helpers
 	public static float twave(float time, float amplitude = 1f, float period = 1f)
 	{
 		return 4f * amplitude / period * MathF.Abs(((time - period / 4f) % period + period) % period - period / 2f) - amplitude;
+	}
+
+	public static int SignOr1(float val)
+	{
+		int sign = MathF.Sign(val);
+		if (sign == 0)
+		{
+			sign = 1;
+		}
+		return sign;
 	}
 }

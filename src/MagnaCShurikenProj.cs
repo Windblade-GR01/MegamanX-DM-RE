@@ -13,7 +13,7 @@ public class MagnaCShurikenProj : Projectile
 	public MagnaCShurikenProj(Weapon weapon, Point pos, int xDir, Point velDir, Player player, ushort netProjId, bool sendRpc = false)
 		: base(weapon, pos, xDir, 0f, 2f, player, "magnac_shuriken", 0, 0f, netProjId, player.ownedByLocalPlayer)
 	{
-		projId = 302;
+		projId = 320;
 		maxTime = 1f;
 		vel = velDir.times(maxSpeed);
 		base.angle = velDir.angle;

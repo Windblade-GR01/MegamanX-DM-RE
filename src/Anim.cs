@@ -30,7 +30,7 @@ public class Anim : Actor
 
 	public ShaderWrapper viralSigmaShader;
 
-	public Anim(Point pos, string spriteName, int xDir, ushort? netId, bool destroyOnEnd, bool sendRpc = false, bool ownedByLocalPlayer = true, Actor host = null)
+	public Anim(Point pos, string spriteName, int xDir, ushort? netId, bool destroyOnEnd, bool sendRpc = false, bool ownedByLocalPlayer = true, Actor host = null, long? zIndex = null, Actor zIndexRelActor = null, bool fadeIn = false, bool hasRaColorShader = false)
 		: base(spriteName, new Point(pos.x, pos.y), netId, ownedByLocalPlayer, dontAddToLevel: true)
 	{
 		this.host = host;
@@ -69,28 +69,86 @@ public class Anim : Actor
 			{
 				base.angle = 0f;
 			}
-			if (spriteName == "spiralmagnum_shell")
+			if (spriteName == "spiralmagnum_shell" && base.collider != null)
 			{
 				base.collider.wallOnly = true;
 			}
 		}
-		if (sendRpc && ownedByLocalPlayer)
+		switch (spriteName)
+		{
+		case "sigma3_kaiser_empty":
+		case "sigma3_kaiser_exhaust":
+			base.zIndex = -2999000L;
+			break;
+		case "hover_exhaust":
+			base.zIndex = -2000100L;
+			break;
+		case "bbuffalo_anim_exhaust":
+			base.zIndex = -2999000L;
+			break;
+		case "drdoppler_barrier":
+			alpha = 0.5f;
+			break;
+		case "drdoppler_coat":
+			fadeOut = true;
+			break;
+		}
+		if (zIndex.HasValue)
+		{
+			base.zIndex = (zIndexRelActor?.zIndex ?? 0) + zIndex.Value;
+		}
+		if (fadeIn)
+		{
+			this.fadeIn = true;
+			alpha = 0f;
+		}
+		if (hasRaColorShader)
+		{
+			setRaColorShader();
+		}
+		if (sendRpc && ownedByLocalPlayer && netId.HasValue)
 		{
 			byte[] xBytes = BitConverter.GetBytes(pos.x);
 			byte[] yBytes = BitConverter.GetBytes(pos.y);
 			byte[] netProjIdByte = BitConverter.GetBytes(netId.Value);
 			byte[] spriteIndexBytes = BitConverter.GetBytes((ushort)Global.spriteNames.IndexOf(spriteName));
-			Global.serverClient?.rpc(RPC.createAnim, netProjIdByte[0], netProjIdByte[1], spriteIndexBytes[0], spriteIndexBytes[1], xBytes[0], xBytes[1], xBytes[2], xBytes[3], yBytes[0], yBytes[1], yBytes[2], yBytes[3], (byte)(xDir + 128));
+			List<byte> bytes = new List<byte>
+			{
+				netProjIdByte[0],
+				netProjIdByte[1],
+				spriteIndexBytes[0],
+				spriteIndexBytes[1],
+				xBytes[0],
+				xBytes[1],
+				xBytes[2],
+				xBytes[3],
+				yBytes[0],
+				yBytes[1],
+				yBytes[2],
+				yBytes[3],
+				(byte)(xDir + 128)
+			};
+			if (zIndex.HasValue || (zIndexRelActor != null && zIndexRelActor.netId.HasValue) || fadeIn || hasRaColorShader)
+			{
+				bytes.AddRange(Helpers.serialize(new RPCAnimModel
+				{
+					zIndex = zIndex,
+					zIndexRelActorNetId = zIndexRelActor?.netId,
+					fadeIn = fadeIn,
+					hasRaColorShader = hasRaColorShader
+				}));
+			}
+			Global.serverClient?.rpc(RPC.createAnim, bytes.ToArray());
 		}
 	}
 
 	private bool isMaverickDeathAnim(string spriteName)
 	{
-		return new string[21]
+		return new string[30]
 		{
 			"chillp_die", "sparkm_die", "armoreda_die", "armoreda_na_die", "launcho_die", "boomerk_die", "boomerk_bald_die", "stingc_die", "storme_die", "flamem_die",
 			"wsponge_die", "wheelg_die", "bcrab_die", "fstag_die", "morphmc_die", "morphm_die", "magnac_die", "magnac_notail_die", "csnail_die", "overdriveo_die",
-			"fakezero_die"
+			"fakezero_die", "bbuffalo_die", "tseahorse_die", "tunnelr_die", "voltc_die", "crushc_die", "neont_die", "gbeetle_die", "bhornet_die", "drdoppler_die"
 		}.Any((string s) => s == spriteName);
 	}
 
@@ -127,16 +185,26 @@ public class Anim : Actor
 		time += Global.spf;
 		if (fadeIn)
 		{
-			alpha = Helpers.clamp01(base.animTime / sprite.getAnimLength());
+			alpha = Helpers.clamp01(time / sprite.getAnimLength());
 		}
 		else if (fadeOut)
 		{
-			alpha = Helpers.clamp01(1f - base.animTime / sprite.getAnimLength());
+			alpha = Helpers.clamp01(1f - time / sprite.getAnimLength());
 		}
 		if (grow)
 		{
-			xScale = 1f + 2f * Helpers.clamp01(base.animTime / sprite.getAnimLength());
-			yScale = 1f + 2f * Helpers.clamp01(base.animTime / sprite.getAnimLength());
+			xScale = 1f + 2f * Helpers.clamp01(time / sprite.getAnimLength());
+			yScale = 1f + 2f * Helpers.clamp01(time / sprite.getAnimLength());
+		}
+		if (sprite.name == "sigma3_kaiser_virus_return")
+		{
+			xScale -= Global.spf * 2.5f;
+			yScale = xScale;
+			if (xScale < 0f)
+			{
+				xScale = 0f;
+				yScale = 0f;
+			}
 		}
 		if (ttl.HasValue && time > ttl.Value)
 		{
@@ -235,5 +303,13 @@ public class Anim : Actor
 				break;
 			}
 		}
+	}
+
+	public void setFadeOut(float timeToLive)
+	{
+		fadeOut = true;
+		ttl = timeToLive;
+		time = 0f;
+		sprite.restart();
 	}
 }

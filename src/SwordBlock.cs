@@ -30,32 +30,29 @@ public class SwordBlock : CharState
 		if (!isHoldingGuard)
 		{
 			character.changeState(new Idle());
-			return;
 		}
-		if (base.player.input.isPressed("shoot", base.player) && character.saberCooldown == 0f && !base.player.isControllingPuppet())
+		else if (base.player.input.isPressed("shoot", base.player) && character.saberCooldown == 0f && !base.player.isControllingPuppet())
 		{
 			character.noBlockTime = 0.25f;
 			character.changeState(new Idle());
-			return;
 		}
-		if (base.player.dashPressed(out var dashControl) && character.canDash())
+		else
 		{
-			character.changeState(new Dash(dashControl));
-		}
-		if (!Global.level.gameMode.isOver)
-		{
-			return;
-		}
-		if (Global.level.gameMode.playerWon(base.player))
-		{
-			if (!character.sprite.name.Contains("_win"))
+			if (!Global.level.gameMode.isOver)
 			{
-				character.changeSpriteFromName("win", resetFrame: true);
+				return;
 			}
-		}
-		else if (!character.sprite.name.Contains("lose"))
-		{
-			character.changeSpriteFromName("lose", resetFrame: true);
+			if (Global.level.gameMode.playerWon(base.player))
+			{
+				if (!character.sprite.name.Contains("_win"))
+				{
+					character.changeSpriteFromName("win", resetFrame: true);
+				}
+			}
+			else if (!character.sprite.name.Contains("lose"))
+			{
+				character.changeSpriteFromName("lose", resetFrame: true);
+			}
 		}
 	}
 }

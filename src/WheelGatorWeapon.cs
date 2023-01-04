@@ -5,7 +5,7 @@ public class WheelGatorWeapon : MaverickWeapon
 	public WheelGatorWeapon(Player player)
 		: base(player)
 	{
-		index = 46;
+		index = 48;
 		weaponSlotIndex = 76;
 		displayName = "Wheel Gator";
 	}

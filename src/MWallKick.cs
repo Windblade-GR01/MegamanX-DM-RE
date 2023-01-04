@@ -6,8 +6,8 @@ public class MWallKick : MaverickState
 
 	public float kickSpeed;
 
-	public MWallKick(int kickDir)
-		: base("wall_kick")
+	public MWallKick(int kickDir, string overrideSprite = null)
+		: base(overrideSprite ?? "wall_kick")
 	{
 		this.kickDir = kickDir;
 		kickSpeed = kickDir * 150;

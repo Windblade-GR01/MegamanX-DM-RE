@@ -6,14 +6,14 @@ public class WallSlide : CharState
 
 	public float dustTime;
 
-	public Wall wall;
+	public Collider wallCollider;
 
-	public WallSlide(int wallDir, Wall wall)
+	public WallSlide(int wallDir, Collider wallCollider)
 		: base("wall_slide", "wall_slide_shoot", "wall_slide_attack")
 	{
 		enterSound = "wallslide";
 		this.wallDir = wallDir;
-		this.wall = wall;
+		this.wallCollider = wallCollider;
 		accuracy = 2;
 	}
 
@@ -59,8 +59,13 @@ public class WallSlide : CharState
 			if (character.strikeChainProj == null)
 			{
 				bool num = ((wallDir == -1) ? base.player.input.isHeld("left", base.player) : base.player.input.isHeld("right", base.player));
-				Wall hitWall = getHitWall(character, wallDir, 0f)?.gameObject as Wall;
-				if (!num || hitWall == null || !hitWall.collider.isClimbable)
+				CollideData hit = character.getHitWall(wallDir, 0f);
+				Wall hitWall = hit?.gameObject as Wall;
+				if (!num)
+				{
+					base.player.character.changeState(new Fall());
+				}
+				else if ((hitWall == null || !hitWall.collider.isClimbable) && (!(hit?.gameObject is Actor hitActor) || !hitActor.isPlatform))
 				{
 					base.player.character.changeState(new Fall());
 				}

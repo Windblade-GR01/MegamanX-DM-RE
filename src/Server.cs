@@ -105,6 +105,9 @@ public class Server
 	[ProtoMember(30)]
 	public bool disableHtSt;
 
+	[ProtoMember(31)]
+	public bool disableVehicles;
+
 	public int redScore;
 
 	public int blueScore;
@@ -153,7 +156,7 @@ public class Server
 	{
 	}
 
-	public Server(decimal gameVersion, Region region, string name, string level, string shortLevelName, string gameMode, int playTo, int botCount, int maxPlayers, int timeLimit, bool fixedCamera, bool hidden, NetcodeModel netcodeModel, int netcodeModelPing, bool isLAN, bool mirrored, bool useLoadout, string gameChecksum, string customMapChecksum, string customMapUrl, ExtraCpuCharData extra1v1CpuCharData, CustomMatchSettings customMatchSettings, bool disableHtSt)
+	public Server(decimal gameVersion, Region region, string name, string level, string shortLevelName, string gameMode, int playTo, int botCount, int maxPlayers, int timeLimit, bool fixedCamera, bool hidden, NetcodeModel netcodeModel, int netcodeModelPing, bool isLAN, bool mirrored, bool useLoadout, string gameChecksum, string customMapChecksum, string customMapUrl, ExtraCpuCharData extra1v1CpuCharData, CustomMatchSettings customMatchSettings, bool disableHtSt, bool disableVehicles)
 	{
 		this.gameVersion = gameVersion;
 		this.region = region;
@@ -178,6 +181,7 @@ public class Server
 		extraCpuCharData = extra1v1CpuCharData;
 		this.customMatchSettings = customMatchSettings;
 		this.disableHtSt = disableHtSt;
+		this.disableVehicles = disableVehicles;
 		players = new List<ServerPlayer>();
 		port = getNextAvailablePort();
 	}
@@ -333,7 +337,7 @@ public class Server
 		{
 			player.ping = MathF.Round(player.connection.AverageRoundtripTime * 1000f);
 		}
-		if (!hidden && GameMode.isStringTeamMode(gameMode) && gameMode != "team elimination")
+		if (!hidden && GameMode.isStringTeamMode(gameMode) && gameMode != "team elimination" && level != "training")
 		{
 			GameMode.getAllianceCounts(players, out var redCount, out var blueCount);
 			bool tooManyReds = redCount > blueCount + 1;
@@ -483,6 +487,10 @@ public class Server
 				periodicPing(s_server);
 				s_server.FlushSendQueue();
 			}
+			if (iterations % 6 == 0L)
+			{
+				RPC.periodicServerPing.sendFromServer(s_server, new byte[0]);
+			}
 			framesZeroPlayers = 0;
 		}
 		Stopwatch stopWatch = new Stopwatch();
@@ -563,7 +571,7 @@ public class Server
 				shouldSpec = true;
 			}
 		}
-		else if (level.EndsWith("_1v1"))
+		else if (level.EndsWith("_1v1") || gameMode == "race")
 		{
 			shouldSpec = true;
 		}

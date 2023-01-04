@@ -6,7 +6,7 @@ public class MechFrogStompWeapon : Weapon
 	{
 		damager = new Damager(player, 3f, 26, 0.5f);
 		ammo = 0f;
-		index = 99;
+		index = 104;
 		killFeedIndex = 51;
 	}
 }

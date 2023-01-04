@@ -4,8 +4,6 @@ public class WSpongeChargeState : MaverickState
 {
 	private int state;
 
-	private bool once;
-
 	public const float maxChargeTime = 4f;
 
 	private SoundWrapper chargeSound;

@@ -10,6 +10,10 @@ public class MShoot : MaverickState
 
 	public Action<Point, int> getProjectile;
 
+	public int shootFramesHeld;
+
+	private bool shootReleased;
+
 	public MShoot(Action<Point, int> getProjectile, string shootSound)
 		: base("shoot", "")
 	{
@@ -27,6 +31,17 @@ public class MShoot : MaverickState
 		if (!maverick.grounded && !maverick.isFlying) {
 			airMove();
 			maverick.stopOnCeilingHit();
+		}
+		if (base.input.isHeld("shoot", base.player))
+		{
+			if (!shootReleased)
+			{
+				shootFramesHeld++;
+			}
+		}
+		else
+		{
+			shootReleased = true;
 		}
 		Point? shootPos = maverick.getFirstPOI();
 		if (!shotOnce && shootPos.HasValue)

@@ -5,7 +5,7 @@ public class TBreakerWeapon : Weapon
 	public TBreakerWeapon(Player player)
 	{
 		damager = new Damager(player, 3f, 26, 0.06f);
-		index = 82;
+		index = 84;
 		killFeedIndex = 107;
 		type = 2;
 		displayName = "Dairettsui";

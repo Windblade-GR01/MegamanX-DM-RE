@@ -9,7 +9,7 @@ public class VileBombProj : Projectile
 	public VileBombProj(Weapon weapon, Point pos, int xDir, Player player, int type, ushort netProjId, Point? vel = null, bool rpc = false)
 		: base(weapon, pos, xDir, 100f, 3f, player, (type == 0) ? "vile_bomb_air" : "vile_bomb_ground", 0, 0.2f, netProjId, player.ownedByLocalPlayer)
 	{
-		projId = 152;
+		projId = 169;
 		maxTime = 1f;
 		if (type == 1)
 		{
@@ -29,7 +29,7 @@ public class VileBombProj : Projectile
 		}
 		else
 		{
-			projId = 153;
+			projId = 170;
 			fadeSprite = "vile_stun_shot_fade";
 		}
 		if (rpc)

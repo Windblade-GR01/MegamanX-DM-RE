@@ -12,8 +12,7 @@ public class LaunchOMissile : Projectile
 		, LaunchOctopus octopusOwner = null)
 		: base(weapon, pos, xDir, 100f, 3f, player, "launcho_proj_missile", 0, 0.15f, netProjId, player.ownedByLocalPlayer)
 	{
-		this.octopusOwner = octopusOwner;
-		projId = 233;
+		projId = 251;
 		maxTime = 0.75f;
 		fadeSprite = "explosion";
 		fadeSound = "explosion";

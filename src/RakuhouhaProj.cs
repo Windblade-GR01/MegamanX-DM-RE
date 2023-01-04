@@ -50,10 +50,10 @@ public class RakuhouhaProj : Projectile
 			vel.y *= player.character.getYMod();
 		}
 		reflectable = true;
-		projId = 107;
+		projId = 116;
 		if (isCFlasher)
 		{
-			projId = 109;
+			projId = 118;
 		}
 		vel.x = xVel * 300f;
 		vel.y = yVel * 300f;

@@ -35,25 +35,17 @@ public class Crouch : CharState
 			character.changeState(new Idle("crouch_start"));
 			return;
 		}
-		string dashControl;
-		if (base.player.isAxl)
-		{
-			if (base.player.input.isHeld("dash", base.player)
-				&& character.canDash()
-				&& character.dodgeRollCooldown == 0f
-				&& character.stealthAxlTime <= 0	
-			) {
-				character.changeState(new DodgeRoll());
-			}
+		if (player.isAxl && player.input.isHeld("dash", player)
+			&& character.canDash() && character.dodgeRollCooldown == 0f
+		) {
+			character.changeState(new DodgeRoll());
 		}
-		else if (base.player.dashPressed(out dashControl) && character.canDash())
-		{
-			if (player.hasBootsArmor(ArmorId.Xtreme) && character.hasOverclock(ArmorP.Boots) && character.xtremeDashCooldown <= 0f) {
-				character.changeState(new XtremeDash(dashControl));
-			} else {
-				character.changeState(new Dash(dashControl));
-			}
+		if (player.isX && player.dashPressed(out dashControl) && character.canDash()
+			&& player.hasBootsArmor(ArmorId.Xtreme) && character.hasOverclock(ArmorP.Boots) && character.xtremeDashCooldown <= 0f
+		) {
+			character.changeState(new XtremeDash(dashControl));
 		}
+
 		if (!Global.level.gameMode.isOver)
 		{
 			return;

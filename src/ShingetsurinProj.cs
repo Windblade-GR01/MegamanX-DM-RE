@@ -10,7 +10,7 @@ public class ShingetsurinProj : Projectile
 		maxTime = 3.5f;
 		destroyOnHit = false;
 		time = startTime;
-		projId = 114;
+		projId = 126;
 		ZBuster2Proj.hyorogaCode(this, player);
 		Character character = player.character;
 		if (rpc)

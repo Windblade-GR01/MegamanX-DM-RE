@@ -9,7 +9,7 @@ public class ElectricSparkProj : Projectile
 	public ElectricSparkProj(Weapon weapon, Point pos, int xDir, Player player, int type, ushort netProjId, Point? vel = null, bool rpc = false)
 		: base(weapon, pos, xDir, 150f, 2f, player, "electric_spark", 4, 0f, netProjId, player.ownedByLocalPlayer)
 	{
-		projId = 19;
+		projId = 20;
 		maxTime = 1.2f;
 		if (vel.HasValue)
 		{

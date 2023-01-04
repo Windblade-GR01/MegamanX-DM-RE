@@ -23,7 +23,7 @@ public class BoomerangProjCharged : Projectile
 	public BoomerangProjCharged(Weapon weapon, Point pos, Point? lerpToPos, int xDir, Player player, float angle, int type, ushort netProjId, BoomerangProjCharged twin)
 		: base(weapon, pos, xDir, 0f, 2f, player, (type == 0) ? "boomerang_charge" : "boomerang_charge2", 13, 0.375f, netProjId, player.ownedByLocalPlayer)
 	{
-		projId = 22;
+		projId = 23;
 		maxTime = 1.2f;
 		customAngleRendering = true;
 		base.angle = angle;

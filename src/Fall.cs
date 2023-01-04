@@ -2,9 +2,9 @@ namespace MMXOnline;
 
 public class Fall : CharState
 {
-	public float limboRACheckTime;
+	public float limboVehicleCheckTime;
 
-	public RideArmor limboRA;
+	public Actor limboVehicle;
 
 	public Fall()
 		: base("fall", "fall_shoot", Options.main.getAirAttack(), "fall_start")
@@ -15,12 +15,12 @@ public class Fall : CharState
 	public override void update()
 	{
 		base.update();
-		if (limboRACheckTime > 0f)
+		if (limboVehicleCheckTime > 0f)
 		{
-			limboRACheckTime -= Global.spf;
-			if (limboRA.destroyed || limboRACheckTime <= 0f)
+			limboVehicleCheckTime -= Global.spf;
+			if (limboVehicle.destroyed || limboVehicleCheckTime <= 0f)
 			{
-				limboRACheckTime = 0f;
+				limboVehicleCheckTime = 0f;
 				character.useGravity = true;
 				character.limboRACheckCooldown = 1f;
 			}
@@ -31,15 +31,22 @@ public class Fall : CharState
 		}
 	}
 
-	public void setLimboRACheck(RideArmor limboRA)
+	public void setLimboVehicleCheck(Actor limboVehicle)
 	{
-		if (limboRACheckTime == 0f && character.limboRACheckCooldown == 0f)
+		if (limboVehicleCheckTime == 0f && character.limboRACheckCooldown == 0f)
 		{
-			this.limboRA = limboRA;
-			limboRACheckTime = 1f;
+			this.limboVehicle = limboVehicle;
+			limboVehicleCheckTime = 1f;
 			character.stopMoving();
 			character.useGravity = false;
-			RPC.checkRAEnter.sendRpc(base.player.id, limboRA.netId, limboRA.neutralId, limboRA.raNum);
+			if (limboVehicle is RideArmor ra)
+			{
+				RPC.checkRAEnter.sendRpc(base.player.id, ra.netId, ra.neutralId, ra.raNum);
+			}
+			else if (limboVehicle is RideChaser rc)
+			{
+				RPC.checkRCEnter.sendRpc(base.player.id, rc.netId, rc.neutralId);
+			}
 		}
 	}
 

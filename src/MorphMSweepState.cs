@@ -77,7 +77,7 @@ public class MorphMSweepState : MaverickState
 			{
 				if (!hit.getNormalSafe().isSideways())
 				{
-					maverick.changeToIdleOrFall();
+					changeBack();
 					return;
 				}
 				maverick.xDir *= -1;
@@ -88,20 +88,25 @@ public class MorphMSweepState : MaverickState
 		maverick.move(moveAmount);
 		if (maverick.ammo <= 0f)
 		{
-			maverick.changeToIdleOrFall();
+			changeBack();
 		}
 		else if (!base.isAI && !base.input.isHeld("dash", base.player))
 		{
-			maverick.changeToIdleOrFall();
+			changeBack();
 		}
 		else if (base.isAI && stateTime > 1f)
 		{
-			maverick.changeToIdleOrFall();
+			changeBack();
 		}
 		else if (stateTime > 2.5f)
 		{
-			maverick.changeToIdleOrFall();
+			changeBack();
 		}
+	}
+
+	public void changeBack()
+	{
+		maverick.changeState(new MFly(), ignoreCooldown: true);
 	}
 
 	public override void onEnter(MaverickState oldState)

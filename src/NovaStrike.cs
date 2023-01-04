@@ -17,7 +17,7 @@ public class NovaStrike : Weapon
 			damager.flinch = 26;
 		}
 		rateOfFire = 1.5f;
-		index = 33;
+		index = 35;
 		weaponBarBaseIndex = 42;
 		weaponBarIndex = 36;
 		weaponSlotIndex = 95;

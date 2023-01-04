@@ -32,6 +32,12 @@ public class FrostShield : Weapon
 			new FrostShieldProj(this, pos, xDir, player, netProjId);
 			return;
 		}
+		Character character = player.character;
+		if (character != null && character.isUnderwater())
+		{
+			new FrostShieldProjPlatform(this, pos, xDir, player, netProjId);
+			return;
+		}
 		FrostShieldProjCharged cfs = new FrostShieldProjCharged(this, pos, xDir, player, netProjId);
 		if (player.character.ownedByLocalPlayer)
 		{

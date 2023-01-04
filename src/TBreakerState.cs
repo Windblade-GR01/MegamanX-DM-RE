@@ -4,8 +4,6 @@ namespace MMXOnline;
 
 public class TBreakerState : CharState
 {
-	public bool once;
-
 	public float dashTime;
 
 	public Projectile fSplasherProj;

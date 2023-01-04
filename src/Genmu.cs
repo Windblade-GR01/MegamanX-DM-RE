@@ -4,7 +4,7 @@ public class Genmu : Weapon
 {
 	public Genmu()
 	{
-		index = 77;
+		index = 79;
 		killFeedIndex = 84;
 	}
 }

@@ -5,7 +5,7 @@ public class MorphMothWeapon : MaverickWeapon
 	public MorphMothWeapon(Player player)
 		: base(player)
 	{
-		index = 49;
+		index = 51;
 		weaponSlotIndex = 79;
 		displayName = "Morph Moth";
 	}

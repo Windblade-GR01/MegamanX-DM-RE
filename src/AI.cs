@@ -32,6 +32,8 @@ public class AI
 
 	public int axlAccuracy;
 
+	public RideChaser raceAiSetupRc;
+
 	public Player player => character.player;
 
 	public AI(Character character)
@@ -55,8 +57,142 @@ public class AI
 		}
 	}
 
+	public RideChaser getRaceAIChaser()
+	{
+		List<RideChaser> rideChasers = new List<RideChaser>();
+		foreach (GameObject gameObject in Global.level.gameObjects)
+		{
+			if (gameObject is RideChaser rc2 && !rc2.destroyed && rc2.character == null)
+			{
+				rideChasers.Add(rc2);
+			}
+		}
+		rideChasers = rideChasers.OrderBy((RideChaser rc) => rc.pos.distanceTo(character.pos)).ToList();
+		return rideChasers.FirstOrDefault();
+	}
+
+	public void raceChaserAI()
+	{
+		if (character == null || character.charState is WarpIn)
+		{
+			return;
+		}
+		if (character.rideChaser == null)
+		{
+			RideChaser bestAIRideChaser = getRaceAIChaser();
+			if (bestAIRideChaser != null)
+			{
+				raceAiSetupRc = bestAIRideChaser;
+			}
+			else if (raceAiSetupRc != null && ((raceAiSetupRc.character != null && raceAiSetupRc.character != character) || raceAiSetupRc.destroyed))
+			{
+				raceAiSetupRc = null;
+			}
+			if (raceAiSetupRc != null)
+			{
+				bool movedLastFrame = false;
+				if (character.pos.x - raceAiSetupRc.pos.x > 5f)
+				{
+					player.press("left");
+					movedLastFrame = true;
+				}
+				else if (character.pos.x - raceAiSetupRc.pos.x < -5f)
+				{
+					player.press("right");
+					movedLastFrame = true;
+				}
+				if (!movedLastFrame)
+				{
+					player.press("jump");
+				}
+				else
+				{
+					player.release("jump");
+				}
+			}
+			return;
+		}
+		bool shouldShoot = false;
+		foreach (CollideData hit in Global.level.raycastAll(character.getCenterPos(), character.getCenterPos().addxy(character.xDir * 100, 0f), new List<Type>
+		{
+			typeof(RideChaser),
+			typeof(Character)
+		}))
+		{
+			if (hit?.gameObject is RideChaser rc)
+			{
+				if (rc.character != null && rc.character != character)
+				{
+					shouldShoot = true;
+					break;
+				}
+			}
+			else if (hit?.gameObject is Character hitChar && hitChar != character)
+			{
+				shouldShoot = true;
+				break;
+			}
+		}
+		if (shouldShoot)
+		{
+			player.press("shoot");
+		}
+		else
+		{
+			player.release("shoot");
+		}
+		if ((Global.level.gameMode as Race).getPlace(character.player) > 1)
+		{
+			dashTime = 100f;
+		}
+		else
+		{
+			dashTime = 0f;
+		}
+		if (dashTime > 0f || jumpTime > 0f)
+		{
+			player.press("dash");
+			dashTime -= Global.spf;
+			if (dashTime < 0f)
+			{
+				dashTime = 0f;
+			}
+		}
+		if (jumpTime == 0f)
+		{
+			if (Global.level.getTriggerList(character.abstractedActor(), 0f, 0f, null, typeof(JumpZone)).Count > 0)
+			{
+				RideChaser rideChaser = character.rideChaser;
+				if (rideChaser != null && rideChaser.grounded)
+				{
+					jumpTime = 1f;
+					return;
+				}
+			}
+			if (Helpers.randomRange(0, 300) < 1)
+			{
+				jumpTime = 0.5f;
+			}
+		}
+		else
+		{
+			player.release("jump");
+			player.press("jump");
+			jumpTime -= Global.spf;
+			if (jumpTime <= 0f)
+			{
+				jumpTime = 0f;
+			}
+		}
+	}
+
 	public virtual void update()
 	{
+		if (Global.level.isRace() && Global.level.supportsRideChasers && Global.level.levelData.raceOnly)
+		{
+			raceChaserAI();
+			return;
+		}
 		if (Global.debug || Global.level.isTraining())
 		{
 			if (trainingBehavior == AITrainingBehavior.Idle)
@@ -419,7 +555,7 @@ public class AI
 
 	public void changeState(AIState newState, bool forceChange = false)
 	{
-		if ((!(aiState is FindPlayer) || newState is FindPlayer || character.flag == null) && (!flagger || !(aiState is FindPlayer) || newState is FindPlayer || !(Global.level.gameMode is CTF)) && (forceChange || newState.canChangeTo()))
+		if ((!(aiState is FindPlayer) || newState is FindPlayer || character.flag == null) && (!flagger || !(aiState is FindPlayer) || newState is FindPlayer || !(Global.level.gameMode is CTF)) && (!(aiState is FindPlayer) || newState is FindPlayer || !(Global.level.gameMode is Race)) && (forceChange || newState.canChangeTo()))
 		{
 			aiState = newState;
 		}

@@ -5,7 +5,7 @@ public class MorphMHatchState : MaverickState
 	private float riseDist;
 
 	public MorphMHatchState()
-		: base("fall", "")
+		: base("fly", "")
 	{
 	}
 
@@ -21,7 +21,7 @@ public class MorphMHatchState : MaverickState
 		riseDist += Global.spf * 75f;
 		if (riseDist > 37.5f)
 		{
-			maverick.changeToIdleOrFall();
+			maverick.changeState(new MFly());
 		}
 	}
 

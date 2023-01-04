@@ -6,11 +6,12 @@ public class ZSaberProjSwingState : CharState
 
 	private bool grounded;
 
-	public ZSaberProjSwingState(bool grounded, bool isBuster)
+	public ZSaberProjSwingState(bool grounded, bool shootProj, bool isBuster)
 		: base(grounded ? (isBuster ? "projswing" : "attack3") : "projswing_air", "", "", "")
 	{
 		this.grounded = grounded;
 		landSprite = (isBuster ? "projswing" : "attack3");
+		this.shootProj = shootProj;
 	}
 
 	public override void update()
@@ -28,7 +29,10 @@ public class ZSaberProjSwingState : CharState
 		{
 			fired = true;
 			character.playSound("saberShot", forcePlay: false, sendRpc: true);
-			new ZSaberProj(new ZSaber(base.player), character.pos.addxy(30 * character.xDir, -20f), character.xDir, base.player, base.player.getNextActorNetId(), rpc: true);
+			if (shootProj)
+			{
+				new ZSaberProj(new ZSaber(base.player), character.pos.addxy(30 * character.xDir, -20f), character.xDir, base.player, base.player.getNextActorNetId(), rpc: true);
+			}
 		}
 		if (character.isAnimOver())
 		{

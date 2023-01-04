@@ -11,7 +11,7 @@ public class BCrabBubbleSplashProj : Projectile
 	public BCrabBubbleSplashProj(Weapon weapon, Point pos, int xDir, int num, int type, Player player, ushort netProjId, bool rpc = false)
 		: base(weapon, pos, xDir, 0f, 0f, player, "bcrab_bubble_ring_start", 0, 1f/60f, netProjId, player.ownedByLocalPlayer)
 	{
-		projId = 285;
+		projId = 303;
 		this.num = num;
 		this.type = type;
 		fadeSprite = "bcrab_bubble_ring_poof";

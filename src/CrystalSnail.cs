@@ -150,7 +150,7 @@ public class CrystalSnail : Maverick
 
 	public Collider getShellCollider()
 	{
-		return new Collider(new Rect(0f, 0f, width, height * 0.7f).getPoints(), isTrigger: false, this, isClimbable: false, isStatic: false, 0, new Point(0f, 0f));
+		return new Collider(new Rect(0f, 0f, width, height * 0.7f).getPoints(), isTrigger: false, this, isClimbable: false, isStatic: false, HitboxFlag.Hurtbox, new Point(0f, 0f));
 	}
 
 	public override Projectile getProjFromHitbox(Collider hitbox, Point centerPoint)
@@ -175,7 +175,7 @@ public class CrystalSnail : Maverick
 			Character character = other.gameObject as Character;
 			if (state is CSnailDashState && character != null && character.isCrystalized && character.player.alliance != player.alliance)
 			{
-				Damager.applyDamage(player, 3f, 1f, 26, character, weakness: false, 9, 20, player.character, 27);
+				Damager.applyDamage(player, 3f, 1f, 26, character, weakness: false, 9, 20, player.character, 28);
 			}
 		}
 	}

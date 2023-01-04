@@ -1,9 +1,9 @@
+using System.Linq;
+
 namespace MMXOnline;
 
 public class XRevive : CharState
 {
-	private bool once;
-
 	public float radius = 200f;
 
 	private XReviveAnim reviveAnim;
@@ -28,10 +28,16 @@ public class XRevive : CharState
 			character.playSound("ching", forcePlay: false, sendRpc: true);
 			base.player.health = 1f;
 			character.addHealth(base.player.maxHealth);
-			foreach (Weapon weapon in base.player.weapons)
+			base.player.weapons.RemoveAll((Weapon w) => !(w is Buster));
+			if (base.player.weapons.Count == 0)
 			{
-				weapon.addAmmo(weapon.maxAmmo, base.player);
+				base.player.weapons.Add(new Buster());
 			}
+			if (base.player.weapons.FirstOrDefault((Weapon w) => w is Buster) is Buster busterWeapon)
+			{
+				busterWeapon.setUnpoBuster();
+			}
+			base.player.weaponSlot = 0;
 			once = true;
 			new Anim(character.pos.addxy(0f, -33f), "up_flash", character.xDir, base.player.getNextActorNetId(), destroyOnEnd: true, sendRpc: true).grow = true;
 		}

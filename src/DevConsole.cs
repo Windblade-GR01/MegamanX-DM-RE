@@ -23,6 +23,26 @@ public class DevConsole
 		{
 			becomeMoth();
 		}),
+		new Command("airevive", delegate
+		{
+			aiRevive();
+		}),
+		new Command("aigiga", delegate
+		{
+			Global.level.otherPlayer.weapons.Add(new GigaCrush());
+		}),
+		new Command("rc", delegate
+		{
+			spawnRideChaser();
+		}),
+		new Command("aidebug", delegate
+		{
+			aiDebug(changeToSpec: false);
+		}),
+		new Command("aispec", delegate
+		{
+			aiDebug(changeToSpec: true);
+		}),
 		new Command("hitbox", delegate(string[] args)
 		{
 			showOrHideHitboxes(args);
@@ -110,9 +130,9 @@ public class DevConsole
 		{
 			Global.level.mainPlayer.forceKill();
 		}),
-		new Command("aigiga", delegate
+		new Command("raflight", delegate
 		{
-			Global.level.otherPlayer.weapons.Add(new GigaCrush());
+			Global.level.rideArmorFlight = !Global.level.rideArmorFlight;
 		}),
 		new Command("diagnostics", delegate
 		{
@@ -125,7 +145,11 @@ public class DevConsole
 		new Command("musicend", delegate
 		{
 			setMusicNearEnd();
-		})
+		}),
+		new Command("dumpflagdata", delegate
+		{
+			Helpers.WriteToFile("flagDataDump.txt", Global.level.getFlagDataDump());
+		}, offlineOnly: false)
 	};
 
 	public static void log(string message, bool showConsole = false)
@@ -293,6 +317,62 @@ public class DevConsole
 		else if (Global.level.gameMode is TeamDeathMatch)
 		{
 			Global.level.gameMode.redPoints = Global.level.gameMode.playingTo;
+		}
+	}
+
+	public static void aiRevive()
+	{
+		if (Global.debug)
+		{
+			Global.shouldAiAutoRevive = true;
+			Global.level.otherPlayer.character?.applyDamage(null, null, 2000f, null);
+		}
+	}
+
+	public static void spawnRideChaser()
+	{
+		Player mp = Global.level.mainPlayer;
+		if (mp != null)
+		{
+			new RideChaser(mp, mp.character.pos, 0, null, ownedByLocalPlayer: true);
+		}
+	}
+
+	public static void toggleFTD()
+	{
+		if (Global.level.server.netcodeModel == NetcodeModel.FavorAttacker)
+		{
+			Global.level.server.netcodeModel = NetcodeModel.FavorDefender;
+		}
+		else
+		{
+			Global.level.server.netcodeModel = NetcodeModel.FavorAttacker;
+		}
+	}
+
+	public static void toggleInvulnFrames(int time)
+	{
+		Global.level.mainPlayer.character.invulnTime = time;
+	}
+
+	public static void changeTeam()
+	{
+		if (Global.level.gameMode.isTeamMode)
+		{
+			int team = ((Global.level.mainPlayer.alliance != 1) ? 1 : 0);
+			Global.serverClient?.rpc(RPC.switchTeam, RPCSwitchTeam.getSendMessage(Global.level.mainPlayer.id, team));
+			Global.level.mainPlayer.newAlliance = team;
+			Global.level.mainPlayer.forceKill();
+			Menu.exit();
+		}
+	}
+
+	public static void aiDebug(bool changeToSpec)
+	{
+		Global.showAIDebug = true;
+		if (changeToSpec)
+		{
+			Global.level.setMainPlayerSpectate();
 		}
 	}
 

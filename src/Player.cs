@@ -13,12 +13,17 @@ public class Player
 	public ShaderWrapper xPaletteShader;
 	public ShaderWrapper[] xPaletteShaderSub;
 	public ShaderWrapper zeroPaletteShader;
+	public ShaderWrapper nightmareZeroShader;
 	public ShaderWrapper axlPaletteShader;
 	public ShaderWrapper viralSigmaShader;
+	public ShaderWrapper sigmaShieldShader;
 	public ShaderWrapper acidShader;
 	public ShaderWrapper oilShader;
 	public ShaderWrapper igShader;
+	public ShaderWrapper infectedShader;
 	public ShaderWrapper frozenCastleShader;
+	public ShaderWrapper vaccineShader;
+	public ShaderWrapper darkHoldShader;
 	public ShaderWrapper possessedShader;
 	// From "actor" class.
 	public ShaderWrapper invisibleShader;
@@ -41,13 +46,19 @@ public class Player
 		};
 		// Other shaders.
 		zeroPaletteShader = Helpers.cloneShaderSafe("hyperzero");
+		nightmareZeroShader = Helpers.cloneNightmareZeroPaletteShader("paletteNightmareZero");
 		axlPaletteShader = Helpers.cloneShaderSafe("hyperaxl");
 		viralSigmaShader = Helpers.cloneShaderSafe("viralsigma");
+		sigmaShieldShader = Helpers.cloneGenericPaletteShader("paletteSigma3Shield");
+
 		acidShader = Helpers.cloneShaderSafe("acid");
 		oilShader = Helpers.cloneShaderSafe("oil");
 		igShader = Helpers.cloneShaderSafe("igIce");
+		infectedShader = Helpers.cloneShaderSafe("infected");
 		frozenCastleShader = Helpers.cloneShaderSafe("frozenCastle");
 		possessedShader = Helpers.cloneShaderSafe("possessed");
+		vaccineShader = Helpers.cloneShaderSafe("vaccine");
+		darkHoldShader = Helpers.cloneShaderSafe("darkhold");
 
 		// Shaders outside character classs
 		invisibleShader = Helpers.cloneShaderSafe("invisible");
@@ -83,6 +94,10 @@ public class Player
 	public int[] axlBulletAmmoPerShot = {1, 1, 5, 2, 1, 1, 2};
 
 	public int[] axlBulletDefaultAmmo = {96, 96, 96, 96, 96, 96, 144};
+	
+	//public List<float> axlBulletTypeAmmo = new List<float> { 0f, 0f, 0f, 0f, 0f, 0f, 0f };
+
+	//public List<float> axlBulletTypeLastAmmo = new List<float> { 32f, 32f, 32f, 32f, 32f, 32f, 32f };
 
 	public int lastDNACoreIndex;
 
@@ -106,6 +121,8 @@ public class Player
 
 	public bool lastDeathWasVileMK2;
 
+	public bool lastDeathWasVileMK5;
+	
 	public bool lastDeathWasLastStand;
 
 	public bool lastDeathWasSigmaHyper;
@@ -120,7 +137,7 @@ public class Player
 
 	public bool lastDeathCanRevive;
 
-	public bool vileMK2Respawn;
+	public int vileFormToRespawnAs;
 
 	public bool hyperSigmaRespawn;
 
@@ -242,6 +259,10 @@ public class Player
 	public LoadoutData previousLoadout;
 
 	public LoadoutData oldAxlLoadout;
+
+	public bool frozenCastlePurchased;
+
+	public bool speedDevilPurchased;
 
 	public ushort armorFlag;
 
@@ -397,6 +418,8 @@ public class Player
 
 	public AwakenedAura awakenedAuraWeapon;
 
+	public DarkHoldWeapon zeroDarkHoldWeapon;
+
 	public Weapon zeroAirSpecialWeapon;
 
 	public Weapon zeroUppercutWeaponA;
@@ -425,21 +448,9 @@ public class Player
 
 	public SigmaBallWeapon sigmaBallWeapon;
 
-	public MechPunchWeapon mechPunchWeapon;
+	public SigmaShieldWeapon sigmaShieldWeapon;
 
-	public MechKangarooPunchWeapon mechKPunchWeapon;
-
-	public MechGoliathPunchWeapon mechGPunchWeapon;
-
-	public MechStompWeapon mechStompWeapon;
-
-	public MechKangarooStompWeapon mechKStompWeapon;
-
-	public MechHawkStompWeapon mechHStompWeapon;
-
-	public MechFrogStompWeapon mechFStompWeapon;
-
-	public MechGoliathStompWeapon mechGStompWeapon;
+	public Sigma3FireWeapon sigmaFireWeapon;
 
 	public VileCannon vileCannonWeapon;
 
@@ -464,6 +475,8 @@ public class Player
 	public bool gridModeHeld;
 
 	public Point gridModePos;
+
+	public List<Weapon> preSigmaReviveWeapons;
 
 	public bool isDefenderFavored
 	{
@@ -730,6 +743,10 @@ public class Player
 				{
 					return false;
 				}
+				if (currentMaverick.state.inTransition() && currentMaverick is GravityBeetle)
+				{
+					return false;
+				}
 			}
 			if (isSigma && character != null && character.tagTeamSwapProgress > 0f)
 			{
@@ -868,6 +885,11 @@ public class Player
 			{
 				return zeroShinMessenkouWeapon;
 			}
+			Character obj2 = character;
+			if (obj2 != null && obj2.isNightmareZeroBS.getValue())
+			{
+				return zeroDarkHoldWeapon;
+			}
 			return _zeroGigaAttackWeapon;
 		}
 		set
@@ -911,7 +933,7 @@ public class Player
 
 	public bool canUpgradeXArmor()
 	{
-		if (charNum == 0 && !isDisguisedAxl) //&& loadout.xLoadout.melee == 0)
+		if (charNum == 0 && !isDisguisedAxl)
 		{
 			Character obj = character;
 			if ((obj == null || !obj.isHyperX) && !(character?.charState is XRevive))
@@ -920,6 +942,20 @@ public class Player
 			}
 		}
 		return false;
+	}
+
+	public int getVileWeight(int? overrideLoadoutWeight = null)
+	{
+		if (!overrideLoadoutWeight.HasValue)
+		{
+			overrideLoadoutWeight = loadout.vileLoadout.getTotalWeight();
+		}
+		return overrideLoadoutWeight.Value + (frozenCastle ? 6 : 0) + (speedDevil ? 6 : 0);
+	}
+
+	public int getVileWeightActive()
+	{
+		return vileCannonWeapon.vileWeight + vileVulcanWeapon.vileWeight + vileMissileWeapon.vileWeight + vileRocketPunchWeapon.vileWeight + vileNapalmWeapon.vileWeight + vileBallWeapon.vileWeight + vileCutterWeapon.vileWeight + vileFlamethrowerWeapon.vileWeight + vileLaserWeapon.vileWeight + (frozenCastle ? 6 : 0) + (speedDevil ? 6 : 0);
 	}
 
 	public void setSpectate(bool newSpectateValue)
@@ -998,6 +1034,30 @@ public class Player
 			return !maverick1v1.HasValue;
 		}
 		return false;
+	}
+
+	public bool is1v1MaverickX1()
+	{
+		return maverick1v1 <= 8;
+	}
+
+	public bool is1v1MaverickX2()
+	{
+		if (maverick1v1 > 8)
+		{
+			return maverick1v1 <= 17;
+		}
+		return false;
+	}
+
+	public bool is1v1MaverickX3()
+	{
+		return maverick1v1 > 17;
+	}
+
+	public bool is1v1MaverickFakeZero()
+	{
+		return maverick1v1 == 17;
 	}
 
 	public int getStartScrap()
@@ -1141,17 +1201,12 @@ public class Player
 		{
 			return 2;
 		}
-		return 1;
+		return Helpers.clamp(Global.level.server?.customMatchSettings?.heartTankHp ?? 1, 1, 2);
 	}
 
 	public float getMaverickMaxHp()
 	{
-		Level level = Global.level;
-		if (level != null && level.is1v1())
-		{
-			return 32f * getHealthModifier();
-		}
-		if (isTagTeam())
+		if (!Global.level.is1v1() && isTagTeam())
 		{
 			return 16f * getHealthModifier();
 		}
@@ -1211,7 +1266,7 @@ public class Player
 
 	public float getMaxHealth()
 	{
-		if (Global.level.isNon1v1Elimination() && Global.level.gameMode.playingTo <= 3) {
+		if (Global.level.isNon1v1Elimination() && Global.level.gameMode.playingTo <= 2) {
 			return 32 * getHealthModifier();;
 		} else if (Global.level.is1v1()) {
 			return 32 * getHealthModifier();;
@@ -1387,18 +1442,18 @@ public class Player
 		{
 			character.fgMotion = false;
 		}
-		for (int j = copyShotDamageEvents.Count - 1; j >= 0; j--)
+		for (int i = copyShotDamageEvents.Count - 1; i >= 0; i--)
 		{
-			if (Global.time - copyShotDamageEvents[j].time > 2f)
+			if (Global.time - copyShotDamageEvents[i].time > 2f)
 			{
-				copyShotDamageEvents.RemoveAt(j);
+				copyShotDamageEvents.RemoveAt(i);
 			}
 		}
-		for (int i = grenades.Count - 1; i >= 0; i--)
+		for (int j = grenades.Count - 1; j >= 0; j--)
 		{
-			if (grenades[i].destroyed || grenades[i] == null)
+			if (grenades[j].destroyed || grenades[j] == null)
 			{
-				grenades.RemoveAt(i);
+				grenades.RemoveAt(j);
 			}
 		}
 		readyTime += Global.spf;
@@ -1435,12 +1490,15 @@ public class Player
 			}
 			return;
 		}
-		vileMK2Respawn = false;
+		vileFormToRespawnAs = 0;
 		hyperSigmaRespawn = false;
 		hyperXRespawn = false;
 		if (isVile)
 		{
-			int maxRAIndex = 4;
+			int maxRAIndex = 3;
+			if (character?.isVileMK2 == true || character?.isVileMK5 == true) {
+				maxRAIndex = 4;
+			}
 			if (isSelectingRA())
 			{
 				if (input.isPressedMenu("menudown"))
@@ -1460,15 +1518,22 @@ public class Player
 					}
 				}
 			}
-			if (canReviveVile() && input.isPressed("special1", this))
+			if (canReviveVile())
 			{
-				reviveVile();
+				if (input.isPressed("special1", this) || Global.shouldAiAutoRevive)
+				{
+					reviveVile(toMK5: false);
+				}
+				else if (input.isPressed("shoot", this) && !lastDeathWasVileMK2)
+				{
+					reviveVile(toMK5: true);
+				}
 			}
-			if (canEnterLastStand() && input.isPressed("special1", this)) {
+			if (canEnterLastStand() && input.isPressed("dash", this)) {
 				resistDeathVile();
 			}
 		}
-		else if (isSigma)
+		if (isSigma)
 		{
 			if (isSelectingCommand())
 			{
@@ -1500,12 +1565,12 @@ public class Player
 					maverickWeapon.selCommandIndexX = 1;
 				}
 			}
-			if (canReviveSigma() && (input.isPressed("special1", this) || Global.level.isHyper1v1()))
+			if (canReviveSigma(out var spawnPoint2) && (input.isPressed("special1", this) || Global.level.isHyper1v1() || Global.shouldAiAutoRevive))
 			{
-				reviveSigma();
+				reviveSigma(spawnPoint2);
 			}
 		}
-		else if (isX && canReviveX() && input.isPressed("special1", this))
+		else if (isX && canReviveX() && (input.isPressed("special1", this) || Global.shouldAiAutoRevive))
 		{
 			reviveX();
 		}
@@ -1730,7 +1795,7 @@ public class Player
 		}
 		if (isCamPlayer)
 		{
-			Global.level.snapCamPos(character.getCamCenterPos());
+			Global.level.snapCamPos(character.getCamCenterPos(), null);
 		}
 		warpedIn = true;
 	}
@@ -1749,7 +1814,7 @@ public class Player
 	{
 		if (Global.isOnFrameCycle(60) && character != null)
 		{
-			character.damageHistory.Add(new DamageEvent(possesser, 136, 269, envKillOnly: true, Global.time));
+			character.damageHistory.Add(new DamageEvent(possesser, 136, 287, envKillOnly: true, Global.time));
 		}
 		float myMashValue = mashValue();
 		possessedTime -= myMashValue;
@@ -1839,6 +1904,10 @@ public class Player
 		{
 			return false;
 		}
+		if (character.isVaccinated())
+		{
+			return false;
+		}
 		return true;
 	}
 
@@ -1879,7 +1948,18 @@ public class Player
 		configureStaticWeapons();
 		if (charNum == 1)
 		{
-			weapons.Add(new ZSaber(this));
+			if (loadout.zeroLoadout.melee == 0)
+			{
+				weapons.Add(new ZSaber(this));
+			}
+			else if (loadout.zeroLoadout.melee == 1)
+			{
+				weapons.Add(new KKnuckleWeapon(this));
+			}
+			else
+			{
+				weapons.Add(new ZeroBuster());
+			}
 		}
 		if (charNum == 4)
 		{
@@ -1894,8 +1974,16 @@ public class Player
 		zeroGigaAttackWeapon.ammo = dnaCore.rakuhouhaAmmo;
 		sigmaAmmo = dnaCore.rakuhouhaAmmo;
 		bool isVileMK2 = charNum == 2 && dnaCore.hyperMode == DNACoreHyperMode.VileMK2;
-		Character retChar = new Character(this, character.pos.x, character.pos.y, character.xDir, isVisible: true, character.netId, ownedByLocalPlayer: true, isWarpIn: false, isVileMK2);
-		retChar.isVileMK2 = isVileMK2;
+		bool isVileMK3 = charNum == 2 && dnaCore.hyperMode == DNACoreHyperMode.VileMK5;
+		Character retChar = new Character(this, character.pos.x, character.pos.y, character.xDir, isVisible: true, character.netId, ownedByLocalPlayer: true, isWarpIn: false, isVileMK2, isVileMK3);
+		if (isVileMK3)
+		{
+			retChar.vileForm = 2;
+		}
+		else if (isVileMK2)
+		{
+			retChar.vileForm = 1;
+		}
 		retChar.addTransformAnim();
 		if (isAI)
 		{
@@ -2313,7 +2401,7 @@ public class Player
 
 	public int getRespawnTime()
 	{
-		if (Global.level.isTraining())
+		if (Global.level.isTraining() || Global.level.isRace())
 		{
 			return 2;
 		}
@@ -2332,9 +2420,9 @@ public class Player
 
 	public bool canReviveVile()
 	{
-		if (!Global.level.isElimination() && limboChar != null && lastDeathCanRevive && isVile && newCharNum == 2 && scrap >= 5)
+		if (!Global.level.isElimination() && limboChar != null && lastDeathCanRevive && isVile && newCharNum == 2 && scrap >= 5 && !lastDeathWasVileMK5)
 		{
-			return !lastDeathWasVileMK2;
+			return !limboChar.summonedGoliath;
 		}
 		return false;
 	}
@@ -2343,13 +2431,14 @@ public class Player
 	{
 		if (!Global.level.isElimination() && limboChar != null && lastDeathCanRevive && isVile && newCharNum == 2 && scrap >= 5)
 		{
-			return lastDeathWasVileMK2 && !lastDeathWasLastStand;
+			return (lastDeathWasVileMK2 || lastDeathWasVileMK5) && !lastDeathWasLastStand;
 		}
 		return false;
 	}
 
-	public bool canReviveSigma()
+	public bool canReviveSigma(out Point spawnPoint)
 	{
+		spawnPoint = Point.zero;
 		if (Global.level.isHyper1v1() && !lastDeathWasSigmaHyper && limboChar != null && isSigma && newCharNum == 4)
 		{
 			return true;
@@ -2365,16 +2454,19 @@ public class Player
 		) {
 			return false;
 		}
-		if (isSigma2())
+		if (isSigma1())
 		{
-			return true;
-		}
-		Point deathPos = limboChar.pos;
-		Rect rect = new Rect(deathPos.addxy(-7f, 0f), deathPos.addxy(7f, 112f));
-		Point? closestHitPoint = Helpers.getClosestHitPoint(Global.level.checkCollisionsShape(rect.getShape(), null), deathPos, typeof(Wall));
-		if (closestHitPoint.HasValue)
-		{
-			deathPos = new Point(deathPos.x, closestHitPoint.Value.y);
+			Point deathPos = limboChar.pos;
+			Rect rect = new Rect(deathPos.addxy(-7f, 0f), deathPos.addxy(7f, 112f));
+			Point? closestHitPoint = Helpers.getClosestHitPoint(Global.level.checkCollisionsShape(rect.getShape(), null), deathPos, typeof(Wall));
+			if (closestHitPoint.HasValue)
+			{
+				deathPos = new Point(deathPos.x, closestHitPoint.Value.y);
+			}
+			else if (isSigma1())
+			{
+				return false;
+			}
 			int w = 10;
 			int h2 = 120;
 			rect = new Rect(new Point(deathPos.x - (float)(w / 2), deathPos.y - (float)h2), new Point(deathPos.x + (float)(w / 2), deathPos.y - 25f));
@@ -2389,22 +2481,35 @@ public class Player
 			foreach (Player player in Global.level.players)
 			{
 				Character obj = player.character;
-				if (obj != null && obj.isHyperSigmaBS.getValue() && player.isSigma1() && player.character.pos.distanceTo(deathPos) < 298f)
+				if (obj != null && obj.isHyperSigmaBS.getValue() && player.isSigma1Or3() && player.character.pos.distanceTo(deathPos) < 298f)
 				{
 					return false;
 				}
 			}
-			return true;
 		}
-		return false;
+		else
+		{
+			if (isSigma2())
+			{
+				return true;
+			}
+			if (isSigma3())
+			{
+				if (limboChar != null)
+				{
+					return limboChar.canKaiserSpawn(out spawnPoint);
+				}
+				return false;
+			}
+		}
+		return true;
 	}
 
 	public bool canReviveX()
 	{
 		if (!Global.level.isElimination()
-			&& armorFlag == 0 && !hasAnyArmorEquipped()
-			&& character?.charState is Die && lastDeathCanRevive
-			&& isX && newCharNum == 0
+			&& armorFlag == 0 && character?.charState is Die
+			&& lastDeathCanRevive && isX && newCharNum == 0
 			&& (scrap >= 10 || (scrap >= 5 && hasUltimateArmor()))
 		) {
 			return !lastDeathWasXHyper;
@@ -2412,10 +2517,21 @@ public class Player
 		return false;
 	}
 
-	public void reviveVile()
+	public void reviveVile(bool toMK5)
 	{
 		scrap -= 5;
-		vileMK2Respawn = true;
+		if (toMK5)
+		{
+			vileFormToRespawnAs = 2;
+		}
+		else if (limboChar.vileForm == 0)
+		{
+			vileFormToRespawnAs = 1;
+		}
+		else if (limboChar.vileForm == 1)
+		{
+			vileFormToRespawnAs = 2;
+		}
 		respawnTime = 0f;
 		character = limboChar;
 		character.alreadySummonedNewMech = false;
@@ -2427,9 +2543,9 @@ public class Player
 			explodeDieEffect = null;
 		}
 		limboChar = null;
-		if (!weapons.Any((Weapon w) => w is MechMenuWeapon))
+		if (!weapons.Any((Weapon w) => w is MechMenuWeapon) && loadout.vileLoadout.rideArmor > -1)
 		{
-			weapons.Add(new MechMenuWeapon());
+			weapons.Add(new MechMenuWeapon((VileMechMenuType)loadout.vileLoadout.rideArmor));
 		}
 		if (isPilotVile() && character.vileStartRideArmor != null) {
 			character.vileStartRideArmor.isPilotRide = false;
@@ -2437,13 +2553,20 @@ public class Player
 			character.vileStartRideArmor.health += RideArmor.scrapRideExtraHP; 
 			character.vileStartRideArmor.goliathHealth += 4 + getHealthModifier();
 		}
-		character.changeState(new VileRevive(), forceChange: true);
-		RPC.playerToggle.sendRpc(id, RPCToggleType.ReviveVile);
+		character.changeState(new VileRevive(vileFormToRespawnAs == 2), forceChange: true);
+		RPC.playerToggle.sendRpc(id, (vileFormToRespawnAs == 2) ? RPCToggleType.ReviveVileTo5 : RPCToggleType.ReviveVileTo2);
 	}
 
-	public void reviveVileNonOwner()
+	public void reviveVileNonOwner(bool toMK5)
 	{
-		vileMK2Respawn = true;
+		if (toMK5)
+		{
+			vileFormToRespawnAs = 2;
+		}
+		else
+		{
+			vileFormToRespawnAs = 1;
+		}
 		respawnTime = 0f;
 		character.alreadySummonedNewMech = false;
 		character.visible = true;
@@ -2453,7 +2576,7 @@ public class Player
 			explodeDieEffect.destroySelf();
 			explodeDieEffect = null;
 		}
-		character.changeState(new VileRevive(), forceChange: true);
+		character.changeState(new VileRevive(toMK5), forceChange: true);
 	}
 
 	public void resistDeathVile()
@@ -2494,14 +2617,14 @@ public class Player
 		character.changeState(new ResistDeathVile(), forceChange: true);
 	}
 
-	public void reviveSigma()
+	public void reviveSigma(Point spawnPoint)
 	{
 		scrap -= reviveSigmaScrapCost;
 		hyperSigmaRespawn = true;
 		respawnTime = 0f;
 		character = limboChar;
 		limboChar = null;
-		weapons.Clear();
+		clearSigmaWeapons();
 		maxHealth = 32f * getHealthModifier();
 		if (isSigma1())
 		{
@@ -2515,6 +2638,19 @@ public class Player
 		{
 			explodeDieEffect.changeSprite("sigma2_revive");
 			character.changeState(new ViralSigmaRevive(explodeDieEffect), forceChange: true);
+		}
+		else
+		{
+			if (!isSigma3())
+			{
+				return;
+			}
+			explodeDieEffect.changeSprite("sigma3_revive");
+			if (Global.level.is1v1() && spawnPoint.isZero())
+			{
+				spawnPoint = Global.level.spawnPoints.OrderBy((SpawnPoint s) => s.pos.distanceTo(character.pos)).FirstOrDefault()?.pos ?? new Point(Global.level.width / 2, character.pos.y);
+			}
+			character.changeState(new KaiserSigmaRevive(explodeDieEffect, spawnPoint), forceChange: true);
 		}
 	}
 
@@ -2577,31 +2713,24 @@ public class Player
 	{
 		respawnTime = getRespawnTime();
 		randomTip = Tips.getRandomTip(charNum);
-		if (character == null)
+		if (character != null)
 		{
-			return;
-		}
-		/*if (isAxl)
-		{
-			axlBulletTypeBought[6] = false;
-			if (axlBulletType == 6)
+			/*
+			if (isZero && awakenedScrapEnd.HasValue && scrap >= awakenedScrapEnd)
 			{
-				axlBulletType = 0;
+				scrap = awakenedScrapEnd.Value;
+				awakenedScrapEnd = null;
 			}
-		}*/
-		if (isZero && awakenedScrapEnd.HasValue && scrap >= awakenedScrapEnd)
-		{
-			scrap = awakenedScrapEnd.Value;
-			awakenedScrapEnd = null;
+			*/
+			if (!character.player.isVile && !character.player.isSigma)
+			{
+				character.playSound("die");
+				new DieEffect(character.getCenterPos(), charNum);
+			}
+			character.destroySelf();
+			character = null;
+			onCharacterDeath();
 		}
-		if (!character.player.isVile && !character.player.isSigma)
-		{
-			character.playSound("die");
-			new DieEffect(character.getCenterPos(), charNum);
-		}
-		character.destroySelf();
-		character = null;
-		onCharacterDeath();
 	}
 
 	public void onCharacterDeath()
@@ -3130,7 +3259,25 @@ public class Player
 
 	public bool isSpecialBuster()
 	{
-		return loadout.xLoadout.melee == 2;
+		if (loadout.xLoadout.melee == 0)
+		{
+			if (character != null)
+			{
+				return !character.isHyperX;
+			}
+			return true;
+		}
+		return false;
+	}
+
+	public bool isSpecialSaber()
+	{
+		Character obj = character;
+		if (obj == null || !obj.isHyperX)
+		{
+			return loadout.xLoadout.melee == 1;
+		}
+		return true;
 	}
 
 	public bool chargeButtonHeld()
@@ -3282,6 +3429,42 @@ public class Player
 		return loadoutData.zeroLoadout?.melee == 1;
 	}
 
+	public bool isZBusterZero()
+	{
+		if (isZero)
+		{
+			return loadout.zeroLoadout.melee == 2;
+		}
+		return false;
+	}
+
+	public bool isSigma1AndSigma()
+	{
+		if (isSigma1())
+		{
+			return isSigma;
+		}
+		return false;
+	}
+
+	public bool isSigma2AndSigma()
+	{
+		if (isSigma2())
+		{
+			return isSigma;
+		}
+		return false;
+	}
+
+	public bool isSigma3AndSigma()
+	{
+		if (isSigma3())
+		{
+			return isSigma;
+		}
+		return false;
+	}
+
 	public bool isSigma1()
 	{
 		LoadoutData loadoutData = loadout;
@@ -3312,6 +3495,15 @@ public class Player
 		return loadoutData.sigmaLoadout?.sigmaForm == 2;
 	}
 
+	public bool isSigma1Or3()
+	{
+		if (!isSigma1())
+		{
+			return isSigma3();
+		}
+		return true;
+	}
+
 	public bool isWolfSigma()
 	{
 		if (isSigma && isSigma1())
@@ -3326,6 +3518,24 @@ public class Player
 		if (isSigma && isSigma2())
 		{
 			return character?.isHyperSigmaBS.getValue() ?? false;
+		}
+		return false;
+	}
+
+	public bool isKaiserSigma()
+	{
+		if (isSigma && isSigma3())
+		{
+			return character?.isHyperSigmaBS.getValue() ?? false;
+		}
+		return false;
+	}
+
+	public bool isKaiserViralSigma()
+	{
+		if (character != null)
+		{
+			return character.sprite.name.StartsWith("sigma3_kaiser_virus");
 		}
 		return false;
 	}
@@ -3472,20 +3682,24 @@ public class Player
 		List<SubTank> subtanks = this.subtanks;
 		for (int i = 0; i < subtanks.Count; i++)
 		{
-			if (subtanks[i].health < 16f)
+			if (!(subtanks[i].health < 16f))
 			{
-				subtanks[i].health += amount;
-				if (subtanks[i].health >= 16f)
+				continue;
+			}
+			subtanks[i].health += amount;
+			if (subtanks[i].health >= 16f)
+			{
+				subtanks[i].health = 16f;
+				if (isMainPlayer)
 				{
-					subtanks[i].health = 16f;
 					Global.playSound("subtankFull");
 				}
-				else
-				{
-					Global.playSound("subtankFill");
-				}
-				break;
 			}
+			else if (isMainPlayer)
+			{
+				Global.playSound("subtankFill");
+			}
+			break;
 		}
 	}
 
@@ -3514,13 +3728,26 @@ public class Player
 		}
 	}
 
+	public bool shouldBlockMechSlotScroll()
+	{
+		if (!Global.simultaneousMK5)
+		{
+			Character obj = character;
+			if (obj != null && obj.isVileMK5)
+			{
+				return false;
+			}
+		}
+		return Options.main.blockMechSlotScroll;
+	}
+
 	public void changeWeaponControls()
 	{
 		if (character == null || !character.canChangeWeapons())
 		{
 			return;
 		}
-		if (isGridModeEnabled())
+		if (isGridModeEnabled() && weapons.Count > 1)
 		{
 			if (input.isHeldMenu("weaponright"))
 			{
@@ -3607,7 +3834,7 @@ public class Player
 			{
 				return;
 			}
-			if (isVile && weapon is MechMenuWeapon mmw && character?.vileStartRideArmor == null && Options.main.blockMechSlotScroll)
+			if (isVile && weapon is MechMenuWeapon mmw && character?.vileStartRideArmor == null && shouldBlockMechSlotScroll())
 			{
 				if (input.isPressed(Keyboard.Key.Num1, canControl))
 				{
@@ -3646,7 +3873,7 @@ public class Player
 			else if (input.isPressed(Keyboard.Key.Num3, canControl) && weapons.Count >= 3)
 			{
 				changeWeaponSlot(2);
-				if (isVile && weapon is MechMenuWeapon mmw2 && Options.main.blockMechSlotScroll)
+				if (isVile && weapon is MechMenuWeapon mmw2 && shouldBlockMechSlotScroll())
 				{
 					character.onMechSlotSelect(mmw2);
 				}
@@ -3725,7 +3952,7 @@ public class Player
 		{
 			return;
 		}
-		if (weapons[newWeaponSlot].index == 90)
+		if (weapons[newWeaponSlot].index == 94)
 		{
 			selectedRAIndex = 0;
 		}
@@ -3826,6 +4053,12 @@ public class Player
 		changeWeaponSlot(ws);
 	}
 
+	public void clearSigmaWeapons()
+	{
+		preSigmaReviveWeapons = new List<Weapon>(weapons);
+		weapons.Clear();
+	}
+
 	public void configureWeapons()
 	{
 		//weapons?.Find((Weapon w) => w is GigaCrush);
@@ -3833,6 +4066,11 @@ public class Player
 		//weapons?.Find((Weapon w) => w is HyperBuster);
 		//weapons?.Find((Weapon w) => w is NovaStrike);
 		List<Weapon> oldWeapons = weapons;
+		if (preSigmaReviveWeapons != null)
+		{
+			oldWeapons = preSigmaReviveWeapons;
+			preSigmaReviveWeapons = null;
+		}
 		weapons = new List<Weapon>();
 		if (ownedByLocalPlayer)
 		{
@@ -3899,6 +4137,126 @@ public class Player
 						weapons.Add(new TunnelFang());
 						weapons.Add(new HyperBuster());
 					}
+					foreach (Player enemyPlayer in Global.level.players)
+					{
+						if (!enemyPlayer.maverick1v1.HasValue || enemyPlayer.alliance == alliance)
+						{
+							continue;
+						}
+						Weapon weaponToDeplete = null;
+						if (enemyPlayer.maverick1v1 == 0)
+						{
+							weaponToDeplete = weapons.FirstOrDefault((Weapon w) => w is FireWave);
+						}
+						if (enemyPlayer.maverick1v1 == 1)
+						{
+							weaponToDeplete = weapons.FirstOrDefault((Weapon w) => w is ShotgunIce);
+						}
+						if (enemyPlayer.maverick1v1 == 2)
+						{
+							weaponToDeplete = weapons.FirstOrDefault((Weapon w) => w is ElectricSpark);
+						}
+						if (enemyPlayer.maverick1v1 == 3)
+						{
+							weaponToDeplete = weapons.FirstOrDefault((Weapon w) => w is RollingShield);
+						}
+						if (enemyPlayer.maverick1v1 == 4)
+						{
+							weaponToDeplete = weapons.FirstOrDefault((Weapon w) => w is Torpedo);
+						}
+						if (enemyPlayer.maverick1v1 == 5)
+						{
+							weaponToDeplete = weapons.FirstOrDefault((Weapon w) => w is Boomerang);
+						}
+						if (enemyPlayer.maverick1v1 == 6)
+						{
+							weaponToDeplete = weapons.FirstOrDefault((Weapon w) => w is Sting);
+						}
+						if (enemyPlayer.maverick1v1 == 7)
+						{
+							weaponToDeplete = weapons.FirstOrDefault((Weapon w) => w is Tornado);
+						}
+						if (enemyPlayer.maverick1v1 == 8)
+						{
+							weaponToDeplete = weapons.FirstOrDefault((Weapon w) => w is ShotgunIce);
+						}
+						if (enemyPlayer.maverick1v1 == 9)
+						{
+							weaponToDeplete = weapons.FirstOrDefault((Weapon w) => w is SonicSlicer);
+						}
+						if (enemyPlayer.maverick1v1 == 10)
+						{
+							weaponToDeplete = weapons.FirstOrDefault((Weapon w) => w is StrikeChain);
+						}
+						if (enemyPlayer.maverick1v1 == 11)
+						{
+							weaponToDeplete = weapons.FirstOrDefault((Weapon w) => w is SpinWheel);
+						}
+						if (enemyPlayer.maverick1v1 == 12)
+						{
+							weaponToDeplete = weapons.FirstOrDefault((Weapon w) => w is BubbleSplash);
+						}
+						if (enemyPlayer.maverick1v1 == 13)
+						{
+							weaponToDeplete = weapons.FirstOrDefault((Weapon w) => w is SpeedBurner);
+						}
+						if (enemyPlayer.maverick1v1 == 14)
+						{
+							weaponToDeplete = weapons.FirstOrDefault((Weapon w) => w is SilkShot);
+						}
+						if (enemyPlayer.maverick1v1 == 15)
+						{
+							weaponToDeplete = weapons.FirstOrDefault((Weapon w) => w is MagnetMine);
+						}
+						if (enemyPlayer.maverick1v1 == 16)
+						{
+							weaponToDeplete = weapons.FirstOrDefault((Weapon w) => w is CrystalHunter);
+						}
+						if (enemyPlayer.maverick1v1 == 17)
+						{
+							weaponToDeplete = weapons.FirstOrDefault((Weapon w) => w is SpeedBurner);
+						}
+						if (enemyPlayer.maverick1v1 == 18)
+						{
+							weaponToDeplete = weapons.FirstOrDefault((Weapon w) => w is ParasiticBomb);
+						}
+						if (enemyPlayer.maverick1v1 == 19)
+						{
+							weaponToDeplete = weapons.FirstOrDefault((Weapon w) => w is FrostShield);
+						}
+						if (enemyPlayer.maverick1v1 == 20)
+						{
+							weaponToDeplete = weapons.FirstOrDefault((Weapon w) => w is AcidBurst);
+						}
+						if (enemyPlayer.maverick1v1 == 21)
+						{
+							weaponToDeplete = weapons.FirstOrDefault((Weapon w) => w is TunnelFang);
+						}
+						if (enemyPlayer.maverick1v1 == 22)
+						{
+							weaponToDeplete = weapons.FirstOrDefault((Weapon w) => w is TriadThunder);
+						}
+						if (enemyPlayer.maverick1v1 == 23)
+						{
+							weaponToDeplete = weapons.FirstOrDefault((Weapon w) => w is SpinningBlade);
+						}
+						if (enemyPlayer.maverick1v1 == 24)
+						{
+							weaponToDeplete = weapons.FirstOrDefault((Weapon w) => w is RaySplasher);
+						}
+						if (enemyPlayer.maverick1v1 == 25)
+						{
+							weaponToDeplete = weapons.FirstOrDefault((Weapon w) => w is GravityWell);
+						}
+						if (enemyPlayer.maverick1v1 == 26)
+						{
+							weaponToDeplete = weapons.FirstOrDefault((Weapon w) => w is AcidBurst);
+						}
+						if (weaponToDeplete != null)
+						{
+							weaponToDeplete.ammo = 4f;
+						}
+					}
 				}
 				else
 				{
@@ -3933,6 +4291,10 @@ public class Player
 				foreach (Weapon dnaCore in savedDNACoreWeapons)
 				{
 					weapons.Add(dnaCore);
+				}
+				if (weapons[0].type > 0)
+				{
+					weapons[0].ammo = axlBulletTypeLastAmmo[weapons[0].type];
 				}
 			}
 			else if (isVile)
@@ -4010,6 +4372,7 @@ public class Player
 		shippuugaWeapon = new ShippuugaWeapon(this);
 		raijingeki2Weapon = new Raijingeki2Weapon(this);
 		zeroShinMessenkouWeapon = new ShinMessenkou(this);
+		zeroDarkHoldWeapon = new DarkHoldWeapon();
 		zeroBusterWeapon = new ZeroBuster();
 		zSaberProjSwingWeapon = new ZSaberProjSwing(this);
 		awakenedAuraWeapon = new AwakenedAura(this);
@@ -4035,14 +4398,6 @@ public class Player
 		zeroHyperMode = loadout.zeroLoadout.hyperMode;
 		hadoukenWeapon = new HadoukenWeapon(this);
 		shoryukenWeapon = new ShoryukenWeapon(this);
-		mechPunchWeapon = new MechPunchWeapon(this);
-		mechKPunchWeapon = new MechKangarooPunchWeapon(this);
-		mechGPunchWeapon = new MechGoliathPunchWeapon(this);
-		mechStompWeapon = new MechStompWeapon(this);
-		mechKStompWeapon = new MechKangarooStompWeapon(this);
-		mechHStompWeapon = new MechHawkStompWeapon(this);
-		mechFStompWeapon = new MechFrogStompWeapon(this);
-		mechGStompWeapon = new MechGoliathStompWeapon(this);
 		vileStunShotWeapon = new VileMissile(VileMissileType.StunShot);
 		vileCannonWeapon = new VileCannon((VileCannonType)loadout.vileLoadout.cannon);
 		vileVulcanWeapon = new Vulcan((VulcanType)loadout.vileLoadout.vulcan);
@@ -4057,6 +4412,8 @@ public class Player
 		sigmaBallWeapon = new SigmaBallWeapon();
 		sigmaSlashWeapon = new SigmaSlashWeapon();
 		sigmaClawWeapon = new SigmaClawWeapon();
+		sigmaShieldWeapon = new SigmaShieldWeapon();
+		sigmaFireWeapon = new Sigma3FireWeapon();
 	}
 
 	public Weapon getAxlBulletWeapon()

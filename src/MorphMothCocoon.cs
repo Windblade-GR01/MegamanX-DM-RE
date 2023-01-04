@@ -34,6 +34,7 @@ public class MorphMothCocoon : Maverick
 		weapon = getWeapon();
 		base.angle = 0f;
 		ammo = 0f;
+		spriteToCollider["*_hang"] = getDashCollider();
 		awardWeaponId = WeaponIds.SilkShot;
 		weakWeaponId = WeaponIds.SpeedBurner;
 		weakMaverickWeaponId = WeaponIds.FlameStag;
@@ -174,26 +175,14 @@ public class MorphMothCocoon : Maverick
 		return aiAttackStates().GetRandomItem();
 	}
 
-	public void updateGlobalCollider()
-	{
-		if (state is MorphMCHangState)
-		{
-			globalCollider = getHangingCollider();
-		}
-		else
-		{
-			globalCollider = getGlobalCollider();
-		}
-	}
-
 	public override Collider getGlobalCollider()
 	{
-		return new Collider(Rect.createFromWH(0f, 0f, 16f * xScale, 14f * yScale).getPoints(), isTrigger: false, this, isClimbable: false, isStatic: false, 0, new Point(0f, 0f));
+		return new Collider(Rect.createFromWH(0f, 0f, 16f * xScale, 14f * yScale).getPoints(), isTrigger: false, this, isClimbable: false, isStatic: false, HitboxFlag.Hurtbox, new Point(0f, 0f));
 	}
 
 	public Collider getHangingCollider()
 	{
-		return new Collider(Rect.createFromWH(0f, 0f, 16f * xScale, 23f * yScale).getPoints(), isTrigger: false, this, isClimbable: false, isStatic: false, 0, new Point(0f, 0f));
+		return new Collider(Rect.createFromWH(0f, 0f, 16f * xScale, 23f * yScale).getPoints(), isTrigger: false, this, isClimbable: false, isStatic: false, HitboxFlag.Hurtbox, new Point(0f, 0f));
 	}
 
 	public override Projectile getProjFromHitbox(Collider hitbox, Point centerPoint)
@@ -211,7 +200,7 @@ public class MorphMothCocoon : Maverick
 
 	public override void updateProjFromHitbox(Projectile proj)
 	{
-		if (proj.projId == 297)
+		if (proj.projId == 315)
 		{
 			float damage = 1f;
 			int flinch = 0;
@@ -228,7 +217,7 @@ public class MorphMothCocoon : Maverick
 			proj.damager.damage = damage;
 			proj.damager.flinch = flinch;
 		}
-		else if (proj.projId == 298)
+		else if (proj.projId == 316)
 		{
 			if (deltaPos.magnitude > 250f * Global.spf)
 			{
@@ -288,7 +277,6 @@ public class MorphMothCocoon : Maverick
 		{
 			scrapAbsorbed = 32;
 		}
-		updateGlobalCollider();
 	}
 
 	public MaverickState burn()

@@ -28,6 +28,15 @@ public class StormEagle : Maverick
 	public override void update()
 	{
 		base.update();
+		if (!isUnderwater())
+		{
+			spriteFrameToSounds["storme_fly/1"] = "stormeFlap";
+			spriteFrameToSounds["storme_fly_fall/1"] = "stormeFlap";
+		}
+		else
+		{
+			spriteFrameToSounds.Clear();
+		}
 		if (aiBehavior != MaverickAIBehavior.Control)
 		{
 			return;
@@ -48,6 +57,13 @@ public class StormEagle : Maverick
 			}
 		}
 		else if (state is MJump || state is MFall)
+		{
+			if (base.input.isPressed("dash", player))
+			{
+				changeState(new StormEDiveState());
+			}
+		}
+		else if (state is MFly)
 		{
 			if (shootPressed())
 			{

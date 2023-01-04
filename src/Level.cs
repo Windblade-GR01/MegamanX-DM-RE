@@ -11,6 +11,8 @@ public class Level
 {
 	public HashSet<GameObject> gameObjects = new HashSet<GameObject>();
 
+	public List<Actor> mapSprites = new List<Actor>();
+
 	public List<List<HashSet<GameObject>>> grid = new List<List<HashSet<GameObject>>>();
 
 	public HashSet<HashSet<GameObject>> occupiedGridSets = new HashSet<HashSet<GameObject>>();
@@ -27,6 +29,8 @@ public class Level
 
 	public List<CrystalHunterCharged> chargedCrystalHunters = new List<CrystalHunterCharged>();
 
+	public List<DarkHoldProj> darkHoldProjs = new List<DarkHoldProj>();
+
 	public List<GravityWellProj> unchargedGravityWells = new List<GravityWellProj>();
 
 	public List<BackloggedSpawns> backloggedSpawns = new List<BackloggedSpawns>();
@@ -41,6 +45,8 @@ public class Level
 
 	public List<SpawnPoint> spawnPoints = new List<SpawnPoint>();
 
+	public List<SpawnPoint> raceStartSpawnPoints = new List<SpawnPoint>();
+
 	public List<NoScroll> noScrolls = new List<NoScroll>();
 
 	public List<Rect> waterRects = new List<Rect>();
@@ -48,6 +54,8 @@ public class Level
 	public List<NavMeshNode> navMeshNodes = new List<NavMeshNode>();
 
 	public List<ItemSpawner> itemSpawners = new List<ItemSpawner>();
+
+	public List<Gate> gates = new List<Gate>();
 
 	public Flag blueFlag;
 
@@ -61,9 +69,15 @@ public class Level
 
 	public List<ControlPoint> controlPoints = new List<ControlPoint>();
 
-	public List<Sigma1Platform> movingPlatforms = new List<Sigma1Platform>();
+	public List<MovingPlatform> movingPlatforms = new List<MovingPlatform>();
+
+	public VictoryPoint goal;
+
+	public NavMeshNode goalNode;
 
 	public float gravity;
+
+	public bool camSetFirstTime;
 
 	public float camX;
 
@@ -111,9 +125,13 @@ public class Level
 
 	public bool equalCharDistribution;
 
-	public int syncValue;
+	public bool supportsRideChasers;
 
-	public int? hostSyncValue;
+	public bool rideArmorFlight;
+
+	public float syncValue;
+
+	public float? hostSyncValue;
 
 	public byte crackedWallAutoIncId;
 
@@ -141,17 +159,25 @@ public class Level
 
 	public const ushort maxReservedCharNetId = 50;
 
-	public const ushort redFlagNetId = 0;
+	public const ushort redFlagNetId = 10;
 
-	public const ushort blueFlagNetId = 1;
+	public const ushort blueFlagNetId = 11;
 
-	public const ushort redFlagPedNetId = 2;
+	public const ushort redFlagPedNetId = 12;
 
-	public const ushort blueFlagPedNetId = 3;
+	public const ushort blueFlagPedNetId = 13;
 
-	public const ushort cp1NetId = 4;
+	public const ushort cp1NetId = 14;
 
-	public const ushort cp2NetId = 5;
+	public const ushort cp2NetId = 15;
+
+	public ShaderWrapper backgroundShader;
+
+	public Texture backgroundShaderImage;
+
+	public ShaderWrapper parallaxShader;
+
+	public Texture parallaxShaderImage;
 
 	public List<Player> players = new List<Player>();
 
@@ -177,8 +203,6 @@ public class Level
 
 	public float scaledH;
 
-	private long objectZIndex = -2000005L;
-
 	public Server server;
 
 	public int equalCharDistributer;
@@ -193,6 +217,8 @@ public class Level
 
 	public float blackJoinTime;
 
+	public int camNotSetFrames;
+
 	private int virusColorState;
 
 	private float virusColorTime;
@@ -204,6 +230,8 @@ public class Level
 	public float shakeX;
 
 	public float shakeY;
+
+	public bool hasMovingPlatforms => movingPlatforms.Count > 0;
 
 	public Player otherPlayer => players.FirstOrDefault((Player p) => !p.isMainPlayer);
 
@@ -217,10 +245,11 @@ public class Level
 		{
 			if (_specPlayer != value)
 			{
+				Point? prevCamPos = _specPlayer?.character?.getCamCenterPos();
 				_specPlayer = value;
 				if (_specPlayer?.character != null)
 				{
-					snapCamPos(_specPlayer.character.getCamCenterPos());
+					snapCamPos(_specPlayer.character.getCamCenterPos(), prevCamPos);
 				}
 			}
 		}
@@ -326,17 +355,23 @@ public class Level
 		this.joinedLate = joinedLate;
 		this.playerData = playerData;
 		cpuDatas = extraCpuCharData?.cpuDatas;
-		float maxDim = 50f;
-		if (levelData.width > levelData.height * 3)
+		if (!string.IsNullOrEmpty(levelData.backgroundShader))
 		{
-			maxDim = 80f;
+			backgroundShader = Helpers.cloneShaderSafe(levelData.backgroundShader);
 		}
-		scaleW = maxDim / (float)Math.Max(levelData.width, levelData.height);
-		scaleH = scaleW;
-		scaledW = (float)levelData.width * scaleW;
-		scaledH = (float)levelData.height * scaleH;
-		Global.radarRenderTexture = new RenderTexture((uint)(scaledW * 4f), (uint)(scaledH * 4f));
-		Global.input.lastUpdateTime = 0f;
+		if (!string.IsNullOrEmpty(levelData.backgroundShaderImage))
+		{
+			backgroundShaderImage = Global.textures.GetValueOrDefault(levelData.backgroundShaderImage);
+		}
+		if (!string.IsNullOrEmpty(levelData.parallaxShader))
+		{
+			parallaxShader = Helpers.cloneShaderSafe(levelData.parallaxShader);
+		}
+		if (!string.IsNullOrEmpty(levelData.parallaxShaderImage))
+		{
+			parallaxShaderImage = Global.textures.GetValueOrDefault(levelData.parallaxShaderImage);
+		}
+		updateLevelShaders();
 	}
 
 	public void startLevel(Server server, bool joinedLate)
@@ -387,6 +422,25 @@ public class Level
 		{
 			gameMode = new KingOfTheHill(this, server.timeLimit);
 		}
+		else if (server.gameMode == "race")
+		{
+			gameMode = new Race(this);
+		}
+		float maxDim = 50f;
+		if (levelData.width > levelData.height * 3)
+		{
+			maxDim = 80f;
+		}
+		scaleW = maxDim / (float)Math.Max(levelData.width, levelData.height);
+		scaleH = scaleW;
+		if (gameMode is Race && (float)levelData.height * scaleH < 2f)
+		{
+			scaleH = 2f / (float)levelData.height;
+		}
+		scaledW = (float)levelData.width * scaleW;
+		scaledH = (float)levelData.height * scaleH;
+		Global.radarRenderTexture = new RenderTexture((uint)(scaledW * 4f), (uint)(scaledH * 4f));
+		Global.input.lastUpdateTime = 0f;
 		foreach (ServerPlayer serverPlayer in server.players)
 		{
 			addPlayer(serverPlayer, joinedLate);
@@ -444,7 +498,8 @@ public class Level
 			string instanceName = instance.name;
 			string objectName = instance.objectName;
 			List<Point> points = new List<Point>();
-			int xDir = ((!(bool)(instance.properties?.flipX ?? ((object)false))) ? 1 : (-1));
+			bool? nullableFlipX = instance.properties?.flipX;
+			int xDir = ((!nullableFlipX.GetValueOrDefault()) ? 1 : (-1));
 			if (instance.points != null)
 			{
 				foreach (dynamic point in instance.points)
@@ -458,6 +513,8 @@ public class Level
 			case "Collision Shape":
 			{
 				Wall wall = new Wall(instanceName, points);
+				float moveX = instance?.properties?.moveX ?? ((object)0);
+				wall.moveX = moveX;
 				if (instance?.properties?.slippery != null && instance.properties.slippery == true)
 				{
 					wall.slippery = true;
@@ -473,7 +530,8 @@ public class Level
 					wall.collider._shape.points[2] = new Point(wall.collider._shape.points[2].x, Global.level.height + 45);
 					wall.collider._shape.points[3] = new Point(wall.collider._shape.points[3].x, Global.level.height + 45);
 					Rect rect2 = wall.collider.shape.getRect();
-					Wall pitWall = new Wall(points: new Rect(rect2.x1, rect2.y2, rect2.x2, rect2.y2 + 1000f).getPoints(), name: wall.name + "Pit");
+					Rect newRect2 = new Rect(rect2.x1, rect2.y2, rect2.x2, rect2.y2 + 1000f);
+					Wall pitWall = new Wall(wall.name + "Pit", newRect2.getPoints());
 					pitWall.collider.isClimbable = false;
 					addGameObject(pitWall);
 				}
@@ -489,7 +547,8 @@ public class Level
 				{
 					wall.collider.isClimbable = false;
 					Rect rect = wall.collider.shape.getRect();
-					Wall unclimbableWall = new Wall(points: new Rect(rect.x1, rect.y1 - 1000f, rect.x2, rect.y1).getPoints(), name: wall.name + "Unclimbable");
+					Rect newRect = new Rect(rect.x1, rect.y1 - 1000f, rect.x2, rect.y1);
+					Wall unclimbableWall = new Wall(wall.name + "Unclimbable", newRect.getPoints());
 					unclimbableWall.collider.isClimbable = false;
 					addGameObject(unclimbableWall);
 				}
@@ -497,11 +556,12 @@ public class Level
 				continue;
 			}
 			case "Water Zone":
-			{
-				Rect waterRect = new Rect(points[0], points[2]);
-				waterRects.Add(waterRect);
+				if (!Global.level.isTraining() || Global.underwaterTraining)
+				{
+					Rect waterRect = new Rect(points[0], points[2]);
+					waterRects.Add(waterRect);
+				}
 				continue;
-			}
 			case "Ladder":
 				if (!Global.level.isTraining() || Global.debug)
 				{
@@ -509,7 +569,26 @@ public class Level
 				}
 				continue;
 			case "Backwall Zone":
-				addGameObject(new BackwallZone(instanceName, points, ((bool?)instance.properties.isExclusion).GetValueOrDefault()));
+				if (!Global.disableBackwalls)
+				{
+					addGameObject(new BackwallZone(instanceName, points, ((bool?)instance.properties.isExclusion).GetValueOrDefault()));
+				}
+				continue;
+			case "Gate":
+				if (isRace())
+				{
+					Gate gate = new Gate(instanceName, points);
+					if (instance?.properties?.unclimbable != null && instance.properties.unclimbable == true)
+					{
+						gate.collider.isClimbable = false;
+					}
+					else
+					{
+						gate.collider.isClimbable = true;
+					}
+					addGameObject(gate);
+					gates.Add(gate);
+				}
 				continue;
 			case "No Scroll":
 			{
@@ -548,15 +627,19 @@ public class Level
 			}
 			case "Kill Zone":
 			{
-				KillZone killZone = new KillZone(instanceName, points, ((bool?)instance.properties.killInvuln).GetValueOrDefault());
+				bool killInvuln = instance.properties.killInvuln ?? ((object)false);
+				float? damage = instance.properties.damage;
+				bool flinch = instance.properties.flinch ?? ((object)false);
+				float hitCooldown = instance.properties.hitCooldown ?? ((object)1);
+				KillZone killZone = new KillZone(instanceName, points, killInvuln, damage, flinch, hitCooldown);
 				addGameObject(killZone);
 				continue;
 			}
 			case "Move Zone":
-				if (enableGiantDamPropellers() || levelData.name != "giantdam" && levelData.name != "giantdam_mirrored" )
+				if (levelData.name != "giantdam" || enableGiantDamPropellers())
 				{
-					MoveZone killZone2 = new MoveZone(instanceName, points, (float)instance.properties.moveX, (float)instance.properties.moveY);
-					addGameObject(killZone2);
+					MoveZone moveZone = new MoveZone(instanceName, points, (float)instance.properties.moveX, (float)instance.properties.moveY);
+					addGameObject(moveZone);
 				}
 				continue;
 			case "Jump Zone":
@@ -566,9 +649,23 @@ public class Level
 				continue;
 			}
 			case "Spawn Point":
-				_ = instance.properties;
-				spawnPoints.Add(new SpawnPoint(instanceName, pos, xDir, -1));
+			{
+				object properties = instance.properties;
+				SpawnPoint sp = new SpawnPoint(instanceName, pos, xDir, -1);
+				if (((dynamic)properties)?.raceStartSpawn == true)
+				{
+					if (isRace())
+					{
+						spawnPoints.Add(sp);
+						raceStartSpawnPoints.Add(sp);
+					}
+				}
+				else
+				{
+					spawnPoints.Add(sp);
+				}
 				continue;
+			}
 			case "Red Spawn":
 			{
 				_ = instance.properties;
@@ -577,7 +674,12 @@ public class Level
 				{
 					xOff = -500f;
 				}
-				spawnPoints.Add(new SpawnPoint(instanceName, pos.addxy(xOff, 0f), xDir, 1));
+				int redSpawnXDir = -1;
+				if (nullableFlipX.HasValue)
+				{
+					redSpawnXDir = ((!nullableFlipX.Value) ? 1 : (-1));
+				}
+				spawnPoints.Add(new SpawnPoint(instanceName, pos.addxy(xOff, 0f), redSpawnXDir, 1));
 				continue;
 			}
 			case "Blue Spawn":
@@ -587,13 +689,13 @@ public class Level
 			case "Red Flag":
 				if (gameMode is CTF)
 				{
-					redFlag = new Flag(1, pos, 0, isHost);
+					redFlag = new Flag(1, pos, 10, isHost);
 				}
 				continue;
 			case "Blue Flag":
 				if (gameMode is CTF)
 				{
-					blueFlag = new Flag(0, pos, 1, isHost);
+					blueFlag = new Flag(0, pos, 11, isHost);
 				}
 				continue;
 			case "Control Point":
@@ -601,7 +703,7 @@ public class Level
 				{
 					int num = (int)instance.properties.num;
 					float offsetY2 = 0f;
-					ushort netId2 = (ushort)((num != 1) ? 5 : 4);
+					ushort netId2 = (ushort)((num != 1) ? 15 : 14);
 					int captureTime2 = ((instance.properties.captureTime != null) ? ((int)instance.properties.captureTime) : 30);
 					controlPoints.Add(new ControlPoint(1, pos, num, isHill: false, captureTime2, netId2, isHost)
 					{
@@ -610,7 +712,7 @@ public class Level
 				}
 				else if (gameMode is KingOfTheHill && ((bool?)instance.properties.hill).GetValueOrDefault())
 				{
-					ushort netId = 4;
+					ushort netId = 14;
 					int captureTime = 30;
 					float offsetY = 0f;
 					hill = new ControlPoint(2, pos, 1, isHill: true, captureTime, netId, isHost)
@@ -650,7 +752,7 @@ public class Level
 				}
 				continue;
 			case "Ride Armor":
-				if ((!Global.level.isTraining() || (Global.debug && Global.spawnTrainingRideArmor)) && ((!pickupRestricted(instance)) ? true : false))
+				if (!pickupRestricted(instance) && !server.disableVehicles)
 				{
 					int rideArmorType = 0;
 					if (instance.properties?.raType == "k")
@@ -668,6 +770,31 @@ public class Level
 					itemSpawners.Add(new ItemSpawner(pos, typeof(RideArmor), rideArmorType, 60f, xDir));
 				}
 				continue;
+			case "Ride Chaser":
+			{
+				supportsRideChasers = true;
+				bool isCheckpoint = instance.properties?.isCheckpoint ?? ((object)false);
+				if (!((!pickupRestricted(instance) && !server.disableVehicles) ? true : false))
+				{
+					continue;
+				}
+				if (!isCheckpoint)
+				{
+					ItemSpawner rcSpawner2 = new ItemSpawner(pos, typeof(RideChaser), 0, 60f, xDir);
+					itemSpawners.Add(rcSpawner2);
+					continue;
+				}
+				List<ItemSpawner> rcSpawners = new List<ItemSpawner>();
+				for (int l = 0; l < 12; l++)
+				{
+					ItemSpawner rcSpawner = new ItemSpawner(pos, typeof(RideChaser), 0, 60f, xDir);
+					rcSpawner.isStacked = true;
+					rcSpawner.stackAssignedPlayerId = l;
+					itemSpawners.Add(rcSpawner);
+					rcSpawners.Add(rcSpawner);
+				}
+				continue;
+			}
 			}
 			if (objectName.StartsWith("Map Sprite"))
 			{
@@ -694,11 +821,14 @@ public class Level
 				}
 				int health = instance.properties.destructableHealth ?? ((object)12);
 				string destroyInstanceName = instance.properties.destroyInstanceName ?? "";
-				_ = spriteName == "ms_ppelec";
 				float spriteWidth = Global.sprites[spriteName].frames[0].rect.w();
 				float spriteHeight = Global.sprites[spriteName].frames[0].rect.h();
 				if (rawParallaxIndex.HasValue)
 				{
+					if (!Options.main.enableMapSprites)
+					{
+						continue;
+					}
 					int parallaxIndex = rawParallaxIndex.Value - 1;
 					if (!parallaxSprites.InRange(parallaxIndex))
 					{
@@ -706,9 +836,9 @@ public class Level
 					}
 					for (int k = 0; k < repeatY; k++)
 					{
-						for (int n = 0; n < repeatX; n++)
+						for (int j2 = 0; j2 < repeatX; j2++)
 						{
-							Point mapSpritePos = new Point(pos.x + (float)(n * xDir) * ((float)repeatXPadding + spriteWidth), pos.y + (float)k * ((float)repeatYPadding + spriteHeight));
+							Point mapSpritePos = new Point(pos.x + (float)(j2 * xDir) * ((float)repeatXPadding + spriteWidth), pos.y + (float)k * ((float)repeatYPadding + spriteHeight));
 							ParallaxSprite parallaxSprite = new ParallaxSprite(spriteName, mapSpritePos, xDir);
 							parallaxSprites[parallaxIndex].Add(parallaxSprite);
 						}
@@ -717,25 +847,32 @@ public class Level
 				}
 				if (destructableFlag > 0)
 				{
-					for (int l = 0; l < repeatY; l++)
+					for (int m = 0; m < repeatY; m++)
 					{
 						for (int j3 = 0; j3 < repeatX; j3++)
 						{
-							new CrackedWall(new Point(pos.x + (float)(j3 * xDir) * ((float)repeatXPadding + spriteWidth), pos.y + (float)l * ((float)repeatYPadding + spriteHeight)), spriteName, gibSpriteName, xDir, destructableFlag, health, destroyInstanceName, ownedByLocalPlayer: true).setzIndex(zIndex);
+							new CrackedWall(new Point(pos.x + (float)(j3 * xDir) * ((float)repeatXPadding + spriteWidth), pos.y + (float)m * ((float)repeatYPadding + spriteHeight)), spriteName, gibSpriteName, xDir, destructableFlag, health, destroyInstanceName, ownedByLocalPlayer: true).setzIndex(zIndex);
 						}
 					}
 					continue;
 				}
-				for (int m = 0; m < repeatY; m++)
+				if (!Options.main.enableMapSprites)
 				{
-					for (int j2 = 0; j2 < repeatX; j2++)
+					continue;
+				}
+				for (int n = 0; n < repeatY; n++)
+				{
+					for (int j4 = 0; j4 < repeatX; j4++)
 					{
-						Anim anim = new Anim(new Point(pos.x + (float)(j2 * xDir) * ((float)repeatXPadding + spriteWidth), pos.y + (float)m * ((float)repeatYPadding + spriteHeight)), spriteName, xDir, null, destroyOnEnd: false);
+						Point mapSpritePos2 = new Point(pos.x + (float)(j4 * xDir) * ((float)repeatXPadding + spriteWidth), pos.y + (float)n * ((float)repeatYPadding + spriteHeight));
+						Actor anim = new Actor(spriteName, mapSpritePos2, null, ownedByLocalPlayer: true, dontAddToLevel: true);
+						anim.xDir = xDir;
 						anim.setzIndex(zIndex);
 						if (spriteName == "ms_dam_propeller" && !enableGiantDamPropellers())
 						{
 							anim.frameSpeed = 0f;
 						}
+						mapSprites.Add(anim);
 					}
 				}
 			}
@@ -744,6 +881,45 @@ public class Level
 				if (DateTime.UtcNow.Month == 6 && Math.Abs(DateTime.UtcNow.Day - 27) < 4)
 				{
 					new Anim(pos, "jape_memorial", 1, null, destroyOnEnd: false).zIndex = -2999900L;
+				}
+			}
+			else if (objectName.StartsWith("Goal"))
+			{
+				if (isRace())
+				{
+					if (goal != null)
+					{
+						throw new Exception("Multiple goals not allowed in race mode.");
+					}
+					VictoryPoint actor3 = new VictoryPoint(pos);
+					actor3.name = instanceName;
+					goal = actor3;
+					addGameObject(actor3);
+				}
+			}
+			else if (objectName.StartsWith("Moving Platform"))
+			{
+				string spriteName2 = instance.properties.spriteName ?? "";
+				string moveData = instance.properties.moveData ?? "";
+				float timeOffset = instance.properties.timeOffset ?? ((object)0);
+				float moveSpeed = instance.properties.moveSpeed ?? ((object)50);
+				string nodeName = instance.properties.nodeName ?? "";
+				string killZoneName = instance.properties.killZoneName ?? "";
+				string crackedWallName = instance.properties.crackedWallName ?? "";
+				MovingPlatform platform = new MovingPlatform(spriteName2, pos, moveData, moveSpeed, timeOffset, nodeName, killZoneName, crackedWallName);
+				movingPlatforms.Add(platform);
+				addGameObject(platform);
+			}
+			else if (objectName.StartsWith("Music Source"))
+			{
+				string musicName = instance.properties.musicName ?? "";
+				if (Global.musics.ContainsKey(musicName))
+				{
+					Actor actor2 = new Actor("empty", pos, null, ownedByLocalPlayer: true, dontAddToLevel: false);
+					actor2.useGravity = false;
+					actor2.name = instanceName;
+					actor2.addMusicSource(musicName, pos, moveWithActor: true);
+					addGameObject(actor2);
 				}
 			}
 			else
@@ -762,45 +938,6 @@ public class Level
 				indexOf = 0;
 			}
 			gameMode.safeZoneSpawnIndex = (byte)indexOf;
-		}
-		if (levelData.name == "sigma1" && !levelData.isMirrored)
-		{
-			Sigma1Platform platform2 = new Sigma1Platform(new Point(1328f, 900f), new Point(372f, 0f), 0f, "Node16");
-			movingPlatforms.Add(platform2);
-			addGameObject(platform2);
-			platform2 = new Sigma1Platform(new Point(1382f, 825f), new Point(175f, 0f), 1f, "Node17");
-			movingPlatforms.Add(platform2);
-			addGameObject(platform2);
-			platform2 = new Sigma1Platform(new Point(1350f, 750f), new Point(325f, 0f), 0f, "Node18");
-			movingPlatforms.Add(platform2);
-			addGameObject(platform2);
-		}
-		else if (levelData.name == "sigma1" && levelData.isMirrored)
-		{
-			Sigma1Platform platform = new Sigma1Platform(new Point(1040f, 900f), new Point(-372f, 0f), 0f, "Node16");
-			movingPlatforms.Add(platform);
-			addGameObject(platform);
-			platform = new Sigma1Platform(new Point(986f, 825f), new Point(-175f, 0f), 1f, "Node17");
-			movingPlatforms.Add(platform);
-			addGameObject(platform);
-			platform = new Sigma1Platform(new Point(1018f, 750f), new Point(-325f, 0f), 0f, "Node18");
-			movingPlatforms.Add(platform);
-			addGameObject(platform);
-			platform = new Sigma1Platform(new Point(2416f, 900f), new Point(372f, 0f), 0f, "Node Mirrored16");
-			movingPlatforms.Add(platform);
-			addGameObject(platform);
-			platform = new Sigma1Platform(new Point(2470f, 825f), new Point(175f, 0f), 1f, "Node Mirrored17");
-			movingPlatforms.Add(platform);
-			addGameObject(platform);
-			platform = new Sigma1Platform(new Point(2438f, 750f), new Point(325f, 0f), 0f, "Node Mirrored18");
-			movingPlatforms.Add(platform);
-			addGameObject(platform);
-		}
-		else if (levelData.name == "sigma1_1v1")
-		{
-			new Anim(new Point(191f, 259f), "platform2", 1, null, destroyOnEnd: false).setzIndex(objectZIndex);
-			new Anim(new Point(352f, 259f), "platform2", 1, null, destroyOnEnd: false).setzIndex(objectZIndex);
-			new Anim(new Point(275f, 192f), "platform2", 1, null, destroyOnEnd: false).setzIndex(objectZIndex);
 		}
 		controlPoints.Sort((ControlPoint cp1, ControlPoint cp2) => cp1.num - cp2.num);
 		foreach (NavMeshNode navMeshNode in navMeshNodes)
@@ -826,6 +963,10 @@ public class Level
 		if (blueFlag != null)
 		{
 			blueFlagNode = navMeshNodes.OrderBy((NavMeshNode node) => node.pos.distanceTo(blueFlag.pos)).First();
+		}
+		if (goal != null && navMeshNodes.Count > 0)
+		{
+			goalNode = navMeshNodes.OrderBy((NavMeshNode node) => node.pos.distanceTo(goal.pos)).First();
 		}
 		if (navMeshNodes.Count == 0)
 		{
@@ -904,14 +1045,9 @@ public class Level
 		startGridCount = getGridCount();
 	}
 
-	public Point getGroundPos(Point pos, float depth = 60f)
+	public void addEffect(Effect effect)
 	{
-		return Global.level.raycast(pos, pos.addxy(0f, depth), new List<Type> { typeof(Wall) })?.hitData.hitPoint.Value.addxy(0f, -1f) ?? pos;
-	}
-
-	public Point? getGroundPosWithNull(Point pos, float depth = 60f)
-	{
-		return Global.level.raycast(pos, pos.addxy(0f, depth), new List<Type> { typeof(Wall) })?.hitData.hitPoint.Value.addxy(0f, -1f);
+		effects.Add(effect);
 	}
 
 	public float getTopScreenY(float charY)
@@ -1186,27 +1322,6 @@ public class Level
 		}
 	}
 
-	public List<GameObject> getGameObjectArray()
-	{
-		return new List<GameObject>(gameObjects);
-	}
-
-	public string removeGameObject()
-	{
-		List<GameObject> list = gameObjects.ToList();
-		GameObject goToRemove = list[list.Count - 1];
-		gameObjects.Remove(goToRemove);
-		if (goToRemove is Actor)
-		{
-			string spriteName = (goToRemove as Actor).sprite?.name;
-			if (!string.IsNullOrEmpty(spriteName))
-			{
-				return spriteName;
-			}
-		}
-		return goToRemove.GetType().Name;
-	}
-
 	public bool isSendMessageFrame()
 	{
 		return Global.level.frameCount % Global.normalizeFrames(2) == 0;
@@ -1274,18 +1389,43 @@ public class Level
 		Global.level.specPlayer = Global.level.getNextSpecPlayer(1);
 	}
 
+	public void updateLevelShaders()
+	{
+		if (backgroundShader != null)
+		{
+			backgroundShader.SetUniform("t", time);
+			if (backgroundShaderImage != null)
+			{
+				backgroundShader.SetUniform("image", backgroundShaderImage);
+				backgroundShader.SetUniform("imageW", (int)backgroundShaderImage.Size.X);
+				backgroundShader.SetUniform("imageH", (int)backgroundShaderImage.Size.Y);
+			}
+		}
+		if (parallaxShader != null)
+		{
+			parallaxShader.SetUniform("t", time);
+			if (parallaxShaderImage != null)
+			{
+				parallaxShader.SetUniform("image", parallaxShaderImage);
+				backgroundShader.SetUniform("imageW", (int)parallaxShaderImage.Size.X);
+				backgroundShader.SetUniform("imageH", (int)parallaxShaderImage.Size.Y);
+			}
+		}
+	}
+
 	public void update()
 	{
 		time += Global.spf;
+		updateLevelShaders();
 		checkAfk();
 		Global.input.updateAimToggle(mainPlayer);
 		Global.input.updateFrameToPressedControls(mainPlayer);
-		syncValue++;
+		syncValue += Global.spf;
 		if (!Global.isHost && hostSyncValue.HasValue)
 		{
-			syncValue = (int)Helpers.lerp(syncValue, hostSyncValue.Value, Global.spf * 5f);
+			syncValue = Helpers.lerp(syncValue, hostSyncValue.Value, Global.spf * 5f);
 		}
-		foreach (Sigma1Platform movingPlatform in movingPlatforms)
+		foreach (MovingPlatform movingPlatform in movingPlatforms)
 		{
 			movingPlatform.update(syncValue);
 		}
@@ -1419,18 +1559,22 @@ public class Level
 		{
 			foreach (GameObject go3 in gos)
 			{
-				if (isTimeSlowed(go3, out var slowType3))
+				if (isTimeSlowed(go3, out var slowAmount3))
 				{
-					Global.crystalSlow = slowType3;
+					Global.crystalSlowAmount = slowAmount3;
 				}
 				go3.preUpdate();
-				Global.crystalSlow = 0;
+				Global.crystalSlowAmount = 1f;
+			}
+			foreach (Actor mapSprite in mapSprites)
+			{
+				mapSprite.sprite?.update();
 			}
 			foreach (GameObject go2 in gos)
 			{
-				if (isTimeSlowed(go2, out var slowType2))
+				if (isTimeSlowed(go2, out var slowAmount2))
 				{
-					Global.crystalSlow = slowType2;
+					Global.crystalSlowAmount = slowAmount2;
 				}
 				go2.update();
 				if (isNon1v1Elimination && gameMode.virusStarted > 0 && go2 is Actor actor2 && actor2.ownedByLocalPlayer && go2 is IDamagable damagable)
@@ -1461,22 +1605,22 @@ public class Level
 						}
 					}
 				}
-				Global.crystalSlow = 0;
+				Global.crystalSlowAmount = 1f;
 			}
 			foreach (GameObject go in gos)
 			{
-				if (isTimeSlowed(go, out var slowType))
+				if (isTimeSlowed(go, out var slowAmount))
 				{
-					Global.crystalSlow = slowType;
+					Global.crystalSlowAmount = slowAmount;
 				}
 				go.postUpdate();
-				Global.crystalSlow = 0;
+				Global.crystalSlowAmount = 1f;
 				go.netUpdate();
 			}
 		}
 		finally
 		{
-			Global.crystalSlow = 0;
+			Global.crystalSlowAmount = 1f;
 		}
 		if (camPlayer.character != null)
 		{
@@ -1664,55 +1808,59 @@ public class Level
 		Global.music.updateVolume();
 	}
 
-	public bool isTimeSlowed(GameObject go, out int slowType)
+	public bool isTimeSlowed(GameObject go, out float slowAmount)
 	{
-		slowType = 1;
+		slowAmount = 0.75f;
 		if (!(go is Actor actor))
 		{
 			return false;
+		}
+		bool isSlown = false;
+		if (actor is Character chr2 && chr2.infectedTime > 0f)
+		{
+			slowAmount = 1f - 0.25f * (chr2.infectedTime / 8f);
+			isSlown = true;
 		}
 		if (actor is Projectile || actor is Character || actor is Anim || actor is RideArmor || actor is OverdriveOstrich)
 		{
 			foreach (CrystalHunterCharged cch in chargedCrystalHunters)
 			{
 				Character chr = go as Character;
-				if ((chr != null && chr.player.alliance == cch.owner.alliance) || (chr != null && chr.isCCImmuneHyperMode()))
+				if ((chr == null || chr.player.alliance != cch.owner.alliance) && (chr == null || !chr.isCCImmuneHyperMode()))
 				{
-					continue;
-				}
-				Projectile proj = go as Projectile;
-				if (proj != null && proj.damager.owner.alliance == cch.owner.alliance)
-				{
-					continue;
-				}
-				if (proj != null)
-				{
-					Damager damager = proj.damager;
-					if (damager != null && damager.owner?.character?.isCCImmuneHyperMode() == true)
+					Projectile proj = go as Projectile;
+					if (proj == null || proj.damager.owner.alliance != cch.owner.alliance)
 					{
-						continue;
+						if (proj != null)
+						{
+							Damager damager = proj.damager;
+							if (damager != null && damager.owner?.character?.isCCImmuneHyperMode() == true)
+							{
+								continue;
+							}
+						}
+						if (!(go is RideArmor mech) || mech.player == null || mech.player.alliance != cch.owner.alliance)
+						{
+							OverdriveOstrich oo = actor as OverdriveOstrich;
+							if ((oo == null || oo.player == null || oo.player.alliance != cch.owner.alliance) && cch.pos.distanceTo(actor.getCenterPos()) < 120f)
+							{
+								if (cch.isSnails)
+								{
+									slowAmount = 0.5f;
+								}
+								if (oo != null && oo.ownedByLocalPlayer && !(oo.state is OverdriveOCrystalizedState) && oo.crystalizeCooldown == 0f)
+								{
+									oo.changeState(new OverdriveOCrystalizedState());
+								}
+								return true;
+							}
+						}
 					}
-				}
-				if (go is RideArmor mech && mech.player != null && mech.player.alliance == cch.owner.alliance)
-				{
-					continue;
-				}
-				OverdriveOstrich oo = actor as OverdriveOstrich;
-				if ((oo == null || oo.player == null || oo.player.alliance != cch.owner.alliance) && cch.pos.distanceTo(actor.colliderCenterPos) < 120f)
-				{
-					if (cch.isSnails)
-					{
-						slowType = 2;
-					}
-					if (oo != null && oo.ownedByLocalPlayer && !(oo.state is OverdriveOCrystalizedState) && oo.crystalizeCooldown == 0f)
-					{
-						oo.changeState(new OverdriveOCrystalizedState());
-					}
-					return true;
 				}
 			}
+			return isSlown;
 		}
-		return false;
+		return isSlown;
 	}
 
 	public void render()
@@ -1724,6 +1872,17 @@ public class Level
 		if (Global.level.joinedLate && !Global.level.mainPlayer.warpedIn && Global.level.mainPlayer.character == null && blackJoinTime < 3f)
 		{
 			blackJoinTime += Global.spf;
+			return;
+		}
+		if (!camSetFirstTime)
+		{
+			camNotSetFrames++;
+			if (camNotSetFrames > 10)
+			{
+				camSetFirstTime = true;
+				Global.view.Center = new Vector2f(camCenterX, camCenterY);
+				Global.window.SetView(Global.view);
+			}
 			return;
 		}
 		RenderTexture srt = null;
@@ -1749,18 +1908,18 @@ public class Level
 			Point parallaxOffset = parallaxOffsets[i];
 			float px = parallax.startX + parallax.speedX * camX;
 			float py = parallax.startY + parallax.speedY * camY;
-			DrawWrappers.DrawMapTiles(parallaxTextures, parallaxOffset.x + px, parallaxOffset.y + py, srt);
+			DrawWrappers.DrawMapTiles(parallaxTextures, parallaxOffset.x + px, parallaxOffset.y + py, srt, parallaxShader);
 			Point size = Helpers.getTextureArraySize(parallaxTextures);
 			int signX = MathF.Sign(parallax.scrollSpeedX);
 			int signY = MathF.Sign(parallax.scrollSpeedY);
 			if (parallax.scrollSpeedX != 0f)
 			{
-				DrawWrappers.DrawMapTiles(parallaxTextures, parallaxOffset.x + px - size.x * (float)signX, parallaxOffset.y + py, srt);
+				DrawWrappers.DrawMapTiles(parallaxTextures, parallaxOffset.x + px - size.x * (float)signX, parallaxOffset.y + py, srt, parallaxShader);
 			}
 			if (parallax.scrollSpeedY != 0f)
 			{
-				DrawWrappers.DrawMapTiles(parallaxTextures, parallaxOffset.x + px, parallaxOffset.y + py - size.y * (float)signY, srt);
-				DrawWrappers.DrawMapTiles(parallaxTextures, parallaxOffset.x + px - size.x * (float)signX, parallaxOffset.y + py - size.y * (float)signY, srt);
+				DrawWrappers.DrawMapTiles(parallaxTextures, parallaxOffset.x + px, parallaxOffset.y + py - size.y * (float)signY, srt, parallaxShader);
+				DrawWrappers.DrawMapTiles(parallaxTextures, parallaxOffset.x + px - size.x * (float)signX, parallaxOffset.y + py - size.y * (float)signY, srt, parallaxShader);
 			}
 			foreach (ParallaxSprite item in parallaxSprites[i])
 			{
@@ -1781,6 +1940,10 @@ public class Level
 		{
 			gameObject.render(0f, 0f);
 		}
+		foreach (Actor mapSprite in mapSprites)
+		{
+			mapSprite.render(0f, 0f);
+		}
 		foreach (Effect effect in effects)
 		{
 			effect.render(0f, 0f);
@@ -1798,54 +1961,61 @@ public class Level
 		drawKeyRange(keys, long.MinValue, -4000000L, srt);
 		if (backwallSprites != null)
 		{
-			DrawWrappers.DrawMapTiles(backwallSprites, 0f, 0f, srt);
+			DrawWrappers.DrawMapTiles(backwallSprites, 0f, 0f, srt, backgroundShader);
 		}
 		else
 		{
-			DrawWrappers.DrawMapTiles(backgroundSprites, 0f, 0f, srt);
+			DrawWrappers.DrawMapTiles(backgroundSprites, 0f, 0f, srt, backgroundShader);
 		}
 		drawKeyRange(keys, -4000000L, -3000000L, srt);
 		if (backwallSprites != null)
 		{
-			DrawWrappers.DrawMapTiles(backgroundSprites, 0f, 0f, srt);
+			DrawWrappers.DrawMapTiles(backgroundSprites, 0f, 0f, srt, backgroundShader);
 		}
 		drawKeyRange(keys, -3000000L, long.MaxValue, srt);
 		DrawWrappers.walDrawObjects.Clear();
-		DrawWrappers.DrawMapTiles(foregroundSprites, 0f, 0f, srt);
+		DrawWrappers.DrawMapTiles(foregroundSprites, 0f, 0f, srt, backgroundShader);
 		if (srt != null)
 		{
 			SFML.Graphics.Sprite screenSprite = new SFML.Graphics.Sprite(srt.Texture);
 			screenSprite.Position = new Vector2f(camX, camY);
-			Global.window.SetView(Global.view);
-			if (Global.shaderWrappers.ContainsKey("timeslow"))
+			List<ShaderWrapper> ppShaders = new List<ShaderWrapper>();
+			foreach (CrystalHunterCharged cch in chargedCrystalHunters)
 			{
-				if (chargedCrystalHunters.Count == 1)
+				if (cch.timeSlowShader != null)
 				{
-					Global.window.Draw(screenSprite, new RenderStates(chargedCrystalHunters[0].timeSlowShader.getShader()));
+					ppShaders.Add(cch.timeSlowShader);
 				}
-				else if (chargedCrystalHunters.Count > 1)
+			}
+			foreach (DarkHoldProj dhp in darkHoldProjs)
+			{
+				if (dhp.screenShader != null)
 				{
-					RenderTexture prevRT = Global.srtBuffer2;
-					RenderTexture currentRT = Global.srtBuffer1;
-					List<ShaderWrapper> shaders = chargedCrystalHunters.Select((CrystalHunterCharged c) => c.timeSlowShader).ToList();
-					for (int k = 0; k < shaders.Count; k++)
-					{
-						prevRT = ((k % 2 == 1) ? Global.srtBuffer1 : Global.srtBuffer2);
-						currentRT = ((k % 2 == 0) ? Global.srtBuffer1 : Global.srtBuffer2);
-						SFML.Graphics.Sprite bufferSprite = ((k == 0) ? new SFML.Graphics.Sprite(srt.Texture) : new SFML.Graphics.Sprite(prevRT.Texture));
-						currentRT.Clear(new Color(0, 0, 0, 0));
-						currentRT.Display();
-						RenderStates renderStates = new RenderStates(shaders[k].getShader());
-						currentRT.Draw(bufferSprite, renderStates);
-					}
-					SFML.Graphics.Sprite sprite2 = new SFML.Graphics.Sprite(currentRT.Texture);
-					sprite2.Position = new Vector2f(camX, camY);
-					Global.window.Draw(sprite2);
+					ppShaders.Add(dhp.screenShader);
 				}
-				else
+			}
+			Global.window.SetView(Global.view);
+			if (ppShaders.Count == 1)
+			{
+				Global.window.Draw(screenSprite, new RenderStates(ppShaders[0].getShader()));
+			}
+			else if (ppShaders.Count > 1)
+			{
+				RenderTexture prevRT = Global.srtBuffer2;
+				RenderTexture currentRT = Global.srtBuffer1;
+				for (int k = 0; k < ppShaders.Count; k++)
 				{
-					Global.window.Draw(screenSprite);
+					prevRT = ((k % 2 == 1) ? Global.srtBuffer1 : Global.srtBuffer2);
+					currentRT = ((k % 2 == 0) ? Global.srtBuffer1 : Global.srtBuffer2);
+					SFML.Graphics.Sprite bufferSprite = ((k == 0) ? new SFML.Graphics.Sprite(srt.Texture) : new SFML.Graphics.Sprite(prevRT.Texture));
+					currentRT.Clear(new Color(0, 0, 0, 0));
+					currentRT.Display();
+					RenderStates renderStates = new RenderStates(ppShaders[k].getShader());
+					currentRT.Draw(bufferSprite, renderStates);
 				}
+				SFML.Graphics.Sprite sprite2 = new SFML.Graphics.Sprite(currentRT.Texture);
+				sprite2.Position = new Vector2f(camX, camY);
+				Global.window.Draw(sprite2);
 			}
 			else
 			{
@@ -1888,16 +2058,29 @@ public class Level
 			}
 			Global.debugString2 = "Grid item count: " + gridItemCount;
 		}
-		if (!Global.showAIDebug)
+		if (Global.showAIDebug)
+		{
+			foreach (NavMeshNode navMeshNode in navMeshNodes)
+			{
+				_ = navMeshNode.pos;
+				_ = Global.level.camX / (float)Global.viewSize;
+				_ = (navMeshNode.pos.y - 20f - Global.level.camY) / (float)Global.viewSize;
+				DrawWrappers.DrawRect(navMeshNode.pos.x - 10f, navMeshNode.pos.y - 10f, navMeshNode.pos.x + 10f, navMeshNode.pos.y + 10f, filled: true, new Color(0, byte.MaxValue, 0, 128), 1f, 1000100L);
+				DrawWrappers.DrawText(navMeshNode.name, navMeshNode.pos.x, navMeshNode.pos.y - 20f, Alignment.Center, outline: true, 0.75f, Color.White, Color.Black, Text.Styles.Regular, 1f, isWorldPos: true, 1000000L);
+			}
+		}
+		if (!Global.showHitboxes || !Global.debug)
 		{
 			return;
 		}
-		foreach (NavMeshNode navMeshNode in navMeshNodes)
+		HashSet<WallPathNode> visitedNodes = new HashSet<WallPathNode>();
+		foreach (WallPathNode wallPathNode in levelData.wallPathNodes)
 		{
-			float textPosX = navMeshNode.pos.x - Global.level.camX / (float)Global.viewSize;
-			float textPosY = (navMeshNode.pos.y - 20f - Global.level.camY) / (float)Global.viewSize;
-			DrawWrappers.DrawRect(navMeshNode.pos.x - 10f, navMeshNode.pos.y - 10f, navMeshNode.pos.x + 10f, navMeshNode.pos.y + 10f, filled: true, new Color(0, byte.MaxValue, 0, 128), 1f, 1000100L);
-			Helpers.drawTextStd(navMeshNode.name, textPosX, textPosY, Alignment.Center, outline: true, 24u);
+			if (!visitedNodes.Contains(wallPathNode))
+			{
+				visitedNodes.Add(wallPathNode);
+				DrawWrappers.DrawLine(wallPathNode.point.x, wallPathNode.point.y, wallPathNode.next.point.x, wallPathNode.next.point.y, Color.Red, 1f, 1000500L);
+			}
 		}
 	}
 
@@ -2138,6 +2321,7 @@ public class Level
 		}
 		Global.view.Center = new Vector2f(camCenterX + offsetX, camCenterY + offsetY);
 		Global.window.SetView(Global.view);
+		camSetFirstTime = true;
 	}
 
 	public HashSet<byte> getCrackedWallBytes()
@@ -2165,9 +2349,9 @@ public class Level
 		}
 	}
 
-	public void snapCamPos(Point point)
+	public void snapCamPos(Point point, Point? prevCamPos)
 	{
-		Point camPos = computeCamPos(point, null);
+		Point camPos = computeCamPos(point, prevCamPos);
 		camX = camPos.x;
 		camY = camPos.y;
 	}
@@ -2240,612 +2424,6 @@ public class Level
 		return new Point(camX, camY);
 	}
 
-	public void getTotalCountInGrid()
-	{
-		int count = 0;
-		int orphanedCount = 0;
-		int num = width;
-		int height = this.height;
-		double hCellCount = Math.Ceiling((float)num / cellWidth);
-		double vCellCount = Math.Ceiling((float)height / cellWidth);
-		for (int i = 0; (double)i < vCellCount; i++)
-		{
-			for (int j = 0; (double)j < hCellCount; j++)
-			{
-				count += grid[i][j].Count;
-				foreach (GameObject go in grid[i][j])
-				{
-					if (!gameObjects.Contains(go))
-					{
-						orphanedCount++;
-					}
-				}
-			}
-		}
-		debugString = count.ToString();
-		debugString2 = orphanedCount.ToString();
-	}
-
-	public void setupGrid(float cellWidth)
-	{
-		this.cellWidth = cellWidth;
-		int num = width;
-		int height = this.height;
-		double hCellCount = Math.Ceiling((float)num / cellWidth);
-		double vCellCount = Math.Ceiling((float)height / cellWidth);
-		for (int i = 0; (double)i < vCellCount; i++)
-		{
-			List<HashSet<GameObject>> curRow = new List<HashSet<GameObject>>();
-			grid.Add(curRow);
-			for (int j = 0; (double)j < hCellCount; j++)
-			{
-				curRow.Add(new HashSet<GameObject>());
-			}
-		}
-	}
-
-	public List<Cell> getGridCells(Shape shape)
-	{
-		List<Cell> cells = new List<Cell>();
-		if (shape.points.Count == 2)
-		{
-			Point point1 = shape.points[0];
-			Point point2 = shape.points[1];
-			Point dir = point1.directionToNorm(point2);
-			float curX = point1.x;
-			float curY = point1.y;
-			float dist = 0f;
-			float maxDist = point1.distanceTo(point2);
-			float mag = cellWidth / 2f;
-			HashSet<int> usedCoords = new HashSet<int>();
-			while (dist < maxDist)
-			{
-				int j = MathF.Floor(curY / (float)height * (float)grid.Count);
-				int l = MathF.Floor(curX / (float)width * (float)grid[0].Count);
-				curX += dir.x * mag;
-				curY += dir.y * mag;
-				dist += mag;
-				if (j >= 0 && l >= 0 && j < grid.Count && l < grid[0].Count)
-				{
-					int gridCoordKey = Helpers.getGridCoordKey((ushort)j, (ushort)l);
-					if (!usedCoords.Contains(gridCoordKey))
-					{
-						usedCoords.Add(gridCoordKey);
-						cells.Add(new Cell(j, l, grid[j][l]));
-					}
-				}
-			}
-			return cells;
-		}
-		int num = Helpers.clamp(MathF.Floor(shape.minY / (float)height * (float)grid.Count), 0, grid.Count - 1);
-		int minJ = Helpers.clamp(MathF.Floor(shape.minX / (float)width * (float)grid[0].Count), 0, grid[0].Count - 1);
-		int maxI = Helpers.clamp(MathF.Floor(shape.maxY / (float)height * (float)grid.Count), 0, grid.Count - 1);
-		int maxJ = Helpers.clamp(MathF.Floor(shape.maxX / (float)width * (float)grid[0].Count), 0, grid[0].Count - 1);
-		for (int i = num; i <= maxI; i++)
-		{
-			for (int k = minJ; k <= maxJ; k++)
-			{
-				if (i >= 0 && k >= 0 && i < grid.Count && k < grid[0].Count)
-				{
-					cells.Add(new Cell(i, k, grid[i][k]));
-				}
-			}
-		}
-		return cells;
-	}
-
-	public List<GameObject> getGameObjectsInSameCell(Shape shape)
-	{
-		List<Cell> gridCells = getGridCells(shape);
-		HashSet<GameObject> retGameobjects = new HashSet<GameObject>();
-		foreach (Cell cell in gridCells)
-		{
-			if (cell.gameobjects == null)
-			{
-				continue;
-			}
-			foreach (GameObject cell2 in cell.gameobjects)
-			{
-				if (gameObjects.Contains(cell2))
-				{
-					retGameobjects.Add(cell2);
-				}
-				else
-				{
-					gameObjects.Remove(cell2);
-				}
-			}
-		}
-		List<GameObject> arr = new List<GameObject>();
-		foreach (GameObject go in retGameobjects)
-		{
-			arr.Add(go);
-		}
-		return arr;
-	}
-
-	public void addGameObject(GameObject go)
-	{
-		gameObjects.Add(go);
-		addGameObjectToGrid(go);
-	}
-
-	public void removeGameObject(GameObject go)
-	{
-		removeFromGrid(go);
-		gameObjects.Remove(go);
-	}
-
-	public void removeFromGrid(GameObject go)
-	{
-		foreach (HashSet<GameObject> gridSet in occupiedGridSets)
-		{
-			if (gridSet.Contains(go))
-			{
-				gridSet.Remove(go);
-			}
-			if (gridSet.Count == 0)
-			{
-				occupiedGridSets.Remove(gridSet);
-			}
-		}
-	}
-
-	public void removeFromGridFast(GameObject go)
-	{
-		if (go.collider == null)
-		{
-			return;
-		}
-		foreach (Cell cell in getGridCells(go.collider.shape))
-		{
-			if (cell.gameobjects.Contains(go))
-			{
-				cell.gameobjects.Remove(go);
-			}
-		}
-	}
-
-	public void addGameObjectToGrid(GameObject go)
-	{
-		if (go.collider == null || !gameObjects.Contains(go))
-		{
-			return;
-		}
-		foreach (Cell cell in getGridCells(go.collider.shape))
-		{
-			if (!grid[cell.i][cell.j].Contains(go))
-			{
-				grid[cell.i][cell.j].Add(go);
-				occupiedGridSets.Add(grid[cell.i][cell.j]);
-			}
-		}
-	}
-
-	public bool hasGameObject(GameObject go)
-	{
-		return gameObjects.Contains(go);
-	}
-
-	public void addEffect(Effect effect)
-	{
-		effects.Add(effect);
-	}
-
-	public bool shouldTrigger(Actor actor, GameObject gameObject, Point intersection, bool otherway = false)
-	{
-		if (actor is Character && gameObject is Character)
-		{
-			Character obj = actor as Character;
-			Character goChar = gameObject as Character;
-			if (obj.isCrystalized || goChar.isCrystalized)
-			{
-				return false;
-			}
-			return true;
-		}
-		if (actor is Character chr3 && chr3.player.isViralSigma() && gameObject is Ladder)
-		{
-			return true;
-		}
-		if (!actor.collider.isTrigger && gameObject is Ladder && actor.pos.y < gameObject.collider.shape.getRect().y1 && intersection.y > 0f && !actor.checkLadderDown)
-		{
-			return false;
-		}
-		if (actor.collider.disabled || gameObject.collider.disabled)
-		{
-			return false;
-		}
-		if (actor.collider.isTrigger || gameObject.collider.isTrigger)
-		{
-			return true;
-		}
-		if (actor is ShotgunIceProjSled sled && gameObject is Character chr && sled.damager.owner == chr.player)
-		{
-			return false;
-		}
-		if (actor is Character chr2 && gameObject is ShotgunIceProjSled sled2 && sled2.damager.owner == chr2.player)
-		{
-			return false;
-		}
-		if (actor.collider.wallOnly && !(gameObject is Wall))
-		{
-			return true;
-		}
-		if (gameObject is Actor && gameObject.collider.wallOnly)
-		{
-			return true;
-		}
-		if (actor is Character && gameObject is RideArmor)
-		{
-			return true;
-		}
-		if (actor is RideArmor && gameObject is Character)
-		{
-			return true;
-		}
-		if (actor is RideArmor && gameObject is RideArmor)
-		{
-			return true;
-		}
-		RideArmor ra = gameObject as RideArmor;
-		if (actor is ShotgunIceProjSled && ra != null && (ra.character == null || ra.character.player.alliance == (actor as ShotgunIceProjSled).damager.owner.alliance))
-		{
-			return true;
-		}
-		if (actor is ShotgunIceProjSled && gameObject is Projectile)
-		{
-			return true;
-		}
-		if (gameObject is Actor && !otherway)
-		{
-			return shouldTrigger((Actor)gameObject, actor, intersection.times(-1f), otherway: true);
-		}
-		return false;
-	}
-
-	public List<CollideData> getAllCollideDatas(Actor actor, float inX, float inY, Point? vel = null)
-	{
-		Shape actorShape = actor.collider.shape.clone(inX, inY);
-		List<CollideData> collideDatas = new List<CollideData>();
-		foreach (GameObject go in getGameObjectsInSameCell(actor.collider.shape))
-		{
-			if (go.collider != null && go != actor && !shouldTrigger(actor, go, new Point(inX, inY)))
-			{
-				HitData hitData = actorShape.intersectsShape(go.collider.shape, vel);
-				if (hitData != null)
-				{
-					CollideData collideData = new CollideData(go.collider, vel, isTrigger: false, go, hitData);
-					collideDatas.Add(collideData);
-				}
-			}
-		}
-		return collideDatas;
-	}
-
-	public Point? getMtvDir(Actor actor, float inX, float inY, Point? vel, bool pushIncline, List<CollideData> overrideCollideDatas = null)
-	{
-		List<CollideData> collideDatas = overrideCollideDatas;
-		if (collideDatas == null)
-		{
-			collideDatas = Global.level.getAllCollideDatas(actor, inX, inY, vel);
-		}
-		bool onlyWalls = collideDatas.Where((CollideData cd) => !(cd.gameObject is Wall)).Count() == 0;
-		collideDatas.RemoveAll((CollideData cd) => cd.gameObject is WolfSigmaHandWall);
-		Shape actorShape = actor.collider.shape.clone(inX, inY);
-		Point? pushDir = null;
-		if (vel.HasValue)
-		{
-			pushDir = vel?.times(-1f).normalize();
-			if (collideDatas.Count > 0)
-			{
-				foreach (CollideData collideData2 in collideDatas)
-				{
-					if (collideData2.hitData != null && collideData2.hitData.normal.HasValue && collideData2.hitData.normal.Value.isAngled() && pushIncline && onlyWalls)
-					{
-						pushDir = new Point(0f, -1f);
-					}
-				}
-			}
-		}
-		if (collideDatas.Count > 0)
-		{
-			float maxMag = 0f;
-			Point? maxMtv = null;
-			{
-				foreach (CollideData collideData in collideDatas)
-				{
-					actor.registerCollision(collideData);
-					Point? mtv = ((!pushDir.HasValue) ? actorShape.getMinTransVector(collideData.collider.shape) : actorShape.getMinTransVectorDir(collideData.collider.shape, pushDir.Value));
-					if (mtv.HasValue && mtv.Value.magnitude >= maxMag)
-					{
-						maxMag = mtv.Value.magnitude;
-						maxMtv = mtv.Value;
-					}
-				}
-				return maxMtv;
-			}
-		}
-		return null;
-	}
-
-	public List<CollideData> checkCollisionsPoint(Point point, List<GameObject> exclusions)
-	{
-		List<Point> points = new List<Point>();
-		points.Add(point);
-		points.Add(point.addxy(1f, 0f));
-		points.Add(point.addxy(1f, 1f));
-		points.Add(point.addxy(0f, 1f));
-		Shape shape = new Shape(points);
-		return checkCollisionsShape(shape, exclusions);
-	}
-
-	public CollideData checkCollisionPoint(Point point, List<GameObject> exclusions)
-	{
-		List<Point> points = new List<Point>();
-		points.Add(point);
-		points.Add(point.addxy(1f, 0f));
-		points.Add(point.addxy(1f, 1f));
-		points.Add(point.addxy(0f, 1f));
-		Shape shape = new Shape(points);
-		return checkCollisionShape(shape, exclusions);
-	}
-
-	public CollideData checkCollisionShape(Shape shape, List<GameObject> exclusions)
-	{
-		foreach (GameObject go in getGameObjectsInSameCell(shape))
-		{
-			if (go.collider != null && (go is Actor || !go.collider.isTrigger) && (!(go is Actor) || (!go.collider.isTrigger && !go.collider.wallOnly)) && (exclusions == null || !exclusions.Contains(go)))
-			{
-				HitData hitData = shape.intersectsShape(go.collider.shape);
-				if (hitData != null)
-				{
-					return new CollideData(go.collider, null, isTrigger: false, go, hitData);
-				}
-			}
-		}
-		return null;
-	}
-
-	public List<CollideData> checkCollisionsShape(Shape shape, List<GameObject> exclusions)
-	{
-		List<CollideData> hitDatas = new List<CollideData>();
-		foreach (GameObject go in getGameObjectsInSameCell(shape))
-		{
-			if (go.collider != null && (exclusions == null || !exclusions.Contains(go)))
-			{
-				HitData hitData = shape.intersectsShape(go.collider.shape);
-				if (hitData != null)
-				{
-					hitDatas.Add(new CollideData(go.collider, null, isTrigger: false, go, hitData));
-				}
-			}
-		}
-		return hitDatas;
-	}
-
-	public CollideData checkCollisionActor(Actor actor, float incX, float incY, Point? vel = null, bool autoVel = false)
-	{
-		if (actor.collider == null || actor.collider.isTrigger)
-		{
-			return null;
-		}
-		if (autoVel && !vel.HasValue)
-		{
-			vel = new Point(incX, incY);
-		}
-		Shape actorShape = actor.collider.shape.clone(incX, incY);
-		foreach (GameObject go in getGameObjectsInSameCell(actorShape))
-		{
-			if (go == actor || go.collider == null)
-			{
-				continue;
-			}
-			bool isTrigger = shouldTrigger(actor, go, new Point(incX, incY));
-			if (!isTrigger)
-			{
-				HitData hitData = actorShape.intersectsShape(go.collider.shape, vel);
-				if (hitData != null)
-				{
-					return new CollideData(go.collider, vel, isTrigger, go, hitData);
-				}
-			}
-		}
-		return null;
-	}
-
-	public List<CollideData> checkCollisionsActor(Actor actor, float incX, float incY, Point? vel = null)
-	{
-		List<CollideData> collideDatas = new List<CollideData>();
-		if (actor.collider == null || actor.collider.isTrigger)
-		{
-			return collideDatas;
-		}
-		Shape actorShape = actor.collider.shape.clone(incX, incY);
-		foreach (GameObject go in getGameObjectsInSameCell(actorShape))
-		{
-			if (go == actor || go.collider == null)
-			{
-				continue;
-			}
-			bool isTrigger = shouldTrigger(actor, go, new Point(incX, incY));
-			if (!isTrigger)
-			{
-				HitData hitData = actorShape.intersectsShape(go.collider.shape, vel);
-				if (hitData != null)
-				{
-					collideDatas.Add(new CollideData(go.collider, vel, isTrigger, go, hitData));
-				}
-			}
-		}
-		return collideDatas;
-	}
-
-	public List<CollideData> getTriggerList(Actor actor, float incX, float incY, Point? vel = null, params Type[] classTypes)
-	{
-		List<CollideData> triggers = new List<CollideData>();
-		if (actor.triggerCollider == null)
-		{
-			return triggers;
-		}
-		Shape actorShape = actor.triggerCollider.shape.clone(incX, incY);
-		foreach (GameObject go in getGameObjectsInSameCell(actor.triggerCollider.shape))
-		{
-			if (go == actor || go.triggerCollider == null || (classTypes.Length != 0 && !classTypes.Contains(go.GetType())))
-			{
-				continue;
-			}
-			bool isTrigger = shouldTrigger(actor, go, new Point(incX, incY));
-			if (isTrigger)
-			{
-				HitData hitData = actorShape.intersectsShape(go.triggerCollider.shape, vel);
-				if (hitData != null)
-				{
-					triggers.Add(new CollideData(go.triggerCollider, vel, isTrigger, go, hitData));
-				}
-			}
-		}
-		return triggers;
-	}
-
-	public List<CollideData> getTriggerList(Shape shape, params Type[] classTypes)
-	{
-		List<CollideData> triggers = new List<CollideData>();
-		foreach (GameObject go in getGameObjectsInSameCell(shape))
-		{
-			if (go.triggerCollider == null || (classTypes.Length != 0 && !isOfClass(go, classTypes.ToList())))
-			{
-				continue;
-			}
-			bool isTrigger = go.triggerCollider.isTrigger;
-			if (isTrigger)
-			{
-				HitData hitData = shape.intersectsShape(go.triggerCollider.shape);
-				if (hitData != null)
-				{
-					triggers.Add(new CollideData(go.triggerCollider, null, isTrigger, go, hitData));
-				}
-			}
-		}
-		return triggers;
-	}
-
-	public bool isOfClass(object go, List<Type> classNames)
-	{
-		return Helpers.isOfClass(go, classNames);
-	}
-
-	public List<CollideData> raycastAll(Point pos1, Point pos2, List<Type> classNames)
-	{
-		List<CollideData> hits = new List<CollideData>();
-		Shape shape = new Shape(new List<Point> { pos1, pos2 });
-		foreach (GameObject go in getGameObjectsInSameCell(shape))
-		{
-			if (go.collider == null || !isOfClass(go, classNames))
-			{
-				continue;
-			}
-			List<CollideData> lineIntersectCollisions = go.collider.shape.getLineIntersectCollisions(new Line(pos1, pos2));
-			CollideData closestCollideData = null;
-			float minDist = float.MaxValue;
-			foreach (CollideData collideData in lineIntersectCollisions)
-			{
-				float? dist = collideData.hitData.hitPoint?.distanceTo(pos1);
-				if (dist.HasValue && dist.Value < minDist)
-				{
-					minDist = dist.Value;
-					closestCollideData = collideData;
-				}
-			}
-			if (closestCollideData != null)
-			{
-				closestCollideData.collider = go.collider;
-				closestCollideData.gameObject = go;
-				hits.Add(closestCollideData);
-			}
-		}
-		return hits;
-	}
-
-	public List<CollideData> raycastAllSorted(Point pos1, Point pos2, List<Type> classNames)
-	{
-		List<CollideData> list = raycastAll(pos1, pos2, classNames);
-		list.Sort(delegate(CollideData cd1, CollideData cd2)
-		{
-			float num = pos1.distanceTo(cd1.getHitPointSafe());
-			float num2 = pos1.distanceTo(cd2.getHitPointSafe());
-			if (num < num2)
-			{
-				return -1;
-			}
-			return (num > num2) ? 1 : 0;
-		});
-		return list;
-	}
-
-	public CollideData raycast(Point pos1, Point pos2, List<Type> classNames)
-	{
-		List<CollideData> list = raycastAll(pos1, pos2, classNames);
-		float minDist = float.MaxValue;
-		CollideData best = null;
-		foreach (CollideData collideData in list)
-		{
-			float? dist = collideData.hitData.hitPoint?.distanceTo(pos1);
-			if (dist.HasValue && dist.Value < minDist)
-			{
-				minDist = dist.Value;
-				best = collideData;
-			}
-		}
-		return best;
-	}
-
-	public List<Actor> getTargets(Point pos, int alliance, bool checkWalls, float? aMaxDist = null, bool isRequesterAI = false, bool includeAllies = false, Actor callingActor = null)
-	{
-		float maxDist = aMaxDist ?? 223.5f;
-		List<Actor> targets = new List<Actor>();
-		Shape shape = Rect.createFromWH(pos.x - (float)Global.halfScreenW, pos.y - (float)Global.halfScreenH, 298f, 224f).getShape();
-		foreach (CollideData hit in Global.level.checkCollisionsShape(shape, null))
-		{
-			IDamagable damagable = hit.gameObject as IDamagable;
-			Actor actor2 = damagable?.actor();
-			if (actor2 != null && !(actor2.pos.distanceTo(pos) > maxDist) && (!checkWalls || noWallsInBetween(pos, actor2.pos)) && actor2 != callingActor && (!(hit.gameObject is Character character) || (!(character.charState is Die) && (includeAllies || character.player.alliance != alliance) && (character.player.alliance == alliance || !character.player.isDisguisedAxl || !gameMode.isTeamMode || (isRequesterAI && character.disguiseCoverBlown)) && !character.isInvisibleBS.getValue())) && (includeAllies || damagable.canBeDamaged(alliance, null, null)))
-			{
-				targets.Add(actor2);
-			}
-		}
-		return targets.OrderBy((Actor actor) => actor.pos.distanceTo(pos)).ToList();
-	}
-
-	public Actor getClosestTarget(Point pos, int alliance, bool checkWalls, float? aMaxDist = null, bool isRequesterAI = false, bool includeAllies = false, Actor callingActor = null)
-	{
-		List<Type> filters = new List<Type>
-		{
-			typeof(Character),
-			typeof(Maverick),
-			typeof(RideArmor),
-			typeof(Hunter)
-		};
-		List<Actor> targets = getTargets(pos, alliance, checkWalls, aMaxDist, isRequesterAI, includeAllies, callingActor);
-		for (int i = 0; i < targets.Count; i++)
-		{
-			if (isOfClass(targets[i], filters))
-			{
-				return targets[i];
-			}
-		}
-		return null;
-	}
-
-	public bool noWallsInBetween(Point pos1, Point pos2)
-	{
-		if (raycastAll(pos1, pos2, new List<Type> { typeof(Wall) }).Count == 0)
-		{
-			return true;
-		}
-		return false;
-	}
-
 	public NavMeshNode getClosestNodeInSight(Point pos)
 	{
 		NavMeshNode minNode = null;
@@ -2891,6 +2469,29 @@ public class Level
 
 	public SpawnPoint getSpawnPoint(Player player, bool isFirstTime)
 	{
+		if (Global.overrideSpawnPoint != null)
+		{
+			SpawnPoint sp = spawnPoints.FirstOrDefault((SpawnPoint s) => s.name == Global.overrideSpawnPoint);
+			if (sp != null)
+			{
+				return sp;
+			}
+		}
+		if (isRace())
+		{
+			if (player.lastDeathPos.HasValue)
+			{
+				Point pos = player.lastDeathPos.Value;
+				List<SpawnPoint> orderedSpawnPoints = spawnPoints.OrderBy((SpawnPoint s) => s.pos.distanceTo(pos)).ToList();
+				SpawnPoint retval = orderedSpawnPoints.FirstOrDefault((SpawnPoint s) => s.pos.x <= pos.x);
+				if (retval == null)
+				{
+					retval = orderedSpawnPoints.FirstOrDefault();
+				}
+				return retval;
+			}
+			return raceStartSpawnPoints[player.getSpawnIndex(raceStartSpawnPoints.Count)];
+		}
 		if (isNon1v1Elimination() && gameMode.virusStarted > 0)
 		{
 			return spawnPoints[gameMode.safeZoneSpawnIndex];
@@ -2909,6 +2510,11 @@ public class Level
 			return availableSpawns[player.getSpawnIndex(availableSpawns.Count)];
 		}
 		return availableSpawns.Where((SpawnPoint spawnPoint) => !spawnPoint.occupied()).ToList().GetRandomItem();
+	}
+
+	public bool isRace()
+	{
+		return gameMode is Race;
 	}
 
 	public ControlPoint getCurrentControlPoint()
@@ -3021,6 +2627,271 @@ public class Level
 		}
 	}
 
+	public string getFlagDataDump()
+	{
+		string dump = "NET ID DUMP\n\n";
+		foreach (GameObject gameObject in gameObjects)
+		{
+			if (gameObject is Actor actor && actor.netId.HasValue)
+			{
+				string[] obj = new string[7]
+				{
+					dump,
+					actor.name,
+					":",
+					actor.sprite?.name,
+					":",
+					null,
+					null
+				};
+				ushort? netId = actor.netId;
+				obj[5] = netId.ToString();
+				obj[6] = "\n";
+				dump = string.Concat(obj);
+			}
+		}
+		dump += "\nFLAG DATA DUMP\n\n";
+		dump += "Red Flag:\n";
+		if (redFlag != null)
+		{
+			string text = dump;
+			ushort? netId = redFlag.netId;
+			dump = text + "NetId: " + netId + "\n";
+			dump = dump + "Owned By Local Player: " + redFlag.ownedByLocalPlayer + "\n";
+			dump = dump + "Position: " + redFlag.pos.ToString() + "\n";
+			dump = dump + "Carrier: " + redFlag.chr?.player?.name + "\n";
+			if (redFlag.destroyed)
+			{
+				dump += "DESTROYED\n";
+			}
+		}
+		dump += "\nBlue Flag:\n";
+		if (blueFlag != null)
+		{
+			string text2 = dump;
+			ushort? netId = blueFlag.netId;
+			dump = text2 + "NetId: " + netId + "\n";
+			dump = dump + "Owned By Local Player: " + blueFlag.ownedByLocalPlayer + "\n";
+			dump = dump + "Position: " + blueFlag.pos.ToString() + "\n";
+			dump = dump + "Carrier: " + blueFlag.chr?.player?.name + "\n";
+			if (blueFlag.destroyed)
+			{
+				dump += "DESTROYED\n";
+			}
+		}
+		return dump;
+	}
+
+	public void resetFlags()
+	{
+		if (!Global.isHost)
+		{
+			return;
+		}
+		if (Global.level.redFlag == null || Global.level.blueFlag == null)
+		{
+			Logger.logException(new Exception("Host tried to reset flag but they were null"), isServer: false);
+			Global.level.gameMode.chatMenu.addChatEntry(new ChatEntry("Could not reset flags. Error: flags null", null, null, alwaysShow: true), sendRpc: true);
+			return;
+		}
+		if (Global.level.redFlag.destroyed || Global.level.blueFlag.destroyed)
+		{
+			Logger.logException(new Exception("Host tried to reset flag but they were destroyed"), isServer: false);
+			Global.level.gameMode.chatMenu.addChatEntry(new ChatEntry("Flags were reset. Error: flags destroyed", null, null, alwaysShow: true), sendRpc: true);
+			return;
+		}
+		if (!Global.level.gameObjects.Contains(Global.level.redFlag) || !Global.level.gameObjects.Contains(Global.level.blueFlag))
+		{
+			Logger.logException(new Exception("Host tried to reset flag but they were not in gameobject set"), isServer: false);
+			Global.level.gameMode.chatMenu.addChatEntry(new ChatEntry("Flags were reset. Error: flags missing", null, null, alwaysShow: true), sendRpc: true);
+			return;
+		}
+		if (!Global.level.redFlag.ownedByLocalPlayer)
+		{
+			Global.level.redFlag.takeOwnership();
+			Global.level.redFlag.pedestal?.takeOwnership();
+		}
+		if (!Global.level.blueFlag.ownedByLocalPlayer)
+		{
+			Global.level.blueFlag.takeOwnership();
+			Global.level.blueFlag.pedestal?.takeOwnership();
+		}
+		Global.level.redFlag.returnFlag();
+		Global.level.blueFlag.returnFlag();
+		Global.level.redFlag.pickupCooldown = 1f;
+		Global.level.blueFlag.pickupCooldown = 1f;
+		Global.level.gameMode.chatMenu.addChatEntry(new ChatEntry("Flags were reset.", null, null, alwaysShow: true), sendRpc: true);
+	}
+
+	public void setupGrid(float cellWidth)
+	{
+		this.cellWidth = cellWidth;
+		int num = width;
+		int height = this.height;
+		double hCellCount = Math.Ceiling((float)num / cellWidth);
+		double vCellCount = Math.Ceiling((float)height / cellWidth);
+		for (int i = 0; (double)i < vCellCount; i++)
+		{
+			List<HashSet<GameObject>> curRow = new List<HashSet<GameObject>>();
+			grid.Add(curRow);
+			for (int j = 0; (double)j < hCellCount; j++)
+			{
+				curRow.Add(new HashSet<GameObject>());
+			}
+		}
+	}
+
+	public List<Cell> getGridCells(Shape shape)
+	{
+		List<Cell> cells = new List<Cell>();
+		if (shape.points.Count == 2)
+		{
+			Point point1 = shape.points[0];
+			Point point2 = shape.points[1];
+			Point dir = point1.directionToNorm(point2);
+			float curX = point1.x;
+			float curY = point1.y;
+			float dist = 0f;
+			float maxDist = point1.distanceTo(point2);
+			float mag = cellWidth / 2f;
+			HashSet<int> usedCoords = new HashSet<int>();
+			while (dist < maxDist)
+			{
+				int j = MathF.Floor(curY / (float)height * (float)grid.Count);
+				int l = MathF.Floor(curX / (float)width * (float)grid[0].Count);
+				curX += dir.x * mag;
+				curY += dir.y * mag;
+				dist += mag;
+				if (j >= 0 && l >= 0 && j < grid.Count && l < grid[0].Count)
+				{
+					int gridCoordKey = Helpers.getGridCoordKey((ushort)j, (ushort)l);
+					if (!usedCoords.Contains(gridCoordKey))
+					{
+						usedCoords.Add(gridCoordKey);
+						cells.Add(new Cell(j, l, grid[j][l]));
+					}
+				}
+			}
+			return cells;
+		}
+		int num = Helpers.clamp(MathF.Floor(shape.minY / (float)height * (float)grid.Count), 0, grid.Count - 1);
+		int minJ = Helpers.clamp(MathF.Floor(shape.minX / (float)width * (float)grid[0].Count), 0, grid[0].Count - 1);
+		int maxI = Helpers.clamp(MathF.Floor(shape.maxY / (float)height * (float)grid.Count), 0, grid.Count - 1);
+		int maxJ = Helpers.clamp(MathF.Floor(shape.maxX / (float)width * (float)grid[0].Count), 0, grid[0].Count - 1);
+		for (int i = num; i <= maxI; i++)
+		{
+			for (int k = minJ; k <= maxJ; k++)
+			{
+				if (i >= 0 && k >= 0 && i < grid.Count && k < grid[0].Count)
+				{
+					cells.Add(new Cell(i, k, grid[i][k]));
+				}
+			}
+		}
+		return cells;
+	}
+
+	public List<GameObject> getGameObjectsInSameCell(Shape shape)
+	{
+		List<Cell> gridCells = getGridCells(shape);
+		HashSet<GameObject> retGameobjects = new HashSet<GameObject>();
+		foreach (Cell cell in gridCells)
+		{
+			if (cell.gameobjects == null)
+			{
+				continue;
+			}
+			foreach (GameObject cell2 in cell.gameobjects)
+			{
+				if (gameObjects.Contains(cell2))
+				{
+					retGameobjects.Add(cell2);
+				}
+				else
+				{
+					gameObjects.Remove(cell2);
+				}
+			}
+		}
+		List<GameObject> arr = new List<GameObject>();
+		foreach (GameObject go in retGameobjects)
+		{
+			arr.Add(go);
+		}
+		return arr;
+	}
+
+	public void removeFromGrid(GameObject go)
+	{
+		foreach (HashSet<GameObject> gridSet in occupiedGridSets)
+		{
+			if (gridSet.Contains(go))
+			{
+				gridSet.Remove(go);
+			}
+			if (gridSet.Count == 0)
+			{
+				occupiedGridSets.Remove(gridSet);
+			}
+		}
+	}
+
+	public void removeFromGridFast(GameObject go)
+	{
+		Shape? allCollidersShape = go.getAllCollidersShape();
+		if (!allCollidersShape.HasValue)
+		{
+			return;
+		}
+		foreach (Cell cell in getGridCells(allCollidersShape.Value))
+		{
+			if (cell.gameobjects.Contains(go))
+			{
+				cell.gameobjects.Remove(go);
+			}
+		}
+	}
+
+	public void addGameObjectToGrid(GameObject go)
+	{
+		if (!gameObjects.Contains(go))
+		{
+			return;
+		}
+		Shape? allCollidersShape = go.getAllCollidersShape();
+		if (!allCollidersShape.HasValue)
+		{
+			return;
+		}
+		foreach (Cell cell in getGridCells(allCollidersShape.Value))
+		{
+			if (!grid[cell.i][cell.j].Contains(go))
+			{
+				grid[cell.i][cell.j].Add(go);
+				occupiedGridSets.Add(grid[cell.i][cell.j]);
+			}
+		}
+	}
+
+	public Point getGroundPos(Point pos, float depth = 60f)
+	{
+		return Global.level.raycast(pos, pos.addxy(0f, depth), new List<Type> { typeof(Wall) })?.hitData.hitPoint.Value.addxy(0f, -1f) ?? pos;
+	}
+
+	public Point? getGroundPosNoKillzone(Point pos, float depth = 60f)
+	{
+		if (Global.level.raycast(pos, pos.addxy(0f, depth), new List<Type> { typeof(KillZone) }) != null)
+		{
+			return null;
+		}
+		return Global.level.raycast(pos, pos.addxy(0f, depth), new List<Type> { typeof(Wall) })?.hitData.hitPoint.Value.addxy(0f, -1f);
+	}
+
+	public Point? getGroundPosWithNull(Point pos, float depth = 60f)
+	{
+		return Global.level.raycast(pos, pos.addxy(0f, depth), new List<Type> { typeof(Wall) })?.hitData.hitPoint.Value.addxy(0f, -1f);
+	}
+
 	public int getGridCount()
 	{
 		int gridItemCount = 0;
@@ -3035,5 +2906,442 @@ public class Level
 			}
 		}
 		return gridItemCount;
+	}
+
+	public void getTotalCountInGrid()
+	{
+		int count = 0;
+		int orphanedCount = 0;
+		int num = width;
+		int height = this.height;
+		double hCellCount = Math.Ceiling((float)num / cellWidth);
+		double vCellCount = Math.Ceiling((float)height / cellWidth);
+		for (int i = 0; (double)i < vCellCount; i++)
+		{
+			for (int j = 0; (double)j < hCellCount; j++)
+			{
+				count += grid[i][j].Count;
+				foreach (GameObject go in grid[i][j])
+				{
+					if (!gameObjects.Contains(go))
+					{
+						orphanedCount++;
+					}
+				}
+			}
+		}
+		debugString = count.ToString();
+		debugString2 = orphanedCount.ToString();
+	}
+
+	public bool hasGameObject(GameObject go)
+	{
+		return gameObjects.Contains(go);
+	}
+
+	public void addGameObject(GameObject go)
+	{
+		gameObjects.Add(go);
+		addGameObjectToGrid(go);
+	}
+
+	public void removeGameObject(GameObject go)
+	{
+		removeFromGrid(go);
+		gameObjects.Remove(go);
+	}
+
+	public List<GameObject> getGameObjectArray()
+	{
+		return new List<GameObject>(gameObjects);
+	}
+
+	public bool shouldTrigger(Actor actor, GameObject gameObject, Collider actorCollider, Collider gameObjectCollider, Point intersection, bool otherway = false)
+	{
+		if (actor is Character && gameObject is Character)
+		{
+			Character obj = actor as Character;
+			Character goChar = gameObject as Character;
+			if (obj.isCrystalized || goChar.isCrystalized)
+			{
+				return false;
+			}
+			return true;
+		}
+		if (actor is Character chr3 && (chr3.player.isViralSigma() || chr3.player.isKaiserViralSigma()) && gameObject is Ladder)
+		{
+			return true;
+		}
+		if (!actorCollider.isTrigger && gameObject is Ladder && actor.pos.y < gameObject.collider.shape.getRect().y1 && intersection.y > 0f && !actor.checkLadderDown)
+		{
+			return false;
+		}
+		if (actorCollider.disabled || gameObjectCollider.disabled)
+		{
+			return false;
+		}
+		if (actorCollider.isTrigger || gameObjectCollider.isTrigger)
+		{
+			return true;
+		}
+		if (actor is ShotgunIceProjSled sled && gameObject is Character chr && sled.damager.owner == chr.player)
+		{
+			return false;
+		}
+		if (actor is Character chr2 && gameObject is ShotgunIceProjSled sled2 && sled2.damager.owner == chr2.player)
+		{
+			return false;
+		}
+		if (actorCollider.wallOnly && !(gameObject is Wall))
+		{
+			return true;
+		}
+		if (gameObject is Actor && gameObjectCollider.wallOnly)
+		{
+			return true;
+		}
+		if (actor is Character && gameObject is RideArmor)
+		{
+			return true;
+		}
+		if (actor is RideArmor && gameObject is Character)
+		{
+			return true;
+		}
+		if (actor is RideArmor && gameObject is RideArmor)
+		{
+			return true;
+		}
+		RideArmor ra = gameObject as RideArmor;
+		if (actor is ShotgunIceProjSled && ra != null && (ra.character == null || ra.character.player.alliance == (actor as ShotgunIceProjSled).damager.owner.alliance))
+		{
+			return true;
+		}
+		if (actor is ShotgunIceProjSled && gameObject is Projectile)
+		{
+			return true;
+		}
+		if (gameObject is Actor && !otherway)
+		{
+			return shouldTrigger((Actor)gameObject, actor, gameObjectCollider, actorCollider, intersection.times(-1f), otherway: true);
+		}
+		return false;
+	}
+
+	public Point? getMtvDir(Actor actor, float inX, float inY, Point? vel, bool pushIncline, List<CollideData> overrideCollideDatas = null)
+	{
+		List<CollideData> collideDatas = overrideCollideDatas;
+		if (collideDatas == null)
+		{
+			collideDatas = Global.level.checkCollisionsActor(actor, inX, inY, vel);
+		}
+		bool onlyWalls = collideDatas.Where((CollideData cd) => !(cd.gameObject is Wall)).Count() == 0;
+		Shape actorShape = actor.collider.shape.clone(inX, inY);
+		Point? pushDir = null;
+		if (vel.HasValue)
+		{
+			pushDir = vel?.times(-1f).normalize();
+			if (collideDatas.Count > 0)
+			{
+				foreach (CollideData collideData2 in collideDatas)
+				{
+					if (collideData2.hitData != null && collideData2.hitData.normal.HasValue && collideData2.hitData.normal.Value.isAngled() && pushIncline && onlyWalls)
+					{
+						pushDir = new Point(0f, -1f);
+					}
+				}
+			}
+		}
+		if (collideDatas.Count > 0)
+		{
+			float maxMag = 0f;
+			Point? maxMtv = null;
+			{
+				foreach (CollideData collideData in collideDatas)
+				{
+					actor.registerCollision(collideData);
+					Point? mtv = ((!pushDir.HasValue) ? actorShape.getMinTransVector(collideData.otherCollider.shape) : actorShape.getMinTransVectorDir(collideData.otherCollider.shape, pushDir.Value));
+					if (mtv.HasValue && mtv.Value.magnitude >= maxMag)
+					{
+						maxMag = mtv.Value.magnitude;
+						maxMtv = mtv.Value;
+					}
+				}
+				return maxMtv;
+			}
+		}
+		return null;
+	}
+
+	public CollideData checkCollisionPoint(Point point, List<GameObject> exclusions)
+	{
+		List<Point> points = new List<Point>();
+		points.Add(point);
+		points.Add(point.addxy(1f, 0f));
+		points.Add(point.addxy(1f, 1f));
+		points.Add(point.addxy(0f, 1f));
+		Shape shape = new Shape(points);
+		return checkCollisionShape(shape, exclusions);
+	}
+
+	public CollideData checkCollisionShape(Shape shape, List<GameObject> exclusions)
+	{
+		foreach (GameObject go in getGameObjectsInSameCell(shape))
+		{
+			if (go.collider != null && (go is Actor || !go.collider.isTrigger) && (!(go is Actor) || (!go.collider.isTrigger && !go.collider.wallOnly)) && (exclusions == null || !exclusions.Contains(go)))
+			{
+				HitData hitData = shape.intersectsShape(go.collider.shape);
+				if (hitData != null)
+				{
+					return new CollideData(null, go.collider, null, isTrigger: false, go, hitData);
+				}
+			}
+		}
+		return null;
+	}
+
+	public List<CollideData> checkCollisionsShape(Shape shape, List<GameObject> exclusions)
+	{
+		List<CollideData> hitDatas = new List<CollideData>();
+		foreach (GameObject go in getGameObjectsInSameCell(shape))
+		{
+			if (go.collider != null && (exclusions == null || !exclusions.Contains(go)))
+			{
+				HitData hitData = shape.intersectsShape(go.collider.shape);
+				if (hitData != null)
+				{
+					hitDatas.Add(new CollideData(null, go.collider, null, isTrigger: false, go, hitData));
+				}
+			}
+		}
+		return hitDatas;
+	}
+
+	public CollideData checkCollisionActor(Actor actor, float incX, float incY, Point? vel = null, bool autoVel = false, bool checkPlatforms = false)
+	{
+		return checkCollisionsActor(actor, incX, incY, vel, autoVel, returnOne: true, checkPlatforms).FirstOrDefault();
+	}
+
+	public List<CollideData> checkCollisionsActor(Actor actor, float incX, float incY, Point? vel = null, bool autoVel = false, bool returnOne = false, bool checkPlatforms = false)
+	{
+		List<CollideData> collideDatas = new List<CollideData>();
+		if (actor.collider == null)
+		{
+			return collideDatas;
+		}
+		if (autoVel && !vel.HasValue)
+		{
+			vel = new Point(incX, incY);
+		}
+		Shape actorShape = actor.collider.shape.clone(incX, incY);
+		foreach (GameObject go in getGameObjectsInSameCell(actorShape))
+		{
+			if (go == actor || go.collider == null)
+			{
+				continue;
+			}
+			bool isTrigger = shouldTrigger(actor, go, actor.collider, go.collider, new Point(incX, incY));
+			if (go is Actor goActor && goActor.isPlatform && checkPlatforms)
+			{
+				isTrigger = false;
+			}
+			if (isTrigger)
+			{
+				continue;
+			}
+			HitData hitData = actorShape.intersectsShape(go.collider.shape, vel);
+			if (hitData != null)
+			{
+				collideDatas.Add(new CollideData(actor.collider, go.collider, vel, isTrigger, go, hitData));
+				if (returnOne)
+				{
+					return collideDatas;
+				}
+			}
+		}
+		return collideDatas;
+	}
+
+	public List<CollideData> getTriggerList(Actor actor, float incX, float incY, Point? vel = null, params Type[] classTypes)
+	{
+		List<CollideData> triggers = new List<CollideData>();
+		List<Collider> myColliders = actor.getAllColliders();
+		if (myColliders.Count == 0)
+		{
+			return triggers;
+		}
+		foreach (Collider myCollider in myColliders)
+		{
+			Shape myActorShape = myCollider.shape.clone(incX, incY);
+			foreach (GameObject go in getGameObjectsInSameCell(myActorShape))
+			{
+				if (go == actor || (classTypes.Length != 0 && !classTypes.Contains(go.GetType())))
+				{
+					continue;
+				}
+				List<Collider> otherColliders = go.getAllColliders();
+				if (otherColliders.Count == 0)
+				{
+					continue;
+				}
+				foreach (Collider otherCollider in otherColliders)
+				{
+					bool isTrigger = shouldTrigger(actor, go, myCollider, otherCollider, new Point(incX, incY));
+					if (isTrigger)
+					{
+						HitData hitData = myActorShape.intersectsShape(otherCollider.shape, vel);
+						if (hitData != null)
+						{
+							triggers.Add(new CollideData(myCollider, otherCollider, vel, isTrigger, go, hitData));
+						}
+					}
+				}
+			}
+		}
+		return triggers;
+	}
+
+	public List<CollideData> getTriggerList(Shape shape, params Type[] classTypes)
+	{
+		List<CollideData> triggers = new List<CollideData>();
+		foreach (GameObject go in getGameObjectsInSameCell(shape))
+		{
+			if (classTypes.Length != 0 && !classTypes.Contains(go.GetType()))
+			{
+				continue;
+			}
+			List<Collider> otherColliders = go.getAllColliders();
+			if (otherColliders.Count == 0)
+			{
+				continue;
+			}
+			foreach (Collider otherCollider in otherColliders)
+			{
+				bool isTrigger = otherCollider.isTrigger;
+				if (isTrigger)
+				{
+					HitData hitData = shape.intersectsShape(otherCollider.shape);
+					if (hitData != null)
+					{
+						triggers.Add(new CollideData(null, otherCollider, null, isTrigger, go, hitData));
+					}
+				}
+			}
+		}
+		return triggers;
+	}
+
+	public bool isOfClass(object go, List<Type> classNames)
+	{
+		return Helpers.isOfClass(go, classNames);
+	}
+
+	public List<CollideData> raycastAll(Point pos1, Point pos2, List<Type> classNames)
+	{
+		List<CollideData> hits = new List<CollideData>();
+		Shape shape = new Shape(new List<Point> { pos1, pos2 });
+		foreach (GameObject go in getGameObjectsInSameCell(shape))
+		{
+			if (go.collider == null || !isOfClass(go, classNames))
+			{
+				continue;
+			}
+			List<CollideData> lineIntersectCollisions = go.collider.shape.getLineIntersectCollisions(new Line(pos1, pos2));
+			CollideData closestCollideData = null;
+			float minDist = float.MaxValue;
+			foreach (CollideData collideData in lineIntersectCollisions)
+			{
+				float? dist = collideData.hitData.hitPoint?.distanceTo(pos1);
+				if (dist.HasValue && dist.Value < minDist)
+				{
+					minDist = dist.Value;
+					closestCollideData = collideData;
+				}
+			}
+			if (closestCollideData != null)
+			{
+				closestCollideData.otherCollider = go.collider;
+				closestCollideData.gameObject = go;
+				hits.Add(closestCollideData);
+			}
+		}
+		return hits;
+	}
+
+	public List<CollideData> raycastAllSorted(Point pos1, Point pos2, List<Type> classNames)
+	{
+		List<CollideData> list = raycastAll(pos1, pos2, classNames);
+		list.Sort(delegate(CollideData cd1, CollideData cd2)
+		{
+			float num = pos1.distanceTo(cd1.getHitPointSafe());
+			float num2 = pos1.distanceTo(cd2.getHitPointSafe());
+			if (num < num2)
+			{
+				return -1;
+			}
+			return (num > num2) ? 1 : 0;
+		});
+		return list;
+	}
+
+	public CollideData raycast(Point pos1, Point pos2, List<Type> classNames)
+	{
+		List<CollideData> list = raycastAll(pos1, pos2, classNames);
+		float minDist = float.MaxValue;
+		CollideData best = null;
+		foreach (CollideData collideData in list)
+		{
+			float? dist = collideData.hitData.hitPoint?.distanceTo(pos1);
+			if (dist.HasValue && dist.Value < minDist)
+			{
+				minDist = dist.Value;
+				best = collideData;
+			}
+		}
+		return best;
+	}
+
+	public List<Actor> getTargets(Point pos, int alliance, bool checkWalls, float? aMaxDist = null, bool isRequesterAI = false, bool includeAllies = false, Actor callingActor = null)
+	{
+		float maxDist = aMaxDist ?? 223.5f;
+		List<Actor> targets = new List<Actor>();
+		Shape shape = Rect.createFromWH(pos.x - (float)Global.halfScreenW, pos.y - (float)Global.halfScreenH, 298f, 224f).getShape();
+		foreach (CollideData hit in Global.level.checkCollisionsShape(shape, null))
+		{
+			IDamagable damagable = hit.gameObject as IDamagable;
+			Actor actor2 = damagable?.actor();
+			if (actor2 != null && !(actor2.pos.distanceTo(pos) > maxDist) && (!checkWalls || noWallsInBetween(pos, actor2.pos)) && actor2 != callingActor && (!(hit.gameObject is Character character) || (!(character.charState is Die) && (includeAllies || character.player.alliance != alliance) && (character.player.alliance == alliance || !character.player.isDisguisedAxl || !gameMode.isTeamMode || (isRequesterAI && character.disguiseCoverBlown)) && !character.isInvisibleBS.getValue())) && (includeAllies || damagable.canBeDamaged(alliance, null, null)))
+			{
+				targets.Add(actor2);
+			}
+		}
+		return targets.OrderBy((Actor actor) => actor.pos.distanceTo(pos)).ToList();
+	}
+
+	public Actor getClosestTarget(Point pos, int alliance, bool checkWalls, float? aMaxDist = null, bool isRequesterAI = false, bool includeAllies = false, Actor callingActor = null)
+	{
+		List<Type> filters = new List<Type>
+		{
+			typeof(Character),
+			typeof(Maverick)
+		};
+		List<Actor> targets = getTargets(pos, alliance, checkWalls, aMaxDist, isRequesterAI, includeAllies, callingActor);
+		for (int i = 0; i < targets.Count; i++)
+		{
+			if (isOfClass(targets[i], filters))
+			{
+				return targets[i];
+			}
+		}
+		return null;
+	}
+
+	public bool noWallsInBetween(Point pos1, Point pos2)
+	{
+		if (raycastAll(pos1, pos2, new List<Type> { typeof(Wall) }).Count == 0)
+		{
+			return true;
+		}
+		return false;
 	}
 }

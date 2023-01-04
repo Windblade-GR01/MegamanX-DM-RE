@@ -12,11 +12,11 @@ public class RPCSyncValue : RPC
 
 	public override void invoke(params byte[] arguments)
 	{
-		int syncValue = BitConverter.ToInt32(arguments, 0);
+		float syncValue = BitConverter.ToSingle(arguments, 0);
 		Global.level.hostSyncValue = syncValue;
 	}
 
-	public void sendRpc(int syncValue)
+	public void sendRpc(float syncValue)
 	{
 		byte[] bytes = BitConverter.GetBytes(syncValue);
 		Global.serverClient?.rpc(this, bytes[0], bytes[1], bytes[2], bytes[3]);

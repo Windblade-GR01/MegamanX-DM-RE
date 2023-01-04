@@ -11,12 +11,21 @@
 		<OutputPath>.\bin\hdm</OutputPath>
 		<AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
 		<ApplicationIcon>app.ico</ApplicationIcon>
-		<Version>18.2</Version>
-		<AssemblyVersion>18.2</AssemblyVersion>
+		<Version>19.1</Version>
+		<AssemblyVersion>19.1</AssemblyVersion>
+
+		<BeautyLibsDir>./libraries</BeautyLibsDir>
+		<DisableBeauty>False</DisableBeauty>
+		<BeautyOnPublishOnly>False</BeautyOnPublishOnly>
+		<BeautyEnableDebugging>True</BeautyEnableDebugging>
+		<BeautyUsePatch>False</BeautyUsePatch>
+		<BeautyLogLevel>Info</BeautyLogLevel>
 	</PropertyGroup>
+
 	<ItemGroup>
-		<PackageReference Include="protobuf-net" Version="3.1.25" />
-		<PackageReference Include="protobuf-net.Core" Version="3.1.25" />
+		<PackageReference Include="nulastudio.NetBeauty" Version="2.0.0-beta.7" />
+		<PackageReference Include="protobuf-net" Version="3.1.26" />
+		<PackageReference Include="protobuf-net.Core" Version="3.1.26" />
 		<PackageReference Include="SFML.Graphics" Version="2.5.0" />
 		<PackageReference Include="SFML.Window" Version="2.5.0" />
 		<PackageReference Include="SFML.System" Version="2.5.0" />
@@ -24,7 +33,7 @@
 		<PackageReference Include="Newtonsoft.Json" Version="13.0.2" />
 		<PackageReference Include="GoogleAnalyticsTracker.Simple" Version="7.0.1" />
 		<PackageReference Include="GoogleAnalyticsTracker.Core" Version="7.0.1" />
-		<PackageReference Include="DeviceId" Version="6.2.0" />
+		<PackageReference Include="DeviceId" Version="6.3.0" />
 		<PackageReference Include="Profanity.Detector" Version="0.1.8" />
 		<PackageReference Include="SpaceWizards.Lidgren.Network" Version="0.2.3" />
 	</ItemGroup>

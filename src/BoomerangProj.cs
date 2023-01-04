@@ -15,7 +15,7 @@ public class BoomerangProj : Projectile
 	public BoomerangProj(Weapon weapon, Point pos, int xDir, Player player, ushort netProjId)
 		: base(weapon, pos, xDir, 250f, 2f, player, "boomerang", 0, 0f, netProjId, player.ownedByLocalPlayer)
 	{
-		projId = 21;
+		projId = 22;
 		customAngleRendering = true;
 		base.angle = 0f;
 		if (xDir == -1)
@@ -103,7 +103,7 @@ public class BoomerangProj : Projectile
 			}
 			else if (damager.owner.character != null)
 			{
-				Point dTo = pos.directionTo(damager.owner.character.colliderCenterPos).normalize();
+				Point dTo = pos.directionTo(damager.owner.character.getCenterPos()).normalize();
 				float destAngle = MathF.Atan2(dTo.y, dTo.x) * 180f / (float)Math.PI;
 				destAngle = Helpers.to360(destAngle);
 				base.angle = Helpers.lerpAngle(base.angle.Value, destAngle, Global.spf * 10f);

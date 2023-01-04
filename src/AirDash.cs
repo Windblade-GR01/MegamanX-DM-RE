@@ -16,6 +16,39 @@ public class AirDash : CharState
 		accuracy = 10;
 	}
 
+	public override void update()
+	{
+		Dash.dashBackwardsCode(character, initialDashDir);
+		base.update();
+		if (!base.player.input.isHeld(initialDashButton, base.player))
+		{
+			character.changeState(new Fall());
+			return;
+		}
+		float modifier = 1f;
+		if (base.player.isX && base.player.hasBootsArmor(2))
+		{
+			modifier = 1.15f;
+		}
+		if (base.player.character.sprite.name.EndsWith("unpo_grab_dash"))
+		{
+			modifier = 1.25f;
+		}
+		dashTime += Global.spf;
+		if ((double)dashTime > 0.6 * (double)modifier)
+		{
+			character.changeState(new Fall());
+			return;
+		}
+		Point move = new Point(0f, 0f);
+		move.x = character.getRunSpeed(isAirDash: true) * character.getDashSpeed() * (float)initialDashDir * modifier;
+		character.move(move);
+		if ((double)stateTime > 0.1)
+		{
+			stateTime = 0f;
+		}
+	}
+
 	public override void onEnter(CharState oldState)
 	{
 		base.onEnter(oldState);
@@ -48,41 +81,5 @@ public class AirDash : CharState
 	{
 		character.useGravity = true;
 		base.onExit(newState);
-	}
-
-	public override void update()
-	{
-		Dash.dashBackwardsCode(character, initialDashDir);
-		base.update();
-		if (!base.player.input.isHeld(initialDashButton, base.player))
-		{
-			character.changeState(new Fall());
-			return;
-		}
-		float modifier = 1f;
-		if (base.player.isX && base.player.hasBootsArmor(2))
-		{
-			modifier = 1.15f;
-		}
-		if (base.player.isX && base.player.hasBootsArmor((int)ArmorId.Xtreme)) {
-			modifier = 1.08f;
-		}
-		if (base.player.character.sprite.name.EndsWith("unpo_grab_dash"))
-		{
-			modifier = 1.25f;
-		}
-		dashTime += Global.spf;
-		if ((double)dashTime > 0.6 * (double)modifier)
-		{
-			character.changeState(new Fall());
-			return;
-		}
-		Point move = new Point(0f, 0f);
-		move.x = character.getRunSpeed(isAirDash: true) * character.getDashSpeed() * (float)initialDashDir * modifier;
-		character.move(move);
-		if ((double)stateTime > 0.1)
-		{
-			stateTime = 0f;
-		}
 	}
 }

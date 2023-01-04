@@ -15,7 +15,7 @@ public class ShinMessenkouProj : Projectile
 		}
 		maxTime = 0.6f;
 		destroyOnHit = false;
-		projId = 110;
+		projId = 119;
 		if (rpc)
 		{
 			rpcCreate(pos, player, netProjId, xDir);

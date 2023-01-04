@@ -41,7 +41,7 @@ public class WSpongeSideChainProj : Projectile
 		this.player = player;
 		this.wireSponge = wireSponge;
 		origXDir = xDir;
-		projId = 273;
+		projId = 291;
 		maxDist = 50 + (int)(Helpers.clampMax(spinTime, 1.5f) * 100f);
 		vel = new Point(xDir * (300 + maxDist), 0f);
 		speed = MathF.Abs(vel.x);

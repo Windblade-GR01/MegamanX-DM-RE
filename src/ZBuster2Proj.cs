@@ -4,13 +4,21 @@ namespace MMXOnline;
 
 public class ZBuster2Proj : Projectile
 {
-	public ZBuster2Proj(Weapon weapon, Point pos, int xDir, Player player, ushort netProjId, bool rpc = false)
+	public ZBuster2Proj(Weapon weapon, Point pos, int xDir, int type, Player player, ushort netProjId, bool rpc = false)
 		: base(weapon, pos, xDir, 350f, 2f, player, "buster2", 26, 0f, netProjId, player.ownedByLocalPlayer)
 	{
 		fadeSprite = "buster2_fade";
 		reflectable = true;
 		maxTime = 0.5f;
-		projId = 111;
+		if (type == 0)
+		{
+			projId = 120;
+		}
+		else
+		{
+			projId = 123;
+			damager.flinch = 0;
+		}
 		hyorogaCode(this, player);
 		if (rpc)
 		{

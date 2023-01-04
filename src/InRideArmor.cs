@@ -99,22 +99,14 @@ public class InRideArmor : CharState
 				character.changeSpriteFromName("ra_idle", resetFrame: true);
 			}
 		}
-		else if (base.player.isVile && base.player.input.isPressed("special1", base.player))
+		else if (base.player.isVile && base.player.input.isPressed("special1", base.player) && base.player.vileNapalmWeapon.type > -1)
 		{
 			tossGrenade();
 		}
-		if (character.player.input.isHeld("up", base.player) && character.player.input.isPressed("jump", base.player))
+		if (character.player.input.isHeld("up", base.player) && character.player.input.isPressed("jump", base.player) && character.canEjectFromRideArmor())
 		{
-			Shape shape = character.globalCollider.shape;
-			if (shape.minY < 0f && shape.maxY < 0f)
-			{
-				shape = shape.clone(0f, MathF.Abs(shape.maxY) + 1f);
-			}
-			if (!(Global.level.checkCollisionShape(shape, new List<GameObject> { character.rideArmor })?.gameObject is Wall))
-			{
-				character.vel.y = 0f - character.getJumpPower();
-				character.changeState(new Jump(), forceChange: true);
-			}
+			character.vel.y = 0f - character.getJumpPower();
+			character.changeState(new Jump(), forceChange: true);
 		}
 	}
 
@@ -143,12 +135,10 @@ public class InRideArmor : CharState
 		{
 			character.stopCharge();
 		}
-		_ = character.player.isCamPlayer;
 	}
 
 	public override void onExit(CharState newState)
 	{
-		_ = character.rideArmor;
 		character.rideArmor = null;
 		character.useGravity = true;
 		character.frameSpeed = 1f;

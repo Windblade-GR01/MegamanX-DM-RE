@@ -182,16 +182,16 @@ public class MagnaCentipede : Maverick
 		changeSpriteFromName(state.sprite, resetFrame: false);
 	}
 
-	public override List<Projectile> getGlobalProjs(List<int> currentProjIds)
+	public override Projectile getProjFromHitbox(Collider hitbox, Point centerPoint)
 	{
-		List<Projectile> list = new List<Projectile>();
-		if (sprite.name.EndsWith("_drain") && !currentProjIds.Contains(305))
+		Projectile proj = null;
+		if (sprite.name.EndsWith("_drain"))
 		{
 			GenericMeleeProj meleeProj = new GenericMeleeProj(weapon, getFirstPOIOrDefault(), ProjIds.MagnaCTail, player, 0f, 0, 0f, this);
-			meleeProj.globalCollider = new Collider(new Rect(0f, 0f, 10f, 10f).getPoints(), isTrigger: true, meleeProj, isClimbable: false, isStatic: false, 1, Point.zero);
-			list.Add(meleeProj);
+			meleeProj.globalCollider = new Collider(new Rect(0f, 0f, 10f, 10f).getPoints(), isTrigger: true, meleeProj, isClimbable: false, isStatic: false, HitboxFlag.Hitbox, Point.zero);
+			return meleeProj;
 		}
-		return list;
+		return proj;
 	}
 
 	public override void onCollision(CollideData other)

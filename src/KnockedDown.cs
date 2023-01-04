@@ -22,7 +22,15 @@ public class KnockedDown : CharState
 		{
 			return false;
 		}
-		if (character.charState.superArmor)
+		if (character.charState.superArmor || character.charState.invincible)
+		{
+			return false;
+		}
+		if (character.isInvulnerable())
+		{
+			return false;
+		}
+		if (character.vaccineTime > 0f)
 		{
 			return false;
 		}

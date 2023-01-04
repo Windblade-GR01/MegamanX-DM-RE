@@ -7,7 +7,7 @@ public class RekkohaWeapon : Weapon
 		damager = new Damager(player, 4f, 26, 0.5f);
 		ammo = 0f;
 		rateOfFire = 2f;
-		index = 72;
+		index = 74;
 		weaponBarBaseIndex = 40;
 		weaponBarIndex = 34;
 		killFeedIndex = 38;

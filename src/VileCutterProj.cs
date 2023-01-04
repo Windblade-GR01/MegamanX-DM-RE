@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace MMXOnline;
 
@@ -36,7 +37,7 @@ public class VileCutterProj : Projectile
 			destroyOnHit = false;
 			maxAngleDist = 45f;
 			returnTime = 0f;
-			globalCollider = new Collider(new Rect(0f, 0f, 19f, 19f).getPoints(), isTrigger: true, this, isClimbable: false, isStatic: false, 0, Point.zero);
+			base.globalCollider = new Collider(new Rect(0f, 0f, 19f, 19f).getPoints(), isTrigger: true, this, isClimbable: false, isStatic: false, HitboxFlag.Hitbox, Point.zero);
 		}
 		else if (vileCutterType == VileCutterType.MaroonedTomahawk)
 		{
@@ -125,9 +126,13 @@ public class VileCutterProj : Projectile
 			xScale += Global.spf * 2f;
 			yScale += Global.spf * 2f;
 			float factor = 18f;
-			globalCollider._shape.points[1] = globalCollider._shape.points[1].addxy(Global.spf * factor, 0f);
-			globalCollider._shape.points[2] = globalCollider._shape.points[2].addxy(Global.spf * factor, Global.spf * factor);
-			globalCollider._shape.points[3] = globalCollider._shape.points[3].addxy(0f, Global.spf * factor);
+			changeGlobalCollider(new List<Point>
+			{
+				base.globalCollider._shape.points[0],
+				base.globalCollider._shape.points[1].addxy(Global.spf * factor, 0f),
+				base.globalCollider._shape.points[2].addxy(Global.spf * factor, Global.spf * factor),
+				base.globalCollider._shape.points[3].addxy(0f, Global.spf * factor)
+			});
 		}
 		if (time > returnTime)
 		{
@@ -150,7 +155,7 @@ public class VileCutterProj : Projectile
 			}
 			else if (damager.owner.character != null)
 			{
-				Point dTo = pos.directionTo(damager.owner.character.colliderCenterPos).normalize();
+				Point dTo = pos.directionTo(damager.owner.character.getCenterPos()).normalize();
 				float destAngle = MathF.Atan2(dTo.y, dTo.x) * 180f / (float)Math.PI;
 				destAngle = Helpers.to360(destAngle);
 				angle2 = Helpers.lerpAngle(angle2, destAngle, Global.spf * 10f);

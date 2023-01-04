@@ -98,7 +98,7 @@ public class WireSponge : Maverick
 		return base.getShaders();
 	}
 
-	public CollideData getHitWall(float x, float y)
+	public new CollideData getHitWall(float x, float y)
 	{
 		Rect rect = base.collider.shape.getRect();
 		rect.y1 += 20f;

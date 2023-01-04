@@ -6,7 +6,7 @@ public class MechTorpedoWeapon : Weapon
 	{
 		damager = new Damager(player, 1f, 26, 0.1f);
 		ammo = 0f;
-		index = 103;
+		index = 109;
 		weaponBarBaseIndex = 52;
 		weaponBarIndex = 52;
 		killFeedIndex = 52;

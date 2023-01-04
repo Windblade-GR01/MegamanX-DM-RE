@@ -10,8 +10,11 @@ public class RPCKickPlayerJson
 
 	public string banReason;
 
-	public RPCKickPlayerJson(string playerName, string deviceId, int banTimeMinutes, string banReason)
+	public VoteType type;
+
+	public RPCKickPlayerJson(VoteType type, string playerName, string deviceId, int banTimeMinutes, string banReason)
 	{
+		this.type = type;
 		this.playerName = playerName;
 		this.deviceId = deviceId;
 		this.banTimeMinutes = banTimeMinutes;

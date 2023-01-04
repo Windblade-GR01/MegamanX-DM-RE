@@ -21,10 +21,17 @@ public class MJumpStart : MaverickState
 	public override void update()
 	{
 		base.update();
-		if (maverick is BoomerKuwanger || (maverick is OverdriveOstrich oo && oo.deltaPos.magnitude > 100f * Global.spf))
+		if (maverick is BoomerKuwanger || (maverick is OverdriveOstrich oo && oo.deltaPos.magnitude > 100f * Global.spf) || maverick is FakeZero)
 		{
 			maverick.vel.y = (0f - maverick.getJumpPower()) * getJumpModifier() * maverick.getYMod();
 			maverick.changeState(new MJump());
+			return;
+		}
+		if (maverick is NeonTiger nt && nt.isDashing)
+		{
+			maverick.vel.y = (0f - maverick.getJumpPower()) * getJumpModifier() * maverick.getYMod() * 0.7f;
+			NeonTPounceState jumpState = new NeonTPounceState();
+			maverick.changeState(jumpState);
 			return;
 		}
 		bool jumpHeld = base.player.input.isHeld("jump", base.player);

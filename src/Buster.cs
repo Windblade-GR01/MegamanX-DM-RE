@@ -8,6 +8,35 @@ public class Buster : Weapon
 	public List<Projectile> hyperLemonsOnField = new List<Projectile>();
 	float hyperBusterFireRate = 0.2f;
 
+	public bool isUnpoBuster;
+
+	public void setUnpoBuster()
+	{
+		isUnpoBuster = true;
+		rateOfFire = 1f;
+		weaponBarBaseIndex = 70;
+		weaponBarIndex = 59;
+		weaponSlotIndex = 121;
+	}
+
+	public static bool isNormalBuster(Weapon weapon)
+	{
+		if (weapon is Buster buster)
+		{
+			return !buster.isUnpoBuster;
+		}
+		return false;
+	}
+
+	public static bool isWeaponUnpoBuster(Weapon weapon)
+	{
+		if (weapon is Buster buster)
+		{
+			return buster.isUnpoBuster;
+		}
+		return false;
+	}
+
 	public Buster()
 	{
 		index = 0;
@@ -66,12 +95,20 @@ public class Buster : Weapon
 			shootSound = "buster4";
 		}
 		bool hasUltArmor = player.character.hasUltimateArmorBS.getValue();
-		if (player.character.stockedCharge > 0 && !player.hasArmArmor((int)ArmorId.Xtreme)) {
+		Character character = player.character;
+		if (character != null && character.isHyperX && chargeLevel > 0f)
+		{
+			new BusterUnpoProj(this, pos, xDir, player, netProjId);
+			new Anim(pos, "buster_unpo_muzzle", xDir, null, destroyOnEnd: true);
+			shootSound = "buster3";
+		}
+		else if (player.character.stockedCharge > 0 && !player.hasArmArmor((int)ArmorId.Xtreme)) {
+		{
 			player.character.changeState(new X2ChargeShot(1), forceChange: true);
 		}
 		else if (chargeLevel == 0f)
 		{
-			lemonsOnField.Add(new BusterProj(this, pos, xDir, player, netProjId));
+			lemonsOnField.Add(new BusterProj(this, pos, xDir, 0, player, netProjId));
 		}
 		else if (chargeLevel == 1f) {
 			var tempProj = new Buster2Proj(this, pos, xDir, player, netProjId);

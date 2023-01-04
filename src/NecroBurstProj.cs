@@ -15,7 +15,7 @@ public class NecroBurstProj : Projectile
 		destroyOnHit = false;
 		shouldShieldBlock = false;
 		vel = default(Point);
-		projId = 166;
+		projId = 183;
 		shouldVortexSuck = false;
 		if (rpc)
 		{
@@ -38,7 +38,7 @@ public class NecroBurstProj : Projectile
 				{
 					continue;
 				}
-				float dist = actor.colliderCenterPos.distanceTo(pos);
+				float dist = actor.getCenterPos().distanceTo(pos);
 				if (!(dist > attackRadius))
 				{
 					float overrideDamage = 4 + MathF.Round(4f * (1f - Helpers.clampMin0(dist / 200f)));

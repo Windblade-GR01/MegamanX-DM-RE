@@ -6,8 +6,6 @@ public class XUPGrabState : CharState
 
 	private float leechTime = 1f;
 
-	public float grabTime = 4f;
-
 	public bool victimWasGrabbedSpriteOnce;
 
 	private float timeWaiting;
@@ -16,6 +14,7 @@ public class XUPGrabState : CharState
 		: base("unpo_grab", "", "", "")
 	{
 		this.victim = victim;
+		grabTime = 4f;
 	}
 
 	public override void update()
@@ -64,7 +63,7 @@ public class XUPGrabState : CharState
 		{
 			leechTime = 0f;
 			character.addHealth(1f);
-			new Damager(base.player, 1f, 0, 0f).applyDamage(victim, weakness: false, new XUPGrab(), character, 80);
+			new Damager(base.player, 1f, 0, 0f).applyDamage(victim, weakness: false, new XUPGrab(), character, 84);
 		}
 		if (base.player.input.isPressed("special1", base.player))
 		{
@@ -88,7 +87,6 @@ public class XUPGrabState : CharState
 		character.useGravity = true;
 		character.grabCooldown = 1f;
 		victim.grabInvulnTime = 2f;
-		victim.releaseUPGrab();
-		RPC.commandGrabPlayer.sendRpc(character.netId, victim.netId, CommandGrabScenario.UPGrabRelease, isDefenderFavored: false);
+		victim?.releaseGrab(character);
 	}
 }

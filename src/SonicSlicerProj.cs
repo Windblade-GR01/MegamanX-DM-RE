@@ -13,7 +13,7 @@ public class SonicSlicerProj : Projectile
 		this.type = type;
 		destroyOnHit = false;
 		base.collider.wallOnly = true;
-		projId = 36;
+		projId = 37;
 		twin = Global.sprites["sonicslicer_twin"].clone();
 		vel.y = 75f;
 		if (type == 1)

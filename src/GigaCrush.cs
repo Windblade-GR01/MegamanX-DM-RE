@@ -30,8 +30,13 @@ public class GigaCrush : Weapon
 	{
 		return 32f;
 	}
-	
-	public override bool canShoot(int chargeLevel, Player player) {
-		return ammo >= 32;
+
+	public override bool canShoot(int chargeLevel, Player player)
+	{
+		if (player.character?.flag == null)
+		{
+			return ammo >= 32;
+		}
+		return false;
 	}
 }

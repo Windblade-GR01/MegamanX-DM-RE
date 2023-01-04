@@ -15,7 +15,7 @@ public class BirdMechaniloidProj : Projectile, IDamagable
 	public BirdMechaniloidProj(Weapon weapon, Point pos, int xDir, Player player, ushort netProjId, bool rpc = false)
 		: base(weapon, pos, xDir, 0f, 3f, player, "sigma2_bird", 0, 0f, netProjId, player.ownedByLocalPlayer)
 	{
-		projId = 267;
+		projId = 285;
 		fadeSprite = "explosion";
 		fadeSound = "explosion";
 		destroyOnHit = true;

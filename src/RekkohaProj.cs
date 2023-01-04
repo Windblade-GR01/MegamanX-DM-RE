@@ -8,7 +8,7 @@ public class RekkohaProj : Projectile
 	public RekkohaProj(Weapon weapon, Point pos, Player player, ushort netProjId, bool rpc = false)
 		: base(weapon, pos, 1, 0f, 3f, player, "rekkoha_proj", 26, 0.5f, netProjId, player.ownedByLocalPlayer)
 	{
-		projId = 108;
+		projId = 117;
 		vel.y = 400f;
 		maxTime = 1f;
 		destroyOnHit = false;
@@ -27,7 +27,7 @@ public class RekkohaProj : Projectile
 		{
 			len = 230f;
 		}
-		globalCollider = new Collider(new Rect(0f, 0f, 16f, 63f + len).getPoints(), isTrigger: true, this, isClimbable: false, isStatic: false, 0, new Point(0f, 0f));
+		base.globalCollider = new Collider(new Rect(0f, 0f, 16f, 63f + len).getPoints(), isTrigger: true, this, isClimbable: false, isStatic: false, HitboxFlag.Hitbox, new Point(0f, 0f));
 	}
 
 	public override void render(float x, float y)

@@ -7,7 +7,7 @@ public class WSpongeSpike : Projectile, IDamagable
 	public WSpongeSpike(Weapon weapon, Point pos, int xDir, int type, Player player, ushort netProjId, bool rpc = false)
 		: base(weapon, pos, xDir, 0f, 2f, player, getSpriteFromType(type), 26, 0f, netProjId, player.ownedByLocalPlayer)
 	{
-		projId = 271;
+		projId = 289;
 		destroyOnHit = true;
 		fadeSprite = "explosion";
 		fadeSound = "explosion";
@@ -31,21 +31,13 @@ public class WSpongeSpike : Projectile, IDamagable
 	{
 		base.update();
 		updateProjectileCooldown();
-		if (!ownedByLocalPlayer)
+		if (ownedByLocalPlayer)
 		{
-			return;
-		}
-		if (Global.level?.levelData?.name != "sigma1")
-		{
-			isStatic = true;
-		}
-		foreach (CollideData trigger in Global.level.getTriggerList(this, 0f, 1f, null, typeof(Wall)))
-		{
-			if (trigger?.gameObject is Wall hitWall && hitWall.isMoving)
+			if (!Global.level.hasMovingPlatforms)
 			{
-				move(hitWall.deltaMove, useDeltaTime: false);
-				break;
+				isStatic = true;
 			}
+			moveWithMovingPlatform();
 		}
 	}
 

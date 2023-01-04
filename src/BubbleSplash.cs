@@ -4,6 +4,10 @@ namespace MMXOnline;
 
 public class BubbleSplash : Weapon
 {
+	public List<BubbleSplashProj> bubblesOnField = new List<BubbleSplashProj>();
+
+	public List<float> bubbleAfterlifeTimes = new List<float>();
+
 	public float hyperChargeDelay;
 
 	public BubbleSplash()
@@ -32,24 +36,47 @@ public class BubbleSplash : Weapon
 
 	public override bool canShoot(int chargeLevel, Player player)
 	{
-		if (base.canShoot(chargeLevel, player))
+		if (!base.canShoot(chargeLevel, player))
 		{
-			return hyperChargeDelay == 0f;
+			return false;
 		}
-		return false;
+		if (hyperChargeDelay > 0f)
+		{
+			return false;
+		}
+		return bubblesOnField.Count + bubbleAfterlifeTimes.Count < 7;
 	}
 
 	public override void update()
 	{
 		base.update();
 		Helpers.decrementTime(ref hyperChargeDelay);
+		for (int i = bubblesOnField.Count - 1; i >= 0; i--)
+		{
+			if (bubblesOnField[i].destroyed)
+			{
+				_ = bubblesOnField[i].maxTime;
+				_ = bubblesOnField[i].time;
+				bubbleAfterlifeTimes.Add(0.4f);
+				bubblesOnField.RemoveAt(i);
+			}
+		}
+		for (int j = bubbleAfterlifeTimes.Count - 1; j >= 0; j--)
+		{
+			bubbleAfterlifeTimes[j] -= Global.spf;
+			if (bubbleAfterlifeTimes[j] <= 0f)
+			{
+				bubbleAfterlifeTimes.RemoveAt(j);
+			}
+		}
 	}
 
 	public override void getProjectile(Point pos, int xDir, Player player, float chargeLevel, ushort netProjId)
 	{
 		if (chargeLevel != 3f)
 		{
-			new BubbleSplashProj(this, pos, xDir, player, netProjId);
+			BubbleSplashProj proj = new BubbleSplashProj(this, pos, xDir, player, netProjId);
+			bubblesOnField.Add(proj);
 		}
 		else if (chargeLevel == 3f)
 		{

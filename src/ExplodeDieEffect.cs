@@ -25,11 +25,11 @@ public class ExplodeDieEffect : Effect
 	public ExplodeDieEffect(Player owner, Point centerPos, Point animPos, string spriteName, int xDir, long zIndex, bool isExploderVisible, int radius, float maxTime, bool isMaverick)
 		: base(centerPos)
 	{
+		this.owner = owner;
+		this.radius = radius;
+		timer = maxTime;
 		if (owner.ownedByLocalPlayer)
 		{
-			this.owner = owner;
-			this.radius = radius;
-			timer = maxTime;
 			exploder = new Anim(animPos, spriteName, xDir, owner.getNextActorNetId(), destroyOnEnd: false, sendRpc: true);
 			exploder.zIndex = zIndex;
 			exploder.sprite.frameIndex = exploder.sprite.frames.Count - 1;

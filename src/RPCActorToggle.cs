@@ -67,6 +67,14 @@ public class RPCActorToggle : RPC
 		case RPCActorToggleType.AddViralSigmaMusicSource:
 			actor.addMusicSource("viralsigma", actor.getCenterPos(), moveWithActor: true);
 			return;
+		case RPCActorToggleType.AddKaiserSigmaMusicSource:
+			actor.destroyMusicSource();
+			actor.addMusicSource("kaisersigma", actor.getCenterPos(), moveWithActor: true);
+			return;
+		case RPCActorToggleType.AddKaiserViralSigmaMusicSource:
+			actor.destroyMusicSource();
+			actor.addMusicSource("kaisersigmavirus", actor.getCenterPos(), moveWithActor: true);
+			return;
 		case RPCActorToggleType.StartMechSelfDestruct:
 			if (actor is RideArmor ra)
 			{
@@ -104,6 +112,15 @@ public class RPCActorToggle : RPC
 			{
 				mmc.selfDestructTime = 0.1f;
 			}
+			break;
+		case RPCActorToggleType.ChangeToParriedState:
+			(actor as Character)?.changeState(new ParriedState(), forceChange: true);
+			break;
+		case RPCActorToggleType.KaiserShellFadeOut:
+			(actor as Anim)?.setFadeOut(0.25f);
+			break;
+		case RPCActorToggleType.AddVaccineTime:
+			(actor as Character)?.addVaccineTime(1f);
 			break;
 		}
 	}

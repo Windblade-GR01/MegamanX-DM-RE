@@ -10,7 +10,7 @@ public class MagnetMineProjCharged : Projectile
 		maxTime = 4f;
 		destroyOnHit = false;
 		shouldShieldBlock = false;
-		projId = 41;
+		projId = 42;
 		if (rpc)
 		{
 			rpcCreate(pos, player, netProjId, xDir);

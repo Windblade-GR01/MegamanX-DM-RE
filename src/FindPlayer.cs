@@ -136,7 +136,11 @@ public class FindPlayer : AIState
 	{
 		runIntoWallTime = 0f;
 		stuckTime = 0f;
-		if (Global.level.gameMode is CTF)
+		if (Global.level.gameMode is Race)
+		{
+			destNode = Global.level.goalNode;
+		}
+		else if (Global.level.gameMode is CTF)
 		{
 			if (character.flag == null)
 			{
@@ -191,7 +195,7 @@ public class FindPlayer : AIState
 		}
 		else
 		{
-			nextNode = Global.level.getClosestNodeInSight(character.colliderCenterPos);
+			nextNode = Global.level.getClosestNodeInSight(character.getCenterPos());
 		}
 		prevNode = null;
 		if (nextNode != null)

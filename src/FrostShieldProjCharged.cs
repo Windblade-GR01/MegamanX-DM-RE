@@ -5,14 +5,14 @@ public class FrostShieldProjCharged : Projectile
 	public Character character;
 
 	public FrostShieldProjCharged(Weapon weapon, Point pos, int xDir, Player player, ushort netProjId, bool rpc = false)
-		: base(weapon, pos, xDir, 300f, 2f, player, "frostshield_charged_start", 26, 1f, netProjId, player.ownedByLocalPlayer)
+		: base(weapon, pos, xDir, 300f, 3f, player, "frostshield_charged_start", 26, 1f, netProjId, player.ownedByLocalPlayer)
 	{
 		maxTime = 5f;
-		projId = 67;
+		projId = 68;
 		destroyOnHit = false;
 		shouldVortexSuck = false;
 		character = player.character;
-		iceShield = true;
+		isShield = true;
 		if (rpc)
 		{
 			rpcCreate(pos, player, netProjId, xDir);
@@ -22,16 +22,31 @@ public class FrostShieldProjCharged : Projectile
 	public override void update()
 	{
 		base.update();
-		if (ownedByLocalPlayer)
+		if (!ownedByLocalPlayer)
 		{
-			if (character == null || character.destroyed)
+			return;
+		}
+		if (isAnimOver())
+		{
+			if (character.charState is Dash || character.charState is AirDash)
 			{
-				destroySelf();
+				if (damager.damage != 3f)
+				{
+					updateDamager(3f);
+				}
 			}
-			else if (character.player.input.isPressed("shoot", character.player))
+			else if (damager.damage != 0f)
 			{
-				destroySelf();
+				updateDamager(0f);
 			}
+		}
+		if (character == null || character.destroyed)
+		{
+			destroySelf();
+		}
+		else if (character.player.input.isPressed("shoot", character.player))
+		{
+			destroySelf();
 		}
 	}
 
@@ -52,9 +67,7 @@ public class FrostShieldProjCharged : Projectile
 		if (ownedByLocalPlayer)
 		{
 			character.removeBusterProjs();
-			new FrostShieldProjAir(weapon, pos, 1, -100f, base.owner, base.owner.getNextActorNetId(), rpc: true);
-			new FrostShieldProjAir(weapon, pos, 1, 0f, base.owner, base.owner.getNextActorNetId(), rpc: true);
-			new FrostShieldProjAir(weapon, pos, 1, 100f, base.owner, base.owner.getNextActorNetId(), rpc: true);
+			new FrostShieldProjChargedGround(weapon, pos, character.xDir, base.owner, base.owner.getNextActorNetId(), rpc: true);
 		}
 	}
 }

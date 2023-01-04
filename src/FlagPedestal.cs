@@ -23,7 +23,12 @@ public class FlagPedestal : Actor
 	public override void onCollision(CollideData other)
 	{
 		base.onCollision(other);
-		if (!ownedByLocalPlayer || !(other.gameObject is Character chr) || chr.flag == null || chr.player.alliance != alliance)
+		if (!ownedByLocalPlayer)
+		{
+			return;
+		}
+		Collider otherCollider = other.otherCollider;
+		if ((otherCollider != null && otherCollider.flag == 0) || !(other.gameObject is Character chr) || chr.flag == null || chr.player.alliance != alliance)
 		{
 			return;
 		}

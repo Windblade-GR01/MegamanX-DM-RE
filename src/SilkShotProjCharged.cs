@@ -11,7 +11,7 @@ public class SilkShotProjCharged : Projectile
 		fadeSound = "silkShotChargedExplosion";
 		useGravity = true;
 		vel.y = -100f;
-		projId = 32;
+		projId = 33;
 		healAmount = 6;
 		if (rpc)
 		{

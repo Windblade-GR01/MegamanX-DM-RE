@@ -9,19 +9,34 @@ public class VileLaser : Weapon
 		type = (int)vileLaserType;
 		switch (vileLaserType)
 		{
+		case VileLaserType.None:
+			displayName = "None";
+			description = new string[1] { "Do not equip a Laser." };
+			killFeedIndex = 126;
+			break;
 		case VileLaserType.RisingSpecter:
-			index = 114;
+			index = 120;
 			displayName = "Rising Specter";
 			vileAmmoUsage = 8f;
 			description = new string[2] { "It cannot be aimed,", "but its wide shape covers a large area." };
 			killFeedIndex = 120;
+			vileWeight = 4;
 			break;
 		case VileLaserType.NecroBurst:
-			index = 113;
+			index = 119;
 			displayName = "Necro Burst";
 			vileAmmoUsage = 5f;
 			description = new string[2] { "Use up all your energy at once to", "unleash a powerful energy burst." };
 			killFeedIndex = 75;
+			vileWeight = 4;
+			break;
+		case VileLaserType.StraightNightmare:
+			index = 122;
+			displayName = "Straight Nightmare";
+			vileAmmoUsage = 8f;
+			description = new string[2] { "Though slow, this laser can burn", "through multiple enemies in a row." };
+			killFeedIndex = 171;
+			vileWeight = 4;
 			break;
 		}
 	}
@@ -40,10 +55,17 @@ public class VileLaser : Weapon
 		if (character.charState is not InRideArmor) {
 			if (type == 1) {
 				character.changeState(new NecroBurstAttack(), forceChange: true);
-			} else {
+			}
+			else if (type == 0)
+			{
 				character.changeState(new RisingSpecterState(), forceChange: true);
 			}
-		} else if (character.charState is InRideArmor raState && character.rideArmor != null) {
+			else if (type == 2)
+			{
+				character.changeState(new StraightNightmareAttack(), forceChange: true);
+			}
+		}
+		else if (character.charState is InRideArmor raState && character.rideArmor != null) {
 			if (type == 1) {
 				NecroBurstAttack.shoot(character, true);
 				if (character.rideArmor.ownedByLocalPlayer && !character.rideArmor.isNeutral) {
@@ -52,7 +74,9 @@ public class VileLaser : Weapon
 				character.rideArmor.explode(raState.isHiding);
 				character.rideArmor = null;
 			} else if (!raState.isHiding) {
-				RisingSpecterState.shoot(character, true);
+				if (type == 1) {
+					RisingSpecterState.shoot(character, true);
+				}
 			}
 		}
 	}

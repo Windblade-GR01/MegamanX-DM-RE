@@ -16,7 +16,7 @@ public class ParasiticBombProjCharged : Projectile, IDamagable
 		fadeSprite = "explosion";
 		fadeSound = "explosion";
 		maxTime = 3f;
-		projId = 53;
+		projId = 54;
 		destroyOnHit = true;
 		shouldShieldBlock = true;
 		if (rpc)

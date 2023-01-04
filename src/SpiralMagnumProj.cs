@@ -40,7 +40,7 @@ public class SpiralMagnumProj : Projectile
 		vel.x = bulletDir.x * 1000f;
 		vel.y = bulletDir.y * 1000f;
 		base.angle = bulletDir.angle;
-		projId = 194;
+		projId = 212;
 		this.player = player;
 		this.headshotChar = headshotChar;
 		isHyper = player.character?.isWhiteAxl() ?? false;
@@ -53,7 +53,7 @@ public class SpiralMagnumProj : Projectile
 		}
 		if (isScoped)
 		{
-			projId = 195;
+			projId = 213;
 			maxDist = player.adjustedZoomRange;
 			dist = jumpDist;
 			damager.damage += MathF.Round(6f * player.character.zoomCharge);
@@ -109,7 +109,8 @@ public class SpiralMagnumProj : Projectile
 			{
 				IDamagable damagable = headshotChar;
 				IDamagable hitTarget = damagable ?? target;
-				weakness = hitTarget.actor().sprite.name.Contains("_ra_") || headshotChar != null;
+				Character obj = hitTarget.actor() as Character;
+				weakness = (obj != null && obj.isAlwaysHeadshot()) || headshotChar != null;
 				float overrideDamage2 = (weakness ? (damager.damage * 2f) : damager.damage);
 				damager.applyDamage(hitTarget, weakness: false, weapon, this, projId, overrideDamage2);
 				if (weakness)
@@ -119,8 +120,10 @@ public class SpiralMagnumProj : Projectile
 				damager.damage = 0f;
 			}
 			Global.level.checkCollisionPoint(pos, new List<GameObject> { player.character });
-			float velXDist = vel.x * Global.spf;
-			float velYDist = vel.y * Global.spf;
+			_ = vel;
+			_ = Global.spf;
+			_ = vel;
+			_ = Global.spf;
 			weakness = false;
 			IDamagable victim = null;
 			Point? hitPoint = null;
@@ -129,22 +132,6 @@ public class SpiralMagnumProj : Projectile
 			if (distTraveled <= maxTime * speed)
 			{
 				weakness = getHeadshotVictim(player, out victim, out hitPoint);
-				if (victim == null)
-				{
-					CollideData collideData = Global.level.raycast(pos, pos.addxy(velXDist, velYDist), new List<Type> { typeof(Actor) });
-					if (collideData?.gameObject is IDamagable hitDamagable && hitDamagable.canBeDamaged(player.alliance, player.id, projId))
-					{
-						victim = hitDamagable;
-					}
-					hitPoint = collideData?.hitData?.hitPoint;
-					if (collideData?.gameObject is Projectile proj && proj.iceShield)
-					{
-						destroySelf();
-						playSound("ding");
-						return;
-					}
-					Global.level.raycast(pos, pos.addxy(velXDist, velYDist), new List<Type> { typeof(Wall) });
-				}
 			}
 			if (victim != null)
 			{
@@ -172,7 +159,7 @@ public class SpiralMagnumProj : Projectile
 				}
 				if (hitChar != null && !hitChar.isInvulnerable())
 				{
-					if (hitChar.charState is InRideArmor || hitChar.sprite.name.Contains("_ra_"))
+					if (hitChar.isAlwaysHeadshot())
 					{
 						weakness = true;
 					}
@@ -193,7 +180,7 @@ public class SpiralMagnumProj : Projectile
 					float overrideDamage = (weakness ? (damager.damage * 2f) : damager.damage);
 					if (weapon is AssassinBullet && weakness)
 					{
-						overrideDamage = 1000f;
+						overrideDamage = 500f;
 					}
 					damager.applyDamage(victim, weakness: false, weapon, this, projId, overrideDamage);
 					if (hitChar != null && weakness)

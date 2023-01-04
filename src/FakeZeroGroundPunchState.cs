@@ -2,8 +2,6 @@ namespace MMXOnline;
 
 public class FakeZeroGroundPunchState : MaverickState
 {
-	private bool once;
-
 	public FakeZeroGroundPunchState()
 		: base("groundpunch", "")
 	{

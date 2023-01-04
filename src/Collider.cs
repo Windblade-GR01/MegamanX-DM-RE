@@ -18,11 +18,13 @@ public class Collider
 
 	public bool isStatic;
 
-	public int flag;
-
 	public bool disabled;
 
-	public bool isHurtBox;
+	public string name;
+
+	public string originalSprite;
+
+	public int flag;
 
 	public Shape shape
 	{
@@ -40,14 +42,32 @@ public class Collider
 		}
 	}
 
-	public Collider(List<Point> points, bool isTrigger, Actor actor, bool isClimbable, bool isStatic, int flag, Point offset)
+	public bool isAttack()
+	{
+		if (flag != 0)
+		{
+			return flag == 2;
+		}
+		return true;
+	}
+
+	public bool isHurtBox()
+	{
+		if (flag != 1)
+		{
+			return flag == 2;
+		}
+		return true;
+	}
+
+	public Collider(List<Point> points, bool isTrigger, Actor actor, bool isClimbable, bool isStatic, HitboxFlag flag, Point offset)
 	{
 		_shape = new Shape(points);
 		this.isTrigger = isTrigger;
 		this.actor = actor;
 		this.isClimbable = isClimbable;
 		this.isStatic = isStatic;
-		this.flag = flag;
+		this.flag = (int)flag;
 		this.offset = offset;
 	}
 

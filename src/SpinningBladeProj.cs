@@ -11,8 +11,8 @@ public class SpinningBladeProj : Projectile
 	public SpinningBladeProj(Weapon weapon, Point pos, int xDir, int type, Player player, ushort netProjId, bool rpc = false)
 		: base(weapon, pos, xDir, 250f, 2f, player, "spinningblade_proj", 0, 0f, netProjId, player.ownedByLocalPlayer)
 	{
-		maxTime = 1.75f;
-		projId = 59;
+		maxTime = 2f;
+		projId = 60;
 		fadeSprite = "explosion";
 		fadeSound = "crush";
 		spinSound = new Sound(Global.soundBuffers["spinningBlade"].soundBuffer);

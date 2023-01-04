@@ -9,11 +9,14 @@ public class IceGattlingProj : Projectile
 	{
 		maxTime = 0.28f;
 		reflectable = true;
+		vel.x = bulletDir.x * speed;
+		vel.y = bulletDir.y * speed;
+		projId = 224;
+		updateAngle();
 		Character character = player.character;
 		if (character != null && character.isWhiteAxl())
 		{
-			projId = 208;
-			reflectable = false;
+			projId = 226;
 			damager.damage = 0.27f;
 			speed *= 1.5f;
 			maxTime = 0.187f;

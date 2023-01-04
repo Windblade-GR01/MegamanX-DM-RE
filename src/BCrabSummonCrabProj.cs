@@ -15,7 +15,7 @@ public class BCrabSummonCrabProj : Projectile, IDamagable
 	public BCrabSummonCrabProj(Weapon weapon, Point pos, Point vel, BubbleCrab maverick, Player player, ushort netProjId, bool rpc = false)
 		: base(weapon, pos, 1, 0f, 2f, player, "bcrab_summon_crab", 13, 1f, netProjId, player.ownedByLocalPlayer)
 	{
-		projId = 287;
+		projId = 305;
 		base.vel = vel;
 		this.maverick = maverick;
 		fadeSprite = "explosion";
@@ -136,7 +136,7 @@ public class BCrabSummonCrabProj : Projectile, IDamagable
 	{
 		if (ownedByLocalPlayer)
 		{
-			if (projId == 33 || projId == 35 || projId == 277)
+			if (projId == 34 || projId == 36 || projId == 295)
 			{
 				damage = health;
 			}

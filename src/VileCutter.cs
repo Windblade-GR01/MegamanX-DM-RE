@@ -12,7 +12,7 @@ public class VileCutter : Weapon
 
 	public VileCutter(VileCutterType vileCutterType)
 	{
-		index = 109;
+		index = 115;
 		type = (int)vileCutterType;
 		rateOfFire = 1f;
 		if (vileCutterType == VileCutterType.None)
@@ -30,6 +30,7 @@ public class VileCutter : Weapon
 			vileAmmoUsage = 8f;
 			description = new string[2] { "This cutter travels in an arc like a", "boomerang. Use it to pick up items!" };
 			killFeedIndex = 114;
+			vileWeight = 3;
 			break;
 		case VileCutterType.ParasiteSword:
 			displayName = "Parasite Sword";
@@ -38,6 +39,7 @@ public class VileCutter : Weapon
 			vileAmmoUsage = 8f;
 			description = new string[2] { "Fires cutters that grow as they fly", "and can pierce enemies." };
 			killFeedIndex = 115;
+			vileWeight = 4;
 			break;
 		case VileCutterType.MaroonedTomahawk:
 			displayName = "Marooned Tomahawk";
@@ -46,6 +48,7 @@ public class VileCutter : Weapon
 			vileAmmoUsage = 16f;
 			description = new string[2] { "This long-lasting weapon spins", "in place and goes through objects." };
 			killFeedIndex = 116;
+			vileWeight = 6;
 			break;
 		}
 	}

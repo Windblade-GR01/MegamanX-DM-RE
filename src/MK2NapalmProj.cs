@@ -8,7 +8,7 @@ public class MK2NapalmProj : Projectile
 		: base(weapon, pos, xDir, 100f, 1f, player, "napalm2_proj", 0, 1f, netProjId, player.ownedByLocalPlayer)
 	{
 		maxTime = 2f;
-		projId = 162;
+		projId = 179;
 		useGravity = true;
 		base.collider.wallOnly = true;
 		destroyOnHit = false;

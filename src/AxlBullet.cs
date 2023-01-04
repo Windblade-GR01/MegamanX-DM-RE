@@ -7,87 +7,88 @@ public class AxlBullet : AxlWeapon {
 		: base(0) {
 		shootSounds = new List<string> { "axlBullet", "axlBullet", "axlBullet", "axlBulletCharged" };
 		base.type = (int)type;
-		switch (type) {
-			case AxlBulletWeaponType.AxlBullets:
-				index = 116;
-				weaponBarBaseIndex = 28;
-				weaponBarIndex = 28;
-				weaponSlotIndex = 28;
-				killFeedIndex = 28;
-				sprite = "axl_arm_pistol";
-				flashSprite = "axl_pistol_flash";
-				chargedFlashSprite = "axl_pistol_flash_charged";
-				altFireCooldown = 0.3f;
-				displayName = "Axl Bullets";
-				break;
-			case AxlBulletWeaponType.MetteurCrash:
-				index = 128;
-				weaponBarBaseIndex = 48;
-				weaponBarIndex = 28;
-				weaponSlotIndex = 99;
-				killFeedIndex = 127;
-				sprite = "axl_arm_metteurcrash";
-				flashSprite = "axl_pistol_flash";
-				chargedFlashSprite = "axl_pistol_flash_charged";
-				altFireCooldown = 0.3f;
-				displayName = "Mettaur Crash";
-				shootSounds = new List<string> { "mettaurCrash", "axlBullet", "axlBullet", "axlBulletCharged" };
-				break;
-			case AxlBulletWeaponType.BeastKiller:
-				index = 129;
-				weaponBarBaseIndex = 46;
-				weaponBarIndex = 28;
-				weaponSlotIndex = 97;
-				killFeedIndex = 128;
-				sprite = "axl_arm_beastkiller";
-				flashSprite = "axl_pistol_flash";
-				chargedFlashSprite = "axl_pistol_flash_charged";
-				altFireCooldown = 0.3f;
-				rateOfFire = 0.75f;
-				displayName = "Beast Killer";
-				shootSounds = new List<string> { "beastKiller", "axlBullet", "axlBullet", "axlBulletCharged" };
-				break;
-			case AxlBulletWeaponType.MachineBullets:
-				index = 130;
-				weaponBarBaseIndex = 45;
-				weaponBarIndex = 28;
-				weaponSlotIndex = 96;
-				killFeedIndex = 129;
-				sprite = "axl_arm_machinebullets";
-				flashSprite = "axl_pistol_flash";
-				chargedFlashSprite = "axl_pistol_flash_charged";
-				altFireCooldown = 0.3f;
-				rateOfFire = 0.15f;
-				displayName = "Machine Bullets";
-				shootSounds = new List<string> { "machineBullets", "axlBullet", "axlBullet", "axlBulletCharged" };
-				break;
-			case AxlBulletWeaponType.RevolverBarrel:
-				index = 131;
-				weaponBarBaseIndex = 47;
-				weaponBarIndex = 28;
-				weaponSlotIndex = 98;
-				killFeedIndex = 130;
-				sprite = "axl_arm_revolverbarrel";
-				flashSprite = "axl_pistol_flash";
-				chargedFlashSprite = "axl_pistol_flash_charged";
-				altFireCooldown = 0.3f;
-				displayName = "Revolver Barrel";
-				shootSounds = new List<string> { "revolverBarrel", "axlBullet", "axlBullet", "axlBulletCharged" };
-				break;
-			case AxlBulletWeaponType.AncientGun:
-				index = 132;
-				weaponBarBaseIndex = 49;
-				weaponBarIndex = 28;
-				weaponSlotIndex = 100;
-				killFeedIndex = 131;
-				sprite = "axl_arm_ancientgun";
-				flashSprite = "axl_pistol_flash";
-				chargedFlashSprite = "axl_pistol_flash_charged";
-				altFireCooldown = 0.225f;
-				rateOfFire = 0.15f;
-				displayName = "Ancient Gun";
-				shootSounds = new List<string> { "ancientGun3", "axlBullet", "axlBullet", "axlBulletCharged" };
-				break;
+		switch (type)
+		{
+		case AxlBulletWeaponType.AxlBullets:
+			index = 123;
+			weaponBarBaseIndex = 28;
+			weaponBarIndex = 28;
+			weaponSlotIndex = 28;
+			killFeedIndex = 28;
+			sprite = "axl_arm_pistol";
+			flashSprite = "axl_pistol_flash";
+			chargedFlashSprite = "axl_pistol_flash_charged";
+			altFireCooldown = 0.3f;
+			displayName = "Axl Bullets";
+			break;
+		case AxlBulletWeaponType.MetteurCrash:
+			index = 135;
+			weaponBarBaseIndex = 48;
+			weaponBarIndex = 28;
+			weaponSlotIndex = 99;
+			killFeedIndex = 127;
+			sprite = "axl_arm_metteurcrash";
+			flashSprite = "axl_pistol_flash";
+			chargedFlashSprite = "axl_pistol_flash_charged";
+			altFireCooldown = 0.3f;
+			displayName = "Mettaur Crash";
+			shootSounds = new List<string> { "mettaurCrash", "axlBullet", "axlBullet", "axlBulletCharged" };
+			break;
+		case AxlBulletWeaponType.BeastKiller:
+			index = 136;
+			weaponBarBaseIndex = 46;
+			weaponBarIndex = 28;
+			weaponSlotIndex = 97;
+			killFeedIndex = 128;
+			sprite = "axl_arm_beastkiller";
+			flashSprite = "axl_pistol_flash";
+			chargedFlashSprite = "axl_pistol_flash_charged";
+			altFireCooldown = 0.3f;
+			rateOfFire = 0.75f;
+			displayName = "Beast Killer";
+			shootSounds = new List<string> { "beastKiller", "axlBullet", "axlBullet", "axlBulletCharged" };
+			break;
+		case AxlBulletWeaponType.MachineBullets:
+			index = 137;
+			weaponBarBaseIndex = 45;
+			weaponBarIndex = 28;
+			weaponSlotIndex = 96;
+			killFeedIndex = 129;
+			sprite = "axl_arm_machinebullets";
+			flashSprite = "axl_pistol_flash";
+			chargedFlashSprite = "axl_pistol_flash_charged";
+			altFireCooldown = 0.3f;
+			rateOfFire = 0.15f;
+			displayName = "Machine Bullets";
+			shootSounds = new List<string> { "machineBullets", "axlBullet", "axlBullet", "axlBulletCharged" };
+			break;
+		case AxlBulletWeaponType.RevolverBarrel:
+			index = 138;
+			weaponBarBaseIndex = 47;
+			weaponBarIndex = 28;
+			weaponSlotIndex = 98;
+			killFeedIndex = 130;
+			sprite = "axl_arm_revolverbarrel";
+			flashSprite = "axl_pistol_flash";
+			chargedFlashSprite = "axl_pistol_flash_charged";
+			altFireCooldown = 0.3f;
+			displayName = "Revolver Barrel";
+			shootSounds = new List<string> { "revolverBarrel", "axlBullet", "axlBullet", "axlBulletCharged" };
+			break;
+		case AxlBulletWeaponType.AncientGun:
+			index = 139;
+			weaponBarBaseIndex = 49;
+			weaponBarIndex = 28;
+			weaponSlotIndex = 100;
+			killFeedIndex = 131;
+			sprite = "axl_arm_ancientgun";
+			flashSprite = "axl_pistol_flash";
+			chargedFlashSprite = "axl_pistol_flash_charged";
+			altFireCooldown = 0.225f;
+			rateOfFire = 0.1f;
+			displayName = "Ancient Gun";
+			shootSounds = new List<string> { "ancientGun3", "axlBullet", "axlBullet", "axlBulletCharged" };
+			break;
 		}
 	}
 

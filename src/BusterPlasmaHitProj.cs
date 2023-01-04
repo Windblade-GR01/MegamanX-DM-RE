@@ -6,7 +6,7 @@ public class BusterPlasmaHitProj : Projectile
 		: base(weapon, pos, xDir, 0f, 1f, player, "buster_plasma_hit", 0, 0.25f, netProjId, player.ownedByLocalPlayer)
 	{
 		maxTime = 2f;
-		projId = 6;
+		projId = 7;
 		destroyOnHit = false;
 		if (rpc)
 		{

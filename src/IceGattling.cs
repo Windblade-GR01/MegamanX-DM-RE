@@ -8,9 +8,8 @@ public class IceGattling : AxlWeapon
 		: base(altFire)
 	{
 		shootSounds = new List<string> { "iceGattling", "iceGattling", "iceGattling", "gaeaShield" };
-		rateOfFire = 0.05f;
-		ammo = 32;
-		index = 126;
+		rateOfFire = 0.1f;
+		index = 133;
 		weaponBarBaseIndex = 37;
 		weaponSlotIndex = 57;
 		killFeedIndex = 72;
