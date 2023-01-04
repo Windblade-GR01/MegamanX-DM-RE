@@ -43,7 +43,7 @@ public class GravityWell : Weapon
 
 	public override bool canShoot(int chargeLevel, Player player)
 	{
-		if (chargeLevel == 3 || (player != null && player.character?.stockedCharge == true))
+		if (chargeLevel == 3 || (player != null && player.character?.stockedCharge >= 1))
 		{
 			if (base.canShoot(chargeLevel, player))
 			{

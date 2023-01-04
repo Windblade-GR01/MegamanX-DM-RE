@@ -94,7 +94,7 @@ public class MaverickWeapon : Weapon
 		}
 	}
 
-	public Maverick summon(Player player, Point pos, Point destPos, int xDir, bool isMothHatch = false)
+	public Maverick summon(Player player, Point pos, Point destPos, int xDir, bool isMothHatch = false, bool isHyper = false)
 	{
 		if (this is ChillPenguinWeapon)
 		{
@@ -220,6 +220,10 @@ public class MaverickWeapon : Weapon
 				maverick.ammo = maverick.maxAmmo;
 			}
 			summonedOnce = true;
+		}
+
+		if (isHyper) {
+			maverick.isHyperMaverick = true;
 		}
 		return maverick;
 	}

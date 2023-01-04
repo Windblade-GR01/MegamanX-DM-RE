@@ -9,8 +9,16 @@ public class RideArmor : Actor, IDamagable
 
 	public float maxHealth = 32f;
 
+	public static float scrapRideExtraHP = 8;
+
 	public float goliathHealth;
 
+	public float subTankCooldown = 0;
+
+	public static float subTankCooldownMax = 2f;
+
+	public int scannerDamageStacks = 0;
+	
 	public float healAmount;
 
 	public float healTime;
@@ -67,6 +75,8 @@ public class RideArmor : Actor, IDamagable
 
 	private float soundTime;
 
+	private static float maxPunchCooldownHawk = 20f/60f;
+
 	private float punchCooldown;
 
 	private float missileCooldown;
@@ -83,13 +93,24 @@ public class RideArmor : Actor, IDamagable
 
 	public float flyTime;
 
+	public static float maxFlyTime = 3f;
+
 	public Player player => character?.player;
 
 	public bool isNeutral => neutralId != 0;
 
-	public RideArmor(Player owner, Point pos, int raNum, int neutralId, ushort? netId, bool ownedByLocalPlayer, bool sendRpc = false)
+	public bool isPilotRide = false;
+
+	private bool maxHPSet = false;
+
+	public RideArmor(Player owner, Point pos,
+		int raNum, int neutralId,
+		ushort? netId, bool ownedByLocalPlayer,
+		bool sendRpc = false, bool isPilotRide = false
+	)
 		: base(null, pos, netId, ownedByLocalPlayer, dontAddToLevel: true)
 	{
+		this.isPilotRide = isPilotRide;
 		netOwner = owner;
 		setRaNum(raNum);
 		health = maxHealth;
@@ -173,23 +194,39 @@ public class RideArmor : Actor, IDamagable
 
 	public void setMaxHealth()
 	{
-		if (raNum == 2)
-		{
-			maxHealth = 24f;
+		float extraHP = 0;
+		if (!isPilotRide || isNeutral) {extraHP = scrapRideExtraHP;}
+
+		if (raNum == 4) {
+			maxHealth = 28;
+		} else if (raNum == 2) {
+			maxHealth = 16 + extraHP;
+			if (netOwner.disguise != null) { maxHealth = 14; }
 		}
-		else if (raNum == 3)
-		{
-			maxHealth = 24f;
+		else if (raNum == 3) {
+			maxHealth = 16 + extraHP;
+			if (netOwner.disguise != null) { maxHealth = 14; }
 		}
-		else
-		{
-			maxHealth = 32f;
+		else {
+			maxHealth = 20 + extraHP;
+			if (netOwner.disguise != null) { maxHealth = 16; }
 		}
-		if (raNum == 4)
-		{
-			goliathHealth = 32f;
+
+		if (!maxHPSet && netOwner != null && netOwner.isPilotVile() && netOwner?.disguise == null) {
+			goliathHealth = netOwner.getShieldlMaxHealth();
 		}
+		if (!maxHPSet && raNum == 4) {
+			goliathHealth = MathF.Floor(maxHealth / 2f);
+			goliathHealth += netOwner.getShieldlMaxHealth() * 2;
+		}
+
 		maxHealth *= netOwner.getHealthModifier();
+		if (!maxHPSet) {
+			health = maxHealth;
+			goliathHealth *= netOwner.getHealthModifier();
+		}
+
+		maxHPSet = true;
 	}
 
 	public void setRaNum(int raNum)
@@ -204,7 +241,7 @@ public class RideArmor : Actor, IDamagable
 		renderDamageText(35f);
 		if (player != null && player.isMainPlayer && flyTime > 0f)
 		{
-			float healthPct = Helpers.clamp01((6f - flyTime) / 6f);
+			float healthPct = Helpers.clamp01((maxFlyTime - flyTime) / maxFlyTime);
 			float sy = -40f;
 			float sx = 0f;
 			if (xDir == -1)
@@ -284,6 +321,7 @@ public class RideArmor : Actor, IDamagable
 	public override void update()
 	{
 		base.update();
+		Helpers.decrementTime(ref subTankCooldown);
 		if (raNum == 5)
 		{
 			if (!ownedByLocalPlayer)
@@ -302,8 +340,9 @@ public class RideArmor : Actor, IDamagable
 				}
 			}
 		}
-		if (raNum == 4 && character != null && musicSource == null)
-		{
+		if (raNum == 4 && character != null && musicSource == null &&
+			!Global.level.isHyperDM() && character.musicSource == null
+		) {
 			addMusicSource("goliath", getCenterPos(), moveWithActor: true);
 		}
 		if (character == null && musicSource != null)
@@ -355,7 +394,7 @@ public class RideArmor : Actor, IDamagable
 		updateProjectileCooldown();
 		if (grounded && flyTime > 0f)
 		{
-			flyTime -= Global.spf * 6f;
+			flyTime -= Global.spf * 2f;
 			if (flyTime < 0f)
 			{
 				flyTime = 0f;
@@ -393,8 +432,11 @@ public class RideArmor : Actor, IDamagable
 				removeRenderEffect(RenderEffectType.Hit);
 			}
 			selfDestructTime += Global.spf;
-			if (selfDestructTime >= 10f)
+			if (selfDestructTime >= 10f && health > 0)
 			{
+				if (ownedByLocalPlayer && !isNeutral) {
+					rideDeathAward(null);
+				}
 				explode();
 				return;
 			}
@@ -580,19 +622,20 @@ public class RideArmor : Actor, IDamagable
 			{
 				changeState(new RAFall(), forceChange: true);
 			}
-			if (raNum == 1)
-			{
+			if (raNum == 1) {
 				punchCooldown = 0.8f;
-			}
-			else
-			{
+			} else if (raNum == 2) {
+				punchCooldown = maxPunchCooldownHawk;
+			} else {
 				punchCooldown = 0.56f;
 			}
 			string attackSprite = rideArmorState.attackSprite;
+			/*
 			if (raNum == 2 && character.player.input.isHeld("down", character.player) && !rideArmorState.inTransition())
 			{
 				attackSprite = "hawk_attack_air_down";
 			}
+			*/
 			changeSprite(attackSprite, resetFrame: false);
 		}
 		else if (canAttack() && player.isVile && player.input.isPressed("special1", player) && punchCooldown == 0f && player.input.isHeld("down", player) && raNum == 2 && player.vileNapalmWeapon.type > -1 && player.vileNapalmWeapon.shootTime == 0f && !rideArmorState.inTransition() && hawkBombCount > 0)
@@ -658,7 +701,7 @@ public class RideArmor : Actor, IDamagable
 			return false;
 		}
 		bool ignoreRideArmorHide = true;
-		if (raNum == 2 || raNum == 3)
+		if (raNum == 2)
 		{
 			ignoreRideArmorHide = false;
 		}
@@ -712,6 +755,10 @@ public class RideArmor : Actor, IDamagable
 	public override void onCollision(CollideData other)
 	{
 		base.onCollision(other);
+		if (ownedByLocalPlayer && other.gameObject is MoveZone moveZone) {
+			xPushVel = moveZone.moveVel.x;
+			yPushVel = moveZone.moveVel.y;
+		}
 		if (isExploding || enterCooldown > 0f || !canBeEntered() || !(other.otherCollider.actor is Character chr) || !chr.canEnterRideArmor() || !(chr.charState is Fall fallState) || !(MathF.Abs(chr.pos.x - pos.x) < 10f))
 		{
 			return;
@@ -734,7 +781,7 @@ public class RideArmor : Actor, IDamagable
 					return;
 				}
 			}
-			else if (chr?.vileStartRideArmor != this || selfDestructTime > 0f)
+			else if (chr?.vileStartRideArmor != this && netOwner != chr?.player)
 			{
 				return;
 			}
@@ -753,6 +800,10 @@ public class RideArmor : Actor, IDamagable
 			return null;
 		}
 		Projectile proj = null;
+		if (player == null) {
+			return null;
+		}
+
 		if (sprite.name.Contains("attack"))
 		{
 			if (raNum == 0)
@@ -785,29 +836,9 @@ public class RideArmor : Actor, IDamagable
 				overrideDamage = 0f;
 			}
 			ProjIds overrideProjId = (sprite.name.EndsWith("groundpound") ? ProjIds.MechFrogGroundPound : ProjIds.MechStomp);
-			if (raNum == 0)
-			{
-				proj = new GenericMeleeProj(new MechStompWeapon(player), centerPoint, ProjIds.MechStomp, player, (!canDamage) ? new float?(0f) : null);
-			}
-			if (raNum == 1)
-			{
-				proj = new GenericMeleeProj(new MechKangarooStompWeapon(player), centerPoint, ProjIds.MechStomp, player, (!canDamage) ? new float?(0f) : null);
-			}
-			if (raNum == 2)
-			{
-				proj = new GenericMeleeProj(new MechHawkStompWeapon(player), centerPoint, ProjIds.MechStomp, player, (!canDamage) ? new float?(0f) : null);
-			}
 			if (raNum == 3)
 			{
 				proj = new GenericMeleeProj(new MechFrogStompWeapon(player), centerPoint, overrideProjId, player, overrideDamage);
-			}
-			if (raNum == 4)
-			{
-				proj = new GenericMeleeProj(new MechGoliathStompWeapon(player), centerPoint, ProjIds.MechStomp, player, (!canDamage) ? new float?(0f) : null);
-			}
-			if (raNum == 5)
-			{
-				proj = new GenericMeleeProj(new MechDevilBearStompWeapon(player), centerPoint, ProjIds.MechStomp, player, (!canDamage) ? new float?(0f) : null);
 			}
 		}
 		return proj;
@@ -873,20 +904,17 @@ public class RideArmor : Actor, IDamagable
 		{
 			addDamageTextHelper(owner, damage, maxHealth, sendRpc: true);
 		}
-		if (goliathHealth > 0f)
-		{
+		if (goliathHealth > 0) {
 			goliathHealth -= damage;
-			if (goliathHealth < 0f)
-			{
-				goliathHealth = 0f;
+			if (goliathHealth < 0) {
+				// Only Goliath has the shield damage mitiagtion.
+				if (raNum != 4) { health += goliathHealth; }
+				goliathHealth = 0;
 			}
-		}
-		else
-		{
+		} else {
 			health -= damage;
 		}
-		if (owner != null && weaponIndex.HasValue)
-		{
+		if (!isNeutral && owner != null && owner != netOwner && weaponIndex.HasValue) {
 			damageHistory.Add(new DamageEvent(owner, weaponIndex.Value, projId, envKillOnly: false, Global.time));
 		}
 		if (health <= 0f)
@@ -1043,56 +1071,51 @@ public class RideArmor : Actor, IDamagable
 
 	public float getDashSpeed()
 	{
-		if (isDashing && (raNum != 3 || (!isUnderwater() && !isWading())))
-		{
-			if (raNum != 3)
-			{
-				return 2.5f;
-			}
-			return 1.5f;
-		}
-		return 1f;
+        if (isDashing && (raNum != 3 || (!isUnderwater() && !isWading()))) {
+            if (xFlinchPushVel != 0) {
+                return 1.25f;
+            }
+            if (raNum != 3) {
+                return 2.5f;
+            }
+            return 1.5f;
+        }
+        return 1f;
 	}
 
 	public float getRunSpeed()
 	{
-		if (xPushVel != 0f)
+		if (xFlinchPushVel != 0f)
 		{
 			return 15f;
 		}
-		if (rideArmorState is RAFall raFall && raFall.hovering && (raNum == 0 || raNum == 4))
-		{
-			return 30f;
-		}
-		if (raNum == 3)
-		{
-			if (isSwimming)
-			{
-				return 150f;
+			float runSpeed = 60f;
+
+		if (raNum == 3) {
+			if (isSwimming) {
+				runSpeed = 150f;
 			}
-			return 120f;
+			runSpeed = 120f;
 		}
-		if (raNum == 2)
-		{
-			return 80f;
+		else if (raNum == 2) {
+			runSpeed = 72f;
 		}
-		if (raNum == 1)
-		{
-			if (isNeutral)
-			{
-				return 70f;
+		else if (raNum == 1) {
+			runSpeed = 54f; 
+		}
+
+		if (raNum != 2 && raNum != 3 && rideArmorState is RAFall jumpState && jumpState.hovering) {
+			if (raNum == 2) {
+				return runSpeed * 0.25f;
 			}
-			return 54f;
+			return runSpeed * 0.5f;
 		}
-		if (isNeutral)
-		{
-			return 80f;
-		}
-		return 60f;
+		return runSpeed;
 	}
 
 	public float getJumpPower()
 	{
+		/*
 		if (isNeutral)
 		{
 			if (raNum == 0)
@@ -1104,6 +1127,7 @@ public class RideArmor : Actor, IDamagable
 				return 295.625f;
 			}
 		}
+		*/
 		return 275f;
 	}
 

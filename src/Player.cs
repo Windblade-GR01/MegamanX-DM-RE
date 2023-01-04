@@ -6,7 +6,7 @@ using SFML.Window;
 
 namespace MMXOnline;
 
-public class Player
+public partial class Player
 {
 	// Shader code for optimization.
 	public ShaderWrapper xPaletteShader;
@@ -1970,7 +1970,7 @@ public class Player
 		return false;
 	}
 
-	public bool hasAllArmor(ArmorID armor) {
+	public bool hasAllArmor(ArmorId armor) {
 		if (bodyArmorNum == (int)armor && bootsArmorNum == (int)armor
 		&& armArmorNum == (int)armor && helmetArmorNum == (int)armor
 		) {

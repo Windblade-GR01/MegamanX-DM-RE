@@ -94,7 +94,7 @@ public class Buster : Weapon
 			new Anim(pos, "buster_unpo_muzzle", xDir, null, destroyOnEnd: true);
 			shootSound = "buster3";
 		}
-		else if (player.character.stockedCharge)
+		else if (player.character.stockedCharge >= 1)
 		{
 			player.character.changeState(new X2ChargeShot(1), forceChange: true);
 		}

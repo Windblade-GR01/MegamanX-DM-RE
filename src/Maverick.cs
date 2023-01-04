@@ -12,9 +12,13 @@ public class Maverick : Actor, IDamagable
 
 	public float maxHealth;
 
+	public float shieldHealth;
+
 	public float ammo = 32f;
 
 	public float maxAmmo = 32f;
+
+	public bool isHyperMaverick = false;
 
 	private float healAmount;
 

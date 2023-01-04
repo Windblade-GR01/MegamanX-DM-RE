@@ -40,6 +40,8 @@ public class VileLoadout
 	[ProtoMember(11)]
 	public int hyperMode;
 
+	public int ride;
+
 	public const int maxWeight = 32;
 
 	public List<Weapon> getWeaponsFromLoadout(bool includeMech)

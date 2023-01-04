@@ -15,7 +15,6 @@ public class Gadoken : Weapon {
 	}
 }
 
-
 public class GadokenState : CharState {
 	private bool fired;
 	private bool isOverclock;
@@ -53,7 +52,7 @@ public class GadokenState : CharState {
 
 	public override void onExit(CharState newState) {
 		base.onExit(newState);
-		character.hadoukenCooldownTime = character.maxGadoukenCooldownTime;
+		character.hadoukenCooldownTime = Character.maxGadoukenCooldownTime;
 	}
 }
 
@@ -219,7 +218,7 @@ public class KoryukenState : CharState {
 
 	public override void onExit(CharState newState) {
 		base.onExit(newState);
-		character.shoryukenCooldownTime = character.maxKoryukenCooldownTime;
+		character.shoryukenCooldownTime = Character.maxKoryukenCooldownTime;
 		if (fireAnim != null) {
 			fireAnim.destroySelf();
 			fireAnim = null;

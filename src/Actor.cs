@@ -31,6 +31,10 @@ public class Actor : GameObject
 	public Point vel;
 
 	public float xPushVel;
+	public float yPushVel;
+	public float xFlinchPushVel;
+
+	public bool xtremeSpeedBuff = false;
 
 	public float xIceVel;
 
@@ -747,6 +751,27 @@ public class Actor : GameObject
 			{
 				xPushVel = 0f;
 			}
+
+			if (Math.Abs(yPushVel) > 5f) {
+				yPushVel = Helpers.lerp(yPushVel, 0f, Global.spf * 5f);
+				CollideData wall = Global.level.checkCollisionActor(this, 0f, yPushVel * Global.spf);
+				if (wall != null && wall.gameObject is Wall) {
+					yPushVel = 0f;
+				}
+			} else if (yPushVel != 0f) {
+				yPushVel = 0f;
+			}
+
+			if (Math.Abs(xFlinchPushVel) > 5f) {
+				xFlinchPushVel = Helpers.lerp(xFlinchPushVel, 0f, Global.spf * 5f);
+				CollideData wall = Global.level.checkCollisionActor(this, xFlinchPushVel * Global.spf, 0f);
+				if (wall != null && wall.gameObject is Wall) {
+					xFlinchPushVel = 0f;
+				}
+			} else if (xFlinchPushVel != 0f) {
+				xFlinchPushVel = 0f;
+			}
+
 			if (Math.Abs(xSwingVel) > 0f)
 			{
 				if (chr != null)
@@ -832,11 +857,21 @@ public class Actor : GameObject
 			}
 			if (this is Character)
 			{
-				move(vel.addxy(xIceVel + xPushVel + xSwingVel, 0f), useDeltaTime: true, pushIncline: false, useIce: false);
+				move(
+					vel.addxy(xIceVel + xFlinchPushVel + xPushVel + xSwingVel, yPushVel),
+					useDeltaTime: true,
+					pushIncline: false,
+					useIce: false
+				);
 			}
 			else if (!isStatic)
 			{
-				move(vel.addxy(xIceVel + xPushVel + xSwingVel, 0f), useDeltaTime: true, pushIncline: true, useIce: false);
+				move(
+					vel.addxy(xIceVel + xFlinchPushVel + xPushVel + xSwingVel, yPushVel),
+					useDeltaTime: true,
+					pushIncline: true,
+					useIce: false
+				);
 			}
 			float yMod = ((!reversedGravity) ? 1 : (-1));
 			if (chr?.charState is VileMK2Grabbed)

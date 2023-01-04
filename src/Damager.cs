@@ -585,24 +585,25 @@ public class Damager
 		}
 		else if (rideArmor != null)
 		{
-			if (flinch > 0 && rideArmor.ownedByLocalPlayer && owner != null && rideArmor.raNum != 4)
-			{
+			if (flinch > 0 && rideArmor.ownedByLocalPlayer && owner != null) {
 				float pushDirection = -victim.xDir;
-				if (owner?.character != null)
-				{
-					if (victim.pos.x > owner.character.pos.x)
-					{
+				if (owner?.character != null) {
+					if (victim.pos.x > owner.character.pos.x) {
 						pushDirection = 1f;
 					}
-					if (victim.pos.x < owner.character.pos.x)
-					{
+					if (victim.pos.x < owner.character.pos.x) {
 						pushDirection = -1f;
 					}
 				}
-				rideArmor.xPushVel = pushDirection * 240f * ((float)flinch / 26f);
-				if (rideArmor.raNum == 1)
-				{
-					rideArmor.xPushVel *= 0.5f;
+				float tempPush = 240f * ((float)flinch / 26f);
+				if (rideArmor.raNum == 4) {
+					tempPush *= 0.6f;
+				}
+				if (rideArmor.raNum == 1) {
+					tempPush *= 0.9f;
+				}
+				if (tempPush > MathF.Abs(rideArmor.xFlinchPushVel)) {
+					rideArmor.xFlinchPushVel = pushDirection * tempPush;
 				}
 				rideArmor.playHurtAnim();
 			}

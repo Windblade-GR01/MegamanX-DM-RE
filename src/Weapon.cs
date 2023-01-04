@@ -365,7 +365,7 @@ public class Weapon
 		{
 			return;
 		}
-		if (player.character.stockedCharge)
+		if (player.character.stockedCharge >= 1)
 		{
 			chargeLevel = 3;
 		}

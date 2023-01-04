@@ -2534,18 +2534,20 @@ public class Level
 		return levelData.is1v1();
 	}
 
-	public bool isHyper1v1()
-	{
-		if (is1v1())
-		{
-			Server obj = server;
-			if (obj == null)
-			{
-				return false;
-			}
-			return obj.customMatchSettings?.hyperModeMatch == true;
+	public bool isHyper1v1() {
+		if (is1v1()) {
+			return isHyperMatch();
 		}
 		return false;
+	}
+	public bool isHyperDM() {
+		if (!is1v1()) {
+			return isHyperMatch();
+		}
+		return false;
+	}
+	public bool isHyperMatch() {
+		return server?.customMatchSettings?.hyperModeMatch == true;
 	}
 
 	public bool isTraining()

@@ -44,5 +44,10 @@ public enum NetActorCreateId
 	GravityBeetle,
 	BlastHornet,
 	DrDoppler,
-	RideChaser
+	RideChaser,
+	
+	Hoganmer = 150,
+	SnowRider,
+	HeadGunner,
+	HangedReploid,
 }

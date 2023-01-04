@@ -154,7 +154,7 @@ public class RPC
 
 	public static RPCSyncPossessInput syncPossessInput;
 
-	public static RPCFeedWheelGator feedWheelGator;
+	public static RPCFeedWheelGator feedWheelGator = new RPCFeedWheelGator();
 
 	public static RPCHealDoppler healDoppler;
 
@@ -232,10 +232,16 @@ public class RPC
 		(useSubtank = new RPCUseSubTank()),
 		(possess = new RPCPossess()),
 		(syncPossessInput = new RPCSyncPossessInput()),
-		(feedWheelGator = new RPCFeedWheelGator()),
+		(hdmCustomRPC = new HdmCustomRPC()),  // (feedWheelGator = new RPCFeedWheelGator()),
 		(healDoppler = new RPCHealDoppler()),
 		(resetFlags = new RPCResetFlag())
 	};
+
+	public static HdmCustomRPC hdmCustomRPC;
+
+	public static RPC_CreditKillOther creditKillOther = new RPC_CreditKillOther();
+
+	public static RPC_GiveMaverickAmmo giveMaverickAmmo = new RPC_GiveMaverickAmmo();
 
 	public virtual void invoke(params byte[] arguments)
 	{

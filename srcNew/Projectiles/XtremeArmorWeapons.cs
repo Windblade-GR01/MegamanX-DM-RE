@@ -283,21 +283,21 @@ public class XtremeDash : Dash {
 
 	public override void onEnter(CharState oldState) {
 		base.onEnter(oldState);
-		character.xtremeDashCooldown = character.xtremeDashMaxCooldown;
+		character.xtremeDashCooldown = Character.xtremeDashMaxCooldown;
 		character.isInXtremeDash = true;
 		invincible = true;
 	}
 
 	public override void onExit(CharState newState) {
 		base.onExit(newState);
-		character.xtremeDashCooldown = character.xtremeDashMaxCooldown;
+		character.xtremeDashCooldown = Character.xtremeDashMaxCooldown;
 		character.isInXtremeDash = false;
 		invincible = false;
 	}
 
 	public override void update() {
 		base.update();
-		character.xtremeDashCooldown = character.xtremeDashMaxCooldown;
+		character.xtremeDashCooldown = Character.xtremeDashMaxCooldown;
 	}
 
 	public override void render(float x, float y) {

@@ -21,12 +21,13 @@ public class RideStompProj : Projectile {
 
 	static Weapon GetWeapon(int rideNum, Player player) {
 		return rideNum switch {
-			0 => player.mechStompWeapon,
-			1 => player.mechKStompWeapon,
-			2 => player.mechHStompWeapon,
-			3 => player.mechFStompWeapon,
-			4 => player.mechGStompWeapon,
-			_ => player.mechStompWeapon
+			0 => new MechStompWeapon(player),
+			1 => new MechKangarooStompWeapon(player),
+			2 => new MechHawkStompWeapon(player),
+			3 => new MechFrogStompWeapon(player),
+			4 => new MechGoliathStompWeapon(player),
+			5 => new MechDevilBearStompWeapon(player),
+			_ => new MechStompWeapon(player),
 		};
 	}
 }

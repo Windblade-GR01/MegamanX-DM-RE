@@ -6,7 +6,7 @@ using SFML.Window;
 
 namespace MMXOnline;
 
-public class Character : Actor, IDamagable
+public partial class Character : Actor, IDamagable
 {
 	public static string[] charDisplayNames = new string[5] { "X", "Zero", "Vile", "Axl", "Sigma" };
 
@@ -476,9 +476,9 @@ public class Character : Actor, IDamagable
 
 	public const int maxTotalChipHealAmount = 32;
 
-	public bool stockedCharge;
+	public int stockedCharge;
 
-	public bool stockedXSaber;
+	public int stockedXSaber;
 
 	public float xSaberCooldown;
 
@@ -2047,11 +2047,11 @@ public class Character : Actor, IDamagable
 				transformAnim = null;
 			}
 		}
-		if (stockedCharge)
+		if (stockedCharge >= 1)
 		{
 			addRenderEffect(RenderEffectType.StockedCharge, 0.05f, 0.1f);
 		}
-		if (stockedXSaber)
+		if (stockedXSaber >= 1)
 		{
 			addRenderEffect(RenderEffectType.StockedSaber, 0.05f, 0.1f);
 		}
@@ -4129,7 +4129,9 @@ public class Character : Actor, IDamagable
 			stopCharge();
 		}
 		dropFlagProgress = 0f;
-		stockedCharge = false;
+		if (player.armArmorNum == 2) {
+			stockedCharge = 0;
+		}
 		this.flag = flag;
 		stingChargeTime = 0f;
 		if (beeSwarm != null)
@@ -7586,7 +7588,11 @@ public class Character : Actor, IDamagable
 
 	public void stockSaber(bool stockOrUnstock)
 	{
-		stockedXSaber = stockOrUnstock;
+		if (stockOrUnstock && stockedXSaber < 2) {
+			stockedXSaber++;
+		} else if (!stockOrUnstock && stockedXSaber > 0) {
+			stockedXSaber--;
+		}
 		if (ownedByLocalPlayer)
 		{
 			RPC.playerToggle.sendRpc(player.id, stockOrUnstock ? RPCToggleType.StockSaber : RPCToggleType.UnstockSaber);
@@ -8050,7 +8056,7 @@ public class Character : Actor, IDamagable
 		{
 			hbWep.shootTime = hbWep.getRateOfFire(player);
 		}
-		if (stockedXSaber)
+		if (stockedXSaber >= 1)
 		{
 			if (xSaberCooldown == 0f)
 			{
@@ -8113,7 +8119,7 @@ public class Character : Actor, IDamagable
 		}
 		if (chargeLevel == 3 && player.hasArmArmor(2))
 		{
-			stockedCharge = true;
+			stockedCharge = 1;
 			if (player.weapon is Buster)
 			{
 				shootTime = (hasUltimateArmorBS.getValue() ? 0.5f : 0.25f);
@@ -8124,9 +8130,9 @@ public class Character : Actor, IDamagable
 			}
 			Global.serverClient?.rpc(RPC.playerToggle, (byte)player.id, 5);
 		}
-		else if (stockedCharge)
+		else if (stockedCharge >= 1)
 		{
-			stockedCharge = false;
+			stockedCharge--;
 			Global.serverClient?.rpc(RPC.playerToggle, (byte)player.id, 6);
 		}
 		if (!player.weapon.isStream)
@@ -8647,7 +8653,7 @@ public class Character : Actor, IDamagable
 			player.input.isHeld("shoot", player);
 			if (num || (framesSinceLastShootPressed < Global.normalizeFrames(6) && framesSinceLastShootReleased > Global.normalizeFrames(30)))
 			{
-				if (stockedXSaber)
+				if (stockedXSaber >= 1)
 				{
 					if (xSaberCooldown == 0f)
 					{
@@ -8693,7 +8699,7 @@ public class Character : Actor, IDamagable
 		}
 		else if (lenientAttackPressed && !player.hasKnuckle() && charState.canAttack() && !isAttacking() && !player.input.isHeld("up", player) && !player.input.isHeld("down", player) && (charState is Idle || charState is Crouch || charState is Run || charState is Dash || charState is AirDash || charState is Jump || charState is Fall))
 		{
-			if (stockedXSaber)
+			if (stockedXSaber >= 1)
 			{
 				if (xSaberCooldown == 0f)
 				{
@@ -8900,7 +8906,7 @@ public class Character : Actor, IDamagable
 				changeSprite(getSprite(attackSprite), resetFrame: true);
 				if (!player.hasKnuckle())
 				{
-					if (stockedXSaber || isAwakenedZero())
+					if (stockedXSaber >= 1 || isAwakenedZero())
 					{
 						stockSaber(stockOrUnstock: false);
 						playSound("saberShot", forcePlay: false, sendRpc: true);
