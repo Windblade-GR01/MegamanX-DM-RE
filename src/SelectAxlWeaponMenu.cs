@@ -359,7 +359,7 @@ public class SelectAxlWeaponMenu : IMainMenu
 				{
 					mainPlayer.oldWeapons[0] = mainPlayer.getAxlBulletWeapon(selectedWeaponIndices[0]);
 				}
-				mainPlayer.weapons[0].ammo = mainPlayer.axlBulletTypeLastAmmo[mainPlayer.weapons[0].type];
+				//mainPlayer.weapons[0].ammo = mainPlayer.axlBulletTypeLastAmmo[mainPlayer.weapons[0].type];
 			}
 			if (!areWeaponArrSame(selectedWeaponIndices, Options.main.axlLoadout.getAxlWeaponFIs()) || altCustomizeDirty || Options.main.axlLoadout.hyperMode != cursors[3].index)
 			{
@@ -537,7 +537,7 @@ public class SelectAxlWeaponMenu : IMainMenu
 				}
 				if (mainPlayer.axlBulletTypeBought[selectedWeaponIndices[0]])
 				{
-					float ammo = mainPlayer.axlBulletTypeAmmo[selectedWeaponIndices[0]];
+					float ammo = mainPlayer.axlBulletAmmo[selectedWeaponIndices[0]];
 					description = "Remaining Ammo: " + MathF.Ceiling(ammo);
 				}
 				Helpers.drawTextStd(TCat.Option, weapon.displayName, Global.halfScreenW, 140f, Alignment.Center, outline: true, 36u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected: true);

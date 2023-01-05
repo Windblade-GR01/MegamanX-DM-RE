@@ -1966,7 +1966,7 @@ public class Player
 			weapons.Add(new SigmaMenuWeapon());
 		}
 		if (character.vileStartRideArmor != null) {
-			weapons.Add(new MechMenuWeapon());
+			weapons.Add(new MechMenuWeapon(VileMechMenuType.All));
 		}
 		weapons.Add(new AssassinBullet());
 		weapons.Add(new UndisguiseWeapon());
@@ -2070,7 +2070,7 @@ public class Player
 		}
 		if (ownedByLocalPlayer && tempRide != null) {
 			character.vileStartRideArmor = tempRide;
-			weapons.Insert(3, new MechMenuWeapon());
+			weapons.Insert(3, new MechMenuWeapon(VileMechMenuType.All));
 		}
 		character.alreadySummonedNewMech = true;
 	}
@@ -4292,10 +4292,10 @@ public class Player
 				{
 					weapons.Add(dnaCore);
 				}
-				if (weapons[0].type > 0)
+				/*if (weapons[0].type > 0)
 				{
 					weapons[0].ammo = axlBulletTypeLastAmmo[weapons[0].type];
-				}
+				}*/
 			}
 			else if (isVile)
 			{

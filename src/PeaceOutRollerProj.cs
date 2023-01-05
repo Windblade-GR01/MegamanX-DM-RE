@@ -51,7 +51,7 @@ public class PeaceOutRollerProj : Projectile
 	public override void onHitWall(CollideData other)
 	{
 		if (ownedByLocalPlayer && type == 0) {
-			if (!other.collider.isCollidingWith(floorHitbox)) {
+			if (!other.gameObject.collider.isCollidingWith(floorHitbox)) {
 				return;
 			}
 		}

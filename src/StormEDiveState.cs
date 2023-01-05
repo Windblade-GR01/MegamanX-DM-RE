@@ -95,12 +95,4 @@ public class StormEDiveState : MaverickState
 		base.onExit(newState);
 		maverick.useGravity = true;
 	}
-
-	public override void onExit(MaverickState newState) {
-		if (maverick.grounded) {
-			maverick.useGravity = true;
-			maverick.isFlying = false;
-		}
-		base.onExit(newState);
-	}
 }

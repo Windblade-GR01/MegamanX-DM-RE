@@ -232,7 +232,7 @@ public class RPC
 		(useSubtank = new RPCUseSubTank()),
 		(possess = new RPCPossess()),
 		(syncPossessInput = new RPCSyncPossessInput()),
-		(hdmCustomRPC = new HdmCustomRPC()) // (feedWheelGator = new RPCFeedWheelGator()),
+		(hdmCustomRPC = new HdmCustomRPC()), // (feedWheelGator = new RPCFeedWheelGator()),
 		(healDoppler = new RPCHealDoppler()),
 		(resetFlags = new RPCResetFlag())
 	};

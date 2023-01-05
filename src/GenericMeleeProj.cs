@@ -25,7 +25,7 @@ public class GenericMeleeProj : Projectile
 		base.isReflectShield = isReflectShield;
 	}
 
-	public GenericMeleeProj(Weapon weapon, Point pos, NewProjIds projId, Player player, float? damage = null, int? flinch = null, float? hitCooldown = null, Actor owningActor = null)
+	public GenericMeleeProj(Weapon weapon, Point pos, NewProjIds projId, Player player, float? damage = null, int? flinch = null, float? hitCooldown = null, Actor owningActor = null, bool isShield = false, bool isDeflectShield = false, bool isReflectShield = false)
 		: base(weapon, pos, 1, 0f, 2f, player, "empty", 0, 0.25f, null, player.ownedByLocalPlayer)
 	{
 		destroyOnHit = false;
@@ -35,8 +35,15 @@ public class GenericMeleeProj : Projectile
 		damager.damage = damage ?? weapon.damager.damage;
 		damager.flinch = flinch ?? weapon.damager.flinch;
 		damager.hitCooldown = hitCooldown ?? weapon.damager.hitCooldown;
+		if (damager.hitCooldown == 0f)
+		{
+			damager.hitCooldown = 0.5f;
+		}
 		this.owningActor = owningActor;
 		xDir = owningActor?.xDir ?? player.character?.xDir ?? 1;
+		base.isShield = isShield;
+		base.isDeflectShield = isDeflectShield;
+		base.isReflectShield = isReflectShield;
 	}
 
 	public override void update()

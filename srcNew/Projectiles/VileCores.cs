@@ -5,6 +5,7 @@ public class VileCore : Weapon {
 		index = 500;
 		this.type = type;
 		killFeedIndex = 0;
+		vileWeight = 0;
 
 		if (type == 0) {
 			displayName = "Gunner";
@@ -28,6 +29,7 @@ public class VileRideCore : Weapon {
 		index = 501;
 		this.type = type;
 		killFeedIndex = 0;
+		vileWeight = 0;
 
 		if (type == 0) {
 			displayName = "EG-01 Black Bear";

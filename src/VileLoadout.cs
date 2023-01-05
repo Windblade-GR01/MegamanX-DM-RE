@@ -33,18 +33,18 @@ public class VileLoadout
 
 	[ProtoMember(9)]
 	public int flamethrower;
-	
-	[ProtoMember(10)]
-	public int core;
-	
-	[ProtoMember(11)]
-	public int ride;
 
 	[ProtoMember(10)]
 	public int rideArmor;
 
 	[ProtoMember(11)]
 	public int hyperMode;
+
+	[ProtoMember(12)]
+	public int core;
+	
+	[ProtoMember(13)]
+	public int ride;
 
 	public const int maxWeight = 32;
 
@@ -79,7 +79,7 @@ public class VileLoadout
 			ball = Helpers.randomRange(0, 2),
 			laser = Helpers.randomRange(0, 2),
 			cutter = Helpers.randomRange(0, 2),
-			flamethrower = Helpers.randomRange(0, 2)
+			flamethrower = Helpers.randomRange(0, 2),
 			core = Helpers.randomRange(0, 1),
 			ride = Helpers.randomRange(0, 3)
 		};

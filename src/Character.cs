@@ -4199,7 +4199,7 @@ public partial class Character : Actor, IDamagable
 		DrawWrappers.DrawRect(pos.x - 15f, botY - 4f, pos.x - 15f + width, botY - 1f, filled: true, color, 0f, 999999L);
 		if (player.shieldHealth > 0) {
 			var shieldColor = new Color(128, 128, 255);
-			DrawWrappers.DrawRect(pos.x - 15f, pos.y - 46f + offY, pos.x - 15f + shieldWidth, pos.y - 43f + offY, filled: true, shieldColor, 0f, 999999L);
+			DrawWrappers.DrawRect(pos.x - 15f, pos.y - 46f + botY, pos.x - 15f + shieldWidth, pos.y - 43f + botY, filled: true, shieldColor, 0f, 999999L);
 		}
 		if (shieldDrawn)
 		{
@@ -4211,7 +4211,7 @@ public partial class Character : Actor, IDamagable
 			if (rideArmor != null && rideArmor.goliathHealth > 0) {
 				shieldWidth = ((player.character.rideArmor.goliathHealth / player.character.rideArmor.maxHealth) * healthBarInnerWidth);
 				var shieldColor = new Color(150, 64, 255);
-				DrawWrappers.DrawRect(pos.x - 15f, pos.y - 46f - shieldOffY + offY, pos.x - 15f + shieldWidth, pos.y - 43f - shieldOffY + offY, filled: true, shieldColor, 0f, 999999L);
+				DrawWrappers.DrawRect(pos.x - 15f, pos.y - 46f - shieldOffY + botY, pos.x - 15f + shieldWidth, pos.y - 43f - shieldOffY + botY, filled: true, shieldColor, 0f, 999999L);
 			}
 			deductLabelY(6f + shieldOffY);
 		}
@@ -4894,18 +4894,18 @@ public partial class Character : Actor, IDamagable
 			retProjs[83] = delegate
 			{
 				Point point2 = getHeadPos().Value.addxy(0f, -6f);
-				float value = 2f;
-				int value2 = 13;
+				float damage2 = 2f;
+				int flinch2 = 13;
 				if (sprite.name.Contains("up_dash"))
 				{
-					value = 4f;
-					value2 = 26;
+					damage2 = 4f;
+					flinch2 = 26;
 				}
 				if (player.hasHelmetArmor((int)ArmorId.Xtreme)) {
 					if (!hasOverclock(ArmorP.Helm) && player.hasHelmetArmor(ArmorId.Xtreme)) damage2 /= 2f;
 					flinch2 = 0;
 				}
-				Projectile projectile = new GenericMeleeProj(player.headbuttWeapon, point2, ProjIds.Headbutt, player, value, value2, 0.5f);
+				Projectile projectile = new GenericMeleeProj(player.headbuttWeapon, point2, ProjIds.Headbutt, player, damage2, flinch2, 0.5f);
 				projectile.globalCollider = new Collider(new Rect(0f, 0f, 14f, 4f).getPoints(), isTrigger: false, projectile, isClimbable: false, isStatic: false, HitboxFlag.Hitbox, Point.zero);
 				return projectile;
 			};
@@ -5419,10 +5419,10 @@ public partial class Character : Actor, IDamagable
 		{
 			return;
 		}
-		float waMod = ((!isWhiteAxl()) ? 1 : 10);
+		float waMod = ((!isWhiteAxl()) ? 1 : 2);
 		bool canAddAmmo = true;
 		float ammoToAdd = Global.spf * 10f * waMod * modifier;
-		if (weapon.type > 0)
+		/*if (weapon.type > 0)
 		{
 			float ammo = player.axlBulletTypeAmmo[weapon.type];
 			if (ammo <= 0f)
@@ -5431,7 +5431,7 @@ public partial class Character : Actor, IDamagable
 			}
 			ammo = Helpers.clampMin0(ammo - ammoToAdd);
 			player.axlBulletTypeAmmo[weapon.type] = ammo;
-		}
+		}*/
 		if (canAddAmmo)
 		{
 			weapon.addAmmo(ammoToAdd, player);
@@ -5575,10 +5575,10 @@ public partial class Character : Actor, IDamagable
 				}
 			}
 		}
-		if (player.weapons.Count > 0 && player.weapons[0].type > 0)
+		/*if (player.weapons.Count > 0 && player.weapons[0].type > 0)
 		{
 			player.axlBulletTypeLastAmmo[player.weapons[0].type] = player.weapons[0].ammo;
-		}
+		}*/
 		if (!(player.weapon is AssassinBullet))
 		{
 			if (altShootHeld && !bothHeld && (player.weapon is AxlBullet || player.weapon is DoubleBullet) && invulnTime == 0f && flag == null)
@@ -7759,7 +7759,7 @@ public partial class Character : Actor, IDamagable
 		if (ownedByLocalPlayer && isLastStand
 			&& !(charState is WarpIn)
 			&& !(charState is WarpOut) && !(charState is ResistDeathVile)
-			&& !(charState is ResistDeathVile) && !(charState is Grabbed)
+			&& !(charState is ResistDeathVile) //&& !(charState is Grabbed)
 		) {
 			vileAmmoRechargeCooldown = 0;
 			usedAmmoLastFrame = false;
@@ -8168,7 +8168,7 @@ public partial class Character : Actor, IDamagable
 						}
 					}
 				}
-				changeState(new CallDownMech(vileStartRideArmor, isNew: true), forceChange: true);
+				changeState(new CallDownMech(vileStartRideArmor, isNew: true, player.isVile), forceChange: true);
 			}
 			else if (player.selectedRAIndex == 4 && player.scrap < 10)
 			{
@@ -8912,8 +8912,7 @@ public partial class Character : Actor, IDamagable
 		);
 	}
 
-	public void shoot(bool doCharge, bool isRelease, bool isSpecialBuster = false)
-	{
+	public void shoot(bool doCharge, bool isRelease, bool isSpecialBuster = false) {
 		int chargeLevel = getChargeLevel();
 		if (!(stockedXSaber >= 1 && saberCooldown <= 0) &&
 			((!doCharge && chargeLevel == 3)
@@ -8950,7 +8949,7 @@ public partial class Character : Actor, IDamagable
 		{
 			hbWep.shootTime = hbWep.getRateOfFire(player);
 		}
-		if (stockedXSaber >= 1 && chargeLevel < 3) { {
+		if (stockedXSaber >= 1 && chargeLevel < 3) {
 			if (xSaberCooldown == 0f) {
 				stockSaber(stockOrUnstock: false);
 				changeState(new XSaberState(grounded), forceChange: true);
@@ -9578,13 +9577,13 @@ public partial class Character : Actor, IDamagable
 			player.input.isHeld("shoot", player);
 			if (num || (framesSinceLastShootPressed < Global.normalizeFrames(6) && framesSinceLastShootReleased > Global.normalizeFrames(30)))
 			{
-				if (stockedXSaber)
+				if (stockedXSaber >= 1)
 				{
 					if (xSaberCooldown == 0f)
 					{
 						xSaberCooldown = 1f;
 						stockSaber(stockOrUnstock: false);
-						changeState(new ZSaberProjSwingState(grounded, shootProj: true), forceChange: true);
+						changeState(new ZSaberProjSwingState(grounded, shootProj: true, true), forceChange: true);
 					}
 					return;
 				}
@@ -9598,7 +9597,7 @@ public partial class Character : Actor, IDamagable
 			if (player.input.isPressed("special1", player) && xSaberCooldown == 0f)
 			{
 				xSaberCooldown = 1f;
-				changeState(new ZSaberProjSwingState(grounded, shootProj: false), forceChange: true);
+				changeState(new ZSaberProjSwingState(grounded, shootProj: false, true), forceChange: true);
 			}
 			return;
 		}
@@ -9902,10 +9901,6 @@ public partial class Character : Actor, IDamagable
 				base.frameIndex = sprite.frames.Count - 1;
 			}
 		}
-		if (sprite.name == "zero_attack_air2" && grounded && MathF.Abs(slideVel) < 50 && sprite.frameIndex == 2) {
-			changeSprite(getSprite("attack_dash"), resetFrame: true);
-			sprite.frameIndex = 4;
-		}
 	}
 
 	public Projectile getZeroProjFromHitbox(Collider collider, Point centerPoint)
@@ -9985,7 +9980,7 @@ public partial class Character : Actor, IDamagable
 		}
 		else if (sprite.name == "zero_attack_air2")
 		{
-			proj = new GenericMeleeProj(player.zSaberWeapon, centerPoint, NewProjIds.ZSaberSpin, player, 1f, 0, 0.1f, null, isShield: false, isDeflectShield: true);
+			proj = new GenericMeleeProj(player.zSaberWeapon, centerPoint, NewProjIds.ZSaberSpin, player, 1f, 0, 1f, null, isShield: false, isDeflectShield: true);
 		}
 		else if (sprite.name == "zero_ladder_attack")
 		{
@@ -10115,7 +10110,7 @@ public partial class Character : Actor, IDamagable
 			player.scrap--;
 			if (chargeLevel == 1) {
 				playSound("zbuster2", forcePlay: false, sendRpc: true);
-				new ZBuster2Proj(player.zeroBusterWeapon, shootPos, xDir, player, player.getNextActorNetId(), rpc: true);
+				new ZBuster2Proj(player.zeroBusterWeapon, shootPos, xDir, 0, player, player.getNextActorNetId(), rpc: true);
 			} else if (chargeLevel >= 2) {
 				new ShingetsurinProj(new Shingetsurin(player), shootPos, xDir, 0f, player, player.getNextActorNetId(), rpc: true);
 				playSound("saber3", forcePlay: false, sendRpc: true);

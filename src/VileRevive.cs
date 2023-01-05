@@ -10,6 +10,8 @@ public class VileRevive : CharState
 
 	private bool isMK5;
 
+	public float hpTimer = 1;
+
 	public VileRevive(bool isMK5)
 		: base(isMK5 ? "revive_to5" : "revive")
 	{

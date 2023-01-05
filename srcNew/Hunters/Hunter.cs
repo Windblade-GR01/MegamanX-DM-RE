@@ -103,7 +103,7 @@ public class Hunter : Actor, IDamagable {
 			Player assister = null;
 			int? weaponIndex = null;
 			getKillerAndAssister(
-				ref killer, ref assister, ref weaponIndex,
+				player, ref killer, ref assister, ref weaponIndex,
 				ref assisterProjId, ref assisterWeaponId
 			);
 			creditHunterKill(killer, assister, weaponIndex);
@@ -316,7 +316,7 @@ public class Hunter : Actor, IDamagable {
 		}
 		if (aiCooldown <= 0 && hunterState.ctrl) {
 			Actor target = Global.level.getClosestTarget(
-				colliderCenterPos,
+				pos,
 				player.alliance, true,
 				null, true
 			);
@@ -450,7 +450,7 @@ public class Hunter : Actor, IDamagable {
 				Player killer = null;
 				Player assister = null;
 				getKillerAndAssister(
-					ref killer, ref assister, ref weaponIndex,
+					player, ref killer, ref assister, ref weaponIndex,
 					ref assisterProjId, ref assisterWeaponId
 				);
 				creditHunterKill(killer, assister, weaponIndex);

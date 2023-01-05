@@ -97,7 +97,7 @@ public partial class Character : Actor, IDamagable {
 				xSaberCooldown = 1f;
 				turnToInput(player.input, player);
 				stockSaber(stockOrUnstock: false);
-				changeState(new ZSaberProjSwingState(grounded, true), forceChange: true);
+				changeState(new ZSaberProjSwingState(grounded, true, true), forceChange: true);
 				return;
 			}
 			if (player.hasKnuckle()) {
@@ -120,7 +120,7 @@ public partial class Character : Actor, IDamagable {
 						changeState(new GenmuState(), forceChange: true);
 						return;
 					}
-					changeState(new ZSaberProjSwingState(grounded, player.hasKnuckle()), forceChange: true); return;
+					changeState(new ZSaberProjSwingState(grounded, true, player.hasKnuckle()), forceChange: true); return;
 				}
 				doZeroGenericAttack("attack3", "saber3"); return;
 			}
@@ -232,7 +232,7 @@ public partial class Character : Actor, IDamagable {
 			if (stockedXSaber >= 1 && xSaberCooldown == 0f) {
 				xSaberCooldown = 1f;
 				stockSaber(stockOrUnstock: false);
-				changeState(new ZSaberProjSwingState(grounded, true), forceChange: true);
+				changeState(new ZSaberProjSwingState(grounded, true, true), forceChange: true);
 				return;
 			}
 

@@ -394,12 +394,12 @@ public class Projectile : Actor
 
 	public override void onCollision(CollideData other)
 	{
-		if (weapon == null || destroyed)
+		if (weapon == null)
 		{
 			return;
 		}
 		Projectile otherProj = other.gameObject as Projectile;
-		if (ownedByLocalPlayer && damager != null) {
+		if (ownedByLocalPlayer && damager != null && other?.gameObject is WheelGator) {
 			WheelGator gator = other?.gameObject as WheelGator;
 			if (gator != null
 				&& gator.sprite.name == "wheelg_eat_start"

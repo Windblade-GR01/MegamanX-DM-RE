@@ -32,7 +32,7 @@ public class DeadLiftGrabbed : GenericGrabbedState
 		}
 		Sprite obj = grabber.sprite;
 		if (!once) {
-			new BoomerKDeadLiftWeapon2(grabber.player).applyDamage(character, false, character, 238);
+			new BoomerKDeadLiftWeapon2((grabber as Maverick)?.player).applyDamage(character, false, character, 238);
 			once = true;
 		}
 		if (obj != null && obj.name.EndsWith("_deadlift"))

@@ -187,9 +187,9 @@ public class CharState
 	{
 		if (character.charState is Die && !(newState is VileRevive)
 			&& !(newState is WolfSigmaRevive) && !(newState is ViralSigmaRevive)
-			&& !(newState is KaiserSigmaRevive) && !(newState is XReviveStart))
+			&& !(newState is KaiserSigmaRevive) && !(newState is XReviveStart)
 			&& !(newState is ResistDeathVile)
-		{
+		) {
 			return false;
 		}
 		return true;

@@ -20,7 +20,7 @@ public class MechMenuWeapon : Weapon
 			displayName = "All";
 			description = new string[2] { "Vile has all 4 Ride Armors available", "to call down on the battlefield." };
 			killFeedIndex = 178;
-			vileWeight = 16;
+			vileWeight = 2;
 			break;
 		}
 	}

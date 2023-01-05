@@ -989,7 +989,7 @@ public class RideArmor : Actor, IDamagable
 		Player killer = null;
 		Player assister = null;
 		getKillerAndAssister(
-			ref killer, ref assister, ref weaponIndex,
+			netOwner, ref killer, ref assister, ref weaponIndex,
 			ref assisterProjId, ref assisterWeaponId
 		);
 		byte scrapReward = 1;

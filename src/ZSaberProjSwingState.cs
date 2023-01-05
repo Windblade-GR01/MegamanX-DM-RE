@@ -6,6 +6,8 @@ public class ZSaberProjSwingState : CharState
 
 	private bool grounded;
 
+	public bool shootProj;
+
 	public ZSaberProjSwingState(bool grounded, bool shootProj, bool isBuster)
 		: base(grounded ? (isBuster ? "projswing" : "attack3") : "projswing_air", "", "", "")
 	{

@@ -8,10 +8,15 @@ public class MJump : MaverickState
 
 	public MaverickState followUpAiState;
 
-	public MJump(MaverickState followUpAiState = null)
+	private float wallKickMultiplier = 0.5f;
+
+	public MJump(MaverickState followUpAiState = null, bool isWallKick = false)
 		: base("jump", "")
 	{
 		this.followUpAiState = followUpAiState;
+		if (!isWallKick) {
+			wallKickMultiplier = 1;
+		}
 	}
 
 	public override void update()

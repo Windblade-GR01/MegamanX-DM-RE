@@ -144,16 +144,13 @@ public class HostMenu : IMainMenu
 		}
 	}
 
-	public bool hidden
-	{
-		get
-		{
-			return !isLAN;//savedMatchSettings.hostMenuSettings.hidden;
+	public bool hidden {
+		get {
+			return !isLAN;
 		}
-		/*set
-		{
-			savedMatchSettings.hostMenuSettings.hidden = value;
-		}*/
+		set {
+
+		}
 	}
 
 	public int netcodeModel

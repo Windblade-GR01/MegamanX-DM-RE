@@ -91,7 +91,7 @@ public class Damager
 		}
 		float newDamage = (overrideDamage.HasValue ? overrideDamage.Value : damage);
 		int newFlinch = (overrideFlinch.HasValue ? overrideFlinch.Value : flinch);
-		if (owner.character != null && owner.character.isBlackZero() && projId != 317)
+		if (owner.character != null && owner.character.isBlackZero() && projId != (int)ProjIds.Burn)
 		{
 			if (owner.character.isNightshadeZero()) {
 				newDamage = MathF.Ceiling(newDamage * 1.25f);
@@ -124,10 +124,11 @@ public class Damager
 		{
 			return false;
 		}
-		string key = projId + "_" + owner.id;
+		string[] key = new string[1];
+		key[0] = projId + "_" + owner.id;
 		if (projId == 110)
 		{
-			key = 109 + "_" + owner.id;
+			key[0] = 109 + "_" + owner.id;
 		}
 		if (projId == 203)
 		{
@@ -631,19 +632,6 @@ public class Damager
 			{
 				flinchCooldown = projectileFlinchCooldowns[projId];
 			}
-			if (owner.character != null && owner.character.isBlackZero() && projId != 391)
-			{
-				if (flinch >= 13)
-				{
-					flinch = 26;
-				}
-				else
-				{
-					flinch = 13;
-					flinchCooldown = 1f;
-				}
-				damage = MathF.Ceiling(damage * 1.5f);
-			}
 			if (flinchCooldown > 0f)
 			{
 				int flinchKey2 = getFlinchKeyFromProjId(projId);
@@ -739,7 +727,7 @@ public class Damager
 		}
 		else if (maverick != null)
 		{
-			if (projId == (int)ProjIds.BeastKiller))
+			if (projId == (int)ProjIds.BeastKiller)
 			{
 				damage *= 2f;
 			}

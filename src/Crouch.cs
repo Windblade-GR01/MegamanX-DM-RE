@@ -40,10 +40,10 @@ public class Crouch : CharState
 		) {
 			character.changeState(new DodgeRoll());
 		}
-		if (player.isX && player.dashPressed(out dashControl) && character.canDash()
+		if (player.isX && player.input.isHeld("dash", player) && character.canDash()
 			&& player.hasBootsArmor(ArmorId.Xtreme) && character.hasOverclock(ArmorP.Boots) && character.xtremeDashCooldown <= 0f
 		) {
-			character.changeState(new XtremeDash(dashControl));
+			character.changeState(new XtremeDash("dash"));
 		}
 
 		if (!Global.level.gameMode.isOver)

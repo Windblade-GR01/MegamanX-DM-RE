@@ -103,7 +103,6 @@ public class Buster : Weapon
 			shootSound = "buster3";
 		}
 		else if (player.character.stockedCharge > 0 && !player.hasArmArmor((int)ArmorId.Xtreme)) {
-		{
 			player.character.changeState(new X2ChargeShot(1), forceChange: true);
 		}
 		else if (chargeLevel == 0f)
@@ -113,11 +112,6 @@ public class Buster : Weapon
 		else if (chargeLevel == 1f) {
 			var tempProj = new Buster2Proj(this, pos, xDir, player, netProjId);
 
-			if (player?.character != null && player.character.isHyperX) {
-				hyperLemonsOnField.Add(tempProj);
-				shootTime = hyperBusterFireRate;
-			}
-		
 		}
 		else if (chargeLevel == 2f)
 		{

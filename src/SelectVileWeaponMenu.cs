@@ -90,7 +90,7 @@ public class SelectVileWeaponMenu : IMainMenu
 			new VileCore(0),
 			new VileCore(1),
 		}),
-		Tuple.Create("Ride", new List<Weapon>
+		Tuple.Create("Starting Ride", new List<Weapon>
 		{
 			new VileRideCore(0),
 			new VileRideCore(1),
@@ -116,8 +116,8 @@ public class SelectVileWeaponMenu : IMainMenu
 		cursors.Add(new WeaponCursor(vileWeaponCategories[7].Item2.FindIndex((Weapon w) => w.type == Options.main.vileLoadout.flamethrower)));
 		cursors.Add(new WeaponCursor(vileWeaponCategories[8].Item2.FindIndex((Weapon w) => w.type == Options.main.vileLoadout.laser)));
 		cursors.Add(new WeaponCursor(vileWeaponCategories[9].Item2.FindIndex((Weapon w) => w.type == Options.main.vileLoadout.rideArmor)));
-		cursors.Add(new WeaponCursor(vileWeaponCategories[11].Item2.FindIndex((Weapon w) => w.type == Options.main.vileLoadout.core)));
-		cursors.Add(new WeaponCursor(vileWeaponCategories[12].Item2.FindIndex((Weapon w) => w.type == Options.main.vileLoadout.ride)));
+		cursors.Add(new WeaponCursor(vileWeaponCategories[10].Item2.FindIndex((Weapon w) => w.type == Options.main.vileLoadout.core)));
+		cursors.Add(new WeaponCursor(vileWeaponCategories[11].Item2.FindIndex((Weapon w) => w.type == Options.main.vileLoadout.ride)));
 	}
 
 	public void update()
@@ -171,8 +171,8 @@ public class SelectVileWeaponMenu : IMainMenu
 			Options.main.vileLoadout.flamethrower = vileWeaponCategories[7].Item2[cursors[7].index].type;
 			Options.main.vileLoadout.laser = vileWeaponCategories[8].Item2[cursors[8].index].type;
 			Options.main.vileLoadout.rideArmor = vileWeaponCategories[9].Item2[cursors[9].index].type;
-			Options.main.vileLoadout.core = vileWeaponCategories[10].Item2[cursors[9].index].type;
-			Options.main.vileLoadout.ride = vileWeaponCategories[11].Item2[cursors[10].index].type;
+			Options.main.vileLoadout.core = vileWeaponCategories[10].Item2[cursors[10].index].type;
+			Options.main.vileLoadout.ride = vileWeaponCategories[11].Item2[cursors[11].index].type;
 			int[] newArray = new int[]
 			{
 				Options.main.vileLoadout.cannon,

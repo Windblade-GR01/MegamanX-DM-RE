@@ -4,7 +4,7 @@ public class MechDevilBearStompWeapon : Weapon
 {
 	public MechDevilBearStompWeapon(Player player)
 	{
-		damager = new Damager(player, 3f, 26, 0.75f);
+		damager = new Damager(player, 3f, 26, 0.5f);
 		ammo = 0f;
 		index = 105;
 		killFeedIndex = 177;

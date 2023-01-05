@@ -93,7 +93,7 @@ public class Global
 
 	public static int quickStartOnlineBotCount = 0;
 
-	public static float simulatedLatency = 0.1f;
+	public static float simulatedLatency = 0f;
 
 	public static float simulatedPacketLoss = 0f;
 

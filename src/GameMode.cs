@@ -1486,19 +1486,19 @@ public class GameMode
 			}
 			else if (player.isMainPlayer && player.currentMaverick is VoltCatfish)
 			{
-				renderAmmo(baseX, ref baseY, 65, 54, player.currentMaverick.ammo, 8f);
+				renderAmmo(player, baseX, ref baseY, 65, 54, player.currentMaverick.ammo, 8f);
 			}
 			else if (player.isMainPlayer && player.currentMaverick is DrDoppler)
 			{
-				renderAmmo(baseX, ref baseY, 66, 55, player.currentMaverick.ammo, 8f);
+				renderAmmo(player, baseX, ref baseY, 66, 55, player.currentMaverick.ammo, 8f);
 			}
 			else if (player.isMainPlayer && player.currentMaverick is ToxicSeahorse)
 			{
-				renderAmmo(baseX, ref baseY, 67, 56, player.currentMaverick.ammo, 8f);
+				renderAmmo(player, baseX, ref baseY, 67, 56, player.currentMaverick.ammo, 8f);
 			}
 			else if (player.isMainPlayer && player.currentMaverick is BlastHornet bh && bh.ammo < 32f)
 			{
-				renderAmmo(baseX, ref baseY, 68, 57, player.currentMaverick.ammo);
+				renderAmmo(player, baseX, ref baseY, 68, 57, player.currentMaverick.ammo);
 			}
 			else
 			{
@@ -1881,7 +1881,7 @@ public class GameMode
 			}
 			drawWeaponSlotAmmo(x4, y4, 1-cooldown);
 		}
-		if (mainPlayer.isAxl && mainPlayer.weapons[0].type > 0)
+		/*if (mainPlayer.isAxl && mainPlayer.weapons[0].type > 0)
 		{
 			int x6 = 10;
 			int y5 = 156;
@@ -1913,7 +1913,7 @@ public class GameMode
 			Global.sprites["hud_axl_ammo"].drawToHUD(index, x6, y5);
 			MathF.Ceiling(mainPlayer.weapons[0].ammo);
 			Helpers.drawTextStd(TCat.HUD, MathF.Ceiling(mainPlayer.axlBulletTypeAmmo[mainPlayer.weapons[0].type]).ToString(), x6 + 10, y5 - 4, Alignment.Left, outline: true, 24u, Color.White);
-		}
+		}*/
 		if (level.mainPlayer.isGridModeEnabled())
 		{
 			if (level.mainPlayer.gridModeHeld)
