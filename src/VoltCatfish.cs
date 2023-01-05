@@ -51,9 +51,11 @@ public class VoltCatfish : Maverick
 		{
 			return;
 		}
-		if (state is MIdle || state is MRun)
+
+		bool isJumping = state is MJump || state is MFall;
+		if (state is MIdle || state is MRun || isJumping)
 		{
-			if (base.input.isPressed("shoot", player))
+			if (base.input.isPressed("shoot", player) && !isJumping)
 			{
 				changeState(getShootState(isAI: false));
 			}
@@ -87,10 +89,6 @@ public class VoltCatfish : Maverick
 					changeState(new VoltCUpBeamState());
 				}
 			}
-		}
-		else if (!(state is MJump))
-		{
-			_ = state is MFall;
 		}
 	}
 

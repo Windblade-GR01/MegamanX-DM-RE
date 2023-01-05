@@ -88,7 +88,7 @@ public class CrystalSnail : Maverick
 			{
 				changeState(new CSnailShootState());
 			}
-			else if (base.input.isPressed("dash", player) && !isJumping)
+			else if (base.input.isPressed("dash", player))
 			{
 				if (noShell)
 				{

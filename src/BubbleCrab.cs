@@ -77,7 +77,7 @@ public class BubbleCrab : Maverick
 				{
 					changeState(new BCrabShootState());
 				}
-				else if (base.input.isPressed("special1", player) && !isJumping)
+				else if (base.input.isPressed("special1", player))
 				{
 					changeState(getSpecialState());
 				}

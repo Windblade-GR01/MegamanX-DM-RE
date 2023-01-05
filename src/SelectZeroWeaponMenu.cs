@@ -280,12 +280,12 @@ public class SelectZeroWeaponMenu : IMainMenu
 		else if (cursors[8].index == 0)
 		{
 			Helpers.drawTextStd("This hyper form increases speed and damage.", 40f, wsy + 8, Alignment.Left, outline: true, 18u, null, null, Text.Styles.Italic);
-			Helpers.drawTextStd("Lasts 12 seconds.", 40f, wsy + 17, Alignment.Left, outline: true, 18u, null, null, Text.Styles.Italic);
+			Helpers.drawTextStd("Lasts 40 seconds.", 40f, wsy + 17, Alignment.Left, outline: true, 18u, null, null, Text.Styles.Italic);
 		}
 		else if (cursors[8].index == 1)
 		{
 			Helpers.drawTextStd("This hyper form grants powerful ranged attacks.", 40f, wsy + 8, Alignment.Left, outline: true, 18u, null, null, Text.Styles.Italic);
-			Helpers.drawTextStd("Lasts until scrap is depleted.", 40f, wsy + 17, Alignment.Left, outline: true, 18u, null, null, Text.Styles.Italic);
+			Helpers.drawTextStd("Lasts 40 seconds.", 40f, wsy + 17, Alignment.Left, outline: true, 18u, null, null, Text.Styles.Italic);
 		}
 		else if (cursors[8].index == 2)
 		{

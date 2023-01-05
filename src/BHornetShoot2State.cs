@@ -17,6 +17,9 @@ public class BHornetShoot2State : MaverickState
 	public override void update()
 	{
 		base.update();
+		if (!wasFlying) {
+			airMove();
+		}
 		if (isAIRise)
 		{
 			if (stateTime < 0.25f)

@@ -56,14 +56,7 @@ public class StormEagle : Maverick
 				changeState(new StormEGustState());
 			}
 		}
-		else if (state is MJump || state is MFall)
-		{
-			if (base.input.isPressed("dash", player))
-			{
-				changeState(new StormEDiveState());
-			}
-		}
-		else if (state is MFly)
+		else if (state is MJump || state is MFall || state is MFly)
 		{
 			if (shootPressed())
 			{

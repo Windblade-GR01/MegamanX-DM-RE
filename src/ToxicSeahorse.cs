@@ -40,7 +40,9 @@ public class ToxicSeahorse : Maverick
 		{
 			drainAmmo(2f);
 		}
-		if (aiBehavior == MaverickAIBehavior.Control && (state is MIdle || state is MRun))
+
+		bool isJumping = state is MJump || state is MFall;
+		if (aiBehavior == MaverickAIBehavior.Control && (state is MIdle || state is MRun || isJumping))
 		{
 			if (base.input.isPressed("shoot", player))
 			{
@@ -50,7 +52,7 @@ public class ToxicSeahorse : Maverick
 			{
 				changeState(new TSeahorseShoot2State());
 			}
-			else if (base.input.isPressed("dash", player) && teleportCooldown == 0f && ammo >= 8f)
+			else if (base.input.isPressed("dash", player) && teleportCooldown == 0f && ammo >= 8f && !isJumping)
 			{
 				deductAmmo(8);
 				changeState(new TSeahorseTeleportState());

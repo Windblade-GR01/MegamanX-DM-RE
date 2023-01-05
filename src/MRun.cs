@@ -15,6 +15,8 @@ public class MRun : MaverickState
 	{
 		base.update();
 		OverdriveOstrich oo = maverick as OverdriveOstrich;
+		float dPadDirX = maverick.checkXDir();
+
 		if (oo != null)
 		{
 			Helpers.decrementTime(ref dustTime);
@@ -29,24 +31,24 @@ public class MRun : MaverickState
 				oo.playSound("overdriveoRun", forcePlay: false, sendRpc: true);
 				runSoundTime = 0.175f;
 			}
-			if (base.input.isHeld("left", base.player) && oo.xDir == 1 && oo.getRunSpeed() >= oo.skidSpeed)
+			if (dPadDirX == 1 && oo.xDir == 1 && oo.getRunSpeed() >= oo.skidSpeed)
 			{
 				oo.changeState(new OverdriveOSkidState(), ignoreCooldown: true);
 				return;
 			}
-			if (base.input.isHeld("right", base.player) && oo.xDir == -1 && oo.getRunSpeed() >= oo.skidSpeed)
+			if (dPadDirX == -1 && oo.xDir == -1 && oo.getRunSpeed() >= oo.skidSpeed)
 			{
 				oo.changeState(new OverdriveOSkidState(), ignoreCooldown: true);
 				return;
 			}
 		}
 		Point move = new Point(0f, 0f);
-		if (base.input.isHeld("left", base.player))
+		if (dPadDirX == -1)
 		{
 			maverick.xDir = -1;
 			move.x = 0f - maverick.getRunSpeed();
 		}
-		else if (base.input.isHeld("right", base.player))
+		else if (dPadDirX == 1)
 		{
 			maverick.xDir = 1;
 			move.x = maverick.getRunSpeed();

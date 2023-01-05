@@ -67,7 +67,7 @@ public class WireSponge : Maverick
 					changeState(new WSpongeChainSpinState());
 				}
 			}
-			else if (base.input.isPressed("special1", player) && !isJumping)
+			else if (base.input.isPressed("special1", player))
 			{
 				changeState(new WSpongeSeedThrowState("special1"));
 			}

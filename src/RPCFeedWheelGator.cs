@@ -3,7 +3,7 @@ using Lidgren.Network;
 
 namespace MMXOnline;
 
-public class RPCFeedWheelGator : RPC
+public class RPCFeedWheelGator : RPC 
 {
 	public RPCFeedWheelGator()
 	{
@@ -36,7 +36,8 @@ public class RPCFeedWheelGator : RPC
 		{
 			byte[] netIdBytes = BitConverter.GetBytes(wheelGator.netId.Value);
 			byte[] damageBytes = BitConverter.GetBytes(damage);
-			Global.serverClient.rpc(RPC.feedWheelGator, netIdBytes[0], netIdBytes[1], damageBytes[0], damageBytes[1], damageBytes[2], damageBytes[3]);
+			//Global.serverClient.rpc(RPC.feedWheelGator, netIdBytes[0], netIdBytes[1], damageBytes[0], damageBytes[1], damageBytes[2], damageBytes[3]);
+			RPC.hdmCustomRPC.sendRpc(0, new Byte[] { netIdBytes[0], netIdBytes[1], damageBytes[0], damageBytes[1], damageBytes[2], damageBytes[3] });
 		}
 	}
 }

@@ -39,7 +39,7 @@ public class SparkMDashPunchState : MaverickState
 			return;
 		}
 		dustTime += Global.spf;
-		if ((double)dustTime > 0.1)
+		if ((double)dustTime > 0.1 && maverick.grounded)
 		{
 			dustTime = 0f;
 			new Anim(maverick.pos.addxy(0f, -4f), "dust", maverick.xDir, base.player.getNextActorNetId(), destroyOnEnd: true, sendRpc: true);

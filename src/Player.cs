@@ -743,10 +743,6 @@ public class Player
 				{
 					return false;
 				}
-				if (currentMaverick.state.inTransition() && currentMaverick is GravityBeetle)
-				{
-					return false;
-				}
 			}
 			if (isSigma && character != null && character.tagTeamSwapProgress > 0f)
 			{
@@ -2017,9 +2013,6 @@ public class Player
 		if (ownedByLocalPlayer && tempRide != null) {
 			character.vileStartRideArmor = tempRide;
 		}
-		// Prevents desyncs by stacking non-compatible hypermodes.
-		character.hyperAxlUsed = true;
-		character.hyperZeroUsed = true;
 		// This one prevents spawning 2 rides at the same time.
 		character.alreadySummonedNewMech = true;
 	}

@@ -17,6 +17,7 @@ public class TunnelRShoot2State : MaverickState
 	public override void update()
 	{
 		base.update();
+		airMove();
 		Point? shootPos = maverick.getFirstPOI("drillbig");
 		if (!shotOnce && shootPos.HasValue)
 		{

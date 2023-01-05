@@ -78,7 +78,8 @@ public class HyperZeroStart : CharState
 				drWilyAnim = new Anim(character.pos.addxy(30 * character.xDir, -30f), "gate", -character.xDir, base.player.getNextActorNetId(), destroyOnEnd: false, sendRpc: true);
 				drWilyAnim.fadeIn = true;
 				drWilyAnim.blink = true;
-				character.player.awakenedScrapEnd = character.player.scrap - 10;
+				character.player.scrap -= character.hyperZeroCost;
+				//character.player.awakenedScrapEnd = character.player.scrap - 10;
 			}
 			character.hyperZeroUsed = true;
 		}

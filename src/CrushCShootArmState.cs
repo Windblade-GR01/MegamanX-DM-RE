@@ -13,6 +13,7 @@ public class CrushCShootArmState : MaverickState
 	public override void update()
 	{
 		base.update();
+		airMove();
 		Point? shootPos = maverick.getFirstPOI();
 		if (!once && shootPos.HasValue)
 		{

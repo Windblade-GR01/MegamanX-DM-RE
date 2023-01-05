@@ -41,7 +41,9 @@ public class BBuffaloBeamProj : Projectile
 		moveDistance2 += speed * Global.spf;
 		if (!released)
 		{
-			setStartPos(startPos.add(bb.deltaPos));
+			setStartPos(startPos.add(new Point(bb.deltaPos.x, 0)));
+			pos.y = bb.pos.y - 28;
+			startPos.y = bb.pos.y - 28;
 			if (moveDistance2 > maxDistance2)
 			{
 				release();

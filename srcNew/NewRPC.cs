@@ -105,7 +105,7 @@ public class HdmCustomRPC : RPC {
 		byte[] finalArguments = arguments[1..];
 
 		if (type == 0) {
-			RPC.useSubtank.invoke(finalArguments);
+			RPC.feedWheelGator.invoke(finalArguments);
 		}
 		else if (type == 1) {
 			RPC.creditKillOther.invoke(finalArguments);

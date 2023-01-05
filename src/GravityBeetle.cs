@@ -48,7 +48,9 @@ public class GravityBeetle : Maverick
 		{
 			return;
 		}
-		if (state is MIdle || state is MRun)
+
+		bool isJumping = state is MJump || state is MFall;
+		if (state is MIdle || state is MRun || isJumping)
 		{
 			if (base.input.isPressed("shoot", player))
 			{
@@ -58,14 +60,10 @@ public class GravityBeetle : Maverick
 			{
 				changeState(new GBeetleGravityWellState());
 			}
-			else if (base.input.isPressed("dash", player))
+			else if (base.input.isPressed("dash", player) && !isJumping)
 			{
 				changeState(new GBeetleDashState());
 			}
-		}
-		else if (!(state is MJump))
-		{
-			_ = state is MFall;
 		}
 	}
 

@@ -311,6 +311,9 @@ public class MaverickState
 			}
 			vc.bouncedOnce = false;
 		}
+		if (maverick.isFlying && maverick.canFly) {
+			maverick.isFlying = false;
+		}
 		maverick.dashSpeed = 1f;
 		maverick.changeState(new MLand(maverick.landingVelY));
 	}
@@ -321,28 +324,26 @@ public class MaverickState
 		}
 		canLandCustom = false;
 		if (maverick.isHeavy) {
+			MvrkStompWpId type = MvrkStompWpId.Gator;
+
 			if (maverick is WheelGator) {
-				new GatorStomp(
-					0, GatorStompWeapon.obj,
-					maverick.pos.clone(),
-					maverick.xDir, player,
-					player.getNextActorNetId(), true
-				);
+				type = MvrkStompWpId.Gator;
 			} else if (maverick is FlameMammoth) {
-				new GatorStomp(
-					2, MammothLandStompWeapon.obj,
-					maverick.pos.clone(),
-					maverick.xDir, player,
-					player.getNextActorNetId(), true
-				);
-			} else {
-				new GatorStomp(
-					1, MandrillLandStompWeapon.obj,
-					maverick.pos.clone(),
-					maverick.xDir, player,
-					player.getNextActorNetId(), true
-				);
+				type = MvrkStompWpId.Mammoth;
+			} else if (maverick is SparkMandrill) {
+				type = MvrkStompWpId.Mandrill;
+			} else if (maverick is TunnelRhino) {
+				type = MvrkStompWpId.Rhino;
+			} else if (maverick is GravityBeetle) {
+				type = MvrkStompWpId.Beetle;
 			}
+			new GatorStomp(
+				type, maverick.weapon,
+				maverick.pos.clone(),
+				maverick.xDir, player,
+				player.getNextActorNetId(), true
+			);
+
 			maverick.shakeCamera(sendRpc: true);
 			maverick.playSound("crash", forcePlay: false, sendRpc: true);
 		}
@@ -351,7 +352,6 @@ public class MaverickState
 		}
 		if (maverick.isFlying && maverick.canFly) {
 			maverick.isFlying = false;
-			maverick.useGravity = true;
 		}
 		maverick.dashSpeed = 1;
 	}
@@ -375,7 +375,9 @@ public class MaverickState
 		if (canMove)
 		{
 			MWallKick wallKick = this as MWallKick;
-			if (maverick.wallKickSpeed == 0 && (wallKick == null || wallKick.kickSpeed <= 0f))
+			float dPadDirX = maverick.checkXDir();
+
+			if (dPadDirX == -1)
 			{
 				if (wallKick == null || wallKick.kickSpeed <= 0f)
 				{
@@ -383,7 +385,7 @@ public class MaverickState
 					maverick.xDir = -1;
 				}
 			}
-			else if (input.isHeld("right", player) && (wallKick == null || wallKick.kickSpeed >= 0f))
+			if (dPadDirX == 1 && (wallKick == null || wallKick.kickSpeed >= 0f))
 			{
 				move.x = maverick.getRunSpeed() * maverick.getDashSpeed() * maverick.getAirSpeed();
 				maverick.xDir = 1;
@@ -546,7 +548,6 @@ public class MaverickState
 		}
 		else if (input.isPressed("up", player) && maverick.canFly)
 		{
-			maverick.isFlying = true;
 			maverick.dashSpeed = 1;
 			maverick.stopMoving();
 			maverick.incPos(new Point(0f, -10f));
@@ -644,13 +645,14 @@ public class MaverickState
 			return;
 		}
 		Point amount = new Point(0f, 0f);
+		float dPadDirX = maverick.checkXDir();
 
-		if (input.isHeld("left", player))
+		if (dPadDirX == -1)
 		{
 				amount.x = (0f - maverick.getRunSpeed()) * maverick.getDashSpeed();
 				maverick.xDir = -1;
 		}
-		else if (input.isHeld("right", player))
+		else if (dPadDirX == 1)
 		{
 			amount.x = maverick.getRunSpeed() * maverick.getDashSpeed();
 			maverick.xDir = 1;

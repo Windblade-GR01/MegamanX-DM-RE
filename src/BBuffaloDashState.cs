@@ -19,7 +19,7 @@ public class BBuffaloDashState : MaverickState
 			return;
 		}
 		Helpers.decrementTime(ref dustTime);
-		if (dustTime == 0f)
+		if (dustTime == 0f && maverick.grounded)
 		{
 			new Anim(maverick.pos.addxy(-maverick.xDir * 30, 0f), "dust", maverick.xDir, null, destroyOnEnd: true).vel = new Point(0f, -25f);
 			dustTime = 0.1f;
@@ -29,7 +29,7 @@ public class BBuffaloDashState : MaverickState
 			return;
 		}
 		Point move = new Point(150 * maverick.xDir, 0f);
-		if (Global.level.checkCollisionActor(maverick, move.x * Global.spf * 5f, 20f) == null)
+		if (maverick.grounded && Global.level.checkCollisionActor(maverick, move.x * Global.spf * 5f, 20f) == null)
 		{
 			maverick.changeToIdleOrFall();
 			return;

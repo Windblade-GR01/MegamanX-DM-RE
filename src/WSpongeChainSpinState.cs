@@ -12,6 +12,7 @@ public class WSpongeChainSpinState : MaverickState
 	public override void update()
 	{
 		base.update();
+		airMove();
 		maverick.stopOnCeilingHit();
 
 		maverick.turnToInput(base.input, base.player);

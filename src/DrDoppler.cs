@@ -60,7 +60,7 @@ public class DrDoppler : Maverick
 				Global.level.gameMode.setHUDErrorMessage(player, "Switched to Neurocomputer Shock Gun.", playSound: false, resetCooldown: true);
 			}
 		}
-		if (state is MIdle || state is MRun)
+		if (state is MIdle || state is MRun || state is MJump || state is MFall)
 		{
 			if (base.input.isPressed("shoot", player))
 			{
@@ -75,10 +75,6 @@ public class DrDoppler : Maverick
 			{
 				changeState(new DrDopplerDashStartState());
 			}
-		}
-		else if (!(state is MJump))
-		{
-			_ = state is MFall;
 		}
 	}
 

@@ -99,14 +99,14 @@ public class FakeZero : Maverick
 		}
 
 		bool isJumping = state is MFall || state is MJump;
+		bool isWalking = player.input.isHeld("right", player) || player.input.isHeld("left", player);
+		if (isJumping) {
+			isWalking = base.input.isHeld("down", player);
+		}
 
-		if (state is MIdle || state is MRun || isJumping)
+
+		if (state is MIdle || state is MRun)
 		{
-			bool isWalking = player.input.isHeld("right", player) || player.input.isHeld("left", player);
-			if (isJumping) {
-				isWalking = base.input.isHeld("down", player);
-			}
-
 			if (base.input.isHeld("shoot", player) && isWalking)
 			{
 				changeState(new FakeZeroMeleeState());
@@ -119,7 +119,7 @@ public class FakeZero : Maverick
 			{
 				changeState(new FakeZeroShoot2State());
 			}
-			else if (base.input.isPressed("dash", player) && !isJumping)
+			else if (base.input.isPressed("dash", player))
 			{
 				changeState(new FakeZeroGroundPunchState());
 			}
@@ -130,7 +130,10 @@ public class FakeZero : Maverick
 		}
 		else if (state is MJump || state is MFall || state is MWallKick)
 		{
-			if (base.input.isHeld("shoot", player) && ammo >= 2f)
+			if (base.input.isHeld("shoot", player) && isWalking) {
+				changeState(new FakeZeroMeleeState());
+			}
+			else if (base.input.isHeld("shoot", player) && ammo >= 2f)
 			{
 				changeState(new FakeZeroShootAirState());
 			}

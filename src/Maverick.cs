@@ -60,6 +60,8 @@ public class Maverick : Actor, IDamagable
 
 	public bool canFly;
 
+	public bool isFlying;
+
 	public bool canClimb;
 
 	public bool canClimbWall;
@@ -1361,5 +1363,30 @@ public class Maverick : Actor, IDamagable
 		{
 			changeState(new MFall(transitionSprite));
 		}
+	}
+
+	
+	public (float x, float y) lastDirPressed = (1, 1);
+
+	public float checkXDir() {
+		float dPadDirX = 0;
+		bool pressedDir = false;
+		if (input.isHeld("left", player)) { dPadDirX--; pressedDir = true; }
+		if (input.isHeld("right", player)) { dPadDirX++; pressedDir = true; }
+		if (dPadDirX == 0 && pressedDir) { dPadDirX = lastDirPressed.x; }
+
+		lastDirPressed.x = dPadDirX;
+		return dPadDirX;
+	}
+
+	public float checkYDir() {
+		float dPadDirY = 0;
+		bool pressedDir = false;
+		if (input.isHeld("up", player)) { dPadDirY--; pressedDir = true; }
+		if (input.isHeld("down", player)) { dPadDirY++; pressedDir = true; }
+		if (dPadDirY == 0 && pressedDir) { dPadDirY = lastDirPressed.y; }
+
+		lastDirPressed.y = dPadDirY;
+		return dPadDirY;
 	}
 }

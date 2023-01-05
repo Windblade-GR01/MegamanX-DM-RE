@@ -78,7 +78,7 @@ public class ChillPenguin : Maverick
 			{
 				changeState(getShootState(isAI: false));
 			}
-			else if (specialPressed() && !isJumping)
+			else if (specialPressed())
 			{
 				changeState(new ChillPIceBlowState());
 			}
@@ -87,8 +87,9 @@ public class ChillPenguin : Maverick
 				changeState(new ChillPSlideState(isAI: false));
 			}
 		}
-		if ((state is MJump || state is MFall) && base.input.isHeld("special1", player))
-		{
+		if ((state is MJump || state is MFall) && base.input.isHeld("special1", player)
+			&& base.input.isHeld("up", player)
+		) {
 			CollideData hit = Global.level.checkCollisionActor(this, 0f, -65f);
 			if (vel.y < 0f && hit?.gameObject is Wall wall && !wall.topWall)
 			{

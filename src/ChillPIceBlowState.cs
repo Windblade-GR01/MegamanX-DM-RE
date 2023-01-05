@@ -35,7 +35,7 @@ public class ChillPIceBlowState : MaverickState
 				}
 			}
 		}
-		if (stateTime > 0.25f && !statueOnce)
+		if (stateTime > 0.25f && !statueOnce && maverick.grounded)
 		{
 			Point iceStatuePos1 = new Point(maverick.pos.x + (float)(maverick.xDir * 35), maverick.pos.y - 5f);
 			Point iceStatuePos2 = new Point(maverick.pos.x + (float)(maverick.xDir * 65), maverick.pos.y - 5f);

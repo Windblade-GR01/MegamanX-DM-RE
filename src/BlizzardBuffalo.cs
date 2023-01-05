@@ -43,7 +43,7 @@ public class BlizzardBuffalo : Maverick
 		{
 			return;
 		}
-		if (state is MIdle || state is MRun)
+		if (state is MIdle || state is MRun || state is MFall || state is MJump)
 		{
 			if (base.input.isPressed("shoot", player))
 			{
@@ -57,10 +57,6 @@ public class BlizzardBuffalo : Maverick
 			{
 				changeState(new BBuffaloDashState());
 			}
-		}
-		else if (!(state is MJump))
-		{
-			_ = state is MFall;
 		}
 	}
 
@@ -138,7 +134,7 @@ public class BlizzardBuffalo : Maverick
 
 	public override Projectile getProjFromHitbox(Collider hitbox, Point centerPoint)
 	{
-		if (sprite.name.EndsWith("_dash"))
+		if (sprite.name.EndsWith("_dash") && grounded)
 		{
 			return new GenericMeleeProj(weapon, centerPoint, ProjIds.BBuffaloDrag, player, 0f, 0, 0.5f, this);
 		}

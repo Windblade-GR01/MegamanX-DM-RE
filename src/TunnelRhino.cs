@@ -39,7 +39,9 @@ public class TunnelRhino : Maverick
 	public override void update()
 	{
 		base.update();
-		if (aiBehavior == MaverickAIBehavior.Control && (state is MIdle || state is MRun))
+		bool isJumping = state is MJump || state is MFall;
+
+		if (aiBehavior == MaverickAIBehavior.Control && (state is MIdle || state is MRun || isJumping))
 		{
 			if (base.input.isPressed("shoot", player))
 			{
@@ -49,7 +51,7 @@ public class TunnelRhino : Maverick
 			{
 				changeState(new TunnelRShoot2State());
 			}
-			else if (base.input.isPressed("dash", player))
+			else if (base.input.isPressed("dash", player) && !isJumping)
 			{
 				changeState(new TunnelRDashState());
 			}

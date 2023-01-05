@@ -154,7 +154,7 @@ public class RPC
 
 	public static RPCSyncPossessInput syncPossessInput;
 
-	public static RPCFeedWheelGator feedWheelGator;
+	public static RPCFeedWheelGator feedWheelGator = new RPCFeedWheelGator();
 
 	public static RPCHealDoppler healDoppler;
 

@@ -53,22 +53,52 @@ public class CreateNewProj {
 		delegate(projParameters arg) {
 			return new RideStompProj(arg.pos, arg.xDir, arg.extraData[0], arg.player, arg.netID);
 		}},
-		{(int)NewProjIds.GatorStomp,
+		// ----------------------------------------
+		{(int)ProjIds.WheelGStomp,
 		delegate(projParameters arg) {
-			return new GatorStomp(0, GatorStompWeapon.obj, arg.pos, arg.xDir, arg.player, arg.netID);
+			return new GatorStomp(
+				MvrkStompWpId.Gator, new WheelGatorWeapon(arg.player),
+				arg.pos, arg.xDir, arg.player, arg.netID
+			);
 		}},
+		// ----------------------------------------
 		{(int)ProjIds.SparkMStomp,
 		delegate(projParameters arg) {
-			return new GatorStomp(1, MandrillLandStompWeapon.obj, arg.pos, arg.xDir, arg.player, arg.netID);
+			return new GatorStomp(
+				MvrkStompWpId.Mandrill, new SparkMandrillWeapon(arg.player),
+				arg.pos, arg.xDir, arg.player, arg.netID
+			);
 		}},
+		// ----------------------------------------
 		{(int)ProjIds.FlameMStomp,
 		delegate(projParameters arg) {
-			return new GatorStomp(2, MammothLandStompWeapon.obj, arg.pos, arg.xDir, arg.player, arg.netID);
+			return new GatorStomp(
+				MvrkStompWpId.Mammoth, new FlameMammothWeapon(arg.player),
+				arg.pos, arg.xDir, arg.player, arg.netID
+			);
 		}},
+		// ----------------------------------------
+		{(int)ProjIds.BBuffaloStomp,
+		delegate(projParameters arg) {
+			return new GatorStomp(
+				MvrkStompWpId.Buffalo, new BlizzardBuffaloWeapon(arg.player),
+				arg.pos, arg.xDir, arg.player, arg.netID
+			);
+		}},
+		// ----------------------------------------
+		{(int)ProjIds.GBeetleStomp,
+		delegate(projParameters arg) {
+			return new GatorStomp(
+				MvrkStompWpId.Beetle, new GravityBeetleWeapon(arg.player),
+				arg.pos, arg.xDir, arg.player, arg.netID
+			);
+		}},
+		// ----------------------------------------
 		{(int)NewProjIds.X3Saber,
 		delegate(projParameters arg) {
 			return new X3SaberProj(new ZSaber(arg.player), arg.pos, arg.xDir, arg.player, arg.netID);
 		}},
+		// ----------------------------------------
 		{(int)NewProjIds.BusterXtr2,
 		delegate(projParameters arg) {
 			return new BusterXtr2Proj(new ZeroBuster(), arg.pos, arg.xDir, arg.player, arg.netID);

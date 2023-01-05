@@ -302,7 +302,7 @@ public partial class Character : Actor, IDamagable
 	public int hyperAxlCost {
 		get {
 			if (player.axlLoadout?.hyperMode == 1) {
-				return 6;
+				return 8;
 			}
 			return 8;
 		}
@@ -320,9 +320,9 @@ public partial class Character : Actor, IDamagable
 
 	public float maxHyperAxlTime = 30f;
 
-	public float maxStealthAxlTime = 60f;
+	public float maxStealthAxlTime = 15f;
 
-	public const float maxStealthRevealTime = 0.2f;
+	public const float maxStealthRevealTime = 0.6f;
 
 	public const float stealthRevealPingDenom = 200f;
 
@@ -691,7 +691,7 @@ public partial class Character : Actor, IDamagable
 
 	public float knuckleSoundCooldown;
 
-	public float maxHyperZeroTime = 30f;
+	public float maxHyperZeroTime = 40f;
 
 	public float blackZeroTime;
 
@@ -699,12 +699,15 @@ public partial class Character : Actor, IDamagable
 
 	public float awakenedZeroTime;
 
-	public float maxAwakenedZeroTime = 30f;
+	public float maxAwakenedZeroTime = 40f;
 
 	public bool hyperZeroUsed;
 
 	public int hyperZeroCost {
 		get {
+			if (player.isZBusterZero()) {
+				return 5;
+			}
 			if (player.zeroHyperMode == 1) {
 				return 4;
 			}
@@ -5605,7 +5608,7 @@ public partial class Character : Actor, IDamagable
 			}
 
 			if (player.input.isPressed("special2", player) &&
-				(!hyperAxlUsed || (player.axlHyperMode == 1 && stealthAxlTime <= 0))
+				(!hyperAxlUsed)
 			) {
 				if (player.scrap >= hyperAxlCost) {
 					if (player.axlHyperMode == 0) {
@@ -8339,7 +8342,11 @@ public partial class Character : Actor, IDamagable
 
 	public void stockSaber(bool stockOrUnstock)
 	{
-		stockedXSaber = stockOrUnstock ? 1 : 0;
+		if (stockOrUnstock && stockedXSaber < 2) {
+			stockedXSaber++;
+		} else if (stockedXSaber > 0){
+			stockedXSaber--;
+		}
 		if (ownedByLocalPlayer)
 		{
 			RPC.playerToggle.sendRpc(player.id, stockOrUnstock ? RPCToggleType.StockSaber : RPCToggleType.UnstockSaber);
@@ -9561,6 +9568,22 @@ public partial class Character : Actor, IDamagable
 		}
 		chargeLogic();
 		Helpers.decrementTime(ref zeroLemonCooldown);
+
+		if (player.input.isPressed("special2", player) && !hyperZeroUsed) {
+			if (player.scrap >= hyperZeroCost) {
+				int hyperModeSelected = player.zeroHyperMode;
+				if (player.isZBusterZero()) {
+					hyperModeSelected = 0;
+				}
+				changeState(new HyperZeroStart(hyperModeSelected), forceChange: true);
+			} else {
+				Global.level.gameMode.setHUDErrorMessage(
+					player, hyperZeroCost + " scrap needed to enter hypermode.",
+					playSound: false, resetCooldown: true
+				);
+			}
+		}
+
 		if (player.isZBusterZero())
 		{
 			if (!charState.canShoot() || isCharging())
@@ -9603,17 +9626,6 @@ public partial class Character : Actor, IDamagable
 		}
 		bool lenientAttackPressed = attackPressed || framesSinceLastAttack < 5;
 		bool spcPressed = player.input.isPressed("special1", player);
-
-		if (player.input.isPressed("special2", player) && !hyperZeroUsed) {
-			if (player.scrap >= hyperZeroCost) {
-				changeState(new HyperZeroStart(player.zeroHyperMode), forceChange: true);
-			} else {
-				Global.level.gameMode.setHUDErrorMessage(
-					player, hyperZeroCost + " scrap needed to enter hypermode.",
-					playSound: false, resetCooldown: true
-				);
-			}
-		}
 
 		//bool spcActivated = false;
 		/*
@@ -10226,7 +10238,7 @@ public partial class Character : Actor, IDamagable
 	}
 
 	public bool isNightshadeZero() {
-		if (timeInBlackZero % 30 >= 15) {
+		if (timeInBlackZero % 20 >= 10) {
 				return true;
 		}
 		return false;
@@ -10245,7 +10257,7 @@ public partial class Character : Actor, IDamagable
 	{
 		if (player.isZero)
 		{
-			return awakenedZeroTime % 30 >= 15;
+			return awakenedZeroTime % 20 >= 10;
 		}
 		return false;
 	}

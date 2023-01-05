@@ -29,7 +29,11 @@ public class StormEAirShootState : MaverickState
 			}
 			if (maverick.isAnimOver())
 			{
-				maverick.changeState(new MFly());
+				if (maverick.isFlying) {
+					maverick.changeState(new MFly());
+				} else {
+					maverick.changeState(new MFall());
+				}
 			}
 		}
 	}
@@ -44,6 +48,7 @@ public class StormEAirShootState : MaverickState
 
 	public override void onExit(MaverickState newState)
 	{
+		maverick.useGravity = true;
 		base.onExit(newState);
 	}
 }

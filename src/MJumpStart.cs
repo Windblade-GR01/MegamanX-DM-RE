@@ -29,7 +29,7 @@ public class MJumpStart : MaverickState
 		}
 		if (maverick is NeonTiger nt && nt.isDashing)
 		{
-			maverick.vel.y = (0f - maverick.getJumpPower()) * getJumpModifier() * maverick.getYMod() * 0.7f;
+			maverick.vel.y = (0f - maverick.getJumpPower()) * getJumpModifier() * maverick.getYMod() * 0.8f;
 			NeonTPounceState jumpState = new NeonTPounceState();
 			maverick.changeState(jumpState);
 			return;

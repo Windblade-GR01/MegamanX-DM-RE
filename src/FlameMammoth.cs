@@ -37,7 +37,7 @@ public class FlameMammoth : Maverick
 			{
 				changeState(getShootState(isAI: false));
 			}
-			else if (specialPressed() && !isJumping)
+			else if (specialPressed())
 			{
 				changeState(new FlameMOilState());
 			}

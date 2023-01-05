@@ -33,7 +33,7 @@ public class RideStompProj : Projectile {
 }
 
 public class GatorStomp : Projectile {
-	public GatorStomp(int type, Weapon weapon, Point pos, int xDir, Player player, ushort netProjId, bool sendRpc = false)
+	public GatorStomp(MvrkStompWpId type, Weapon weapon, Point pos, int xDir, Player player, ushort netProjId, bool sendRpc = false)
 	: base(
 		weapon,
 		pos, xDir, 0,
@@ -42,11 +42,22 @@ public class GatorStomp : Projectile {
 		26, 1, netProjId, player.ownedByLocalPlayer)
 	{
 		maxTime = 10f / 60f;
-		projId = (int)NewProjIds.GatorStomp;
-		if (type == 1) {
+		projId = (int)ProjIds.WheelGStomp;
+
+		if (type == MvrkStompWpId.Mandrill) {
 			projId = (int)ProjIds.SparkMStomp;
-		} else if (type == 2) {
+		}
+		else if (type == MvrkStompWpId.Mammoth) {
 			projId = (int)ProjIds.FlameMStomp;
+		}
+		else if (type == MvrkStompWpId.Buffalo) {
+			projId = (int)ProjIds.BBuffaloStomp;
+		}
+		else if (type == MvrkStompWpId.Rhino) {
+			projId = (int)ProjIds.TunnelRStomp;
+		}
+		else if (type == MvrkStompWpId.Beetle) {
+			projId = (int)ProjIds.GBeetleStomp;
 		}
 
 		if (sendRpc) {
@@ -55,30 +66,11 @@ public class GatorStomp : Projectile {
 	}
 }
 
-public class GatorStompWeapon : Weapon {
-	public static GatorStompWeapon obj = new GatorStompWeapon();
-
-	public GatorStompWeapon() {
-		index = 46;
-		weaponSlotIndex = 76;
-		displayName = "Wheel Gator";
-	}
-}
-
-public class MandrillLandStompWeapon : Weapon {
-	public static MandrillLandStompWeapon obj = new MandrillLandStompWeapon();
-
-	public MandrillLandStompWeapon() {
-		index = 144;
-		killFeedIndex = 94;
-	}
-}
-
-public class MammothLandStompWeapon : Weapon {
-	public static MammothLandStompWeapon obj = new MammothLandStompWeapon();
-
-	public MammothLandStompWeapon() {
-		index = 165;
-		killFeedIndex = 100;
-	}
+public enum MvrkStompWpId {
+	Gator,
+	Mandrill,
+	Mammoth,
+	Buffalo,
+	Rhino,
+	Beetle
 }

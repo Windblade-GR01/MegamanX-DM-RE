@@ -12,6 +12,9 @@ public class BHornetShootState : MaverickState
 	public override void update()
 	{
 		base.update();
+		if (!wasFlying) {
+			airMove();
+		}
 		_ = maverick;
 		Point? shootPos = maverick.getFirstPOI("s");
 		if (!shotOnce && shootPos.HasValue)

@@ -61,6 +61,10 @@ public class NeonTiger : Maverick
 			{
 				changeState(new NeonTAirClawState());
 			}
+			if (base.input.isHeld("special1", player))
+			{
+				changeState(getShootState(isAI: false));
+			}
 		}
 		else if (state is MWallSlide wallSlide)
 		{

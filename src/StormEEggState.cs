@@ -25,6 +25,11 @@ public class StormEEggState : MaverickState
 		}
 	}
 
+	public override void onExit(MaverickState newState) {
+		maverick.useGravity = true;
+		base.onExit(newState);
+	}
+
 	public override void update()
 	{
 		base.update();
@@ -44,7 +49,13 @@ public class StormEEggState : MaverickState
 			}
 			if (maverick.isAnimOver())
 			{
-				maverick.changeState(isGrounded ? ((MaverickState)new MIdle()) : ((MaverickState)new MFly()));
+				if (isGrounded) {
+					maverick.changeState(new MIdle());
+				} else if (maverick.isFlying) {
+					maverick.changeState(new MFly());
+				} else {
+					maverick.changeState(new MFall());
+				}
 			}
 		}
 	}

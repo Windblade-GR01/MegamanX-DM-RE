@@ -90,7 +90,7 @@ public class SelectVileWeaponMenu : IMainMenu
 			new VileCore(0),
 			new VileCore(1),
 		}),
-		Tuple.Create("Starting Ride", new List<Weapon>
+		Tuple.Create("Pilot Ride", new List<Weapon>
 		{
 			new VileRideCore(0),
 			new VileRideCore(1),

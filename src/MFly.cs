@@ -29,6 +29,7 @@ public class MFly : MaverickState
 			}
 			if (base.input.isPressed("jump", base.player))
 			{
+				maverick.isFlying = false;
 				maverick.changeToIdleOrFall();
 			}
 			else if (maverick.grounded)
@@ -71,12 +72,15 @@ public class MFly : MaverickState
 	public Point getMove()
 	{
 		Point move = default(Point);
-		if (base.input.isHeld("left", base.player))
+		float dPadDirX = maverick.checkXDir();
+		float dPadDirY = maverick.checkYDir();
+
+		if (dPadDirX == -1)
 		{
 			move.x = (0f - maverick.getRunSpeed()) * maverick.getDashSpeed() * maverick.getAirSpeed();
 			maverick.xDir = -1;
 		}
-		else if (base.input.isHeld("right", base.player))
+		else if (dPadDirX == 1)
 		{
 			move.x = maverick.getRunSpeed() * maverick.getDashSpeed() * maverick.getAirSpeed();
 			maverick.xDir = 1;
@@ -84,14 +88,14 @@ public class MFly : MaverickState
 		Helpers.decrementTime(ref maverick.ammo);
 		if (maverick.ammo > 0f && maverick.gravityWellModifier <= 1f)
 		{
-			if (base.input.isHeld("up", base.player))
+			if (dPadDirY == -1)
 			{
 				if (maverick.pos.y > -5f)
 				{
 					move.y = (0f - maverick.getRunSpeed()) * maverick.getDashSpeed();
 				}
 			}
-			else if (base.input.isHeld("down", base.player))
+			else if (dPadDirY == 1)
 			{
 				move.y = maverick.getRunSpeed() * maverick.getDashSpeed();
 			}
@@ -130,6 +134,7 @@ public class MFly : MaverickState
 	{
 		base.onEnter(oldState);
 		maverick.useGravity = false;
+		maverick.isFlying = true;
 		float flyVelX = 0f;
 		if (maverick.dashSpeed > 1f)
 		{

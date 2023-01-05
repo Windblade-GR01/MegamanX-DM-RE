@@ -29,7 +29,6 @@ public class RPCSetHyperZeroTime : RPC
 			{
 				player.character.awakenedZeroTime = time;
 			}
-
 			if (type == 3) {
 				player.character.stealthAxlTime = time;
 			}

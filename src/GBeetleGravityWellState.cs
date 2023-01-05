@@ -16,6 +16,10 @@ public class GBeetleGravityWellState : MaverickState
 	public override void update()
 	{
 		base.update();
+		airMove();
+		if (maverick.grounded && player.input.isPressed("jump", base.player)) {
+			maverick.vel.y = -maverick.getJumpPower() * getJumpModifier() * maverick.getYMod();
+		}
 		if (state == 0)
 		{
 			Helpers.decrementTime(ref partTime);
