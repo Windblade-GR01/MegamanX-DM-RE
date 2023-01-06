@@ -44,7 +44,7 @@ public class ResistDeathVile : CharState {
 				character.vileStartRideArmor.xDir = character.xDir;
 				enterRide = true;
 			}
-			if (character.vileStartRideArmor != null) {
+			if (!character.isVileMK5 && character.vileStartRideArmor != null) {
 				character.vileStartRideArmor.changeState(new RACalldownMK2(character.pos.clone()), true);
 			}
 			rideChecked = true;
@@ -52,7 +52,7 @@ public class ResistDeathVile : CharState {
 		if (stateTime > 3) {
 			character.isLastStand = true;
 
-			if (character.ownedByLocalPlayer && character.vileStartRideArmor != null) {
+			if (character.ownedByLocalPlayer && !character.isVileMK5 && character.vileStartRideArmor != null) {
 				character.vileStartRideArmor.character = character;
 				character.rideArmor = character.vileStartRideArmor;
 				character.changeState(new InRideArmor(), true);

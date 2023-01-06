@@ -19,7 +19,8 @@ public class VileCore : Weapon {
 			description = new string[] {
 				"Spawns with a ride armor but in exchange,",
 				"the rides and vile has less HP.",
-			};	
+			};
+			vileWeight = 8;
 		}
 	}
 }
@@ -57,10 +58,12 @@ public class VileRideCore : Weapon {
 				"Has good jump ability."
 			};	
 		} else if (type == 4) {
-			displayName = "Goliath - Brown Bear";
+			displayName = "GRZL Goliath";
 			description = new string[] {
-				""
-			};	
+				"Co-created with Blast Hornet. This combat ride armor",
+				"has an impressive amount of power and resistance."
+			};
+			vileWeight = 20;
 		}
 	}
 }

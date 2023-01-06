@@ -198,7 +198,7 @@ public class RideArmor : Actor, IDamagable
 		if (!isPilotRide || isNeutral) {extraHP = scrapRideExtraHP;}
 
 		if (raNum == 4) {
-			maxHealth = 28;
+			maxHealth = 20 + extraHP;;
 		} else if (raNum == 2) {
 			maxHealth = 16 + extraHP;
 			if (netOwner.disguise != null) { maxHealth = 14; }
@@ -266,19 +266,24 @@ public class RideArmor : Actor, IDamagable
 			float width = Helpers.clampMax(MathF.Ceiling(healthBarInnerWidth * healthPct2), healthBarInnerWidth);
 			if ((double)healthPct2 > 0.66)
 			{
-				color = Color.Green;
+				color = new Color(64, 255, 64);
 			}
 			else if ((double)healthPct2 <= 0.66 && (double)healthPct2 >= 0.33)
 			{
-				color = Color.Yellow;
+				color = new Color(255, 216, 64);
 			}
 			else if ((double)healthPct2 < 0.33)
 			{
-				color = Color.Red;
+				color = new Color(255, 64, 64);
 			}
 			float botY = pos.y - 60f;
 			DrawWrappers.DrawRect(pos.x - 16f, botY - 5f, pos.x + 16f, botY, filled: true, Color.Black, 0f, 999999L, isWorldPos: true, Color.White);
 			DrawWrappers.DrawRect(pos.x - 15f, botY - 4f, pos.x - 15f + width, botY - 1f, filled: true, color, 0f, 999999L);
+			if (goliathHealth > 0) {
+				var shieldColor = new Color(128, 128, 255);
+				float shieldWidth = (goliathHealth / maxHealth) * healthBarInnerWidth;
+				DrawWrappers.DrawRect(pos.x - 15f, botY - 4f, pos.x - 15f + shieldWidth, botY - 1f, filled: true, shieldColor, 0f, 999999L);
+			}
 		}
 		if (character == null || !character.isVileMK5)
 		{

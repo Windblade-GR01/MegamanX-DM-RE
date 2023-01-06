@@ -74,6 +74,17 @@ public class Dash : CharState
 			changeToIdle();
 			return;
 		}
+		// Wavedash.
+		/*
+		if (dashTime <= Global.spf * 10) {
+			character.turnToInput(player.input, player);
+			if (character.xDir != initialDashDir && !player.isAxl) {
+				character.backDashVel = (float)character.xDir * 160;
+				character.xDir *= -1;
+				character.changeToIdleOrFall();
+			}
+		}
+		*/
 		if (base.player.isSigma && base.player.input.isPressed("special1", base.player) && character.flag == null && character.leapSlashCooldown == 0f)
 		{
 			character.changeState(new SigmaWallDashState(-1, fromGround: true), forceChange: true);

@@ -79,6 +79,8 @@ public partial class Character : Actor, IDamagable
 
 	public float slideVel;
 
+	public float backDashVel;
+
 	public Flag flag;
 
 	public float stingChargeTime;
@@ -1389,7 +1391,7 @@ public partial class Character : Actor, IDamagable
 
 	public bool canTurn()
 	{
-		if (mk5RideArmorPlatform != null)
+		if (mk5RideArmorPlatform != null || MathF.Abs(backDashVel) > 100)
 		{
 			return false;
 		}
@@ -2534,6 +2536,17 @@ public partial class Character : Actor, IDamagable
 		{
 			slideVel = Helpers.toZero(slideVel, Global.spf * 350f, Math.Sign(slideVel));
 			move(new Point(slideVel, 0f));
+		}
+		if (backDashVel != 0f) {
+			if (player.input.isPressed("left", player) || player.input.isPressed("right", player)
+				|| charState is Run || charState is Dash || charState is AirDash
+			) {
+				backDashVel = 0;
+			} else {
+				xDir = -Math.Sign(backDashVel);
+				move(new Point(backDashVel, 0f));
+				backDashVel = Helpers.toZero(backDashVel, Global.spf * 350f, Math.Sign(backDashVel));
+			}
 		}
 		charState.update();
 		base.update();
@@ -4202,7 +4215,7 @@ public partial class Character : Actor, IDamagable
 		DrawWrappers.DrawRect(pos.x - 15f, botY - 4f, pos.x - 15f + width, botY - 1f, filled: true, color, 0f, 999999L);
 		if (player.shieldHealth > 0) {
 			var shieldColor = new Color(128, 128, 255);
-			DrawWrappers.DrawRect(pos.x - 15f, pos.y - 46f + botY, pos.x - 15f + shieldWidth, pos.y - 43f + botY, filled: true, shieldColor, 0f, 999999L);
+			DrawWrappers.DrawRect(pos.x - 15f, botY - 4f, pos.x - 15f + shieldWidth, botY - 1f, filled: true, shieldColor, 0f, 999999L);
 		}
 		if (shieldDrawn)
 		{
@@ -4210,11 +4223,11 @@ public partial class Character : Actor, IDamagable
 			width = Helpers.clampMax(MathF.Ceiling(healthBarInnerWidth * healthPct), healthBarInnerWidth);
 			float shieldOffY = 4f;
 			DrawWrappers.DrawRect(pos.x - 16f, botY - 5f - shieldOffY, pos.x + 16f, botY - shieldOffY, filled: true, Color.Black, 0f, 999999L, isWorldPos: true, Color.White);
-			DrawWrappers.DrawRect(pos.x - 15f, botY - 4f - shieldOffY, pos.x - 15f + width, botY - 1f - shieldOffY, filled: true, Color.Blue, 0f, 999999L);
+			DrawWrappers.DrawRect(pos.x - 15f, botY - 4f - shieldOffY, pos.x - 15f + width, botY - 1f - shieldOffY, filled: true, rideColor, 0f, 999999L);
 			if (rideArmor != null && rideArmor.goliathHealth > 0) {
 				shieldWidth = ((player.character.rideArmor.goliathHealth / player.character.rideArmor.maxHealth) * healthBarInnerWidth);
 				var shieldColor = new Color(150, 64, 255);
-				DrawWrappers.DrawRect(pos.x - 15f, pos.y - 46f - shieldOffY + botY, pos.x - 15f + shieldWidth, pos.y - 43f - shieldOffY + botY, filled: true, shieldColor, 0f, 999999L);
+				DrawWrappers.DrawRect(pos.x - 15f, botY - 4f - shieldOffY, pos.x - 15f + shieldWidth, botY - 1f - shieldOffY, filled: true, shieldColor, 0f, 999999L);
 			}
 			deductLabelY(6f + shieldOffY);
 		}
@@ -9571,11 +9584,10 @@ public partial class Character : Actor, IDamagable
 
 		if (player.input.isPressed("special2", player) && !hyperZeroUsed) {
 			if (player.scrap >= hyperZeroCost) {
-				int hyperModeSelected = player.zeroHyperMode;
-				if (player.isZBusterZero()) {
-					hyperModeSelected = 0;
+				if (player.isZBusterZero() && player.zeroHyperMode != 0) {
+					player.zeroHyperMode = 0;
 				}
-				changeState(new HyperZeroStart(hyperModeSelected), forceChange: true);
+				changeState(new HyperZeroStart(player.zeroHyperMode), forceChange: true);
 			} else {
 				Global.level.gameMode.setHUDErrorMessage(
 					player, hyperZeroCost + " scrap needed to enter hypermode.",

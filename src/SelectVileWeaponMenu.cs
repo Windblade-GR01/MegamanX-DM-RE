@@ -80,11 +80,13 @@ public class SelectVileWeaponMenu : IMainMenu
 			new VileLaser(VileLaserType.NecroBurst),
 			new VileLaser(VileLaserType.StraightNightmare)
 		}),
+		/*
 		Tuple.Create("Ride Armor", new List<Weapon>
 		{
 			new MechMenuWeapon(VileMechMenuType.None),
 			new MechMenuWeapon(VileMechMenuType.All)
 		}),
+		*/
 		Tuple.Create("Core", new List<Weapon>
 		{
 			new VileCore(0),
@@ -96,6 +98,7 @@ public class SelectVileWeaponMenu : IMainMenu
 			new VileRideCore(1),
 			new VileRideCore(2),
 			new VileRideCore(3),
+			new VileRideCore(4),
 		}),
 	};
 
@@ -115,9 +118,9 @@ public class SelectVileWeaponMenu : IMainMenu
 		cursors.Add(new WeaponCursor(vileWeaponCategories[6].Item2.FindIndex((Weapon w) => w.type == Options.main.vileLoadout.cutter)));
 		cursors.Add(new WeaponCursor(vileWeaponCategories[7].Item2.FindIndex((Weapon w) => w.type == Options.main.vileLoadout.flamethrower)));
 		cursors.Add(new WeaponCursor(vileWeaponCategories[8].Item2.FindIndex((Weapon w) => w.type == Options.main.vileLoadout.laser)));
-		cursors.Add(new WeaponCursor(vileWeaponCategories[9].Item2.FindIndex((Weapon w) => w.type == Options.main.vileLoadout.rideArmor)));
-		cursors.Add(new WeaponCursor(vileWeaponCategories[10].Item2.FindIndex((Weapon w) => w.type == Options.main.vileLoadout.core)));
-		cursors.Add(new WeaponCursor(vileWeaponCategories[11].Item2.FindIndex((Weapon w) => w.type == Options.main.vileLoadout.ride)));
+		//cursors.Add(new WeaponCursor(vileWeaponCategories[9].Item2.FindIndex((Weapon w) => w.type == Options.main.vileLoadout.rideArmor)));
+		cursors.Add(new WeaponCursor(vileWeaponCategories[9].Item2.FindIndex((Weapon w) => w.type == Options.main.vileLoadout.core)));
+		cursors.Add(new WeaponCursor(vileWeaponCategories[10].Item2.FindIndex((Weapon w) => w.type == Options.main.vileLoadout.ride)));
 	}
 
 	public void update()
@@ -157,7 +160,7 @@ public class SelectVileWeaponMenu : IMainMenu
 				Options.main.vileLoadout.cutter,
 				Options.main.vileLoadout.flamethrower,
 				Options.main.vileLoadout.laser,
-				Options.main.vileLoadout.rideArmor,
+				//Options.main.vileLoadout.rideArmor,
 				Options.main.vileLoadout.core,
 				Options.main.vileLoadout.ride
 			};
@@ -170,9 +173,9 @@ public class SelectVileWeaponMenu : IMainMenu
 			Options.main.vileLoadout.cutter = vileWeaponCategories[6].Item2[cursors[6].index].type;
 			Options.main.vileLoadout.flamethrower = vileWeaponCategories[7].Item2[cursors[7].index].type;
 			Options.main.vileLoadout.laser = vileWeaponCategories[8].Item2[cursors[8].index].type;
-			Options.main.vileLoadout.rideArmor = vileWeaponCategories[9].Item2[cursors[9].index].type;
-			Options.main.vileLoadout.core = vileWeaponCategories[10].Item2[cursors[10].index].type;
-			Options.main.vileLoadout.ride = vileWeaponCategories[11].Item2[cursors[11].index].type;
+			//Options.main.vileLoadout.rideArmor = vileWeaponCategories[9].Item2[cursors[9].index].type;
+			Options.main.vileLoadout.core = vileWeaponCategories[9].Item2[cursors[9].index].type;
+			Options.main.vileLoadout.ride = vileWeaponCategories[10].Item2[cursors[10].index].type;
 			int[] newArray = new int[]
 			{
 				Options.main.vileLoadout.cannon,
@@ -184,7 +187,7 @@ public class SelectVileWeaponMenu : IMainMenu
 				Options.main.vileLoadout.cutter,
 				Options.main.vileLoadout.flamethrower,
 				Options.main.vileLoadout.laser,
-				Options.main.vileLoadout.rideArmor,
+				//Options.main.vileLoadout.rideArmor,
 				Options.main.vileLoadout.core,
 				Options.main.vileLoadout.ride
 			};

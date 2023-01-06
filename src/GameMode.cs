@@ -3073,14 +3073,20 @@ public class GameMode
 				Helpers.drawTextStd(TCat.HUD, respawnStr, Global.halfScreenW, Global.halfScreenH - 10, Alignment.Center);
 				string reviveText2 = Helpers.controlText("Press [D] to revive as MK-2 (" + 5 + " scrap)");
 				Helpers.drawTextStd(TCat.HUD, reviveText2, Global.halfScreenW, Global.halfScreenH, Alignment.Center, outline: true, 24u);
-				string reviveText4 = Helpers.controlText("Press [C] to revive as MK-V (" + 5 + " scrap)");
+				string reviveText4 = Helpers.controlText("Press [ATTACK] to revive as MK-V (" + 5 + " scrap)");
 				Helpers.drawTextStd(TCat.HUD, reviveText4, Global.halfScreenW,  Global.halfScreenH + 10, Alignment.Center, outline: true, 24u);
+			}
+			if (level.mainPlayer.canEnterLastStand())
+			{
+				Helpers.drawTextStd(TCat.HUD, respawnStr, 149f, 102f, Alignment.Center);
+				string reviveText = Helpers.controlText("Press [DASH] to enter last stand (5 scrap)");
+				Helpers.drawTextStd(TCat.HUD, reviveText, 149f, 122f, Alignment.Center, outline: true, 24u);
 			}
 		}
 		else if (level.mainPlayer.canEnterLastStand())
 		{
 			Helpers.drawTextStd(TCat.HUD, respawnStr, 149f, 102f, Alignment.Center);
-			string reviveText = Helpers.controlText("Press [D] to enter last stand (5 scrap)");
+			string reviveText = Helpers.controlText("Press [DASH] to enter last stand (5 scrap)");
 			Helpers.drawTextStd(TCat.HUD, reviveText, 149f, 122f, Alignment.Center, outline: true, 24u);
 		}
 		else if (level.mainPlayer.canReviveSigma(out spawnPoint))

@@ -1214,7 +1214,7 @@ public class Maverick : Actor, IDamagable
 		deductLabelY(6f);
 		if (shieldHealth > 0) {
 			var shieldColor = new Color(128, 128, 255);
-			DrawWrappers.DrawRect(pos.x - 15f, pos.y - 4f - botY, pos.x - 15f + shieldWidth, pos.y - 1f - botY, filled: true, shieldColor, 0f, 999999L);
+			DrawWrappers.DrawRect(pos.x - 15f, botY - 4f, pos.x - 15f + shieldWidth, botY - 1f, filled: true, shieldColor, 0f, 999999L);
 		}
 	}
 

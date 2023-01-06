@@ -622,6 +622,8 @@ public class Player
 
 	public const int maxHeartTanks = 4;
 
+	public const int maxSubTanks = 4;
+
 	public int heartTanks
 	{
 		get
@@ -1753,10 +1755,15 @@ public class Player
 					setUltimateArmor(addOrRemove: true);
 				}
 				if (isZero) {
+					if (isZBusterZero()) {
+						loadout.zeroLoadout.hyperMode = 0;
+					}
 					if (loadout.zeroLoadout.hyperMode == 0) {
 						character.blackZeroTime = character.maxHyperZeroTime + 1f;
 						character.hyperZeroUsed = true;
 						RPC.setHyperZeroTime.sendRpc(character.player.id, character.blackZeroTime, 0);
+					} else if (loadout.zeroLoadout.hyperMode == 1) {
+						character.isNightmareZero = true;
 					} else {
 						character.awakenedZeroTime = Global.spf;
 						character.hyperZeroUsed = true;
@@ -2415,7 +2422,7 @@ public class Player
 	{
 		if (!Global.level.isElimination() && limboChar != null && lastDeathCanRevive && isVile && newCharNum == 2 && scrap >= 5 && !lastDeathWasVileMK5)
 		{
-			return !limboChar.summonedGoliath;
+			return true;
 		}
 		return false;
 	}

@@ -10,8 +10,18 @@ public class VileLoadout
 	[ProtoMember(1)]
 	public int cannon;
 
+	private int internalVulcan;
+
 	[ProtoMember(2)]
-	public int vulcan;
+	public int vulcan {
+		get {
+			if (core == 1) {
+				return -1;
+			}
+			return internalVulcan;
+		}
+		set { internalVulcan = value; }
+	}
 
 	[ProtoMember(3)]
 	public int missile;
@@ -35,7 +45,10 @@ public class VileLoadout
 	public int flamethrower;
 
 	[ProtoMember(10)]
-	public int rideArmor;
+	public int rideArmor {
+		get { return 1; }
+		set {}
+	}
 
 	[ProtoMember(11)]
 	public int hyperMode;

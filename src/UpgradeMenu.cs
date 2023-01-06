@@ -65,12 +65,12 @@ public class UpgradeMenu : IMainMenu
 
 	public int getMaxHeartTanks()
 	{
-		return Global.level.server?.customMatchSettings?.maxHeartTanks ?? 8;
+		return Global.level.server?.customMatchSettings?.maxHeartTanks ?? Player.maxHeartTanks;
 	}
 
 	public int getMaxSubTanks()
 	{
-		return Global.level.server?.customMatchSettings?.maxSubTanks ?? 4;
+		return Global.level.server?.customMatchSettings?.maxSubTanks ?? Player.maxSubTanks;
 	}
 
 	public bool canUseSubtankInMenu(bool canUseSubtank)

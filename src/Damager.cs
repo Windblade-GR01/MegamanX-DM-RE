@@ -91,8 +91,9 @@ public class Damager
 		}
 		float newDamage = (overrideDamage.HasValue ? overrideDamage.Value : damage);
 		int newFlinch = (overrideFlinch.HasValue ? overrideFlinch.Value : flinch);
-		if (owner.character != null && owner.character.isBlackZero() && projId != (int)ProjIds.Burn)
-		{
+		if (owner.character != null && owner.character.isBlackZero()
+			&& projId != (int)ProjIds.Burn && projId != (int)ProjIds.ZBuster
+		) {
 			if (owner.character.isNightshadeZero()) {
 				newDamage = MathF.Ceiling(newDamage * 1.25f);
 			}

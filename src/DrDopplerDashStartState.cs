@@ -6,6 +6,7 @@ public class DrDopplerDashStartState : MaverickState
 		: base("dash_charge", "")
 	{
 		stopMovingOnEnter = true;
+		useGravity = false;
 	}
 
 	public override void update()
