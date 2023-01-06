@@ -48,7 +48,7 @@ public class HyperAxlStart : CharState
 		}
 		character.useGravity = false;
 		character.vel = default(Point);
-		character.fillHealthToMax();
+		//character.fillHealthToMax();
 	}
 
 	public override void onExit(CharState newState)

@@ -58,6 +58,9 @@ public class VileMissile : Weapon
 		}
 		if (character.charState is Idle || character.charState is Run || character.charState is Crouch)
 		{
+			if (player.vileMissileWeapon.type < 0) {
+				return;
+			}
 			if (character.tryUseVileAmmo(vileAmmo))
 			{
 				if (!character.isVileMK2)
