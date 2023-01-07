@@ -8891,7 +8891,7 @@ public partial class Character : Actor, IDamagable
 				if (armorNum == (int)ArmorId.Max && !player.hasChip(i)) {
 					canUpgrade[i] = true;
 				}
-				else if (armorNum == (int)ArmorId.Xtreme && !hasOverclock(i)) {
+				else if (armorNum == (int)ArmorId.Xtreme && overclockTime[i] <= 0) {
 					canUpgrade[i] = true;
 				}
 			}

@@ -1762,8 +1762,9 @@ public class Player
 						character.blackZeroTime = character.maxHyperZeroTime + 1f;
 						character.hyperZeroUsed = true;
 						RPC.setHyperZeroTime.sendRpc(character.player.id, character.blackZeroTime, 0);
-					} else if (loadout.zeroLoadout.hyperMode == 1) {
+					} else if (loadout.zeroLoadout.hyperMode == 2) {
 						character.isNightmareZero = true;
+						character.hyperZeroUsed = true;
 					} else {
 						character.awakenedZeroTime = Global.spf;
 						character.hyperZeroUsed = true;
