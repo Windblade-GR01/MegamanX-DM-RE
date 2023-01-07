@@ -4398,7 +4398,7 @@ public class Player
 		zeroHyperMode = loadout.zeroLoadout.hyperMode;
 		hadoukenWeapon = new HadoukenWeapon(this);
 		shoryukenWeapon = new ShoryukenWeapon(this);
-		vileStunShotWeapon = new VileMissile(VileMissileType.StunShot);
+		vileStunShotWeapon = new VileMissile((VileMissileType)loadout.vileLoadout.missile);
 		vileCannonWeapon = new VileCannon((VileCannonType)loadout.vileLoadout.cannon);
 		vileVulcanWeapon = new Vulcan((VulcanType)loadout.vileLoadout.vulcan);
 		vileMissileWeapon = new VileMissile((VileMissileType)loadout.vileLoadout.missile);

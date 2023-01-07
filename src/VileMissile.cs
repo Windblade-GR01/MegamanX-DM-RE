@@ -6,6 +6,8 @@ public class VileMissile : Weapon
 
 	public float vileAmmo;
 
+	public bool isRandomMisile;
+
 	public VileMissile(VileMissileType vileMissileType)
 	{
 		index = 110;
@@ -18,6 +20,8 @@ public class VileMissile : Weapon
 		{
 		case VileMissileType.None:
 			displayName = "None";
+			rateOfFire = 0.75f;
+			projSprite = "missile_hc_proj";
 			description = new string[1] { "Do not equip a Missile." };
 			killFeedIndex = 126;
 			break;
@@ -52,13 +56,13 @@ public class VileMissile : Weapon
 	public override void vileShoot(Character character)
 	{
 		Player player = character.player;
-		if (shootTime > 0f || !player.cannonWeapon.isCooldownPercentDone(0.5f))
+		if (shootTime > 0f)
 		{
 			return;
 		}
 		if (character.charState is Idle || character.charState is Run || character.charState is Crouch)
 		{
-			if (player.vileMissileWeapon.type < 0) {
+			if (type < 0 || isRandomMisile) {
 				return;
 			}
 			if (character.tryUseVileAmmo(vileAmmo))
@@ -66,39 +70,39 @@ public class VileMissile : Weapon
 				if (!character.isVileMK2)
 				{
 					character.setVileShootTime(this);
-					character.changeState(new MissileAttack(), forceChange: true);
+					character.changeState(new MissileAttack(this), forceChange: true);
 				}
 				else if (!character.charState.isGrabbing)
 				{
 					character.setVileShootTime(this);
-					MissileAttack.mk2ShootLogic(character, player.vileMissileWeapon.type == 0);
+					MissileAttack.mk2ShootLogic(character, this);
 				}
 			}
 		}
 		else if (character.charState is InRideArmor)
 		{
-			VileMissile currentMisile = player.vileMissileWeapon;
-			if (currentMisile.type < 0) {
-				int randomMisile = Helpers.randomRange(0, 2);
-				if (randomMisile == 1) {
-					currentMisile = new VileMissile(VileMissileType.HumerusCrush);
-				} else if (randomMisile == 2) {
-					currentMisile = new VileMissile(VileMissileType.PopcornDemon);
+			if (type < 0) {
+				isRandomMisile = true;
+			}
+			if (isRandomMisile) {
+				type = Helpers.randomRange(1,2);
+				if (type == 1) {
+					projSprite = "missile_pd_proj";
 				} else {
-					currentMisile = new VileMissile(VileMissileType.StunShot);
+					projSprite = "missile_hc_proj";
 				}
 			}
 			if (!character.isVileMK2)
 			{
 				character.setVileShootTime(this, 2);
-				if (currentMisile.type == 0) {
+				if (type == 0) {
 					new StunShotProj(
-						currentMisile, character.pos.addxy(15 * character.xDir, -10f), character.getShootXDir(),
+						this, character.pos.addxy(15 * character.xDir, -10f), character.getShootXDir(),
 						0, player, player.getNextActorNetId(), rpc: true
 					);
 				} else {
 					new VileMissileProj(
-						currentMisile, character.pos.addxy(15 * character.xDir, -10f), character.getShootXDir(),
+						this, character.pos.addxy(15 * character.xDir, -10f), character.getShootXDir(),
 						0, player, player.getNextActorNetId(), rpc: true
 					);
 				}
@@ -106,7 +110,7 @@ public class VileMissile : Weapon
 			else
 			{
 				character.setVileShootTime(this, 2);
-				MissileAttack.mk2ShootLogic(character, currentMisile.type == 0);
+				MissileAttack.mk2ShootLogic(character, this);
 			}
 		}
 	}

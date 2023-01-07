@@ -86,6 +86,14 @@ public class CreateNewProj {
 			);
 		}},
 		// ----------------------------------------
+		{(int)ProjIds.TunnelRStomp,
+		delegate(projParameters arg) {
+			return new GatorStomp(
+				MvrkStompWpId.Rhino, new GravityBeetleWeapon(arg.player),
+				arg.pos, arg.xDir, arg.player, arg.netID
+			);
+		}},
+		// ----------------------------------------
 		{(int)ProjIds.GBeetleStomp,
 		delegate(projParameters arg) {
 			return new GatorStomp(

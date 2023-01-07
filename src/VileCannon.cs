@@ -64,7 +64,7 @@ public class VileCannon : Weapon
 	{
 		bool isLongshotGizmo = type == 2;
 		Player player = character.player;
-		if (shootTime > 0f || !player.vileMissileWeapon.isCooldownPercentDone(0.5f) || character.charState is MissileAttack || character.charState is RocketPunchAttack)
+		if (shootTime > 0f || character.charState is MissileAttack || character.charState is RocketPunchAttack)
 		{
 			return;
 		}

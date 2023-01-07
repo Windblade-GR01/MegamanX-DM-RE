@@ -3467,6 +3467,9 @@ public partial class Character : Actor, IDamagable
 	public override void render(float x, float y)
 	{
 		// Skip
+		if (sprite?.frames == null || sprite.frameIndex >= sprite.frames.Count) {
+			return;
+		}
 		Point alignOffset = sprite.getAlignOffset(frameIndex, xDir, yDir);
 		float rx = pos.x + ((float)xDir * currentFrame.offset.x) + alignOffset.x;
 		float ry = pos.y + ((float)yDir * currentFrame.offset.y) + alignOffset.y;
@@ -7921,7 +7924,7 @@ public partial class Character : Actor, IDamagable
 					stunShotPressed = goliathShotPressed;
 					goliathShotPressed = num;
 				}
-				if (stunShotPressed && !player.input.isHeld("down", player) && invulnTime == 0f && player.vileStunShotWeapon.type > -1)
+				if (stunShotPressed && !player.input.isHeld("down", player) && invulnTime == 0f)
 				{
 					player.vileStunShotWeapon.vileShoot(this);
 				}
@@ -9992,7 +9995,7 @@ public partial class Character : Actor, IDamagable
 		}
 		else if (sprite.name == "zero_attack_dash")
 		{
-			proj = new GenericMeleeProj(player.zSaberWeapon, centerPoint, ProjIds.ZSaberdash, player, 3f, 0, 0.25f, null, isShield: false, isDeflectShield: false, isReflectShield: true);
+			proj = new GenericMeleeProj(player.zSaberWeapon, centerPoint, ProjIds.ZSaberdash, player, 3f, 4, 0.25f, null, isShield: false, isDeflectShield: false, isReflectShield: true);
 		}
 		else if (sprite.name == "zero_attack_dash2")
 		{
@@ -10016,7 +10019,7 @@ public partial class Character : Actor, IDamagable
 		}
 		else if (sprite.name == "zero_attack_crouch")
 		{
-			proj = new GenericMeleeProj(player.zSaberWeapon, centerPoint, ProjIds.ZSabercrouch, player, 3f, 0, 0.25f, null, isShield: false, isDeflectShield: false, isReflectShield: true);
+			proj = new GenericMeleeProj(player.zSaberWeapon, centerPoint, ProjIds.ZSabercrouch, player, 3f, 4, 0.25f, null, isShield: false, isDeflectShield: false, isReflectShield: true);
 		}
 		else if (sprite.name == "zero_raijingeki")
 		{
@@ -10217,6 +10220,9 @@ public partial class Character : Actor, IDamagable
 		}
 		if (player.isZBusterZero())
 		{
+			return true;
+		}
+		if (blackZeroTime > 0 || awakenedZeroTime > 0 || isNightmareZero) {
 			return true;
 		}
 		return false;

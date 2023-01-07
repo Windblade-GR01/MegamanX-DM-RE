@@ -521,8 +521,14 @@ public class CharState
 			}
 			else if (player.dashPressed(out dashControl2))
 			{
-				if (character.canDash() && (!(this is Crouch) || !player.isAxl))
-				{
+				if (player.isX && this is Crouch && character.canDash()
+					&& player.hasBootsArmor(ArmorId.Xtreme)
+					&& character.hasOverclock(ArmorP.Boots)
+					&& character.xtremeDashCooldown <= 0f
+				) {
+					character.changeState(new XtremeDash("dash"));
+				}
+				else if (character.canDash() && (!(this is Crouch) || !player.isAxl))  {
 					character.changeState(new Dash(dashControl2), forceChange: true);
 				}
 			}

@@ -1365,7 +1365,6 @@ public class Maverick : Actor, IDamagable
 		}
 	}
 
-	
 	public (float x, float y) lastDirPressed = (1, 1);
 
 	public float checkXDir() {

@@ -2,9 +2,12 @@ namespace MMXOnline;
 
 public class MissileAttack : CharState
 {
-	public MissileAttack()
+	public VileMissile weapon;
+
+	public MissileAttack(VileMissile weapon)
 		: base("idle_shoot", "", "", "")
 	{
+		this.weapon = weapon;
 	}
 
 	public override void update()
@@ -17,10 +20,10 @@ public class MissileAttack : CharState
 		}
 	}
 
-	public static void shootLogic(Character character)
+	public static void shootLogic(Character character, VileMissile weapon)
 	{
 		Player player = character.player;
-		bool isStunShot = player.vileMissileWeapon.type == 0;
+		bool isStunShot = weapon.type == 0;
 		if (!character.sprite.getCurrentFrame().POIs.IsNullOrEmpty())
 		{
 			Point shootVel = character.getVileShootVel(isStunShot);
@@ -28,18 +31,19 @@ public class MissileAttack : CharState
 			poi.x *= character.xDir;
 			if (isStunShot)
 			{
-				new StunShotProj(player.vileMissileWeapon, character.pos.add(poi), character.getShootXDir(), 0, character.player, character.player.getNextActorNetId(), shootVel, rpc: true);
+				new StunShotProj(weapon, character.pos.add(poi), character.getShootXDir(), 0, character.player, character.player.getNextActorNetId(), shootVel, rpc: true);
 				return;
 			}
 			character.playSound("vileMissile", forcePlay: false, sendRpc: true);
-			new VileMissileProj(player.vileMissileWeapon, character.pos.add(poi), character.getShootXDir(), 0, character.player, character.player.getNextActorNetId(), shootVel, rpc: true);
+			new VileMissileProj(weapon, character.pos.add(poi), character.getShootXDir(), 0, character.player, character.player.getNextActorNetId(), shootVel, rpc: true);
 		}
 	}
 
-	public static void mk2ShootLogic(Character character, bool isStunShot)
+	public static void mk2ShootLogic(Character character, VileMissile weapon)
 	{
 		Player player = character.player;
 		Point? headPosNullable = character.getVileMK2StunShotPos();
+		bool isStunShot = weapon.type == 0;
 		if (headPosNullable.HasValue)
 		{
 			character.playSound("mk2rocket", forcePlay: false, sendRpc: true);
@@ -50,7 +54,7 @@ public class MissileAttack : CharState
 			}
 			else
 			{
-				new VileMissileProj(player.vileMissileWeapon, headPosNullable.Value, character.getShootXDir(), 0, character.player, character.player.getNextActorNetId(), character.getVileShootVel(aimable: false), rpc: true);
+				new VileMissileProj(weapon, headPosNullable.Value, character.getShootXDir(), 0, character.player, character.player.getNextActorNetId(), character.getVileShootVel(aimable: false), rpc: true);
 			}
 		}
 	}
@@ -58,7 +62,7 @@ public class MissileAttack : CharState
 	public override void onEnter(CharState oldState)
 	{
 		base.onEnter(oldState);
-		shootLogic(character);
+		shootLogic(character, weapon);
 	}
 
 	public override void onExit(CharState newState)
