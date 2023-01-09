@@ -14,6 +14,8 @@ public class AxlWeapon : Weapon
 
 	public bool isSecondShot;
 
+	public float axlRechargeTime;
+
 	public AxlWeapon(int altFire)
 	{
 		this.altFire = altFire;
@@ -54,7 +56,7 @@ public class AxlWeapon : Weapon
 
 	public virtual void axlShoot(Player player, AxlBulletType axlBulletType = AxlBulletType.Normal, int? overrideChargeLevel = null)
 	{
-		bool num = axlBulletType == AxlBulletType.WhiteAxlCopyShot2;
+		bool isWhiteAxlCopyShot = axlBulletType == AxlBulletType.WhiteAxlCopyShot2;
 		if (axlBulletType == AxlBulletType.WhiteAxlCopyShot2)
 		{
 			axlBulletType = AxlBulletType.AltFire;
@@ -94,17 +96,35 @@ public class AxlWeapon : Weapon
 				chargeLevel = 3;
 			}
 		}
-		ammo -= getAmmoUsage(chargeLevel) * Global.level.gameMode.getAmmoModifier() * (chr.isWhiteAxl() ? whiteAxlAmmoMod() : 1f) * miscAmmoMod(chr);
+		float ammoUsage = getAmmoUsage(chargeLevel) * Global.level.gameMode.getAmmoModifier() * (chr.isWhiteAxl() ? whiteAxlAmmoMod() : 1f) * miscAmmoMod(chr);
+		ammo -= ammoUsage;
 		if (ammo < 0f)
 		{
 			ammo = 0f;
+		}
+		if (player.weapon.type > 0 && !chr.isWhiteAxl())
+		{
+			if (axlBulletType == AxlBulletType.AltFire && !(player.weapon is DoubleBullet))
+			{
+				for (int j = 0; (float)j < ammoUsage; j++)
+				{
+					chr.ammoUsages.Add(0);
+				}
+			}
+			else
+			{
+				for (int i = 0; (float)i < ammoUsage; i++)
+				{
+					chr.ammoUsages.Add(1);
+				}
+			}
 		}
 		bool isCharged = chargeLevel >= 3;
 		Point bulletPos = chr.getAxlBulletPos();
 		Point cursorPos = chr.getCorrectedCursorPos();
 		Point dirTo = bulletPos.directionTo(cursorPos);
 		float aimAngle = dirTo.angle;
-		if (num && isSecondShot)
+		if (isWhiteAxlCopyShot && isSecondShot)
 		{
 			bulletPos.inc(dirTo.normalize().times(-5f));
 		}
@@ -114,7 +134,6 @@ public class AxlWeapon : Weapon
 			weapon = new AssassinBullet();
 		}
 		axlGetProjectile(weapon, bulletPos, chr.axlXDir, player, aimAngle, chr.axlCursorTarget, chr.axlHeadshotTarget, cursorPos, chargeLevel, player.getNextActorNetId());
-		weapon.rechargeCooldown = 2f;
 		string fs = ((!isCharged) ? flashSprite : chargedFlashSprite);
 		if (this is RayGun && axlBulletType == AxlBulletType.AltFire && player.axlLoadout.rayGunAlt == 0)
 		{
@@ -151,5 +170,43 @@ public class AxlWeapon : Weapon
 
 	public virtual void axlGetProjectile(Weapon weapon, Point bulletPos, int xDir, Player player, float angle, IDamagable target, Character headshotTarget, Point cursorPos, int chargeLevel, ushort netId)
 	{
+	}
+
+	public virtual void rechargeAxlBulletAmmo(Player player, Character chr, bool shootHeld, float modifier)
+	{
+		if (shootTime != 0f || chr.shootAnimTime != 0f || shootHeld || !(ammo < base.maxAmmo))
+		{
+			return;
+		}
+		float waMod = ((!chr.isWhiteAxl()) ? 1 : 0);
+		axlRechargeTime += Global.spf;
+		if (!(axlRechargeTime > 0.1f * modifier * waMod))
+		{
+			return;
+		}
+		axlRechargeTime = 0f;
+		bool canAddAmmo = true;
+		if (type > 0)
+		{
+			int lastAmmoUsage = 1;
+			if (chr.ammoUsages.Count > 0)
+			{
+				lastAmmoUsage = chr.ammoUsages.Pop();
+			}
+			if (lastAmmoUsage > 0)
+			{
+				float maxAmmo = player.axlBulletTypeAmmo[type];
+				maxAmmo = Helpers.clampMin0(maxAmmo - 1f);
+				player.axlBulletTypeAmmo[type] = maxAmmo;
+				if (maxAmmo <= 0f)
+				{
+					canAddAmmo = false;
+				}
+			}
+		}
+		if (canAddAmmo)
+		{
+			addAmmo(1f, player);
+		}
 	}
 }

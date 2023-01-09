@@ -10,18 +10,18 @@ public class KaiserSigmaBeamState : KaiserSigmaBaseState
 
 	private float randPartTime;
 
-	private bool isUp;
+	private bool isDown;
 
 	private SoundWrapper chargeSound;
 
 	private SoundWrapper beamSound;
 
-	public KaiserSigmaBeamState(bool isUp)
-		: base(isUp ? "kaiser_shoot2" : "kaiser_shoot")
+	public KaiserSigmaBeamState(bool isDown)
+		: base(isDown ? "kaiser_shoot" : "kaiser_shoot2")
 	{
 		immuneToWind = true;
 		canShootBallistics = true;
-		this.isUp = isUp;
+		this.isDown = isDown;
 	}
 
 	public override void update()
@@ -53,7 +53,7 @@ public class KaiserSigmaBeamState : KaiserSigmaBaseState
 			if (chargeTime > 1f)
 			{
 				state = 1;
-				proj = new KaiserSigmaBeamProj(new KaiserBeamWeapon(), shootPos, character.xDir, isUp, base.player, base.player.getNextActorNetId(), rpc: true);
+				proj = new KaiserSigmaBeamProj(new KaiserBeamWeapon(), shootPos, character.xDir, !isDown, base.player, base.player.getNextActorNetId(), rpc: true);
 				beamSound = character.playSound("kaiserSigmaBeam", forcePlay: false, sendRpc: true);
 			}
 		}

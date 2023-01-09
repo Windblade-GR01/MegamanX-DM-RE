@@ -40,4 +40,9 @@ public class KKnuckleParryMeleeState : CharState
 			counterAttackPos = counterAttackTarget.pos.addxy(character.xDir * 30, 0f);
 		}
 	}
+
+	public override void onExit(CharState newState)
+	{
+		base.onExit(newState);
+	}
 }

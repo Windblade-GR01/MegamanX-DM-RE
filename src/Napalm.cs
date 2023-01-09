@@ -23,7 +23,7 @@ public class Napalm : Weapon
 			vileAmmoUsage = 8f;
 			rateOfFire = 2f;
 			description = new string[2] { "This napalm sports a wide horizontal", "range but cannot attack upward." };
-			vileWeight = 2;
+			vileWeight = 3;
 			break;
 		}
 		if (napalmType == NapalmType.FireGrenade)
@@ -33,7 +33,7 @@ public class Napalm : Weapon
 			rateOfFire = 4f;
 			description = new string[2] { "This napalm travels along the", "ground, laying a path of fire." };
 			killFeedIndex = 54;
-			vileWeight = 4;
+			vileWeight = 3;
 		}
 		if (napalmType == NapalmType.SplashHit)
 		{
@@ -42,7 +42,7 @@ public class Napalm : Weapon
 			rateOfFire = 3f;
 			description = new string[2] { "This napalm can attack foes above,", "but has a narrow horizontal range." };
 			killFeedIndex = 79;
-			vileWeight = 6;
+			vileWeight = 3;
 		}
 	}
 

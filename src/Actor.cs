@@ -340,6 +340,14 @@ public class Actor : GameObject
 
 	public Collider physicsCollider => getAllColliders().FirstOrDefault((Collider c) => !c.isTrigger);
 
+	public void setFrameIndexSafe(int newFrameIndex)
+	{
+		if (sprite != null && sprite.frames.InRange(newFrameIndex))
+		{
+			sprite.frameIndex = newFrameIndex;
+		}
+	}
+
 	public virtual List<ShaderWrapper> getShaders()
 	{
 		if (genericShader == null)
@@ -684,6 +692,7 @@ public class Actor : GameObject
 		if (!ownedByLocalPlayer)
 		{
 			frameSpeed = 0f;
+			sprite.time += Global.spf;
 		}
 		if (ownedByLocalPlayer && sprite != null)
 		{
@@ -1313,6 +1322,10 @@ public class Actor : GameObject
 
 	public virtual void render(float x, float y)
 	{
+		if (sprite == null)
+		{
+			return;
+		}
 		float offsetX = (float)xDir * currentFrame.offset.x;
 		float offsetY = (float)yDir * currentFrame.offset.y;
 		Point alignOffset = sprite.getAlignOffset(frameIndex, xDir, yDir);
@@ -1934,22 +1947,22 @@ public class Actor : GameObject
 		if (sprite.name == "neutralra_pieces")
 		{
 			genericShader = Helpers.cloneGenericPaletteShader("paletteChimera");
-			genericShader.SetUniform("palette", 1);
+			genericShader?.SetUniform("palette", 1);
 		}
 		else if (sprite.name == "kangaroo_pieces")
 		{
 			genericShader = Helpers.cloneGenericPaletteShader("paletteKangaroo");
-			genericShader.SetUniform("palette", 1);
+			genericShader?.SetUniform("palette", 1);
 		}
 		else if (sprite.name == "hawk_pieces")
 		{
 			genericShader = Helpers.cloneGenericPaletteShader("paletteHawk");
-			genericShader.SetUniform("palette", 1);
+			genericShader?.SetUniform("palette", 1);
 		}
 		else if (sprite.name == "frog_pieces")
 		{
 			genericShader = Helpers.cloneGenericPaletteShader("paletteFrog");
-			genericShader.SetUniform("palette", 1);
+			genericShader?.SetUniform("palette", 1);
 		}
 	}
 

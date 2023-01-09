@@ -32,6 +32,7 @@ public class FakeZero : Maverick
 		weakWeaponId = WeaponIds.SpeedBurner;
 		weakMaverickWeaponId = WeaponIds.FlameStag;
 		canClimbWall = true;
+		canClimb = true;
 		exhaust = new Anim(pos, "fakezero_exhaust", xDir, null, destroyOnEnd: false, sendRpc: false, ownedByLocalPlayer);
 		netActorCreateId = NetActorCreateId.FakeZero;
 		netOwner = player;

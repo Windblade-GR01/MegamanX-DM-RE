@@ -6,13 +6,13 @@ public class TSeahorseAcidProj : Projectile, IDamagable
 
 	private float hitWallCooldown;
 
-	private float health = 4f;
+	private float health = 3f;
 
 	public TSeahorseAcidProj(Weapon weapon, Point pos, int xDir, Player player, ushort netProjId, bool sendRpc = false)
 		: base(weapon, pos, xDir, 0f, 2f, player, "tseahorse_proj_acid_start", 0, 0.01f, netProjId, player.ownedByLocalPlayer)
 	{
 		projId = 341;
-		maxTime = 4f;
+		maxTime = 2f;
 		useGravity = false;
 		if (sendRpc)
 		{

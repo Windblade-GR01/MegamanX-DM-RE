@@ -10,7 +10,10 @@ public class VileBombProj : Projectile
 		: base(weapon, pos, xDir, 100f, 3f, player, (type == 0) ? "vile_bomb_air" : "vile_bomb_ground", 0, 0.2f, netProjId, player.ownedByLocalPlayer)
 	{
 		projId = 169;
-		maxTime = 1f;
+		if (type == 0)
+		{
+			maxTime = 0.45f;
+		}
 		if (type == 1)
 		{
 			maxTime = 0.3f;

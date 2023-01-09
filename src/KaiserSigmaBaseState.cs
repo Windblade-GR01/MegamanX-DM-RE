@@ -18,6 +18,10 @@ public class KaiserSigmaBaseState : CharState
 	{
 		base.update();
 		character.stopMoving();
+		if (!(this is KaiserSigmaHoverState) && !(this is KaiserSigmaFallState) && character.kaiserHoverCooldown == 0f)
+		{
+			Helpers.decrementTime(ref character.kaiserHoverTime);
+		}
 		Helpers.decrementTime(ref character.kaiserMissileShootTime);
 		Helpers.decrementTime(ref character.kaiserLeftMineShootTime);
 		Helpers.decrementTime(ref character.kaiserRightMineShootTime);
@@ -78,17 +82,29 @@ public class KaiserSigmaBaseState : CharState
 	{
 		bool weaponL = base.player.input.isPressed("weaponleft", base.player);
 		bool weaponR = base.player.input.isPressed("weaponright", base.player);
-		if (base.player.input.isPressed("special1", base.player))
+		if (base.player.input.isPressed("special1", base.player) && character.isKaiserSigmaGrounded())
 		{
 			if (character.kaiserMissileShootTime == 0f)
 			{
-				character.kaiserMissileShootTime = 1f;
+				character.kaiserMissileShootTime = 2f;
 				Point posL = character.getFirstPOIOrDefault("missileL");
 				Point posR = character.getFirstPOIOrDefault("missileR");
-				new KaiserSigmaMissileProj(new KaiserMissileWeapon(), posL, base.player, base.player.getNextActorNetId(), rpc: true);
-				new KaiserSigmaMissileProj(new KaiserMissileWeapon(), posL.addxy(-8 * character.xDir, 0f), base.player, base.player.getNextActorNetId(), rpc: true);
-				new KaiserSigmaMissileProj(new KaiserMissileWeapon(), posR, base.player, base.player.getNextActorNetId(), rpc: true);
-				new KaiserSigmaMissileProj(new KaiserMissileWeapon(), posR.addxy(8 * character.xDir, 0f), base.player, base.player.getNextActorNetId(), rpc: true);
+				Global.level.delayedActions.Add(new DelayedAction(delegate
+				{
+					new KaiserSigmaMissileProj(new KaiserMissileWeapon(), posL.addxy(-8 * character.xDir, 0f), base.player, base.player.getNextActorNetId(), rpc: true);
+				}, 0f));
+				Global.level.delayedActions.Add(new DelayedAction(delegate
+				{
+					new KaiserSigmaMissileProj(new KaiserMissileWeapon(), posL, base.player, base.player.getNextActorNetId(), rpc: true);
+				}, 0.15f));
+				Global.level.delayedActions.Add(new DelayedAction(delegate
+				{
+					new KaiserSigmaMissileProj(new KaiserMissileWeapon(), posR, base.player, base.player.getNextActorNetId(), rpc: true);
+				}, 0.3f));
+				Global.level.delayedActions.Add(new DelayedAction(delegate
+				{
+					new KaiserSigmaMissileProj(new KaiserMissileWeapon(), posR.addxy(8 * character.xDir, 0f), base.player, base.player.getNextActorNetId(), rpc: true);
+				}, 0.45f));
 			}
 		}
 		else
@@ -102,15 +118,29 @@ public class KaiserSigmaBaseState : CharState
 				if (character.kaiserRightMineShootTime == 0f)
 				{
 					character.kaiserRightMineShootTime = 1f;
-					new KaiserSigmaMineProj(new KaiserMineWeapon(), character.getFirstPOIOrDefault("mineR1"), character.xDir, 0, base.player, base.player.getNextActorNetId(), rpc: true);
-					new KaiserSigmaMineProj(new KaiserMineWeapon(), character.getFirstPOIOrDefault("mineR2"), character.xDir, 1, base.player, base.player.getNextActorNetId(), rpc: true);
+					if (character.rightMineMod % 2 == 0)
+					{
+						new KaiserSigmaMineProj(new KaiserMineWeapon(), character.getFirstPOIOrDefault("mineR1"), character.xDir, 0, base.player, base.player.getNextActorNetId(), rpc: true);
+					}
+					else
+					{
+						new KaiserSigmaMineProj(new KaiserMineWeapon(), character.getFirstPOIOrDefault("mineR2"), character.xDir, 1, base.player, base.player.getNextActorNetId(), rpc: true);
+					}
+					character.rightMineMod++;
 				}
 			}
 			else if (((weaponR && character.xDir == -1) || (weaponL && character.xDir == 1)) && character.kaiserRightMineShootTime == 0f)
 			{
 				character.kaiserRightMineShootTime = 1f;
-				new KaiserSigmaMineProj(new KaiserMineWeapon(), character.getFirstPOIOrDefault("mineL1"), -character.xDir, 0, base.player, base.player.getNextActorNetId(), rpc: true);
-				new KaiserSigmaMineProj(new KaiserMineWeapon(), character.getFirstPOIOrDefault("mineL2"), -character.xDir, 1, base.player, base.player.getNextActorNetId(), rpc: true);
+				if (character.leftMineMod % 2 == 0)
+				{
+					new KaiserSigmaMineProj(new KaiserMineWeapon(), character.getFirstPOIOrDefault("mineL1"), -character.xDir, 0, base.player, base.player.getNextActorNetId(), rpc: true);
+				}
+				else
+				{
+					new KaiserSigmaMineProj(new KaiserMineWeapon(), character.getFirstPOIOrDefault("mineL2"), -character.xDir, 1, base.player, base.player.getNextActorNetId(), rpc: true);
+				}
+				character.leftMineMod++;
 			}
 		}
 	}

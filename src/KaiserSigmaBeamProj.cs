@@ -14,9 +14,9 @@ public class KaiserSigmaBeamProj : Projectile
 	private const float maxBeamTime = 2f;
 
 	public KaiserSigmaBeamProj(Weapon weapon, Point pos, int xDir, bool isUp, Player player, ushort netProjId, bool rpc = false)
-		: base(weapon, pos, 1, 0f, 1f, player, "empty", 26, 0.15f, netProjId, player.ownedByLocalPlayer)
+		: base(weapon, pos, 1, 0f, 1f, player, "empty", 0, 0.15f, netProjId, player.ownedByLocalPlayer)
 	{
-		projId = 388;
+		projId = 389;
 		setIndestructableProperties();
 		if (ownedByLocalPlayer)
 		{

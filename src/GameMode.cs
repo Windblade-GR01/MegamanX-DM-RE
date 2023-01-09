@@ -564,7 +564,7 @@ public class GameMode
 		bool stalemate = false;
 		if (remainingTime <= 0f)
 		{
-			if (this is CTF && ((level.redFlag.pickedUpOnce && redPoints >= bluePoints - 1) || (level.blueFlag.pickedUpOnce && bluePoints >= redPoints - 1)))
+			if (this is CTF && ((level.redFlag.pickedUpOnce && (redPoints == bluePoints || redPoints == bluePoints - 1)) || (level.blueFlag.pickedUpOnce && (bluePoints == redPoints || bluePoints == redPoints - 1))))
 			{
 				return;
 			}

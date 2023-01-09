@@ -360,6 +360,7 @@ public enum ProjIds
 	VoltCCharge,
 	VoltCBarrier,
 	VoltCSparkle,
+	VoltCStomp,
 	CrushCProj,
 	CrushCArmProj,
 	CrushCGrab,

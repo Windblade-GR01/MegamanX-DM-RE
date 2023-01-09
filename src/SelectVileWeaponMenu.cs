@@ -79,11 +79,6 @@ public class SelectVileWeaponMenu : IMainMenu
 			new VileLaser(VileLaserType.RisingSpecter),
 			new VileLaser(VileLaserType.NecroBurst),
 			new VileLaser(VileLaserType.StraightNightmare)
-		}),
-		Tuple.Create("Ride Armor", new List<Weapon>
-		{
-			new MechMenuWeapon(VileMechMenuType.None),
-			new MechMenuWeapon(VileMechMenuType.All)
 		})
 	};
 
@@ -103,7 +98,6 @@ public class SelectVileWeaponMenu : IMainMenu
 		cursors.Add(new WeaponCursor(vileWeaponCategories[6].Item2.FindIndex((Weapon w) => w.type == Options.main.vileLoadout.cutter)));
 		cursors.Add(new WeaponCursor(vileWeaponCategories[7].Item2.FindIndex((Weapon w) => w.type == Options.main.vileLoadout.flamethrower)));
 		cursors.Add(new WeaponCursor(vileWeaponCategories[8].Item2.FindIndex((Weapon w) => w.type == Options.main.vileLoadout.laser)));
-		cursors.Add(new WeaponCursor(vileWeaponCategories[9].Item2.FindIndex((Weapon w) => w.type == Options.main.vileLoadout.rideArmor)));
 	}
 
 	public void update()
@@ -122,7 +116,7 @@ public class SelectVileWeaponMenu : IMainMenu
 		bool backPressed = Global.input.isPressedMenu("menuback");
 		if (Global.input.isPressedMenu("menuselectprimary") || (backPressed && !inGame))
 		{
-			if (getWeightSum() > 32)
+			if (getWeightSum() > 16)
 			{
 				error = "Cannot exceed maximum loadout weight.";
 				return;
@@ -132,7 +126,7 @@ public class SelectVileWeaponMenu : IMainMenu
 				error = "Must equip either a Vulcan or Cannon.";
 				return;
 			}
-			int[] oldArray = new int[10]
+			int[] oldArray = new int[9]
 			{
 				Options.main.vileLoadout.cannon,
 				Options.main.vileLoadout.vulcan,
@@ -142,8 +136,7 @@ public class SelectVileWeaponMenu : IMainMenu
 				Options.main.vileLoadout.ball,
 				Options.main.vileLoadout.cutter,
 				Options.main.vileLoadout.flamethrower,
-				Options.main.vileLoadout.laser,
-				Options.main.vileLoadout.rideArmor
+				Options.main.vileLoadout.laser
 			};
 			Options.main.vileLoadout.cannon = vileWeaponCategories[0].Item2[cursors[0].index].type;
 			Options.main.vileLoadout.vulcan = vileWeaponCategories[1].Item2[cursors[1].index].type;
@@ -154,8 +147,7 @@ public class SelectVileWeaponMenu : IMainMenu
 			Options.main.vileLoadout.cutter = vileWeaponCategories[6].Item2[cursors[6].index].type;
 			Options.main.vileLoadout.flamethrower = vileWeaponCategories[7].Item2[cursors[7].index].type;
 			Options.main.vileLoadout.laser = vileWeaponCategories[8].Item2[cursors[8].index].type;
-			Options.main.vileLoadout.rideArmor = vileWeaponCategories[9].Item2[cursors[9].index].type;
-			int[] newArray = new int[10]
+			int[] newArray = new int[9]
 			{
 				Options.main.vileLoadout.cannon,
 				Options.main.vileLoadout.vulcan,
@@ -165,8 +157,7 @@ public class SelectVileWeaponMenu : IMainMenu
 				Options.main.vileLoadout.ball,
 				Options.main.vileLoadout.cutter,
 				Options.main.vileLoadout.flamethrower,
-				Options.main.vileLoadout.laser,
-				Options.main.vileLoadout.rideArmor
+				Options.main.vileLoadout.laser
 			};
 			if (!oldArray.SequenceEqual(newArray))
 			{
@@ -221,12 +212,12 @@ public class SelectVileWeaponMenu : IMainMenu
 		}
 		Helpers.drawTextStd(TCat.Title, "Vile Loadout", 149f, 8f, Alignment.Center, outline: true, 48u);
 		Helpers.drawTextStd("Weight: ", 114f, 26f, Alignment.Left, outline: true, 24u);
-		Helpers.drawTextStd(getWeightSum() + "/" + 32, 159f, 26f, Alignment.Left, outline: true, 24u, (getWeightSum() > 32) ? Color.Red : Color.White);
+		Helpers.drawTextStd(getWeightSum() + "/" + 16, 159f, 26f, Alignment.Left, outline: true, 24u, (getWeightSum() > 16) ? Color.Red : Color.White);
 		Color outlineColor = (inGame ? Color.White : Helpers.LoadoutBorderColor);
 		float botOffY = ((!inGame) ? (-2) : 0);
-		int startY = 45;
+		int startY = 48;
 		int startX = 20;
-		int wepH = 13;
+		int wepH = 14;
 		float wepPosX = 120f;
 		float wepTextX = 132f;
 		Global.sprites["cursor"].drawToHUD(0, startX, startY + selCursorIndex * wepH - 2);

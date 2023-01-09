@@ -110,20 +110,23 @@ public class WolfSigmaHand : Actor, IDamagable
 		{
 			return;
 		}
-		if (pos.distanceTo(owner.character.getCenterPos()) > 298f)
+		if (owner.character != null)
 		{
-			offScreenTime += Global.spf;
-			if (offScreenTime > maxOffscreenTime)
+			if (pos.distanceTo(owner.character.getCenterPos()) > 298f)
 			{
-				offScreenTime = maxOffscreenTime;
+				offScreenTime += Global.spf;
+				if (offScreenTime > maxOffscreenTime)
+				{
+					offScreenTime = maxOffscreenTime;
+				}
 			}
-		}
-		else if (offScreenTime < maxOffscreenTime)
-		{
-			offScreenTime -= Global.spf * 2.5f;
-			if (offScreenTime < 0f)
+			else if (offScreenTime < maxOffscreenTime)
 			{
-				offScreenTime = 0f;
+				offScreenTime -= Global.spf * 2.5f;
+				if (offScreenTime < 0f)
+				{
+					offScreenTime = 0f;
+				}
 			}
 		}
 		if (lungeTime > 0f)

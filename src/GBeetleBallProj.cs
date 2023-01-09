@@ -15,7 +15,7 @@ public class GBeetleBallProj : Projectile
 	public GBeetleBallProj(Weapon weapon, Point pos, int xDir, bool isSecond, Player player, ushort netProjId, bool sendRpc = false)
 		: base(weapon, pos, xDir, 200f, 2f, player, "gbeetle_proj1", 0, 0.5f, netProjId, player.ownedByLocalPlayer)
 	{
-		projId = 369;
+		projId = 370;
 		maxTime = 3f;
 		destroyOnHit = false;
 		this.isSecond = isSecond;

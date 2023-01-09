@@ -156,6 +156,11 @@ public class Projectile : Actor
 		}
 	}
 
+	public override void postUpdate()
+	{
+		base.postUpdate();
+	}
+
 	public override List<ShaderWrapper> getShaders()
 	{
 		List<ShaderWrapper> shaders = new List<ShaderWrapper>();
@@ -388,7 +393,7 @@ public class Projectile : Actor
 
 	public override void onCollision(CollideData other)
 	{
-		if (weapon == null || destroyed)
+		if (weapon == null)
 		{
 			return;
 		}
@@ -434,7 +439,7 @@ public class Projectile : Actor
 				}
 				return;
 			}
-			if (shouldVortexSuck && otherProj is GenericMeleeProj otherGmp2 && otherProj.projId == 382 && damager.owner.alliance != otherProj.damager.owner.alliance && otherGmp2.owningActor is DrDoppler drDoppler)
+			if (shouldVortexSuck && otherProj is GenericMeleeProj otherGmp2 && otherProj.projId == 383 && damager.owner.alliance != otherProj.damager.owner.alliance && otherGmp2.owningActor is DrDoppler drDoppler)
 			{
 				destroySelfNoEffect();
 				if (drDoppler.ownedByLocalPlayer)
@@ -597,10 +602,10 @@ public class Projectile : Actor
 				}
 				onHitDamagable(damagable);
 			}
-			if (projId == 379 && ownedByLocalPlayer && damagable is Character damagableChr && damagableChr.player.alliance == damager.owner.alliance)
+			if (projId == 380 && ownedByLocalPlayer && damagable is Character damagableChr && damagableChr.player.alliance == damager.owner.alliance)
 			{
 				playSound("drDopplerVaccine", forcePlay: false, sendRpc: true);
-				damagableChr.addVaccineTime(1.5f);
+				damagableChr.addVaccineTime(2f);
 				RPC.actorToggle.sendRpc(damagableChr.netId, RPCActorToggleType.AddVaccineTime);
 				destroySelf();
 			}

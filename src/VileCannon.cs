@@ -41,7 +41,7 @@ public class VileCannon : Weapon
 			killFeedIndex = 90;
 			weaponSlotIndex = 61;
 			description = new string[2] { "The most powerful cannon around,", "it consumes a lot of energy." };
-			vileWeight = 4;
+			vileWeight = 3;
 			break;
 		}
 		if (vileCannonType == VileCannonType.LongshotGizmo)
@@ -54,7 +54,7 @@ public class VileCannon : Weapon
 			killFeedIndex = 91;
 			weaponSlotIndex = 62;
 			description = new string[2] { "This cannon fires 5 shots at once,", "but leaves you open to attack." };
-			vileWeight = 6;
+			vileWeight = 4;
 		}
 	}
 

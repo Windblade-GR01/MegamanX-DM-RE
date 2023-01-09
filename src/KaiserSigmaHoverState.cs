@@ -15,13 +15,22 @@ public class KaiserSigmaHoverState : KaiserSigmaBaseState
 	public override void update()
 	{
 		base.update();
-		if (base.player.input.isPressed("jump", base.player) || stateTime > 2f)
+		if (base.player.input.isPressed("jump", base.player) || character.kaiserHoverTime > character.kaiserMaxHoverTime)
 		{
 			character.changeState(new KaiserSigmaFallState(), forceChange: true);
 			return;
 		}
 		Point moveAmount = base.player.input.getInputDir(base.player).times(75f);
 		moveAmount.y *= 0.5f;
+		character.kaiserHoverTime += Global.spf * 0.5f;
+		if (moveAmount.y != 0f)
+		{
+			character.kaiserHoverTime += Global.spf * 1.5f;
+		}
+		if (character.kaiserHoverTime > character.kaiserMaxHoverTime)
+		{
+			moveAmount.y = 0f;
+		}
 		exhaustMoveDir = 0;
 		if (moveAmount.isZero())
 		{
@@ -45,6 +54,6 @@ public class KaiserSigmaHoverState : KaiserSigmaBaseState
 	public override void onExit(CharState newState)
 	{
 		base.onExit(newState);
-		character.kaiserHoverCooldown = 1f;
+		character.kaiserHoverCooldown = 0.75f;
 	}
 }

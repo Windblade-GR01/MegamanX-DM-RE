@@ -32,7 +32,7 @@ public class CrushCGrabState : MaverickState
 				if (hurtTime == 0f)
 				{
 					hurtTime = 0.16666f;
-					(maverick as CrushCrawfish).meleeWeapon.applyDamage(victim, weakness: false, maverick, 361);
+					(maverick as CrushCrawfish).meleeWeapon.applyDamage(victim, weakness: false, maverick, 362);
 				}
 			}
 		}

@@ -10,7 +10,7 @@ public class PeaceOutRollerProj : Projectile
 		: base(weapon, pos, xDir, 75f, 3f, player, "ball_por_proj", 1, 0.5f, netProjId, player.ownedByLocalPlayer)
 	{
 		projId = 173;
-		maxTime = 1f;
+		maxTime = 0.5f;
 		if (type == 1)
 		{
 			maxTime = 0.4f;

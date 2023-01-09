@@ -52,7 +52,7 @@ public class TSeahorseAcid2Proj : Projectile
 		}
 		acidSplashEffect(other, ProjIds.TSeahorseAcid2);
 		bounces++;
-		if (bounces > 4)
+		if (bounces > 3)
 		{
 			destroySelf();
 			return;

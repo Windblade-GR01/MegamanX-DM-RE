@@ -19,6 +19,7 @@ public class DrDoppler : Maverick
 		stateCooldowns.Add(typeof(DrDopplerDashStartState), new MaverickStateCooldown(isGlobal: false, startOnEnter: false, 1.5f));
 		weapon = getWeapon();
 		canClimbWall = true;
+		canClimb = true;
 		weakWeaponId = WeaponIds.AcidBurst;
 		weakMaverickWeaponId = WeaponIds.ToxicSeahorse;
 		netActorCreateId = NetActorCreateId.DrDoppler;
@@ -44,7 +45,7 @@ public class DrDoppler : Maverick
 		{
 			return;
 		}
-		if (base.input.isPressed("up", player) || base.input.isPressed("down", player))
+		if ((base.input.isPressed("up", player) || base.input.isPressed("down", player)) && !(state is StingCClimb) && grounded)
 		{
 			ballType++;
 			if (ballType == 2)
@@ -139,6 +140,11 @@ public class DrDoppler : Maverick
 			addHealth(damage, fillSubtank: true);
 			playSound("heal", forcePlay: false, sendRpc: true);
 			addDamageText(0f - damage);
+			ammo -= damage;
+			if (ammo < 0f)
+			{
+				ammo = 0f;
+			}
 			RPC.addDamageText.sendRpc(attacker.id, netId, 0f - damage);
 		}
 	}

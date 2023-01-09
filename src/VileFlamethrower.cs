@@ -33,7 +33,7 @@ public class VileFlamethrower : Weapon
 			projId = 190;
 			description = new string[2] { "Shoot jets of flame from your leg.", "Strong, but not energy efficient." };
 			killFeedIndex = 117;
-			vileWeight = 4;
+			vileWeight = 2;
 			break;
 		case VileFlamethrowerType.SeaDragonRage:
 			displayName = "Sea Dragon's Rage";
@@ -43,7 +43,7 @@ public class VileFlamethrower : Weapon
 			projId = 191;
 			description = new string[2] { "This powerful flamethrower can freeze", "enemies and even be used underwater." };
 			killFeedIndex = 119;
-			vileWeight = 8;
+			vileWeight = 4;
 			break;
 		case VileFlamethrowerType.DragonsWrath:
 			displayName = "Dragon's Wrath";
@@ -53,7 +53,7 @@ public class VileFlamethrower : Weapon
 			description = new string[2] { "A long arching flamethrower,", "useful against faraway enemies." };
 			killFeedIndex = 118;
 			projId = 192;
-			vileWeight = 6;
+			vileWeight = 3;
 			break;
 		}
 	}

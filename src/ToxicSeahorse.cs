@@ -12,7 +12,7 @@ public class ToxicSeahorse : Maverick
 	public ToxicSeahorse(Player player, Point pos, Point destPos, int xDir, ushort? netId, bool ownedByLocalPlayer, bool sendRpc = false)
 		: base(player, pos, destPos, xDir, netId, ownedByLocalPlayer)
 	{
-		stateCooldowns.Add(typeof(MShoot), new MaverickStateCooldown(isGlobal: true, startOnEnter: true, 0.75f));
+		stateCooldowns.Add(typeof(MShoot), new MaverickStateCooldown(isGlobal: true, startOnEnter: true, 1f));
 		stateCooldowns.Add(typeof(TSeahorseShoot2State), new MaverickStateCooldown(isGlobal: true, startOnEnter: true, 2f));
 		stateCooldowns.Add(typeof(TSeahorseTeleportState), new MaverickStateCooldown(isGlobal: false, startOnEnter: true, 0.75f));
 		weapon = getWeapon();
@@ -38,7 +38,7 @@ public class ToxicSeahorse : Maverick
 		}
 		else
 		{
-			drainAmmo(2f);
+			drainAmmo(3f);
 		}
 		if (aiBehavior == MaverickAIBehavior.Control && (state is MIdle || state is MRun))
 		{
@@ -92,10 +92,7 @@ public class ToxicSeahorse : Maverick
 		{
 			return new GenericMeleeProj(weapon, centerPoint, ProjIds.TSeahorseEmerge, player, 4f, 26, 0.5f);
 		}
-		if (sprite.name.Contains("teleport"))
-		{
-			return new GenericMeleeProj(weapon, centerPoint, ProjIds.TSeahorsePuddle, player, 0f, 0, 1f, this);
-		}
+		sprite.name.Contains("teleport");
 		return null;
 	}
 }
