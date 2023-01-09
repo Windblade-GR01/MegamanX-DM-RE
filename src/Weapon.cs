@@ -60,6 +60,8 @@ public class Weapon
 
 	public int spriteIndex => index;
 
+	public float sharedCooldown;
+
 	public Weapon()
 	{
 		ammo = 32f;
@@ -300,6 +302,8 @@ public class Weapon
 		}
 		Helpers.decrementTime(ref shootTime);
 		Helpers.decrementTime(ref altShootTime);
+		Helpers.decrementTime(ref sharedCooldown);
+
 		if (timeSinceLastShoot.HasValue)
 		{
 			timeSinceLastShoot += Global.spf;

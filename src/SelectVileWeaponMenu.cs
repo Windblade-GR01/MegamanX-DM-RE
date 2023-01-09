@@ -136,11 +136,11 @@ public class SelectVileWeaponMenu : IMainMenu
 				error = "Cannot exceed maximum loadout weight.";
 				return;
 			}
-			if (vileWeaponCategories[0].Item2[cursors[0].index].type == -1 && vileWeaponCategories[1].Item2[cursors[1].index].type == -1)
+			/*if (vileWeaponCategories[0].Item2[cursors[0].index].type == -1 && vileWeaponCategories[1].Item2[cursors[1].index].type == -1)
 			{
 				error = "Must equip either a Vulcan or Cannon.";
 				return;
-			}
+			}*/
 			int[] oldArray = new int[]
 			{
 				Options.main.vileLoadout.cannon,
@@ -236,9 +236,9 @@ public class SelectVileWeaponMenu : IMainMenu
 		Helpers.drawTextStd(getWeightSum() + "/" + 16, 159f, 26f, Alignment.Left, outline: true, 24u, (getWeightSum() > 16) ? Color.Red : Color.White);
 		Color outlineColor = (inGame ? Color.White : Helpers.LoadoutBorderColor);
 		float botOffY = ((!inGame) ? (-2) : 0);
-		int startY = 48;
+		int startY = 46;
 		int startX = 20;
-		int wepH = 14;
+		int wepH = 12;
 		float wepPosX = 120f;
 		float wepTextX = 132f;
 		Global.sprites["cursor"].drawToHUD(0, startX, startY + selCursorIndex * wepH - 2);

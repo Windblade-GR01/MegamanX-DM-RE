@@ -20,7 +20,7 @@ public class VileCore : Weapon {
 				"Spawns with a ride armor but in exchange,",
 				"the rides and vile has less HP.",
 			};
-			vileWeight = 8;
+			vileWeight = 3;
 		}
 	}
 }
@@ -63,7 +63,7 @@ public class VileRideCore : Weapon {
 				"Co-created with Blast Hornet. This combat ride armor",
 				"has an impressive amount of power and resistance."
 			};
-			vileWeight = 20;
+			vileWeight = 7;
 		}
 	}
 }

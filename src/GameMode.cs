@@ -1841,6 +1841,7 @@ public class GameMode
 		{
 			drawRideArmorIcons();
 		}
+		/*
 		if (mainPlayer.isVile && mainPlayer.character != null && mainPlayer.character.rideArmor != null && mainPlayer.character.rideArmor == mainPlayer.character.vileStartRideArmor && mainPlayer.character.rideArmor.raNum == 2 && mainPlayer.loadout.vileLoadout.napalm > -1)
 		{
 			int x2 = 10;
@@ -1848,6 +1849,7 @@ public class GameMode
 			Global.sprites["hud_hawk_bombs"].drawToHUD(mainPlayer.loadout.vileLoadout.napalm, x2, y2, (mainPlayer.vileNapalmWeapon.shootTime == 0f) ? 1f : 0.5f);
 			Helpers.drawTextStd(TCat.HUD, "x" + mainPlayer.character.rideArmor.hawkBombCount, x2 + 10, y2 - 2, Alignment.Left, outline: true, 24u, Color.White);
 		}
+		*/
 		if (level.mainPlayer.character?.rideArmor != null || level.mainPlayer.character?.rideChaser != null)
 		{
 			return;
@@ -1995,6 +1997,13 @@ public class GameMode
 				drawWeaponInactiveState(x, y, false);
 			} else if (weapon.shootTime > 0 && weapon.rateOfFire > 0.175) {
 				drawWeaponInactiveState(x, y, true);
+			} else if (weapon.sharedCooldown > 0) {
+				DrawWrappers.DrawRectWH(
+					x - 6f, y - 6f,
+					12f, 12f, filled: false,
+					new Color(200, 200, 200), 1,
+					1000000L, isWorldPos: false
+				);
 			}
 		}
 		if (weapon is NovaStrike && weapon.shootTime <= 0) {

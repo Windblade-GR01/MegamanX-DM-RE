@@ -8052,7 +8052,7 @@ public partial class Character : Actor, IDamagable
 				}
 				else if (charState is Jump || charState is Fall || charState is VileHover)
 				{
-					if (!player.input.isHeld("down", player) || player.isPilotVile())
+					if (!player.input.isHeld("down", player))
 					{
 						if (player.vileBallWeapon.type > -1)
 						{
