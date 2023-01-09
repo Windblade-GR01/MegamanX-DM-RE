@@ -7,7 +7,7 @@ public class GrenadeExplosionProjCharged : Projectile
 	public int directHitXDir;
 
 	public GrenadeExplosionProjCharged(Weapon weapon, Point pos, int xDir, Player player, float angle, IDamagable directHit, int directHitXDir, ushort netProjId)
-		: base(weapon, pos, xDir, 0f, 4f, player, "axl_rocket_explosion", 13, 0.25f, netProjId, player.ownedByLocalPlayer)
+		: base(weapon, pos, xDir, 0f, 3f, player, "axl_rocket_explosion", 13, 0.25f, netProjId, player.ownedByLocalPlayer)
 	{
 		base.xDir = xDir;
 		base.angle = angle;
