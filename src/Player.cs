@@ -133,7 +133,15 @@ public class Player
 
 	public static int reviveSigmaScrapCost = 10;
 
-	public const int reviveXScrapCost = 7;
+	public int reviveXScrapCost {
+		get {
+			if (hasUltimateArmor() == true) {
+				return 5;
+			} else {
+				return 7;
+			}
+		}
+	}
 
 	public bool lastDeathCanRevive;
 
@@ -2502,7 +2510,7 @@ public class Player
 		if (!Global.level.isElimination()
 			&& armorFlag == 0 && character?.charState is Die
 			&& lastDeathCanRevive && isX && newCharNum == 0
-			&& (scrap >= 7 || (scrap >= 5 && hasUltimateArmor()))
+			&& (scrap >= reviveXScrapCost)
 		) {
 			return !lastDeathWasXHyper;
 		}
@@ -2648,11 +2656,7 @@ public class Player
 
 	public void reviveX()
 	{
-		if (!Global.level.isHyperMatch()) {
-			scrap -= 10;
-		} else {
-			scrap -= 5;
-		}
+		scrap -= reviveXScrapCost;
 		hyperXRespawn = true;
 		respawnTime = 0f;
 		character.changeState(new XReviveStart(), forceChange: true);
