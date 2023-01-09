@@ -39,7 +39,7 @@ public class VileCutter : Weapon
 			vileAmmoUsage = 8f;
 			description = new string[2] { "Fires cutters that grow as they fly", "and can pierce enemies." };
 			killFeedIndex = 115;
-			vileWeight = 4;
+			vileWeight = 3;
 			break;
 		case VileCutterType.MaroonedTomahawk:
 			displayName = "Marooned Tomahawk";
@@ -48,7 +48,7 @@ public class VileCutter : Weapon
 			vileAmmoUsage = 16f;
 			description = new string[2] { "This long-lasting weapon spins", "in place and goes through objects." };
 			killFeedIndex = 116;
-			vileWeight = 6;
+			vileWeight = 3;
 			break;
 		}
 	}

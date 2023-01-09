@@ -112,12 +112,33 @@ public class Maverick : Actor, IDamagable
 	{
 		get
 		{
-			if (aiBehavior == MaverickAIBehavior.Control && !isPuppeteerTooFar())
+			if (aiBehavior == MaverickAIBehavior.Control && !isPuppeteerTooFar() && maverickCanControl())
 			{
 				return player.input;
 			}
 			return _input;
 		}
+	}
+
+	public bool maverickCanControl()
+	{
+		if (this is StingChameleon sc && sc.isCloakTransition())
+		{
+			return false;
+		}
+		if (this is MorphMothCocoon mmc && (mmc.selfDestructTime > 0f || mmc.isBurned))
+		{
+			return false;
+		}
+		if (this is CrystalSnail cs && cs.sprite.name.EndsWith("shell_end"))
+		{
+			return false;
+		}
+		if (state != null && state.inTransition() && this is GravityBeetle)
+		{
+			return false;
+		}
+		return true;
 	}
 
 	public bool isPuppeteerTooFar()
@@ -1115,6 +1136,10 @@ public class Maverick : Actor, IDamagable
 			return false;
 		}
 		if (this is ToxicSeahorse ts && ts.sprite.name.Contains("teleport"))
+		{
+			return false;
+		}
+		if (sprite.name == "drdoppler_uncoat")
 		{
 			return false;
 		}

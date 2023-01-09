@@ -83,7 +83,7 @@ public class LadderClimb : CharState
 			if (base.player.input.isHeld("up", base.player))
 			{
 				float targetY = ladderTop - 1f;
-				if (Global.level.checkCollisionActor(character, 0f, targetY - character.pos.y) == null)
+				if (Global.level.checkCollisionActor(character, 0f, targetY - character.pos.y) == null && MathF.Abs(targetY - character.pos.y) < 20f)
 				{
 					character.changeState(new LadderEnd(targetY));
 				}

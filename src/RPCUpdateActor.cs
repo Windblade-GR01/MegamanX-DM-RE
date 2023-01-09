@@ -558,7 +558,7 @@ public class RPCUpdateActor : RPC
 		}
 		catch (IndexOutOfRangeException)
 		{
-			throw new Exception("Index out of bounds. Actor type: " + actor.GetType().ToString() + ", args len: " + arguments.Length + ", i: " + i);
+			throw new Exception($"Index out of bounds. Actor type: {actor.GetType().ToString()}, args len: {arguments.Length.ToString()}, i: {i.ToString()}, netId: {netId.ToString()}");
 		}
 
 		// HyperDM flags.

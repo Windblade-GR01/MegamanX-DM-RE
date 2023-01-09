@@ -152,11 +152,11 @@ public class CharState
 
 	public virtual bool canEnter(Character character)
 	{
-		if (character.charState is InRideArmor && !(this is Die) && !(this is Idle) && !(this is Jump) && !(this is Fall) && !(this is StrikeChainHooked) && !(this is ParasiteCarry) && !(this is VileMK2Grabbed) && !(this is NecroBurstAttack) && !(this is UPGrabbed) && !(this is WhirlpoolGrabbed) && !(this is DeadLiftGrabbed) && !Helpers.isOfClass(this, typeof(GenericGrabbedState)))
+		if (character.charState is InRideArmor && !(this is Die) && !(this is Idle) && !(this is Jump) && !(this is Fall) && !(this is StrikeChainHooked) && !(this is ParasiteCarry) && !(this is VileMK2Grabbed) && !(this is DarkHoldState) && !(this is NecroBurstAttack) && !(this is UPGrabbed) && !(this is WhirlpoolGrabbed) && !(this is DeadLiftGrabbed) && !Helpers.isOfClass(this, typeof(GenericGrabbedState)))
 		{
 			return false;
 		}
-		if (character.charState is DarkHoldState dhs && dhs.stunTime > 0f && !(this is Die))
+		if (character.charState is DarkHoldState dhs && dhs.stunTime > 0f && !(this is Die) && !(this is Hurt))
 		{
 			return false;
 		}
@@ -542,7 +542,7 @@ public class CharState
 				{
 					character.changeState(new SwordBlock());
 				}
-				else
+				else if (character.parryCooldown == 0f)
 				{
 					character.changeState(new KKnuckleParryStartState());
 				}

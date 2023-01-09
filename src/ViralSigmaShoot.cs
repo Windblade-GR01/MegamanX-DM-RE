@@ -29,7 +29,7 @@ public class ViralSigmaShoot : CharState
 			character.playSound("viralSigmaShoot", forcePlay: false, sendRpc: true);
 			proj = new ViralSigmaShootProj(mechaniloidWeapon, poi.Value, xDir, base.player, base.player.getNextActorNetId(), rpc: true);
 		}
-		if (base.player.input.isPressed("shoot", base.player) && proj != null && proj.time > 0.05f)
+		if (base.player.input.isPressed("shoot", base.player) && proj != null && proj.time > 0.05f && (mechaniloidWeapon.mechaniloidType == MechaniloidType.Bird || mechaniloidWeapon.mechaniloidType == MechaniloidType.Fish))
 		{
 			proj.destroySelf();
 		}

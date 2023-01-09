@@ -19,7 +19,7 @@ public class HyperAxlStart : CharState
 		{
 			for (int i = 0; i < 10; i++)
 			{
-				weapon.rechargeAmmo();
+				weapon.rechargeAmmo(0.1f);
 			}
 		}
 		if (character.loopCount > 8)

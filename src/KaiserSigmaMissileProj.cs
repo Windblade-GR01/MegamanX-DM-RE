@@ -15,7 +15,7 @@ public class KaiserSigmaMissileProj : Projectile
 	public KaiserSigmaMissileProj(Weapon weapon, Point pos, Player player, ushort netProjId, bool rpc = false)
 		: base(weapon, pos, 1, 0f, 2f, player, "sigma3_kaiser_missile", 26, 0f, netProjId, player.ownedByLocalPlayer)
 	{
-		projId = 386;
+		projId = 387;
 		maxTime = 2f;
 		fadeOnAutoDestroy = true;
 		reflectableByFlameBurner= true;

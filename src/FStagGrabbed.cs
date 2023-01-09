@@ -13,18 +13,16 @@ public class FStagGrabbed : GenericGrabbedState
 	public FStagGrabbed(FlameStag grabber)
 		: base(grabber, 4f, "_dash_grab")
 	{
+		customUpdate = true;
 	}
 
 	public override void update()
 	{
+		base.update();
 		string grabberSpriteName = grabber.sprite?.name ?? "";
 		if (grabberSpriteName.EndsWith("_dash_grab"))
 		{
-			if (!trySnapToGrabPoint(lerp: true))
-			{
-				character.changeToIdleOrFall();
-				return;
-			}
+			trySnapToGrabPoint(lerp: true);
 		}
 		else if (grabberSpriteName.EndsWith("_updash") || grabberSpriteName.EndsWith("_downdash"))
 		{

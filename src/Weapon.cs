@@ -269,7 +269,7 @@ public class Weapon
 		return 1f;
 	}
 
-	public virtual void rechargeAmmo()
+	public virtual void rechargeAmmo(float maxRechargeTime)
 	{
 		rechargeCooldown -= Global.spf;
 		if (rechargeCooldown < 0f)
@@ -281,7 +281,7 @@ public class Weapon
 			return;
 		}
 		rechargeTime += Global.spf;
-		if (rechargeTime > 0.1f)
+		if (rechargeTime > maxRechargeTime)
 		{
 			rechargeTime = 0f;
 			ammo += 1f;
@@ -425,5 +425,18 @@ public class Weapon
 	public virtual bool applyDamage(IDamagable victim, bool weakness, Actor actor, int projId, float? overrideDamage = null, int? overrideFlinch = null, bool sendRpc = true)
 	{
 		return damager?.applyDamage(victim, weakness, this, actor, projId, overrideDamage, overrideFlinch, sendRpc) ?? false;
+	}
+
+	public bool isCmWeapon()
+	{
+		if (type > 0)
+		{
+			if (!(this is AxlBullet))
+			{
+				return this is DoubleBullet;
+			}
+			return true;
+		}
+		return false;
 	}
 }

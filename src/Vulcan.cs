@@ -43,7 +43,7 @@ public class Vulcan : Weapon
 			killFeedIndex = 88;
 			weaponSlotIndex = 59;
 			description = new string[2] { "This vulcan has range of 8 metres and good speed,", "but cannot fire rapidly." };
-			vileWeight = 4;
+			vileWeight = 2;
 			break;
 		case VulcanType.BuckshotDance:
 			rateOfFire = 0.1f;
@@ -55,7 +55,7 @@ public class Vulcan : Weapon
 			killFeedIndex = 89;
 			weaponSlotIndex = 60;
 			description = new string[2] { "The scattering power of this vulcan", "results in less than perfect aiming." };
-			vileWeight = 8;
+			vileWeight = 4;
 			break;
 		}
 	}

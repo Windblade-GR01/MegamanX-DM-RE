@@ -58,12 +58,13 @@ public class Damager
 		{ 273, 1f },
 		{ 327, 1f },
 		{ 295, 1f },
+		{ 390, 1f },
 		{ 389, 1f },
-		{ 388, 1f },
 		{ 85, 1f },
 		{ 199, 1f },
-		{ 365, 1f },
-		{ 366, 1f }
+		{ 366, 1f },
+		{ 367, 1f },
+		{ 351, 1f }
 	};
 
 	public Damager(Player owner, float damage, int flinch, float hitCooldown, float knockback = 0f)
@@ -277,12 +278,6 @@ public class Damager
 			case 342:
 				damagerMessage = onAcidDamage(damagable, owner, 2f);
 				break;
-			case 343:
-				damagerMessage = onAcidDamage(damagable, owner, 1f);
-				break;
-			case 344:
-				damagerMessage = onAcidDamage(damagable, owner, 2f);
-				break;
 			case 52:
 				damagerMessage = onParasiticBombDamage(damagable, owner);
 				break;
@@ -424,7 +419,7 @@ public class Damager
 			}
 
 			bool isStompWeapon = (weaponKillFeedIndex == 19 || weaponKillFeedIndex == 58 || weaponKillFeedIndex == 51 || weaponKillFeedIndex == 59 || weaponKillFeedIndex == 60) && projId != 161;
-			if (projId == 266 || projId == 133 || projId == 246 || projId == 301 || projId == 373 || projId == 349 || projId == 389 || projId == 340)
+			if (projId == 266 || projId == 133 || projId == 246 || projId == 301 || projId == 374 || projId == 349 || projId == 390 || projId == 340)
 			{
 				isStompWeapon = true;
 			}
@@ -513,10 +508,10 @@ public class Damager
 			case 308:
 				character.addBurnTime(owner, FlameStag.getUppercutWeapon(null), 2f);
 				break;
-			case 380:
+			case 381:
 				character.addBurnTime(owner, new Weapon(WeaponIds.DrDopplerGeneric, 156), 1f);
 				break;
-			case 385:
+			case 386:
 				character.addBurnTime(owner, new Sigma3FireWeapon(), 0.5f);
 				break;
 			}
@@ -606,7 +601,7 @@ public class Damager
 					character.addOilTime(owner, 8f);
 					character.playSound("flamemOil");
 					break;
-				case 396:
+				case 397:
 					character.addDarkHoldTime(owner, 4f);
 					break;
 				case 323:
@@ -850,7 +845,7 @@ public class Damager
 			parryState.counterAttack(owner, damagingActor, Math.Max(finalDamage * 2f, 4f));
 			return true;
 		}
-		if (finalDamage > 0f && character != null && character.ownedByLocalPlayer && character.charState is KKnuckleParryStartState parryState2 && parryState2.canParry() && !isDot(projId))
+		if (finalDamage > 0f && character != null && character.ownedByLocalPlayer && character.charState is KKnuckleParryStartState parryState2 && parryState2.canParry(damagingActor) && !isDot(projId))
 		{
 			parryState2.counterAttack(owner, damagingActor, 4f);
 			return true;
@@ -861,7 +856,7 @@ public class Damager
 
 	private static bool getIsMiniFlinch(int projId)
 	{
-		if (projId != 20 && projId != 56 && projId != 57 && projId != 55 && projId != 173 && projId != 206 && projId != 207 && projId != 220 && projId != 221 && projId != 222 && projId != 223 && projId != 274 && projId != 351 && projId != 378)
+		if (projId != 20 && projId != 56 && projId != 57 && projId != 55 && projId != 173 && projId != 206 && projId != 207 && projId != 220 && projId != 221 && projId != 222 && projId != 223 && projId != 274 && projId != 351 && projId != 379)
 		{
 			return projId == 199;
 		}
@@ -897,7 +892,7 @@ public class Damager
 		}
 		if (projId != 51)
 		{
-			return projId == 391;
+			return projId == 392;
 		}
 		return false;
 	}
@@ -1015,7 +1010,7 @@ public class Damager
 
 	public static bool unassistable(int? projId)
 	{
-		if (projId != 391 && projId != 18 && projId != 222 && projId != 223 && projId != 228 && projId != 229 && projId != 230 && projId != 23 && projId != 181 && projId != 180 && projId != 73 && projId != 74 && projId != 66 && projId != 34 && projId != 150 && projId != 55)
+		if (projId != 392 && projId != 18 && projId != 222 && projId != 223 && projId != 228 && projId != 229 && projId != 230 && projId != 23 && projId != 181 && projId != 180 && projId != 73 && projId != 74 && projId != 66 && projId != 34 && projId != 150 && projId != 55)
 		{
 			return projId == 57;
 		}

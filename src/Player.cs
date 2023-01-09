@@ -731,21 +731,6 @@ public class Player
 					return false;
 				}
 			}
-			if (isSigma && currentMaverick != null)
-			{
-				if (currentMaverick is StingChameleon sc && sc.isCloakTransition())
-				{
-					return false;
-				}
-				if (currentMaverick is MorphMothCocoon mmc && (mmc.selfDestructTime > 0f || mmc.isBurned))
-				{
-					return false;
-				}
-				if (currentMaverick is CrystalSnail cs && cs.sprite.name.EndsWith("shell_end"))
-				{
-					return false;
-				}
-			}
 			if (isSigma && character != null && character.tagTeamSwapProgress > 0f)
 			{
 				return false;
@@ -948,12 +933,12 @@ public class Player
 		{
 			overrideLoadoutWeight = loadout.vileLoadout.getTotalWeight();
 		}
-		return overrideLoadoutWeight.Value + (frozenCastle ? 6 : 0) + (speedDevil ? 6 : 0);
+		return overrideLoadoutWeight.Value;
 	}
 
 	public int getVileWeightActive()
 	{
-		return vileCannonWeapon.vileWeight + vileVulcanWeapon.vileWeight + vileMissileWeapon.vileWeight + vileRocketPunchWeapon.vileWeight + vileNapalmWeapon.vileWeight + vileBallWeapon.vileWeight + vileCutterWeapon.vileWeight + vileFlamethrowerWeapon.vileWeight + vileLaserWeapon.vileWeight + (frozenCastle ? 6 : 0) + (speedDevil ? 6 : 0);
+		return vileCannonWeapon.vileWeight + vileVulcanWeapon.vileWeight + vileMissileWeapon.vileWeight + vileRocketPunchWeapon.vileWeight + vileNapalmWeapon.vileWeight + vileBallWeapon.vileWeight + vileCutterWeapon.vileWeight + vileFlamethrowerWeapon.vileWeight + vileLaserWeapon.vileWeight;
 	}
 
 	public void setSpectate(bool newSpectateValue)
@@ -2061,7 +2046,10 @@ public class Player
 		{
 			foreach (Weapon weapon in weapons)
 			{
-				weapon.ammo = weapon.maxAmmo;
+				if (!weapon.isCmWeapon())
+				{
+					weapon.ammo = weapon.maxAmmo;
+				}
 			}
 		}
 		character.changeSpriteFromName("idle", resetFrame: true);
@@ -2544,9 +2532,9 @@ public class Player
 			explodeDieEffect = null;
 		}
 		limboChar = null;
-		if (!weapons.Any((Weapon w) => w is MechMenuWeapon) && loadout.vileLoadout.rideArmor > -1)
+		if (!weapons.Any((Weapon w) => w is MechMenuWeapon))
 		{
-			weapons.Add(new MechMenuWeapon((VileMechMenuType)loadout.vileLoadout.rideArmor));
+			weapons.Add(new MechMenuWeapon(VileMechMenuType.All));
 		}
 		if (isPilotVile() && character.vileStartRideArmor != null) {
 			character.vileStartRideArmor.isPilotRide = false;
@@ -3537,6 +3525,15 @@ public class Player
 		if (character != null)
 		{
 			return character.sprite.name.StartsWith("sigma3_kaiser_virus");
+		}
+		return false;
+	}
+
+	public bool isKaiserNonViralSigma()
+	{
+		if (isKaiserSigma())
+		{
+			return !isKaiserViralSigma();
 		}
 		return false;
 	}

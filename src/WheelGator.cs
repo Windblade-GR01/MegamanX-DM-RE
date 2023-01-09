@@ -27,7 +27,7 @@ public class WheelGator : Maverick
 	public WheelGator(Player player, Point pos, Point destPos, int xDir, ushort? netId, bool ownedByLocalPlayer, bool sendRpc = false)
 		: base(player, pos, destPos, xDir, netId, ownedByLocalPlayer)
 	{
-		stateCooldowns.Add(typeof(WheelGShootState), new MaverickStateCooldown(isGlobal: false, startOnEnter: false, 1.5f));
+		stateCooldowns.Add(typeof(WheelGShootState), new MaverickStateCooldown(isGlobal: false, startOnEnter: false, 1.25f));
 		stateCooldowns.Add(typeof(WheelGSpinState), new MaverickStateCooldown(isGlobal: false, startOnEnter: false, 2f));
 		weapon = getWeapon();
 		upBiteWeapon = getUpBiteWeapon(player);

@@ -6,7 +6,7 @@ public class StormEEggProj : Projectile
 		: base(weapon, pos, xDir, 100f, 2f, player, "storme_proj_egg", 0, 0.5f, netProjId, player.ownedByLocalPlayer)
 	{
 		projId = 260;
-		maxTime = 0.75f;
+		maxTime = 0.675f;
 		useGravity = true;
 		vel.y = -100f;
 		base.collider.wallOnly = true;
@@ -32,7 +32,7 @@ public class StormEEggProj : Projectile
 	public override void onDestroy()
 	{
 		base.onDestroy();
-		if (ownedByLocalPlayer)
+		if (ownedByLocalPlayer && !(time > maxTime))
 		{
 			StormEBirdWeapon stormEBirdWeapon = new StormEBirdWeapon();
 			new StormEBirdProj(stormEBirdWeapon, pos, xDir, new Point(-1.25f * (float)xDir, -1f), new Point(xDir, 0.1f), base.owner, base.owner.getNextActorNetId(), rpc: true);

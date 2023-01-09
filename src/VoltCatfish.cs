@@ -159,4 +159,39 @@ public class VoltCatfish : Maverick
 			new TriadThunderProjCharged(weapon, pos, xDir, 2, player, player.getNextActorNetId(), rpc: true);
 		}, null);
 	}
+
+	public float getStompDamage()
+	{
+		float damage = 0f;
+		if (deltaPos.y > 150f * Global.spf)
+		{
+			damage = 2f;
+		}
+		if (deltaPos.y > 225f * Global.spf)
+		{
+			damage = 2f;
+		}
+		if (deltaPos.y > 300f * Global.spf)
+		{
+			damage = 3f;
+		}
+		return damage;
+	}
+
+	public override Projectile getProjFromHitbox(Collider hitbox, Point centerPoint)
+	{
+		if (sprite.name.Contains("fall") && getStompDamage() > 0f)
+		{
+			return new GenericMeleeProj(weapon, centerPoint, ProjIds.VoltCStomp, player, getStompDamage(), 26, 0.5f);
+		}
+		return null;
+	}
+
+	public override void updateProjFromHitbox(Projectile proj)
+	{
+		if (sprite.name.EndsWith("fall"))
+		{
+			proj.damager.damage = getStompDamage();
+		}
+	}
 }

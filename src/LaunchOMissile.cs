@@ -1,6 +1,6 @@
 namespace MMXOnline;
 
-public class LaunchOMissile : Projectile
+public class LaunchOMissile : Projectile, IDamagable
 {
 	public float smokeTime;
 
@@ -28,6 +28,7 @@ public class LaunchOMissile : Projectile
 	public override void update()
 	{
 		base.update();
+		updateProjectileCooldown();
 		if (MathF.Abs(vel.x) < 300f)
 		{
 			vel.x += Global.spf * 300f * (float)xDir;
@@ -37,6 +38,33 @@ public class LaunchOMissile : Projectile
 		{
 			smokeTime = 0f;
 			new Anim(pos, "torpedo_smoke", 1, null, destroyOnEnd: true);
+		}
+	}
+
+	public bool canBeDamaged(int damagerAlliance, int? damagerPlayerId, int? projId)
+	{
+		return base.owner.alliance != damagerAlliance;
+	}
+
+	public bool canBeHealed(int healerAlliance)
+	{
+		return false;
+	}
+
+	public void heal(Player healer, float healAmount, bool allowStacking = true, bool drawHealText = false)
+	{
+	}
+
+	public bool isInvincible(Player attacker, int? projId)
+	{
+		return false;
+	}
+
+	public void applyDamage(Player owner, int? weaponIndex, float damage, int? projId)
+	{
+		if (damage > 0f)
+		{
+			destroySelf();
 		}
 	}
 

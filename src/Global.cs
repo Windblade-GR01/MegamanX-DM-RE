@@ -21,11 +21,11 @@ public class Global
 {
 	public static int maxScrap = 999;
 	
-	public static int quickStartCharNum = 3;
+	public static int quickStartCharNum = 0;
 
-	public static int quickStartBotCharNum = 2;
+	public static int quickStartBotCharNum = 0;
 
-	public static bool _quickStart = true;
+	public static bool _quickStart = false;
 
 	public static string quickStartMap = "training";
 
@@ -81,7 +81,7 @@ public class Global
 
 	public static int quickStartOnlineHostCharNum = 4;
 
-	public static int quickStartOnlineClientCharNum = 1;
+	public static int quickStartOnlineClientCharNum = 0;
 
 	public static int quickStartOnlineHostSound = 0;
 
@@ -161,7 +161,7 @@ public class Global
 
 	public static bool overrideDrawHealth = false;
 
-	public static decimal version = 19.1m;
+	public static decimal version = 19.2m;
 
 	public static bool hideMouse = false;
 
@@ -301,7 +301,7 @@ public class Global
 		set { prChecksum = value.Replace(exeModName, ""); }
 	}
 
-	public static string prProdChecksum  = "D44E3C068367412909D36E3A50FF9A9F";
+	public static string prProdChecksum  = "4E522527A42CCA6D5F5A902615693B35";
 
 	public static string prodChecksum {
 		get { return  exeModName + prProdChecksum;}
@@ -959,7 +959,7 @@ public class Global
 		}
 		catch (Exception ex)
 		{
-			string additionalDetails = "Failed to fetch github server version. Elapsed ms: " + stopWatch.ElapsedMilliseconds;
+			string additionalDetails = "Failed to fetch github server version.";
 			Logger.logException(ex, isServer: false, additionalDetails);
 		}
 	}

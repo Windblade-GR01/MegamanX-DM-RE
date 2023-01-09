@@ -102,7 +102,7 @@ public class RayGunAltProj : Projectile
 		{
 			typeof(Actor),
 			typeof(Wall)
-		});
+		}, isChargeBeam: true);
 		CollideData closestHit = null;
 		float bestDist = float.MaxValue;
 		foreach (CollideData hit in list)

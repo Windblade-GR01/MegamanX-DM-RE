@@ -93,23 +93,19 @@ public class Die : CharState
 				Point explodeCenterPos = character.pos.addxy(0f, -55f);
 				ExplodeDieEffect ede = new ExplodeDieEffect(base.player, explodeCenterPos, explodeCenterPos, "empty", 1, character.zIndex, isExploderVisible: false, 60, 3f, isMaverick: false);
 				Global.level.addEffect(ede);
-				new Anim(character.pos, character.lastHyperSigmaSprite, 1, base.player.getNextActorNetId(), destroyOnEnd: false, sendRpc: true)
-				{
-					ttl = 3f,
-					blink = true,
-					frameIndex = character.lastHyperSigmaFrameIndex,
-					xDir = character.lastHyperSigmaXDir,
-					frameSpeed = 0f
-				};
+				Anim anim3 = new Anim(character.pos, character.lastHyperSigmaSprite, 1, base.player.getNextActorNetId(), destroyOnEnd: false, sendRpc: true);
+				anim3.ttl = 3f;
+				anim3.blink = true;
+				anim3.setFrameIndexSafe(character.lastHyperSigmaFrameIndex);
+				anim3.xDir = character.lastHyperSigmaXDir;
+				anim3.frameSpeed = 0f;
 			}
-			new Anim(character.pos, deathSprite, 1, base.player.getNextActorNetId(), destroyOnEnd: false, sendRpc: true, ownedByLocalPlayer: true, null, -2999000L)
-			{
-				ttl = 3f,
-				blink = true,
-				frameIndex = character.lastHyperSigmaFrameIndex,
-				xDir = character.lastHyperSigmaXDir,
-				frameSpeed = 0f
-			};
+			Anim anim4 = new Anim(character.pos, deathSprite, 1, base.player.getNextActorNetId(), destroyOnEnd: false, sendRpc: true, ownedByLocalPlayer: true, null, -2999000L);
+			anim4.ttl = 3f;
+			anim4.blink = true;
+			anim4.setFrameIndexSafe(character.lastHyperSigmaFrameIndex);
+			anim4.xDir = character.lastHyperSigmaXDir;
+			anim4.frameSpeed = 0f;
 		}
 	}
 

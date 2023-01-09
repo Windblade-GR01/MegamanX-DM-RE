@@ -15,7 +15,7 @@ public class BHornetCursorProj : Projectile
 		{
 			maxTime = 0.6f;
 		}
-		projId = 377;
+		projId = 378;
 		destroyOnHit = false;
 		vel = unitDir.times(200f);
 		setIndestructableProperties();

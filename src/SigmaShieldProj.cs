@@ -25,9 +25,10 @@ public class SigmaShieldProj : Projectile
 	public SigmaShieldProj(Weapon weapon, Point pos, int xDir, Player player, ushort netProjId, bool sendRpc = false)
 		: base(weapon, pos, xDir, 0f, 3f, player, "sigma3_proj_shield", 13, 0.5f, netProjId, player.ownedByLocalPlayer)
 	{
-		projId = 383;
+		projId = 384;
 		setIndestructableProperties();
 		isDeflectShield = true;
+		isShield = true;
 		if (sendRpc)
 		{
 			rpcCreate(pos, player, netProjId, xDir);

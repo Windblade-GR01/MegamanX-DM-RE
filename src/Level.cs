@@ -891,10 +891,10 @@ public class Level
 					{
 						throw new Exception("Multiple goals not allowed in race mode.");
 					}
-					VictoryPoint actor3 = new VictoryPoint(pos);
-					actor3.name = instanceName;
-					goal = actor3;
-					addGameObject(actor3);
+					VictoryPoint actor4 = new VictoryPoint(pos);
+					actor4.name = instanceName;
+					goal = actor4;
+					addGameObject(actor4);
 				}
 			}
 			else if (objectName.StartsWith("Moving Platform"))
@@ -915,19 +915,26 @@ public class Level
 				string musicName = instance.properties.musicName ?? "";
 				if (Global.musics.ContainsKey(musicName))
 				{
-					Actor actor2 = new Actor("empty", pos, null, ownedByLocalPlayer: true, dontAddToLevel: false);
-					actor2.useGravity = false;
-					actor2.name = instanceName;
-					actor2.addMusicSource(musicName, pos, moveWithActor: true);
-					addGameObject(actor2);
+					Actor actor3 = new Actor("empty", pos, null, ownedByLocalPlayer: true, dontAddToLevel: false);
+					actor3.useGravity = false;
+					actor3.name = instanceName;
+					actor3.addMusicSource(musicName, pos, moveWithActor: true);
+					addGameObject(actor3);
 				}
 			}
 			else
 			{
-				Actor actor = new Actor(instance.spriteName, pos, Global.level.mainPlayer.getNextActorNetId(), isHost, false);
-				actor.name = instanceName;
-				addGameObject(actor);
+				Actor actor2 = new Actor(instance.spriteName, pos, Global.level.mainPlayer.getNextActorNetId(), isHost, false);
+				actor2.name = instanceName;
+				addGameObject(actor2);
 			}
+		}
+		if (isTraining() && isRace())
+		{
+			VictoryPoint actor = new VictoryPoint(new Point(151f, 177f));
+			actor.name = "Victory Point1";
+			goal = actor;
+			addGameObject(actor);
 		}
 		if (Global.isHost && isNon1v1Elimination())
 		{
@@ -3236,7 +3243,7 @@ public class Level
 		return Helpers.isOfClass(go, classNames);
 	}
 
-	public List<CollideData> raycastAll(Point pos1, Point pos2, List<Type> classNames)
+	public List<CollideData> raycastAll(Point pos1, Point pos2, List<Type> classNames, bool isChargeBeam = false)
 	{
 		List<CollideData> hits = new List<CollideData>();
 		Shape shape = new Shape(new List<Point> { pos1, pos2 });
@@ -3246,7 +3253,16 @@ public class Level
 			{
 				continue;
 			}
-			List<CollideData> lineIntersectCollisions = go.collider.shape.getLineIntersectCollisions(new Line(pos1, pos2));
+			Collider goCollider = go.collider;
+			if (isChargeBeam && go is Character chr && chr.player.isKaiserNonViralSigma())
+			{
+				goCollider = go.getAllColliders().FirstOrDefault((Collider c) => c.name == "head");
+				if (goCollider == null)
+				{
+					continue;
+				}
+			}
+			List<CollideData> lineIntersectCollisions = goCollider.shape.getLineIntersectCollisions(new Line(pos1, pos2));
 			CollideData closestCollideData = null;
 			float minDist = float.MaxValue;
 			foreach (CollideData collideData in lineIntersectCollisions)
@@ -3260,7 +3276,7 @@ public class Level
 			}
 			if (closestCollideData != null)
 			{
-				closestCollideData.otherCollider = go.collider;
+				closestCollideData.otherCollider = goCollider;
 				closestCollideData.gameObject = go;
 				hits.Add(closestCollideData);
 			}

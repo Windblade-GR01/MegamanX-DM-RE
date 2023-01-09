@@ -26,14 +26,14 @@ public class VileBall : Weapon
 			displayName = "Air Bombs";
 			vileAmmoUsage = 8f;
 			description = new string[2] { "Three energy bombs split into two", "upon contact with the ground." };
-			vileWeight = 2;
+			vileWeight = 3;
 			break;
 		case VileBallType.StunBalls:
 			displayName = "Stun Balls";
 			vileAmmoUsage = 5f;
 			description = new string[2] { "Unleash a fan of energy balls", "that stun enemies in their tracks." };
 			killFeedIndex = 55;
-			vileWeight = 4;
+			vileWeight = 3;
 			break;
 		case VileBallType.PeaceOutRoller:
 			rateOfFire = 1.75f;
@@ -42,7 +42,7 @@ public class VileBall : Weapon
 			rateOfFire = 1.25f;
 			description = new string[2] { "This electric ball splits into two upon", "upon contact with the ground." };
 			killFeedIndex = 80;
-			vileWeight = 6;
+			vileWeight = 3;
 			break;
 		}
 	}

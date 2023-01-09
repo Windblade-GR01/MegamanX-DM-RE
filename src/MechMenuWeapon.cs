@@ -4,6 +4,8 @@ public class MechMenuWeapon : Weapon
 {
 	public bool isMenuOpened;
 
+	public const int weight = 16;
+
 	public MechMenuWeapon(VileMechMenuType type)
 	{
 		index = 94;

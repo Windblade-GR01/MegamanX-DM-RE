@@ -183,7 +183,7 @@ public class MaverickState
 		{
 			nt.isDashing = false;
 		}
-		if (!(this is MLand) && !(this is MEnter) && (newState is MIdle || newState is MFall))
+		if (!(this is MLand) && !(this is DrDopplerUncoatState) && !(this is MEnter) && (newState is MIdle || newState is MFall))
 		{
 			maverick.aiCooldown = maverick.maxAICooldown;
 			if (player.isStriker())
@@ -428,7 +428,7 @@ public class MaverickState
 		rect.y2 -= 15f;
 		Shape shape = rect.getShape();
 		List<CollideData> ladders = Global.level.getTriggerList(maverick, 0f, 0f, null, typeof(Ladder));
-		List<CollideData> backwallZones = Global.level.getTriggerList(shape, typeof(BackwallZone));
+		List<CollideData> backwallZones = ((maverick is StingChameleon) ? Global.level.getTriggerList(shape, typeof(BackwallZone)) : new List<CollideData>());
 		if (ladders.Count > 0 || (backwallZones.Count > 0 && !backwallZones.Any((CollideData bw) => (bw.gameObject as BackwallZone).isExclusion)))
 		{
 			if (ladders.Count > 0)

@@ -91,6 +91,8 @@ public partial class Character : Actor, IDamagable
 
 	public float invulnTime;
 
+	public float parryCooldown;
+
 	public List<Trail> lastFiveTrailDraws = new List<Trail>();
 
 	public LoopingSound chargeSound;
@@ -326,6 +328,8 @@ public partial class Character : Actor, IDamagable
 
 	public const float maxStealthRevealTime = 0.6f;
 
+	public List<int> ammoUsages = new List<int>();
+
 	public const float stealthRevealPingDenom = 200f;
 
 	private float assassinSmokeTime;
@@ -398,6 +402,10 @@ public partial class Character : Actor, IDamagable
 
 	public int numPossesses;
 
+	public float kaiserHoverTime;
+
+	public float kaiserMaxHoverTime = 4f;
+
 	public WolfSigmaHead head;
 
 	public WolfSigmaHand leftHand;
@@ -463,10 +471,6 @@ public partial class Character : Actor, IDamagable
 	public const int frozenCastleCost = 3;
 
 	public const int speedDevilCost = 3;
-
-	public const int frozenCastleWeight = 6;
-
-	public const int speedDevilWeight = 6;
 
 	public bool lastFrameWeaponLeftHeld;
 
@@ -637,6 +641,8 @@ public partial class Character : Actor, IDamagable
 
 	//public ShaderWrapper xPaletteShader;
 
+	public float streamCooldown;
+
 	private int lastShootPressed;
 
 	private int lastShootReleased;
@@ -760,6 +766,10 @@ public partial class Character : Actor, IDamagable
 	public float kaiserLeftMineShootTime;
 
 	public float kaiserRightMineShootTime;
+
+	public int leftMineMod;
+
+	public int rightMineMod;
 
 	public byte netCharState1;
 
@@ -890,7 +900,7 @@ public partial class Character : Actor, IDamagable
 		spriteToCollider["revive"] = null;
 		spriteToCollider["revive_to5"] = null;
 		spriteToCollider["die"] = null;
-		spriteToCollider["block"] = null;
+		spriteToCollider["block"] = getBlockCollider();
 		changeState(charState);
 		visible = isVisible;
 		chargeTime = 0f;
@@ -1097,7 +1107,7 @@ public partial class Character : Actor, IDamagable
 			if (oilTime > 0f)
 			{
 				playSound("flamemOilBurn", forcePlay: false, sendRpc: true);
-				damager.applyDamage(this, weakness: false, weapon, this, 391, 2f, 26);
+				damager.applyDamage(this, weakness: false, weapon, this, 392, 2f, 26);
 				burnTime += oilTime;
 				oilTime = 0f;
 			}
@@ -1911,6 +1921,31 @@ public partial class Character : Actor, IDamagable
 		return new Collider(new Rect(0f, 0f, 14f, 20f).getPoints(), isTrigger: false, this, isClimbable: false, isStatic: false, HitboxFlag.Hurtbox, new Point(0f, 0f));
 	}
 
+	public Collider getBlockCollider()
+	{
+		Rect rect = new Rect(0f, 0f, 18f, 34f);
+		if (player.isZero)
+		{
+			rect = Rect.createFromWH(0f, 0f, 16f, 16f);
+		}
+		if (player.isSigma)
+		{
+			if (player.isSigma1())
+			{
+				rect = Rect.createFromWH(0f, 0f, 16f, 35f);
+			}
+			if (player.isSigma2())
+			{
+				rect = Rect.createFromWH(0f, 0f, 18f, 50f);
+			}
+			if (player.isSigma3())
+			{
+				rect = Rect.createFromWH(0f, 0f, 23f, 55f);
+			}
+		}
+		return new Collider(rect.getPoints(), isTrigger: false, this, isClimbable: false, isStatic: false, HitboxFlag.Hurtbox, new Point(0f, 0f));
+	}
+
 	public override void preUpdate()
 	{
 		base.preUpdate();
@@ -1989,6 +2024,7 @@ public partial class Character : Actor, IDamagable
 		}
 		Helpers.decrementTime(ref limboRACheckCooldown);
 		Helpers.decrementTime(ref dropFlagCooldown);
+		Helpers.decrementTime(ref parryCooldown);
 		if (ownedByLocalPlayer && player.possessedTime > 0f)
 		{
 			player.possesseeUpdate();
@@ -2204,7 +2240,7 @@ public partial class Character : Actor, IDamagable
 			if (burnHurtCooldown > 1f)
 			{
 				burnHurtCooldown = 0f;
-				burnDamager?.applyDamage(this, weakness: false, burnWeapon, this, 391, 1f);
+				burnDamager?.applyDamage(this, weakness: false, burnWeapon, this, 392, 1f);
 			}
 			if (isUnderwater() || charState.invincible || isCCImmuneHyperMode())
 			{
@@ -2416,6 +2452,11 @@ public partial class Character : Actor, IDamagable
 					setzIndex(originalZIndex);
 				}
 			}
+			return;
+		}
+		if (player.isVile && !player.isAI && player.getVileWeightActive() > 16 && !(charState is WarpIn) && !(charState is Die))
+		{
+			applyDamage(null, null, 2000f, null);
 			return;
 		}
 		updateParasite();
@@ -3593,16 +3634,16 @@ public partial class Character : Actor, IDamagable
 			{
 				hyperChargeAnimTime = 0f;
 			}
-			float sx2 = pos.x + x;
-			float sy2 = pos.y + y - 18f;
+			float sx3 = pos.x + x;
+			float sy3 = pos.y + y - 18f;
 			Sprite sprite1 = Global.sprites["hypercharge_part_1"];
 			float distFromCenter = 12f;
 			float posOffset = hyperChargeAnimTime * 50f;
 			int hyperChargeAnimFrame = MathF.Floor(hyperChargeAnimTime / 0.25f * (float)sprite1.frames.Count);
-			sprite1.draw(hyperChargeAnimFrame, sx2 + distFromCenter + posOffset, sy2, 1, 1, null, 1f, 1f, 1f, zIndex + 1);
-			sprite1.draw(hyperChargeAnimFrame, sx2 - distFromCenter - posOffset, sy2, 1, 1, null, 1f, 1f, 1f, zIndex + 1);
-			sprite1.draw(hyperChargeAnimFrame, sx2, sy2 + distFromCenter + posOffset, 1, 1, null, 1f, 1f, 1f, zIndex + 1);
-			sprite1.draw(hyperChargeAnimFrame, sx2, sy2 - distFromCenter - posOffset, 1, 1, null, 1f, 1f, 1f, zIndex + 1);
+			sprite1.draw(hyperChargeAnimFrame, sx3 + distFromCenter + posOffset, sy3, 1, 1, null, 1f, 1f, 1f, zIndex + 1);
+			sprite1.draw(hyperChargeAnimFrame, sx3 - distFromCenter - posOffset, sy3, 1, 1, null, 1f, 1f, 1f, zIndex + 1);
+			sprite1.draw(hyperChargeAnimFrame, sx3, sy3 + distFromCenter + posOffset, 1, 1, null, 1f, 1f, 1f, zIndex + 1);
+			sprite1.draw(hyperChargeAnimFrame, sx3, sy3 - distFromCenter - posOffset, 1, 1, null, 1f, 1f, 1f, zIndex + 1);
 			hyperChargeAnimTime2 += Global.spf;
 			if (hyperChargeAnimTime2 >= 0.25f)
 			{
@@ -3614,10 +3655,10 @@ public partial class Character : Actor, IDamagable
 			int hyperChargeAnimFrame2 = MathF.Floor(hyperChargeAnimTime2 / 0.25f * (float)sprite2.frames.Count);
 			float xOff2 = Helpers.cosd(45f) * (distFromCenter2 + posOffset2);
 			float yOff3 = Helpers.sind(45f) * (distFromCenter2 + posOffset2);
-			sprite2.draw(hyperChargeAnimFrame2, sx2 - xOff2, sy2 + yOff3, 1, 1, null, 1f, 1f, 1f, zIndex + 1);
-			sprite2.draw(hyperChargeAnimFrame2, sx2 + xOff2, sy2 - yOff3, 1, 1, null, 1f, 1f, 1f, zIndex + 1);
-			sprite2.draw(hyperChargeAnimFrame2, sx2 + xOff2, sy2 - yOff3, 1, 1, null, 1f, 1f, 1f, zIndex + 1);
-			sprite2.draw(hyperChargeAnimFrame2, sx2 - xOff2, sy2 - yOff3, 1, 1, null, 1f, 1f, 1f, zIndex + 1);
+			sprite2.draw(hyperChargeAnimFrame2, sx3 - xOff2, sy3 + yOff3, 1, 1, null, 1f, 1f, 1f, zIndex + 1);
+			sprite2.draw(hyperChargeAnimFrame2, sx3 + xOff2, sy3 - yOff3, 1, 1, null, 1f, 1f, 1f, zIndex + 1);
+			sprite2.draw(hyperChargeAnimFrame2, sx3 + xOff2, sy3 - yOff3, 1, 1, null, 1f, 1f, 1f, zIndex + 1);
+			sprite2.draw(hyperChargeAnimFrame2, sx3 - xOff2, sy3 - yOff3, 1, 1, null, 1f, 1f, 1f, zIndex + 1);
 		}
 		if (player.isSigma && visible)
 		{
@@ -3910,12 +3951,23 @@ public partial class Character : Actor, IDamagable
 		}
 		if (player.isMainPlayer && isVileMK5 && vileHoverTime > 0f)
 		{
-			float healthPct = Helpers.clamp01((vileMaxHoverTime - vileHoverTime) / vileMaxHoverTime);
-			float sy = -27f;
-			float sx = 20f;
+			float healthPct2 = Helpers.clamp01((vileMaxHoverTime - vileHoverTime) / vileMaxHoverTime);
+			float sy2 = -27f;
+			float sx2 = 20f;
 			if (xDir == -1)
 			{
-				sx = 70f;
+				sx2 = 70f;
+			}
+			drawFuelMeter(healthPct2, sx2, sy2);
+		}
+		if (player.isMainPlayer && player.isKaiserNonViralSigma() && kaiserHoverTime > 0f)
+		{
+			float healthPct = Helpers.clamp01((kaiserMaxHoverTime - kaiserHoverTime) / kaiserMaxHoverTime);
+			float sy = -70f;
+			float sx = 0f;
+			if (xDir == -1)
+			{
+				sx = 90f - sx;
 			}
 			drawFuelMeter(healthPct, sx, sy);
 		}
@@ -4392,7 +4444,7 @@ public partial class Character : Actor, IDamagable
 		}
 		if (damage > 0f && attacker != null)
 		{
-			if (projId != 391 && projId != 51)
+			if (projId != 392 && projId != 51)
 			{
 				player.delaySubtank();
 			}
@@ -4929,7 +4981,7 @@ public partial class Character : Actor, IDamagable
 				return projectile;
 			};
 		}
-		else if (sprite.name.Contains("viral_tackle"))
+		else if (sprite.name.Contains("viral_tackle") && sprite.time > 0.15f)
 		{
 			retProjs[281] = delegate
 			{
@@ -4946,7 +4998,7 @@ public partial class Character : Actor, IDamagable
 
 	public override void updateProjFromHitbox(Projectile proj)
 	{
-		if (proj.projId == 389)
+		if (proj.projId == 390)
 		{
 			float damagePercent = getKaiserStompDamage();
 			if (damagePercent > 0f)
@@ -5432,31 +5484,6 @@ public partial class Character : Actor, IDamagable
 		}
 	}
 
-	public void rechargeAmmo(Weapon weapon, bool shootHeld, float modifier)
-	{
-		if (weapon.shootTime != 0f || shootAnimTime != 0f || shootHeld || !(weapon.ammo < weapon.maxAmmo))
-		{
-			return;
-		}
-		float waMod = ((!isWhiteAxl()) ? 1 : 2);
-		bool canAddAmmo = true;
-		float ammoToAdd = Global.spf * 10f * waMod * modifier;
-		/*if (weapon.type > 0)
-		{
-			float ammo = player.axlBulletTypeAmmo[weapon.type];
-			if (ammo <= 0f)
-			{
-				canAddAmmo = false;
-			}
-			ammo = Helpers.clampMin0(ammo - ammoToAdd);
-			player.axlBulletTypeAmmo[weapon.type] = ammo;
-		}*/
-		if (canAddAmmo)
-		{
-			weapon.addAmmo(ammoToAdd, player);
-		}
-	}
-
 	public void updateAxl()
 	{
 		isRevving = false;
@@ -5582,7 +5609,7 @@ public partial class Character : Actor, IDamagable
 		bool bothHeld = shootHeld && altShootHeld;
 		if (player.weapon is AxlBullet || player.weapon is DoubleBullet)
 		{
-			rechargeAmmo(player.weapon, shootHeld, 1f);
+			(player.weapon as AxlWeapon)?.rechargeAxlBulletAmmo(player, this, shootHeld, 1f);
 		}
 		else
 		{
@@ -5590,7 +5617,7 @@ public partial class Character : Actor, IDamagable
 			{
 				if (weapon is AxlBullet || weapon is DoubleBullet)
 				{
-					rechargeAmmo(weapon, shootHeld, 0.5f);
+					(weapon as AxlWeapon)?.rechargeAxlBulletAmmo(player, this, shootHeld, 2f);
 				}
 			}
 		}
@@ -7558,7 +7585,7 @@ public partial class Character : Actor, IDamagable
 		}
 		if (sprite.name.StartsWith("sigma3_") && collider.name == "shield")
 		{
-			return new GenericMeleeProj(new Weapon(), centerPoint, ProjIds.Sigma3ShieldBlock, player, 0f, 0, 1f, null, isShield: false, isDeflectShield: true);
+			return new GenericMeleeProj(new Weapon(), centerPoint, ProjIds.Sigma3ShieldBlock, player, 0f, 0, 1f, null, isShield: true, isDeflectShield: true);
 		}
 		if (sprite.name == "sigma_ladder_attack")
 		{
@@ -7590,7 +7617,7 @@ public partial class Character : Actor, IDamagable
 		}
 		else if (sprite.name == "sigma2_upslash" || sprite.name == "sigma2_downslash")
 		{
-			proj = new GenericMeleeProj(player.sigmaClawWeapon, centerPoint, ProjIds.Sigma2UpDownClaw, player, 4f, 26, 0.5f);
+			proj = new GenericMeleeProj(player.sigmaClawWeapon, centerPoint, ProjIds.Sigma2UpDownClaw, player, 3f, 26, 0.5f);
 		}
 		else if (sprite.name == "sigma2_ladder_attack")
 		{
@@ -7634,13 +7661,9 @@ public partial class Character : Actor, IDamagable
 	{
 		resetMaverickBehavior();
 		maverick.aiBehavior = MaverickAIBehavior.Control;
-		if (!(maverick.state is MEnter) && !(maverick.state is MorphMHatchState))
+		if (!(maverick.state is MEnter) && !(maverick.state is MorphMHatchState) && !(maverick.state is MFly) && Options.main.puppeteerCancel)
 		{
-			player.input.clearInput();
-			if (Options.main.puppeteerCancel)
-			{
-				maverick.changeToIdleOrFall();
-			}
+			maverick.changeToIdleFallOrFly();
 		}
 	}
 
@@ -8394,9 +8417,9 @@ public partial class Character : Actor, IDamagable
 		{
 			return false;
 		}
-		if (player.isSpecialBuster() && !Buster.isNormalBuster(player.weapon) && !isInvisibleBS.getValue())
+		if (player.isSpecialBuster() && !Buster.isNormalBuster(player.weapon) && !isInvisibleBS.getValue() && player.armorFlag == 0)
 		{
-			return player.armorFlag == 0;
+			return streamCooldown == 0f;
 		}
 		return false;
 	}
@@ -8437,6 +8460,8 @@ public partial class Character : Actor, IDamagable
 		Helpers.decrementTime(ref hadoukenCooldownTime);
 		Helpers.decrementTime(ref shoryukenCooldownTime);
 		Helpers.decrementTime(ref xtremeDashCooldown);
+		Helpers.decrementTime(ref streamCooldown);
+
 		for (int i = 0; i < 4; i++) {
 			ArmorId currentArmor = (ArmorId)Player.getArmorNum(player.armorFlag, i);
 			if (currentArmor != ArmorId.None && currentArmor != ArmorId.Max) {
@@ -9070,6 +9095,10 @@ public partial class Character : Actor, IDamagable
 		if (!player.weapon.isStream)
 		{
 			chargeTime = 0f;
+		}
+		else
+		{
+			streamCooldown = 0.25f;
 		}
 	}
 
@@ -9778,7 +9807,10 @@ public partial class Character : Actor, IDamagable
 			{
 				if (player.hasKnuckle())
 				{
-					changeState(new ZeroSpinKickState(), forceChange: true);
+					if (!(dashAttackCooldown > 0f))
+					{
+						changeState(new ZeroSpinKickState(), forceChange: true);
+					}
 					return;
 				}
 				if (dashAttackCooldown > 0f)
@@ -9818,7 +9850,10 @@ public partial class Character : Actor, IDamagable
 					}
 					if (charState is Dash)
 					{
-						changeState(new ZeroSpinKickState(), forceChange: true);
+						if (!(dashAttackCooldown > 0f))
+						{
+							changeState(new ZeroSpinKickState(), forceChange: true);
+						}
 						return;
 					}
 					if (charState is Crouch)
@@ -9963,7 +9998,7 @@ public partial class Character : Actor, IDamagable
 		}
 		else if (sprite.name == "zero_spinkick")
 		{
-			proj = new GenericMeleeProj(player.kKnuckleWeapon, centerPoint, ProjIds.KKnuckleSpinKick, player, 3f, 13, 0.25f);
+			proj = new GenericMeleeProj(player.kKnuckleWeapon, centerPoint, ProjIds.KKnuckleSpinKick, player, 3f, 13, 0.5f);
 		}
 		else if (sprite.name == "zero_kick_air")
 		{
@@ -10324,6 +10359,15 @@ public partial class Character : Actor, IDamagable
 	public void changeToKaiserIdleOrFall()
 	{
 		changeState(new KaiserSigmaIdleState(), forceChange: true);
+	}
+
+	public bool isKaiserSigmaGrounded()
+	{
+		if (!(charState is KaiserSigmaHoverState))
+		{
+			return !(charState is KaiserSigmaFallState);
+		}
+		return false;
 	}
 
 	public bool canKaiserSpawn(out Point spawnPos)

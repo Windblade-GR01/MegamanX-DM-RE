@@ -160,11 +160,11 @@ public class GenericMeleeProj : Projectile
 		{
 			maverickGrabCode(CommandGrabScenario.DeadLiftGrab, bk, damagable, new DeadLiftGrabbed(bk));
 		}
-		else if (projId == 371 && owningActor is GravityBeetle gb)
+		else if (projId == 372 && owningActor is GravityBeetle gb)
 		{
 			maverickGrabCode(CommandGrabScenario.BeetleLiftGrab, gb, damagable, new BeetleGrabbedState(gb));
 		}
-		else if (projId == 360 && owningActor is CrushCrawfish cc)
+		else if (projId == 361 && owningActor is CrushCrawfish cc)
 		{
 			maverickGrabCode(CommandGrabScenario.CrushCGrab, cc, damagable, new CrushCGrabbed(cc));
 		}
