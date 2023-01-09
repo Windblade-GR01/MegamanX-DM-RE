@@ -89,7 +89,7 @@ public class CreateNewProj {
 		{(int)ProjIds.TunnelRStomp,
 		delegate(projParameters arg) {
 			return new GatorStomp(
-				MvrkStompWpId.Rhino, new GravityBeetleWeapon(arg.player),
+				MvrkStompWpId.Rhino, new TunnelRhinoWeapon(arg.player),
 				arg.pos, arg.xDir, arg.player, arg.netID
 			);
 		}},
