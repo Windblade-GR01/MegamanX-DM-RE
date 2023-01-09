@@ -200,7 +200,7 @@ public class AxlWeapon : Weapon
 		}
 		axlRechargeTime = 0f;
 		bool canAddAmmo = true;
-		if (type > 0)
+		/*if (type > 0)
 		{
 			int lastAmmoUsage = 1;
 			if (chr.ammoUsages.Count > 0)
@@ -217,7 +217,7 @@ public class AxlWeapon : Weapon
 					canAddAmmo = false;
 				}
 			}
-		}
+		}*/
 		if (canAddAmmo)
 		{
 			addAmmo(1f, player);
