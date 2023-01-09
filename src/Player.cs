@@ -2502,7 +2502,7 @@ public class Player
 		if (!Global.level.isElimination()
 			&& armorFlag == 0 && character?.charState is Die
 			&& lastDeathCanRevive && isX && newCharNum == 0
-			&& (scrap >= 10 || (scrap >= 5 && hasUltimateArmor()))
+			&& (scrap >= 7 || (scrap >= 5 && hasUltimateArmor()))
 		) {
 			return !lastDeathWasXHyper;
 		}
