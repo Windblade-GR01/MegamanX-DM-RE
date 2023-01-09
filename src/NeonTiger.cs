@@ -127,11 +127,11 @@ public class NeonTiger : Maverick
 		}
 		if (sprite.name == "neont_slash2")
 		{
-			return new GenericMeleeProj(weapon, centerPoint, ProjIds.NeonTClaw2, player, 3f, 13, 0.25f, this);
+			return new GenericMeleeProj(weapon, centerPoint, ProjIds.NeonTClaw2, player, 2f, 13, 0.25f, this);
 		}
 		if (sprite.name == "neont_jump_slash")
 		{
-			return new GenericMeleeProj(weapon, centerPoint, ProjIds.NeonTClawAir, player, 4f, 26, 0.25f, this);
+			return new GenericMeleeProj(weapon, centerPoint, ProjIds.NeonTClawAir, player, 3f, 26, 0.25f, this);
 		}
 		if (sprite.name == "neont_dash_slash")
 		{
@@ -139,7 +139,7 @@ public class NeonTiger : Maverick
 		}
 		if (sprite.name == "neont_wall_slash")
 		{
-			return new GenericMeleeProj(weapon, centerPoint, ProjIds.NeonTClawWall, player, 4f, 0, 0.25f, this);
+			return new GenericMeleeProj(weapon, centerPoint, ProjIds.NeonTClawWall, player, 3f, 0, 0.25f, this);
 		}
 		return null;
 	}

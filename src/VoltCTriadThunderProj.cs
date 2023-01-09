@@ -7,14 +7,14 @@ public class VoltCTriadThunderProj : Projectile
 	public VoltCatfish vc;
 
 	public VoltCTriadThunderProj(Weapon weapon, Point pos, int xDir, int type, Point velDir, VoltCatfish vc, Player player, ushort netProjId, bool rpc = false)
-		: base(weapon, pos, xDir, 0f, 2f, player, (type == 0) ? "voltc_proj_triadt_deactivated" : "voltc_proj_ball", 1, 0.5f, netProjId, player.ownedByLocalPlayer)
+		: base(weapon, pos, xDir, 0f, 2f, player, (type == 0) ? "voltc_proj_triadt_deactivated" : "voltc_proj_ball", 0, 0.5f, netProjId, player.ownedByLocalPlayer)
 	{
 		projId = 351;
 		destroyOnHit = false;
 		shouldShieldBlock = false;
 		vel = velDir.normalize().times(150f);
 		base.collider.wallOnly = true;
-		maxTime = 3f;
+		maxTime = 1.75f;
 		this.vc = vc;
 		if (rpc)
 		{
@@ -28,15 +28,25 @@ public class VoltCTriadThunderProj : Projectile
 		{
 			electrified = true;
 			changeSprite("voltc_proj_triadt_electricity", resetFrame: true);
+			time = 0f;
 		}
 	}
 
 	public override void update()
 	{
 		base.update();
-		if (sprite.name == "voltc_proj_triadt_electricity")
+		if (sprite.name == "voltc_proj_ball")
 		{
-			damager.hitCooldown = 0.15f;
+			damager.flinch = 1;
+		}
+		else if (sprite.name == "voltc_proj_triadt_electricity")
+		{
+			damager.flinch = 1;
+			damager.hitCooldown = 0.25f;
+		}
+		if (time > 0.75f)
+		{
+			stopMoving();
 		}
 	}
 

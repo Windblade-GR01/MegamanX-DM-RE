@@ -15,7 +15,7 @@ public class BHornetHomingBeeProj : Projectile, IDamagable
 		fadeSprite = "explosion";
 		fadeSound = "explosion";
 		maxTime = 3f;
-		projId = 375;
+		projId = 376;
 		destroyOnHit = true;
 		shouldShieldBlock = true;
 		if (target == null)
@@ -58,7 +58,10 @@ public class BHornetHomingBeeProj : Projectile, IDamagable
 
 	public void applyDamage(Player owner, int? weaponIndex, float damage, int? projId)
 	{
-		destroySelf();
+		if (damage > 0f)
+		{
+			destroySelf();
+		}
 	}
 
 	public bool canBeDamaged(int damagerAlliance, int? damagerPlayerId, int? projId)

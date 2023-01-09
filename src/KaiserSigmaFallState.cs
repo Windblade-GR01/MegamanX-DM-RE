@@ -27,6 +27,6 @@ public class KaiserSigmaFallState : KaiserSigmaBaseState
 	public override void onExit(CharState newState)
 	{
 		base.onExit(newState);
-		character.kaiserHoverCooldown = 0.5f;
+		character.kaiserHoverCooldown = 0.75f;
 	}
 }

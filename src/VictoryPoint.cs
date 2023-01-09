@@ -26,13 +26,24 @@ public class VictoryPoint : Actor
 			typeof(Wall),
 			typeof(Ladder)
 		});
-		pos = hit.hitData.hitPoint.Value;
-		changePos(pos);
+		if (hit != null)
+		{
+			HitData hitData = hit.hitData;
+			if (hitData != null && hitData.hitPoint.HasValue)
+			{
+				pos = hit.hitData.hitPoint.Value;
+				changePos(pos);
+			}
+		}
 	}
 
 	public override void onCollision(CollideData other)
 	{
 		base.onCollision(other);
+		if (!Global.isHost || Global.level.gameMode.isOver)
+		{
+			return;
+		}
 		Collider otherCollider = other.otherCollider;
 		if (otherCollider != null && otherCollider.flag == 0)
 		{
@@ -41,15 +52,12 @@ public class VictoryPoint : Actor
 		if (other.gameObject is Character)
 		{
 			Character chr = other.gameObject as Character;
-			if (chr.ownedByLocalPlayer)
-			{
-				onWin(chr.player);
-			}
+			onWin(chr.player);
 		}
 		else if (other.gameObject is RideArmor)
 		{
 			RideArmor rideArmor = other.gameObject as RideArmor;
-			if (rideArmor.ownedByLocalPlayer && rideArmor.character != null && !rideArmor.character.isVileMK5)
+			if (rideArmor.character != null && !rideArmor.character.isVileMK5)
 			{
 				onWin(rideArmor.character.player);
 			}
@@ -57,7 +65,7 @@ public class VictoryPoint : Actor
 		else if (other.gameObject is RideChaser)
 		{
 			RideChaser rideChaser = other.gameObject as RideChaser;
-			if (rideChaser.ownedByLocalPlayer && rideChaser.character != null)
+			if (rideChaser.character != null)
 			{
 				onWin(rideChaser.character.player);
 			}

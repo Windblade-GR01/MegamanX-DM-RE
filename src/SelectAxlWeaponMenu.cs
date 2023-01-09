@@ -349,62 +349,80 @@ public class SelectAxlWeaponMenu : IMainMenu
 			}
 			if (mainPlayer != null)
 			{
-				Character character = mainPlayer.character;
-				if (character != null && character.isWhiteAxl() && selectedWeaponIndices[0] > 0)
+				if (!(mainPlayer.character?.charState is HyperAxlStart))
+				{
+					Character character = mainPlayer.character;
+					if (character == null || !character.isWhiteAxl())
+					{
+						goto IL_047c;
+					}
+				}
+				if (selectedWeaponIndices[0] > 0)
 				{
 					error = "Cannot use craftable guns as White Axl.";
 					return;
 				}
 			}
-			if (mainPlayer != null && mainPlayer.axlBulletType != selectedWeaponIndices[0])
+			goto IL_047c;
+		}
+		if (backPressed)
+		{
+			Menu.change(prevMenu);
+		}
+		return;
+		IL_047c:
+		if (mainPlayer != null && mainPlayer.axlBulletType != selectedWeaponIndices[0])
+		{
+			mainPlayer.axlBulletType = selectedWeaponIndices[0];
+			if (mainPlayer.character != null)
+			{
+				mainPlayer.character.ammoUsages.Clear();
+			}
+			_ = mainPlayer.weapons[0].ammo;
+			mainPlayer.weapons[0] = mainPlayer.getAxlBulletWeapon(selectedWeaponIndices[0]);
+			List<Weapon> oldWeapons = mainPlayer.oldWeapons;
+			if (oldWeapons != null && oldWeapons.Count > 0)
+			{
+				mainPlayer.oldWeapons[0] = mainPlayer.getAxlBulletWeapon(selectedWeaponIndices[0]);
+			}
+			mainPlayer.weapons[0].ammo = mainPlayer.axlBulletTypeLastAmmo[mainPlayer.weapons[0].type];
+		}
+		if (!areWeaponArrSame(selectedWeaponIndices, Options.main.axlLoadout.getAxlWeaponFIs()) || altCustomizeDirty || Options.main.axlLoadout.hyperMode != cursors[3].index)
+		{
+			if (altCustomizeDirty)
+			{
+				Options.main.axlLoadout.setAltFireArray(altCustomizeArray);
+			}
+			if (mainPlayer != null)
 			{
 				mainPlayer.axlBulletType = selectedWeaponIndices[0];
-				_ = mainPlayer.weapons[0].ammo;
-				mainPlayer.weapons[0] = mainPlayer.getAxlBulletWeapon(selectedWeaponIndices[0]);
-				List<Weapon> oldWeapons = mainPlayer.oldWeapons;
-				if (oldWeapons != null && oldWeapons.Count > 0)
+				if (mainPlayer.character != null)
 				{
-					mainPlayer.oldWeapons[0] = mainPlayer.getAxlBulletWeapon(selectedWeaponIndices[0]);
-				}
-				mainPlayer.weapons[0].ammo = mainPlayer.axlBulletTypeLastAmmo[mainPlayer.weapons[0].type];
-			}
-			if (!areWeaponArrSame(selectedWeaponIndices, Options.main.axlLoadout.getAxlWeaponFIs()) || altCustomizeDirty || Options.main.axlLoadout.hyperMode != cursors[3].index)
-			{
-				if (altCustomizeDirty)
-				{
-					Options.main.axlLoadout.setAltFireArray(altCustomizeArray);
-				}
-				if (Global.level?.mainPlayer != null)
-				{
-					mainPlayer.axlBulletType = selectedWeaponIndices[0];
-				}
-				Options.main.axlLoadout.weapon2 = selectedWeaponIndices[1];
-				Options.main.axlLoadout.weapon3 = selectedWeaponIndices[2];
-				selectedWeaponIndices = selectedWeaponIndices.Select((int i) => Weapon.fiToAxlWep(i).index).ToList();
-				Options.main.axlLoadout.hyperMode = cursors[3].index;
-				Options.main.saveToFile();
-				if (inGame)
-				{
-					if (Options.main.killOnLoadoutChange)
-					{
-						mainPlayer.forceKill();
-					}
-					else if (!mainPlayer.isDead)
-					{
-						Global.level.gameMode.setHUDErrorMessage(mainPlayer, "Change will apply on next death", playSound: false);
-					}
+					mainPlayer.character.ammoUsages.Clear();
 				}
 			}
+			Options.main.axlLoadout.weapon2 = selectedWeaponIndices[1];
+			Options.main.axlLoadout.weapon3 = selectedWeaponIndices[2];
+			selectedWeaponIndices = selectedWeaponIndices.Select((int i) => Weapon.fiToAxlWep(i).index).ToList();
+			Options.main.axlLoadout.hyperMode = cursors[3].index;
+			Options.main.saveToFile();
 			if (inGame)
 			{
-				Menu.exit();
-			}
-			else
-			{
-				Menu.change(prevMenu);
+				if (Options.main.killOnLoadoutChange)
+				{
+					mainPlayer.forceKill();
+				}
+				else if (!mainPlayer.isDead)
+				{
+					Global.level.gameMode.setHUDErrorMessage(mainPlayer, "Change will apply on next death", playSound: false);
+				}
 			}
 		}
-		else if (backPressed)
+		if (inGame)
+		{
+			Menu.exit();
+		}
+		else
 		{
 			Menu.change(prevMenu);
 		}

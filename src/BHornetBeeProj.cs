@@ -18,8 +18,8 @@ public class BHornetBeeProj : Projectile, IDamagable
 		base.weapon = weapon;
 		fadeSprite = "explosion";
 		fadeSound = "explosion";
-		maxTime = 3f;
-		projId = 374;
+		maxTime = 1.25f;
+		projId = 375;
 		destroyOnHit = false;
 		shouldShieldBlock = true;
 		vel = unitDir.times(150f);
@@ -72,11 +72,15 @@ public class BHornetBeeProj : Projectile, IDamagable
 		{
 			chr.slowdownTime = Math.Max(0.05f, chr.slowdownTime);
 		}
-		if (ownedByLocalPlayer && latchTarget == null)
+		if (ownedByLocalPlayer)
 		{
-			stopMoving();
-			latchTarget = damagable.actor();
-			latchLerpTime = 0.1f;
+			maxTime = 3f;
+			if (latchTarget == null)
+			{
+				stopMoving();
+				latchTarget = damagable.actor();
+				latchLerpTime = 0.1f;
+			}
 		}
 	}
 
@@ -84,11 +88,15 @@ public class BHornetBeeProj : Projectile, IDamagable
 	{
 		base.onHitWall(other);
 		stopMoving();
+		maxTime = 3f;
 	}
 
 	public void applyDamage(Player owner, int? weaponIndex, float damage, int? projId)
 	{
-		destroySelf();
+		if (damage > 0f)
+		{
+			destroySelf();
+		}
 	}
 
 	public bool canBeDamaged(int damagerAlliance, int? damagerPlayerId, int? projId)

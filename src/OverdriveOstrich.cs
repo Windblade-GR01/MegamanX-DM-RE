@@ -31,7 +31,8 @@ public class OverdriveOstrich : Maverick
 		: base(player, pos, destPos, xDir, netId, ownedByLocalPlayer)
 	{
 		stateCooldowns.Add(typeof(OverdriveOShootState), new MaverickStateCooldown(isGlobal: false, startOnEnter: true, 0.75f));
-		stateCooldowns.Add(typeof(OverdriveOShoot2State), new MaverickStateCooldown(isGlobal: false, startOnEnter: true, 2f));
+		stateCooldowns.Add(typeof(OverdriveOShoot2State), new MaverickStateCooldown(isGlobal: true, startOnEnter: true, 2f));
+		stateCooldowns.Add(typeof(OverdriveOJumpKickState), new MaverickStateCooldown(isGlobal: true, startOnEnter: true, 1f));
 		weapon = getWeapon();
 		awardWeaponId = WeaponIds.SonicSlicer;
 		weakWeaponId = WeaponIds.CrystalHunter;

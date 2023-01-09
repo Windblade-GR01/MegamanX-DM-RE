@@ -47,8 +47,17 @@ public class KKnuckleParryStartState : CharState
 		character.changeState(new KKnuckleParryMeleeState(counterAttackTarget), forceChange: true);
 	}
 
-	public bool canParry()
+	public override void onExit(CharState newState)
 	{
+		base.onExit(newState);
+	}
+
+	public bool canParry(Actor damagingActor)
+	{
+		if (!(damagingActor is Projectile proj) || !proj.canBeParried())
+		{
+			return false;
+		}
 		return character.frameIndex == 0;
 	}
 }

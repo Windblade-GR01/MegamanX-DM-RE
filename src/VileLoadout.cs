@@ -35,12 +35,9 @@ public class VileLoadout
 	public int flamethrower;
 
 	[ProtoMember(10)]
-	public int rideArmor;
-
-	[ProtoMember(11)]
 	public int hyperMode;
 
-	public const int maxWeight = 32;
+	public const int maxWeight = 16;
 
 	public List<Weapon> getWeaponsFromLoadout(bool includeMech)
 	{
@@ -53,9 +50,9 @@ public class VileLoadout
 		{
 			weapons.Add(new Vulcan((VulcanType)vulcan));
 		}
-		if (includeMech && rideArmor > -1)
+		if (includeMech)
 		{
-			weapons.Add(new MechMenuWeapon((VileMechMenuType)rideArmor));
+			weapons.Add(new MechMenuWeapon(VileMechMenuType.All));
 			weapons = Helpers.sortWeapons(weapons, Options.main.weaponOrderingVile);
 		}
 		return weapons;
@@ -115,10 +112,6 @@ public class VileLoadout
 		{
 			flamethrower = 0;
 		}
-		if (rideArmor < -1 || rideArmor > 0)
-		{
-			rideArmor = 0;
-		}
 		if (hyperMode < 0 || hyperMode > 2)
 		{
 			hyperMode = 0;
@@ -127,7 +120,7 @@ public class VileLoadout
 		{
 			cannon = 0;
 		}
-		if (getTotalWeight() > 32)
+		if (getTotalWeight() > 16)
 		{
 			cannon = 0;
 			vulcan = 0;
@@ -138,13 +131,12 @@ public class VileLoadout
 			laser = -1;
 			cutter = -1;
 			flamethrower = -1;
-			rideArmor = 0;
 		}
 	}
 
 	public int getTotalWeight()
 	{
-		return SelectVileWeaponMenu.vileWeaponCategories[0].Item2.FirstOrDefault((Weapon w) => w.type == cannon).vileWeight + SelectVileWeaponMenu.vileWeaponCategories[1].Item2.FirstOrDefault((Weapon w) => w.type == vulcan).vileWeight + SelectVileWeaponMenu.vileWeaponCategories[2].Item2.FirstOrDefault((Weapon w) => w.type == missile).vileWeight + SelectVileWeaponMenu.vileWeaponCategories[3].Item2.FirstOrDefault((Weapon w) => w.type == rocketPunch).vileWeight + SelectVileWeaponMenu.vileWeaponCategories[4].Item2.FirstOrDefault((Weapon w) => w.type == napalm).vileWeight + SelectVileWeaponMenu.vileWeaponCategories[5].Item2.FirstOrDefault((Weapon w) => w.type == ball).vileWeight + SelectVileWeaponMenu.vileWeaponCategories[6].Item2.FirstOrDefault((Weapon w) => w.type == cutter).vileWeight + SelectVileWeaponMenu.vileWeaponCategories[7].Item2.FirstOrDefault((Weapon w) => w.type == flamethrower).vileWeight + SelectVileWeaponMenu.vileWeaponCategories[8].Item2.FirstOrDefault((Weapon w) => w.type == laser).vileWeight + SelectVileWeaponMenu.vileWeaponCategories[9].Item2.FirstOrDefault((Weapon w) => w.type == rideArmor).vileWeight;
+		return SelectVileWeaponMenu.vileWeaponCategories[0].Item2.FirstOrDefault((Weapon w) => w.type == cannon).vileWeight + SelectVileWeaponMenu.vileWeaponCategories[1].Item2.FirstOrDefault((Weapon w) => w.type == vulcan).vileWeight + SelectVileWeaponMenu.vileWeaponCategories[2].Item2.FirstOrDefault((Weapon w) => w.type == missile).vileWeight + SelectVileWeaponMenu.vileWeaponCategories[3].Item2.FirstOrDefault((Weapon w) => w.type == rocketPunch).vileWeight + SelectVileWeaponMenu.vileWeaponCategories[4].Item2.FirstOrDefault((Weapon w) => w.type == napalm).vileWeight + SelectVileWeaponMenu.vileWeaponCategories[5].Item2.FirstOrDefault((Weapon w) => w.type == ball).vileWeight + SelectVileWeaponMenu.vileWeaponCategories[6].Item2.FirstOrDefault((Weapon w) => w.type == cutter).vileWeight + SelectVileWeaponMenu.vileWeaponCategories[7].Item2.FirstOrDefault((Weapon w) => w.type == flamethrower).vileWeight + SelectVileWeaponMenu.vileWeaponCategories[8].Item2.FirstOrDefault((Weapon w) => w.type == laser).vileWeight;
 	}
 
 	private bool inRange(int weaponNum)

@@ -62,6 +62,8 @@ public class Sprite
 
 	public bool isXSprite;
 
+	public float time;
+
 	public int frameIndex;
 
 	public float frameSpeed = 1f;
@@ -210,7 +212,9 @@ public class Sprite
 	{
 		frameTime += Global.spf * frameSpeed;
 		animTime += Global.spf * frameSpeed;
-		if (frameTime >= getCurrentFrame().duration && (!(wrapMode == "once") || frameIndex != frames.Count - 1))
+		time += Global.spf;
+		Frame currentFrame = getCurrentFrame();
+		if (currentFrame != null && frameTime >= currentFrame.duration && (!(wrapMode == "once") || frameIndex != frames.Count - 1))
 		{
 			frameTime = 0f;
 			frameIndex++;

@@ -55,10 +55,14 @@ public class GravityWell : Weapon
 			}
 			return false;
 		}
-		if (!base.canShoot(chargeLevel, player) || player?.character?.gravityWell != null)
+		if (base.canShoot(chargeLevel, player))
 		{
-			return player.character.gravityWell.destroyed;
+			if (player?.character?.gravityWell != null)
+			{
+				return player.character.gravityWell.destroyed;
+			}
+			return true;
 		}
-		return true;
+		return false;
 	}
 }

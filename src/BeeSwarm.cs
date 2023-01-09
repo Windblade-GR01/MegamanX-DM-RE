@@ -96,6 +96,10 @@ public class BeeSwarm
 		{
 			return true;
 		}
+		if ((character.player.weapon as ParasiticBomb).ammo <= 0f)
+		{
+			return true;
+		}
 		return false;
 	}
 

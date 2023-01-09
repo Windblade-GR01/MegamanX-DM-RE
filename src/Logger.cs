@@ -33,7 +33,13 @@ public class Logger
 				additionalDetails = "\nAdditional details: " + additionalDetails;
 			}
 			string server = string.Format(CultureInfo.InvariantCulture, "SERVER (v{0}): ", Global.version);
-			string client = string.Format(CultureInfo.InvariantCulture, "CLIENT (v{0}): ", Global.version);
+			string custom = "";
+			Level level = Global.level;
+			if ((level != null && level.levelData?.isCustomMap == true) || Global.checksum != Global.prodChecksum)
+			{
+				custom = " CUSTOM";
+			}
+			string client = string.Format(CultureInfo.InvariantCulture, "CLIENT (v{0}{1}): ", Global.version, custom);
 			string errorMsg = ex.Message + "\n" + ex.StackTrace + innerException + additionalDetails;
 			logEvent("error", (isServer ? server : client) + errorMsg, 0L, isServer, forceLog);
 		}

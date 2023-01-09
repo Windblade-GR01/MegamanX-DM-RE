@@ -20,7 +20,7 @@ public class TriadThunderProjCharged : Projectile
 			wallCrawlSpeed = 150f;
 			break;
 		default:
-			maxTime = 1.5f;
+			maxTime = 1f;
 			break;
 		}
 		destroyOnHit = false;

@@ -21,7 +21,7 @@ public class GBeetleGravityWellProj : Projectile
 	public GBeetleGravityWellProj(Weapon weapon, Point pos, int xDir, float chargeTime, Player player, ushort netProjId, bool sendRpc = false)
 		: base(weapon, pos, xDir, 0f, 2f, player, "gbeetle_proj_blackhole", 0, 0.5f, netProjId, player.ownedByLocalPlayer)
 	{
-		projId = 370;
+		projId = 371;
 		setIndestructableProperties();
 		maxRadius = 25f + 50f * (chargeTime / 2f);
 		ttl = chargeTime * 2f;

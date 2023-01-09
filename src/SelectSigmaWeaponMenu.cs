@@ -511,10 +511,11 @@ public class SelectSigmaWeaponMenu : IMainMenu
 	{
 		return wi switch
 		{
-			0 => new int[2]
+			0 => new int[3]
 			{
 				new SparkMandrillWeapon(null).weaponSlotIndex,
-				new ElectricSpark().weaponSlotIndex
+				new ElectricSpark().weaponSlotIndex,
+				new VelguarderWeapon(null).weaponSlotIndex
 			}, 
 			1 => new int[2]
 			{

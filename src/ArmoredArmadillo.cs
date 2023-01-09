@@ -133,7 +133,7 @@ public class ArmoredArmadillo : Maverick
 
 	public Collider getRollCollider()
 	{
-		return new Collider(new Rect(0f, 0f, 32f, 26f).getPoints(), isTrigger: false, this, isClimbable: false, isStatic: false, HitboxFlag.Hitbox, new Point(0f, 0f));
+		return new Collider(new Rect(0f, 0f, 32f, 26f).getPoints(), isTrigger: false, this, isClimbable: false, isStatic: false, HitboxFlag.Hurtbox, new Point(0f, 0f));
 	}
 
 	public override MaverickState[] aiAttackStates()
