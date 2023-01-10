@@ -50,7 +50,7 @@ public class MissileAttack : CharState
 			new Anim(headPosNullable.Value, "dust", 1, character.player.getNextActorNetId(), destroyOnEnd: true, sendRpc: true);
 			if (isStunShot)
 			{
-				new VileMK2StunShotProj(new VileMK2StunShot(), headPosNullable.Value, character.getShootXDir(), character.player, character.player.getNextActorNetId(), character.getVileShootVel(aimable: true), rpc: true);
+				new VileMK2StunShotProj(new VileMK2StunShot(), headPosNullable.Value, character.getShootXDir(), character.player, character.player.getNextActorNetId(), character.getVileShootVel(aimable: false), rpc: true);
 			}
 			else
 			{

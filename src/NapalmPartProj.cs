@@ -4,6 +4,8 @@ public class NapalmPartProj : Projectile
 {
 	private int times;
 
+	private int maxTimes = 8;
+
 	private float xDist;
 
 	private float maxXDist;
@@ -34,6 +36,10 @@ public class NapalmPartProj : Projectile
 		}
 		maxXDist = xDist;
 		visible = false;
+
+		if (player?.character != null && player.isVile && player.isGrapplerVile()) {
+			maxTimes = 4;
+		}
 	}
 
 	public override void update()
@@ -66,7 +72,7 @@ public class NapalmPartProj : Projectile
 			{
 				napalmTime = 0f;
 				times++;
-				if (ownedByLocalPlayer && times >= 8)
+				if (ownedByLocalPlayer && times >= maxTimes)
 				{
 					destroySelf();
 				}

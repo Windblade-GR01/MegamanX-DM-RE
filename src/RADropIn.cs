@@ -19,12 +19,21 @@ public class RADropIn : RideArmorState
 	{
 		if (!Global.level.mainPlayer.readyTextOver)
 		{
-			base.character.visible = false;
+			if (character != null) {
+				character.visible = false;
+			}
 			rideArmor.visible = false;
 			rideArmor.frameSpeed = 0f;
 			return;
 		}
-		base.character.visible = true;
+		if (!rideArmor.isNeutral && rideArmor.netOwner?.character?.charState is WarpIn) {
+			rideArmor.visible = false;
+			rideArmor.frameSpeed = 0f;
+			return;
+		}
+		if (character != null) {
+			character.visible = true;
+		}
 		rideArmor.visible = true;
 		rideArmor.frameSpeed = 1f;
 		yVel += Global.level.gravity * Global.spf;
@@ -54,10 +63,10 @@ public class RADropIn : RideArmorState
 	public override void onExit(RideArmorState newState)
 	{
 		base.onExit(newState);
-		if (base.character != null)
+		if (character != null)
 		{
-			base.character.invulnTime = (base.player.warpedInOnce ? 2 : 0);
-			base.player.warpedInOnce = true;
+			character.invulnTime = (base.player.warpedInOnce ? 2 : 0);
+			player.warpedInOnce = true;
 		}
 		rideArmor.useGravity = true;
 		rideArmor.visible = true;

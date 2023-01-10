@@ -518,13 +518,13 @@ public class Damager
 			switch (projId)
 			{
 			case 224:
-				character.addIgFreezeProgress(0.35f, 2, 0.25f);
+				character.addIgFreezeProgress(0.5f, 2, 0.25f);
 				break;
 			case 225:
 				character.addIgFreezeProgress(2f, 2);
 				break;
 			case 226:
-				character.addIgFreezeProgress(0.117f, 2, 0.25f);
+				character.addIgFreezeProgress(0.26f, 2, 0.25f);
 				break;
 			case 109:
 				character.addIgFreezeProgress(3f, 2);

@@ -68,6 +68,11 @@ public class RocketPunchProj : Projectile
 		{
 			projId = 154;
 		}
+
+		if (player?.character != null && player.isVile && player.isGrapplerVile()) {
+			maxTime /= 2f;
+			maxReverseTime /= 2f;
+		}
 	}
 
 	public override void update()

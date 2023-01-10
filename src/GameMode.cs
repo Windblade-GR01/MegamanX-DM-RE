@@ -835,7 +835,7 @@ public class GameMode
 		else
 		{
 			Character character = level.mainPlayer.character;
-			if (character != null && character.isVileMK5Linked())
+			if (mainPlayer.weapon is MechMenuWeapon && character.isVileMK5Linked())
 			{
 				string rideArmorName = level.mainPlayer.character.vileStartRideArmor?.getRaTypeFriendlyName() ?? "Ride Armor";
 				Helpers.drawTextStd(TCat.HUD, "Controlling " + rideArmorName, Global.halfScreenW, 190f, Alignment.Center, outline: true, 24u);
@@ -1190,6 +1190,13 @@ public class GameMode
 		renderHealthAndWeapon(hudBotRightPlayer, HUDHealthPosition.BotRight);
 	}
 
+	public enum EnergyBarType {
+		None,
+		Main,
+		Second,
+		Third,
+	}
+
 	public void renderHealthAndWeapon(Player player, HUDHealthPosition position)
 	{
 		if (player != null && (!level.is1v1() || player.deaths < playingTo))
@@ -1198,17 +1205,33 @@ public class GameMode
 			if (player.isHunters) {
 				return; 
 			}
-			else if (!renderHealth(player, position, isMech: true))
-			{
-				renderWeapon(player, position);
+			else {
+				int weaponBarType = renderHealth(player, position, isMech: true);
+				if (weaponBarType != (int)EnergyBarType.None) {
+					renderWeapon(player, position, weaponBarType);
+				}
 			}
 		}
 	}
 
-	public Point getHUDHealthPosition(HUDHealthPosition position, bool isHealth)
+	public Point getHUDHealthPosition(HUDHealthPosition position, int energyBarType)
 	{
-		float x = 0f;
-		x = ((position != 0 && position != HUDHealthPosition.TopLeft && position != HUDHealthPosition.BotLeft) ? ((float)(isHealth ? 288 : 273)) : ((float)(isHealth ? 10 : 25)));
+		float x = 10f;
+		if (position == HUDHealthPosition.Right ||
+			position == HUDHealthPosition.TopLeft ||
+			position == HUDHealthPosition.BotLeft
+		) {
+			x = 288;
+			if (energyBarType > 1) {
+				x -= 15 * (energyBarType - 1);
+			}
+		} else {
+			x = 10f;
+			if (energyBarType > 1) {
+				x += 15 * (energyBarType - 1);
+			}
+		}
+
 		float y = 112f;
 		switch (position)
 		{
@@ -1221,18 +1244,19 @@ public class GameMode
 			y += 61f;
 			break;
 		}
+
 		return new Point(x, y);
 	}
 
-	public bool renderHealth(Player player, HUDHealthPosition position, bool isMech)
+	public int renderHealth(Player player, HUDHealthPosition position, bool isMech)
 	{
-		bool mechBarExists = false;
+		int weaponBarType = (int)EnergyBarType.Second;
 		string spriteName = "hud_health_base";
 		float health = player.health;
 		float maxHealth = player.maxHealth;
 		float twoLayerHealth = player.shieldHealth;
 		bool isMaverick = false;
-		Point hUDHealthPosition = getHUDHealthPosition(position, isHealth: true);
+		Point hUDHealthPosition = getHUDHealthPosition(position, (int)EnergyBarType.Main);
 		float baseX = hUDHealthPosition.x;
 		float baseY = hUDHealthPosition.y;
 
@@ -1242,8 +1266,9 @@ public class GameMode
 			maxHealth = player.currentMaverick.maxHealth;
 			twoLayerHealth = player.currentMaverick.shieldHealth;
 			if (player.isPuppeteer() && !Global.level.is1v1()) {
-				baseX = getHUDHealthPosition(position, isHealth: false).x;
+				baseX = getHUDHealthPosition(position, (int)EnergyBarType.Second).x;
 				isMaverick = true;
+				weaponBarType = (int)EnergyBarType.None;
 			}
 		}
 		int frameIndex = player.charNum;
@@ -1251,15 +1276,32 @@ public class GameMode
 		{
 			frameIndex = 3;
 		}
-		if (isMech && !isMaverick && player.character?.rideArmor != null)
-		{
+
+		RideArmor targetRide = null;
+		if (isMech && !isMaverick && player.character != null) {
+			if (player.character?.rideArmor != null) {
+				targetRide = player.character.rideArmor;
+				weaponBarType = (int)EnergyBarType.None;
+				baseX = getHUDHealthPosition(position, (int)EnergyBarType.Second).x;
+			}
+			else if (player.character?.isVileMK5 == true && player.character?.vileStartRideArmor != null){
+				targetRide = player.character.vileStartRideArmor;
+				if (targetRide.raNum != 5) {
+					baseX = getHUDHealthPosition(position, (int)EnergyBarType.Third).x;
+				} else {
+					targetRide = null;
+				}
+			}
+		}
+		if (targetRide != null) {
 			spriteName = "hud_health_base_mech";
-			health = player.character.rideArmor.health;
-			maxHealth = player.character.rideArmor.maxHealth;
-			twoLayerHealth = player.character.rideArmor.goliathHealth;
-			frameIndex = player.character.rideArmor.raNum;
-			baseX = getHUDHealthPosition(position, isHealth: false).x;
-			mechBarExists = true;
+			health = targetRide.health;
+			maxHealth = targetRide.maxHealth;
+			twoLayerHealth = targetRide.goliathHealth;
+			frameIndex = targetRide.raNum;
+			if (targetRide.raNum == 5) {
+				frameIndex = 0;
+			}
 		}
 		if (player.isHunters) {
 			frameIndex = 0;
@@ -1281,8 +1323,8 @@ public class GameMode
 			health = player.character.rideChaser.health;
 			maxHealth = player.character.rideChaser.maxHealth;
 			frameIndex = 0;
-			baseX = getHUDHealthPosition(position, isHealth: false).x;
-			mechBarExists = true;
+			baseX = getHUDHealthPosition(position, (int)EnergyBarType.Second).x;
+			weaponBarType = (int)EnergyBarType.None;
 		}
 		maxHealth /= player.getHealthModifier();
 		health /= player.getHealthModifier();
@@ -1297,7 +1339,7 @@ public class GameMode
 			{
 				Character character = player.character;
 				int hpColor = 0;
-				if (character != null && !mechBarExists) {
+				if (character != null && !isMech) {
 					if (character.isHyperX || player.character.charState is XRevive) hpColor = 1;
 					if (character.isLastStand || player.character.charState is ResistDeathVile) hpColor = 1;
 				}
@@ -1314,7 +1356,7 @@ public class GameMode
 			baseY -= 2f;
 		}
 		Global.sprites["hud_health_top"].drawToHUD(0, baseX, baseY);
-		return mechBarExists;
+		return weaponBarType;
 	}
 
 	public void renderAmmo(Player player, float baseX, ref float baseY,
@@ -1394,15 +1436,15 @@ public class GameMode
 		return true;
 	}
 
-	public void renderWeapon(Player player, HUDHealthPosition position)
+	public void renderWeapon(Player player, HUDHealthPosition position, int weaponBarType = (int)EnergyBarType.Second)
 	{
-		Point hUDHealthPosition = getHUDHealthPosition(position, isHealth: false);
+		Point hUDHealthPosition = getHUDHealthPosition(position, weaponBarType);
 		float baseX = hUDHealthPosition.x;
 		float baseY = hUDHealthPosition.y;
 		bool forceSmallBarsOff = false;
 
 		// Puppeteer energy bars.
-		if (player.currentMaverick != null && !player.isTagTeam()) {
+		if (weaponBarType == 3) {
 			switch (position) {
 				case HUDHealthPosition.TopRight:
 				case HUDHealthPosition.BotRight:
@@ -3095,7 +3137,7 @@ public class GameMode
 		else if (level.mainPlayer.canEnterLastStand())
 		{
 			Helpers.drawTextStd(TCat.HUD, respawnStr, 149f, 102f, Alignment.Center);
-			string reviveText = Helpers.controlText("Press [DASH] to enter last stand (5 scrap)");
+			string reviveText = Helpers.controlText("Press [D] to enter last stand (5 scrap)");
 			Helpers.drawTextStd(TCat.HUD, reviveText, 149f, 122f, Alignment.Center, outline: true, 24u);
 		}
 		else if (level.mainPlayer.canReviveSigma(out spawnPoint))

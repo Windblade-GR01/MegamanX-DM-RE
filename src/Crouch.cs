@@ -22,14 +22,10 @@ public class Crouch : CharState
 	{
 		base.update();
 		groundCode();
-		if (base.player.input.isHeld("right", base.player))
-		{
-			character.xDir = 1;
+		if (character.canTurn()) {
+			character.turnToInput(player.input, player);
 		}
-		else if (base.player.input.isHeld("left", base.player))
-		{
-			character.xDir = -1;
-		}
+
 		if (!base.player.isCrouchHeld() && (!base.player.isZero || !character.isAttacking()))
 		{
 			character.changeState(new Idle("crouch_start"));

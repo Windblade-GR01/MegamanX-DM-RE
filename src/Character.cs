@@ -835,9 +835,9 @@ public partial class Character : Actor, IDamagable
 		}
 	}
 
-	public bool isVileMK2 => vileForm == 1;
+	public bool isVileMK2 => player.isVile && player.loadout?.vileLoadout?.body == 1;
 
-	public bool isVileMK5 => vileForm == 2;
+	public bool isVileMK5 => player.isVile && player.loadout?.vileLoadout?.body == 2;
 
 	public float barrierDuration
 	{
@@ -939,16 +939,22 @@ public partial class Character : Actor, IDamagable
 		*/
 		muzzleFlash = new Anim(default(Point), "axl_pistol_flash", xDir, null, destroyOnEnd: false);
 		muzzleFlash.visible = false;
-		// Vile Ride code:
+		// Vile Ride code.
 		if (player.isVile && ownedByLocalPlayer && player.isPilotVile() && vileStartRideArmor == null) {
-			rideArmor = new RideArmor(
+			vileStartRideArmor = new RideArmor(
 				player, pos, player.loadout.vileLoadout.ride,
 				0, player.getNextActorNetId(),
-				sendRpc: true, ownedByLocalPlayer: true, isPilotRide: true);
-			vileStartRideArmor = rideArmor;
-			rideArmor.character = this;
-			changeState(new InRideArmor(), true);
-			rideArmor.changeState(new RADropIn(), true);
+				sendRpc: true, ownedByLocalPlayer: true, isPilotRide: true
+			);
+			if (!isVileMK5) {
+				rideArmor = vileStartRideArmor;
+				changeState(new InRideArmor(), true);
+				vileStartRideArmor.character = this;
+			} else {
+				vileStartRideArmor.character = this;
+				vileStartRideArmor.ownedByMK5 = true;
+			}
+			vileStartRideArmor.changeState(new RADropIn(), true);
 		}
 		if (player.isHunters && ownedByLocalPlayer) {
 			maverickHunters = new Hunter[4];
@@ -1124,9 +1130,14 @@ public partial class Character : Actor, IDamagable
 		{
 			igFreezeProgress += amount;
 			igFreezeRecoveryCooldown = 0f;
+			if (freezeDecay < igFreezeDecay) {
+				igFreezeDecay = freezeDecay;
+			}
+
 			if (igFreezeProgress >= 4f)
 			{
 				igFreezeProgress = 0f;
+				igFreezeDecay = freezeDecay;
 				freeze(freezeTime);
 			}
 		}
@@ -1426,6 +1437,9 @@ public partial class Character : Actor, IDamagable
 		{
 			return false;
 		}
+		if (player.weapon is MechMenuWeapon && isVileMK5Linked()) {
+			return false;
+		}
 		return true;
 	}
 
@@ -1447,6 +1461,9 @@ public partial class Character : Actor, IDamagable
 		{
 			return false;
 		}
+		if (player.weapon is MechMenuWeapon && isVileMK5Linked()) {
+			return false;
+		}
 		if (!isAttacking() && flag == null)
 		{
 			if (player.isAxl)
@@ -1466,6 +1483,9 @@ public partial class Character : Actor, IDamagable
 		}
 		if (isSoftLocked())
 		{
+			return false;
+		}
+		if (player.weapon is MechMenuWeapon && isVileMK5Linked()) {
 			return false;
 		}
 		return true;
@@ -1736,9 +1756,14 @@ public partial class Character : Actor, IDamagable
 				runSpeed = 125f;
 			}
 		}
-		if (player.isVile && player.speedDevil && !player.isPilotVile() && !isLastStand)
-		{
+		if (player.isVile && isVileMK2 && !player.isGrapplerVile()) {
+			runSpeed = 80f;
+		}
+		if (player.isVile && isVileMK5 && !player.isPilotVile()) {
 			runSpeed = 110f;
+		}
+		if (player.isVile && player.speedDevil && !player.isPilotVile() && !isLastStand) {
+			runSpeed += 10f;
 		}
 		if (player.isZero) {
 			if (isBlackZero()) runSpeed = 120;
@@ -2306,10 +2331,10 @@ public partial class Character : Actor, IDamagable
 		}
 		updateProjectileCooldown();
 		igFreezeRecoveryCooldown += Global.spf;
-		if (igFreezeRecoveryCooldown > 0.2f / igFreezeDecay)
+		if (igFreezeRecoveryCooldown > 0.2f)
 		{
 			igFreezeRecoveryCooldown = 0f;
-			igFreezeProgress -= 1f;
+			igFreezeProgress -= 1f * igFreezeDecay;
 			if (igFreezeProgress <= 0f)
 			{
 				igFreezeDecay = 1;
@@ -2454,7 +2479,12 @@ public partial class Character : Actor, IDamagable
 			}
 			return;
 		}
-		if (player.isVile && !player.isAI && player.getVileWeightActive() > 16 && !(charState is WarpIn) && !(charState is Die))
+		if (player.isVile && !player.isAI
+			&& player.getVileWeightActive() > Player.getMaxWeight(
+				player.loadout.vileLoadout.core,
+				player.loadout.vileLoadout.body
+			)
+			&& !(charState is WarpIn) && !(charState is Die))
 		{
 			applyDamage(null, null, 2000f, null);
 			return;
@@ -7738,7 +7768,7 @@ public partial class Character : Actor, IDamagable
 
 	public bool hasFrozenCastleBarrier() {
 		if (player.isPilotVile()) {
-			return isVileMK2;
+			return false;
 		}
 		return player.frozenCastle;
 	}
@@ -8005,9 +8035,8 @@ public partial class Character : Actor, IDamagable
 			}
 			else
 			{
-				bool shootPressed = player.input.isPressed("shoot", player);
-				bool specialPressed = player.input.isPressed("special1", player);
-				if (((Global.simultaneousMK5 && shootPressed) || (!Global.simultaneousMK5 && specialPressed)) && mmw != null && calldownMechCooldown == 0f)
+				bool specialPressed = player.input.isPressed("special2", player);
+				if (specialPressed && calldownMechCooldown == 0f)
 				{
 					onMechSlotSelect(mmw);
 					return;
@@ -8031,15 +8060,21 @@ public partial class Character : Actor, IDamagable
 			{
 				return;
 			}
-			if ((charState is Dash || charState is AirDash) && isVileMK2 && player.input.isPressed("special1", player))
+			if ((charState is Dash || charState is AirDash) && isVileMK2 && player.input.isPressed("special1", player) && player.isGrapplerVile())
 			{
 				charState.isGrabbing = true;
 				charState.superArmor = true;
 				changeSpriteFromName("dash_grab", resetFrame: true);
 			}
-			if (isShootingLongshotGizmo && player.weapon is VileCannon)
-			{
-				player.weapon.vileShoot(this);
+			if (isShootingLongshotGizmo && (player.weapon is VileCannon
+				|| (player.weapons.Count > 0 && player.weapons[0] is VileCannon
+				&& player.weapon is MechMenuWeapon && isVileMK5Linked())
+			)) {
+				Weapon currentWeapon = player.weapon;
+				if (player.weapon is MechMenuWeapon) {
+					currentWeapon = player.weapons[0];
+				}
+				currentWeapon.vileShoot(this);
 			}
 			else if (player.input.isPressed("special1", player))
 			{
@@ -8092,7 +8127,13 @@ public partial class Character : Actor, IDamagable
 			}
 			else if (player.input.isHeld("shoot", player) && player.vileCutterWeapon.shootTime < player.vileCutterWeapon.rateOfFire * 0.75f)
 			{
-				player.weapon.vileShoot(this);
+				Weapon currentWeapon = player.weapon;
+				if (player.weapons.Count > 0 && player.weapons[0] is not MechMenuWeapon
+					&& player.weapon is MechMenuWeapon && isVileMK5Linked()
+				) {
+					currentWeapon = player.weapons[0];
+				}
+				currentWeapon.vileShoot(this);
 			}
 		}
 	}
@@ -8138,7 +8179,7 @@ public partial class Character : Actor, IDamagable
 
 	public bool canVileHover()
 	{
-		if (isVileMK5 && player.vileAmmo > 0f)
+		if (isVileMK5 && vileHoverTime < vileMaxHoverTime)
 		{
 			return flag == null;
 		}
@@ -8354,7 +8395,7 @@ public partial class Character : Actor, IDamagable
 
 	public void setVileShootTime(Weapon weapon, float modifier = 1f)
 	{
-		if (isVileMK2)
+		/*if (isVileMK2)
 		{
 			float innerModifier = 1f;
 			if (weapon is VileMissile)
@@ -8365,8 +8406,8 @@ public partial class Character : Actor, IDamagable
 		}
 		else
 		{
-			weapon.shootTime = weapon.rateOfFire * modifier;
-		}
+		}*/
+		weapon.shootTime = weapon.rateOfFire * modifier;
 	}
 
 	public Projectile getVileProjFromHitbox(Point centerPoint)

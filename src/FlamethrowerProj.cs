@@ -2,6 +2,8 @@ namespace MMXOnline;
 
 public class FlamethrowerProj : Projectile
 {
+	public float maxTimeMul = 1;
+
 	public FlamethrowerProj(VileFlamethrower weapon, Point pos, int xDir, Player player, ushort netProjId, bool sendRpc = false)
 		: base(weapon, pos, xDir, 0f, 1f, player, weapon.projSprite, 0, 0.1f, netProjId, player.ownedByLocalPlayer)
 	{
@@ -19,6 +21,10 @@ public class FlamethrowerProj : Projectile
 		if (sendRpc)
 		{
 			rpcCreate(pos, player, netProjId, xDir);
+		}
+
+		if (player?.character != null && player.isVile && player.isGrapplerVile()) {
+			maxTimeMul = 0.5f;
 		}
 	}
 
@@ -42,7 +48,7 @@ public class FlamethrowerProj : Projectile
 		{
 			vel.x *= 0.9f;
 		}
-		if ((double)time > 0.4)
+		if ((double)time > 0.4 * maxTimeMul)
 		{
 			destroySelf(fadeSprite);
 		}

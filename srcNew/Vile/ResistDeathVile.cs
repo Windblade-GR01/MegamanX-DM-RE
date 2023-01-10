@@ -33,7 +33,7 @@ public class ResistDeathVile : CharState {
 				hpTimer += Global.spf;
 			}
 		}*/
-		if (!rideChecked && character.ownedByLocalPlayer && stateTime > 2.5) {
+		if (false && !rideChecked && character.ownedByLocalPlayer && stateTime > 2.5) {
 			if (player.isPilotVile() && character.vileStartRideArmor == null) {
 				character.vileStartRideArmor = new RideArmor(
 					player, character.pos, player.loadout.vileLoadout.ride, 0,

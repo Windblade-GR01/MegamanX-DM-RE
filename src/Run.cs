@@ -15,6 +15,9 @@ public class Run : CharState
 
 	public override void update()
 	{
+		if (player.isVile && character.isVileMK2 && player.isPilotVile()) {
+			character.frameSpeed = 0.9f;
+		}
 		base.update();
 		Point move = new Point(0f, 0f);
 		if (base.player.input.isHeld("left", base.player))

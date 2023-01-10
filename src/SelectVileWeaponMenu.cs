@@ -80,10 +80,17 @@ public class SelectVileWeaponMenu : IMainMenu
 			new VileLaser(VileLaserType.NecroBurst),
 			new VileLaser(VileLaserType.StraightNightmare)
 		}),
+		Tuple.Create("Body", new List<Weapon>
+		{
+			new VileBody(0),
+			new VileBody(1),
+			new VileBody(2),
+		}),
 		Tuple.Create("Core", new List<Weapon>
 		{
 			new VileCore(0),
 			new VileCore(1),
+			new VileCore(2),
 		}),
 		Tuple.Create("Pilot Ride", new List<Weapon>
 		{
@@ -91,7 +98,6 @@ public class SelectVileWeaponMenu : IMainMenu
 			new VileRideCore(1),
 			new VileRideCore(2),
 			new VileRideCore(3),
-			new VileRideCore(4),
 		}),
 	};
 
@@ -111,12 +117,17 @@ public class SelectVileWeaponMenu : IMainMenu
 		cursors.Add(new WeaponCursor(vileWeaponCategories[6].Item2.FindIndex((Weapon w) => w.type == Options.main.vileLoadout.cutter)));
 		cursors.Add(new WeaponCursor(vileWeaponCategories[7].Item2.FindIndex((Weapon w) => w.type == Options.main.vileLoadout.flamethrower)));
 		cursors.Add(new WeaponCursor(vileWeaponCategories[8].Item2.FindIndex((Weapon w) => w.type == Options.main.vileLoadout.laser)));
-		cursors.Add(new WeaponCursor(vileWeaponCategories[9].Item2.FindIndex((Weapon w) => w.type == Options.main.vileLoadout.core)));
-		cursors.Add(new WeaponCursor(vileWeaponCategories[10].Item2.FindIndex((Weapon w) => w.type == Options.main.vileLoadout.ride)));
+		cursors.Add(new WeaponCursor(vileWeaponCategories[9].Item2.FindIndex((Weapon w) => w.type == Options.main.vileLoadout.body)));
+		cursors.Add(new WeaponCursor(vileWeaponCategories[10].Item2.FindIndex((Weapon w) => w.type == Options.main.vileLoadout.core)));
+		cursors.Add(new WeaponCursor(vileWeaponCategories[11].Item2.FindIndex((Weapon w) => w.type == Options.main.vileLoadout.ride)));
 	}
 
 	public void update()
 	{
+		if (vileWeaponCategories[9].Item2[cursors[10].index].type == 2) {
+			cursors[9].index = 1;
+		}
+
 		if (!string.IsNullOrEmpty(error))
 		{
 			if (Global.input.isPressedMenu("menuselectprimary"))
@@ -131,7 +142,7 @@ public class SelectVileWeaponMenu : IMainMenu
 		bool backPressed = Global.input.isPressedMenu("menuback");
 		if (Global.input.isPressedMenu("menuselectprimary") || (backPressed && !inGame))
 		{
-			if (getWeightSum() > 16)
+			if (getWeightSum() > getMaxWeight())
 			{
 				error = "Cannot exceed maximum loadout weight.";
 				return;
@@ -152,6 +163,7 @@ public class SelectVileWeaponMenu : IMainMenu
 				Options.main.vileLoadout.cutter,
 				Options.main.vileLoadout.flamethrower,
 				Options.main.vileLoadout.laser,
+				Options.main.vileLoadout.body,
 				Options.main.vileLoadout.core,
 				Options.main.vileLoadout.ride
 			};
@@ -164,8 +176,9 @@ public class SelectVileWeaponMenu : IMainMenu
 			Options.main.vileLoadout.cutter = vileWeaponCategories[6].Item2[cursors[6].index].type;
 			Options.main.vileLoadout.flamethrower = vileWeaponCategories[7].Item2[cursors[7].index].type;
 			Options.main.vileLoadout.laser = vileWeaponCategories[8].Item2[cursors[8].index].type;
-			Options.main.vileLoadout.core = vileWeaponCategories[9].Item2[cursors[9].index].type;
-			Options.main.vileLoadout.ride = vileWeaponCategories[10].Item2[cursors[10].index].type;
+			Options.main.vileLoadout.body = vileWeaponCategories[9].Item2[cursors[9].index].type;
+			Options.main.vileLoadout.core = vileWeaponCategories[10].Item2[cursors[10].index].type;
+			Options.main.vileLoadout.ride = vileWeaponCategories[11].Item2[cursors[11].index].type;
 			int[] newArray = new int[]
 			{
 				Options.main.vileLoadout.cannon,
@@ -177,6 +190,7 @@ public class SelectVileWeaponMenu : IMainMenu
 				Options.main.vileLoadout.cutter,
 				Options.main.vileLoadout.flamethrower,
 				Options.main.vileLoadout.laser,
+				Options.main.vileLoadout.body,
 				Options.main.vileLoadout.core,
 				Options.main.vileLoadout.ride
 			};
@@ -208,6 +222,9 @@ public class SelectVileWeaponMenu : IMainMenu
 		{
 			Menu.change(prevMenu);
 		}
+		if (vileWeaponCategories[9].Item2[cursors[10].index].type == 2) {
+			cursors[9].index = 1;
+		}
 	}
 
 	public int getWeightSum()
@@ -218,6 +235,13 @@ public class SelectVileWeaponMenu : IMainMenu
 			total += vileWeaponCategories[i].Item2[cursors[i].index].vileWeight;
 		}
 		return total;
+	}
+
+	public int getMaxWeight() {
+		return Player.getMaxWeight(
+			vileWeaponCategories[9].Item2[cursors[10].index].type,
+			vileWeaponCategories[9].Item2[cursors[9].index].type
+		);
 	}
 
 	public void render()
@@ -231,14 +255,14 @@ public class SelectVileWeaponMenu : IMainMenu
 			DrawWrappers.DrawTextureHUD(Global.textures["pausemenu"], 0f, 0f);
 			//DrawWrappers.DrawRect(5f, 5f, 293f, 219f, filled: true, Helpers.MenuBgColor, 0f, 1000200L, isWorldPos: false);
 		}
-		Helpers.drawTextStd(TCat.Title, "Vile Loadout", 149f, 8f, Alignment.Center, outline: true, 48u);
-		Helpers.drawTextStd("Weight: ", 114f, 26f, Alignment.Left, outline: true, 24u);
-		Helpers.drawTextStd(getWeightSum() + "/" + 16, 159f, 26f, Alignment.Left, outline: true, 24u, (getWeightSum() > 16) ? Color.Red : Color.White);
+		Helpers.drawTextStd(TCat.Title, "Vile Loadout", 149, 9, Alignment.Center, outline: true, 32u);
+		Helpers.drawTextStd("Weight: ", 99, 18, Alignment.Left, outline: true, 32u);
+		Helpers.drawTextStd(getWeightSum() + "/" + getMaxWeight(), 159, 18, Alignment.Left, outline: true, 32u, (getWeightSum() > getMaxWeight()) ? Color.Red : Color.White);
 		Color outlineColor = (inGame ? Color.White : Helpers.LoadoutBorderColor);
 		float botOffY = ((!inGame) ? (-2) : 0);
-		int startY = 46;
-		int startX = 20;
-		int wepH = 12;
+		int startY = 38;
+		int startX = 18;
+		int wepH = 11;
 		float wepPosX = 120f;
 		float wepTextX = 132f;
 		Global.sprites["cursor"].drawToHUD(0, startX, startY + selCursorIndex * wepH - 2);

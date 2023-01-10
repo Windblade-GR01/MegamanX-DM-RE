@@ -68,7 +68,9 @@ public class VileCannon : Weapon
 		{
 			return;
 		}
-		float overrideAmmoUsage = ((isLongshotGizmo && character.isVileMK2) ? vileAmmoUsage-1 : vileAmmoUsage);
+		float overrideAmmoUsage = vileAmmoUsage;
+		//((isLongshotGizmo && character.isVileMK2) ? vileAmmoUsage-1 : vileAmmoUsage);
+
 		if (isLongshotGizmo && character.longshotGizmoCount > 0)
 		{
 			character.usedAmmoLastFrame = true;
@@ -89,8 +91,11 @@ public class VileCannon : Weapon
 		{
 			character.isShootingLongshotGizmo = true;
 		}
-		if ((isLongshotGizmo && !(character.charState is CannonAttack)) || character.charState is Idle || character.charState is Run || character.charState is Dash)
-		{
+		if ((isLongshotGizmo && character.charState is not CannonAttack && character.charState is not VileHover)
+			|| character.charState is Idle
+			|| character.charState is Run
+			|| character.charState is Dash
+		) {
 			character.setVileShootTime(this);
 			character.changeState(new CannonAttack(), forceChange: true);
 		}

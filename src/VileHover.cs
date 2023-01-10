@@ -27,7 +27,7 @@ public class VileHover : CharState
 			character.changeToIdleOrFall();
 			return;
 		}
-		if (character.vileHoverTime > character.vileMaxHoverTime)
+		if (character.vileHoverTime >= character.vileMaxHoverTime)
 		{
 			character.vileHoverTime = character.vileMaxHoverTime;
 			character.changeToIdleOrFall();

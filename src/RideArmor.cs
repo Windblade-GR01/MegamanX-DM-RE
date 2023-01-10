@@ -258,8 +258,7 @@ public class RideArmor : Actor, IDamagable
 			}
 			drawFuelMeter(healthPct, sx, sy);
 		}
-		if (ownedByLocalPlayer && character != null && character.isVileMK5 && !isInvincible(null, null))
-		{
+		if (false && ownedByLocalPlayer && character != null && character.isVileMK5 && !isInvincible(null, null)) {
 			float healthBarInnerWidth = 30f;
 			Color color = default(Color);
 			float healthPct2 = health / maxHealth;
@@ -285,8 +284,9 @@ public class RideArmor : Actor, IDamagable
 				DrawWrappers.DrawRect(pos.x - 15f, botY - 4f, pos.x - 15f + shieldWidth, botY - 1f, filled: true, shieldColor, 0f, 999999L);
 			}
 		}
-		if (character == null || !character.isVileMK5)
-		{
+		if (character == null || !character.isVileMK5
+			|| (!visible && (rideArmorState is  RACalldown || rideArmorState is RADropIn))
+		) {
 			return;
 		}
 		Point charPos = character.getCenterPos().addxy(0f, -10f);
@@ -527,8 +527,9 @@ public class RideArmor : Actor, IDamagable
 		{
 			return;
 		}
-		if (ownedByMK5 && (netOwner.character == null || netOwner.character.charState is Die))
-		{
+		if (ownedByMK5 && (netOwner.character == null || netOwner.character.charState is Die)
+			&& rideArmorState is not RACalldown && rideArmorState is not RADropIn
+		) {
 			changeState(new RADeactive(), forceChange: true);
 		}
 		if (character != null)
@@ -669,7 +670,8 @@ public class RideArmor : Actor, IDamagable
 		{
 			changeSprite(rideArmorState.defaultSprite, resetFrame: true);
 		}
-		if (character != null && !character.isVileMK5 && (character.destroyed || !(character.charState is InRideArmor)))
+		if (character != null && !character.isVileMK5 && (character.destroyed || !(character.charState is InRideArmor))
+			&& rideArmorState is not RACalldown && rideArmorState is not RADropIn)
 		{
 			enterCooldown = 0.5f;
 			character.rideArmor = null;
@@ -907,13 +909,15 @@ public class RideArmor : Actor, IDamagable
 	public void linkMK5(Character character)
 	{
 		addCharacter(character);
-		changeState(new RAIdle("ridearmor_activating"), forceChange: true);
+		if (rideArmorState is not RACalldown && rideArmorState is not RADropIn) {
+			changeState(new RAIdle("ridearmor_activating"), forceChange: true);
+		}
 	}
 
 	public void unlinkMK5()
 	{
 		removeCharacter();
-		if (!(rideArmorState is RACalldown))
+		if (rideArmorState is not RACalldown && rideArmorState is not RADropIn)
 		{
 			changeState(new RADeactive(), forceChange: true);
 		}
@@ -1351,9 +1355,9 @@ public class RideArmor : Actor, IDamagable
 		}
 		if (raNum == 5)
 		{
-			return "Devil Bear";
+			return "Devil's Bear";
 		}
-		return "Ride Armor";
+		return "Black Bear";
 	}
 
 	public override void destroySelf(string spriteName = null, string fadeSound = null, bool rpc = false, bool doRpcEvenIfNotOwned = false, bool favorDefenderProjDestroy = false)

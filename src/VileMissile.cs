@@ -98,12 +98,12 @@ public class VileMissile : Weapon
 				if (type == 0) {
 					new StunShotProj(
 						this, character.pos.addxy(15 * character.xDir, -10f), character.getShootXDir(),
-						0, player, player.getNextActorNetId(), rpc: true
+						0, player, player.getNextActorNetId(), character.getVileShootVel(aimable: false), rpc: true
 					);
 				} else {
 					new VileMissileProj(
 						this, character.pos.addxy(15 * character.xDir, -10f), character.getShootXDir(),
-						0, player, player.getNextActorNetId(), rpc: true
+						0, player, player.getNextActorNetId(), character.getVileShootVel(aimable: false), rpc: true
 					);
 				}
 			}

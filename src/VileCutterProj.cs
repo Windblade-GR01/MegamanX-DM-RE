@@ -57,6 +57,12 @@ public class VileCutterProj : Projectile
 		{
 			rpcCreate(pos, player, netProjId, xDir);
 		}
+
+		if (player?.character != null && player.isVile && player.isGrapplerVile()) {
+			maxTime /= 2f;
+			returnTime /= 2f;
+			maxAngleDist /= 2;
+		}
 	}
 
 	public override void onCollision(CollideData other)

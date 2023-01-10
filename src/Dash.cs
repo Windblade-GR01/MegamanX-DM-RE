@@ -19,6 +19,7 @@ public class Dash : CharState
 	public override void onEnter(CharState oldState)
 	{
 		base.onEnter(oldState);
+		character.turnToInput(player.input, player);
 		initialDashDir = character.xDir;
 		if (base.player.isAxl)
 		{

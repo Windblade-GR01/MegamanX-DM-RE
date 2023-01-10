@@ -47,10 +47,13 @@ public class VileLoadout
 	[ProtoMember(10)]
 	public int hyperMode;
 
-	[ProtoMember(11)]
+	[ProtoMember(12)]
+	public int body;
+
+	[ProtoMember(13)]
 	public int core;
 
-	[ProtoMember(12)]
+	[ProtoMember(14)]
 	public int ride;
 
 
@@ -67,7 +70,7 @@ public class VileLoadout
 		{
 			weapons.Add(new Vulcan((VulcanType)vulcan));
 		}
-		if (includeMech)
+		if (includeMech && core != 2)
 		{
 			weapons.Add(new MechMenuWeapon(VileMechMenuType.All));
 			weapons = Helpers.sortWeapons(weapons, Options.main.weaponOrderingVile);
@@ -88,6 +91,7 @@ public class VileLoadout
 			laser = Helpers.randomRange(0, 2),
 			cutter = Helpers.randomRange(0, 2),
 			flamethrower = Helpers.randomRange(0, 2),
+			body = Helpers.randomRange(0, 2),
 			core = Helpers.randomRange(0, 1),
 			ride = Helpers.randomRange(0, 3)
 		};
@@ -135,7 +139,7 @@ public class VileLoadout
 		{
 			hyperMode = 0;
 		}
-		if (getTotalWeight() > 16)
+		if (getTotalWeight() > Player.getMaxWeight(core, body))
 		{
 			cannon = 0;
 			vulcan = 0;
@@ -146,6 +150,8 @@ public class VileLoadout
 			laser = -1;
 			cutter = -1;
 			flamethrower = -1;
+			body = 0;
+			core = 0;
 		}
 	}
 
@@ -160,8 +166,9 @@ public class VileLoadout
 		+ SelectVileWeaponMenu.vileWeaponCategories[6].Item2.FirstOrDefault((Weapon w) => w.type == cutter).vileWeight
 		+ SelectVileWeaponMenu.vileWeaponCategories[7].Item2.FirstOrDefault((Weapon w) => w.type == flamethrower).vileWeight
 		+ SelectVileWeaponMenu.vileWeaponCategories[8].Item2.FirstOrDefault((Weapon w) => w.type == laser).vileWeight
-		+ SelectVileWeaponMenu.vileWeaponCategories[9].Item2.FirstOrDefault((Weapon w) => w.type == core).vileWeight
-		+ SelectVileWeaponMenu.vileWeaponCategories[10].Item2.FirstOrDefault((Weapon w) => w.type == ride).vileWeight;
+		+ SelectVileWeaponMenu.vileWeaponCategories[9].Item2.FirstOrDefault((Weapon w) => w.type == body).vileWeight
+		+ SelectVileWeaponMenu.vileWeaponCategories[10].Item2.FirstOrDefault((Weapon w) => w.type == core).vileWeight
+		+ SelectVileWeaponMenu.vileWeaponCategories[11].Item2.FirstOrDefault((Weapon w) => w.type == ride).vileWeight;
 	}
 
 	private bool inRange(int weaponNum)

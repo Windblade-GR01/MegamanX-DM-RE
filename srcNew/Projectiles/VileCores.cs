@@ -20,7 +20,14 @@ public class VileCore : Weapon {
 				"Spawns with a ride armor but in exchange,",
 				"the rides and vile has less HP.",
 			};
-			vileWeight = 3;
+			vileWeight = 0;
+		} else if (type == 2) {
+			displayName = "Grappler";
+			description = new string[] {
+				"Has powerfull grab modes and lifesteal,",
+				"but has less HP.",
+			};
+			vileWeight = 0;
 		}
 	}
 }
@@ -64,6 +71,37 @@ public class VileRideCore : Weapon {
 				"has an impressive amount of power and resistance."
 			};
 			vileWeight = 7;
+		}
+	}
+}
+
+public class VileBody : Weapon {
+	public VileBody(int type) {
+		index = 502;
+		this.type = type;
+		killFeedIndex = 0;
+		vileWeight = 0;
+
+		if (type == 0) {
+			displayName = "MK1";
+			description = new string[] {
+				"Vile original body.",
+				"All-rounded and with good speed."
+			};
+		} else if (type == 1) {
+			displayName = "MK2";
+			description = new string[] {
+				"Vile body rebuild by Dr. Doppler.",
+				"Has good defense but is slower."
+			};
+			vileWeight = 0;
+		} else if (type == 2) {
+			displayName = "MKV";
+			description = new string[] {
+				"Vile body used in Jakob's incident. Can fly and use",
+				"remote rides but has mediocre defense and attack power."
+			};
+			vileWeight = 0;
 		}
 	}
 }

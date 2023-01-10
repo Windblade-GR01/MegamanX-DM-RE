@@ -17,6 +17,10 @@ public class MK2NapalmProj : Projectile
 		{
 			rpcCreate(pos, player, netProjId, xDir);
 		}
+
+		if (player?.character != null && player.isVile && player.isGrapplerVile()) {
+			maxTime /= 2f;
+		}
 	}
 
 	public override void update()

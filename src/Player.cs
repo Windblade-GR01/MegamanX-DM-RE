@@ -949,6 +949,23 @@ public class Player
 		return vileCannonWeapon.vileWeight + vileVulcanWeapon.vileWeight + vileMissileWeapon.vileWeight + vileRocketPunchWeapon.vileWeight + vileNapalmWeapon.vileWeight + vileBallWeapon.vileWeight + vileCutterWeapon.vileWeight + vileFlamethrowerWeapon.vileWeight + vileLaserWeapon.vileWeight;
 	}
 
+	public static int getMaxWeight(int core, int body) {
+		int maxWeight = 16;
+		if (core == 1) {
+			maxWeight -= 2;
+			if (body == 1) {
+				maxWeight -= 2;
+			}
+		}
+		if (core == 0 && body == 1) {
+			maxWeight -= 2;
+		}
+		if (core == 2) {
+			maxWeight += 2;
+		}
+		return maxWeight;
+	}
+
 	public void setSpectate(bool newSpectateValue)
 	{
 		if (Global.serverClient != null)
@@ -1160,7 +1177,7 @@ public class Player
 		maxHealth = getMaxHealth();
 		health = maxHealth;
 		shieldHealth = getShieldlMaxHealth();
-		if (isVile && isPilotVile() && !Global.level.isHyperMatch() && disguise == null && character?.isVileMK2 != true) {
+		if (isVile && isPilotVile() && !Global.level.isHyperMatch() && disguise == null) {
 			shieldHealth = MathF.Floor(shieldHealth/2);
 		}
 		aiArmorPath = new List<int> { 1, 2, 3, 14 }.GetRandomItem();
@@ -1262,10 +1279,22 @@ public class Player
 		} else if (Global.level.is1v1()) {
 			return 32 * getHealthModifier();;
 		}
-		if (isVile && isPilotVile() && disguise == null
-			&& !(character != null && character.isVileMK2 && !Global.level.isHyperMatch())
-		) {
-			return 12f * getHealthModifier();
+		if (isVile && disguise == null) {
+			bool isVileMK2 = isVile && loadout?.vileLoadout?.body == 1;
+			bool isVileMK5 = isVile && loadout?.vileLoadout?.body == 2;
+			decimal vileHP = 16;
+	
+			if (isPilotVile()) {
+				vileHP -= 4;
+				if (isVileMK5) { vileHP -= 2; }
+			}
+			else if (isGrapplerVile()) {
+				vileHP -= 4;
+			} else {
+				if (isVileMK5) { vileHP -= 4; }
+			}
+
+			return (float)Math.Ceiling(vileHP * (decimal)getHealthModifier());
 		}
 		if (isSigma && isPuppeteer()) {
 			float mavericksSummoned = 0;
@@ -1520,7 +1549,7 @@ public class Player
 					reviveVile(toMK5: true);
 				}
 			}
-			if (canEnterLastStand() && input.isPressed("dash", this)) {
+			if (canEnterLastStand() && input.isPressed("special1", this)) {
 				resistDeathVile();
 			}
 		}
@@ -2420,6 +2449,7 @@ public class Player
 
 	public bool canReviveVile()
 	{
+		return false;
 		if (!Global.level.isElimination() && limboChar != null && lastDeathCanRevive && isVile && newCharNum == 2 && scrap >= 5 && !lastDeathWasVileMK5)
 		{
 			return true;
@@ -2431,7 +2461,7 @@ public class Player
 	{
 		if (!Global.level.isElimination() && limboChar != null && lastDeathCanRevive && isVile && newCharNum == 2 && scrap >= 5)
 		{
-			return (lastDeathWasVileMK2 || lastDeathWasVileMK5) && !lastDeathWasLastStand;
+			return !lastDeathWasLastStand;
 		}
 		return false;
 	}
@@ -3620,6 +3650,14 @@ public class Player
 		if (isVile && loadout?.vileLoadout != null)
 		{
 			return loadout.vileLoadout.core == 0;
+		}
+		return false;
+	}
+
+	public bool isGrapplerVile() {
+		if (isVile && loadout?.vileLoadout != null)
+		{
+			return loadout.vileLoadout.core == 2;
 		}
 		return false;
 	}

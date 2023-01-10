@@ -199,8 +199,13 @@ public class Helpers
 		drawTextStd(TCat.Default, textStr, x, y, alignment, outline, fontSize, color, outlineColor, style, outlineThickness, alpha, lineMargin, vAlignment, useVectorFont, isWorldPos);
 	}
 
-	public static void drawTextStd(TCat textCategory, string textStr, float x, float y, Alignment alignment = Alignment.Left, bool outline = true, uint fontSize = 36u, Color? color = null, Color? outlineColor = null, Text.Styles style = Text.Styles.Regular, float? outlineThickness = null, float alpha = 1f, float lineMargin = 2f, VAlignment vAlignment = VAlignment.Top, bool selected = false, bool isWorldPos = false, int optionPadding = 0)
-	{
+	public static void drawTextStd(TCat textCategory, string textStr,
+		float x, float y, Alignment alignment = Alignment.Left,
+		bool outline = true, uint fontSize = 36u, Color? color = null, Color? outlineColor = null,
+		Text.Styles style = Text.Styles.Regular, float? outlineThickness = null, float alpha = 1f,
+		float lineMargin = 2f, VAlignment vAlignment = VAlignment.Top, bool selected = false,
+		bool isWorldPos = false, int optionPadding = 0, bool disableUpper = false
+	) {
 		if (shouldUseVectorFont(textCategory))
 		{
 			if (!color.HasValue)
@@ -305,11 +310,17 @@ public class Helpers
 				{
 					padding = new string(' ', optionPadding - pieces[0].Length);
 				}
-				textStr = pieces[0].ToUpperInvariant() + ": " + padding + pieces[1];
+				if (!disableUpper) {
+					textStr = pieces[0].ToUpperInvariant() + ": " + padding + pieces[1];
+				} else {
+					textStr = pieces[0] + ": " + padding + pieces[1];
+				}
 			}
 			else
 			{
-				textStr = textStr.ToUpperInvariant();
+				if (!disableUpper) {
+					textStr = textStr.ToUpperInvariant();
+				}
 			}
 		}
 		if (textCategory == TCat.OptionNoSplit)
