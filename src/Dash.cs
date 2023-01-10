@@ -77,7 +77,7 @@ public class Dash : CharState
 		}
 		// Wavedash.
 		if (dashTime <= Global.spf * 10) {
-			character.turnToInput(player.input, player);
+			//character.turnToInput(player.input, player);
 			if (character.xDir != initialDashDir && !player.isAxl) {
 				character.backDashVel = (float)character.xDir * 160;
 				character.xDir *= -1;
