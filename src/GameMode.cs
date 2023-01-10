@@ -835,7 +835,7 @@ public class GameMode
 		else
 		{
 			Character character = level.mainPlayer.character;
-			if (mainPlayer.weapon is MechMenuWeapon && character.isVileMK5Linked())
+			if (character != null && mainPlayer.weapon is MechMenuWeapon && character.isVileMK5Linked())
 			{
 				string rideArmorName = level.mainPlayer.character.vileStartRideArmor?.getRaTypeFriendlyName() ?? "Ride Armor";
 				Helpers.drawTextStd(TCat.HUD, "Controlling " + rideArmorName, Global.halfScreenW, 190f, Alignment.Center, outline: true, 24u);
