@@ -6,6 +6,7 @@ public class VileCore : Weapon {
 		this.type = type;
 		killFeedIndex = 0;
 		vileWeight = 0;
+		displayWeight = false;
 
 		if (type == 0) {
 			displayName = "Gunner";
@@ -20,14 +21,12 @@ public class VileCore : Weapon {
 				"Spawns with a ride armor but in exchange,",
 				"the rides and vile has less HP.",
 			};
-			vileWeight = 0;
 		} else if (type == 2) {
 			displayName = "Grappler";
 			description = new string[] {
 				"Has powerfull grab modes and lifesteal,",
 				"but has less HP.",
 			};
-			vileWeight = 0;
 		}
 	}
 }
@@ -38,6 +37,7 @@ public class VileRideCore : Weapon {
 		this.type = type;
 		killFeedIndex = 0;
 		vileWeight = 0;
+		displayWeight = false;
 
 		if (type == 0) {
 			displayName = "EG-01 Black Bear";
@@ -70,7 +70,6 @@ public class VileRideCore : Weapon {
 				"Co-created with Blast Hornet. This combat ride armor",
 				"has an impressive amount of power and resistance."
 			};
-			vileWeight = 7;
 		}
 	}
 }
@@ -81,6 +80,7 @@ public class VileBody : Weapon {
 		this.type = type;
 		killFeedIndex = 0;
 		vileWeight = 0;
+		displayWeight = false;
 
 		if (type == 0) {
 			displayName = "MK1";
@@ -94,14 +94,12 @@ public class VileBody : Weapon {
 				"Vile body rebuild by Dr. Doppler.",
 				"Has good defense but is slower."
 			};
-			vileWeight = 0;
 		} else if (type == 2) {
 			displayName = "MKV";
 			description = new string[] {
 				"Vile body used in Jakob's incident. Can fly and use",
 				"remote rides but has mediocre defense and attack power."
 			};
-			vileWeight = 0;
 		}
 	}
 }

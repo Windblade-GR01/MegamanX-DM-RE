@@ -291,10 +291,12 @@ public class SelectVileWeaponMenu : IMainMenu
 				selected = selCursorIndex == i;
 				Helpers.drawTextStd(TCat.Option, displayName2, x2, yPos, Alignment.Left, outline: true, 24u, color3, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected);
 			}
-			string textStr2 = "W:" + weapon.vileWeight;
-			Color? color4 = Color.White;
-			selected = selCursorIndex == i;
-			Helpers.drawTextStd(TCat.Option, textStr2, 268f, yPos, Alignment.Right, outline: true, 24u, color4, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected);
+			if (weapon.displayWeight) {
+				string textStr2 = "W:" + weapon.vileWeight;
+				Color? color4 = Color.White;
+				selected = selCursorIndex == i;
+				Helpers.drawTextStd(TCat.Option, textStr2, 268f, yPos, Alignment.Right, outline: true, 24u, color4, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected);
+			}
 		}
 		Weapon wep = vileWeaponCategories[selCursorIndex].Item2[cursors[selCursorIndex].index];
 		int wsy = 167;

@@ -52,6 +52,8 @@ public class Weapon
 
 	public int vileWeight;
 
+	public bool displayWeight = true;
+
 	public float rechargeTime;
 
 	public float rechargeCooldown;
