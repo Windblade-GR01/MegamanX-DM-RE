@@ -1066,7 +1066,7 @@ public class RideArmor : Actor, IDamagable
 			Point centerPos = pos.addxy(0f, -30f);
 			explodeAnim(centerPos, shrapnel);
 			rideArmorState.onExit(null);
-			destroySelf(rpc: true);
+			destroySelf();
 		}
 	}
 
@@ -1367,7 +1367,7 @@ public class RideArmor : Actor, IDamagable
 		return "Black Bear";
 	}
 
-	public override void destroySelf(string spriteName = null, string fadeSound = null, bool rpc = false, bool doRpcEvenIfNotOwned = false, bool favorDefenderProjDestroy = false)
+	public override void destroySelf(string spriteName = null, string fadeSound = null, bool disableRpc = false, bool doRpcEvenIfNotOwned = false, bool favorDefenderProjDestroy = false)
 	{
 		if (rideArmorState is RAFall)
 		{
@@ -1395,7 +1395,7 @@ public class RideArmor : Actor, IDamagable
 			}
 			removeCharacter();
 		}
-		base.destroySelf(spriteName, fadeSound, rpc, doRpcEvenIfNotOwned);
+		base.destroySelf(spriteName, fadeSound, disableRpc, doRpcEvenIfNotOwned);
 	}
 
 	public override List<ShaderWrapper> getShaders()

@@ -33,7 +33,7 @@ public class RPCRAEnter : RPC
 			if (oldRa != null)
 			{
 				pos = oldRa.pos;
-				oldRa.destroySelf(null, null, rpc: false, doRpcEvenIfNotOwned: true);
+				oldRa.destroySelf(null, null, disableRpc: false, doRpcEvenIfNotOwned: true);
 			}
 			RideArmor rideArmor = new RideArmor(player, pos, raNum, neutralId, player.getNextActorNetId(), ownedByLocalPlayer: true, sendRpc: true);
 			rideArmor.health = oldRaHealth;

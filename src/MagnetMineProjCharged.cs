@@ -25,7 +25,7 @@ public class MagnetMineProjCharged : Projectile
 			CrystalHunterCharged cch = Global.level.chargedCrystalHunters[i];
 			if (cch.pos.distanceTo(pos) < 120f && cch.owner.alliance != damager.owner.alliance)
 			{
-				cch.destroySelf(null, null, rpc: false, doRpcEvenIfNotOwned: true);
+				cch.destroySelf(null, null, disableRpc: false, doRpcEvenIfNotOwned: true);
 				size = 11f;
 				changeSprite("magnetmine_charged3", resetFrame: true);
 				damager.damage = 4f;

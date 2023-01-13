@@ -32,7 +32,7 @@ public class RPCRCEnter : RPC
 			if (oldRc != null)
 			{
 				pos = oldRc.pos;
-				oldRc.destroySelf(null, null, rpc: false, doRpcEvenIfNotOwned: true);
+				oldRc.destroySelf(null, null, disableRpc: false, doRpcEvenIfNotOwned: true);
 			}
 			RideChaser rideChaser = new RideChaser(player, pos, neutralId, player.getNextActorNetId(), ownedByLocalPlayer: true, sendRpc: true);
 			rideChaser.health = oldRcHealth;

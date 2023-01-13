@@ -1304,7 +1304,7 @@ public class Actor : GameObject
 		}
 		if (Global.time - lastNetUpdate > 5f && cleanUpOnNoResponse())
 		{
-			destroySelf(null, null, rpc: true);
+			destroySelf(null, null, disableRpc: true);
 			return;
 		}
 		Point netPos = pos;
@@ -1542,7 +1542,7 @@ public class Actor : GameObject
 		}
 	}
 
-	public virtual void destroySelf(string spriteName = null, string fadeSound = null, bool rpc = false, bool doRpcEvenIfNotOwned = false, bool favorDefenderProjDestroy = false)
+	public virtual void destroySelf(string spriteName = null, string fadeSound = null, bool disableRpc = false, bool doRpcEvenIfNotOwned = false, bool favorDefenderProjDestroy = false)
 	{
 		if (this is Flag || this is FlagPedestal || this is ControlPoint || this is VictoryPoint || destroyed)
 		{
@@ -1569,7 +1569,7 @@ public class Actor : GameObject
 		{
 			playSound(fadeSound);
 		}
-		if (!(this is Character) && (ownedByLocalPlayer || doRpcEvenIfNotOwned) && netId.HasValue && !rpc)
+		if (!(this is Character) && (ownedByLocalPlayer || doRpcEvenIfNotOwned) && netId.HasValue && !disableRpc)
 		{
 			float speed = vel.magnitude;
 			if (speed == 0f)

@@ -1729,7 +1729,7 @@ public class Level
 				Actor actor = getActorByNetId(bufferedDestroyedActor.netId);
 				if (actor != null)
 				{
-					actor.destroySelf(bufferedDestroyedActor.destroySprite, bufferedDestroyedActor.destroySound, rpc: true);
+					actor.destroySelf(bufferedDestroyedActor.destroySprite, bufferedDestroyedActor.destroySound, disableRpc: true);
 					bufferedDestroyActors.RemoveAt(j);
 				}
 				else if (bufferedDestroyedActor.time > 5f)

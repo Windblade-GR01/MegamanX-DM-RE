@@ -84,7 +84,7 @@ public class RPCDestroyActor : RPC
 			}
 			else
 			{
-				actor.destroySelf(destroySprite, destroySound, rpc: true);
+				actor.destroySelf(destroySprite, destroySound, disableRpc: true);
 			}
 		}
 		else

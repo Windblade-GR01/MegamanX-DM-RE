@@ -48,13 +48,13 @@ public class Pickup : Actor
 				if (!(chr.player.health >= chr.player.maxHealth) || chr.player.hasSubtankCapacity())
 				{
 					chr.addHealth(healAmount);
-					destroySelf(null, null, rpc: false, doRpcEvenIfNotOwned: true);
+					destroySelf(null, null, disableRpc: false, doRpcEvenIfNotOwned: true);
 				}
 			}
 			else if (pickupType == PickupType.Ammo && !chr.player.isZBusterZero() && (chr.player.isZero || chr.player.isVile || chr.player.isSigma || (chr.player.weapon != null && !(chr.player.weapon.ammo >= chr.player.weapon.maxAmmo))) && (!chr.player.isVile || !(chr.player.vileAmmo >= chr.player.vileMaxAmmo)) && !chr.isHyperSigmaBS.getValue() && (!chr.player.isSigma || !(chr.player.sigmaAmmo >= chr.player.sigmaMaxAmmo)))
 			{
 				chr.addAmmo(healAmount);
-				destroySelf(null, null, rpc: false, doRpcEvenIfNotOwned: true);
+				destroySelf(null, null, disableRpc: false, doRpcEvenIfNotOwned: true);
 			}
 		}
 		else if (other.gameObject is RideArmor)
@@ -78,7 +78,7 @@ public class Pickup : Actor
 				{
 					rideArmor.addHealth(healAmount);
 				}
-				destroySelf(null, null, rpc: false, doRpcEvenIfNotOwned: true);
+				destroySelf(null, null, disableRpc: false, doRpcEvenIfNotOwned: true);
 			}
 			else
 			{
@@ -105,25 +105,25 @@ public class Pickup : Actor
 			{
 				rideChaser.addHealth(healAmount);
 			}
-			destroySelf(null, null, rpc: false, doRpcEvenIfNotOwned: true);
+			destroySelf(null, null, disableRpc: false, doRpcEvenIfNotOwned: true);
 		}
 		else if (other.gameObject is Maverick maverick && maverick.ownedByLocalPlayer)
 		{
 			if (pickupType == PickupType.Health && (maverick.health < maverick.maxHealth || maverick.netOwner.hasSubtankCapacity()))
 			{
 				maverick.addHealth(healAmount, fillSubtank: true);
-				destroySelf(null, null, rpc: false, doRpcEvenIfNotOwned: true);
+				destroySelf(null, null, disableRpc: false, doRpcEvenIfNotOwned: true);
 			}
 			else if (pickupType == PickupType.Ammo && maverick.ammo < maverick.maxAmmo)
 			{
 				maverick.addAmmo(healAmount);
-				destroySelf(null, null, rpc: false, doRpcEvenIfNotOwned: true);
+				destroySelf(null, null, disableRpc: false, doRpcEvenIfNotOwned: true);
 			}
 		} else if (other.gameObject is Hunter hunter && hunter.ownedByLocalPlayer
 			&& pickupType == PickupType.Health && hunter.health < hunter.maxHealth)
 		{
 			hunter.addHealth(healAmount);
-			destroySelf(null, null, rpc: false, doRpcEvenIfNotOwned: true);
+			destroySelf(null, null, disableRpc: false, doRpcEvenIfNotOwned: true);
 		}
 	}
 }
