@@ -305,9 +305,6 @@ public partial class Character : Actor, IDamagable
 	
 	public int hyperAxlCost {
 		get {
-			if (player.axlLoadout?.hyperMode == 1) {
-				return 8;
-			}
 			return 8;
 		}
 	}
@@ -449,6 +446,8 @@ public partial class Character : Actor, IDamagable
 	public float vileHoverTime;
 
 	public float vileMaxHoverTime = 6f;
+
+	public static int lastStandCost = 8;
 
 	public bool isLastStand;
 
@@ -714,12 +713,12 @@ public partial class Character : Actor, IDamagable
 	public int hyperZeroCost {
 		get {
 			if (player.isZBusterZero()) {
-				return 5;
+				return 8;
 			}
 			if (player.zeroHyperMode == 1) {
-				return 4;
+				return 6;
 			}
-			return 6;
+			return 8;
 		}
 	}
 
@@ -1391,10 +1390,10 @@ public partial class Character : Actor, IDamagable
 		{
 			return true;
 		}
-		if (isShootingLongshotGizmo)
+		/*if (isShootingLongshotGizmo)
 		{
 			return true;
-		}
+		}*/
 		if (charState is WarpOut)
 		{
 			return true;
@@ -1502,7 +1501,10 @@ public partial class Character : Actor, IDamagable
 
 	public bool canAirDash()
 	{
-		if (dashedInAir != 0)
+		if (isVileMK5) {
+			return vileHoverTime < vileMaxHoverTime;
+		}
+		else if (dashedInAir != 0)
 		{
 			if (dashedInAir == 1 && player.isX)
 			{
@@ -2828,7 +2830,7 @@ public partial class Character : Actor, IDamagable
 
 	public bool isNonCCImmuneHyperMode()
 	{
-		if (sprite.name.Contains("vilemk2") || player.hasGoldenArmor() || hasFullOverclock() || hasUltimateArmorBS.getValue()
+		if (player.hasGoldenArmor() || hasFullOverclock() || hasUltimateArmorBS.getValue()
 		|| isBlackZero() || isWhiteAxl() || isAwakenedZeroBS.getValue() || isStealthMode()
 		) {
 			return true;
@@ -4539,11 +4541,11 @@ public partial class Character : Actor, IDamagable
 		{
 			modifier = 2;
 		}
-		if (isCCImmuneHyperMode() || hasUltimateArmorBS.getValue())
+		if (isCCImmuneHyperMode())
 		{
 			modifier *= 3;
 		}
-		else if (isNonCCImmuneHyperMode())
+		else if (isNonCCImmuneHyperMode() || hasUltimateArmorBS.getValue())
 		{
 			modifier *= 2;
 		}
@@ -7875,7 +7877,7 @@ public partial class Character : Actor, IDamagable
 		}
 		if ((grounded || charState is LadderClimb || charState is LadderEnd || charState is WallSlide) && vileHoverTime > 0f)
 		{
-			vileHoverTime -= Global.spf * 6f;
+			vileHoverTime -= Global.spf * 2f;
 			if (vileHoverTime < 0f)
 			{
 				vileHoverTime = 0f;
@@ -7963,6 +7965,9 @@ public partial class Character : Actor, IDamagable
 				stopCharge();
 			}
 			chargeLogic();
+		}
+		if (charState is Die || charState is ResistDeathVile || charState is VileRevive) {
+			return;
 		}
 		InRideArmor raState = charState as InRideArmor;
 		if (rideArmor != null && raState != null && !raState.isHiding)
@@ -8066,15 +8071,29 @@ public partial class Character : Actor, IDamagable
 				charState.superArmor = true;
 				changeSpriteFromName("dash_grab", resetFrame: true);
 			}
-			if (isShootingLongshotGizmo && (player.weapon is VileCannon
-				|| (player.weapons.Count > 0 && player.weapons[0] is VileCannon
-				&& player.weapon is MechMenuWeapon && isVileMK5Linked())
-			)) {
-				Weapon currentWeapon = player.weapon;
-				if (player.weapon is MechMenuWeapon) {
-					currentWeapon = player.weapons[0];
+			if (isShootingLongshotGizmo && charState is CannonAttack
+				&& (player.weapon is VileCannon
+					|| (player.weapons.Count > 0 && player.weapons[0] is VileCannon
+					&& player.weapon is MechMenuWeapon && isVileMK5Linked()
+				))
+			) {
+				if (charState is CannonAttack
+					|| charState is VileHover
+					|| charState is Idle
+					|| charState is Run
+					|| charState is Dash
+					|| charState is Jump
+					|| charState is Fall
+					|| charState is AirDash
+				) {
+					Weapon currentWeapon = player.weapon;
+					if (player.weapon is MechMenuWeapon) {
+						currentWeapon = player.weapons[0];
+					}
+					currentWeapon.vileShoot(this);
+				} else {
+					isShootingLongshotGizmo = false;
 				}
-				currentWeapon.vileShoot(this);
 			}
 			else if (player.input.isPressed("special1", player))
 			{
@@ -8157,8 +8176,15 @@ public partial class Character : Actor, IDamagable
 		{
 			return false;
 		}
-		if (vileStartRideArmor.pos.distanceTo(pos) > 223.5f)
-		{
+		float maxDistance = 250;
+		if (isVileMK5Linked()) {
+			maxDistance += 30;
+		}
+		if (vileStartRideArmor.pos.x > pos.x + maxDistance
+			|| vileStartRideArmor.pos.x < pos.x - maxDistance
+			|| vileStartRideArmor.pos.y > pos.y + maxDistance
+			|| vileStartRideArmor.pos.y < pos.y - maxDistance
+		) {
 			return false;
 		}
 		if (!(charState is Die) && !(charState is VileRevive))
@@ -8211,7 +8237,7 @@ public partial class Character : Actor, IDamagable
 				}
 				if (player.selectedRAIndex == 4 && player.scrap < 10)
 				{
-					if (isVileMK2)
+					if (isVileMK2 || !isVileMK5)
 					{
 						Global.level.gameMode.setHUDErrorMessage(player, "Goliath armor requires 10 scrap");
 					}
@@ -8255,7 +8281,7 @@ public partial class Character : Actor, IDamagable
 			}
 			else if (player.selectedRAIndex == 4 && player.scrap < 10)
 			{
-				if (isVileMK2)
+				if (isVileMK2 || !isVileMK5)
 				{
 					Global.level.gameMode.setHUDErrorMessage(player, "Goliath armor requires 10 scrap");
 				}

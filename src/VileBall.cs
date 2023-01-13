@@ -33,7 +33,7 @@ public class VileBall : Weapon
 			vileAmmoUsage = 5f;
 			description = new string[2] { "Unleash a fan of energy balls", "that stun enemies in their tracks." };
 			killFeedIndex = 55;
-			vileWeight = 3;
+			vileWeight = 2;
 			break;
 		case VileBallType.PeaceOutRoller:
 			rateOfFire = 1.75f;

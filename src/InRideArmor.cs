@@ -167,7 +167,8 @@ public class InRideArmor : CharState
 
 	public void setHiding(bool isHiding)
 	{
-		if (!character.sprite.name.Contains("ra_show") && this.isHiding != isHiding)
+		if (character.rideArmor != null && !character.rideArmor.sprite.name.Contains("attack")
+			&& !character.sprite.name.Contains("ra_show") && this.isHiding != isHiding)
 		{
 			this.isHiding = isHiding;
 			if (isHiding)

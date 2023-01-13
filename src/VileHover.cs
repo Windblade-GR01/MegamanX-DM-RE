@@ -61,11 +61,18 @@ public class VileHover : CharState
 				character.frameSpeed = 0f;
 			}
 		}
+		if (player.weapon is MechMenuWeapon && character.isVileMK5Linked()) {
+			character.vel.y = 0;
+		}
 	}
 
 	public Point getHoverMove()
 	{
 		bool num = character.isSoftLocked();
+		bool staticHover = false;
+		if (player.weapon is MechMenuWeapon && character.isVileMK5Linked()) {
+			staticHover = true;
+		}
 		bool isJumpHeld = !num && base.player.input.isHeld("jump", base.player) && character.pos.y > -5f;
 		Point inputDir = (num ? Point.zero : base.player.input.getInputDir(base.player));
 		inputDir.y = (isJumpHeld ? (-1) : 0);
@@ -77,7 +84,12 @@ public class VileHover : CharState
 		{
 			character.xDir = -1;
 		}
-		if (inputDir.y == 0f || character.gravityWellModifier > 1f)
+		if (staticHover) {
+			character.frameSpeed = 1f;
+			fallY = 0;
+			character.vileHoverTime += Global.spf / 4;
+		}
+		else if (inputDir.y == 0f || character.gravityWellModifier > 1f)
 		{
 			if (character.frameIndex >= character.sprite.loopStartFrame)
 			{
@@ -96,7 +108,7 @@ public class VileHover : CharState
 			fallY = Helpers.lerp(fallY, 0f, Global.spf * 10f);
 			character.vileHoverTime += Global.spf;
 		}
-		if (inputDir.isZero())
+		if (inputDir.isZero() || staticHover)
 		{
 			flyVel = Point.lerp(flyVel, Point.zero, Global.spf * 5f);
 		}

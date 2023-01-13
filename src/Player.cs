@@ -1280,18 +1280,23 @@ public class Player
 			return 32 * getHealthModifier();;
 		}
 		if (isVile && disguise == null) {
-			bool isVileMK2 = isVile && loadout?.vileLoadout?.body == 1;
-			bool isVileMK5 = isVile && loadout?.vileLoadout?.body == 2;
+			bool isVileMK2 = loadout?.vileLoadout?.body == 1;
+			bool isVileMK5 = loadout?.vileLoadout?.body == 2;
+			bool isVileMK1 = !isVileMK2 && !isVileMK5;
 			decimal vileHP = 16;
 	
 			if (isPilotVile()) {
 				vileHP -= 4;
-				if (isVileMK5) { vileHP -= 2; }
+				if (isVileMK1) {
+					vileHP -= 2;
+				}
 			}
 			else if (isGrapplerVile()) {
 				vileHP -= 4;
-			} else {
-				if (isVileMK5) { vileHP -= 4; }
+			}
+			else {
+				if (isVileMK5) { vileHP -= 2; }
+				if (isVileMK2) { vileHP += 2; }
 			}
 
 			return (float)Math.Ceiling(vileHP * (decimal)getHealthModifier());
@@ -2459,7 +2464,7 @@ public class Player
 
 	public bool canEnterLastStand()
 	{
-		if (!Global.level.isElimination() && limboChar != null && lastDeathCanRevive && isVile && newCharNum == 2 && scrap >= 5)
+		if (!Global.level.isElimination() && limboChar != null && lastDeathCanRevive && isVile && newCharNum == 2 && scrap >= Character.lastStandCost)
 		{
 			return !lastDeathWasLastStand;
 		}
@@ -2611,7 +2616,7 @@ public class Player
 
 	public void resistDeathVile()
 	{
-		scrap -= 5;
+		scrap -= Character.lastStandCost;
 		respawnTime = 0f;
 		character = limboChar;
 		character.alreadySummonedNewMech = true;

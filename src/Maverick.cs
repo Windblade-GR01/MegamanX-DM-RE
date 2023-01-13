@@ -865,14 +865,14 @@ public class Maverick : Actor, IDamagable
 				}
 				Global.level.gameMode.syncTeamScores();
 			}
-			killer.awardScrap(2);
+			killer.awardScrap(1);
 			awardXWeapon(killer);
 		}
 		if (assister != null && assister != player)
 		{
 			assister.addAssist();
 			assister.addKill();
-			assister.awardScrap(2);
+			assister.awardScrap(1);
 			awardXWeapon(killer);
 		}
 		int maverickKillFeedIndex = getMaverickKillFeedIndex();

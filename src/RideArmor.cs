@@ -727,6 +727,12 @@ public class RideArmor : Actor, IDamagable
 		{
 			ignoreRideArmorHide = false;
 		}
+		if (character.sprite != null
+			&& (character.sprite.name.Contains("ra_hide") || character.sprite.name.Contains("ra_show"))
+			&& character.sprite.frameIndex < 3
+		) {
+			return false;
+		}
 		if (missileCooldown > 0f)
 		{
 			return false;
@@ -909,7 +915,7 @@ public class RideArmor : Actor, IDamagable
 	public void linkMK5(Character character)
 	{
 		addCharacter(character);
-		if (rideArmorState is not RACalldown && rideArmorState is not RADropIn) {
+		if (rideArmorState is RADeactive) {
 			changeState(new RAIdle("ridearmor_activating"), forceChange: true);
 		}
 	}
@@ -993,6 +999,9 @@ public class RideArmor : Actor, IDamagable
 	}
 
 	public void rideDeathAward(int? weaponIndex) {
+		if (isNeutral) {
+			return;
+		}
 		int? assisterProjId = null;
 		int? assisterWeaponId = null;
 		Player killer = null;
@@ -1002,7 +1011,7 @@ public class RideArmor : Actor, IDamagable
 			ref assisterProjId, ref assisterWeaponId
 		);
 		byte scrapReward = 1;
-		if (isPilotRide || (character != null && character.isLastStand)) {
+		if (character != null && character.isLastStand) {
 			scrapReward = 2;
 		}
 		creditRideKill(scrapReward, netOwner, killer, assister, weaponIndex);
@@ -1019,9 +1028,8 @@ public class RideArmor : Actor, IDamagable
 			killer.addAssist();
 			killer.halfKills += 0.34m;
 			if (killer.halfKills >= 1) {
-				killer.halfKills = 0.0m;
 				killer.addKill();
-				killer.halfKills -= 1;
+				killer.halfKills -= 0.34m*3m;
 				if (Global.level.gameMode is TeamDeathMatch && Global.isHost) {
 					if (killer.alliance == 1) {
 						Global.level.gameMode.bluePoints++;
@@ -1038,9 +1046,8 @@ public class RideArmor : Actor, IDamagable
 			assister.addAssist();
 			assister.halfKills += 0.34m;
 			if (assister.halfKills >= 1) {
-				assister.halfKills += 0m;
 				assister.addKill();
-				assister.halfKills -= 1;
+				assister.halfKills -= 0.34m*3m;
 			}
 			assister.awardScrap(scrapReward);
 		}
@@ -1059,7 +1066,7 @@ public class RideArmor : Actor, IDamagable
 			Point centerPos = pos.addxy(0f, -30f);
 			explodeAnim(centerPos, shrapnel);
 			rideArmorState.onExit(null);
-			destroySelf();
+			destroySelf(rpc: true);
 		}
 	}
 
@@ -1400,20 +1407,21 @@ public class RideArmor : Actor, IDamagable
 		}
 		return shaders;
 	}
-
+	/*
 	public void creditKill(Player killer, Player assister, int? weaponIndex)
 	{
 		if (killer != null && killer != player)
 		{
-			killer.awardScrap(2);
+			killer.awardScrap(1);
 		}
 		if (assister != null && assister != player)
 		{
-			assister.awardScrap(2);
+			assister.awardScrap(1);
 		}
 		if (ownedByLocalPlayer)
 		{
 			RPC.creditPlayerKillVehicle.sendRpc(killer, assister, this, weaponIndex);
 		}
 	}
+	*/
 }

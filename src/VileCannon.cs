@@ -62,6 +62,9 @@ public class VileCannon : Weapon
 
 	public override void vileShoot(Character character)
 	{
+		if (character.charState is VileMK2GrabState) {
+			return;
+		}
 		bool isLongshotGizmo = type == 2;
 		Player player = character.player;
 		if (shootTime > 0f || character.charState is MissileAttack || character.charState is RocketPunchAttack)
@@ -91,10 +94,14 @@ public class VileCannon : Weapon
 		{
 			character.isShootingLongshotGizmo = true;
 		}
-		if ((isLongshotGizmo && character.charState is not CannonAttack && character.charState is not VileHover)
+		if ((isLongshotGizmo && character.charState is not CannonAttack)
+			|| character.charState is VileHover
 			|| character.charState is Idle
 			|| character.charState is Run
 			|| character.charState is Dash
+			|| character.charState is Jump
+			|| character.charState is Fall
+			|| character.charState is AirDash
 		) {
 			character.setVileShootTime(this);
 			character.changeState(new CannonAttack(), forceChange: true);

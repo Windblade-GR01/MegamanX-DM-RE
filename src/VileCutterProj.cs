@@ -26,7 +26,7 @@ public class VileCutterProj : Projectile
 	public float soundCooldown;
 
 	public VileCutterProj(VileCutter weapon, Point pos, int xDir, Player player, ushort netProjId, Point? vel = null, bool rpc = false)
-		: base(weapon, pos, xDir, 350f, 2f, player, weapon.projSprite, 0, 0.5f, netProjId, player.ownedByLocalPlayer)
+		: base(weapon, pos, xDir, 350f, 1f, player, weapon.projSprite, 0, 0.2f, netProjId, player.ownedByLocalPlayer)
 	{
 		fadeSprite = weapon.fadeSprite;
 		projId = (int)weapon.projId;

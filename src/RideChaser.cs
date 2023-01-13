@@ -738,11 +738,11 @@ public class RideChaser : Actor, IDamagable
 	{
 		if (killer != null && killer != player)
 		{
-			killer.awardScrap(2);
+			killer.awardScrap(1);
 		}
 		if (assister != null && assister != player)
 		{
-			assister.awardScrap(2);
+			assister.awardScrap(1);
 		}
 		if (ownedByLocalPlayer)
 		{

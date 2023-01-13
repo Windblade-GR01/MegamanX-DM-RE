@@ -144,7 +144,7 @@ public class CharState
 		{
 			character.playSound(enterSound, forcePlay: false, sendRpc: true);
 		}
-		if (oldState is VileHover)
+		if ((oldState is VileHover || oldState is AirDash) && character.isVileMK5)
 		{
 			wasVileHovering = true;
 		}

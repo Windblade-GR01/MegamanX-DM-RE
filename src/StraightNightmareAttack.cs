@@ -16,7 +16,7 @@ public class StraightNightmareAttack : CharState
 		if (!shot)
 		{
 			shot = true;
-			shoot(character);
+			shoot(character, false);
 		}
 		if (character.sprite.isAnimOver())
 		{
@@ -24,10 +24,10 @@ public class StraightNightmareAttack : CharState
 		}
 	}
 
-	public static void shoot(Character character)
+	public static void shoot(Character character, bool inRide)
 	{
-		Point poi = character.getCenterPos();
-		if (!character.sprite.getCurrentFrame().POIs.IsNullOrEmpty())
+		Point poi = character.pos.addxy(15 * character.xDir, -10f);
+		if (!inRide && !character.sprite.getCurrentFrame().POIs.IsNullOrEmpty())
 		{
 			poi = character.sprite.getCurrentFrame().POIs[0];
 			poi.x *= character.xDir;

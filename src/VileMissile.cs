@@ -39,7 +39,7 @@ public class VileMissile : Weapon
 			vileAmmo = 8f;
 			description = new string[2] { "This missile shoots straight", "and deals decent damage." };
 			killFeedIndex = 74;
-			vileWeight = 3;
+			vileWeight = 2;
 			break;
 		case VileMissileType.PopcornDemon:
 			rateOfFire = 0.75f;
@@ -83,6 +83,7 @@ public class VileMissile : Weapon
 		{
 			if (type < 0) {
 				isRandomMisile = true;
+				return;
 			}
 			if (isRandomMisile) {
 				type = Helpers.randomRange(1,2);

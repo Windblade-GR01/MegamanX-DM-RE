@@ -20,10 +20,14 @@ public class AirDash : CharState
 	{
 		Dash.dashBackwardsCode(character, initialDashDir);
 		base.update();
-		if (!base.player.input.isHeld(initialDashButton, base.player))
+		if (!base.player.input.isHeld(initialDashButton, base.player)
+			|| (character.isVileMK5 && character.vileHoverTime >= character.vileMaxHoverTime))
 		{
-			character.changeState(new Fall());
+			character.changeToIdleOrFall();
 			return;
+		}
+		if (character.isVileMK5) {
+			character.vileHoverTime += Global.spf * 1.5f;
 		}
 		float modifier = 1f;
 		if (base.player.isX && base.player.hasBootsArmor(2))

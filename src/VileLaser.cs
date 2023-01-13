@@ -28,7 +28,7 @@ public class VileLaser : Weapon
 			vileAmmoUsage = 5f;
 			description = new string[2] { "Use up all your energy at once to", "unleash a powerful energy burst." };
 			killFeedIndex = 75;
-			vileWeight = 3;
+			vileWeight = 2;
 			break;
 		case VileLaserType.StraightNightmare:
 			index = 122;
@@ -74,8 +74,10 @@ public class VileLaser : Weapon
 				character.rideArmor.explode(raState.isHiding);
 				character.rideArmor = null;
 			} else if (!raState.isHiding) {
-				if (type == 1) {
+				if (type == 0) {
 					RisingSpecterState.shoot(character, true);
+				} else if (type == 2) {
+					StraightNightmareAttack.shoot(character, true);
 				}
 			}
 		}

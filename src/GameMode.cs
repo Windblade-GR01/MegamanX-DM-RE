@@ -962,13 +962,17 @@ public class GameMode
 				return level.mainPlayer.mavericks.Count > 1;
 			}
 		}
+		if (level.mainPlayer.isVile && level.mainPlayer.character?.isVileMK5 == true)
+		{
+			return true;
+		}
 		return false;
 	}
 
 	private void drawRadar()
 	{
 		List<Point> revealedSpots = new List<Point>();
-		float revealedRadius;
+		float revealedRadius = 0;
 		if (level.mainPlayer.isX)
 		{
 			revealedSpots.Add(new Point(level.camX + (float)(Global.viewScreenW / 2u), level.camY + (float)(Global.viewScreenH / 2u)));
@@ -985,13 +989,27 @@ public class GameMode
 			}
 			revealedRadius = (float)Global.viewScreenW * 0.5f;
 		}
-		else
+		else if (level.mainPlayer.isAxl)
 		{
 			foreach (BoundBlasterAltProj bbAltProj in level.boundBlasterAltProjs)
 			{
 				revealedSpots.Add(bbAltProj.pos);
 			}
 			revealedRadius = Global.viewScreenW;
+		} else if (level.mainPlayer.isVile && level.mainPlayer.character?.isVileMK5 == true) {
+			if (level.mainPlayer.character != null) {
+				revealedSpots.Add(level.mainPlayer.character.pos);
+				if (level.mainPlayer.character?.vileStartRideArmor != null
+					&& level.mainPlayer.character.vileStartRideArmor.rideArmorState is not RACalldown
+					&& level.mainPlayer.character.vileStartRideArmor.rideArmorState is not RADropIn
+				) {
+					revealedSpots.Add(level.mainPlayer.character.vileStartRideArmor.pos);
+				}
+			}
+			revealedRadius = (float)Global.viewScreenW * 0.25f;
+		}
+		if (Global.level.isRace()) {
+			revealedRadius = (float)Global.viewScreenW;
 		}
 		float borderThickness = 1f;
 		float dotRadius = 0.75f;
@@ -1046,6 +1064,20 @@ public class GameMode
 					DrawWrappers.DrawCircle(radarX + xPos3, radarY + yPos3, dotRadius, filled: true, new Color(byte.MaxValue, 128, 0), 0f, 1000000L, isWorldPos: false);
 				}
 			}
+		}
+		if (level.mainPlayer.isVile
+			&& level.mainPlayer.character?.vileStartRideArmor != null
+			&& level.mainPlayer.character.vileStartRideArmor.rideArmorState is not RACalldown
+			&& level.mainPlayer.character.vileStartRideArmor.rideArmorState is not RADropIn
+		) {
+			float xPosR = level.mainPlayer.character.vileStartRideArmor.pos.x * scaleW;
+			float yPosR = level.mainPlayer.character.vileStartRideArmor.pos.y * scaleH;
+			DrawWrappers.DrawCircle(
+				radarX + xPosR, radarY + yPosR,
+				dotRadius, filled: true,
+				new Color(255, 128, 0), 0f, 1000000L,
+				isWorldPos: false
+			);
 		}
 		if (level.isRace())
 		{
@@ -1250,6 +1282,7 @@ public class GameMode
 
 	public int renderHealth(Player player, HUDHealthPosition position, bool isMech)
 	{
+		bool renderMech = false;
 		int weaponBarType = (int)EnergyBarType.Second;
 		string spriteName = "hud_health_base";
 		float health = player.health;
@@ -1268,8 +1301,9 @@ public class GameMode
 			if (player.isPuppeteer() && !Global.level.is1v1()) {
 				baseX = getHUDHealthPosition(position, (int)EnergyBarType.Second).x;
 				isMaverick = true;
-				weaponBarType = (int)EnergyBarType.None;
+				weaponBarType = (int)EnergyBarType.Third;
 			}
+			renderMech = true;
 		}
 		int frameIndex = player.charNum;
 		if (player.isDisguisedAxl)
@@ -1302,6 +1336,7 @@ public class GameMode
 			if (targetRide.raNum == 5) {
 				frameIndex = 0;
 			}
+			renderMech = true;
 		}
 		if (player.isHunters) {
 			frameIndex = 0;
@@ -1325,6 +1360,10 @@ public class GameMode
 			frameIndex = 0;
 			baseX = getHUDHealthPosition(position, (int)EnergyBarType.Second).x;
 			weaponBarType = (int)EnergyBarType.None;
+			renderMech = true;
+		}
+		if (isMech && !renderMech) {
+			return weaponBarType;
 		}
 		maxHealth /= player.getHealthModifier();
 		health /= player.getHealthModifier();
@@ -1368,7 +1407,7 @@ public class GameMode
 
 		// Puppeteer energy bars.
 		bool forceSmallBarsOff = false;
-		if ( maxAmmo <= 18) {
+		if (maxAmmo <= 18 || Options.main.smallBarsEx) {
 			forceSmallBarsOff = true;
 		}
 		// Small bars option.
@@ -1442,25 +1481,6 @@ public class GameMode
 		float baseX = hUDHealthPosition.x;
 		float baseY = hUDHealthPosition.y;
 		bool forceSmallBarsOff = false;
-
-		// Puppeteer energy bars.
-		if (weaponBarType == 3) {
-			switch (position) {
-				case HUDHealthPosition.TopRight:
-				case HUDHealthPosition.BotRight:
-				case HUDHealthPosition.Right:
-					hUDHealthPosition.x -= 15;
-					baseX -= 15;
-					break;
-				default:
-					hUDHealthPosition.x += 15;
-					baseX += 15;
-					break;
-			}
-			if (Options.main.smallBars && Options.main.smallBarsEx) {
-				forceSmallBarsOff = true;
-			}
-		}
 
 		// Small bars option.
 		float ammoDisplayMultiplier = 1;
@@ -2564,7 +2584,7 @@ public class GameMode
 		Player player2 = level.mainPlayer;
 		bool isMK5 = player2 != null && player2.character?.isVileMK5 == true;
 		bool isMK2Or5 = num2 || isMK5;
-		int maxIndex = (isMK2Or5 ? 5 : 4);
+		int maxIndex = 5; //(isMK2Or5 ? 5 : 4);
 		for (int k = 0; k < maxIndex; k++)
 		{
 			float x = startX;

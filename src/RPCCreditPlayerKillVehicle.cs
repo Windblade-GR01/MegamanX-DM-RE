@@ -30,7 +30,7 @@ public class RPCCreditPlayerKillVehicle : RPC
 		Actor victim = Global.level.getActorByNetId(victimNetId);
 		if (victim is RideArmor ra)
 		{
-			ra.creditKill(killer, assister, weaponIndex);
+			//ra.creditKill(killer, assister, weaponIndex);
 		}
 		else if (victim is RideChaser rc)
 		{

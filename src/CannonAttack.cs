@@ -12,12 +12,16 @@ public class CannonAttack : CharState
 	public override void update()
 	{
 		base.update();
+		if (wasVileHovering && character.isShootingLongshotGizmo) {
+			character.vileHoverTime += Global.spf / 6;
+		}
 		if (!character.isShootingLongshotGizmo)
 		{
-			groundCodeWithMove();
-			if (character.sprite.isAnimOver())
-			{
-				character.changeState(new Idle(), forceChange: true);
+			if (character.grounded) {
+				groundCodeWithMove();
+			}
+			if (character.sprite.isAnimOver()) {
+				character.changeToIdleOrFall();
 			}
 		}
 	}
@@ -53,7 +57,23 @@ public class CannonAttack : CharState
 
 	public override void onEnter(CharState oldState)
 	{
+		bool wasHover = false;
+		if (!character.grounded && character.isVileMK5 &&
+			(oldState is VileHover || oldState is AirDash || (
+				oldState.wasVileHovering && oldState is not Fall && oldState is not Jump
+			))
+		) {
+			sprite = "hover";
+			defaultSprite = sprite;
+			character.changeSpriteFromName("hover", resetFrame: true);
+			character.useGravity = false;
+			character.vel.y = 0;
+			wasHover = true;
+		}
 		base.onEnter(oldState);
+		if (wasHover) {
+			wasVileHovering = true;
+		}
 		shootLogic(character);
 	}
 
@@ -61,5 +81,6 @@ public class CannonAttack : CharState
 	{
 		base.onExit(newState);
 		character.isShootingLongshotGizmo = false;
+		character.useGravity = true;
 	}
 }
