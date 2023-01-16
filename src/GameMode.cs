@@ -1407,7 +1407,7 @@ public class GameMode
 
 		// Puppeteer energy bars.
 		bool forceSmallBarsOff = false;
-		if (maxAmmo <= 18 || Options.main.smallBarsEx) {
+		if (maxAmmo <= 18 || !Options.main.smallBarsEx) {
 			forceSmallBarsOff = true;
 		}
 		// Small bars option.

@@ -192,9 +192,7 @@ public class Maverick : Actor, IDamagable
 		useFrameProjs = true;
 		maxHealth = player.getMaverickMaxHp();
 		health = maxHealth;
-		if (Global.level != null && Global.level.is1v1()) {
-			shieldHealth = player.getShieldlMaxHealth();
-		}
+		shieldHealth = player.getShieldlMaxHealth();
 		splashable = true;
 		changeState(overrideState ?? new MEnter(destPos));
 		_input = new Input(isAI: true);
@@ -1152,11 +1150,13 @@ public class Maverick : Actor, IDamagable
 
 	public bool isInvincible(Player attacker, int? projId)
 	{
-		if (!(sprite.name == "armoreda_charge") && !sprite.name.Contains("_shell"))
-		{
-			return sprite.name.EndsWith("eat_loop");
+		if (sprite.name == "armoreda_charge"
+			|| sprite.name.Contains("_shell")
+			|| (this is WheelGator wg && wg.damageEaten > 0)
+		) {
+			return true;
 		}
-		return true;
+		return false;
 	}
 
 	public bool canBeHealed(int healerAlliance)

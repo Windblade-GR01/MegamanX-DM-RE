@@ -1129,25 +1129,38 @@ public class Input
 		return true;
 	}
 
+	public static (float x, float y) lastDirPressed = (1, 1);
+
 	public Point getInputDir(Player player)
 	{
 		Point dir = default(Point);
-		if (isHeld("left", player))
-		{
-			dir.x = -1f;
+		bool pressedX = false;
+		bool pressedY = false;
+		if (isHeld("left", player)) {
+			dir.x--;
+			pressedX = true;
 		}
-		else if (isHeld("right", player))
-		{
-			dir.x = 1f;
+		if (isHeld("right", player)) {
+			dir.x++;
+			pressedX = true;
 		}
-		if (isHeld("up", player))
-		{
-			dir.y = -1f;
+		if (isHeld("up", player)) {
+			dir.y++;
+			pressedY = true;
 		}
-		else if (isHeld("down", player))
-		{
-			dir.y = 1f;
+		if (isHeld("down", player)) {
+			dir.y--;
+			pressedY = true;
 		}
+		if (pressedX && dir.x == 0) {
+			dir.x = lastDirPressed.x;
+		}
+		if (pressedY && dir.y == 0) {
+			dir.y = lastDirPressed.y;
+		}
+		lastDirPressed.x = dir.x;
+		lastDirPressed.y = dir.y;
+
 		return dir;
 	}
 

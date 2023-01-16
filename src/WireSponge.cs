@@ -51,6 +51,9 @@ public class WireSponge : Maverick
 		{
 			return;
 		}
+		if (grounded && sprite.name.Contains("vinethrow_jump") == false) {
+			canUseAirRisingAttacks = true;
+		}
 
 		bool isJumping = state is MFall || state is MJump;
 

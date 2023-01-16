@@ -161,12 +161,13 @@ public class UpgradeMenu : IMainMenu
 					}
 					else if (mainPlayer.isSigma) {
 						foreach (Weapon weapon in mainPlayer.weapons) {
-							if (weapon is MaverickWeapon maverickWeapon
-							&& maverickWeapon.maverick != null 
-							&& maverickWeapon.maverick.health > 0
-							) {
-								maverickWeapon.maverick.shieldHealth += mainPlayer.getShieldlHealth();
-								maverickWeapon.lastShieldHealth += mainPlayer.getShieldlHealth();
+							if (weapon is MaverickWeapon maverickWeapon) {
+								if (maverickWeapon.maverick != null && maverickWeapon.maverick.health > 0) {
+									maverickWeapon.maverick.shieldHealth += mainPlayer.getShieldlHealth();
+									maverickWeapon.lastShieldHealth = maverickWeapon.maverick.shieldHealth;
+								} else  if (maverickWeapon.lastHealth > 0 && maverickWeapon.lastShieldHealth != null) {
+									maverickWeapon.lastShieldHealth += mainPlayer.getShieldlHealth();
+								}
 							}
 						}
 					} else if (mainPlayer.isHunters

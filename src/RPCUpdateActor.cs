@@ -292,7 +292,7 @@ public class RPCUpdateActor : RPC
 					else if (actor is WheelGator wg)
 					{
 						int damageEaten = arguments[i++];
-						wg.damageEaten = (float)damageEaten / 10f;
+						wg.damageEaten = (float)damageEaten;
 					}
 					else if (actor is MorphMothCocoon mmc)
 					{

@@ -2556,7 +2556,7 @@ public class Actor : GameObject
 			}
 			else if (this is WheelGator wg)
 			{
-				args.Add((byte)(int)(wg.damageEaten * 10f));
+				args.Add((byte)(int)(wg.damageEaten));
 			}
 			else if (this is MorphMothCocoon mmc)
 			{

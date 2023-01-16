@@ -31,12 +31,12 @@ public class MRun : MaverickState
 				oo.playSound("overdriveoRun", forcePlay: false, sendRpc: true);
 				runSoundTime = 0.175f;
 			}
-			if (dPadDirX == 1 && oo.xDir == 1 && oo.getRunSpeed() >= oo.skidSpeed)
+			if (dPadDirX == -1 && oo.xDir == 1 && oo.getRunSpeed() >= oo.skidSpeed)
 			{
 				oo.changeState(new OverdriveOSkidState(), ignoreCooldown: true);
 				return;
 			}
-			if (dPadDirX == -1 && oo.xDir == -1 && oo.getRunSpeed() >= oo.skidSpeed)
+			if (dPadDirX == 1 && oo.xDir == -1 && oo.getRunSpeed() >= oo.skidSpeed)
 			{
 				oo.changeState(new OverdriveOSkidState(), ignoreCooldown: true);
 				return;

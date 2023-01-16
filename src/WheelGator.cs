@@ -54,7 +54,18 @@ public class WheelGator : Maverick
 		{
 			return;
 		}
-
+		if (grounded && state is not WheelGUpBiteState) {
+			canUseAirRisingAttacks = true;
+		}
+		if (damageEaten > 0 && state is not WheelGEatState) {
+			damageEaten -= Global.spf;
+			ammo = MathF.Ceiling((damageEaten / 3f) * 12f);
+			if (ammo > 12) { ammo = 12; }
+			if (damageEaten < 0) {
+				damageEaten = 0;
+				ammo = 0;
+			}
+		}
 		if (eatCooldown > 0) {
 			eatCooldown--;
 		}
@@ -69,10 +80,9 @@ public class WheelGator : Maverick
 				{
 					changeState(new WheelGUpBiteState());
 				}
-				else if (ammo > 0f && base.input.isHeld("down", player))
+				else if (ammo > 0f && damageEaten <= 0 && base.input.isHeld("down", player))
 				{
 					changeState(new WheelGSpitState());
-					//damageEaten = 0f;
 				}
 				else
 				{
@@ -81,7 +91,13 @@ public class WheelGator : Maverick
 			}
 			else if (base.input.isPressed("special1", player))
 			{
-				changeState(new WheelGShootState());
+				if (ammo >= 12 && base.input.isHeld("down", player))
+				{
+					changeState(new WheelGEatState());
+					damageEaten = 3;
+				} else {
+					changeState(new WheelGShootState());
+				}
 			}
 			else if (base.input.isPressed("dash", player))
 			{
@@ -133,7 +149,7 @@ public class WheelGator : Maverick
 		{
 			return new GenericMeleeProj(weapon, centerPoint, ProjIds.WheelGSpin, player, 1f, 26, 0.1f, this);
 		}
-		if (sprite.name.Contains("eat_start"))
+		if (sprite.name.Contains("eat_start") && sprite.frameIndex > 4)
 		{
 			/*
 			if (hitbox.name == "eat")
@@ -141,7 +157,7 @@ public class WheelGator : Maverick
 				return new GenericMeleeProj(weapon, centerPoint, ProjIds.WheelGEat, player, 0f, 0, 0.5f, this);
 			}
 			*/
-			return new GenericMeleeProj(weapon, centerPoint, ProjIds.WheelGBite, player, 6f, 26, 0.5f, this);
+			return new GenericMeleeProj(weapon, centerPoint, ProjIds.WheelGBite, player, 4f, 26, 0.5f, this);
 		}
 		if (sprite.name.Contains("grab_start") && deltaPos.y <= 0f)
 		{

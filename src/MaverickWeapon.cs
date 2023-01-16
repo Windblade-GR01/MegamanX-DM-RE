@@ -12,7 +12,7 @@ public class MaverickWeapon : Weapon
 
 	public float lastHealth;
 
-	public float? lastShieldHealth;
+	public float? lastShieldHealth = null;
 
 	public const float summonerCooldown = 2f;
 
@@ -46,7 +46,7 @@ public class MaverickWeapon : Weapon
 			{
 				cooldown = (_maverick.player.isTagTeam() ? 4f : 4f);
 				lastHealth = _maverick.health;
-				lastShieldHealth = maverick.shieldHealth;
+				lastShieldHealth = _maverick.shieldHealth;
 				if (_maverick.health <= 0f)
 				{
 					lastShieldHealth = null;
@@ -71,7 +71,6 @@ public class MaverickWeapon : Weapon
 	public MaverickWeapon(Player player)
 	{
 		lastHealth = player?.getMaverickMaxHp() ?? 32f;
-		lastShieldHealth = null;
 		this.player = player;
 	}
 

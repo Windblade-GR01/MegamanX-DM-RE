@@ -1218,8 +1218,8 @@ public class Player
 		{
 			return 16f * getHealthModifier();
 		}
-		else if (isPuppeteer()) {
-			return 28 * getHealthModifier();
+		else if (!Global.level.is1v1() && isPuppeteer()) {
+			return 24 * getHealthModifier();
 		}
 		return 32f * getHealthModifier();
 	}
