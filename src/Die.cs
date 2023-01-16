@@ -149,11 +149,13 @@ public class Die : CharState
 			}
 			if (stateTime > 2.25f)
 			{
+				/*
 				if (isLastStand) {
 					Point pos = new(character.pos.x, character.pos.y - 20);
 					new NecroBurstProj(new VileLaser(VileLaserType.NecroBurst), pos, character.xDir, character.player, character.player.getNextActorNetId(), rpc: true);
 					character.playSound("necroburst", forcePlay: false, sendRpc: true);
 				}
+				*/
 				destroyRideArmor();
 				base.player.explodeDieEnd();
 			}

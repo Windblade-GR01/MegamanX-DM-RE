@@ -2401,7 +2401,7 @@ public partial class Character : Actor, IDamagable
 		{
 			addRenderEffect(RenderEffectType.StockedSaber, 0.05f, 0.1f);
 		}
-		if (player.isZero && !Global.level.is1v1() && !Global.level.isHyperDM())
+		if (false && player.isZero && !Global.level.is1v1() && !Global.level.isHyperDM())
 		{
 			if (isBlackZero())
 			{
@@ -2427,7 +2427,7 @@ public partial class Character : Actor, IDamagable
 			}
 		}
 		*/
-
+		/*
 		if (player.isVile && charState is not VileRevive) {
 			if (isLastStand && !Global.level.isHyperDM()) {
 				if (musicSource == null) addMusicSource("vile", getCenterPos(), moveWithActor: true);
@@ -2435,6 +2435,7 @@ public partial class Character : Actor, IDamagable
 				destroyMusicSource();
 			}
 		}
+		*/
 		if (cStingPaletteTime > 5f)
 		{
 			cStingPaletteTime = 0f;
