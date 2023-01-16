@@ -1011,9 +1011,9 @@ public class Damager
 
 	public static bool unassistable(int? projId)
 	{
-		if (projId != 392 && projId != 18 && projId != 222 && projId != 223 && projId != 228 && projId != 229 && projId != 230 && projId != 23 && projId != 181 && projId != 180 && projId != 73 && projId != 74 && projId != 66 && projId != 34 && projId != 150 && projId != 55 && projId != 57)
+		if (projId != 392 && projId != 18 && projId != 222 && projId != 223 && projId != 228 && projId != 229 && projId != 230 && projId != 23 && projId != 181 && projId != 180 && projId != 73 && projId != 74 && projId != 66 && projId != 34 && projId != 150 && projId != 55 && projId != 57 && projId != 207)
 		{
-			return projId == 207;
+			return projId == 178;
 		}
 		return true;
 	}

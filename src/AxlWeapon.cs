@@ -12,10 +12,6 @@ public class AxlWeapon : Weapon
 
 	public string sprite;
 
-	public float switchTime;
-
-	public float altSwitchTime;
-
 	public bool isSecondShot;
 
 	public float axlRechargeTime;
@@ -41,8 +37,6 @@ public class AxlWeapon : Weapon
 	public override void update()
 	{
 		base.update();
-		Helpers.decrementTime(ref switchTime);
-		Helpers.decrementTime(ref altSwitchTime);
 	}
 
 	public virtual float whiteAxlFireRateMod()
@@ -175,12 +169,14 @@ public class AxlWeapon : Weapon
 		{
 			altShootTime = altFireCooldown / rateOfFireMode;
 		}
-		switchTime = 0.25f;
-		altSwitchTime = 0.25f;
+		float switchCooldown = 0.3f;
+		float slowSwitchCooldown = 0.6f;
+		chr.switchTime = switchCooldown;
+		chr.altSwitchTime = switchCooldown;
 		if (shootTime > 0.25f || altShootTime > 0.25f)
 		{
-			switchTime = 0.5f;
-			altSwitchTime = 0.5f;
+			chr.switchTime = slowSwitchCooldown;
+			chr.altSwitchTime = slowSwitchCooldown;
 		}
 		float aimBackwardsAmount = chr.getAimBackwardsAmount();
 		shootTime *= 1f + aimBackwardsAmount * 0.25f;

@@ -21,7 +21,7 @@ public class Global
 {
 	public static int maxScrap = 999;
 	
-	public static int quickStartCharNum = 4;
+	public static int quickStartCharNum = 1;
 
 	public static int quickStartBotCharNum = 1;
 
@@ -161,7 +161,7 @@ public class Global
 
 	public static bool overrideDrawHealth = false;
 
-	public static decimal version = 19.3m;
+	public static decimal version = 19.4m;
 
 	public static bool hideMouse = false;
 
