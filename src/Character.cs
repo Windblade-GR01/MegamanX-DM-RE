@@ -32,6 +32,8 @@ public class Character : Actor, IDamagable
 
 	public float fgMoveAmmo;
 
+	public float hyperProgress;
+
 	public Point? sigmaHeadGroundCamCenterPos;
 
 	public float chargeFlashTime;
@@ -104,8 +106,6 @@ public class Character : Actor, IDamagable
 
 	//public ShaderWrapper darkHoldShader;
 
-	public float weaponSwitchCooldown = 0.25f;
-
 	private float damageSavings;
 
 	private float damageDebt;
@@ -131,6 +131,8 @@ public class Character : Actor, IDamagable
 	public float crystalizeInvulnTime;
 
 	public float grabInvulnTime;
+
+	public float darkHoldInvulnTime;
 
 	public float limboRACheckCooldown;
 
@@ -581,6 +583,8 @@ public class Character : Actor, IDamagable
 	public const float maxHyorogaCooldown = 1f;
 
 	public float zeroLemonCooldown;
+
+	public bool doubleBusterDone;
 
 	private int framesSinceLastAttack = 1000;
 
@@ -1279,6 +1283,10 @@ public class Character : Actor, IDamagable
 
 	public bool canClimb()
 	{
+		if (charState is ZSaberProjSwingState || charState is ZeroDoubleBuster)
+		{
+			return false;
+		}
 		if (mk5RideArmorPlatform != null)
 		{
 			return false;
@@ -1290,6 +1298,15 @@ public class Character : Actor, IDamagable
 		if (charState is VileHover)
 		{
 			return !player.input.isHeld("jump", player);
+		}
+		return true;
+	}
+
+	public bool canStartClimbLadder()
+	{
+		if (charState is ZSaberProjSwingState || charState is ZeroDoubleBuster)
+		{
+			return false;
 		}
 		return true;
 	}
@@ -1508,7 +1525,7 @@ public class Character : Actor, IDamagable
 
 	public float getRunSpeed(bool isAirDash = false)
 	{
-		float runSpeed = (player.isX ? ((!(charState is XHover)) ? 100f : 125f) : ((player.isVile && player.speedDevil) ? 110f : (isBlackZero() ? 120f : ((!player.isAxl || !(shootTime > 0f)) ? 100f : (100f - getAimBackwardsAmount() * 25f)))));
+		float runSpeed = (player.isX ? ((!(charState is XHover)) ? 100f : 125f) : ((player.isVile && player.speedDevil) ? 110f : ((isBlackZero() || isBlackZero2()) ? 115f : ((!player.isAxl || !(shootTime > 0f)) ? 100f : (100f - getAimBackwardsAmount() * 25f)))));
 		if (slowdownTime > 0f)
 		{
 			runSpeed *= 0.75f;
@@ -2055,6 +2072,7 @@ public class Character : Actor, IDamagable
 		Helpers.decrementTime(ref stunInvulnTime);
 		Helpers.decrementTime(ref crystalizeInvulnTime);
 		Helpers.decrementTime(ref grabInvulnTime);
+		Helpers.decrementTime(ref darkHoldInvulnTime);
 		Helpers.decrementTime(ref barrierCooldown);
 		if (flag != null && flag.ownedByLocalPlayer)
 		{
@@ -2093,7 +2111,7 @@ public class Character : Actor, IDamagable
 		}
 		if (player.isZero && !Global.level.is1v1())
 		{
-			if (blackZeroTime > 0f)
+			if (isBlackZero())
 			{
 				if (musicSource == null)
 				{
@@ -2169,7 +2187,7 @@ public class Character : Actor, IDamagable
 			}
 			return;
 		}
-		if (player.isVile && !player.isAI && player.getVileWeightActive() > 16 && !(charState is WarpIn) && !(charState is Die))
+		if (player.isVile && !player.isAI && !player.isDisguisedAxl && player.getVileWeightActive() > 16 && !(charState is WarpIn) && !(charState is Die))
 		{
 			applyDamage(null, null, 2000f, null);
 			return;
@@ -3450,41 +3468,54 @@ public class Character : Actor, IDamagable
 			}
 			if (!num && !drewSubtankHealing && player.isSigma && tagTeamSwapProgress > 0f)
 			{
+				float healthBarInnerWidth4 = 30f;
+				float progress4 = 1f - tagTeamSwapProgress / 1f;
+				float width4 = progress4 * healthBarInnerWidth4;
+				getHealthNameOffsets(out var _, ref progress4);
+				Point topLeft4 = new Point(pos.x - 16f, pos.y - 5f + currentLabelY);
+				Point botRight4 = new Point(pos.x + 16f, pos.y + currentLabelY);
+				DrawWrappers.DrawRect(topLeft4.x, topLeft4.y, botRight4.x, botRight4.y, filled: true, Color.Black, 0f, 999999L, isWorldPos: true, Color.White);
+				DrawWrappers.DrawRect(topLeft4.x + 1f, topLeft4.y + 1f, topLeft4.x + 1f + width4, botRight4.y - 1f, filled: true, Color.Yellow, 0f, 999999L);
+				DrawWrappers.DrawText("Swapping...", pos.x, pos.y - 15f + currentLabelY, Alignment.Center, outline: true, 0.75f, Color.White, Helpers.getAllianceColor(), Text.Styles.Regular, 1f, isWorldPos: true, 1000000L);
+				deductLabelY(15f);
+			}
+			if (!num && !drewSubtankHealing && player.isViralSigma() && charState is ViralSigmaPossessStart)
+			{
 				float healthBarInnerWidth3 = 30f;
-				float progress3 = 1f - tagTeamSwapProgress / 1f;
+				float progress3 = possessEnemyTime / maxPossessEnemyTime;
 				float width3 = progress3 * healthBarInnerWidth3;
 				getHealthNameOffsets(out var _, ref progress3);
 				Point topLeft3 = new Point(pos.x - 16f, pos.y - 5f + currentLabelY);
 				Point botRight3 = new Point(pos.x + 16f, pos.y + currentLabelY);
 				DrawWrappers.DrawRect(topLeft3.x, topLeft3.y, botRight3.x, botRight3.y, filled: true, Color.Black, 0f, 999999L, isWorldPos: true, Color.White);
 				DrawWrappers.DrawRect(topLeft3.x + 1f, topLeft3.y + 1f, topLeft3.x + 1f + width3, botRight3.y - 1f, filled: true, Color.Yellow, 0f, 999999L);
-				DrawWrappers.DrawText("Swapping...", pos.x, pos.y - 15f + currentLabelY, Alignment.Center, outline: true, 0.75f, Color.White, Helpers.getAllianceColor(), Text.Styles.Regular, 1f, isWorldPos: true, 1000000L);
+				DrawWrappers.DrawText("Possessing...", pos.x, pos.y - 15f + currentLabelY, Alignment.Center, outline: true, 0.75f, Color.White, Helpers.getAllianceColor(), Text.Styles.Regular, 1f, isWorldPos: true, 1000000L);
 				deductLabelY(15f);
 			}
-			if (!num && !drewSubtankHealing && player.isViralSigma() && charState is ViralSigmaPossessStart)
+			if (!num && !drewSubtankHealing && dropFlagProgress > 0f)
 			{
 				float healthBarInnerWidth2 = 30f;
-				float progress2 = possessEnemyTime / maxPossessEnemyTime;
+				float progress2 = dropFlagProgress;
 				float width2 = progress2 * healthBarInnerWidth2;
 				getHealthNameOffsets(out var _, ref progress2);
 				Point topLeft2 = new Point(pos.x - 16f, pos.y - 5f + currentLabelY);
 				Point botRight2 = new Point(pos.x + 16f, pos.y + currentLabelY);
 				DrawWrappers.DrawRect(topLeft2.x, topLeft2.y, botRight2.x, botRight2.y, filled: true, Color.Black, 0f, 999999L, isWorldPos: true, Color.White);
 				DrawWrappers.DrawRect(topLeft2.x + 1f, topLeft2.y + 1f, topLeft2.x + 1f + width2, botRight2.y - 1f, filled: true, Color.Yellow, 0f, 999999L);
-				DrawWrappers.DrawText("Possessing...", pos.x, pos.y - 15f + currentLabelY, Alignment.Center, outline: true, 0.75f, Color.White, Helpers.getAllianceColor(), Text.Styles.Regular, 1f, isWorldPos: true, 1000000L);
+				DrawWrappers.DrawText("Dropping...", pos.x + 5f, pos.y - 15f + currentLabelY, Alignment.Center, outline: true, 0.75f, Color.White, Helpers.getAllianceColor(), Text.Styles.Regular, 1f, isWorldPos: true, 1000000L);
 				deductLabelY(15f);
 			}
-			if (!num && !drewSubtankHealing && dropFlagProgress > 0f)
+			if (!num && !drewSubtankHealing && hyperProgress > 0f)
 			{
 				float healthBarInnerWidth = 30f;
-				float progress = dropFlagProgress;
+				float progress = hyperProgress;
 				float width = progress * healthBarInnerWidth;
 				getHealthNameOffsets(out var _, ref progress);
-				Point topLeft = new Point(pos.x - 16f, pos.y - 5f + currentLabelY);
-				Point botRight = new Point(pos.x + 16f, pos.y + currentLabelY);
+				Point topLeft = new Point(pos.x - 16f, pos.y - 5f + currentLabelY - 2.5f);
+				Point botRight = new Point(pos.x + 16f, pos.y + currentLabelY - 2.5f);
 				DrawWrappers.DrawRect(topLeft.x, topLeft.y, botRight.x, botRight.y, filled: true, Color.Black, 0f, 999999L, isWorldPos: true, Color.White);
 				DrawWrappers.DrawRect(topLeft.x + 1f, topLeft.y + 1f, topLeft.x + 1f + width, botRight.y - 1f, filled: true, Color.Yellow, 0f, 999999L);
-				DrawWrappers.DrawText("Dropping...", pos.x + 5f, pos.y - 15f + currentLabelY, Alignment.Center, outline: true, 0.75f, Color.White, Helpers.getAllianceColor(), Text.Styles.Regular, 1f, isWorldPos: true, 1000000L);
+				Global.sprites["hud_killfeed_weapon"].draw(125, pos.x, pos.y - 6f + currentLabelY, 1, 1, null, 1f, 1f, 1f, 1000000L);
 				deductLabelY(15f);
 			}
 		}
@@ -4161,6 +4192,10 @@ public class Character : Actor, IDamagable
 		if (player.isX && isHyperX)
 		{
 			factor = 2f;
+		}
+		if (isBlackZero2())
+		{
+			factor = 1.5f;
 		}
 		chargeTime += Global.spf * factor;
 	}
@@ -5060,16 +5095,6 @@ public class Character : Actor, IDamagable
 			altShootPressed = altShootPressed || Input.isMousePressed(Mouse.Button.Right, player.canControl);
 			altShootHeld = altShootHeld || Input.isMouseHeld(Mouse.Button.Right, player.canControl);
 		}
-		if (axlSwapTime > 0f)
-		{
-			shootPressed = false;
-			shootHeld = false;
-		}
-		if (axlAltSwapTime > 0f)
-		{
-			altShootPressed = false;
-			altShootHeld = false;
-		}
 		if (altShootPressed)
 		{
 			lastAltShootPressedTime = Global.time;
@@ -5082,6 +5107,17 @@ public class Character : Actor, IDamagable
 		{
 			shootPressed = false;
 			shootHeld = false;
+			altShootPressed = false;
+			altShootHeld = false;
+			altShootRecentlyPressed = false;
+		}
+		if (axlSwapTime > 0f)
+		{
+			shootPressed = false;
+			shootHeld = false;
+		}
+		if (axlAltSwapTime > 0f)
+		{
 			altShootPressed = false;
 			altShootHeld = false;
 			altShootRecentlyPressed = false;
@@ -5374,6 +5410,7 @@ public class Character : Actor, IDamagable
 					{
 						recoilTime = 0.2f;
 						player.axlWeapon.axlShoot(player, AxlBulletType.AltFire);
+						player.axlWeapon.shootTime = 0.5f;
 					}
 				}
 				else if (altShootHeld && shootTime == 0f && player.weapon.altShootTime == 0f)
@@ -8624,7 +8661,10 @@ public class Character : Actor, IDamagable
 		}
 		if (player.chargeButtonHeld() && !isInvulnerableAttack() && (player.scrap > 0 || player.isZBusterZero() || player.weapon is AssassinBullet) && flag == null && rideChaser == null && rideArmor == null)
 		{
-			increaseCharge();
+			if (!stockedXSaber)
+			{
+				increaseCharge();
+			}
 		}
 		else
 		{
@@ -8661,41 +8701,62 @@ public class Character : Actor, IDamagable
 		Helpers.decrementTime(ref zeroLemonCooldown);
 		if (player.isZBusterZero())
 		{
-			if (!charState.canShoot() || isCharging())
+			if (charState.canShoot() && !isCharging())
 			{
-				return;
-			}
-			bool num = player.input.isPressed("shoot", player);
-			if (num)
-			{
-				lastShootPressed = Global.frameCount;
-			}
-			int framesSinceLastShootPressed = Global.frameCount - lastShootPressed;
-			int framesSinceLastShootReleased = Global.frameCount - lastShootReleased;
-			player.input.isHeld("shoot", player);
-			if (num || (framesSinceLastShootPressed < Global.normalizeFrames(6) && framesSinceLastShootReleased > Global.normalizeFrames(30)))
-			{
-				if (stockedXSaber)
+				bool num = player.input.isPressed("shoot", player);
+				if (num)
 				{
-					if (xSaberCooldown == 0f)
-					{
-						xSaberCooldown = 1f;
-						stockSaber(stockOrUnstock: false);
-						changeState(new ZSaberProjSwingState(grounded, shootProj: true), forceChange: true);
-					}
-					return;
+					lastShootPressed = Global.frameCount;
 				}
-				if (zeroLemonCooldown == 0f)
+				int framesSinceLastShootPressed = Global.frameCount - lastShootPressed;
+				int framesSinceLastShootReleased = Global.frameCount - lastShootReleased;
+				player.input.isHeld("shoot", player);
+				if (num || (framesSinceLastShootPressed < Global.normalizeFrames(6) && framesSinceLastShootReleased > Global.normalizeFrames(30)))
 				{
-					zeroLemonCooldown = 0.15f;
-					zeroShoot(0);
-					return;
+					if (stockedXSaber)
+					{
+						if (!doubleBusterDone)
+						{
+							changeState(new ZeroDoubleBuster(isSecond: true), forceChange: true);
+						}
+						else if (xSaberCooldown == 0f)
+						{
+							swingStockedSaber();
+						}
+						return;
+					}
+					if (zeroLemonCooldown == 0f)
+					{
+						zeroLemonCooldown = 0.15f;
+						zeroShoot(0);
+						return;
+					}
 				}
 			}
 			if (player.input.isPressed("special1", player) && xSaberCooldown == 0f)
 			{
 				xSaberCooldown = 1f;
-				changeState(new ZSaberProjSwingState(grounded, shootProj: false), forceChange: true);
+				if (stockedXSaber)
+				{
+					swingStockedSaber();
+				}
+				else
+				{
+					changeState(new ZSaberProjSwingState(grounded, shootProj: false), forceChange: true);
+				}
+			}
+			if (player.input.isWeaponLeftOrRightHeld(player) && player.scrap >= 10 && !isBlackZero2() && !(charState is HyperZeroStart) && invulnTime == 0f)
+			{
+				hyperProgress += Global.spf;
+			}
+			else
+			{
+				hyperProgress = 0f;
+			}
+			if (hyperProgress >= 1f && player.scrap >= 10 && !isBlackZero2())
+			{
+				hyperProgress = 0f;
+				changeState(new HyperZeroStart(0), forceChange: true);
 			}
 			return;
 		}
@@ -8982,6 +9043,14 @@ public class Character : Actor, IDamagable
 		}
 	}
 
+	public void swingStockedSaber()
+	{
+		xSaberCooldown = 1f;
+		doubleBusterDone = false;
+		stockSaber(stockOrUnstock: false);
+		changeState(new ZSaberProjSwingState(grounded, shootProj: true), forceChange: true);
+	}
+
 	public Projectile getZeroProjFromHitbox(Collider collider, Point centerPoint)
 	{
 		Projectile proj = null;
@@ -9117,7 +9186,7 @@ public class Character : Actor, IDamagable
 		}
 		else if (sprite.name.Contains("zero_projswing"))
 		{
-			proj = new GenericMeleeProj(player.zSaberProjSwingWeapon, centerPoint, ProjIds.ZSaberProjSwing, player, 4f, 26, 0.5f, null, isShield: false, isDeflectShield: false, isReflectShield: true);
+			proj = new GenericMeleeProj(player.zSaberProjSwingWeapon, centerPoint, ProjIds.ZSaberProjSwing, player, isBlackZero2() ? 4 : 3, 26, 0.5f, null, isShield: false, isDeflectShield: false, isReflectShield: true);
 		}
 		else if (sprite.name.Contains("zero_block") && !collider.isHurtBox())
 		{
@@ -9249,8 +9318,11 @@ public class Character : Actor, IDamagable
 				}
 				if (chargeLevel == 4 && canUseDoubleBusterCombo())
 				{
-					player.scrap--;
-					changeState(new ZeroDoubleBuster(), forceChange: true);
+					if (!isBlackZero2())
+					{
+						player.scrap--;
+					}
+					changeState(new ZeroDoubleBuster(isSecond: false), forceChange: true);
 				}
 				else
 				{
@@ -9298,9 +9370,18 @@ public class Character : Actor, IDamagable
 
 	public bool isBlackZero()
 	{
-		if (player.isZero)
+		if (player.isZero && blackZeroTime > 0f)
 		{
-			return blackZeroTime > 0f;
+			return !player.isZBusterZero();
+		}
+		return false;
+	}
+
+	public bool isBlackZero2()
+	{
+		if (player.isZero && blackZeroTime > 0f)
+		{
+			return player.isZBusterZero();
 		}
 		return false;
 	}

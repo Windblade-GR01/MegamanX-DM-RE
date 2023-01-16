@@ -117,7 +117,6 @@ public class Tips
 		new string[3] { "As Axl, you have a separate crouch binding", "that you can set in Controls to prevent", "conflict with AIMDOWN." },
 		new string[2] { "As Axl, use Dodge Roll when on fire to", "put it out faster." },
 		new string[2] { "As Axl, activate the White Armor with 10 scrap", "by charging up the Copy Shot." },
-		new string[2] { "With the Ray Gun, press SPECIAL btn to shoot", "beams that bounce off walls." },
 		new string[3] { "As Axl, press MENU SECONDARY (default C on ", "keyboard) when in the weapon menu to change", "a weapon's alt fire (SPECIAL btn) behavior." },
 		new string[3] { "As Axl, when disguised press SPECIAL button", "on the Assassination weapon slot to fire a very", "effective quick assassination shot for 2 scrap." },
 		new string[3] { "As Axl, when disguised press SPECIAL button", "on the Undisguise slot to be able to keep", "the transformation, at a cost of 2 scrap." },

@@ -11,14 +11,15 @@
 		<OutputPath>.\bin\vanilla</OutputPath>
 		<AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
 		<ApplicationIcon>app.ico</ApplicationIcon>
-		<Version>19.1</Version>
-		<AssemblyVersion>19.1</AssemblyVersion>
+		<Version>19.4</Version>
+		<AssemblyVersion>19.4</AssemblyVersion>
 
+		<BeautySharedRuntimeMode>False</BeautySharedRuntimeMode>
 		<BeautyLibsDir>./libraries</BeautyLibsDir>
 		<DisableBeauty>False</DisableBeauty>
 		<BeautyOnPublishOnly>False</BeautyOnPublishOnly>
 		<BeautyEnableDebugging>True</BeautyEnableDebugging>
-		<BeautyUsePatch>False</BeautyUsePatch>
+		<BeautyUsePatch>True</BeautyUsePatch>
 		<BeautyLogLevel>Info</BeautyLogLevel>
 	</PropertyGroup>
 
@@ -37,4 +38,9 @@
 		<PackageReference Include="Profanity.Detector" Version="0.1.8" />
 		<PackageReference Include="SpaceWizards.Lidgren.Network" Version="0.2.3" />
 	</ItemGroup>
+
+	<Target Name="DeleteDepsFile" BeforeTargets="BeforeBuild">
+		<Message Text="Deleting $(OutDir)$(AssemblyName).deps.json" Importance="high" />
+		<Delete Files="$(OutDir)$(AssemblyName).deps.json"/>
+	</Target>
 </Project>

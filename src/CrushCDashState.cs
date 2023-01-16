@@ -4,6 +4,8 @@ public class CrushCDashState : MaverickState
 {
 	private float dustTime;
 
+	private float ftdWaitTime;
+
 	public CrushCDashState()
 		: base("dash", "dash_start")
 	{
@@ -14,6 +16,11 @@ public class CrushCDashState : MaverickState
 		base.update();
 		if (inTransition())
 		{
+			return;
+		}
+		if (ftdWaitTime > 0f)
+		{
+			tryChangeToIdleOrFall();
 			return;
 		}
 		Helpers.decrementTime(ref dustTime);
@@ -29,14 +36,27 @@ public class CrushCDashState : MaverickState
 		Point move = new Point(150 * maverick.xDir, 0f);
 		if (Global.level.checkCollisionActor(maverick, move.x * Global.spf * 5f, 20f) == null)
 		{
-			maverick.changeToIdleOrFall();
+			tryChangeToIdleOrFall();
 			return;
 		}
 		maverick.move(move);
 		if (isHoldStateOver(0.25f, 1f, 0.75f, "dash"))
 		{
-			maverick.changeToIdleOrFall();
+			tryChangeToIdleOrFall();
 		}
+	}
+
+	public void tryChangeToIdleOrFall()
+	{
+		if (base.player.isDefenderFavored)
+		{
+			ftdWaitTime += Global.spf;
+			if (ftdWaitTime < 0.25f)
+			{
+				return;
+			}
+		}
+		maverick.changeToIdleOrFall();
 	}
 
 	public override bool trySetGrabVictim(Character grabbed)

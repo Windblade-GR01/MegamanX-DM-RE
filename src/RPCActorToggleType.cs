@@ -21,5 +21,6 @@ public enum RPCActorToggleType
 	AddKaiserViralSigmaMusicSource,
 	ChangeToParriedState,
 	KaiserShellFadeOut,
-	AddVaccineTime
+	AddVaccineTime,
+	ActivateBlackZero2
 }

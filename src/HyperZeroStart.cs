@@ -28,7 +28,12 @@ public class HyperZeroStart : CharState
 			}
 			time = Global.spf;
 			radius = 0f;
-			if (base.player.zeroHyperMode == 0)
+			if (base.player.isZBusterZero())
+			{
+				character.blackZeroTime = 9999f;
+				RPC.actorToggle.sendRpc(character.netId, RPCActorToggleType.ActivateBlackZero2);
+			}
+			else if (base.player.zeroHyperMode == 0)
 			{
 				character.blackZeroTime = character.maxHyperZeroTime + 1f;
 				RPC.setHyperZeroTime.sendRpc(character.player.id, character.blackZeroTime, 0);
@@ -60,7 +65,11 @@ public class HyperZeroStart : CharState
 		base.onEnter(oldState);
 		if (!character.hyperZeroUsed)
 		{
-			if (base.player.zeroHyperMode == 0)
+			if (base.player.isZBusterZero())
+			{
+				character.player.scrap -= 10;
+			}
+			else if (base.player.zeroHyperMode == 0)
 			{
 				character.player.scrap -= 10;
 			}

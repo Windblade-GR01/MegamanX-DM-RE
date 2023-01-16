@@ -33,6 +33,31 @@ public class DarkHoldState : CharState
 		}
 	}
 
+	public override bool canEnter(Character character)
+	{
+		if (!base.canEnter(character))
+		{
+			return false;
+		}
+		if (character.darkHoldInvulnTime > 0f)
+		{
+			return false;
+		}
+		if (character.isInvulnerable())
+		{
+			return false;
+		}
+		if (character.isVaccinated())
+		{
+			return false;
+		}
+		if (!character.isCCImmuneHyperMode())
+		{
+			return !character.charState.invincible;
+		}
+		return false;
+	}
+
 	public override void onEnter(CharState oldState)
 	{
 		base.onEnter(oldState);
@@ -47,5 +72,6 @@ public class DarkHoldState : CharState
 		base.onExit(newState);
 		character.useGravity = true;
 		character.frameSpeed = 1f;
+		character.darkHoldInvulnTime = 1f;
 	}
 }

@@ -95,16 +95,16 @@ public class RPCActorToggle : RPC
 			}
 			break;
 		case RPCActorToggleType.DropFlagManual:
-			if (Global.isHost && actor is Character chr2)
+			if (Global.isHost && actor is Character chr3)
 			{
-				chr2.dropFlag();
-				chr2.dropFlagCooldown = 1f;
+				chr3.dropFlag();
+				chr3.dropFlagCooldown = 1f;
 			}
 			break;
 		case RPCActorToggleType.AwardScrap:
-			if (actor is Character chr)
+			if (actor is Character chr2)
 			{
-				chr.player.scrap += 5;
+				chr2.player.scrap += 5;
 			}
 			break;
 		case RPCActorToggleType.MorphMothCocoonSelfDestruct:
@@ -121,6 +121,12 @@ public class RPCActorToggle : RPC
 			break;
 		case RPCActorToggleType.AddVaccineTime:
 			(actor as Character)?.addVaccineTime(1f);
+			break;
+		case RPCActorToggleType.ActivateBlackZero2:
+			if (actor is Character chr)
+			{
+				chr.blackZeroTime = 9999f;
+			}
 			break;
 		}
 	}
