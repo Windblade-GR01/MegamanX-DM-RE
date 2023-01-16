@@ -1318,7 +1318,7 @@ public class Actor : GameObject
 
 	public virtual void render(float x, float y)
 	{
-		if (sprite == null)
+		if (sprite == null || currentFrame == null)
 		{
 			return;
 		}
@@ -2027,13 +2027,20 @@ public class Actor : GameObject
 		{
 			colliders.Add(globalCollider);
 		}
-		foreach (Collider collider2 in sprite.hitboxes)
+		if (sprite != null)
 		{
-			colliders.Add(collider2);
+			foreach (Collider collider2 in sprite.hitboxes)
+			{
+				colliders.Add(collider2);
+			}
 		}
-		foreach (Collider collider in currentFrame.hitboxes)
+		if (currentFrame != null)
 		{
-			colliders.Add(collider);
+			foreach (Collider collider in currentFrame.hitboxes)
+			{
+				colliders.Add(collider);
+			}
+			return colliders;
 		}
 		return colliders;
 	}
@@ -2316,6 +2323,11 @@ public class Actor : GameObject
 	public void sendActorNetData()
 	{
 		byte[] networkIdBytes = Helpers.convertToBytes(netId.Value);
+		if ((netId == 10 || netId == 11) && !(this is Flag))
+		{
+			Logger.logException(new Exception($"NetId {netId.Value.ToString()} was not flag. Was {GetType().ToString()}"), isServer: false);
+			return;
+		}
 		List<byte> args = new List<byte>
 		{
 			networkIdBytes[0],

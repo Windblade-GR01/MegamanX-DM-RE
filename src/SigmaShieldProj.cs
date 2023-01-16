@@ -22,6 +22,12 @@ public class SigmaShieldProj : Projectile
 
 	public float maxSpeed = 300f;
 
+	private float travelDistance;
+
+	private float maxTravelDistance;
+
+	private bool returnedToOrigin;
+
 	public SigmaShieldProj(Weapon weapon, Point pos, int xDir, Player player, ushort netProjId, bool sendRpc = false)
 		: base(weapon, pos, xDir, 0f, 3f, player, "sigma3_proj_shield", 13, 0.5f, netProjId, player.ownedByLocalPlayer)
 	{
@@ -42,6 +48,23 @@ public class SigmaShieldProj : Projectile
 		{
 			return;
 		}
+		if (!returnedToOrigin && returned && travelDistance > maxTravelDistance)
+		{
+			returnedToOrigin = true;
+			stopMoving();
+		}
+		if (returnedToOrigin)
+		{
+			if (base.owner.character != null)
+			{
+				moveToPos(base.owner.character.getCenterPos(), maxSpeed);
+			}
+			else
+			{
+				destroySelf();
+			}
+			return;
+		}
 		float additiveVelMag = additiveVelMaxMag * (1f - angleDist / 180f);
 		Point additiveVel = additiveVelDir.times(additiveVelMag);
 		if (!returned)
@@ -53,6 +76,8 @@ public class SigmaShieldProj : Projectile
 			{
 				returned = true;
 				ang = Helpers.to360(ang);
+				maxTravelDistance = travelDistance;
+				travelDistance = 0f;
 			}
 		}
 		else
@@ -85,6 +110,7 @@ public class SigmaShieldProj : Projectile
 		}
 		vel.x = additiveVel.x + Helpers.cosd(ang) * maxSpeed;
 		vel.y = additiveVel.y + Helpers.sind(ang) * maxSpeed;
+		travelDistance += vel.magnitude * Global.spf;
 	}
 
 	public void launch(Player player)

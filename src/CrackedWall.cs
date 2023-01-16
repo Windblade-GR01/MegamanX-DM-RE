@@ -22,7 +22,7 @@ public class CrackedWall : Actor, IDamagable
 
 	public string gibSprite;
 
-	public CrackedWall(Point pos, string crackedWallSprite, string gibSprite, int xDir, int flag, int health, string destroyInstanceName, bool ownedByLocalPlayer)
+	public CrackedWall(Point pos, string crackedWallSprite, string gibSprite, int xDir, int yDir, int flag, int health, string destroyInstanceName, bool ownedByLocalPlayer)
 		: base(crackedWallSprite, pos, null, ownedByLocalPlayer, dontAddToLevel: false)
 	{
 		this.health = health;
@@ -31,6 +31,7 @@ public class CrackedWall : Actor, IDamagable
 		this.flag = flag;
 		this.gibSprite = gibSprite;
 		base.xDir = xDir;
+		base.yDir = yDir;
 		id = Global.level.crackedWallAutoIncId;
 		if (Global.level.crackedWallAutoIncId == byte.MaxValue)
 		{

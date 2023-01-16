@@ -59,8 +59,6 @@ public class RideArmor : Actor, IDamagable
 
 	private bool colorShadersSet;
 
-	private bool wasColorSwapped;
-
 	private float dashOffsetTime;
 
 	private int dashOffset;

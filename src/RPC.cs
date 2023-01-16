@@ -162,79 +162,79 @@ public class RPC
 
 	public static List<RPC> templates = new List<RPC>
 	{
-		sendString = new RPCSendString(),
-		startLevel = new RPCStartLevel(),
-		spawnCharacter = new RPCSpawnCharacter(),
-		updateActor = new RPCUpdateActor(),
-		applyDamage = new RPCApplyDamage(),
-		decShieldAmmo = new RPCDecShieldAmmo(),
-		shoot = new RPCShoot(NetDeliveryMethod.ReliableOrdered),
-		shootFast = new RPCShoot(NetDeliveryMethod.Unreliable),
-		destroyActor = new RPCDestroyActor(),
-		destroyCharacter = new RPCDestroyPlayer(),
-		playerToggle = new RPCPlayerToggle(),
-		killPlayer = new RPCKillPlayer(),
-		createAnim = new RPCCreateAnim(),
-		createProj = new RPCCreateProj(),
-		createActor = new RPCCreateActor(),
-		switchCharacter = new RPCSwitchCharacter(),
-		reflectProj = new RPCReflectProj(),
-		joinLateRequest = new RPCJoinLateRequest(),
-		joinLateResponse = new RPCJoinLateResponse(),
-		updateStarted = new RPCUpdateStarted(),
-		hostPromotion = new RPCHostPromotion(),
-		matchOver = new RPCMatchOver(),
-		switchTeam = new RPCSwitchTeam(),
-		syncTeamScores = new RPCSyncTeamScores(),
-		syncGameTime = new RPCSyncGameTime(),
-		syncSetupTime = new RPCSyncSetupTime(),
-		sendKillFeedEntry = new RPCSendKillFeedEntry(),
-		sendChatMessage = new RPCSendChatMessage(),
-		syncControlPoints = new RPCSyncControlPoints(),
-		setHyperZeroTime = new RPCSetHyperZeroTime(),
-		axlShoot = new RPCAxlShoot(),
-		axlDisguise = new RPCAxlDisguise(),
-		reportPlayerRequest = new RPCReportPlayerRequest(),
-		reportPlayerResponse = new RPCReportPlayerResponse(),
-		kickPlayerRequest = new RPCKickPlayerRequest(),
-		kickPlayerResponse = new RPCKickPlayerResponse(),
-		voteKickStart = new RPCVoteKickStart(),
-		voteKickEnd = new RPCVoteKickEnd(),
-		voteKick = new RPCVoteKick(),
-		endMatchRequest = new RPCEndMatchRequest(),
-		periodicServerSync = new RPCPeriodicServerSync(),
-		periodicServerPing = new RPCPeriodicServerPing(),
-		periodicHostSync = new RPCPeriodicHostSync(),
-		updatePlayer = new RPCUpdatePlayer(),
-		addBot = new RPCAddBot(),
-		removeBot = new RPCRemoveBot(),
-		makeSpectator = new RPCMakeSpectator(),
-		syncValue = new RPCSyncValue(),
-		heal = new RPCHeal(),
-		commandGrabPlayer = new RPCCommandGrabPlayer(),
-		clearOwnership = new RPCClearOwnership(),
-		actorToggle = new RPCActorToggle(),
-		playSound = new RPCPlaySound(),
-		stopSound = new RPCStopSound(),
-		addDamageText = new RPCAddDamageText(),
-		syncAxlBulletPos = new RPCSyncAxlBulletPos(),
-		syncAxlScopePos = new RPCSyncAxlScopePos(),
-		boundBlasterStick = new RPCBoundBlasterStick(),
-		broadcastLoadout = new RPCBroadcastLoadout(),
-		creditPlayerKillMaverick = new RPCCreditPlayerKillMaverick(),
-		creditPlayerKillVehicle = new RPCCreditPlayerKillVehicle(),
-		changeDamage = new RPCChangeDamage(),
-		logWeaponKills = new RPCLogWeaponKills(),
-		checkRAEnter = new RPCCheckRAEnter(),
-		raEnter = new RPCRAEnter(),
-		checkRCEnter = new RPCCheckRCEnter(),
-		rcEnter = new RPCRCEnter(),
-		useSubtank = new RPCUseSubTank(),
-		possess = new RPCPossess(),
-		syncPossessInput = new RPCSyncPossessInput(),
-		feedWheelGator = new RPCFeedWheelGator(),
-		healDoppler = new RPCHealDoppler(),
-		resetFlags = new RPCResetFlag()
+		(sendString = new RPCSendString()),
+		(startLevel = new RPCStartLevel()),
+		(spawnCharacter = new RPCSpawnCharacter()),
+		(updateActor = new RPCUpdateActor()),
+		(applyDamage = new RPCApplyDamage()),
+		(decShieldAmmo = new RPCDecShieldAmmo()),
+		(shoot = new RPCShoot(NetDeliveryMethod.ReliableOrdered)),
+		(shootFast = new RPCShoot(NetDeliveryMethod.Unreliable)),
+		(destroyActor = new RPCDestroyActor()),
+		(destroyCharacter = new RPCDestroyPlayer()),
+		(playerToggle = new RPCPlayerToggle()),
+		(killPlayer = new RPCKillPlayer()),
+		(createAnim = new RPCCreateAnim()),
+		(createProj = new RPCCreateProj()),
+		(createActor = new RPCCreateActor()),
+		(switchCharacter = new RPCSwitchCharacter()),
+		(reflectProj = new RPCReflectProj()),
+		(joinLateRequest = new RPCJoinLateRequest()),
+		(joinLateResponse = new RPCJoinLateResponse()),
+		(updateStarted = new RPCUpdateStarted()),
+		(hostPromotion = new RPCHostPromotion()),
+		(matchOver = new RPCMatchOver()),
+		(switchTeam = new RPCSwitchTeam()),
+		(syncTeamScores = new RPCSyncTeamScores()),
+		(syncGameTime = new RPCSyncGameTime()),
+		(syncSetupTime = new RPCSyncSetupTime()),
+		(sendKillFeedEntry = new RPCSendKillFeedEntry()),
+		(sendChatMessage = new RPCSendChatMessage()),
+		(syncControlPoints = new RPCSyncControlPoints()),
+		(setHyperZeroTime = new RPCSetHyperZeroTime()),
+		(axlShoot = new RPCAxlShoot()),
+		(axlDisguise = new RPCAxlDisguise()),
+		(reportPlayerRequest = new RPCReportPlayerRequest()),
+		(reportPlayerResponse = new RPCReportPlayerResponse()),
+		(kickPlayerRequest = new RPCKickPlayerRequest()),
+		(kickPlayerResponse = new RPCKickPlayerResponse()),
+		(voteKickStart = new RPCVoteKickStart()),
+		(voteKickEnd = new RPCVoteKickEnd()),
+		(voteKick = new RPCVoteKick()),
+		(endMatchRequest = new RPCEndMatchRequest()),
+		(periodicServerSync = new RPCPeriodicServerSync()),
+		(periodicServerPing = new RPCPeriodicServerPing()),
+		(periodicHostSync = new RPCPeriodicHostSync()),
+		(updatePlayer = new RPCUpdatePlayer()),
+		(addBot = new RPCAddBot()),
+		(removeBot = new RPCRemoveBot()),
+		(makeSpectator = new RPCMakeSpectator()),
+		(syncValue = new RPCSyncValue()),
+		(heal = new RPCHeal()),
+		(commandGrabPlayer = new RPCCommandGrabPlayer()),
+		(clearOwnership = new RPCClearOwnership()),
+		(actorToggle = new RPCActorToggle()),
+		(playSound = new RPCPlaySound()),
+		(stopSound = new RPCStopSound()),
+		(addDamageText = new RPCAddDamageText()),
+		(syncAxlBulletPos = new RPCSyncAxlBulletPos()),
+		(syncAxlScopePos = new RPCSyncAxlScopePos()),
+		(boundBlasterStick = new RPCBoundBlasterStick()),
+		(broadcastLoadout = new RPCBroadcastLoadout()),
+		(creditPlayerKillMaverick = new RPCCreditPlayerKillMaverick()),
+		(creditPlayerKillVehicle = new RPCCreditPlayerKillVehicle()),
+		(changeDamage = new RPCChangeDamage()),
+		(logWeaponKills = new RPCLogWeaponKills()),
+		(checkRAEnter = new RPCCheckRAEnter()),
+		(raEnter = new RPCRAEnter()),
+		(checkRCEnter = new RPCCheckRCEnter()),
+		(rcEnter = new RPCRCEnter()),
+		(useSubtank = new RPCUseSubTank()),
+		(possess = new RPCPossess()),
+		(syncPossessInput = new RPCSyncPossessInput()),
+		(feedWheelGator = new RPCFeedWheelGator()),
+		(healDoppler = new RPCHealDoppler()),
+		(resetFlags = new RPCResetFlag())
 	};
 
 	public virtual void invoke(params byte[] arguments)
@@ -247,19 +247,22 @@ public class RPC
 
 	public void sendFromServer(NetServer s_server, byte[] bytes)
 	{
-		NetOutgoingMessage om = s_server.CreateMessage();
-		om.Write((byte)templates.IndexOf(this));
-		if (bytes.Length > 65535)
+		if (s_server.Connections.Count != 0)
 		{
-			throw new Exception("SendFromServer RPC bytes too big, max ushort.MaxValue");
+			NetOutgoingMessage om = s_server.CreateMessage();
+			om.Write((byte)templates.IndexOf(this));
+			if (bytes.Length > 65535)
+			{
+				throw new Exception("SendFromServer RPC bytes too big, max ushort.MaxValue");
+			}
+			byte[] argCountBytes = BitConverter.GetBytes((ushort)bytes.Length);
+			om.Write(argCountBytes[0]);
+			om.Write(argCountBytes[1]);
+			if (bytes.Length != 0)
+			{
+				om.Write(bytes);
+			}
+			s_server.SendMessage(om, s_server.Connections, netDeliveryMethod, 0);
 		}
-		byte[] argCountBytes = BitConverter.GetBytes((ushort)bytes.Length);
-		om.Write(argCountBytes[0]);
-		om.Write(argCountBytes[1]);
-		if (bytes.Length != 0)
-		{
-			om.Write(bytes);
-		}
-		s_server.SendMessage(om, s_server.Connections, netDeliveryMethod, 0);
 	}
 }

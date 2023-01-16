@@ -30,46 +30,59 @@ public class BBuffaloIceProjGround : Projectile, IDamagable
 
 	public void updateHitboxes()
 	{
-		float angle360 = Helpers.to360(base.angle.Value);
-		if (angle360 >= 0f && angle360 <= 45f)
+		if (!base.angle.HasValue)
 		{
-			base.collider._shape.points = new List<Point>
-			{
-				new Point(-9f, 0f),
-				new Point(26f, 0f),
-				new Point(26f, 30f),
-				new Point(-9f, 30f)
-			};
+			return;
 		}
-		else if (angle360 > 45f && angle360 <= 135f)
+		Collider obj = base.collider;
+		if (obj == null)
 		{
-			base.collider._shape.points = new List<Point>
-			{
-				new Point(-12f, 12f),
-				new Point(18f, 12f),
-				new Point(18f, 47f),
-				new Point(-12f, 47f)
-			};
+			return;
 		}
-		else if (angle360 > 135f && angle360 <= 225f)
+		_ = obj._shape;
+		if (0 == 0)
 		{
-			base.collider._shape.points = new List<Point>
+			float angle360 = Helpers.to360(base.angle.Value);
+			if (angle360 >= 0f && angle360 <= 45f)
 			{
-				new Point(-27f, 0f),
-				new Point(8f, 0f),
-				new Point(8f, 30f),
-				new Point(-27f, 30f)
-			};
-		}
-		else if (angle360 > 225f)
-		{
-			base.collider._shape.points = new List<Point>
+				base.collider._shape.points = new List<Point>
+				{
+					new Point(-9f, 0f),
+					new Point(26f, 0f),
+					new Point(26f, 30f),
+					new Point(-9f, 30f)
+				};
+			}
+			else if (angle360 > 45f && angle360 <= 135f)
 			{
-				new Point(-12f, -12f),
-				new Point(18f, -12f),
-				new Point(18f, 23f),
-				new Point(-12f, 23f)
-			};
+				base.collider._shape.points = new List<Point>
+				{
+					new Point(-12f, 12f),
+					new Point(18f, 12f),
+					new Point(18f, 47f),
+					new Point(-12f, 47f)
+				};
+			}
+			else if (angle360 > 135f && angle360 <= 225f)
+			{
+				base.collider._shape.points = new List<Point>
+				{
+					new Point(-27f, 0f),
+					new Point(8f, 0f),
+					new Point(8f, 30f),
+					new Point(-27f, 30f)
+				};
+			}
+			else if (angle360 > 225f)
+			{
+				base.collider._shape.points = new List<Point>
+				{
+					new Point(-12f, -12f),
+					new Point(18f, -12f),
+					new Point(18f, 23f),
+					new Point(-12f, 23f)
+				};
+			}
 		}
 	}
 
