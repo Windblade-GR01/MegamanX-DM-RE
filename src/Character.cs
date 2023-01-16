@@ -7175,6 +7175,7 @@ public partial class Character : Actor, IDamagable
 					if (isStriker)
 					{
 						mw3.maverick.health = mw3.lastHealth;
+						if (mw3.lastShieldHealth != null) { mw3.maverick.shieldHealth = mw3.lastShieldHealth.Value; }
 						if (player.input.isPressed("shoot", player))
 						{
 							maverick.startMoveControl = "shoot";
@@ -7284,6 +7285,7 @@ public partial class Character : Actor, IDamagable
 			}
 			mw.summon(player, currentPos.addxy(0f, -112f), currentPos, xDir);
 			mw.maverick.health = mw.lastHealth;
+			if (mw.lastShieldHealth != null) { mw.maverick.shieldHealth = mw.lastShieldHealth.Value; }
 			becomeMaverick(mw.maverick);
 		}
 	}
@@ -7341,6 +7343,7 @@ public partial class Character : Actor, IDamagable
 				player.maverick1v1Spawned = true;
 				mw.summon(player, pos.addxy(0f, -112f), pos, xDir);
 				mw.maverick.health = mw.lastHealth;
+				if (mw.lastShieldHealth != null) { mw.maverick.shieldHealth = mw.lastShieldHealth.Value; }
 				becomeMaverick(mw.maverick);
 			}
 		}

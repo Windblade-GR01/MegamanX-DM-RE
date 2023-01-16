@@ -4382,6 +4382,7 @@ public class Player
 						{
 							mw.summonedOnce = true;
 							mw.lastHealth = matchingOldWeapon.lastHealth;
+							mw.lastShieldHealth = matchingOldWeapon.lastShieldHealth;
 							mw.isMoth = matchingOldWeapon.isMoth;
 						}
 					}
