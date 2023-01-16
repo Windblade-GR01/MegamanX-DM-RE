@@ -86,6 +86,19 @@ public class BeeSwarm
 		}
 	}
 
+	public void reset(bool isMiniFlinch)
+	{
+		currentTime = 1f;
+		if (isMiniFlinch)
+		{
+			return;
+		}
+		foreach (BeeCursorAnim beeCursor in beeCursors)
+		{
+			beeCursor.reset();
+		}
+	}
+
 	public bool shouldDestroy()
 	{
 		if (!character.player.input.isHeld("shoot", character.player))

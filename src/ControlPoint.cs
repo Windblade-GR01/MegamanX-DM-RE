@@ -320,7 +320,7 @@ public class ControlPoint : Actor
 	{
 		base.onCollision(other);
 		Collider otherCollider = other.otherCollider;
-		if ((otherCollider == null || otherCollider.flag != 0) && ownedByLocalPlayer && !captured && !locked && other.gameObject is Character chr)
+		if ((otherCollider == null || otherCollider.flag != 0) && ownedByLocalPlayer && !captured && !locked && other.gameObject is Character chr && !chrsOnPoint.Contains(chr))
 		{
 			chrsOnPoint.Add(chr);
 		}

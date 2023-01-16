@@ -11,8 +11,8 @@
 		<OutputPath>.\bin\hdm</OutputPath>
 		<AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
 		<ApplicationIcon>app.ico</ApplicationIcon>
-		<Version>19.1</Version>
-		<AssemblyVersion>19.1</AssemblyVersion>
+		<Version>19.4</Version>
+		<AssemblyVersion>19.4</AssemblyVersion>
 
 		<BeautySharedRuntimeMode>False</BeautySharedRuntimeMode>
 		<BeautyLibsDir>./libraries</BeautyLibsDir>

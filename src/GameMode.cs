@@ -2126,10 +2126,16 @@ public class GameMode
 		/*else if (weapon is NovaStrike ns)
 		{
 			drawWeaponSlotCooldown(x, y, ns.shootTime / ns.rateOfFire);
+		
 		}*/
-		if (weapon is SigmaMenuWeapon)
+		else if (weapon is SigmaMenuWeapon)
 		{
 			drawWeaponSlotCooldown(x, y, weapon.shootTime / 4f);
+		}
+		if (Global.debug && Global.quickStart && weapon is AxlWeapon aw2 && !(weapon is DNACore))
+		{
+			drawWeaponSlotCooldownBar(x, y, aw2.shootTime / aw2.rateOfFire);
+			drawWeaponSlotCooldownBar(x, y, aw2.altShootTime / aw2.altFireCooldown, isAlt: true);
 		}
 		MaverickWeapon mw = weapon as MaverickWeapon;
 		if (mw != null)
@@ -2272,6 +2278,20 @@ public class GameMode
 		);
 	}
 
+	public static void drawWeaponSlotCooldownBar(float x, float y, float val, bool isAlt = false)
+	{
+		if (!(val <= 0f))
+		{
+			val = Helpers.clamp01(val);
+			float yPos = -8.5f;
+			if (isAlt)
+			{
+				yPos = 8.5f;
+			}
+			DrawWrappers.DrawLine(x - 8f, y + yPos, x + 8f, y + yPos, Color.Black, 1f, 1000000L, isWorldPos: false);
+			DrawWrappers.DrawLine(x - 8f, y + yPos, x - 8f + val * 16f, y + yPos, Color.Yellow, 1f, 1000000L, isWorldPos: false);
+		}
+	}
 
 	public static void drawWeaponSlotCooldown(float x, float y, float val)
 	{

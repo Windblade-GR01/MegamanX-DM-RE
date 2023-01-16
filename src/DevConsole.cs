@@ -29,7 +29,7 @@ public class DevConsole
 		}),
 		new Command("aigiga", delegate
 		{
-			Global.level.otherPlayer.weapons.Add(new GigaCrush());
+			aiGiga();
 		}),
 		new Command("rc", delegate
 		{
@@ -374,6 +374,12 @@ public class DevConsole
 		{
 			Global.level.setMainPlayerSpectate();
 		}
+	}
+
+	public static void aiGiga()
+	{
+		Global.level.otherPlayer.weapons.Add(new GigaCrush());
+		Global.level.otherPlayer.character.changeState(new GigaCrushCharState(), forceChange: true);
 	}
 
 	public static void runCommand(string commandStr)

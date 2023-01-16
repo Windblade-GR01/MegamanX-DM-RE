@@ -72,4 +72,11 @@ public class BeeCursorAnim : Anim
 			}
 		}
 	}
+
+	public void reset()
+	{
+		state = 0;
+		changeSpriteIfDifferent("parasite_cursor_start", resetFrame: true);
+		target = null;
+	}
 }

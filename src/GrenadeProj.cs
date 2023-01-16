@@ -68,21 +68,16 @@ public class GrenadeProj : Projectile, IDamagable
 		{
 			changeSprite("axl_grenade_mine", resetFrame: true);
 			planted = true;
+			stopMoving();
+			useGravity = false;
 		}
 		if (planted)
 		{
-			if (Global.level?.levelData?.name != "sigma1")
+			if (!Global.level.hasMovingPlatforms)
 			{
 				isStatic = true;
 			}
-			foreach (CollideData trigger in Global.level.getTriggerList(this, 0f, 1f, null, typeof(Wall)))
-			{
-				if (trigger?.gameObject is Wall hitWall && hitWall.isMoving)
-				{
-					move(hitWall.deltaMove, useDeltaTime: false);
-					break;
-				}
-			}
+			moveWithMovingPlatform();
 		}
 		if (time > 2f && type == 0)
 		{
@@ -101,7 +96,7 @@ public class GrenadeProj : Projectile, IDamagable
 
 	public override void onCollision(CollideData other)
 	{
-		if (!ownedByLocalPlayer)
+		if (!ownedByLocalPlayer || planted)
 		{
 			return;
 		}

@@ -185,7 +185,7 @@ public class MagnaCentipede : Maverick
 	public override Projectile getProjFromHitbox(Collider hitbox, Point centerPoint)
 	{
 		Projectile proj = null;
-		if (sprite.name.EndsWith("_drain"))
+		if (sprite.name.EndsWith("_drain") && ((reversedGravity && hitbox.name == "flipped") || (!reversedGravity && hitbox.name != "flipped")))
 		{
 			GenericMeleeProj meleeProj = new GenericMeleeProj(weapon, getFirstPOIOrDefault(), ProjIds.MagnaCTail, player, 0f, 0, 0f, this);
 			meleeProj.globalCollider = new Collider(new Rect(0f, 0f, 10f, 10f).getPoints(), isTrigger: true, meleeProj, isClimbable: false, isStatic: false, HitboxFlag.Hitbox, Point.zero);

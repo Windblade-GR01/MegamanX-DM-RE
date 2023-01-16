@@ -364,6 +364,10 @@ public class Projectile : Actor
 		{
 			return false;
 		}
+		if (defender.sprite.name.Contains("sigma2"))
+		{
+			return false;
+		}
 		if (attacker.isHyperZero())
 		{
 			return false;

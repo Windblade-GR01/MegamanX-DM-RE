@@ -253,19 +253,22 @@ public class RPC
 
 	public void sendFromServer(NetServer s_server, byte[] bytes)
 	{
-		NetOutgoingMessage om = s_server.CreateMessage();
-		om.Write((byte)templates.IndexOf(this));
-		if (bytes.Length > 65535)
+		if (s_server.Connections.Count != 0)
 		{
-			throw new Exception("SendFromServer RPC bytes too big, max ushort.MaxValue");
+			NetOutgoingMessage om = s_server.CreateMessage();
+			om.Write((byte)templates.IndexOf(this));
+			if (bytes.Length > 65535)
+			{
+				throw new Exception("SendFromServer RPC bytes too big, max ushort.MaxValue");
+			}
+			byte[] argCountBytes = BitConverter.GetBytes((ushort)bytes.Length);
+			om.Write(argCountBytes[0]);
+			om.Write(argCountBytes[1]);
+			if (bytes.Length != 0)
+			{
+				om.Write(bytes);
+			}
+			s_server.SendMessage(om, s_server.Connections, netDeliveryMethod, 0);
 		}
-		byte[] argCountBytes = BitConverter.GetBytes((ushort)bytes.Length);
-		om.Write(argCountBytes[0]);
-		om.Write(argCountBytes[1]);
-		if (bytes.Length != 0)
-		{
-			om.Write(bytes);
-		}
-		s_server.SendMessage(om, s_server.Connections, netDeliveryMethod, 0);
 	}
 }

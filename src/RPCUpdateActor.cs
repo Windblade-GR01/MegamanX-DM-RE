@@ -14,6 +14,10 @@ public class RPCUpdateActor : RPC
 
 	public override void invoke(params byte[] arguments)
 	{
+		if (Global.level == null || !Global.level.started)
+		{
+			return;
+		}
 		int i = 0;
 		ushort netId = BitConverter.ToUInt16(new byte[2]
 		{

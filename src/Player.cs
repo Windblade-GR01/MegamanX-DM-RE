@@ -2339,6 +2339,10 @@ public class Player
 
 	public void awardScrap(int scrapModifier)
 	{
+		if (axlBulletType == 6 && isAxl)
+		{
+			return;
+		}
 		Character obj = character;
 
 		if (!Global.level.isHyperDM()) {
@@ -4036,27 +4040,19 @@ public class Player
 				newWeapon.shootTime = Math.Max(newWeapon.shootTime, oldWeapon.shootTime);
 			}
 		}
-		if (!isAxl)
+		if (isAxl)
 		{
-			return;
-		}
-		if (character.axlSwapTime == 0f)
-		{
-			float shootProgress = oldWeapon.shootTime / oldWeapon.rateOfFire;
-			float altShootProgress = 0f;
-			if (oldWeapon is AxlWeapon aw && aw.altFireCooldown > 0f)
+			if (oldWeapon is AxlWeapon aw)
 			{
-				altShootProgress = aw.altShootTime / aw.altFireCooldown;
+				character.axlSwapTime = aw.switchTime;
+				character.axlAltSwapTime = aw.altSwitchTime;
 			}
-			if (axlWeapon != null)
+			_ = character.axlSwapTime;
+			_ = 0f;
+			if (character.isZooming())
 			{
-				character.axlSwapTime = 0.25f * Math.Max(shootProgress, altShootProgress);
-				character.axlAltSwapTime = Math.Max(0.25f * shootProgress, 0.5f * altShootProgress);
+				character.zoomOut();
 			}
-		}
-		if (character.isZooming())
-		{
-			character.zoomOut();
 		}
 	}
 

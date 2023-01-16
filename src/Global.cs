@@ -21,11 +21,11 @@ public class Global
 {
 	public static int maxScrap = 999;
 	
-	public static int quickStartCharNum = 0;
+	public static int quickStartCharNum = 4;
 
-	public static int quickStartBotCharNum = 0;
+	public static int quickStartBotCharNum = 1;
 
-	public static bool _quickStart = false;
+	public static bool _quickStart = true;
 
 	public static string quickStartMap = "training";
 
@@ -161,7 +161,7 @@ public class Global
 
 	public static bool overrideDrawHealth = false;
 
-	public static decimal version = 19.2m;
+	public static decimal version = 19.3m;
 
 	public static bool hideMouse = false;
 
@@ -301,7 +301,7 @@ public class Global
 		set { prChecksum = value.Replace(exeModName, ""); }
 	}
 
-	public static string prProdChecksum  = "F9C9965E7E8B0E4B9B4C8A2DAE04B308";
+	public static string prProdChecksum  = "E94745F906DA703F2DFF5D17A60C8F2D";
 
 	public static string prodChecksum {
 		get { return  exeModName + prProdChecksum;}

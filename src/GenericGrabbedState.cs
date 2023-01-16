@@ -20,9 +20,11 @@ public class GenericGrabbedState : CharState
 
 	public float notGrabbedTime;
 
+	public float maxNotGrabbedTime;
+
 	public bool customUpdate;
 
-	public GenericGrabbedState(Actor grabber, float maxGrabTime, string grabSpriteSuffix, bool reverseZIndex = false, bool freeOnHitWall = true, bool lerp = true, string additionalGrabSprite = null)
+	public GenericGrabbedState(Actor grabber, float maxGrabTime, string grabSpriteSuffix, bool reverseZIndex = false, bool freeOnHitWall = true, bool lerp = true, string additionalGrabSprite = null, float maxNotGrabbedTime = 0.5f)
 		: base("grabbed")
 	{
 		isGrabbedState = true;
@@ -32,6 +34,7 @@ public class GenericGrabbedState : CharState
 		this.reverseZIndex = reverseZIndex;
 		this.lerp = lerp;
 		this.additionalGrabSprite = additionalGrabSprite;
+		this.maxNotGrabbedTime = maxNotGrabbedTime;
 	}
 
 	public override void update()
@@ -55,13 +58,13 @@ public class GenericGrabbedState : CharState
 			}
 		}
 		notGrabbedTime += Global.spf;
-		if (notGrabbedTime > 0.5f)
+		if (notGrabbedTime > maxNotGrabbedTime)
 		{
 			character.changeToIdleOrFall();
 			return;
 		}
-		goto IL_00b1;
-		IL_00b1:
+		goto IL_00b2;
+		IL_00b2:
 		grabTime -= base.player.mashValue();
 		if (grabTime <= 0f)
 		{
@@ -74,7 +77,7 @@ public class GenericGrabbedState : CharState
 			character.changeToIdleOrFall();
 			return;
 		}
-		goto IL_00b1;
+		goto IL_00b2;
 	}
 
 	public bool trySnapToGrabPoint(bool lerp)

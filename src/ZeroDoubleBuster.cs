@@ -6,9 +6,15 @@ public class ZeroDoubleBuster : CharState
 
 	private bool fired2;
 
-	public ZeroDoubleBuster()
+	private bool isSecond;
+
+	private bool shootPressedAgain;
+
+	public ZeroDoubleBuster(bool isSecond)
 		: base("doublebuster", "", "", "")
 	{
+		this.isSecond = isSecond;
+		superArmor = true;
 	}
 
 	public override void update()
@@ -17,6 +23,10 @@ public class ZeroDoubleBuster : CharState
 		if (!character.ownedByLocalPlayer)
 		{
 			return;
+		}
+		if (base.player.input.isPressed("shoot", base.player))
+		{
+			shootPressedAgain = true;
 		}
 		if (!character.grounded)
 		{
@@ -36,25 +46,24 @@ public class ZeroDoubleBuster : CharState
 		if (!fired2 && character.frameIndex == 7)
 		{
 			fired2 = true;
+			character.doubleBusterDone = true;
 			character.playSound("buster4", forcePlay: false, sendRpc: true);
 			new ZBuster4Proj(base.player.zeroBusterWeapon, character.getShootPos(), character.getShootXDir(), type, base.player, base.player.getNextActorNetId(), rpc: true);
 		}
 		if (character.isAnimOver())
 		{
-			if (character.grounded)
-			{
-				character.changeState(new Idle(), forceChange: true);
-			}
-			else
-			{
-				character.changeState(new Fall(), forceChange: true);
-			}
+			character.changeToIdleOrFall();
+		}
+		else if (!isSecond && character.frameIndex >= 4 && !shootPressedAgain)
+		{
+			character.changeToIdleOrFall();
 		}
 	}
 
 	public override void onEnter(CharState oldState)
 	{
 		base.onEnter(oldState);
+		character.stockSaber(stockOrUnstock: true);
 		if (character.grounded)
 		{
 			sprite = "doublebuster";
@@ -66,11 +75,18 @@ public class ZeroDoubleBuster : CharState
 			landSprite = "doublebuster";
 			character.changeSpriteFromName(sprite, resetFrame: true);
 		}
+		if (isSecond)
+		{
+			character.frameIndex = 4;
+		}
 	}
 
 	public override void onExit(CharState newState)
 	{
 		base.onExit(newState);
-		character.stockSaber(stockOrUnstock: true);
+		if (isSecond)
+		{
+			character.doubleBusterDone = true;
+		}
 	}
 }

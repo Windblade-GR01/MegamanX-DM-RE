@@ -14,12 +14,12 @@ public class ParallaxSprite
 
 	public float frameTime;
 
-	public ParallaxSprite(string spriteName, Point pos, int xDir)
+	public ParallaxSprite(string spriteName, Point pos, int xDir, int yDir)
 	{
 		sprite = Global.sprites[spriteName].clone();
 		this.pos = pos;
 		this.xDir = xDir;
-		yDir = 1;
+		this.yDir = yDir;
 	}
 
 	public void render(float x, float y)
@@ -35,7 +35,7 @@ public class ParallaxSprite
 		Rect camRect = new Rect(Global.level.camX, Global.level.camY, Global.level.camX + (float)Global.viewScreenW, Global.level.camY + (float)Global.viewScreenH);
 		if (rect.overlaps(camRect))
 		{
-			sprite.draw(sprite.frameIndex, pos.x + x, pos.y + y, xDir, 1, null, 1f, 1f, 1f, -4999900L);
+			sprite.draw(sprite.frameIndex, pos.x + x, pos.y + y, xDir, yDir, null, 1f, 1f, 1f, -4999900L);
 		}
 	}
 }

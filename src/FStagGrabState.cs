@@ -8,8 +8,6 @@ public class FStagGrabState : MaverickState
 
 	private float endLagTime;
 
-	private float waitTime;
-
 	public FStagGrabState(bool fromDash)
 		: base("dash_grab", "")
 	{

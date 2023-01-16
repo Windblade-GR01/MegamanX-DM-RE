@@ -500,6 +500,7 @@ public class Level
 			List<Point> points = new List<Point>();
 			bool? nullableFlipX = instance.properties?.flipX;
 			int xDir = ((!nullableFlipX.GetValueOrDefault()) ? 1 : (-1));
+			int yDir = ((!(bool)(instance.properties?.flipY ?? ((object)false))) ? 1 : (-1));
 			if (instance.points != null)
 			{
 				foreach (dynamic point in instance.points)
@@ -805,15 +806,7 @@ public class Level
 				string gibSpriteName = instance.properties.gibSpriteName;
 				int repeatXPadding = instance.properties.repeatXPadding ?? ((object)0);
 				int repeatYPadding = instance.properties.repeatYPadding ?? ((object)0);
-				long zIndex = (string)instance.properties.zIndex switch
-				{
-					"aboveForeground" => 2000100L, 
-					"aboveInstances" => -5L, 
-					"aboveBackground" => -2999995L, 
-					"aboveBackwall" => -3999995L, 
-					"aboveParallax" => -4999995L, 
-					_ => -2999995L, 
-				};
+				long zIndex = getZIndexFromProperty(instance.properties.zIndex, -2999995L);
 				int? rawParallaxIndex = instance.properties.parallaxIndex;
 				if (rawParallaxIndex.HasValue)
 				{
@@ -838,8 +831,8 @@ public class Level
 					{
 						for (int j2 = 0; j2 < repeatX; j2++)
 						{
-							Point mapSpritePos = new Point(pos.x + (float)(j2 * xDir) * ((float)repeatXPadding + spriteWidth), pos.y + (float)k * ((float)repeatYPadding + spriteHeight));
-							ParallaxSprite parallaxSprite = new ParallaxSprite(spriteName, mapSpritePos, xDir);
+							Point mapSpritePos = new Point(pos.x + (float)(j2 * xDir) * ((float)repeatXPadding + spriteWidth), pos.y + (float)(k * yDir) * ((float)repeatYPadding + spriteHeight));
+							ParallaxSprite parallaxSprite = new ParallaxSprite(spriteName, mapSpritePos, xDir, yDir);
 							parallaxSprites[parallaxIndex].Add(parallaxSprite);
 						}
 					}
@@ -851,7 +844,7 @@ public class Level
 					{
 						for (int j3 = 0; j3 < repeatX; j3++)
 						{
-							new CrackedWall(new Point(pos.x + (float)(j3 * xDir) * ((float)repeatXPadding + spriteWidth), pos.y + (float)m * ((float)repeatYPadding + spriteHeight)), spriteName, gibSpriteName, xDir, destructableFlag, health, destroyInstanceName, ownedByLocalPlayer: true).setzIndex(zIndex);
+							new CrackedWall(new Point(pos.x + (float)(j3 * xDir) * ((float)repeatXPadding + spriteWidth), pos.y + (float)(m * yDir) * ((float)repeatYPadding + spriteHeight)), spriteName, gibSpriteName, xDir, yDir, destructableFlag, health, destroyInstanceName, ownedByLocalPlayer: true).setzIndex(zIndex);
 						}
 					}
 					continue;
@@ -864,9 +857,10 @@ public class Level
 				{
 					for (int j4 = 0; j4 < repeatX; j4++)
 					{
-						Point mapSpritePos2 = new Point(pos.x + (float)(j4 * xDir) * ((float)repeatXPadding + spriteWidth), pos.y + (float)n * ((float)repeatYPadding + spriteHeight));
+						Point mapSpritePos2 = new Point(pos.x + (float)(j4 * xDir) * ((float)repeatXPadding + spriteWidth), pos.y + (float)(n * yDir) * ((float)repeatYPadding + spriteHeight));
 						Actor anim = new Actor(spriteName, mapSpritePos2, null, ownedByLocalPlayer: true, dontAddToLevel: true);
 						anim.xDir = xDir;
+						anim.yDir = yDir;
 						anim.setzIndex(zIndex);
 						if (spriteName == "ms_dam_propeller" && !enableGiantDamPropellers())
 						{
@@ -900,13 +894,17 @@ public class Level
 			else if (objectName.StartsWith("Moving Platform"))
 			{
 				string spriteName2 = instance.properties.spriteName ?? "";
+				string idleSpriteName = instance.properties.idleSpriteName ?? "";
 				string moveData = instance.properties.moveData ?? "";
 				float timeOffset = instance.properties.timeOffset ?? ((object)0);
 				float moveSpeed = instance.properties.moveSpeed ?? ((object)50);
 				string nodeName = instance.properties.nodeName ?? "";
 				string killZoneName = instance.properties.killZoneName ?? "";
 				string crackedWallName = instance.properties.crackedWallName ?? "";
-				MovingPlatform platform = new MovingPlatform(spriteName2, pos, moveData, moveSpeed, timeOffset, nodeName, killZoneName, crackedWallName);
+				bool flipXOnMoveLeft = instance.properties.flipXOnMoveLeft ?? ((object)false);
+				bool flipYOnMoveUp = instance.properties.flipYOnMoveUp ?? ((object)false);
+				long zIndex2 = getZIndexFromProperty(instance.properties.zIndex, 0L);
+				MovingPlatform platform = new MovingPlatform(spriteName2, idleSpriteName, pos, moveData, moveSpeed, timeOffset, nodeName, killZoneName, crackedWallName, zIndex2, flipXOnMoveLeft, flipYOnMoveUp);
 				movingPlatforms.Add(platform);
 				addGameObject(platform);
 			}
@@ -1050,6 +1048,19 @@ public class Level
 		}
 		startGoCount = gameObjects.Count;
 		startGridCount = getGridCount();
+	}
+
+	private long getZIndexFromProperty(dynamic property, long defaultZIndex)
+	{
+		return (string)property switch
+		{
+			"aboveForeground" => 2000100L, 
+			"aboveInstances" => -5L, 
+			"aboveBackground" => -2999995L, 
+			"aboveBackwall" => -3999995L, 
+			"aboveParallax" => -4999995L, 
+			_ => defaultZIndex, 
+		};
 	}
 
 	public void addEffect(Effect effect)
@@ -1979,9 +1990,10 @@ public class Level
 		{
 			DrawWrappers.DrawMapTiles(backgroundSprites, 0f, 0f, srt, backgroundShader);
 		}
-		drawKeyRange(keys, -3000000L, long.MaxValue, srt);
-		DrawWrappers.walDrawObjects.Clear();
+		drawKeyRange(keys, -3000000L, 2000000L, srt);
 		DrawWrappers.DrawMapTiles(foregroundSprites, 0f, 0f, srt, backgroundShader);
+		drawKeyRange(keys, 2000000L, long.MaxValue, srt);
+		DrawWrappers.walDrawObjects.Clear();
 		if (srt != null)
 		{
 			SFML.Graphics.Sprite screenSprite = new SFML.Graphics.Sprite(srt.Texture);
@@ -2872,7 +2884,7 @@ public class Level
 		}
 		foreach (Cell cell in getGridCells(allCollidersShape.Value))
 		{
-			if (!grid[cell.i][cell.j].Contains(go))
+			if (grid.InRange(cell.i) && grid[cell.i].InRange(cell.j) && !grid[cell.i][cell.j].Contains(go))
 			{
 				grid[cell.i][cell.j].Add(go);
 				occupiedGridSets.Add(grid[cell.i][cell.j]);

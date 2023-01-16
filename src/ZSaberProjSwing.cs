@@ -6,6 +6,6 @@ public class ZSaberProjSwing : Weapon
 	{
 		index = 66;
 		killFeedIndex = 9;
-		damager = new Damager(player, 4f, 26, 0.5f);
+		damager = new Damager(player, 3f, 26, 0.5f);
 	}
 }

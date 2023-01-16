@@ -7,6 +7,8 @@ public class MovingPlatform : Wall
 {
 	public Sprite sprite;
 
+	public Sprite idleSprite;
+
 	public Point origin;
 
 	public float moveSpeed;
@@ -33,15 +35,26 @@ public class MovingPlatform : Wall
 
 	public CrackedWall linkedCrackedWall;
 
+	public long zIndex;
+
+	public bool flipXOnMoveLeft;
+
+	public bool flipYOnMoveUp;
+
+	private int xDirToUse = 1;
+
+	private int yDirToUse = 1;
+
 	private bool once;
 
 	private Point? lastSyncPos;
 
-	public MovingPlatform(string spriteName, Point origin, string moveData, float moveSpeed, float timeOffset, string nodeName, string killZoneName, string crackedWallName)
+	public MovingPlatform(string spriteName, string idleSpriteName, Point origin, string moveData, float moveSpeed, float timeOffset, string nodeName, string killZoneName, string crackedWallName, long zIndex, bool flipXOnMoveLeft, bool flipYOnMoveUp)
 	{
 		base.name = "MovingPlatform";
 		isMoving = true;
 		sprite = Global.sprites[spriteName].clone();
+		idleSprite = ((!string.IsNullOrEmpty(idleSpriteName)) ? Global.sprites[idleSpriteName].clone() : null);
 		Rect rect = sprite.hitboxes[0].shape.getRect();
 		origin = origin.addxy((0f - rect.w()) / 2f, (0f - rect.h()) / 2f);
 		this.origin = origin;
@@ -51,6 +64,9 @@ public class MovingPlatform : Wall
 		this.nodeName = nodeName;
 		this.killZoneName = killZoneName;
 		this.crackedWallName = crackedWallName;
+		this.zIndex = zIndex;
+		this.flipXOnMoveLeft = flipXOnMoveLeft;
+		this.flipYOnMoveUp = flipYOnMoveUp;
 		string[] array = moveData.Split('\n');
 		for (int i = 0; i < array.Length; i++)
 		{
@@ -80,7 +96,14 @@ public class MovingPlatform : Wall
 			}
 			killZone = Global.level.gameObjects.FirstOrDefault((GameObject n) => n.name == killZoneName) as KillZone;
 		}
-		sprite.update();
+		if (idleSprite != null && deltaMove.isZero())
+		{
+			idleSprite.update();
+		}
+		else
+		{
+			sprite.update();
+		}
 		globalSyncTime += timeOffset;
 		float syncTime = globalSyncTime % period;
 		Point syncPos = getSyncPos(syncTime);
@@ -162,6 +185,27 @@ public class MovingPlatform : Wall
 		base.render(x, y);
 		Point pos = base.collider.shape.getRect().center();
 		Frame currentFrame = sprite.getCurrentFrame();
-		sprite.draw(sprite.frameIndex, pos.x + currentFrame.offset.x, pos.y + currentFrame.offset.y, 1, 1, null, 1f, 1f, 1f, 0L);
+		Sprite spriteToUse = sprite;
+		if (idleSprite != null && deltaMove.isZero())
+		{
+			spriteToUse = idleSprite;
+		}
+		if (flipXOnMoveLeft && deltaMove.x < 0f)
+		{
+			xDirToUse = -1;
+		}
+		if (flipXOnMoveLeft && deltaMove.x > 0f)
+		{
+			xDirToUse = 1;
+		}
+		if (flipYOnMoveUp && deltaMove.y < 0f)
+		{
+			yDirToUse = -1;
+		}
+		if (flipYOnMoveUp && deltaMove.y > 0f)
+		{
+			yDirToUse = 1;
+		}
+		spriteToUse.draw(spriteToUse.frameIndex, pos.x + currentFrame.offset.x, pos.y + currentFrame.offset.y, xDirToUse, yDirToUse, null, 1f, 1f, 1f, zIndex);
 	}
 }
