@@ -64,10 +64,6 @@ public class AxlWeapon : Weapon
 		if (player.character == null) {
 			return;
 		}
-		if (sharedCooldown > 0) {
-			player.character.recoilTime = 0;
-			return;
-		}
 
 		Character chr = player.character;
 		/*
@@ -182,12 +178,6 @@ public class AxlWeapon : Weapon
 		shootTime *= 1f + aimBackwardsAmount * 0.25f;
 		altShootTime *= 1f + aimBackwardsAmount * 0.25f;
 		isSecondShot = !isSecondShot;
-
-		foreach (Weapon wps in player.weapons) {
-			if (wps != this && wps is AxlWeapon) {
-				wps.sharedCooldown = 0.3f;
-			}
-		}
 	}
 
 	public virtual void axlGetProjectile(Weapon weapon, Point bulletPos, int xDir, Player player, float angle, IDamagable target, Character headshotTarget, Point cursorPos, int chargeLevel, ushort netId)

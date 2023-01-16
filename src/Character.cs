@@ -9700,7 +9700,7 @@ public partial class Character : Actor, IDamagable
 		}
 		if (player.chargeButtonHeld() && !isInvulnerableAttack() && (player.scrap > 0 || player.isZBusterZero() || player.weapon is AssassinBullet) && flag == null && rideChaser == null && rideArmor == null)
 		{
-			if (!stockedXSaber)
+			if (stockedXSaber <= 0)
 			{
 				increaseCharge();
 			}
@@ -9760,7 +9760,7 @@ public partial class Character : Actor, IDamagable
 				player.input.isHeld("shoot", player);
 				if (num || (framesSinceLastShootPressed < Global.normalizeFrames(6) && framesSinceLastShootReleased > Global.normalizeFrames(30)))
 				{
-					if (stockedXSaber)
+					if (stockedXSaber >= 1)
 					{
 						if (!doubleBusterDone)
 						{
@@ -9783,7 +9783,7 @@ public partial class Character : Actor, IDamagable
 			if (player.input.isPressed("special1", player) && charState.canAttack() && xSaberCooldown == 0f)
 			{
 				xSaberCooldown = 1f;
-				if (stockedXSaber)
+				if (stockedXSaber >= 1)
 				{
 					swingStockedSaber();
 				}
@@ -10109,7 +10109,7 @@ public partial class Character : Actor, IDamagable
 		xSaberCooldown = 1f;
 		doubleBusterDone = false;
 		stockSaber(stockOrUnstock: false);
-		changeState(new ZSaberProjSwingState(grounded, shootProj: true), forceChange: true);
+		changeState(new ZSaberProjSwingState(grounded, shootProj: true, true), forceChange: true);
 	}
 
 	public Projectile getZeroProjFromHitbox(Collider collider, Point centerPoint)
