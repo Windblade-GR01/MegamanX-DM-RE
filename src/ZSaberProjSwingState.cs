@@ -14,6 +14,10 @@ public class ZSaberProjSwingState : CharState
 		this.grounded = grounded;
 		landSprite = "projswing";
 		this.shootProj = shootProj;
+		if (shootProj)
+		{
+			superArmor = true;
+		}
 	}
 
 	public override void update()

@@ -632,7 +632,7 @@ public class LevelData
 		{
 			return "boss2";
 		}
-		if (name == "forest2")
+		if (name == "forest2" || name == "forest3")
 		{
 			return "forest";
 		}

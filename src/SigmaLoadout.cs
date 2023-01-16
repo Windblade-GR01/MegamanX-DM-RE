@@ -37,11 +37,11 @@ public class SigmaLoadout
 	{
 		if (maverick1 < 0 || maverick1 > endMaverick)
 		{
-			maverick1 = startMaverick;
+			maverick1 = 0;
 		}
 		if (maverick2 < 0 || maverick2 > endMaverick)
 		{
-			maverick2 = startMaverick;
+			maverick2 = 0;
 		}
 		if (maverick1 == maverick2)
 		{

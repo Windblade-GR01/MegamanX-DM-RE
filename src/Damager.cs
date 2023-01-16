@@ -64,7 +64,8 @@ public class Damager
 		{ 199, 1f },
 		{ 366, 1f },
 		{ 367, 1f },
-		{ 351, 1f }
+		{ 351, 1f },
+		{ 117, 1f }
 	};
 
 	public Damager(Player owner, float damage, int flinch, float hitCooldown, float knockback = 0f)
@@ -900,9 +901,9 @@ public class Damager
 
 	public static bool unassistable(int? projId)
 	{
-		if (projId != 392 && projId != 18 && projId != 222 && projId != 223 && projId != 228 && projId != 229 && projId != 230 && projId != 23 && projId != 181 && projId != 180 && projId != 73 && projId != 74 && projId != 66 && projId != 34 && projId != 150 && projId != 55)
+		if (projId != 392 && projId != 18 && projId != 222 && projId != 223 && projId != 228 && projId != 229 && projId != 230 && projId != 23 && projId != 181 && projId != 180 && projId != 73 && projId != 74 && projId != 66 && projId != 34 && projId != 150 && projId != 55 && projId != 57)
 		{
-			return projId == 57;
+			return projId == 207;
 		}
 		return true;
 	}

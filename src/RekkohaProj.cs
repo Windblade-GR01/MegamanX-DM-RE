@@ -5,7 +5,7 @@ public class RekkohaProj : Projectile
 	private float len;
 
 	public RekkohaProj(Weapon weapon, Point pos, Player player, ushort netProjId, bool rpc = false)
-		: base(weapon, pos, 1, 0f, 4f, player, "rekkoha_proj", 26, 0.33f, netProjId, player.ownedByLocalPlayer)
+		: base(weapon, pos, 1, 0f, 4f, player, "rekkoha_proj", 26, 0.5f, netProjId, player.ownedByLocalPlayer)
 	{
 		projId = 117;
 		vel.y = 400f;

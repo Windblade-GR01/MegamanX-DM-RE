@@ -107,9 +107,13 @@ public class CharState
 		if (newState is Hurt || newState is Die || newState is Frozen || newState is Crystalized || newState is Stunned)
 		{
 			character.strikeChainProj?.destroySelf();
-			if (!(newState is Hurt))
+			if (!(newState is Hurt hurtState))
 			{
 				character.beeSwarm?.destroy();
+			}
+			else
+			{
+				character.beeSwarm?.reset(hurtState.isMiniFlinch());
 			}
 		}
 		if (!(newState is Idle) && !(newState is Run) && !(newState is Crouch) && !(newState is Taunt) && !(newState is GigaCrushCharState) && !(newState is XSaberState) && !(newState is X6SaberState) && !(newState is X2ChargeShot) && !(newState is X3ChargeShot) && !(newState is GravityWellChargedState) && !(newState is RaySplasherChargedState) && !(newState is TriadThunderChargedState))
@@ -258,49 +262,54 @@ public class CharState
 		}
 	}
 
+	public void landingCode()
+	{
+		character.playSound("land", forcePlay: false, sendRpc: true);
+		string ts = "land";
+		if (character.sprite != null && character.sprite.name.EndsWith(shootSprite))
+		{
+			ts = "";
+		}
+		if (character.sprite.name.Contains("hyouretsuzan"))
+		{
+			ts = "hyouretsuzan_land";
+			if (!character.sprite.name.Contains("_start") || character.frameIndex > 0)
+			{
+				character.breakFreeze(player, character.pos.addxy(character.xDir * 5, 0f), sendRpc: true);
+			}
+		}
+		if (character.sprite.name.Contains("rakukojin"))
+		{
+			ts = "rakukojin_land";
+			if (!character.sprite.name.Contains("_start") || character.frameIndex > 0)
+			{
+				character.playSound("swordthud", forcePlay: false, sendRpc: true);
+			}
+		}
+		if (character.sprite.name.Contains("quakeblazer") && character.charState is Hyouretsuzan h)
+		{
+			ts = "quakeblazer_land";
+			h.quakeBlazerExplode(hitGround: true);
+		}
+		if (character.sprite.name.Contains("dropkick") && character.charState is DropKickState)
+		{
+			ts = "dropkick_land";
+		}
+		character.player.vileBallWeapon.shootTime = 0f;
+		character.quakeBlazerBounces = 0;
+		character.dashedInAir = 0;
+		changeToIdle(ts);
+		if (character.ai != null)
+		{
+			character.ai.jumpTime = 0f;
+		}
+	}
+
 	public void airCode()
 	{
 		if (character.grounded)
 		{
-			character.playSound("land", forcePlay: false, sendRpc: true);
-			string ts = "land";
-			if (character.sprite != null && character.sprite.name.EndsWith(shootSprite))
-			{
-				ts = "";
-			}
-			if (character.sprite.name.Contains("hyouretsuzan"))
-			{
-				ts = "hyouretsuzan_land";
-				if (!character.sprite.name.Contains("_start") || character.frameIndex > 0)
-				{
-					character.breakFreeze(player, character.pos.addxy(character.xDir * 5, 0f), sendRpc: true);
-				}
-			}
-			if (character.sprite.name.Contains("rakukojin"))
-			{
-				ts = "rakukojin_land";
-				if (!character.sprite.name.Contains("_start") || character.frameIndex > 0)
-				{
-					character.playSound("swordthud", forcePlay: false, sendRpc: true);
-				}
-			}
-			if (character.sprite.name.Contains("quakeblazer") && character.charState is Hyouretsuzan h)
-			{
-				ts = "quakeblazer_land";
-				h.quakeBlazerExplode(hitGround: true);
-			}
-			if (character.sprite.name.Contains("dropkick") && character.charState is DropKickState)
-			{
-				ts = "dropkick_land";
-			}
-			character.player.vileBallWeapon.shootTime = 0f;
-			character.quakeBlazerBounces = 0;
-			character.dashedInAir = 0;
-			changeToIdle(ts);
-			if (character.ai != null)
-			{
-				character.ai.jumpTime = 0f;
-			}
+			landingCode();
 			return;
 		}
 		if (character.canVileHover() && player.input.isPressed("jump", player) && !(character.charState is VileHover))
@@ -380,7 +389,10 @@ public class CharState
 				framesJumpNotHeld = 0f;
 			}
 		}
-		checkLadder(isGround: false);
+		if (character.canStartClimbLadder())
+		{
+			checkLadder(isGround: false);
+		}
 		Point move = new Point(0f, 0f);
 		WallKick wallKick = this as WallKick;
 		if (!(this is VileHover))

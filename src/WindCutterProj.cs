@@ -83,7 +83,7 @@ public class WindCutterProj : Projectile
 
 	public void returnToSelf()
 	{
-		if (!((double)time > 0.1))
+		if (!(time > 0.1f))
 		{
 			return;
 		}
@@ -126,7 +126,7 @@ public class WindCutterProj : Projectile
 				maxTime = 1f;
 			}
 			Character character = other.gameObject as Character;
-			if ((double)time > 0.22 && character != null && character.player == base.owner)
+			if (time > 0.22f && character != null && character.player == base.owner)
 			{
 				onReturn();
 			}

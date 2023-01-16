@@ -6,24 +6,41 @@
 		<TargetFramework>net6.0-windows</TargetFramework>
 		<ImplicitUsings>false</ImplicitUsings>
 		<SelfContained>false</SelfContained>
-		<!--OutDir>C:\Games\MMXOD_HyperDM</OutDir-->
-		<!--RunWorkingDirectory>C:\Games\MMXOD_HyperDM</RunWorkingDirectory-->
+		<!--OutDir>C:\Games\MMXOnline</OutDir-->
+		<!--RunWorkingDirectory>C:\Games\MMXOnline</RunWorkingDirectory-->
+		<OutputPath>.\bin\vanilla</OutputPath>
+		<AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
 		<ApplicationIcon>app.ico</ApplicationIcon>
-		<Version>19.1</Version>
-		<AssemblyVersion>19.1</AssemblyVersion>
+		<Version>19.4</Version>
+		<AssemblyVersion>19.4</AssemblyVersion>
+
+		<BeautySharedRuntimeMode>False</BeautySharedRuntimeMode>
+		<BeautyLibsDir>./libraries</BeautyLibsDir>
+		<DisableBeauty>False</DisableBeauty>
+		<BeautyOnPublishOnly>False</BeautyOnPublishOnly>
+		<BeautyEnableDebugging>True</BeautyEnableDebugging>
+		<BeautyUsePatch>True</BeautyUsePatch>
+		<BeautyLogLevel>Info</BeautyLogLevel>
 	</PropertyGroup>
+
 	<ItemGroup>
-		<PackageReference Include="protobuf-net" Version="3.1.17" />
-		<PackageReference Include="protobuf-net.Core" Version="3.1.17" />
+		<PackageReference Include="nulastudio.NetBeauty" Version="2.0.0-beta.7" />
+		<PackageReference Include="protobuf-net" Version="3.1.26" />
+		<PackageReference Include="protobuf-net.Core" Version="3.1.26" />
 		<PackageReference Include="SFML.Graphics" Version="2.5.0" />
 		<PackageReference Include="SFML.Window" Version="2.5.0" />
 		<PackageReference Include="SFML.System" Version="2.5.0" />
 		<PackageReference Include="SFML.Audio" Version="2.5.0" />
-		<PackageReference Include="Newtonsoft.Json" Version="13.0.1" />
+		<PackageReference Include="Newtonsoft.Json" Version="13.0.2" />
 		<PackageReference Include="GoogleAnalyticsTracker.Simple" Version="7.0.1" />
 		<PackageReference Include="GoogleAnalyticsTracker.Core" Version="7.0.1" />
-		<PackageReference Include="DeviceId" Version="6.2.0" />
+		<PackageReference Include="DeviceId" Version="6.3.0" />
 		<PackageReference Include="Profanity.Detector" Version="0.1.8" />
-		<PackageReference Include="SpaceWizards.Lidgren.Network" Version="0.1.0" />
+		<PackageReference Include="SpaceWizards.Lidgren.Network" Version="0.2.3" />
 	</ItemGroup>
+
+	<Target Name="DeleteDepsFile" BeforeTargets="BeforeBuild">
+		<Message Text="Deleting $(OutDir)$(AssemblyName).deps.json" Importance="high" />
+		<Delete Files="$(OutDir)$(AssemblyName).deps.json"/>
+	</Target>
 </Project>
