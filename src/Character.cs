@@ -224,6 +224,10 @@ public class Character : Actor, IDamagable
 
 	public float axlAltSwapTime;
 
+	public float switchTime;
+
+	public float altSwitchTime;
+
 	public int lastXDir;
 
 	public float netArmAngle;
@@ -5052,6 +5056,8 @@ public class Character : Actor, IDamagable
 		Helpers.decrementTime(ref undisguiseTime);
 		Helpers.decrementTime(ref axlSwapTime);
 		Helpers.decrementTime(ref axlAltSwapTime);
+		Helpers.decrementTime(ref switchTime);
+		Helpers.decrementTime(ref altSwitchTime);
 		Helpers.decrementTime(ref revTime);
 		Helpers.decrementTime(ref voltTornadoTime);
 		Helpers.decrementTime(ref stealthRevealTime);
@@ -8733,7 +8739,7 @@ public class Character : Actor, IDamagable
 					}
 				}
 			}
-			if (player.input.isPressed("special1", player) && xSaberCooldown == 0f)
+			if (player.input.isPressed("special1", player) && charState.canAttack() && xSaberCooldown == 0f)
 			{
 				xSaberCooldown = 1f;
 				if (stockedXSaber)
@@ -9339,7 +9345,7 @@ public class Character : Actor, IDamagable
 
 	public bool canUseDoubleBusterCombo()
 	{
-		if (player.scrap < 1)
+		if (player.scrap < 1 && !isBlackZero2())
 		{
 			return false;
 		}

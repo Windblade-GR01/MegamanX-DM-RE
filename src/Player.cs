@@ -3634,13 +3634,11 @@ public class Player
 		}
 		if (isAxl)
 		{
-			if (oldWeapon is AxlWeapon aw)
+			if (oldWeapon is AxlWeapon)
 			{
-				character.axlSwapTime = aw.switchTime;
-				character.axlAltSwapTime = aw.altSwitchTime;
+				character.axlSwapTime = character.switchTime;
+				character.axlAltSwapTime = character.altSwitchTime;
 			}
-			_ = character.axlSwapTime;
-			_ = 0f;
 			if (character.isZooming())
 			{
 				character.zoomOut();
