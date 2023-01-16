@@ -109,7 +109,7 @@ public class RocketPunchProj : Projectile
 					}
 				}
 			}
-			maxReverseTime = 0.6f;
+			maxReverseTime = 0.4f;
 		}
 		if (!reversed && target != null)
 		{

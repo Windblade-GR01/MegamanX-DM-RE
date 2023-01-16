@@ -13,7 +13,7 @@ public class CrushCArmProj : Projectile
 	private CrushCrawfish cc;
 
 	public CrushCArmProj(Weapon weapon, Point pos, int xDir, Point moveDir, CrushCrawfish cc, Player player, ushort netProjId, bool sendRpc = false)
-		: base(weapon, pos, xDir, 0f, 4f, player, getSprite(moveDir), 26, 0.5f, netProjId, player.ownedByLocalPlayer)
+		: base(weapon, pos, xDir, 0f, 4f, player, getSprite(moveDir), 26, 1f, netProjId, player.ownedByLocalPlayer)
 	{
 		projId = 360;
 		this.moveDir = moveDir.normalize();
