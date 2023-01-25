@@ -1129,7 +1129,7 @@ public class Input
 		return true;
 	}
 
-	public static (float x, float y) lastDirPressed = (1, 1);
+	public (float x, float y) lastDirPressed = (1, 1);
 
 	public Point getInputDir(Player player)
 	{
@@ -1162,6 +1162,28 @@ public class Input
 		lastDirPressed.y = dir.y;
 
 		return dir;
+	}
+
+	public float checkXDir(Player player) {
+		float dPadDirX = 0;
+		bool pressedDir = false;
+		if (isHeld("left", player)) { dPadDirX--; pressedDir = true; }
+		if (isHeld("right", player)) { dPadDirX++; pressedDir = true; }
+		if (dPadDirX == 0 && pressedDir) { dPadDirX = lastDirPressed.x; }
+
+		lastDirPressed.x = dPadDirX;
+		return dPadDirX;
+	}
+
+	public float checkYDir(Player player) {
+		float dPadDirY = 0;
+		bool pressedDir = false;
+		if (isHeld("up", player)) { dPadDirY--; pressedDir = true; }
+		if (isHeld("down", player)) { dPadDirY++; pressedDir = true; }
+		if (dPadDirY == 0 && pressedDir) { dPadDirY = lastDirPressed.y; }
+
+		lastDirPressed.y = dPadDirY;
+		return dPadDirY;
 	}
 
 	public char? getKeyCharPressed()

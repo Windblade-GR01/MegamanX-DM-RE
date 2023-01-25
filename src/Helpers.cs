@@ -995,7 +995,7 @@ public class Helpers
 
 	public static string censor(string text)
 	{
-		return profanityFilter.CensorString(text);
+		return text;//profanityFilter.CensorString(text);
 	}
 
 	public static List<string> getFiles(string path, bool recursive, params string[] filters)

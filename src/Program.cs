@@ -636,7 +636,9 @@ internal class Program
 		string spritesheetPath = "assets/spritesheets";
 		List<string> spritesheets = Helpers.getFiles(Global.assetPath + spritesheetPath, true, "png", "psd");
 		List<string> menuImages = Helpers.getFiles(Global.assetPath + "assets/menu", true, "png", "psd");
+		List<string> menuImagesHud = Helpers.getFiles(Global.assetPath + "assets/menu_hud", true, "png", "psd");
 		spritesheets.AddRange(menuImages);
+		spritesheets.AddRange(menuImagesHud);
 		for (int i = 0; i < spritesheets.Count; i++) {
 			string path = spritesheets[i];
 			try {

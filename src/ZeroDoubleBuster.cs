@@ -63,7 +63,9 @@ public class ZeroDoubleBuster : CharState
 	public override void onEnter(CharState oldState)
 	{
 		base.onEnter(oldState);
-		character.stockSaber(stockOrUnstock: true);
+		if (!isSecond) {
+			character.stockSaber(stockOrUnstock: true);
+		}
 		if (character.grounded)
 		{
 			sprite = "doublebuster";

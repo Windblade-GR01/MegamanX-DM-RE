@@ -1006,7 +1006,7 @@ public class GameMode
 					revealedSpots.Add(level.mainPlayer.character.vileStartRideArmor.pos);
 				}
 			}
-			revealedRadius = (float)Global.viewScreenW * 0.25f;
+			revealedRadius = (float)Global.viewScreenW * 0.5f;
 		}
 		if (Global.level.isRace()) {
 			revealedRadius = (float)Global.viewScreenW;

@@ -1,0 +1,77 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace MMXOnline;
+
+public class AfterImageRenderer {
+	public List<afterImage> afterImageList = new();
+
+	public class afterImage {
+		public string spriteName;
+		public int frameNum;
+		public float x;
+		public float y;
+		public int xDir;
+		public int yDir;
+		public float time;
+
+		public afterImage(string spriteName, int frameNum, float x, float y, int xDir, int yDir) {
+			this.spriteName = spriteName;
+			this.frameNum = frameNum;
+			this.x = x;
+			this.y = y;
+			this.xDir = xDir;
+			this.yDir = yDir;
+			this.time = 0;
+		}
+	}
+
+	public int imageGap;
+
+	public double maxImages;
+
+	public List<ShaderWrapper> shaderList;
+
+	// Creation code.
+	public AfterImageRenderer(int imageGap, int maxImages, ShaderWrapper shader) {
+		this.imageGap = imageGap;
+		this.maxImages = maxImages;
+		shaderList = new List<ShaderWrapper> { shader };
+	}
+
+	public void drawAfterImage(Actor actor, float x, float y) {
+		// Add the current position for future rendering if needed.
+		afterImage tempAfImg = new(
+			actor.sprite.name, actor.sprite.frameIndex,
+			actor.pos.x + x + (float)actor.xDir * actor.currentFrame.offset.x,
+			actor.pos.y + y + (float)actor.yDir * actor.currentFrame.offset.y,
+			actor.xDir, actor.yDir
+		);
+		if (tempAfImg.yDir == -1) {
+			tempAfImg.y -= actor.reversedGravityOffset + 1;
+		}
+		afterImageList.Add(tempAfImg);
+
+		if (afterImageList.Count > maxImages * imageGap) {
+			afterImageList.RemoveAt(0);
+		}
+
+		// Draw sprites
+		for (int i = 0; i < afterImageList.Count(); i += imageGap) {
+			if (i == 0) {
+				continue;
+			}
+			Global.sprites[afterImageList[i].spriteName].draw(
+				afterImageList[i].frameNum,
+				afterImageList[i].x, afterImageList[i].y,
+				afterImageList[i].xDir, afterImageList[i].yDir,
+				null, 0.9f,
+				actor.xScale,
+				actor.yScale,
+				actor.zIndex - 1,
+				shaderList
+			);
+		}
+	}
+}

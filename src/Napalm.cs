@@ -50,7 +50,7 @@ public class Napalm : Weapon
 	{
 		if (shootTime == 0f && character.tryUseVileAmmo(vileAmmoUsage))
 		{
-			character.changeState(new NapalmAttack(), forceChange: true);
+			character.changeState(new NapalmAttack(this), forceChange: true);
 		}
 	}
 }

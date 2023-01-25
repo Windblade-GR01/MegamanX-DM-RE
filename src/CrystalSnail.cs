@@ -94,7 +94,7 @@ public class CrystalSnail : Maverick
 				{
 					changeState(new CSnailDashState());
 				}
-				else
+				else if (!isJumping)
 				{
 					changeState(new CSnailShellState(isFirstTime: true));
 				}

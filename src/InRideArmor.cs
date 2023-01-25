@@ -99,10 +99,12 @@ public class InRideArmor : CharState
 				character.changeSpriteFromName("ra_idle", resetFrame: true);
 			}
 		}
+		/*
 		else if (base.player.isVile && base.player.input.isPressed("special1", base.player) && base.player.vileNapalmWeapon.type > -1)
 		{
 			tossGrenade();
 		}
+		*/
 		if (character.player.input.isHeld("up", base.player) && character.player.input.isPressed("jump", base.player) && character.canEjectFromRideArmor())
 		{
 			character.vel.y = 0f - character.getJumpPower();
@@ -110,6 +112,7 @@ public class InRideArmor : CharState
 		}
 	}
 
+	/*
 	public void tossGrenade()
 	{
 		if (base.player.vileNapalmWeapon.shootTime == 0f)
@@ -120,6 +123,7 @@ public class InRideArmor : CharState
 			grenade.vel.y = -200f;
 		}
 	}
+	*/
 
 	public override void onEnter(CharState oldState)
 	{

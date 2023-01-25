@@ -103,7 +103,7 @@ public class RocketPunchProj : Projectile
 		}
 		if (rocketPunchWeapon.type == 2 && target == null)
 		{
-			if (player.vileRocketPunchWeapon.type == 2)
+			if (weapon.type == 2)
 			{
 				foreach (Actor t in Global.level.getTargets(shooter.pos, player.alliance, checkWalls: true))
 				{

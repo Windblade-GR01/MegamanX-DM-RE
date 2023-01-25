@@ -6,9 +6,12 @@ public class FlamethrowerState : CharState
 
 	public Point shootPOI = new Point(-1f, -1f);
 
-	public FlamethrowerState(string transitionSprite = "")
+	public VileFlamethrower weapon;
+
+	public FlamethrowerState(VileFlamethrower weapon, string transitionSprite = "")
 		: base("flamethrower", "", "", transitionSprite)
 	{
+		this.weapon = weapon;
 	}
 
 	public override void update()
@@ -25,7 +28,7 @@ public class FlamethrowerState : CharState
 			}
 			shootTime = 0f;
 			character.playSound("flamethrower");
-			new FlamethrowerProj(base.player.vileFlamethrowerWeapon, character.getPOIPos(shootPOI), character.xDir, base.player, base.player.getNextActorNetId(), sendRpc: true);
+			new FlamethrowerProj(weapon, character.getPOIPos(shootPOI), character.xDir, base.player, base.player.getNextActorNetId(), sendRpc: true);
 		}
 		if (character.loopCount > 4 || base.player.input.isPressed("special1", base.player))
 		{

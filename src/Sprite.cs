@@ -577,33 +577,35 @@ public class Sprite
 			{
 				lastTwoBkTrailDraws.Clear();
 			}
-			if (renderEffects.Contains(RenderEffectType.Trail))
+			if (false && renderEffects.Contains(RenderEffectType.Trail))
 			{
-				for (int j = lastFiveTrailDraws.Count - 1; j >= 0; j--)
-				{
+				for (int j = lastFiveTrailDraws.Count - 1; j >= 0; j--) {
 					Trail trail2 = lastFiveTrailDraws[j];
 					trail2.action(trail2.time);
 					trail2.time -= Global.spf;
 				}
 				List<ShaderWrapper> shaderList2 = new List<ShaderWrapper>();
-				if (Global.shaderWrappers.ContainsKey("trail"))
-				{
+				if (Global.shaderWrappers.ContainsKey("trail")) {
 					shaderList2.Add(Global.shaderWrappers["trail"]);
 				}
-				if (lastFiveTrailDraws.Count > 5)
-				{
+				if (lastFiveTrailDraws.Count > 5) {
 					lastFiveTrailDraws.PopFirst();
 				}
-				lastFiveTrailDraws.Add(new Trail
-				{
-					action = delegate
-					{
-						DrawWrappers.DrawTexture(bitmap, currentFrame.rect.x1, currentFrame.rect.y1, currentFrame.rect.w(), currentFrame.rect.h(), x + frameOffsetX, y + frameOffsetY, zIndex, cx, cy, xDirArg, yDirArg, angle, alpha, shaderList2);
+				lastFiveTrailDraws.Add(new Trail {
+					action = delegate {
+						DrawWrappers.DrawTexture(
+							bitmap,
+							currentFrame.rect.x1, currentFrame.rect.y1,
+							currentFrame.rect.w(), currentFrame.rect.h(),
+							x + frameOffsetX, y + frameOffsetY,
+							zIndex, cx, cy, xDirArg, yDirArg,
+							angle, alpha, shaderList2
+						);
 					},
-					time = 0.25f
+					time = 0.5f
 				});
 			}
-			if (renderEffects.Contains(RenderEffectType.SpeedDevilTrail) && character != null && Global.shaderWrappers.ContainsKey("speedDevilTrail"))
+			if (false && renderEffects.Contains(RenderEffectType.SpeedDevilTrail) && character != null && Global.shaderWrappers.ContainsKey("speedDevilTrail"))
 			{
 				for (int i = character.lastFiveTrailDraws.Count - 1; i >= 0; i--)
 				{

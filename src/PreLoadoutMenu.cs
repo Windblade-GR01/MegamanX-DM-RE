@@ -50,7 +50,7 @@ public class PreLoadoutMenu : IMainMenu
 			}
 			if (selectY == 2)
 			{
-				Menu.change(new SelectVileWeaponMenu(this, inGame: false));
+				Menu.change(new NewVileWeaponMenu(this, inGame: false));
 			}
 			if (selectY == 3)
 			{

@@ -54,10 +54,10 @@ public class VileBall : Weapon
 
 	public override void vileShoot(Character character)
 	{
-		if (shootTime == 0f && Global.level.raycast(character.pos, character.pos.addxy(0f, 25f), new List<Type> { typeof(Wall) }) == null && character.tryUseVileAmmo(vileAmmoUsage))
+		if (shootTime == 0f && character.tryUseVileAmmo(vileAmmoUsage))
 		{
 			character.setVileShootTime(this);
-			character.changeState(new AirBombAttack(), forceChange: true);
+			character.changeState(new AirBombAttack(this), forceChange: true);
 		}
 	}
 }

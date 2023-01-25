@@ -4,19 +4,26 @@ public class AirBombAttack : CharState
 {
 	private int bombNum;
 
-	public AirBombAttack(string transitionSprite = "")
+	private VileBall weapon;
+
+	private bool isGroundAttack = false;
+
+	private Point offset = new(0, 0);
+
+	public AirBombAttack(VileBall weapon, string transitionSprite = "")
 		: base("air_bomb_attack", "", "", transitionSprite)
 	{
+		this.weapon = weapon;
 	}
 
 	public override void update()
 	{
 		base.update();
-		if (base.player.vileBallWeapon.type == 0)
+		if (weapon.type == 0)
 		{
 			if (bombNum > 0 && base.player.input.isPressed("special1", base.player))
 			{
-				character.changeState(new Fall(), forceChange: true);
+				character.changeToIdleOrFall();
 				return;
 			}
 			Point inputDir = base.player.input.getInputDir(base.player);
@@ -27,24 +34,38 @@ public class AirBombAttack : CharState
 			if (stateTime > 0f && bombNum == 0)
 			{
 				bombNum++;
-				new VileBombProj(base.player.vileBallWeapon, character.pos, (int)inputDir.x, base.player, 0, character.player.getNextActorNetId(), null, rpc: true);
+				var proj = new VileBombProj(
+					weapon, character.pos.add(offset), (int)inputDir.x,
+					base.player, 0, character.player.getNextActorNetId(), null, rpc: true
+				);
+				if (isGroundAttack) {
+					proj.vel.y = -200;
+					proj.maxTime = 20f;
+				}
 			}
 			if (stateTime > 0.23f && bombNum == 1)
 			{
-				if (!character.tryUseVileAmmo(base.player.vileBallWeapon.getAmmoUsage(0)))
+				if (!character.tryUseVileAmmo(weapon.getAmmoUsage(0)))
 				{
 					character.changeState(new Fall(), forceChange: true);
 					return;
 				}
 				bombNum++;
-				new VileBombProj(base.player.vileBallWeapon, character.pos, (int)inputDir.x, base.player, 0, character.player.getNextActorNetId(), null, rpc: true);
+				var proj = new VileBombProj(
+					weapon, character.pos.add(offset), (int)inputDir.x,
+					base.player, 0, character.player.getNextActorNetId(), null, rpc: true
+				);
+				if (isGroundAttack) {
+					proj.vel.y = -200;
+					proj.maxTime = 20f;
+				}
 			}
 			if (stateTime > 0.45f)
 			{
 				character.changeToIdleOrFall();
 			}
 		}
-		else if (base.player.vileBallWeapon.type == 1)
+		else if (weapon.type == 1)
 		{
 			VileElectricBomb ebw = new VileElectricBomb();
 			if (bombNum > 0 && base.player.input.isPressed("special1", base.player))
@@ -59,7 +80,7 @@ public class AirBombAttack : CharState
 			}
 			if (stateTime > 0.1f && bombNum == 1)
 			{
-				if (!character.tryUseVileAmmo(base.player.vileBallWeapon.getAmmoUsage(0)))
+				if (!character.tryUseVileAmmo(weapon.getAmmoUsage(0)))
 				{
 					character.changeToIdleOrFall();
 					return;
@@ -69,7 +90,7 @@ public class AirBombAttack : CharState
 			}
 			if (stateTime > 0.2f && bombNum == 2)
 			{
-				if (!character.tryUseVileAmmo(base.player.vileBallWeapon.getAmmoUsage(0)))
+				if (!character.tryUseVileAmmo(weapon.getAmmoUsage(0)))
 				{
 					character.changeToIdleOrFall();
 					return;
@@ -79,7 +100,7 @@ public class AirBombAttack : CharState
 			}
 			if (stateTime > 0.3f && bombNum == 3)
 			{
-				if (!character.tryUseVileAmmo(base.player.vileBallWeapon.getAmmoUsage(0)))
+				if (!character.tryUseVileAmmo(weapon.getAmmoUsage(0)))
 				{
 					character.changeToIdleOrFall();
 					return;
@@ -89,7 +110,7 @@ public class AirBombAttack : CharState
 			}
 			if (stateTime > 0.4f && bombNum == 4)
 			{
-				if (!character.tryUseVileAmmo(base.player.vileBallWeapon.getAmmoUsage(0)))
+				if (!character.tryUseVileAmmo(weapon.getAmmoUsage(0)))
 				{
 					character.changeToIdleOrFall();
 					return;
@@ -99,7 +120,7 @@ public class AirBombAttack : CharState
 			}
 			if (stateTime > 0.5f && bombNum == 5)
 			{
-				if (!character.tryUseVileAmmo(base.player.vileBallWeapon.getAmmoUsage(0)))
+				if (!character.tryUseVileAmmo(weapon.getAmmoUsage(0)))
 				{
 					character.changeToIdleOrFall();
 					return;
@@ -109,7 +130,7 @@ public class AirBombAttack : CharState
 			}
 			if (stateTime > 0.6f && bombNum == 6)
 			{
-				if (!character.tryUseVileAmmo(base.player.vileBallWeapon.getAmmoUsage(0)))
+				if (!character.tryUseVileAmmo(weapon.getAmmoUsage(0)))
 				{
 					character.changeToIdleOrFall();
 					return;
@@ -122,12 +143,19 @@ public class AirBombAttack : CharState
 				character.changeToIdleOrFall();
 			}
 		}
-		else if (base.player.vileBallWeapon.type == 2)
+		else if (weapon.type == 2)
 		{
 			if (stateTime > 0f && bombNum == 0)
 			{
 				bombNum++;
-				new PeaceOutRollerProj(base.player.vileBallWeapon, character.pos, character.xDir, base.player, 0, character.player.getNextActorNetId(), null, rpc: true);
+				var proj = new PeaceOutRollerProj(
+					weapon, character.pos, character.xDir,
+					base.player, 0, character.player.getNextActorNetId(), null, rpc: true
+				);
+				if (isGroundAttack) {
+					proj.vel.y = -200;
+					proj.maxTime = 20f;
+				}
 			}
 			if (stateTime > 0.25f)
 			{
@@ -141,6 +169,16 @@ public class AirBombAttack : CharState
 		base.onEnter(oldState);
 		character.useGravity = false;
 		character.vel = default(Point);
+		if (character.grounded) {
+			sprite = "crouch_nade";
+			defaultSprite = sprite;
+			character.changeSpriteFromName(sprite, resetFrame: true);
+			character.useGravity = true;
+			character.sprite.wrapMode = "loop";
+			isGroundAttack = true;
+			offset.y = -11;
+			offset.x = 8 * character.xDir;
+		}
 	}
 
 	public override void onExit(CharState newState)

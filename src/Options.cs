@@ -94,7 +94,7 @@ public class Options
 
 	public bool mk5PuppeteerHoldOrToggle;
 
-	public VileLoadout vileLoadout = new VileLoadout();
+	public VileLoadoutEx vileLoadout = new VileLoadoutEx();
 
 	public int gridModeAxl;
 

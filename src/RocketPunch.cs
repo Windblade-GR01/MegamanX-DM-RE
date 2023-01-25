@@ -62,7 +62,7 @@ public class RocketPunch : Weapon
 			}
 			else
 			{
-				character.changeState(new RocketPunchAttack(), forceChange: true);
+				character.changeState(new RocketPunchAttack(this), forceChange: true);
 			}
 		}
 	}

@@ -6,9 +6,12 @@ public class RisingSpecterState : CharState
 
 	public Anim muzzle;
 
-	public RisingSpecterState()
+	public VileLaser weapon;
+
+	public RisingSpecterState(VileLaser weapon)
 		: base("idle_shoot_updiag", "", "", "")
 	{
+		this.weapon = weapon;
 	}
 
 	public override void update()
@@ -17,7 +20,7 @@ public class RisingSpecterState : CharState
 		if (!shot)
 		{
 			shot = true;
-			shoot(character, false);
+			shoot(character, weapon, false);
 		}
 		if (stateTime > 0.5f)
 		{
@@ -25,7 +28,7 @@ public class RisingSpecterState : CharState
 		}
 	}
 
-	public static void shoot(Character character, bool inRide)
+	public static void shoot(Character character, VileLaser weapon, bool inRide)
 	{
 		Point poi = character.pos.addxy(15 * character.xDir, -10f);
 		int xDir = character.getShootXDir();
@@ -35,7 +38,7 @@ public class RisingSpecterState : CharState
 			poi.x *= xDir;
 			poi = character.pos.add(poi);
 		}
-		if (character.tryUseVileAmmo(character.player.vileLaserWeapon.getAmmoUsage(0)))
+		if (character.tryUseVileAmmo(weapon.getAmmoUsage(0)))
 		{
 			new RisingSpecterProj(new VileLaser(VileLaserType.RisingSpecter), poi, xDir, character.player, character.player.getNextActorNetId(), rpc: true);
 			character.playSound("risingSpecter", forcePlay: false, sendRpc: true);

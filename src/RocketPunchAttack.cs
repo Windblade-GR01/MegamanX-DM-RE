@@ -8,9 +8,12 @@ public class RocketPunchAttack : CharState
 
 	private float specialPressTime;
 
-	public RocketPunchAttack(string transitionSprite = "")
+	public RocketPunch weapon;
+
+	public RocketPunchAttack(RocketPunch weapon, string transitionSprite = "")
 		: base("rocket_punch", "", "", transitionSprite)
 	{
+		this.weapon = weapon;
 	}
 
 	public override void update()
@@ -29,7 +32,7 @@ public class RocketPunchAttack : CharState
 		{
 			return;
 		}
-		if (base.player.vileRocketPunchWeapon.type == 1)
+		if (weapon.type == 1)
 		{
 			if (base.player.input.isPressed("special1", base.player))
 			{
@@ -59,7 +62,7 @@ public class RocketPunchAttack : CharState
 		character.frameTime = 0f;
 		Point poi = character.sprite.getCurrentFrame().POIs[0];
 		poi.x *= character.xDir;
-		proj = new RocketPunchProj(base.player.vileRocketPunchWeapon, character.pos.add(poi), character.xDir, character.player, character.player.getNextActorNetId(), rpc: true);
+		proj = new RocketPunchProj(weapon, character.pos.add(poi), character.xDir, character.player, character.player.getNextActorNetId(), rpc: true);
 	}
 
 	public void reset()

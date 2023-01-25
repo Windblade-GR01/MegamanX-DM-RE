@@ -135,22 +135,7 @@ public class RideArmor : Actor, IDamagable
 		Global.level.addGameObject(this);
 		spriteToCollider["deact*"] = getLowCollider();
 		spriteToCollider["warp_beam"] = null;
-		if (ownedByLocalPlayer && raNum == 2)
-		{
-			if (owner.vileNapalmWeapon.type == 0)
-			{
-				maxHawkBombCount = 3;
-			}
-			if (owner.vileNapalmWeapon.type == 1)
-			{
-				maxHawkBombCount = 2;
-			}
-			if (owner.vileNapalmWeapon.type == 2)
-			{
-				maxHawkBombCount = 2;
-			}
-			hawkBombCount = maxHawkBombCount;
-		}
+
 		netActorCreateId = NetActorCreateId.RideArmor;
 		if (sendRpc)
 		{
@@ -590,6 +575,7 @@ public class RideArmor : Actor, IDamagable
 					if (j == 1) {
 						xDirMod = -1;
 					}
+					/*
 					if (j != 1) {
 						Projectile grenade = null;
 						if (player.vileNapalmWeapon.type == 2)
@@ -601,6 +587,7 @@ public class RideArmor : Actor, IDamagable
 
 						grenade.vel = default(Point);
 					}
+					*/
 				}
 				if (!isBombDrop)
 				{
@@ -658,10 +645,10 @@ public class RideArmor : Actor, IDamagable
 			&& player.input.isPressed("special1", player)
 			&& player.input.isHeld("down", player) && raNum == 2
 			&& hawkAirGrenadeCooldown <= 0f && !grounded && !rideArmorState.inTransition()
-			&& player.vileNapalmWeapon.type > -1 
+			//&& player.vileNapalmWeapon.type > -1 
 		)
 		{
-			hawkAirGrenadeCooldown = player.vileNapalmWeapon.rateOfFire * 1.5f;
+			//hawkAirGrenadeCooldown = player.vileNapalmWeapon.rateOfFire * 1.5f;
 			changeSprite("hawk_attack_air_down2", resetFrame: false);
 		}
 		if (isAttacking() && isAnimOver())
@@ -1388,7 +1375,6 @@ public class RideArmor : Actor, IDamagable
 			if (!character.isVileMK5)
 			{
 				character.changeState(new Fall(), forceChange: true);
-				character.player.vileBallWeapon.shootTime = 1f;
 				character.changePos(pos.addxy(0f, -10f));
 			}
 			removeCharacter();

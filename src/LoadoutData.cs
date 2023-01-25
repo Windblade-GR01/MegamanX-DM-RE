@@ -15,7 +15,7 @@ public class LoadoutData
 	public ZeroLoadout zeroLoadout = new ZeroLoadout();
 
 	[ProtoMember(4)]
-	public VileLoadout vileLoadout = new VileLoadout();
+	public VileLoadoutEx vileLoadout = new VileLoadoutEx();
 
 	[ProtoMember(5)]
 	public AxlLoadout axlLoadout = new AxlLoadout();
@@ -30,7 +30,7 @@ public class LoadoutData
 			playerId = playerId,
 			xLoadout = XLoadout.createRandom(),
 			zeroLoadout = ZeroLoadout.createRandom(),
-			vileLoadout = VileLoadout.createRandom(),
+			vileLoadout = VileLoadoutEx.createRandom(),
 			axlLoadout = AxlLoadout.createRandom(),
 			sigmaLoadout = SigmaLoadout.createRandom()
 		};

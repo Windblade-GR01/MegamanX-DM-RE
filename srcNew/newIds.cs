@@ -30,6 +30,7 @@ public enum NewWeaponIds {
 	Gadoken,
 	VileCore,
 	VileRideCore,
+	VileWeaponSystem,
 	vileSharpnel = 248
 }
 

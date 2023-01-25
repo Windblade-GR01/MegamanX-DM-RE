@@ -277,12 +277,13 @@ public class Global
 		{ "bhornet_fall", "bhornet_enter" },
 		{ "bhornet_jump", "bhornet_exit" },
 		{ "drdoppler_jump", "drdoppler_exit" },
-		{ "sigma3_kaiser_idle_body", "sigma3_kaiser_taunt_body" }
+		{ "sigma3_kaiser_idle_body", "sigma3_kaiser_taunt_body" },
+		{ "vilemk5_fall_shoot", "vilemk5_jump_shoot" }
 	};
 
 	private static MatchmakingQuerier _matchmakingQuerier;
 
-	public static string exeModDisplayName = "hyperDm v0.15b";
+	public static string exeModDisplayName = "hyperDm v0.15c";
 	public static string exeModName {
 		get { return "[" + exeModDisplayName + "] ";}
 	}

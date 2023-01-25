@@ -4,46 +4,89 @@ public class NapalmAttack : CharState
 {
 	private bool shot;
 
-	public NapalmAttack(string transitionSprite = "")
+	private int shootFrame = 2;
+
+	public Napalm weapon;
+
+	public NapalmAttack(Napalm weapon, string transitionSprite = "")
 		: base("crouch_nade", "", "", transitionSprite)
 	{
+		this.weapon = weapon;
 	}
 
 	public override void update()
 	{
 		base.update();
-		if (!shot && character.sprite.frameIndex == 2)
+		if (!shot && character.sprite.frameIndex == shootFrame)
 		{
 			shot = true;
-			character.setVileShootTime(base.player.vileNapalmWeapon);
-			Point poi = character.sprite.getCurrentFrame().POIs[0];
+			character.setVileShootTime(weapon);
+	
+			Point poi = new(0, 0);
+			if (character.sprite.getCurrentFrame().POIs.Count > 0) {
+				poi = character.sprite.getCurrentFrame().POIs[0];
+			}
 			poi.x *= character.xDir;
-			if (base.player.vileNapalmWeapon.type == 0)
+
+			if (weapon.type == 0)
 			{
-				new NapalmGrenadeProj(base.player.vileNapalmWeapon, character.pos.add(poi), character.xDir, character.player, character.player.getNextActorNetId(), rpc: true);
+				var proj = new NapalmGrenadeProj(
+					weapon, character.pos.add(poi), character.xDir,
+					character.player, character.player.getNextActorNetId(), rpc: true
+				);
+				if (!character.grounded) {
+					proj.vel.y = 0;
+				}
 			}
-			else if (base.player.vileNapalmWeapon.type == 1)
+			else if (weapon.type == 1)
 			{
-				new MK2NapalmGrenadeProj(base.player.vileNapalmWeapon, character.pos.add(poi), character.xDir, character.player, character.player.getNextActorNetId(), null, rpc: true);
+				var proj = new MK2NapalmGrenadeProj(
+					weapon, character.pos.add(poi), character.xDir,
+					character.player, character.player.getNextActorNetId(), null, rpc: true
+				);
+				if (!character.grounded) {
+					proj.vel.y = 0;
+				}
 			}
-			else if (base.player.vileNapalmWeapon.type == 2)
+			else if (weapon.type == 2)
 			{
-				new SplashHitGrenadeProj(base.player.vileNapalmWeapon, character.pos.add(poi), character.xDir, character.player, character.player.getNextActorNetId(), rpc: true);
+				var proj = new SplashHitGrenadeProj(
+					weapon, character.pos.add(poi), character.xDir,
+					character.player, character.player.getNextActorNetId(), rpc: true
+				);
+				if (!character.grounded) {
+					proj.vel.y = 0;
+				}
 			}
 		}
 		if (character.isAnimOver())
 		{
-			character.changeState(new Crouch(""), forceChange: true);
+			if (character.grounded) {
+				character.changeState(new Crouch(""), forceChange: true);
+			} else {
+				character.changeToIdleOrFall();
+			}
 		}
 	}
 
 	public override void onEnter(CharState oldState)
 	{
 		base.onEnter(oldState);
+		if (!character.grounded) {
+			sprite = "air_bomb_attack";
+			defaultSprite = sprite;
+			character.changeSpriteFromName(sprite, resetFrame: true);
+			character.useGravity = false;
+			character.vel.y = 0;
+			character.vel.x = 0;
+			shootFrame = 2;
+			character.sprite.wrapMode = "once";
+		}
 	}
 
 	public override void onExit(CharState newState)
 	{
 		base.onExit(newState);
+		character.useGravity = true;
 	}
 }

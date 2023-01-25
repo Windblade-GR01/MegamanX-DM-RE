@@ -63,7 +63,7 @@ public class VileCutter : Weapon
 		if (shootTime == 0f && character.tryUseVileAmmo(vileAmmoUsage))
 		{
 			character.setVileShootTime(this);
-			character.changeState(new CutterAttackState(), forceChange: true);
+			character.changeState(new CutterAttackState(this), forceChange: true);
 		}
 	}
 }

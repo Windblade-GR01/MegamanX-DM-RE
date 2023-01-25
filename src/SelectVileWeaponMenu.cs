@@ -108,6 +108,7 @@ public class SelectVileWeaponMenu : IMainMenu
 		this.prevMenu = prevMenu;
 		this.inGame = inGame;
 		cursors = new List<WeaponCursor>();
+		/*
 		cursors.Add(new WeaponCursor(vileWeaponCategories[0].Item2.FindIndex((Weapon w) => w.type == Options.main.vileLoadout.cannon)));
 		cursors.Add(new WeaponCursor(vileWeaponCategories[1].Item2.FindIndex((Weapon w) => w.type == Options.main.vileLoadout.vulcan)));
 		cursors.Add(new WeaponCursor(vileWeaponCategories[2].Item2.FindIndex((Weapon w) => w.type == Options.main.vileLoadout.missile)));
@@ -120,6 +121,7 @@ public class SelectVileWeaponMenu : IMainMenu
 		cursors.Add(new WeaponCursor(vileWeaponCategories[9].Item2.FindIndex((Weapon w) => w.type == Options.main.vileLoadout.body)));
 		cursors.Add(new WeaponCursor(vileWeaponCategories[10].Item2.FindIndex((Weapon w) => w.type == Options.main.vileLoadout.core)));
 		cursors.Add(new WeaponCursor(vileWeaponCategories[11].Item2.FindIndex((Weapon w) => w.type == Options.main.vileLoadout.ride)));
+		*/
 	}
 
 	public void update()
@@ -151,7 +153,7 @@ public class SelectVileWeaponMenu : IMainMenu
 			{
 				error = "Must equip either a Vulcan or Cannon.";
 				return;
-			}*/
+			}
 			int[] oldArray = new int[]
 			{
 				Options.main.vileLoadout.cannon,
@@ -209,6 +211,7 @@ public class SelectVileWeaponMenu : IMainMenu
 					}
 				}
 			}
+			*/
 			if (inGame)
 			{
 				Menu.exit();

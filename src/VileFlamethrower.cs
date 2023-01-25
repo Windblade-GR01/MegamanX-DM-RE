@@ -68,7 +68,7 @@ public class VileFlamethrower : Weapon
 		if (shootTime == 0f && Global.level.raycast(character.pos, character.pos.addxy(0f, 25f), new List<Type> { typeof(Wall) }) == null && character.player.vileAmmo > 0f)
 		{
 			character.setVileShootTime(this);
-			character.changeState(new FlamethrowerState(), forceChange: true);
+			character.changeState(new FlamethrowerState(this), forceChange: true);
 		}
 	}
 }

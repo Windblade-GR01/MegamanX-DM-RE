@@ -13,6 +13,7 @@ public class Player
 	public ShaderWrapper xPaletteShader;
 	public ShaderWrapper[] xPaletteShaderSub;
 	public ShaderWrapper zeroPaletteShader;
+	public ShaderWrapper twinPhantasmShader;
 	public ShaderWrapper nightmareZeroShader;
 	public ShaderWrapper axlPaletteShader;
 	public ShaderWrapper viralSigmaShader;
@@ -46,6 +47,7 @@ public class Player
 		};
 		// Other shaders.
 		zeroPaletteShader = Helpers.cloneShaderSafe("hyperzero");
+		twinPhantasmShader = Helpers.cloneShaderSafe("twinPhantasm");
 		nightmareZeroShader = Helpers.cloneNightmareZeroPaletteShader("paletteNightmareZero");
 		axlPaletteShader = Helpers.cloneShaderSafe("hyperaxl");
 		viralSigmaShader = Helpers.cloneShaderSafe("viralsigma");
@@ -460,6 +462,7 @@ public class Player
 
 	public Sigma3FireWeapon sigmaFireWeapon;
 
+	/*
 	public VileCannon vileCannonWeapon;
 
 	public Vulcan vileVulcanWeapon;
@@ -479,6 +482,7 @@ public class Player
 	public VileFlamethrower vileFlamethrowerWeapon;
 
 	public VileLaser vileLaserWeapon;
+	*/
 
 	public bool gridModeHeld;
 
@@ -946,18 +950,18 @@ public class Player
 
 	public int getVileWeightActive()
 	{
-		return vileCannonWeapon.vileWeight + vileVulcanWeapon.vileWeight + vileMissileWeapon.vileWeight + vileRocketPunchWeapon.vileWeight + vileNapalmWeapon.vileWeight + vileBallWeapon.vileWeight + vileCutterWeapon.vileWeight + vileFlamethrowerWeapon.vileWeight + vileLaserWeapon.vileWeight;
+		return 0; // TODO: implement this.
 	}
 
 	public static int getMaxWeight(int core, int body) {
-		int maxWeight = 16;
+		int maxWeight = 18;
 		if (core == 1) {
 			maxWeight -= 2;
 			if (body == 1) {
 				maxWeight -= 2;
 			}
 		}
-		if (core == 0 && body == 1) {
+		if (core == 0 && body != 0) {
 			maxWeight -= 2;
 		}
 		if (core == 2) {
@@ -4441,6 +4445,7 @@ public class Player
 		zeroHyperMode = loadout.zeroLoadout.hyperMode;
 		hadoukenWeapon = new HadoukenWeapon(this);
 		shoryukenWeapon = new ShoryukenWeapon(this);
+		/*
 		vileStunShotWeapon = new VileMissile((VileMissileType)loadout.vileLoadout.missile);
 		vileCannonWeapon = new VileCannon((VileCannonType)loadout.vileLoadout.cannon);
 		vileVulcanWeapon = new Vulcan((VulcanType)loadout.vileLoadout.vulcan);
@@ -4451,6 +4456,7 @@ public class Player
 		vileCutterWeapon = new VileCutter((VileCutterType)loadout.vileLoadout.cutter);
 		vileFlamethrowerWeapon = new VileFlamethrower((VileFlamethrowerType)loadout.vileLoadout.flamethrower);
 		vileLaserWeapon = new VileLaser((VileLaserType)loadout.vileLoadout.laser);
+		*/
 		axlHyperMode = loadout.axlLoadout.hyperMode;
 		sigmaBallWeapon = new SigmaBallWeapon();
 		sigmaSlashWeapon = new SigmaSlashWeapon();

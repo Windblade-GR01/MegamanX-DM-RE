@@ -47,7 +47,7 @@ public class InGameMainMenu : IMainMenu
 					}
 					else if (Global.level.mainPlayer.realCharNum == 2)
 					{
-						Menu.change(new SelectVileWeaponMenu(this, inGame: true));
+						Menu.change(new NewVileWeaponMenu(this, inGame: true));
 					}
 					else if (Global.level.mainPlayer.realCharNum == 1)
 					{

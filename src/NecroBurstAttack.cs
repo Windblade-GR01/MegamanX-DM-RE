@@ -4,9 +4,12 @@ public class NecroBurstAttack : CharState
 {
 	private bool shot;
 
-	public NecroBurstAttack()
+	public VileLaser weapon;
+
+	public NecroBurstAttack(VileLaser weapon)
 		: base("idle_shoot", "", "", "")
 	{
+		this.weapon = weapon;
 	}
 
 	public override void update()
@@ -18,7 +21,7 @@ public class NecroBurstAttack : CharState
 		if (!shot)
 		{
 			shot = true;
-			shoot(character, false);
+			shoot(character, weapon, false);
 		}
 		if (character.sprite.isAnimOver())
 		{
@@ -26,7 +29,7 @@ public class NecroBurstAttack : CharState
 		}
 	}
 
-	public static void shoot(Character character, bool inRideArmor)
+	public static void shoot(Character character, VileLaser weapon, bool inRideArmor)
 	{
 		Point poi = character.getCenterPos();
 		if (!character.sprite.getCurrentFrame().POIs.IsNullOrEmpty())
@@ -35,7 +38,7 @@ public class NecroBurstAttack : CharState
 			poi.x *= character.xDir;
 			poi = character.pos.add(poi);
 		}
-		if (character.tryUseVileAmmo(character.player.vileLaserWeapon.getAmmoUsage(0)))
+		if (character.tryUseVileAmmo(weapon.getAmmoUsage(0)))
 		{
 			new NecroBurstProj(new VileLaser(VileLaserType.NecroBurst), poi, character.xDir, character.player, character.player.getNextActorNetId(), rpc: true);
 			character.playSound("necroburst", forcePlay: false, sendRpc: true);

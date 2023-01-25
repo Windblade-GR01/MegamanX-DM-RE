@@ -12,7 +12,7 @@ public class VileBombProj : Projectile
 		projId = 169;
 		if (type == 0)
 		{
-			maxTime = 0.45f;
+			maxTime = 0.55f;
 		}
 		if (type == 1)
 		{

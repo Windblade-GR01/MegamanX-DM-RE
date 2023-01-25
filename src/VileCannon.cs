@@ -104,7 +104,7 @@ public class VileCannon : Weapon
 			|| character.charState is AirDash
 		) {
 			character.setVileShootTime(this);
-			character.changeState(new CannonAttack(), forceChange: true);
+			character.changeState(new CannonAttack(this), forceChange: true);
 		}
 		else
 		{
@@ -122,7 +122,7 @@ public class VileCannon : Weapon
 				character.vileLadderShootCooldown = 0.35f;
 			}
 			character.setVileShootTime(this);
-			CannonAttack.shootLogic(character);
+			CannonAttack.shootLogic(character, this);
 		}
 		if (isLongshotGizmo)
 		{

@@ -712,6 +712,12 @@ public partial class Character : Actor, IDamagable
 
 	public float awakenedZeroTime;
 
+	public float twinPhantasmTime;
+	
+	public float timeInTwinPhantasm;
+
+	public float twinPhantasmMaxTime = 40;
+
 	public float maxAwakenedZeroTime = 40f;
 
 	public bool hyperZeroUsed;
@@ -1452,7 +1458,10 @@ public partial class Character : Actor, IDamagable
 
 	public bool canDash()
 	{
-		if (mk5RideArmorPlatform != null)
+		if (player.isVile && player.loadout?.vileLoadout?.hasDash != true) {
+			return false;
+		}
+		if (player.isVile && mk5RideArmorPlatform != null)
 		{
 			return false;
 		}
@@ -1790,7 +1799,7 @@ public partial class Character : Actor, IDamagable
 		}
 		if (player.isZero) {
 			if (isBlackZero() || isBlackZero2()) runSpeed = 114;
-			if (isNightshadeZero()) runSpeed = 135;
+			if (isNightshadeZero()) runSpeed = 150;
 		}
 		if (player.isAxl && shootTime > 0) {
 			runSpeed = (100f - getAimBackwardsAmount() * 25f);
@@ -3647,20 +3656,33 @@ public partial class Character : Actor, IDamagable
 		}
 
 		currentLabelY = 0f - getLabelOffY();
-		if (blackZeroTime > 0f || isInXtremeDash || trailActive || isNightmareZeroBS.getValue()) {
-			addRenderEffect(RenderEffectType.Trail);
+
+		if (player.isVile &&
+			((isSpeedDevilActiveBS.getValue() && !player.isPilotVile()) || isLastStand) &&
+			Global.shaderWrappers.ContainsKey("speedDevilTrail")
+		) {
+			if (afterImageRenderer == null) {
+				afterImageRenderer = new(3, 2, Global.shaderWrappers["speedDevilTrail"] );
+			}
+			afterImageRenderer.drawAfterImage(this, x, y);
+			//addRenderEffect(RenderEffectType.SpeedDevilTrail);
 		}
-		else
-		{
-			removeRenderEffect(RenderEffectType.Trail);
+
+		if (isTwinPhantasm()) {
+			if (afterImageRenderer == null) {
+				afterImageRenderer = new(20, 2, player.twinPhantasmShader );
+			}
+			afterImageRenderer.drawAfterImage(this, x, y);
 		}
-		if (player.isVile && ((isSpeedDevilActiveBS.getValue() && !player.isPilotVile()) || isLastStand))
-		{
-			addRenderEffect(RenderEffectType.SpeedDevilTrail);
-		}
-		else
-		{
-			removeRenderEffect(RenderEffectType.SpeedDevilTrail);
+
+		if ((blackZeroTime > 0f || isInXtremeDash || trailActive || isNightmareZeroBS.getValue()) &&
+			Global.shaderWrappers.ContainsKey("trail")
+		) {
+			if (afterImageRenderer == null) {
+				afterImageRenderer = new(3, 5, Global.shaderWrappers["trail"] );
+			}
+			afterImageRenderer.drawAfterImage(this, x, y);
+			//addRenderEffect(RenderEffectType.Trail);
 		}
 
 		if (player.isZero && isAwakenedZeroBS.getValue() && visible)
@@ -7931,7 +7953,7 @@ public partial class Character : Actor, IDamagable
 				vileHoverTime = 0f;
 			}
 		}
-		bool isShootingVulcan = vulcanLingerTime <= player.vileVulcanWeapon.lingerTime;
+		bool isShootingVulcan = vulcanLingerTime <= 0.1;
 		if (isShootingVulcan)
 		{
 			vileAmmoRechargeCooldown = 0.15f;
@@ -7970,7 +7992,7 @@ public partial class Character : Actor, IDamagable
 			}
 		}
 		// Vulcan energy cooldown.
-		if (vulcanLingerTime <= player.vileVulcanWeapon.lingerTime && player.weapon.shootTime == 0f)
+		if (vulcanLingerTime <= 0.1 && player.weapon.shootTime == 0f)
 		{
 			vulcanLingerTime += Global.spf;
 			if (vulcanLingerTime > 0.1f && sprite.name.EndsWith("shoot"))
@@ -7979,14 +8001,6 @@ public partial class Character : Actor, IDamagable
 			}
 		}
 
-		player.vileStunShotWeapon.update();
-		player.vileMissileWeapon.update();
-		player.vileRocketPunchWeapon.update();
-		player.vileNapalmWeapon.update();
-		player.vileBallWeapon.update();
-		player.vileCutterWeapon.update();
-		player.vileLaserWeapon.update();
-		player.vileFlamethrowerWeapon.update();
 		if (calldownMechCooldown > 0f)
 		{
 			calldownMechCooldown -= Global.spf;
@@ -7998,6 +8012,8 @@ public partial class Character : Actor, IDamagable
 		Helpers.decrementTime(ref grabCooldown);
 		Helpers.decrementTime(ref vileLadderShootCooldown);
 		Helpers.decrementTime(ref mechBusterCooldown);
+
+		/*
 		if (!(player.weapon is AssassinBullet) && player.vileLaserWeapon.type > -1)
 		{
 			if (player.input.isHeld("special1", player) && !(charState is Die) && invulnTime == 0f && flag == null)
@@ -8014,6 +8030,8 @@ public partial class Character : Actor, IDamagable
 			}
 			chargeLogic();
 		}
+		*/
+
 		if (charState is Die || charState is ResistDeathVile || charState is VileRevive) {
 			return;
 		}
@@ -8024,16 +8042,7 @@ public partial class Character : Actor, IDamagable
 			{
 				bool stunShotPressed = player.input.isPressed("special1", player);
 				bool goliathShotPressed = player.input.isPressed("weaponleft", player) || player.input.isPressed("weaponright", player);
-				if (rideArmor.raNum == 4 && Options.main.swapGoliathInputs)
-				{
-					bool num = stunShotPressed;
-					stunShotPressed = goliathShotPressed;
-					goliathShotPressed = num;
-				}
-				if (stunShotPressed && !player.input.isHeld("down", player) && invulnTime == 0f)
-				{
-					player.vileStunShotWeapon.vileShoot(this);
-				}
+
 				if (goliathShotPressed && rideArmor.raNum == 4 && !rideArmor.isAttacking() && mechBusterCooldown == 0f)
 				{
 					rideArmor.changeState(new RAGoliathShoot(rideArmor.grounded), forceChange: true);
@@ -8119,88 +8128,18 @@ public partial class Character : Actor, IDamagable
 				charState.superArmor = true;
 				changeSpriteFromName("dash_grab", resetFrame: true);
 			}
-			if (isShootingLongshotGizmo && charState is CannonAttack
-				&& (player.weapon is VileCannon
-					|| (player.weapons.Count > 0 && player.weapons[0] is VileCannon
-					&& player.weapon is MechMenuWeapon && isVileMK5Linked()
-				))
+			if (charState is Idle
+				|| charState is Run
+				|| charState is Dash
+				|| charState is Jump
+				|| charState is Crouch
+				|| charState is Fall
+				|| charState is AirDash
+				|| charState is VileHover
 			) {
-				if (charState is CannonAttack
-					|| charState is VileHover
-					|| charState is Idle
-					|| charState is Run
-					|| charState is Dash
-					|| charState is Jump
-					|| charState is Fall
-					|| charState is AirDash
-				) {
-					Weapon currentWeapon = player.weapon;
-					if (player.weapon is MechMenuWeapon) {
-						currentWeapon = player.weapons[0];
-					}
-					currentWeapon.vileShoot(this);
-				} else {
-					isShootingLongshotGizmo = false;
+				if (player.weapon is VileWeaponSystem) {
+					player.weapon.vileShoot(this);
 				}
-			}
-			else if (player.input.isPressed("special1", player))
-			{
-				if (charState is Crouch)
-				{
-					if (player.vileNapalmWeapon.type > -1)
-					{
-						player.vileNapalmWeapon.vileShoot(this);
-					}
-				}
-				else if (charState is Jump || charState is Fall || charState is VileHover)
-				{
-					if (!player.input.isHeld("down", player))
-					{
-						if (player.vileBallWeapon.type > -1)
-						{
-							player.vileBallWeapon.vileShoot(this);
-						}
-					}
-					else if (player.vileFlamethrowerWeapon.type > -1)
-					{
-						player.vileFlamethrowerWeapon.vileShoot(this);
-					}
-				}
-				else
-				{
-					if (!(charState is Idle) && !(charState is Dash) && !(charState is Run) && !(charState is RocketPunchAttack))
-					{
-						return;
-					}
-					if ((player.input.isHeld("left", player) || player.input.isHeld("right", player)) && !player.input.isHeld("up", player))
-					{
-						if (player.vileRocketPunchWeapon.type > -1)
-						{
-							player.vileRocketPunchWeapon.vileShoot(this);
-						}
-					}
-					else if (!player.input.isHeld("up", player) || player.vileCutterWeapon.type == -1)
-					{
-						if (player.vileMissileWeapon.type > -1)
-						{
-							player.vileMissileWeapon.vileShoot(this);
-						}
-					}
-					else
-					{
-						player.vileCutterWeapon.vileShoot(this);
-					}
-				}
-			}
-			else if (player.input.isHeld("shoot", player) && player.vileCutterWeapon.shootTime < player.vileCutterWeapon.rateOfFire * 0.75f)
-			{
-				Weapon currentWeapon = player.weapon;
-				if (player.weapons.Count > 0 && player.weapons[0] is not MechMenuWeapon
-					&& player.weapon is MechMenuWeapon && isVileMK5Linked()
-				) {
-					currentWeapon = player.weapons[0];
-				}
-				currentWeapon.vileShoot(this);
 			}
 		}
 	}
@@ -10450,6 +10389,9 @@ public partial class Character : Actor, IDamagable
 	}
 
 	public bool isNightshadeZero() {
+		if (!isBlackZero() && !isBlackZero2()) {
+			return false;
+		}
 		if (timeInBlackZero % 20 >= 10) {
 				return true;
 		}
@@ -10469,7 +10411,21 @@ public partial class Character : Actor, IDamagable
 	{
 		if (player.isZero)
 		{
-			return awakenedZeroTime % 20 >= 10;
+			return awakenedZeroTime % 30 >= 15;
+		}
+		return false;
+	}
+
+	public bool isTwinPhantasm() {
+		if (player.isZero) {
+			return twinPhantasmTime > 0;
+		}
+		return false;
+	}
+
+	public bool isTriplePhantasm() {
+		if (player.isZero) {
+			return twinPhantasmTime > 0 && timeInTwinPhantasm % 30 >= 15;
 		}
 		return false;
 	}

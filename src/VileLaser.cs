@@ -54,20 +54,20 @@ public class VileLaser : Weapon
 	{
 		if (character.charState is not InRideArmor) {
 			if (type == 1) {
-				character.changeState(new NecroBurstAttack(), forceChange: true);
+				character.changeState(new NecroBurstAttack(this), forceChange: true);
 			}
 			else if (type == 0)
 			{
-				character.changeState(new RisingSpecterState(), forceChange: true);
+				character.changeState(new RisingSpecterState(this), forceChange: true);
 			}
 			else if (type == 2)
 			{
-				character.changeState(new StraightNightmareAttack(), forceChange: true);
+				character.changeState(new StraightNightmareAttack(this), forceChange: true);
 			}
 		}
 		else if (character.charState is InRideArmor raState && character.rideArmor != null) {
 			if (type == 1) {
-				NecroBurstAttack.shoot(character, true);
+				NecroBurstAttack.shoot(character, this, true);
 				if (character.rideArmor.ownedByLocalPlayer && !character.rideArmor.isNeutral) {
 					character.rideArmor.rideDeathAward(null);
 				}
@@ -75,9 +75,9 @@ public class VileLaser : Weapon
 				character.rideArmor = null;
 			} else if (!raState.isHiding) {
 				if (type == 0) {
-					RisingSpecterState.shoot(character, true);
+					RisingSpecterState.shoot(character, this, true);
 				} else if (type == 2) {
-					StraightNightmareAttack.shoot(character, true);
+					StraightNightmareAttack.shoot(character, this, true);
 				}
 			}
 		}

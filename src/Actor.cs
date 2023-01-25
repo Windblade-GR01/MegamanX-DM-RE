@@ -106,6 +106,10 @@ public class Actor : GameObject
 
 	//public ShaderWrapper invisibleShader;
 
+	public AfterImageRenderer afterImageRenderer;
+
+	public AfterImageRenderer afterImageRendererSpeedDevil;
+
 	public List<DamageEvent> damageHistory = new List<DamageEvent>();
 
 	public NetcodeModel? netcodeOverride;

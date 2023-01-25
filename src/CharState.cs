@@ -501,6 +501,69 @@ public class CharState
 		}
 	}
 
+	public void airMove() {
+		if (character.grounded) {
+			return;
+		}
+		Point move = new Point(0f, 0f);
+		if (!(this is VileHover)) {
+			float xDir = player.input.checkXDir(player);
+
+			if (xDir == -1) {
+				if (player.character.canMove()) {
+					move.x = (0f - character.getRunSpeed()) * character.getDashSpeed();
+				}
+				if (player.character.canTurn()) {
+					character.xDir = -1;
+				}
+			}
+			if (xDir == 1) {
+				if (player.character.canMove()) {
+					move.x = character.getRunSpeed() * character.getDashSpeed();
+				}
+				if (player.character.canTurn()) {
+					character.xDir = 1;
+				}
+			}
+		}
+		if (move.magnitude > 0f) {
+			character.move(move);
+		}
+	}
+
+	public void airChecks() {
+		if (character.grounded) {
+			return;
+		}
+		if (player.input.isPressed("jump", player) && character.canJump()) {
+			lastJumpPressedTime = Global.time;
+		}
+		if (character.gravityWellModifier > 0f) {
+			if (!player.input.isHeld("jump", player) && character.vel.y * character.getYMod() < 0f) {
+				framesJumpNotHeld += 1f;
+				if (framesJumpNotHeld > 3f) {
+					framesJumpNotHeld = 0f;
+					character.vel.y = 0f;
+				}
+			}
+			if (player.input.isHeld("jump", player)) {
+				framesJumpNotHeld = 0f;
+			}
+		}
+		if (character.vel.y * character.getYMod() < 0f &&
+			Global.level.checkCollisionActor(character, 0f, -character.getYMod()) != null
+		) {
+			if (character.gravityWellModifier < 0f && character.vel.y * character.getYMod() < -300f) {
+				Damager.applyDamage(
+					character.lastGravityWellDamager,
+					4f, 0.5f, 13, character, weakness: false,
+					22, 45, character, 67
+				);
+			}
+			character.vel.y = 0f;
+		}
+	}
+
 	public void groundCode()
 	{
 		if (!character.grounded)
