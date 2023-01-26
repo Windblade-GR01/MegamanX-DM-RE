@@ -16,7 +16,11 @@ public class Jump : CharState
 		airCode();
 		if (character.vel.y > 0f)
 		{
-			character.changeState(new Fall());
+			Sprite obj = character.sprite;
+			if (obj != null && obj.name?.EndsWith("cannon_air") == false)
+			{
+				character.changeState(new Fall());
+			}
 		}
 	}
 

@@ -120,7 +120,7 @@ public class RPCActorToggle : RPC
 			(actor as Anim)?.setFadeOut(0.25f);
 			break;
 		case RPCActorToggleType.AddVaccineTime:
-			(actor as Character)?.addVaccineTime(1f);
+			(actor as Character)?.addVaccineTime(2f);
 			break;
 		case RPCActorToggleType.ActivateBlackZero2:
 			if (actor is Character chr)

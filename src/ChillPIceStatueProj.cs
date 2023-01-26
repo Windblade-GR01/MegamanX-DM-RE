@@ -9,7 +9,7 @@ public class ChillPIceStatueProj : Projectile, IDamagable
 	public ChillPIceStatueProj(Weapon weapon, Point pos, int xDir, Player player, ushort netProjId, bool sendRpc = false)
 		: base(weapon, pos, xDir, 0f, 2f, player, "chillp_proj_statue", 0, 0f, netProjId, player.ownedByLocalPlayer)
 	{
-		projId = 242;
+		projId = 243;
 		fadeSound = "iceBreak";
 		shouldShieldBlock = false;
 		destroyOnHit = true;

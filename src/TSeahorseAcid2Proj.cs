@@ -14,7 +14,7 @@ public class TSeahorseAcid2Proj : Projectile
 		: base(weapon, pos, xDir, 300f, 0f, player, "tseahorse_proj_acid", 0, 0.5f, netProjId, player.ownedByLocalPlayer)
 	{
 		maxTime = 4f;
-		projId = 342;
+		projId = 343;
 		useGravity = true;
 		fadeSound = "acidBurst";
 		vel = new Point(xDir * 112, -235f);

@@ -7,7 +7,7 @@ public class WSpongeSpike : Projectile, IDamagable
 	public WSpongeSpike(Weapon weapon, Point pos, int xDir, int type, Player player, ushort netProjId, bool rpc = false)
 		: base(weapon, pos, xDir, 0f, 2f, player, getSpriteFromType(type), 26, 0f, netProjId, player.ownedByLocalPlayer)
 	{
-		projId = 289;
+		projId = 290;
 		destroyOnHit = true;
 		fadeSprite = "explosion";
 		fadeSound = "explosion";

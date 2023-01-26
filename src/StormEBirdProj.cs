@@ -9,7 +9,7 @@ public class StormEBirdProj : Projectile, IDamagable
 	public StormEBirdProj(Weapon weapon, Point pos, int xDir, Point startUnitVel, Point afterUnitVel, Player player, ushort netProjId, bool rpc = false)
 		: base(weapon, pos, xDir, 0f, 3f, player, "storme_proj_baby", 0, 0.5f, netProjId, player.ownedByLocalPlayer)
 	{
-		projId = 264;
+		projId = 265;
 		maxTime = 1.5f;
 		fadeSound = "explosion";
 		fadeSprite = "explosion";

@@ -16,7 +16,7 @@ public class GaeaShieldProj : Projectile
 		fadeSound = "explosion";
 		fadeSprite = "explosion";
 		fadeOnAutoDestroy = true;
-		projId = 227;
+		projId = 228;
 		destroyOnHit = false;
 		shouldVortexSuck = false;
 		character = player.character;

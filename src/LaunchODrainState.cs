@@ -56,7 +56,7 @@ public class LaunchODrainState : MaverickState
 		{
 			leechTime = 0f;
 			maverick.addHealth(2f, fillSubtank: true);
-			new Damager(base.player, 2f, 0, 0f).applyDamage(victim, weakness: false, new LaunchODrainWeapon(base.player), maverick, 254);
+			new Damager(base.player, 2f, 0, 0f).applyDamage(victim, weakness: false, new LaunchODrainWeapon(base.player), maverick, 255);
 		}
 		soundTime += Global.spf;
 		if (soundTime > 1f)

@@ -46,4 +46,9 @@ public class X6SaberState : CharState
 			}
 		}
 	}
+
+	public override void onExit(CharState newState)
+	{
+		base.onExit(newState);
+	}
 }

@@ -10,11 +10,11 @@ public class TriadThunderProjCharged : Projectile
 		{
 		case 1:
 			maxTime = 1f;
-			projId = 247;
+			projId = 248;
 			changeSprite("sparkm_proj_spark", resetFrame: true);
 			break;
 		case 2:
-			projId = 350;
+			projId = 351;
 			changeSprite("voltc_proj_ground_thunder", resetFrame: true);
 			maxTime = 0.75f;
 			wallCrawlSpeed = 150f;

@@ -29,7 +29,7 @@ public class FlamethrowerProj : Projectile
 		{
 			return;
 		}
-		if (weapon.type == 0 && isUnderwater())
+		if (weapon.type != 1 && isUnderwater())
 		{
 			destroySelf();
 			return;

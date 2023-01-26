@@ -15,7 +15,7 @@ public class MovingWheelProj : Projectile
 	public MovingWheelProj(Weapon weapon, Point pos, int xDir, Player player, ushort netProjId, bool rpc = false)
 		: base(weapon, pos, xDir, 0f, 3f, player, "movingwheel_proj", 26, 1f, netProjId, player.ownedByLocalPlayer)
 	{
-		projId = 218;
+		projId = 219;
 		Character character = player.character;
 		if (character != null && character.isWhiteAxl())
 		{

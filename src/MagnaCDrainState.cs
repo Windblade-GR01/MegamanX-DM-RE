@@ -50,7 +50,7 @@ public class MagnaCDrainState : MaverickState
 		if (leechTime > 0.5f)
 		{
 			leechTime = 0f;
-			new Damager(base.player, 0f, 0, 0f).applyDamage(victim, weakness: false, maverick.weapon, maverick, 323);
+			new Damager(base.player, 0f, 0, 0f).applyDamage(victim, weakness: false, maverick.weapon, maverick, 324);
 		}
 		soundTime += Global.spf;
 		if (soundTime > 1f)

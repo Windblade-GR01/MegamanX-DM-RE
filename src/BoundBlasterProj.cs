@@ -29,7 +29,7 @@ public class BoundBlasterProj : Projectile
 		{
 			maxTime = 3f;
 		}
-		projId = 216;
+		projId = 217;
 		updateAngle();
 		if (rpc)
 		{

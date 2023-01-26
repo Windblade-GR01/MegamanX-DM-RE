@@ -5,7 +5,7 @@ public class CSnailCrystalHunterProj : Projectile
 	public CSnailCrystalHunterProj(Weapon weapon, Point pos, int xDir, Point velDir, Player player, ushort netProjId, bool rpc = false)
 		: base(weapon, pos, xDir, 0f, 0f, player, "csnail_projectile", 0, 0f, netProjId, player.ownedByLocalPlayer)
 	{
-		projId = 325;
+		projId = 326;
 		maxTime = 1.25f;
 		vel = velDir.normalize().times(200f);
 		destroyOnHit = true;

@@ -4,8 +4,8 @@ public class NecroBurstAttack : CharState
 {
 	private bool shot;
 
-	public NecroBurstAttack()
-		: base("idle_shoot", "", "", "")
+	public NecroBurstAttack(bool grounded)
+		: base(grounded ? "idle_shoot" : "cannon_air", "", "", "")
 	{
 	}
 
@@ -25,16 +25,10 @@ public class NecroBurstAttack : CharState
 
 	public static void shoot(Character character)
 	{
-		Point poi = character.getCenterPos();
-		if (!character.sprite.getCurrentFrame().POIs.IsNullOrEmpty())
-		{
-			poi = character.sprite.getCurrentFrame().POIs[0];
-			poi.x *= character.xDir;
-			poi = character.pos.add(poi);
-		}
 		if (character.tryUseVileAmmo(character.player.vileLaserWeapon.getAmmoUsage(0)))
 		{
-			new NecroBurstProj(new VileLaser(VileLaserType.NecroBurst), poi, character.xDir, character.player, character.player.getNextActorNetId(), rpc: true);
+			Point shootPos = character.setCannonAim(new Point(1f, 0f));
+			new NecroBurstProj(new VileLaser(VileLaserType.NecroBurst), shootPos, character.xDir, character.player, character.player.getNextActorNetId(), rpc: true);
 			character.playSound("necroburst", forcePlay: false, sendRpc: true);
 		}
 	}

@@ -26,7 +26,7 @@ public class BeetleGrabbedState : GenericGrabbedState
 			}
 			else if (character.stopCeiling())
 			{
-				(grabber as GravityBeetle).meleeWeapon.applyDamage(character, weakness: false, grabber, 373);
+				(grabber as GravityBeetle).meleeWeapon.applyDamage(character, weakness: false, grabber, 374);
 			}
 			return;
 		}

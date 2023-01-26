@@ -11,6 +11,7 @@ public class DarkHoldWeapon : Weapon
 		killFeedIndex = 175;
 		weaponBarBaseIndex = 69;
 		weaponBarIndex = 58;
+		weaponSlotIndex = 122;
 	}
 
 	public override float getAmmoUsage(int chargeLevel)

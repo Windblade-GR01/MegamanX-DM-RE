@@ -4,7 +4,7 @@ public class ChillPIceBlowWeapon : Weapon
 {
 	public ChillPIceBlowWeapon()
 	{
-		index = 146;
+		index = 147;
 		killFeedIndex = 93;
 	}
 }

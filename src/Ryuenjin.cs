@@ -116,8 +116,7 @@ public class Ryuenjin : CharState
 				return;
 			}
 		}
-		int fc = character.sprite.frames.Count;
-		if (character.sprite.frameIndex >= fc - 3)
+		if (canDownSpecial())
 		{
 			if (base.player.input.isPressed("shoot", base.player) && base.player.input.isHeld("down", base.player))
 			{
@@ -148,6 +147,20 @@ public class Ryuenjin : CharState
 		{
 			character.changeState(new Fall());
 		}
+	}
+
+	public bool canDownSpecial()
+	{
+		if (character.airAttackCooldown == 0f)
+		{
+			return false;
+		}
+		int fc = character.sprite.frames.Count;
+		if (type == RyuenjinType.Rising)
+		{
+			return character.sprite.frameIndex >= fc - 1;
+		}
+		return character.sprite.frameIndex >= fc - 3;
 	}
 
 	public override void onEnter(CharState oldState)

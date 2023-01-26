@@ -9,7 +9,7 @@ public class BCrabShieldProj : Projectile, IDamagable
 	public BCrabShieldProj(Weapon weapon, Point pos, int xDir, Player player, ushort netProjId, bool rpc = false)
 		: base(weapon, pos, xDir, 0f, 0f, player, "bcrab_shield", 0, 1f, netProjId, player.ownedByLocalPlayer)
 	{
-		projId = 304;
+		projId = 305;
 		syncScale = true;
 		yScale = 0f;
 		setIndestructableProperties();
@@ -54,7 +54,7 @@ public class BCrabShieldProj : Projectile, IDamagable
 	{
 		if (ownedByLocalPlayer)
 		{
-			if (projId == 34 || projId == 36 || projId == 295)
+			if (projId == 34 || projId == 36 || projId == 296)
 			{
 				damage = health;
 			}

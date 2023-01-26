@@ -44,7 +44,7 @@ public class HyperBuster : Weapon
 	{
 		if (player.weapons[player.hyperChargeSlot] is Buster && !player.hasUltimateArmor())
 		{
-			return 0.5f;
+			return 0.75f;
 		}
 		return 1f;
 	}

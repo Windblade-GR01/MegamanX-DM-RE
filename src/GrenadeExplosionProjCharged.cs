@@ -15,7 +15,7 @@ public class GrenadeExplosionProjCharged : Projectile
 		this.directHitXDir = directHitXDir;
 		destroyOnHit = false;
 		playSound("rocketExplode");
-		projId = 205;
+		projId = 206;
 		shouldShieldBlock = false;
 		if (ownedByLocalPlayer)
 		{

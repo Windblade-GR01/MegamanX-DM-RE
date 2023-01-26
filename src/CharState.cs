@@ -37,6 +37,8 @@ public class CharState
 
 	public bool once;
 
+	public bool useGravity = true;
+
 	public bool invincible;
 
 	public bool superArmor;
@@ -92,6 +94,10 @@ public class CharState
 
 	public virtual void onExit(CharState newState)
 	{
+		if (!useGravity)
+		{
+			character.useGravity = true;
+		}
 		if (!(newState is Jump) && !(newState is Fall) && !(newState is WallKick) && !(newState is Dash) && !(newState is X2ChargeShot) && !(newState is VulcanCharState) && !(newState is StrikeChainPullToWall) && !(newState is SigmaSlashState) && !(newState is SigmaClawState) && !(newState is SigmaWallDashState) && !(newState is X6SaberState) && !(newState is Sigma3ShootAir) && !(newState is XUPPunchState) && !(newState is VileHover))
 		{
 			if (character.isDashing && newState is AirDash)
@@ -147,6 +153,11 @@ public class CharState
 		if (oldState is VileHover)
 		{
 			wasVileHovering = true;
+		}
+		if (!useGravity)
+		{
+			character.useGravity = false;
+			character.stopMoving();
 		}
 	}
 
@@ -312,6 +323,10 @@ public class CharState
 			landingCode();
 			return;
 		}
+		if (character.sprite.name.EndsWith("cannon_air") && character.isAnimOver())
+		{
+			character.changeSpriteFromName("fall", resetFrame: true);
+		}
 		if (character.canVileHover() && player.input.isPressed("jump", player) && !(character.charState is VileHover))
 		{
 			character.changeState(new VileHover(), forceChange: true);
@@ -474,7 +489,7 @@ public class CharState
 				{
 					player.scrap -= 3;
 				}
-				character.fgMoveAmmo = 0f;
+				player.fgMoveAmmo = 0f;
 				character.changeState(new Hadouken(), forceChange: true);
 				return;
 			}
@@ -484,14 +499,13 @@ public class CharState
 				{
 					player.scrap -= 3;
 				}
-				character.fgMoveAmmo = 0f;
+				player.fgMoveAmmo = 0f;
 				character.changeState(new Shoryuken(character.isUnderwater()), forceChange: true);
 				return;
 			}
 			if (player.input.isPressed("jump", player) && player.input.isHeld("up", player) && character.mk5RideArmorPlatform != null && character.canEjectFromRideArmor())
 			{
-				character.mk5RideArmorPlatform.character = null;
-				character.mk5RideArmorPlatform = null;
+				character.getOffMK5Platform();
 			}
 			string dashControl2;
 			if (player.input.isPressed("jump", player) && character.canJump())

@@ -19,7 +19,7 @@ public class BBuffaloBeamProj : Projectile
 	public BBuffaloBeamProj(Weapon weapon, Point pos, int xDir, BlizzardBuffalo bb, Player player, ushort netProjId, bool sendRpc = false)
 		: base(weapon, pos, xDir, 150f, 0f, player, "bbuffalo_proj_beam_head", 0, 0.5f, netProjId, player.ownedByLocalPlayer)
 	{
-		projId = 337;
+		projId = 338;
 		setStartPos(pos.addxy(-xDir * 10, 0f));
 		maxDistance2 = 200f;
 		this.bb = bb;

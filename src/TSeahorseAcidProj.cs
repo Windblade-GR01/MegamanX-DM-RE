@@ -11,7 +11,7 @@ public class TSeahorseAcidProj : Projectile, IDamagable
 	public TSeahorseAcidProj(Weapon weapon, Point pos, int xDir, Player player, ushort netProjId, bool sendRpc = false)
 		: base(weapon, pos, xDir, 0f, 2f, player, "tseahorse_proj_acid_start", 0, 0.01f, netProjId, player.ownedByLocalPlayer)
 	{
-		projId = 341;
+		projId = 342;
 		maxTime = 2f;
 		useGravity = false;
 		if (sendRpc)

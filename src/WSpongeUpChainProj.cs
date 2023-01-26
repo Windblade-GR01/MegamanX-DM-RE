@@ -17,7 +17,7 @@ public class WSpongeUpChainProj : Projectile
 	public WSpongeUpChainProj(Weapon weapon, Point pos, int xDir, Actor wireSponge, float spinTime, Player player, ushort netProjId, bool rpc = false)
 		: base(weapon, pos, xDir, 0f, 3f, player, "wsponge_vine_spike_up", 26, 0.25f, netProjId, player.ownedByLocalPlayer)
 	{
-		projId = 292;
+		projId = 293;
 		setIndestructableProperties();
 		this.wireSponge = wireSponge;
 		vel = new Point(0f, -350f);

@@ -2,7 +2,7 @@ namespace MMXOnline;
 
 public class KaiserSigmaFallState : KaiserSigmaBaseState
 {
-	private float velY;
+	public float velY;
 
 	public KaiserSigmaFallState()
 		: base("kaiser_fall")
@@ -13,13 +13,17 @@ public class KaiserSigmaFallState : KaiserSigmaBaseState
 	public override void update()
 	{
 		base.update();
-		velY += 800f * Global.spf;
+		character.addGravity(ref velY);
 		Point moveAmount = new Point(0f, velY);
 		if (!character.tryMove(moveAmount, out var hitData))
 		{
 			character.playSound("crash", forcePlay: false, sendRpc: true);
 			character.shakeCamera(sendRpc: true);
-			character.changePos(new Point(character.pos.x, hitData.getHitPointSafe().y));
+			float snapY = hitData.getHitPointSafe().y;
+			if (snapY > character.pos.y)
+			{
+				character.changePos(new Point(character.pos.x, snapY));
+			}
 			character.changeToKaiserIdleOrFall();
 		}
 	}

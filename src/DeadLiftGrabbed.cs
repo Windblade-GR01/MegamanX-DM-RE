@@ -26,7 +26,7 @@ public class DeadLiftGrabbed : GenericGrabbedState
 			}
 			else if (character.stopCeiling())
 			{
-				new BoomerKDeadLiftWeapon((grabber as Maverick).player).applyDamage(character, weakness: false, character, 256);
+				new BoomerKDeadLiftWeapon((grabber as Maverick).player).applyDamage(character, weakness: false, character, 257);
 			}
 			return;
 		}

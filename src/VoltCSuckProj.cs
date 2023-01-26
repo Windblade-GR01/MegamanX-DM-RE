@@ -9,7 +9,7 @@ public class VoltCSuckProj : Projectile
 	public VoltCSuckProj(Weapon weapon, Point pos, int xDir, VoltCatfish vc, Player player, ushort netProjId, bool sendRpc = false)
 		: base(weapon, pos, xDir, 0f, 0f, player, "voltc_proj_suck", 0, 0f, netProjId, player.ownedByLocalPlayer)
 	{
-		projId = 352;
+		projId = 353;
 		setIndestructableProperties();
 		this.player = player;
 		this.vc = vc;

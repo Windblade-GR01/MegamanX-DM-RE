@@ -7,7 +7,7 @@ public class LaunchOWhirlpoolProj : Projectile
 	public LaunchOWhirlpoolProj(Weapon weapon, Point pos, int xDir, Player player, ushort netProjId, bool sendRpc = false)
 		: base(weapon, pos, 1, 0f, 0f, player, "launcho_whirlpool", 0, 0.25f, netProjId, player.ownedByLocalPlayer)
 	{
-		projId = 253;
+		projId = 254;
 		shouldShieldBlock = false;
 		shouldVortexSuck = false;
 		destroyOnHit = false;

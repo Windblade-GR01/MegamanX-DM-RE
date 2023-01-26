@@ -9,7 +9,7 @@ public class CircleBlazeProj : Projectile
 	public CircleBlazeProj(Weapon weapon, Point pos, int xDir, Player player, Point bulletDir, ushort netProjId, bool sendRpc = false)
 		: base(weapon, pos, 1, 250f, 0f, player, "circleblaze_proj", 0, 0.2f, netProjId, player.ownedByLocalPlayer)
 	{
-		projId = 231;
+		projId = 232;
 		fadeSound = "circleBlazeExplosion";
 		maxTime = 0.5f;
 		vel.x = bulletDir.x * speed;

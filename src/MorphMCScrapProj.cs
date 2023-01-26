@@ -9,7 +9,7 @@ public class MorphMCScrapProj : Projectile
 	public MorphMCScrapProj(Weapon weapon, Point pos, int xDir, Point vel, float maxTime, bool isSuck, MorphMothCocoon mmCocoon, Player player, ushort netProjId, bool rpc = false)
 		: base(weapon, pos, xDir, 0f, 1f, player, "morphmc_scrap_proj", 0, 0.5f, netProjId, player.ownedByLocalPlayer)
 	{
-		projId = 318;
+		projId = 319;
 		base.maxTime = maxTime;
 		base.vel = vel;
 		speed = vel.magnitude;

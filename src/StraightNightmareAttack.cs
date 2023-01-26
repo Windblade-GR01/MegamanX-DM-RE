@@ -4,8 +4,8 @@ public class StraightNightmareAttack : CharState
 {
 	private bool shot;
 
-	public StraightNightmareAttack()
-		: base("idle_shoot", "", "", "")
+	public StraightNightmareAttack(bool grounded)
+		: base(grounded ? "idle_shoot" : "cannon_air", "", "", "")
 	{
 		enterSound = "straightNightmareShoot";
 	}
@@ -26,16 +26,10 @@ public class StraightNightmareAttack : CharState
 
 	public static void shoot(Character character)
 	{
-		Point poi = character.getCenterPos();
-		if (!character.sprite.getCurrentFrame().POIs.IsNullOrEmpty())
-		{
-			poi = character.sprite.getCurrentFrame().POIs[0];
-			poi.x *= character.xDir;
-			poi = character.pos.add(poi);
-		}
 		if (character.tryUseVileAmmo(character.player.vileLaserWeapon.getAmmoUsage(0)))
 		{
-			new StraightNightmareProj(new VileLaser(VileLaserType.StraightNightmare), poi.addxy(-8 * character.xDir, 0f), character.xDir, character.player, character.player.getNextActorNetId(), sendRpc: true);
+			Point shootPos = character.setCannonAim(new Point(1f, 0f));
+			new StraightNightmareProj(new VileLaser(VileLaserType.StraightNightmare), shootPos.addxy(-8 * character.xDir, 0f), character.xDir, character.player, character.player.getNextActorNetId(), sendRpc: true);
 		}
 	}
 }

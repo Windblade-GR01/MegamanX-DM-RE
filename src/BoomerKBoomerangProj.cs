@@ -17,9 +17,9 @@ public class BoomerKBoomerangProj : Projectile
 	public BoomerKuwanger maverick;
 
 	public BoomerKBoomerangProj(Weapon weapon, Point pos, int xDir, BoomerKuwanger maverick, float throwDirAngle, Player player, ushort netProjId, bool sendRpc = false)
-		: base(weapon, pos, xDir, 250f, 4f, player, "boomerk_proj_horn", 26, 0.5f, netProjId, player.ownedByLocalPlayer)
+		: base(weapon, pos, xDir, 250f, 3f, player, "boomerk_proj_horn", 26, 0.5f, netProjId, player.ownedByLocalPlayer)
 	{
-		projId = 255;
+		projId = 256;
 		base.angle = throwDirAngle;
 		this.maverick = maverick;
 		if (xDir == -1)
@@ -38,9 +38,18 @@ public class BoomerKBoomerangProj : Projectile
 	public override void onCollision(CollideData other)
 	{
 		base.onCollision(other);
-		if (!ownedByLocalPlayer)
+		if (!ownedByLocalPlayer || destroyed)
 		{
 			return;
+		}
+		if (other.gameObject is Pickup && pickup == null)
+		{
+			pickup = other.gameObject as Pickup;
+			if (!pickup.ownedByLocalPlayer)
+			{
+				pickup.takeOwnership();
+				RPC.clearOwnership.sendRpc(pickup.netId);
+			}
 		}
 		BoomerKuwanger bk = other.gameObject as BoomerKuwanger;
 		if (time > returnTime && bk != null && bk.player == damager.owner)
@@ -61,6 +70,12 @@ public class BoomerKBoomerangProj : Projectile
 		if (!ownedByLocalPlayer)
 		{
 			return;
+		}
+		if (!destroyed && pickup != null)
+		{
+			pickup.collider.isTrigger = true;
+			pickup.useGravity = false;
+			pickup.changePos(pos);
 		}
 		if (time > returnTime)
 		{
@@ -86,5 +101,15 @@ public class BoomerKBoomerangProj : Projectile
 		}
 		vel.x = Helpers.cosd(base.angle.Value) * maxSpeed;
 		vel.y = Helpers.sind(base.angle.Value) * maxSpeed;
+	}
+
+	public override void onDestroy()
+	{
+		base.onDestroy();
+		if (pickup != null)
+		{
+			pickup.useGravity = true;
+			pickup.collider.isTrigger = false;
+		}
 	}
 }

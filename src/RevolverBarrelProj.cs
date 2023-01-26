@@ -6,7 +6,7 @@ public class RevolverBarrelProj : Projectile
 		: base(weapon, pos, 1, 600f, 0.5f, player, "revolverbarrel_proj", 0, 0f, netProjId, player.ownedByLocalPlayer)
 	{
 		fadeSprite = "axl_bullet_fade";
-		projId = 197;
+		projId = 198;
 		base.angle = bulletDir.angle;
 		vel.x = bulletDir.x * speed;
 		vel.y = bulletDir.y * speed;

@@ -89,6 +89,9 @@ public class CrackedWall : Actor, IDamagable
 		case 117:
 			return 12f;
 		case 155:
+		case 156:
+		case 157:
+		case 158:
 			return null;
 		case 159:
 			return null;
@@ -104,13 +107,13 @@ public class CrackedWall : Actor, IDamagable
 			return null;
 		case 41:
 			return null;
+		case 206:
+			return null;
 		case 205:
 			return null;
-		case 204:
-			return null;
-		case 202:
-			return null;
 		case 203:
+			return null;
+		case 204:
 			return null;
 		case 34:
 			return 1f;
@@ -137,13 +140,13 @@ public class CrackedWall : Actor, IDamagable
 			return null;
 		case 148:
 			return null;
-		case 251:
-			return null;
 		case 252:
+			return null;
+		case 253:
 			return null;
 		case 183:
 			return 12f;
-		case 245:
+		case 246:
 			return 12f;
 		case 133:
 			return 12f;
@@ -154,17 +157,17 @@ public class CrackedWall : Actor, IDamagable
 			return null;
 		case 141:
 			return null;
+		case 296:
+			return 3f;
 		case 295:
 			return 3f;
-		case 294:
-			return 3f;
-		case 345:
-			return null;
 		case 346:
 			return null;
 		case 347:
 			return null;
 		case 348:
+			return null;
+		case 349:
 			return null;
 		default:
 			return 0f;

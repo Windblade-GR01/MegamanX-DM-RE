@@ -10,7 +10,7 @@ public class BBuffaloIceProjGround : Projectile, IDamagable
 		: base(weapon, pos, 1, 0f, 3f, player, "bbuffalo_proj_ice", 26, 0.5f, netProjId, player.ownedByLocalPlayer)
 	{
 		maxTime = 5f;
-		projId = 336;
+		projId = 337;
 		destroyOnHit = true;
 		playSound("frostShield");
 		base.angle = angle;

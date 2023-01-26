@@ -25,7 +25,7 @@ public class RayGunProj : Projectile
 		vel.x = bulletDir.x * speed;
 		vel.y = bulletDir.y * speed;
 		maxTime = 0.35f;
-		projId = 206;
+		projId = 207;
 		updateAngle();
 	}
 

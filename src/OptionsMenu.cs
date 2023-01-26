@@ -719,7 +719,7 @@ public class OptionsMenu : IMainMenu
 					float y15 = pos.y;
 					bool selected15 = optionsMenu.selectedArrowPosY == index;
 					Helpers.drawTextStd(TCat.Option, textStr15, x15, y15, Alignment.Left, outline: true, 20u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected15, isWorldPos: false, 26);
-				}, "If set to Hold, Vile V will control a Ride Armor as long as\nWEAPON L/R is held.")
+				}, "If set to Hold, Vile V will control the Mech as long as\nWEAPON L/R is held.")
 			};
 		}
 		else if (charNum == 3)

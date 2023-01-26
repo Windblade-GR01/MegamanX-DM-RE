@@ -7,7 +7,7 @@ public class ChillPBlizzardProj : Projectile
 	public ChillPBlizzardProj(Weapon weapon, Point pos, int xDir, Player player, ushort netProjId, bool rpc = false)
 		: base(weapon, pos, xDir, 0f, 0f, player, "chillp_wind", 0, 0f, netProjId, player.ownedByLocalPlayer)
 	{
-		projId = 243;
+		projId = 244;
 		shouldShieldBlock = false;
 		destroyOnHit = false;
 		shouldVortexSuck = false;

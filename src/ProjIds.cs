@@ -189,6 +189,7 @@ public enum ProjIds
 	NecroBurstShrapnel,
 	RisingSpecter,
 	StraightNightmare,
+	HexaInvolute,
 	QuickHomesick,
 	ParasiteSword,
 	MaroonedTomahawk,
