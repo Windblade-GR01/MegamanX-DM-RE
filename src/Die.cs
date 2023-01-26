@@ -77,8 +77,12 @@ public class Die : CharState
 			ede3.host = anim;
 			Global.level.addEffect(ede3);
 		}
-		else if (base.player.isSigma3())
+		else
 		{
+			if (!base.player.isSigma3())
+			{
+				return;
+			}
 			string deathSprite = "";
 			if (character.lastHyperSigmaSprite.StartsWith("sigma3_kaiser_virus"))
 			{
@@ -90,6 +94,10 @@ public class Die : CharState
 			else
 			{
 				deathSprite = character.lastHyperSigmaSprite + "_body";
+				if (!Global.sprites.ContainsKey(deathSprite))
+				{
+					deathSprite = "sigma3_kaiser_idle";
+				}
 				Point explodeCenterPos = character.pos.addxy(0f, -55f);
 				ExplodeDieEffect ede = new ExplodeDieEffect(base.player, explodeCenterPos, explodeCenterPos, "empty", 1, character.zIndex, isExploderVisible: false, 60, 3f, isMaverick: false);
 				Global.level.addEffect(ede);

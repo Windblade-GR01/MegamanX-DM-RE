@@ -9,8 +9,7 @@ public class PlasmaGunProj : Projectile
 	public PlasmaGunProj(Weapon weapon, Point pos, int xDir, Player player, Point bulletDir, ushort netProjId, bool sendRpc = false)
 		: base(weapon, pos, 1, 600f, 3f, player, "plasmagun_proj", 16, 0.25f, netProjId, player.ownedByLocalPlayer)
 	{
-		projId = 219;
-		flinchOnGuard = false;
+		projId = 220;
 		shouldShieldBlock = false;
 		shouldVortexSuck = false;
 		destroyOnHit = false;
@@ -20,6 +19,7 @@ public class PlasmaGunProj : Projectile
 		{
 			rpcCreate(pos, player, netProjId, xDir);
 		}
+		flinchOnGuard = false;
 	}
 
 	public override void update()

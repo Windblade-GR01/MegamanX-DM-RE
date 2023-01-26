@@ -34,14 +34,18 @@ public class VileHover : CharState
 			return;
 		}
 		airCode();
-		if (character.charState is VileHover)
+		if (!(character.charState is VileHover))
 		{
-			if (Global.level.checkCollisionActor(character, 0f, 0f - character.getYMod()) != null && character.vel.y * character.getYMod() < 0f)
-			{
-				character.vel.y = 0f;
-			}
-			Point move = getHoverMove();
-			if (MathF.Abs(move.x) > 75f)
+			return;
+		}
+		if (Global.level.checkCollisionActor(character, 0f, 0f - character.getYMod()) != null && character.vel.y * character.getYMod() < 0f)
+		{
+			character.vel.y = 0f;
+		}
+		Point move = getHoverMove();
+		if (!character.sprite.name.EndsWith("cannon_air") || character.sprite.frameTime > 0.1f)
+		{
+			if (MathF.Abs(move.x) > 75f && !character.isUnderwater())
 			{
 				sprite = "hover_forward";
 				character.changeSpriteFromNameIfDifferent("hover_forward", resetFrame: false);
@@ -51,15 +55,15 @@ public class VileHover : CharState
 				sprite = "hover";
 				character.changeSpriteFromNameIfDifferent("hover", resetFrame: false);
 			}
-			if (move.magnitude > 0f)
-			{
-				character.move(move);
-			}
-			if (character.isUnderwater())
-			{
-				character.frameIndex = 0;
-				character.frameSpeed = 0f;
-			}
+		}
+		if (move.magnitude > 0f)
+		{
+			character.move(move);
+		}
+		if (character.isUnderwater())
+		{
+			character.frameIndex = 0;
+			character.frameSpeed = 0f;
 		}
 		if (player.weapon is MechMenuWeapon && character.isVileMK5Linked()) {
 			character.vel.y = 0;
@@ -96,11 +100,7 @@ public class VileHover : CharState
 				character.frameIndex = character.sprite.loopStartFrame;
 				character.frameSpeed = 0f;
 			}
-			fallY += 800f * Global.spf;
-			if (fallY > 1000f)
-			{
-				fallY = 1000f;
-			}
+			character.addGravity(ref fallY);
 		}
 		else
 		{

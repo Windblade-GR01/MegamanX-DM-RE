@@ -32,7 +32,7 @@ public class GrenadeProj : Projectile, IDamagable
 		}
 		vel.x = speed * bulletDir.x;
 		vel.y = speed * bulletDir.y;
-		projId = 202;
+		projId = 203;
 		useGravity = true;
 		base.collider.wallOnly = true;
 		destroyOnHit = false;

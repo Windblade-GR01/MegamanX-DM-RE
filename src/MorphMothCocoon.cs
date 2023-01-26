@@ -200,7 +200,7 @@ public class MorphMothCocoon : Maverick
 
 	public override void updateProjFromHitbox(Projectile proj)
 	{
-		if (proj.projId == 315)
+		if (proj.projId == 316)
 		{
 			float damage = 1f;
 			int flinch = 0;
@@ -217,7 +217,7 @@ public class MorphMothCocoon : Maverick
 			proj.damager.damage = damage;
 			proj.damager.flinch = flinch;
 		}
-		else if (proj.projId == 316)
+		else if (proj.projId == 317)
 		{
 			if (deltaPos.magnitude > 250f * Global.spf)
 			{

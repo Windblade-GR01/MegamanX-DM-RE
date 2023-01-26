@@ -78,7 +78,7 @@ public class AirDash : CharState
 		character.dashedInAir++;
 		character.globalCollider = character.getDashingCollider();
 		character.lastAirDashWasSide = true;
-		new Anim(character.pos, "dash_sparks", initialDashDir, null, destroyOnEnd: true);
+		new Anim(character.getDashSparkEffectPos(initialDashDir), "dash_sparks", initialDashDir, null, destroyOnEnd: true);
 	}
 
 	public override void onExit(CharState newState)

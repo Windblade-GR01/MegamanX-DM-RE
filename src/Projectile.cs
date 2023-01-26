@@ -437,7 +437,8 @@ public class Projectile : Actor
 				return;
 			}
 		}
-		if (otherProj != null && ((Damager.isSonicSlicer(projId) && otherProj.projId == 290) || (Damager.isSonicSlicer(otherProj.projId) && projId == 290)))
+
+		if (otherProj != null && ((Damager.isSonicSlicer(projId) && otherProj.projId == 291) || (Damager.isSonicSlicer(otherProj.projId) && projId == 291)))
 		{
 			return;
 		}
@@ -465,7 +466,7 @@ public class Projectile : Actor
 		}
 		if (ownedByLocalPlayer)
 		{
-			if (shouldVortexSuck && otherProj is GenericMeleeProj otherGmp && otherProj.projId == 298 && damager.owner.alliance != otherProj.damager.owner.alliance && otherGmp.owningActor is WheelGator wheelGator)
+			if (shouldVortexSuck && otherProj is GenericMeleeProj otherGmp && otherProj.projId == 299 && damager.owner.alliance != otherProj.damager.owner.alliance && otherGmp.owningActor is WheelGator wheelGator)
 			{
 				destroySelfNoEffect();
 				if (wheelGator.ownedByLocalPlayer)
@@ -478,7 +479,7 @@ public class Projectile : Actor
 				}
 				return;
 			}
-			if (shouldVortexSuck && otherProj is GenericMeleeProj otherGmp2 && otherProj.projId == 383 && damager.owner.alliance != otherProj.damager.owner.alliance && otherGmp2.owningActor is DrDoppler drDoppler)
+			if (shouldVortexSuck && otherProj is GenericMeleeProj otherGmp2 && otherProj.projId == 384 && damager.owner.alliance != otherProj.damager.owner.alliance && otherGmp2.owningActor is DrDoppler drDoppler)
 			{
 				destroySelfNoEffect();
 				if (drDoppler.ownedByLocalPlayer)
@@ -499,7 +500,7 @@ public class Projectile : Actor
 			RollingShieldProjCharged otherRsc = other.gameObject as RollingShieldProjCharged;
 			if ((otherRs != null || otherRsc != null) && damager.owner.alliance != otherProj.damager.owner.alliance)
 			{
-				if (this is ElectricSparkProj || this is ElectricSparkProjCharged || this is PlasmaGunProj || projId == 247)
+				if (this is ElectricSparkProj || this is ElectricSparkProjCharged || this is PlasmaGunProj || projId == 248)
 				{
 					otherRs?.destroySelf(null, null, rpc: false, doRpcEvenIfNotOwned: true);
 					otherRsc?.destroySelf(null, null, rpc: false, doRpcEvenIfNotOwned: true);
@@ -608,7 +609,7 @@ public class Projectile : Actor
 				{
 					weakness = true;
 				}
-				if (owner.ownedByLocalPlayer && projId == 199 && character != null)
+				if (owner.ownedByLocalPlayer && projId == 200 && character != null)
 				{
 					owner.copyShotDamageEvents.Add(new CopyShotDamageEvent(character));
 				}
@@ -628,7 +629,7 @@ public class Projectile : Actor
 				}
 				onHitDamagable(damagable);
 			}
-			bool isMaverickHealProj = projId == 318 || projId == 314;
+			bool isMaverickHealProj = projId == 319 || projId == 315;
 			if (ownedByLocalPlayer && (damagable != damager.owner.character || isMaverickHealProj) && !damager.owner.mavericks.Contains(damagable as Maverick) && damagable.canBeHealed(damager.owner.alliance) && healAmount > 0)
 			{
 				if (Global.serverClient == null || damagableActor.ownedByLocalPlayer)
@@ -641,7 +642,7 @@ public class Projectile : Actor
 				}
 				onHitDamagable(damagable);
 			}
-			if (projId == 380 && ownedByLocalPlayer && damagable is Character damagableChr && damagableChr.player.alliance == damager.owner.alliance)
+			if (projId == 381 && ownedByLocalPlayer && damagable is Character damagableChr && damagableChr.player.alliance == damager.owner.alliance)
 			{
 				playSound("drDopplerVaccine", forcePlay: false, sendRpc: true);
 				damagableChr.addVaccineTime(2f);

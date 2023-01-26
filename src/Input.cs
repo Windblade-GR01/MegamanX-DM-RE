@@ -1131,6 +1131,15 @@ public class Input
 
 	public (float x, float y) lastDirPressed = (1, 1);
 
+	public bool isLeftOrRightHeld(Player player)
+	{
+		if (!isHeld("left", player))
+		{
+			return isHeld("right", player);
+		}
+		return true;
+	}
+
 	public Point getInputDir(Player player)
 	{
 		Point dir = default(Point);

@@ -7,7 +7,7 @@ public class ViralSigmaShootProj : Projectile
 	public ViralSigmaShootProj(MechaniloidWeapon weapon, Point pos, int xDir, Player player, ushort netProjId, bool rpc = false)
 		: base(weapon, pos, xDir, 0f, 0f, player, "sigma2_viral_proj", 0, 0.1f, netProjId, player.ownedByLocalPlayer)
 	{
-		projId = 283;
+		projId = 284;
 		destroyOnHit = true;
 		vel = new Point(150 * xDir, 250f);
 		maxTime = 0.5f;

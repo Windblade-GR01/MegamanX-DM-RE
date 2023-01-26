@@ -15,7 +15,7 @@ public class Sigma3FireProj : Projectile
 	public Sigma3FireProj(Weapon weapon, Point pos, float angle, int upDownDir, Player player, ushort netProjId, bool sendRpc = false)
 		: base(weapon, pos, 1, 0f, 2f, player, "sigma3_proj_fire", 0, 0.01f, netProjId, player.ownedByLocalPlayer)
 	{
-		projId = 386;
+		projId = 387;
 		maxTime = 0.75f;
 		base.angle = angle;
 		vel = Point.createFromAngle(angle).times(250f);

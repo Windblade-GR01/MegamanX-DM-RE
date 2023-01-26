@@ -14,14 +14,14 @@ public class TunnelRTornadoFang : Projectile
 		: base(weapon, pos, xDir, 100f, 1f, player, "tunnelr_proj_drillbig", 0, 0.25f, netProjId, player.ownedByLocalPlayer)
 	{
 		maxTime = 1.5f;
-		projId = 345;
+		projId = 346;
 		destroyOnHit = false;
 		this.type = type;
 		if (type != 0)
 		{
 			vel.x = 0f;
 			vel.y = ((type == 1) ? (-100) : 100);
-			projId = 346;
+			projId = 347;
 		}
 		if (sendRpc)
 		{

@@ -180,12 +180,8 @@ public class RPCUpdateActor : RPC
 					}
 					if (charMaskBools[1])
 					{
-						byte vaccineTime = arguments[i++];
-						character.vaccineTime = (float)(int)vaccineTime / 20f;
-					}
-					else
-					{
-						character.vaccineTime = 0f;
+						byte cannonByte = arguments[i++];
+						character.cannonAimNum = cannonByte;
 					}
 					if (charMaskBools[2])
 					{
@@ -239,11 +235,14 @@ public class RPCUpdateActor : RPC
 						character.oilTime = (float)(int)oilTime / 20f;
 						byte infectedTime = arguments[i++];
 						character.infectedTime = (float)(int)infectedTime / 20f;
+						byte vaccineTime = arguments[i++];
+						character.vaccineTime = (float)(int)vaccineTime / 20f;
 					}
 					else
 					{
 						character.oilTime = 0f;
 						character.infectedTime = 0f;
+						character.vaccineTime = 0f;
 					}
 					byte raNetIdByte = arguments[i++];
 					byte raNetIdByte2 = arguments[i++];
@@ -556,6 +555,17 @@ public class RPCUpdateActor : RPC
 					}, 0);
 					i += 2;
 					beeProj.latchTarget = Global.level.getActorByNetId(targetNetId);
+				}
+				else if (actor is HexaInvoluteProj hiProj)
+				{
+					float hiAng = BitConverter.ToSingle(new byte[4]
+					{
+						arguments[i],
+						arguments[i + 1],
+						arguments[i + 2],
+						arguments[i + 3]
+					}, 0);
+					hiProj.ang = hiAng;
 				}
 				actor.lastNetUpdate = Global.time;
 			}

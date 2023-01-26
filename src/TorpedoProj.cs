@@ -34,7 +34,7 @@ public class TorpedoProj : Projectile, IDamagable
 			projId = 10;
 			break;
 		case 3:
-			projId = 252;
+			projId = 253;
 			changeSprite("launcho_proj_ht", resetFrame: true);
 			break;
 		}

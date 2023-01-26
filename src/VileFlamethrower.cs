@@ -30,7 +30,7 @@ public class VileFlamethrower : Weapon
 			projSprite = "flamethrower_whk";
 			projFadeSprite = "flamethrower_whk_fade";
 			vileAmmoUsage = 8f;
-			projId = 190;
+			projId = 191;
 			description = new string[2] { "Shoot jets of flame from your leg.", "Strong, but not energy efficient." };
 			killFeedIndex = 117;
 			vileWeight = 2;
@@ -40,7 +40,7 @@ public class VileFlamethrower : Weapon
 			projSprite = "flamethrower_sdr";
 			projFadeSprite = "flamethrower_sdr_fade";
 			vileAmmoUsage = 5f;
-			projId = 191;
+			projId = 192;
 			description = new string[2] { "This powerful flamethrower can freeze", "enemies and even be used underwater." };
 			killFeedIndex = 119;
 			vileWeight = 4;
@@ -52,7 +52,7 @@ public class VileFlamethrower : Weapon
 			vileAmmoUsage = 24f;
 			description = new string[2] { "A long arching flamethrower,", "useful against faraway enemies." };
 			killFeedIndex = 118;
-			projId = 192;
+			projId = 193;
 			vileWeight = 3;
 			break;
 		}

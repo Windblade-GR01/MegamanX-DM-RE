@@ -6,7 +6,7 @@ public class TunnelRTornadoFangDiag : Projectile
 		: base(weapon, pos, xDir, 0f, 3f, player, "tunnelr_proj_drill", 13, 0.25f, netProjId, player.ownedByLocalPlayer)
 	{
 		maxTime = 1.5f;
-		projId = 345;
+		projId = 346;
 		destroyOnHit = false;
 		vel = new Point(xDir * 150, -150f);
 		if (sendRpc)

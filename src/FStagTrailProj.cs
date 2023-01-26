@@ -7,7 +7,7 @@ public class FStagTrailProj : Projectile
 	public FStagTrailProj(Weapon weapon, Point pos, int xDir, Player player, ushort netProjId, bool rpc = false)
 		: base(weapon, pos, xDir, 0f, 1f, player, "fstag_fire_trail", 0, 1f, netProjId, player.ownedByLocalPlayer)
 	{
-		projId = 309;
+		projId = 310;
 		setIndestructableProperties();
 		if (isUnderwater())
 		{

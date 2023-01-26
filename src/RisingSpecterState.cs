@@ -8,15 +8,26 @@ public class RisingSpecterState : CharState
 
 	public VileLaser weapon;
 
-	public RisingSpecterState(VileLaser weapon)
-		: base("idle_shoot_updiag", "", "", "")
+	public RisingSpecterState(bool grounded)
+		: base(grounded ? "idle_shoot" : "cannon_air", "", "", "")
 	{
-		this.weapon = weapon;
+		this.grounded = grounded;
 	}
 
 	public override void update()
 	{
 		base.update();
+		if (!grounded)
+		{
+			if (!character.grounded)
+			{
+				stateTime = 0f;
+				return;
+			}
+			character.changeSpriteFromName("idle_shoot", resetFrame: true);
+			grounded = true;
+			return;
+		}
 		if (!shot)
 		{
 			shot = true;
@@ -30,17 +41,14 @@ public class RisingSpecterState : CharState
 
 	public static void shoot(Character character, VileLaser weapon, bool inRide)
 	{
-		Point poi = character.pos.addxy(15 * character.xDir, -10f);
-		int xDir = character.getShootXDir();
-		if (!inRide && !character.sprite.getCurrentFrame().POIs.IsNullOrEmpty())
+		Point shootPos = character.pos.addxy(15 * character.xDir, -10f);
+		if (!inRide)
 		{
-			poi = character.sprite.getCurrentFrame().POIs[0];
-			poi.x *= xDir;
-			poi = character.pos.add(poi);
+			shootPos = character.setCannonAim(new Point(1.5f, -1f));
 		}
 		if (character.tryUseVileAmmo(weapon.getAmmoUsage(0)))
 		{
-			new RisingSpecterProj(new VileLaser(VileLaserType.RisingSpecter), poi, xDir, character.player, character.player.getNextActorNetId(), rpc: true);
+			new RisingSpecterProj(new VileLaser(VileLaserType.RisingSpecter), shootPos, character.xDir, character.player, character.player.getNextActorNetId(), rpc: true);
 			character.playSound("risingSpecter", forcePlay: false, sendRpc: true);
 		}
 	}

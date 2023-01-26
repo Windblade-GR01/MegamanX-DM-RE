@@ -55,10 +55,18 @@ public class DrDoppler : Maverick
 			if (ballType == 1)
 			{
 				Global.level.gameMode.setHUDErrorMessage(player, "Switched to Neurocomputer Vaccine.", playSound: false, resetCooldown: true);
+				if (player.weapon is DrDopplerWeapon ddw2)
+				{
+					ddw2.ballType = 1;
+				}
 			}
 			else
 			{
 				Global.level.gameMode.setHUDErrorMessage(player, "Switched to Neurocomputer Shock Gun.", playSound: false, resetCooldown: true);
+				if (player.weapon is DrDopplerWeapon ddw)
+				{
+					ddw.ballType = 0;
+				}
 			}
 		}
 		if (state is MIdle || state is MRun || state is MJump || state is MFall)
@@ -116,11 +124,11 @@ public class DrDoppler : Maverick
 	{
 		if (sprite.name == "drdoppler_dash")
 		{
-			return new GenericMeleeProj(weapon, centerPoint, ProjIds.DrDopplerDash, player, 4f, 26, 0.25f, this);
+			return new GenericMeleeProj(weapon, centerPoint, ProjIds.DrDopplerDash, player, 4f, 26, 0.5f, this);
 		}
 		if (sprite.name == "drdoppler_dash_water")
 		{
-			return new GenericMeleeProj(weapon, centerPoint, ProjIds.DrDopplerDashWater, player, 2f, 0, 0.25f, this);
+			return new GenericMeleeProj(weapon, centerPoint, ProjIds.DrDopplerDashWater, player, 2f, 0, 0.5f, this);
 		}
 		if (sprite.name == "drdoppler_absorb")
 		{

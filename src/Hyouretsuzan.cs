@@ -92,7 +92,6 @@ public class Hyouretsuzan : CharState
 			}
 			character.changeState(new Fall(), forceChange: true);
 		}
-		weapon.shootTime = weapon.rateOfFire;
 	}
 
 	public override void onEnter(CharState oldState)

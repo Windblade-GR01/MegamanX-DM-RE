@@ -7,7 +7,7 @@ public class FlameBurnerAltProj : Projectile
 	public FlameBurnerAltProj(Weapon weapon, Point pos, int xDir, Player player, Point bulletDir, ushort netProjId, bool sendRpc = false)
 		: base(weapon, pos, xDir, 100f, 0f, player, "airblast_proj", 0, 0.15f, netProjId, player.ownedByLocalPlayer)
 	{
-		projId = 229;
+		projId = 230;
 		maxTime = 0.15f;
 		Character character = player.character;
 		if (character != null && character.isWhiteAxl())

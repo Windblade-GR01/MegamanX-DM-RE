@@ -9,7 +9,7 @@ public class VoltCTriadThunderProj : Projectile
 	public VoltCTriadThunderProj(Weapon weapon, Point pos, int xDir, int type, Point velDir, VoltCatfish vc, Player player, ushort netProjId, bool rpc = false)
 		: base(weapon, pos, xDir, 0f, 2f, player, (type == 0) ? "voltc_proj_triadt_deactivated" : "voltc_proj_ball", 0, 0.5f, netProjId, player.ownedByLocalPlayer)
 	{
-		projId = 351;
+		projId = 352;
 		destroyOnHit = false;
 		shouldShieldBlock = false;
 		vel = velDir.normalize().times(150f);

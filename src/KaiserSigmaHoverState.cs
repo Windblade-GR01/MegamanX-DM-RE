@@ -23,7 +23,7 @@ public class KaiserSigmaHoverState : KaiserSigmaBaseState
 		Point moveAmount = base.player.input.getInputDir(base.player).times(75f);
 		moveAmount.y *= 0.5f;
 		character.kaiserHoverTime += Global.spf * 0.5f;
-		if (moveAmount.y != 0f)
+		if (moveAmount.y < 0f)
 		{
 			character.kaiserHoverTime += Global.spf * 1.5f;
 		}

@@ -8,7 +8,7 @@ public class MettaurCrashProj : Projectile
 		: base(weapon, pos, 1, 600f, 1f, player, "axl_bullet", 0, 0.1f, netProjId, player.ownedByLocalPlayer)
 	{ 
 		fadeSprite = "axl_bullet_fade";
-		projId = 194;
+		projId = 195;
 		base.angle = bulletDir.angle;
 		vel.x = bulletDir.x * speed;
 		vel.y = bulletDir.y * speed;

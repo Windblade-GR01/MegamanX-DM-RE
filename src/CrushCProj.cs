@@ -7,7 +7,7 @@ public class CrushCProj : Projectile
 	public CrushCProj(Weapon weapon, Point pos, int xDir, Player player, ushort netProjId, bool sendRpc = false)
 		: base(weapon, pos, xDir, 200f, 3f, player, "crushc_proj", 0, 0.01f, netProjId, player.ownedByLocalPlayer)
 	{
-		projId = 359;
+		projId = 360;
 		maxDistance = 150f;
 		if (sendRpc)
 		{

@@ -208,27 +208,47 @@ public class SelectAxlWeaponMenu : IMainMenu
 			for (int m = 0; m < xCoresRequired; m++)
 			{
 				mainPlayer.weapons.RemoveAt(mainPlayer.weapons.FindIndex((Weapon w) => w is DNACore dNACore10 && dNACore10.charNum == 0));
-				mainPlayer.savedDNACoreWeapons.RemoveAt(mainPlayer.savedDNACoreWeapons.FindIndex((Weapon w) => w is DNACore dNACore9 && dNACore9.charNum == 0));
+				int removeIndex = mainPlayer.savedDNACoreWeapons.FindIndex((Weapon w) => w is DNACore dNACore9 && dNACore9.charNum == 0);
+				if (removeIndex >= 0)
+				{
+					mainPlayer.savedDNACoreWeapons.RemoveAt(removeIndex);
+				}
 			}
 			for (int l = 0; l < zeroCoresRequired; l++)
 			{
 				mainPlayer.weapons.RemoveAt(mainPlayer.weapons.FindIndex((Weapon w) => w is DNACore dNACore8 && dNACore8.charNum == 1));
-				mainPlayer.savedDNACoreWeapons.RemoveAt(mainPlayer.savedDNACoreWeapons.FindIndex((Weapon w) => w is DNACore dNACore7 && dNACore7.charNum == 1));
+				int removeIndex2 = mainPlayer.savedDNACoreWeapons.FindIndex((Weapon w) => w is DNACore dNACore7 && dNACore7.charNum == 1);
+				if (removeIndex2 >= 0)
+				{
+					mainPlayer.savedDNACoreWeapons.RemoveAt(removeIndex2);
+				}
 			}
 			for (int k = 0; k < vileCoresRequired; k++)
 			{
 				mainPlayer.weapons.RemoveAt(mainPlayer.weapons.FindIndex((Weapon w) => w is DNACore dNACore6 && dNACore6.charNum == 2));
-				mainPlayer.savedDNACoreWeapons.RemoveAt(mainPlayer.savedDNACoreWeapons.FindIndex((Weapon w) => w is DNACore dNACore5 && dNACore5.charNum == 2));
+				int removeIndex3 = mainPlayer.savedDNACoreWeapons.FindIndex((Weapon w) => w is DNACore dNACore5 && dNACore5.charNum == 2);
+				if (removeIndex3 >= 0)
+				{
+					mainPlayer.savedDNACoreWeapons.RemoveAt(removeIndex3);
+				}
 			}
 			for (int j = 0; j < axlCoresRequired; j++)
 			{
 				mainPlayer.weapons.RemoveAt(mainPlayer.weapons.FindIndex((Weapon w) => w is DNACore dNACore4 && dNACore4.charNum == 3));
-				mainPlayer.savedDNACoreWeapons.RemoveAt(mainPlayer.savedDNACoreWeapons.FindIndex((Weapon w) => w is DNACore dNACore3 && dNACore3.charNum == 3));
+				int removeIndex4 = mainPlayer.savedDNACoreWeapons.FindIndex((Weapon w) => w is DNACore dNACore3 && dNACore3.charNum == 3);
+				if (removeIndex4 >= 0)
+				{
+					mainPlayer.savedDNACoreWeapons.RemoveAt(removeIndex4);
+				}
 			}
 			for (int i = 0; i < sigmaCoresRequired; i++)
 			{
 				mainPlayer.weapons.RemoveAt(mainPlayer.weapons.FindIndex((Weapon w) => w is DNACore dNACore2 && dNACore2.charNum == 4));
-				mainPlayer.savedDNACoreWeapons.RemoveAt(mainPlayer.savedDNACoreWeapons.FindIndex((Weapon w) => w is DNACore dNACore && dNACore.charNum == 4));
+				int removeIndex5 = mainPlayer.savedDNACoreWeapons.FindIndex((Weapon w) => w is DNACore dNACore && dNACore.charNum == 4);
+				if (removeIndex5 >= 0)
+				{
+					mainPlayer.savedDNACoreWeapons.RemoveAt(removeIndex5);
+				}
 			}
 		}
 		missingCores = new int[5] { missingXCores, missingZeroCores, missingVileCores, missingAxlCores, missingSigmaCores };

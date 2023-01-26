@@ -15,7 +15,7 @@ public class ViralSigmaBeamProj : Projectile
 	public ViralSigmaBeamProj(Weapon weapon, Point pos, Player player, ushort netProjId, bool rpc = false)
 		: base(weapon, pos, 1, 0f, 1f, player, "empty", 13, 0.15f, netProjId, player.ownedByLocalPlayer)
 	{
-		projId = 282;
+		projId = 283;
 		destroyOnHit = false;
 		reflectable = false;
 		shouldShieldBlock = false;

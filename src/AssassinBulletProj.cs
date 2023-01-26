@@ -34,10 +34,10 @@ public class AssassinBulletProj : Projectile
 		this.player = player;
 		this.headshotChar = headshotChar;
 		fadeSprite = "axl_bullet_fade";
-		projId = 200;
+		projId = 201;
 		if (player != null && player.character?.isQuickAssassinate == true)
 		{
-			projId = 201;
+			projId = 202;
 		}
 		base.xDir = xDir;
 		base.angle = bulletDir.angle;

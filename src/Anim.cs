@@ -92,6 +92,9 @@ public class Anim : Actor
 		case "drdoppler_coat":
 			fadeOut = true;
 			break;
+		case "sigma3_kaiser_empty_fadeout":
+			setFadeOut(0.25f);
+			break;
 		}
 		if (zIndex.HasValue)
 		{

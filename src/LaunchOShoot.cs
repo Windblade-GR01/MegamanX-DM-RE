@@ -42,14 +42,22 @@ public class LaunchOShoot : MaverickState
 		{
 			shootState = 1;
 			maverick.playSound("torpedo", forcePlay: false, sendRpc: true);
-			var lc = maverick as LaunchOctopus;
-
-			new LaunchOMissile(lo.missileWeapon, shootPos.Value.addxy(0f, -3f), lo.xDir, base.player, new Point(1f, -0.2f), base.player.getNextActorNetId(), rpc: true, octopusOwner: lc);
-			new LaunchOMissile(lo.missileWeapon, shootPos.Value.addxy(0f, 0f), lo.xDir, base.player, new Point(1f, -0.05f), base.player.getNextActorNetId(), rpc: true, octopusOwner: lc);
-			new LaunchOMissile(lo.missileWeapon, shootPos.Value.addxy(0f, 5f), lo.xDir, base.player, new Point(1f, 0.25f), base.player.getNextActorNetId(), rpc: true, octopusOwner: lc);
-
-			if (lc != null) {
-				lc.totalMisiles += 3;
+			if (maverick.ammo >= 1f)
+			{
+				new LaunchOMissile(lo.missileWeapon, shootPos.Value.addxy(0f, -3f), lo.xDir, base.player, new Point(1f, -0.2f), base.player.getNextActorNetId(), rpc: true);
+			}
+			if (maverick.ammo >= 2f)
+			{
+				new LaunchOMissile(lo.missileWeapon, shootPos.Value.addxy(0f, 0f), lo.xDir, base.player, new Point(1f, -0.05f), base.player.getNextActorNetId(), rpc: true);
+			}
+			if (maverick.ammo >= 3f)
+			{
+				new LaunchOMissile(lo.missileWeapon, shootPos.Value.addxy(0f, 5f), lo.xDir, base.player, new Point(1f, 0.25f), base.player.getNextActorNetId(), rpc: true);
+			}
+			maverick.ammo -= 3f;
+			if (maverick.ammo < 0f)
+			{
+				maverick.ammo = 0f;
 			}
 		}
 		if (shootState == 1 && (base.isAI || base.input.isPressed("shoot", base.player)))
@@ -68,12 +76,26 @@ public class LaunchOShoot : MaverickState
 				maverick.changeSpriteFromName(sprite, resetFrame: true);
 				maverick.playSound("torpedo", forcePlay: false, sendRpc: true);
 				shootPos = lo.getFirstPOI();
-				new LaunchOMissile(lo.missileWeapon, shootPos.Value.addxy(0f, -3f), lo.xDir, base.player, new Point(1f, -0.2f), base.player.getNextActorNetId(), rpc: true);
-				new LaunchOMissile(lo.missileWeapon, shootPos.Value.addxy(0f, 0f), lo.xDir, base.player, new Point(1f, -0.05f), base.player.getNextActorNetId(), rpc: true);
-				new LaunchOMissile(lo.missileWeapon, shootPos.Value.addxy(0f, 5f), lo.xDir, base.player, new Point(1f, 0.25f), base.player.getNextActorNetId(), rpc: true);
+				if (maverick.ammo >= 1f)
+				{
+					new LaunchOMissile(lo.missileWeapon, shootPos.Value.addxy(0f, -3f), lo.xDir, base.player, new Point(1f, -0.2f), base.player.getNextActorNetId(), rpc: true);
+				}
+				if (maverick.ammo >= 2f)
+				{
+					new LaunchOMissile(lo.missileWeapon, shootPos.Value.addxy(0f, 0f), lo.xDir, base.player, new Point(1f, -0.05f), base.player.getNextActorNetId(), rpc: true);
+				}
+				if (maverick.ammo >= 3f)
+				{
+					new LaunchOMissile(lo.missileWeapon, shootPos.Value.addxy(0f, 5f), lo.xDir, base.player, new Point(1f, 0.25f), base.player.getNextActorNetId(), rpc: true);
+				}
+				maverick.ammo -= 3f;
+				if (maverick.ammo < 0f)
+				{
+					maverick.ammo = 0f;
+				}
 			}
 		}
-		if (lo.isAnimOver())
+		if (maverick.ammo == 0f || lo.isAnimOver())
 		{
 			if (maverick.grounded)
 			{

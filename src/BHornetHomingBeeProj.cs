@@ -15,7 +15,7 @@ public class BHornetHomingBeeProj : Projectile, IDamagable
 		fadeSprite = "explosion";
 		fadeSound = "explosion";
 		maxTime = 3f;
-		projId = 376;
+		projId = 377;
 		destroyOnHit = true;
 		shouldShieldBlock = true;
 		if (target == null)

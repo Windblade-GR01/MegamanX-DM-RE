@@ -23,9 +23,9 @@ public class Global
 	
 	public static int quickStartCharNum = 1;
 
-	public static int quickStartBotCharNum = 1;
+	public static int quickStartBotCharNum = 4;
 
-	public static bool _quickStart = true;
+	public static bool _quickStart = false;
 
 	public static string quickStartMap = "training";
 
@@ -73,7 +73,7 @@ public class Global
 
 	public static string quickStartOnlineMap = "training";
 
-	public static string quickStartOnlineGameMode = "deathmatch";
+	public static string quickStartOnlineGameMode = "team deathmatch";
 
 	public static NetcodeModel quickStartNetcodeModel = NetcodeModel.FavorAttacker;
 
@@ -81,7 +81,7 @@ public class Global
 
 	public static int quickStartOnlineHostCharNum = 4;
 
-	public static int quickStartOnlineClientCharNum = 0;
+	public static int quickStartOnlineClientCharNum = 2;
 
 	public static int quickStartOnlineHostSound = 0;
 
@@ -106,8 +106,6 @@ public class Global
 	public static bool? autoFire = false;
 
 	public static bool quickStartDisableHtSt = false;
-
-	public static bool simultaneousMK5 = true;
 
 	public static bool maverickWallClimb = false;
 
@@ -161,7 +159,7 @@ public class Global
 
 	public static bool overrideDrawHealth = false;
 
-	public static decimal version = 19.4m;
+	public static decimal version = 19.5m;
 
 	public static bool hideMouse = false;
 
@@ -278,6 +276,7 @@ public class Global
 		{ "bhornet_jump", "bhornet_exit" },
 		{ "drdoppler_jump", "drdoppler_exit" },
 		{ "sigma3_kaiser_idle_body", "sigma3_kaiser_taunt_body" },
+		{ "sigma3_kaiser_empty", "sigma3_kaiser_empty_fadeout" },
 		{ "vilemk5_fall_shoot", "vilemk5_jump_shoot" }
 	};
 
@@ -302,7 +301,7 @@ public class Global
 		set { prChecksum = value.Replace(exeModName, ""); }
 	}
 
-	public static string prProdChecksum  = "E94745F906DA703F2DFF5D17A60C8F2D";
+	public static string prProdChecksum  = "124D906B92BA88ED0FE6FEDB76E522AB";
 
 	public static string prodChecksum {
 		get { return  exeModName + prProdChecksum;}

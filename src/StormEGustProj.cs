@@ -7,7 +7,7 @@ public class StormEGustProj : Projectile
 	public StormEGustProj(Weapon weapon, Point pos, int xDir, Player player, ushort netProjId, bool rpc = false)
 		: base(weapon, pos, xDir, 250f, 0f, player, "storme_proj_gust", 0, 0.5f, netProjId, player.ownedByLocalPlayer)
 	{
-		projId = 263;
+		projId = 264;
 		maxTime = 0.75f;
 		if (rpc)
 		{

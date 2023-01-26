@@ -5,7 +5,7 @@ public class BBuffaloIceProj : Projectile
 	public BBuffaloIceProj(Weapon weapon, Point pos, int xDir, Point unitDir, float speedModifier, Player player, ushort netProjId, bool sendRpc = false)
 		: base(weapon, pos, xDir, 150f, 3f, player, "bbuffalo_proj_iceball", 26, 0.01f, netProjId, player.ownedByLocalPlayer)
 	{
-		projId = 335;
+		projId = 336;
 		maxTime = 1.5f;
 		useGravity = true;
 		vel = new Point(unitDir.x * 200f * speedModifier, unitDir.y * 250f * speedModifier);

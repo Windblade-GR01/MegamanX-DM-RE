@@ -12,7 +12,7 @@ public class LaunchOMissile : Projectile, IDamagable
 		, LaunchOctopus octopusOwner = null)
 		: base(weapon, pos, xDir, 100f, 3f, player, "launcho_proj_missile", 0, 0.15f, netProjId, player.ownedByLocalPlayer)
 	{
-		projId = 251;
+		projId = 252;
 		maxTime = 0.75f;
 		fadeSprite = "explosion";
 		fadeSound = "explosion";

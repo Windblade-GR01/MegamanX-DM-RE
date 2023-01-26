@@ -121,6 +121,8 @@ public class GameMode
 
 	private int currentLineH;
 
+	private float goTime;
+
 	private bool loggedStatsOnce;
 
 	public Point safeZonePoint => level.spawnPoints[safeZoneSpawnIndex].pos;
@@ -776,12 +778,15 @@ public class GameMode
 			Player player2 = mainPlayer;
 			if (player2 != null && player2.isKaiserViralSigma())
 			{
-				string msg = "[DASH]: Return";
+				string msg = "";
 				if (mainPlayer.character.canKaiserSpawn(out spawnPos))
 				{
-					msg += ", [JUMP]: Relocate";
+					msg += "[JUMP]: Relocate";
 				}
-				Helpers.drawTextStd(TCat.HUD, Helpers.controlText(msg), Global.halfScreenW - 2, 50f, Alignment.Center, outline: true, 24u);
+				if (msg != "")
+				{
+					Helpers.drawTextStd(TCat.HUD, Helpers.controlText(msg), Global.halfScreenW - 2, 50f, Alignment.Center, outline: true, 24u);
+				}
 			}
 			else if (mainPlayer?.character?.charState is ViralSigmaPossess vsp && vsp.target != null)
 			{
@@ -874,11 +879,11 @@ public class GameMode
 		{
 			return;
 		}
-		Character character2 = level.mainPlayer.character;
+		Character character = level.mainPlayer.character;
 		float boxHeight = xrs.boxHeight;
 		float boxEndY = 219f;
 		float boxStartY = boxEndY - boxHeight;
-		if (character2.pos.y - level.camCenterY > 0f)
+		if (character.pos.y - level.camCenterY > 0f)
 		{
 			boxStartY = 5f;
 			boxEndY = 5f + boxHeight;
@@ -1562,6 +1567,10 @@ public class GameMode
 			{
 				renderAmmo(player, baseX, ref baseY, 68, 57, player.currentMaverick.ammo);
 			}
+			else if (player.isMainPlayer && player.currentMaverick is LaunchOctopus)
+			{
+				renderAmmo(baseX, ref baseY, 71, 60, player.currentMaverick.ammo);
+			}
 			else
 			{
 				if (!player.isMainPlayer || player.currentMaverick != null)
@@ -2191,6 +2200,10 @@ public class GameMode
 					Global.sprites["hud_ice_statue"].drawToHUD(0, x - 3f + (float)(i * 6), y + 10f);
 				}
 			}
+			if (mw is DrDopplerWeapon ddw && ddw.ballType == 1)
+			{
+				Global.sprites["hud_doppler_weapon"].drawToHUD(ddw.ballType, x + 4f, y + 4f);
+			}
 			if (mw is WireSpongeWeapon && level.mainPlayer.seeds.Count > 0)
 			{
 				drawWeaponText(x, y, level.mainPlayer.seeds.Count.ToString());
@@ -2462,6 +2475,10 @@ public class GameMode
 			{
 				index2 = 2;
 			}
+			if (dnaCore.hyperMode == DNACoreHyperMode.NightmareZero)
+			{
+				index2 = 3;
+			}
 			Global.sprites["menu_zero"].drawToHUD(index2, x, sy + 1f);
 		}
 		else if (dnaCore.charNum == 2)
@@ -2501,7 +2518,17 @@ public class GameMode
 		}
 		if (dnaCore.charNum == 1 && dnaCore.loadout.zeroLoadout.melee != 2)
 		{
-			weapons.Add(RakuhouhaWeapon.getWeaponFromIndex(null, dnaCore.loadout.zeroLoadout.gigaAttack));
+			if (dnaCore.hyperMode == DNACoreHyperMode.NightmareZero)
+			{
+				weapons.Add(new DarkHoldWeapon
+				{
+					ammo = dnaCore.rakuhouhaAmmo
+				});
+			}
+			else
+			{
+				weapons.Add(RakuhouhaWeapon.getWeaponFromIndex(null, dnaCore.loadout.zeroLoadout.gigaAttack));
+			}
 		}
 		if (dnaCore.charNum == 4)
 		{
@@ -2532,7 +2559,7 @@ public class GameMode
 			float slotY = sy;
 			Global.sprites["hud_weapon_icon"].drawToHUD(weapon.weaponSlotIndex, slotX, slotY);
 			float ammo = weapon.ammo;
-			if (weapon is RakuhouhaWeapon || weapon is RekkohaWeapon || weapon is CFlasher)
+			if (weapon is RakuhouhaWeapon || weapon is RekkohaWeapon || weapon is CFlasher || weapon is DarkHoldWeapon)
 			{
 				ammo = dnaCore.rakuhouhaAmmo;
 			}
@@ -3042,6 +3069,12 @@ public class GameMode
 			string timeStr = "Setup: " + new TimeSpan(0, 0, MathF.Ceiling(setupTime.Value)).ToString("m\\:ss");
 			Helpers.drawTextStd(TCat.HUD, timeStr, 5f, yPos, Alignment.Left, outline: true, 32u, getTimeColor());
 		}
+		else if (setupTime == 0f && goTime < 1f)
+		{
+			goTime += Global.spf;
+			new TimeSpan(0, 0, MathF.Ceiling(setupTime.Value));
+			Helpers.drawTextStd(TCat.HUD, "Setup: GO!", 5f, yPos, Alignment.Left, outline: true, 32u, getTimeColor());
+		}
 		else if (remainingTime.HasValue)
 		{
 			string timeStr2 = new TimeSpan(0, 0, MathF.Ceiling(remainingTime.Value)).ToString("m\\:ss");
@@ -3138,7 +3171,7 @@ public class GameMode
 	{
 		if (level.mainPlayer.character != null && level.mainPlayer.readyTextOver && level.mainPlayer.canReviveX())
 		{
-			Helpers.drawTextStd(TCat.HUD, Helpers.controlText("Press [D] to activate Unlimited Potential"), Global.halfScreenW, Global.halfScreenH+10, Alignment.Center, outline: true, 21u);
+			Helpers.drawTextStd(TCat.HUD, Helpers.controlText("[D]: Activate Unlimited Potential"), Global.halfScreenW, Global.halfScreenH, Alignment.Center, outline: true, 21u);
 		}
 		if (level.mainPlayer.randomTip == null || level.mainPlayer.isSpectator || level.mainPlayer.character != null || !level.mainPlayer.readyTextOver)
 		{
@@ -3155,17 +3188,17 @@ public class GameMode
 		{
 			if (level.mainPlayer.lastDeathWasVileMK2)
 			{
-				Helpers.drawTextStd(TCat.HUD, respawnStr, Global.halfScreenW, Global.halfScreenH - 10, Alignment.Center);
-				string reviveText = Helpers.controlText("Press [D] to revive as Vile V (" + 5 + " scrap)");
+				Helpers.drawTextStd(TCat.HUD, respawnStr, Global.halfScreenW, halfScreenH - 20, Alignment.Center);
+				string reviveText = Helpers.controlText("[D]: Revive as Vile V (5 scrap)");
 				Helpers.drawTextStd(TCat.HUD, reviveText, Global.halfScreenW, Global.halfScreenH, Alignment.Center, outline: true, 24u);
 			}
 			else
 			{
-				Helpers.drawTextStd(TCat.HUD, respawnStr, Global.halfScreenW, Global.halfScreenH - 10, Alignment.Center);
-				string reviveText2 = Helpers.controlText("Press [D] to revive as MK-2 (" + 5 + " scrap)");
+				Helpers.drawTextStd(TCat.HUD, respawnStr, Global.halfScreenW, halfScreenH - 20, Alignment.Center);
+				string reviveText2 = Helpers.controlText("[D]: Revive as MK-II (5 scrap)");
 				Helpers.drawTextStd(TCat.HUD, reviveText2, Global.halfScreenW, Global.halfScreenH, Alignment.Center, outline: true, 24u);
-				string reviveText4 = Helpers.controlText("Press [ATTACK] to revive as MK-V (" + 5 + " scrap)");
-				Helpers.drawTextStd(TCat.HUD, reviveText4, Global.halfScreenW,  Global.halfScreenH + 10, Alignment.Center, outline: true, 24u);
+				string reviveText4 = Helpers.controlText("[C]: Revive as MK-V (5 scrap)");
+				Helpers.drawTextStd(TCat.HUD, reviveText4, Global.halfScreenW, Global.halfScreenH + 12, Alignment.Center, outline: true, 24u);
 			}
 			if (level.mainPlayer.canEnterLastStand())
 			{
@@ -3192,7 +3225,7 @@ public class GameMode
 			{
 				hyperType = "Kaiser";
 			}
-			string reviveText3 = Helpers.controlText("Press [D] to revive as " + hyperType + " Sigma (" + 10 + " scrap)");
+			string reviveText3 = Helpers.controlText("[D]: Revive as " + hyperType + " Sigma (" + 10 + " scrap)");
 			Helpers.drawTextStd(TCat.HUD, reviveText3, Global.halfScreenW, Global.halfScreenH, Alignment.Center, outline: true, 24u);
 		}
 		else

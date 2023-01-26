@@ -11,7 +11,7 @@ public class OverdriveOSonicSlicerUpProj : Projectile
 	{
 		fadeSprite = "sonicslicer_charged_fade";
 		maxTime = 1f;
-		projId = 329;
+		projId = 330;
 		destroyOnHit = false;
 		if (num == 0)
 		{

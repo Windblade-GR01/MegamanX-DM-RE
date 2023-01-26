@@ -117,7 +117,7 @@ public class RPCCreateProj : RPC
 			case 26:
 				proj = new ShotgunIceProjCharged(new ShotgunIce(), pos, xDir, player, 1, isChillP: false, netProjByte);
 				break;
-			case 241:
+			case 242:
 				proj = new ShotgunIceProjCharged(new ShotgunIce(), pos, xDir, player, 1, isChillP: true, netProjByte);
 				break;
 			case 116:
@@ -165,10 +165,10 @@ public class RPCCreateProj : RPC
 			case 168:
 				proj = new MechBusterProj2(new MechBusterWeapon(player), pos, xDir, 0, player, netProjByte);
 				break;
-			case 203:
+			case 204:
 				proj = new GrenadeExplosionProj(new Weapon(), pos, xDir, player, 0, null, 0, netProjByte);
 				break;
-			case 205:
+			case 206:
 				proj = new GrenadeExplosionProjCharged(new Weapon(), pos, xDir, player, 0f, null, 1, netProjByte);
 				break;
 			case 174:
@@ -240,7 +240,7 @@ public class RPCCreateProj : RPC
 			case 58:
 				proj = new TriadThunderProjCharged(new TriadThunder(), pos, xDir, 0, player, netProjByte);
 				break;
-			case 247:
+			case 248:
 				proj = new TriadThunderProjCharged(new TriadThunder(), pos, xDir, 1, player, netProjByte);
 				break;
 			case 59:
@@ -269,55 +269,55 @@ public class RPCCreateProj : RPC
 			case 74:
 				proj = new TunnelFangProj(new TunnelFang(), pos, xDir, 0, player, netProjByte);
 				break;
-			case 208:
+			case 209:
 				proj = new SplashLaserProj(new RayGun(0), pos, player, bulletDir, netProjByte);
 				break;
-			case 210:
+			case 211:
 				proj = new BlackArrowProj(new BlackArrow(0), pos, player, bulletDir, 0, netProjByte);
 				break;
-			case 211:
+			case 212:
 				proj = new WindCutterProj(new BlackArrow(0), pos, player, bulletDir, netProjByte);
 				break;
-			case 214:
+			case 215:
 				proj = new SniperMissileProj(new SpiralMagnum(0), pos, player, bulletDir, netProjByte);
 				break;
-			case 215:
+			case 216:
 				proj = new SniperMissileExplosionProj(new SpiralMagnum(0), pos, xDir, 1f, player, netProjByte);
 				break;
-			case 216:
+			case 217:
 				proj = new BoundBlasterProj(new BoundBlaster(0), pos, xDir, player, bulletDir, netProjByte);
 				break;
-			case 217:
+			case 218:
 				proj = new BoundBlasterAltProj(new BoundBlaster(0), pos, xDir, player, bulletDir, netProjByte);
 				break;
-			case 218:
+			case 219:
 				proj = new MovingWheelProj(new BoundBlaster(0), pos, xDir, player, netProjByte);
 				break;
-			case 219:
+			case 220:
 				proj = new PlasmaGunProj(new PlasmaGun(0), pos, xDir, player, bulletDir, netProjByte);
 				break;
-			case 220:
 			case 221:
+			case 222:
 				proj = new PlasmaGunAltProj(new PlasmaGun(0), pos, pos, xDir, player, netProjByte);
 				break;
-			case 222:
 			case 223:
+			case 224:
 				proj = new VoltTornadoProj(new PlasmaGun(0), pos, xDir, player, netProjByte);
 				break;
-			case 227:
+			case 228:
 				proj = new GaeaShieldProj(new IceGattling(0), pos, xDir, player, netProjByte);
 				break;
-			case 228:
-			case 230:
+			case 229:
+			case 231:
 				proj = new FlameBurnerProj(new FlameBurner(0), pos, xDir, player, bulletDir, netProjByte);
 				break;
-			case 229:
+			case 230:
 				proj = new FlameBurnerAltProj(new FlameBurner(0), pos, xDir, player, bulletDir, netProjByte);
 				break;
-			case 231:
+			case 232:
 				proj = new CircleBlazeProj(new FlameBurner(0), pos, xDir, player, bulletDir, netProjByte);
 				break;
-			case 232:
+			case 233:
 				proj = new CircleBlazeExplosionProj(new FlameBurner(0), pos, xDir, player, netProjByte);
 				break;
 			case 112:
@@ -371,88 +371,88 @@ public class RPCCreateProj : RPC
 				proj = new RAShrapnelProj(new VileLaser(VileLaserType.NecroBurst), pos, spriteName, xDir, hasRaColorShaderByte == 1, player, netProjByte);
 				break;
 			}
-			case 240:
+			case 241:
 				proj = new ChillPIceProj(new ChillPIceShotWeapon(), pos, xDir, player, 0, netProjByte);
 				break;
-			case 242:
+			case 243:
 				proj = new ChillPIceStatueProj(new ChillPIceStatueWeapon(), pos, xDir, player, netProjByte);
 				break;
-			case 243:
+			case 244:
 				proj = new ChillPBlizzardProj(new ChillPBlizzardWeapon(), pos, xDir, player, netProjByte);
 				break;
-			case 248:
+			case 249:
 				proj = new ArmoredAProj(new ArmoredAProjWeapon(), pos, xDir, player, netProjByte);
 				break;
-			case 250:
+			case 251:
 				proj = new ArmoredAChargeReleaseProj(new ArmoredAChargeReleaseWeapon(), pos, xDir, default(Point), 6f, player, netProjByte);
 				break;
-			case 251:
+			case 252:
 				proj = new LaunchOMissile(new LaunchOMissileWeapon(), pos, xDir, player, default(Point), netProjByte);
 				break;
-			case 253:
+			case 254:
 				proj = new LaunchOWhirlpoolProj(new LaunchOWhirlpoolWeapon(), pos, xDir, player, netProjByte);
 				break;
-			case 252:
+			case 253:
 				proj = new TorpedoProj(new LaunchOHomingTorpedoWeapon(), pos, xDir, player, 3, netProjByte);
 				break;
-			case 255:
+			case 256:
 				proj = new BoomerKBoomerangProj(new BoomerKBoomerangWeapon(), pos, xDir, null, 0f, player, netProjByte);
 				break;
-			case 257:
+			case 258:
 				proj = new StingCStingProj(new StingCStingWeapon(), pos, xDir, 0, player, netProjByte);
 				break;
-			case 259:
+			case 260:
 				proj = new StingCSpikeProj(new StingCSpikeWeapon(), pos, xDir, player, netProjByte);
 				break;
-			case 260:
+			case 261:
 				proj = new StormEEggProj(new StormEEggWeapon(), pos, xDir, player, netProjByte);
 				break;
-			case 263:
+			case 264:
 				proj = new StormEGustProj(new StormEGustWeapon(), pos, xDir, player, netProjByte);
 				break;
-			case 264:
+			case 265:
 				proj = new StormEBirdProj(new StormEBirdWeapon(), pos, xDir, default(Point), default(Point), player, netProjByte);
 				break;
-			case 262:
+			case 263:
 				proj = new TornadoProj(new StormETornadoWeapon(), pos, xDir, isStormE: true, player, netProjByte);
 				break;
-			case 265:
+			case 266:
 				proj = new FlameMFireballProj(new FlameMFireballWeapon(), pos, xDir, isShort: false, player, netProjByte);
 				break;
-			case 268:
+			case 269:
 				proj = new FlameMOilProj(new FlameMOilWeapon(), pos, xDir, player, netProjByte);
 				break;
-			case 269:
+			case 270:
 				proj = new FlameMOilSpillProj(new FlameMOilWeapon(), pos, xDir, 0f, player, netProjByte);
 				break;
-			case 270:
+			case 271:
 				proj = new FlameMBigFireProj(new FlameMOilFireWeapon(), pos, xDir, 0f, player, netProjByte);
 				break;
-			case 267:
+			case 268:
 				proj = new FlameMStompShockwave(new FlameMStompWeapon(player), pos, xDir, player, netProjByte);
 				break;
-			case 271:
+			case 272:
 				proj = new VelGFireProj(new VelGFireWeapon(), pos, xDir, player, netProjByte);
 				break;
-			case 272:
+			case 273:
 				proj = new VelGIceProj(new VelGIceWeapon(), pos, xDir, default(Point), player, netProjByte);
 				break;
-			case 233:
+			case 234:
 				proj = new SigmaSlashProj(new SigmaSlashWeapon(), pos, xDir, player, netProjByte);
 				break;
-			case 235:
+			case 236:
 				proj = new SigmaBallProj(new SigmaBallWeapon(), pos, xDir, player, netProjByte);
 				break;
-			case 239:
+			case 240:
 				proj = new WolfSigmaBeam(new WolfSigmaBeamWeapon(), pos, xDir, 1, 0, player, netProjByte);
 				break;
-			case 293:
+			case 294:
 				proj = new WolfSigmaBeam(WireSponge.getWeapon(), pos, xDir, 1, 1, player, netProjByte);
 				break;
-			case 237:
+			case 238:
 				proj = new WolfSigmaBall(new WolfSigmaHeadWeapon(), pos, default(Point), player, netProjByte);
 				break;
-			case 236:
+			case 237:
 				proj = new WolfSigmaFlame(new WolfSigmaHeadWeapon(), pos, default(Point), player, netProjByte);
 				break;
 			case 128:
@@ -467,22 +467,22 @@ public class RPCCreateProj : RPC
 			case 134:
 				proj = new TBreakerProj(new TBreakerWeapon(player), pos, xDir, player, netProjByte);
 				break;
-			case 187:
+			case 188:
 				proj = new VileCutterProj(new VileCutter(VileCutterType.QuickHomesick), pos, xDir, player, netProjByte);
 				break;
-			case 188:
+			case 189:
 				proj = new VileCutterProj(new VileCutter(VileCutterType.ParasiteSword), pos, xDir, player, netProjByte);
 				break;
-			case 189:
+			case 190:
 				proj = new VileCutterProj(new VileCutter(VileCutterType.MaroonedTomahawk), pos, xDir, player, netProjByte);
 				break;
-			case 190:
+			case 191:
 				proj = new FlamethrowerProj(new VileFlamethrower(VileFlamethrowerType.WildHorseKick), pos, xDir, player, netProjByte);
 				break;
-			case 191:
+			case 192:
 				proj = new FlamethrowerProj(new VileFlamethrower(VileFlamethrowerType.SeaDragonRage), pos, xDir, player, netProjByte);
 				break;
-			case 192:
+			case 193:
 				proj = new FlamethrowerProj(new VileFlamethrower(VileFlamethrowerType.DragonsWrath), pos, xDir, player, netProjByte);
 				break;
 			case 185:
@@ -491,205 +491,205 @@ public class RPCCreateProj : RPC
 			case 186:
 				proj = new StraightNightmareProj(new VileLaser(VileLaserType.StraightNightmare), pos, xDir, player, netProjByte);
 				break;
-			case 194:
+			case 195:
 				proj = new MettaurCrashProj(new AxlBullet(AxlBulletWeaponType.MetteurCrash), pos, player, Point.zero, netProjByte);
 				break;
-			case 195:
+			case 196:
 				proj = new BeastKillerProj(new AxlBullet(AxlBulletWeaponType.BeastKiller), pos, player, Point.zero, netProjByte);
 				break;
-			case 196:
+			case 197:
 				proj = new MachineBulletProj(new AxlBullet(AxlBulletWeaponType.MachineBullets), pos, player, Point.zero, netProjByte);
 				break;
-			case 197:
+			case 198:
 				proj = new RevolverBarrelProj(new AxlBullet(AxlBulletWeaponType.RevolverBarrel), pos, player, Point.zero, netProjByte);
 				break;
-			case 198:
+			case 199:
 				proj = new AncientGunProj(new AxlBullet(AxlBulletWeaponType.AncientGun), pos, player, Point.zero, netProjByte);
 				break;
-			case 291:
+			case 292:
 				proj = new WSpongeSideChainProj(WireSponge.getChainWeapon(player), pos, xDir, null, 0f, player, netProjByte);
 				break;
-			case 292:
+			case 293:
 				proj = new WSpongeUpChainProj(WireSponge.getChainWeapon(player), pos, xDir, null, 0f, player, netProjByte);
 				break;
-			case 290:
+			case 291:
 				proj = new WSpongeChainSpinProj(WireSponge.getWeapon(), pos, xDir, player, netProjByte);
 				break;
-			case 288:
+			case 289:
 				proj = new WSpongeSeedProj(WireSponge.getWeapon(), pos, xDir, Point.zero, player, netProjByte);
 				break;
-			case 289:
+			case 290:
 				proj = new WSpongeSpike(WireSponge.getWeapon(), pos, xDir, 0, player, netProjByte);
 				break;
-			case 295:
+			case 296:
 				proj = new WheelGSpinWheelProj(WheelGator.getWeapon(), pos, xDir, player, netProjByte);
 				break;
-			case 296:
+			case 297:
 				proj = new WheelGSpitProj(WheelGator.getWeapon(), pos, xDir, Point.zero, player, netProjByte);
 				break;
-			case 303:
+			case 304:
 				proj = new BCrabBubbleSplashProj(BubbleCrab.getWeapon(), pos, xDir, 0, 0, player, netProjByte);
 				break;
-			case 304:
+			case 305:
 				proj = new BCrabShieldProj(BubbleCrab.getWeapon(), pos, xDir, player, netProjByte);
 				break;
-			case 305:
+			case 306:
 				proj = new BCrabSummonCrabProj(BubbleCrab.getWeapon(), pos, Point.zero, null, player, netProjByte);
 				break;
-			case 306:
+			case 307:
 				proj = new BCrabSummonBubbleProj(BubbleCrab.getWeapon(), pos, xDir, player, netProjByte);
 				break;
-			case 310:
+			case 311:
 				proj = new FStagFireballProj(FlameStag.getWeapon(), pos, xDir, player, netProjByte);
 				break;
-			case 309:
+			case 310:
 				proj = new FStagTrailProj(FlameStag.getWeapon(), pos, xDir, player, netProjByte);
 				break;
-			case 307:
+			case 308:
 				proj = new FStagDashChargeProj(FlameStag.getWeapon(), pos, xDir, player, netProjByte);
 				break;
-			case 308:
+			case 309:
 				proj = new FStagDashProj(FlameStag.getWeapon(), pos, xDir, 0, player, netProjByte);
 				break;
-			case 318:
+			case 319:
 				proj = new MorphMCScrapProj(MorphMothCocoon.getWeapon(), pos, xDir, Point.zero, float.MaxValue, isSuck: false, null, player, netProjByte);
 				break;
-			case 317:
+			case 318:
 				proj = new MorphMCThreadProj(MorphMothCocoon.getWeapon(), pos, xDir, player, netProjByte);
 				break;
-			case 313:
+			case 314:
 				proj = new MorphMBeamProj(MorphMoth.getWeapon(), pos, pos, xDir, player, netProjByte);
 				break;
-			case 314:
+			case 315:
 				proj = new MorphMPowderProj(MorphMoth.getWeapon(), pos, xDir, player, netProjByte);
 				break;
-			case 320:
+			case 321:
 				proj = new MagnaCShurikenProj(MagnaCentipede.getWeapon(), pos, xDir, Point.zero, player, netProjByte);
 				break;
-			case 321:
+			case 322:
 				proj = new MagnaCMagnetMineProj(MagnaCentipede.getWeapon(), pos, Point.zero, 0f, player, netProjByte);
 				break;
-			case 322:
+			case 323:
 				proj = new MagnaCMagnetPullProj(MagnaCentipede.getWeapon(), pos, xDir, player, netProjByte);
 				break;
-			case 325:
+			case 326:
 				proj = new CSnailCrystalHunterProj(CrystalSnail.getWeapon(), pos, xDir, Point.zero, player, netProjByte);
 				break;
-			case 328:
+			case 329:
 				proj = new OverdriveOSonicSlicerProj(OverdriveOstrich.getWeapon(), pos, xDir, player, netProjByte);
 				break;
-			case 329:
+			case 330:
 				proj = new OverdriveOSonicSlicerUpProj(OverdriveOstrich.getWeapon(), pos, xDir, player, netProjByte);
 				break;
-			case 331:
+			case 332:
 				proj = new FakeZeroBusterProj(FakeZero.getWeapon(), pos, xDir, player, netProjByte);
 				break;
-			case 332:
+			case 333:
 				proj = new FakeZeroBuster2Proj(FakeZero.getWeapon(), pos, xDir, player, netProjByte);
 				break;
-			case 333:
+			case 334:
 				proj = new FakeZeroSwordBeamProj(FakeZero.getWeapon(), pos, xDir, player, netProjByte);
 				break;
-			case 330:
+			case 331:
 				proj = new FakeZeroMeleeProj(FakeZero.getWeapon(), pos, xDir, player, netProjByte);
 				break;
-			case 334:
+			case 335:
 				proj = new FakeZeroRockProj(FakeZero.getWeapon(), pos, xDir, player, netProjByte);
 				break;
-			case 274:
+			case 275:
 				proj = new SigmaElectricBallProj(new SigmaElectricBallWeapon(), pos, 0f, player, netProjByte);
 				break;
-			case 275:
+			case 276:
 				proj = new SigmaElectricBall2Proj(new SigmaElectricBallWeapon(), pos, 0, player, netProjByte);
 				break;
-			case 283:
+			case 284:
 				proj = new ViralSigmaShootProj(null, pos, xDir, player, netProjByte);
 				break;
-			case 282:
+			case 283:
 				proj = new ViralSigmaBeamProj(new ViralSigmaBeamWeapon(), pos, player, netProjByte);
 				break;
-			case 285:
+			case 286:
 				proj = new BirdMechaniloidProj(new MechaniloidWeapon(player, MechaniloidType.Bird), pos, xDir, player, netProjByte);
 				break;
-			case 284:
+			case 285:
 				proj = new TankMechaniloidProj(new MechaniloidWeapon(player, MechaniloidType.Tank), pos, 0, player, netProjByte);
 				break;
-			case 384:
+			case 385:
 				proj = new SigmaShieldProj(player.sigmaShieldWeapon, pos, xDir, player, netProjByte);
 				break;
-			case 386:
+			case 387:
 				proj = new Sigma3FireProj(player.sigmaFireWeapon, pos, 0f, 0, player, netProjByte);
 				break;
-			case 388:
+			case 389:
 				proj = new KaiserSigmaMineProj(new KaiserMineWeapon(), pos, xDir, 0, player, netProjByte);
 				break;
-			case 387:
+			case 388:
 				proj = new KaiserSigmaMissileProj(new KaiserMissileWeapon(), pos, player, netProjByte);
 				break;
-			case 389:
+			case 390:
 				proj = new KaiserSigmaBeamProj(new KaiserBeamWeapon(), pos, xDir, isUp: false, player, netProjByte);
 				break;
-			case 341:
+			case 342:
 				proj = new TSeahorseAcidProj(ToxicSeahorse.getWeapon(), pos, xDir, player, netProjByte);
 				break;
-			case 342:
+			case 343:
 				proj = new TSeahorseAcid2Proj(ToxicSeahorse.getWeapon(), pos, xDir, 0, player, netProjByte);
 				break;
-			case 345:
+			case 346:
 				proj = new TunnelRTornadoFang(ToxicSeahorse.getWeapon(), pos, xDir, 0, player, netProjByte);
 				break;
-			case 346:
+			case 347:
 				proj = new TunnelRTornadoFang(TunnelRhino.getWeapon(), pos, xDir, 1, player, netProjByte);
 				break;
-			case 347:
+			case 348:
 				proj = new TunnelRTornadoFangDiag(TunnelRhino.getWeapon(), pos, xDir * -1, player, netProjByte);
 				break;
-			case 350:
+			case 351:
 				proj = new TriadThunderProjCharged(new TriadThunder(), pos, xDir, 2, player, netProjByte);
 				break;
-			case 356:
+			case 357:
 				proj = new VoltCBarrierProj(VoltCatfish.getWeapon(), pos, xDir, player, netProjByte);
 				break;
-			case 355:
+			case 356:
 				proj = new VoltCChargeProj(VoltCatfish.getWeapon(), pos, xDir, player, netProjByte);
 				break;
-			case 357:
+			case 358:
 				proj = new VoltCSparkleProj(VoltCatfish.getWeapon(), pos, xDir, player, netProjByte);
 				break;
-			case 352:
+			case 353:
 				proj = new VoltCSuckProj(VoltCatfish.getWeapon(), pos, xDir, null, player, netProjByte);
 				break;
-			case 351:
+			case 352:
 				proj = new VoltCTriadThunderProj(VoltCatfish.getWeapon(), pos, xDir, 0, new Point(xDir, 0.5f), null, player, netProjByte);
 				break;
-			case 353:
+			case 354:
 				proj = new VoltCUpBeamProj(VoltCatfish.getWeapon(), pos, xDir, 0, player, netProjByte);
 				break;
-			case 354:
+			case 355:
 				proj = new VoltCUpBeamProj(VoltCatfish.getWeapon(), pos, xDir, 1, player, netProjByte);
 				break;
-			case 359:
+			case 360:
 				proj = new CrushCProj(CrushCrawfish.getWeapon(), pos, xDir, player, netProjByte);
 				break;
-			case 360:
+			case 361:
 				proj = new CrushCArmProj(CrushCrawfish.getWeapon(), pos, xDir, Point.zero, null, player, netProjByte);
 				break;
-			case 363:
+			case 364:
 				proj = new NeonTRaySplasherProj(NeonTiger.getWeapon(), pos, xDir, 0, isHanging: false, player, netProjByte);
 				break;
-			case 370:
+			case 371:
 				proj = new GBeetleBallProj(GravityBeetle.getWeapon(), pos, xDir, isSecond: false, player, netProjByte);
 				break;
-			case 371:
+			case 372:
 				proj = new GBeetleGravityWellProj(GravityBeetle.getWeapon(), pos, xDir, 0f, player, netProjByte);
 				break;
-			case 379:
+			case 380:
 				proj = new DrDopplerBallProj(DrDoppler.getWeapon(), pos, xDir, 0, player, netProjByte);
 				break;
-			case 380:
+			case 381:
 				proj = new DrDopplerBallProj(DrDoppler.getWeapon(), pos, xDir, 1, player, netProjByte);
 				break;
-			case 394:
+			case 395:
 				proj = new RCProj(RideChaser.getGunWeapon(), pos, xDir, 0f, player, netProjByte);
 				break;
 			case 0:
@@ -710,16 +710,16 @@ public class RPCCreateProj : RPC
 				proj = new UPParryRangedProj(new XUPParry(), pos, xDir, "empty", damage, flinch, hitCooldown, player, netProjByte);
 				break;
 			}
-			case 339:
+			case 340:
 				proj = new BBuffaloCrashProj(BlizzardBuffalo.getWeapon(), pos, xDir, player, netProjByte);
 				break;
-			case 335:
+			case 336:
 				proj = new BBuffaloIceProj(BlizzardBuffalo.getWeapon(), pos, xDir, Point.zero, 0f, player, netProjByte);
 				break;
-			case 336:
+			case 337:
 				proj = new BBuffaloIceProjGround(BlizzardBuffalo.getWeapon(), pos, 0f, player, netProjByte);
 				break;
-			case 337:
+			case 338:
 			{
 				ushort bbNetIdBytes = BitConverter.ToUInt16(new byte[2]
 				{
@@ -730,17 +730,20 @@ public class RPCCreateProj : RPC
 				proj = new BBuffaloBeamProj(BlizzardBuffalo.getWeapon(), pos, xDir, bb, player, netProjByte);
 				break;
 			}
-			case 375:
+			case 376:
 				proj = new BHornetBeeProj(BlastHornet.getWeapon(), pos, xDir, Point.zero, player, netProjByte);
 				break;
-			case 376:
+			case 377:
 				proj = new BHornetHomingBeeProj(BlastHornet.getWeapon(), pos, xDir, null, player, netProjByte);
 				break;
-			case 378:
+			case 379:
 				proj = new BHornetCursorProj(BlastHornet.getWeapon(), pos, xDir, Point.zero, null, player, netProjByte);
 				break;
-			case 397:
+			case 398:
 				proj = new DarkHoldProj(new DarkHoldWeapon(), pos, xDir, player, netProjByte);
+				break;
+			case 187:
+				proj = new HexaInvoluteProj(new HexaInvoluteWeapon(), pos, xDir, player, netProjByte);
 				break;
 			}
 

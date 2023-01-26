@@ -16,7 +16,7 @@ public class KaiserSigmaBeamProj : Projectile
 	public KaiserSigmaBeamProj(Weapon weapon, Point pos, int xDir, bool isUp, Player player, ushort netProjId, bool rpc = false)
 		: base(weapon, pos, 1, 0f, 1f, player, "empty", 0, 0.15f, netProjId, player.ownedByLocalPlayer)
 	{
-		projId = 389;
+		projId = 390;
 		setIndestructableProperties();
 		if (ownedByLocalPlayer)
 		{

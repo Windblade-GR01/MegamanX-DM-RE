@@ -10,7 +10,7 @@ public class LaunchOctopus : Maverick
 
 	public bool lastFrameWasUnderwater;
 
-	public int totalMisiles = 0;
+	private float timeBeforeRecharge;
 
 	public LaunchOctopus(Player player, Point pos, Point destPos, int xDir, ushort? netId, bool ownedByLocalPlayer, bool sendRpc = false)
 		: base(player, pos, destPos, xDir, netId, ownedByLocalPlayer)
@@ -35,13 +35,28 @@ public class LaunchOctopus : Maverick
 	public override void update()
 	{
 		base.update();
+		if (!(state is LaunchOShoot))
+		{
+			Helpers.decrementTime(ref timeBeforeRecharge);
+			if (timeBeforeRecharge == 0f)
+			{
+				rechargeAmmo(4.5f);
+			}
+		}
+		else
+		{
+			timeBeforeRecharge = 1f;
+		}
 		if (aiBehavior == MaverickAIBehavior.Control)
 		{
 			if (state is MIdle || state is MRun)
 			{
 				if (shootPressed() && totalMisiles < 9)
 				{
-					changeState(new LaunchOShoot(grounded));
+					if (ammo > 0f)
+					{
+						changeState(new LaunchOShoot(grounded));
+					}
 				}
 				else if (specialPressed())
 				{
@@ -52,7 +67,10 @@ public class LaunchOctopus : Maverick
 			{
 				if (base.input.isPressed("shoot", player) && totalMisiles < 9)
 				{
-					changeState(new LaunchOShoot(grounded));
+					if (ammo > 0f)
+					{
+						changeState(new LaunchOShoot(grounded));
+					}
 				}
 				else if (base.input.isPressed("dash", player) && getDistFromGround() > 75f)
 				{

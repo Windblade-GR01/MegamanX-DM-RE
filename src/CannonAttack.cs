@@ -6,10 +6,27 @@ public class CannonAttack : CharState
 {
 	public VileCannon weapon;
 
-	public CannonAttack(VileCannon weapon)
-		: base("idle_shoot", "", "", "")
+	public CannonAttack(VileCannon weapon, bool isGizmo, bool grounded)
+		: base(getSprite(isGizmo, grounded), "", "", "")
 	{
 		this.weapon = weapon;
+	}
+
+	public static string getSprite(bool isGizmo, bool grounded)
+	{
+		if (isGizmo)
+		{
+			if (!grounded)
+			{
+				return "cannon_gizmo_air";
+			}
+			return "idle_gizmo";
+		}
+		if (!grounded)
+		{
+			return "cannon_air";
+		}
+		return "idle_shoot";
 	}
 
 	public override void update()
@@ -39,15 +56,7 @@ public class CannonAttack : CharState
 		if (!character.sprite.getCurrentFrame().POIs.IsNullOrEmpty())
 		{
 			Point shootVel = character.getVileShootVel(aimable: true);
-			Point poi = character.sprite.getCurrentFrame().POIs[0];
-			if (character.sprite.name == "vilemk2_grab")
-			{
-				poi.x -= 5f;
-				poi.y += 5f;
-			}
-			poi.x *= character.xDir;
 			Player player = character.player;
-			Point muzzlePos = character.pos.add(poi);
 			character.playSound("frontrunner", forcePlay: false, sendRpc: true);
 			string muzzleSprite = "cannon_muzzle";
 			if (player.cannonWeapon.type == 1)
@@ -58,8 +67,13 @@ public class CannonAttack : CharState
 			{
 				muzzleSprite += "_lg";
 			}
-			new Anim(muzzlePos, muzzleSprite, character.getShootXDir(), player.getNextActorNetId(), destroyOnEnd: true, sendRpc: true, ownedByLocalPlayer: true, character).angle = new Point(shootVel.x, (float)character.getShootXDir() * shootVel.y).angle;
-			new VileCannonProj(weapon, muzzlePos, character.getShootXDir(), character.longshotGizmoCount, player, player.getNextActorNetId(), shootVel, rpc: true);
+			Point shootPos = character.setCannonAim(new Point(shootVel.x, shootVel.y));
+			if (character.sprite.name.EndsWith("_grab"))
+			{
+				shootPos = character.getFirstPOIOrDefault("s");
+			}
+			new Anim(shootPos, muzzleSprite, character.getShootXDir(), player.getNextActorNetId(), destroyOnEnd: true, sendRpc: true, ownedByLocalPlayer: true, character).angle = new Point(shootVel.x, (float)character.getShootXDir() * shootVel.y).angle;
+			new VileCannonProj(weapon, shootPos, character.getShootXDir(), character.longshotGizmoCount, player, player.getNextActorNetId(), shootVel, rpc: true);
 		}
 	}
 

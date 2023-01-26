@@ -4,7 +4,7 @@ public class ViralSigmaBeamWeapon : Weapon
 {
 	public ViralSigmaBeamWeapon()
 	{
-		index = 182;
+		index = 183;
 		killFeedIndex = 136;
 	}
 }

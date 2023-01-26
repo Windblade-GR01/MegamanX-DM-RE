@@ -26,12 +26,12 @@ public class WolfSigmaBeam : Projectile
 		origin = pos;
 		if (type == 0)
 		{
-			projId = 239;
+			projId = 240;
 			frameCount = 2;
 		}
 		else
 		{
-			projId = 293;
+			projId = 294;
 			frameCount = 4;
 			fadeSprite = "wsponge_thunder_fade";
 			startSound = "wspongeThunder";

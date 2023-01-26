@@ -15,7 +15,7 @@ public class MorphMCThreadProj : Projectile
 	public MorphMCThreadProj(Weapon weapon, Point pos, int xDir, Player player, ushort netProjId, bool rpc = false)
 		: base(weapon, pos, xDir, 0f, 2f, player, "morphmc_silk_spike", 0, 0.5f, netProjId, player.ownedByLocalPlayer)
 	{
-		projId = 317;
+		projId = 318;
 		vel = new Point(0f, -200f);
 		origin = pos;
 		setIndestructableProperties();

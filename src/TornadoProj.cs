@@ -21,7 +21,7 @@ public class TornadoProj : Projectile
 	public TornadoProj(Weapon weapon, Point pos, int xDir, bool isStormE, Player player, ushort netProjId, bool sendRpc = false)
 		: base(weapon, pos, xDir, 400f, 1f, player, "tornado_mid", 0, 0.25f, netProjId, player.ownedByLocalPlayer)
 	{
-		projId = (isStormE ? 262 : 18);
+		projId = (isStormE ? 263 : 18);
 		if (isStormE)
 		{
 			blowModifier = 1f;

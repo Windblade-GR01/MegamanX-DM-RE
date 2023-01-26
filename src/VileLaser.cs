@@ -54,15 +54,15 @@ public class VileLaser : Weapon
 	{
 		if (character.charState is not InRideArmor) {
 			if (type == 1) {
-				character.changeState(new NecroBurstAttack(this), forceChange: true);
+				character.changeState(new NecroBurstAttack(this, character.grounded), forceChange: true);
 			}
 			else if (type == 0)
 			{
-				character.changeState(new RisingSpecterState(this), forceChange: true);
+				character.changeState(new RisingSpecterState(this, character.grounded), forceChange: true);
 			}
 			else if (type == 2)
 			{
-				character.changeState(new StraightNightmareAttack(this), forceChange: true);
+				character.changeState(new StraightNightmareAttack(this, character.grounded), forceChange: true);
 			}
 		}
 		else if (character.charState is InRideArmor raState && character.rideArmor != null) {

@@ -5,9 +5,9 @@ public class StraightNightmareAttack : CharState
 	private bool shot;
 
 	public VileLaser weapon;
-
-	public StraightNightmareAttack(VileLaser weapon)
-		: base("idle_shoot", "", "", "")
+	
+	public StraightNightmareAttack(bool grounded)
+		: base(grounded ? "idle_shoot" : "cannon_air", "", "", "")
 	{
 		enterSound = "straightNightmareShoot";
 		this.weapon = weapon;
@@ -29,16 +29,13 @@ public class StraightNightmareAttack : CharState
 
 	public static void shoot(Character character, VileLaser weapon, bool inRide)
 	{
-		Point poi = character.pos.addxy(15 * character.xDir, -10f);
-		if (!inRide && !character.sprite.getCurrentFrame().POIs.IsNullOrEmpty())
+		if (character.tryUseVileAmmo(character.player.vileLaserWeapon.getAmmoUsage(0)))
 		{
-			poi = character.sprite.getCurrentFrame().POIs[0];
-			poi.x *= character.xDir;
-			poi = character.pos.add(poi);
-		}
-		if (character.tryUseVileAmmo(weapon.getAmmoUsage(0)))
-		{
-			new StraightNightmareProj(new VileLaser(VileLaserType.StraightNightmare), poi.addxy(-8 * character.xDir, 0f), character.xDir, character.player, character.player.getNextActorNetId(), sendRpc: true);
+			Point shootPos = character.pos.addxy(15 * character.xDir, -10f);
+			if (!inRide) {
+				shootPos = character.setCannonAim(new Point(1f, 0f));
+			}
+			new StraightNightmareProj(new VileLaser(VileLaserType.StraightNightmare), shootPos.addxy(-8 * character.xDir, 0f), character.xDir, character.player, character.player.getNextActorNetId(), sendRpc: true);
 		}
 	}
 }

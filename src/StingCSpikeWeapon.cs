@@ -4,7 +4,7 @@ public class StingCSpikeWeapon : Weapon
 {
 	public StingCSpikeWeapon()
 	{
-		index = 165;
+		index = 166;
 		killFeedIndex = 98;
 	}
 }

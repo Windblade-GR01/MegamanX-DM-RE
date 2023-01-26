@@ -5,7 +5,7 @@ public class BoomerKDeadLiftWeapon : Weapon
 	public BoomerKDeadLiftWeapon(Player player)
 	{
 		damager = new Damager(player, 3f, 26, 0);
-		index = (int)WeaponIds.BoomerKDeadLift; // 162;
+		index = (int)WeaponIds.BoomerKDeadLift; // 163;
 		killFeedIndex = 97;
 	}
 }

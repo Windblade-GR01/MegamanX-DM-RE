@@ -280,7 +280,7 @@ public class RideChaser : Actor, IDamagable
 					character.playSound("rcCrash", forcePlay: false, sendRpc: true);
 					character.shakeCamera(sendRpc: true);
 					character.applyDamage(null, null, 4f, null);
-					applyDamage(null, null, 8f, 396);
+					applyDamage(null, null, 8f, 397);
 					bounceSpeed = speed * 0.75f;
 				}
 				speed = 0f;
@@ -618,12 +618,12 @@ public class RideChaser : Actor, IDamagable
 	{
 		if (ownedByLocalPlayer)
 		{
-			if (Global.level.isRace() && damage != 2000f && projId != 396)
+			if (Global.level.isRace() && damage != 2000f && projId != 397)
 			{
 				damage = 0.25f;
 			}
 			health -= damage;
-			_ = projId == 394;
+			_ = projId == 395;
 			if (owner != null && weaponIndex.HasValue)
 			{
 				damageHistory.Add(new DamageEvent(owner, weaponIndex.Value, projId, envKillOnly: false, Global.time));
