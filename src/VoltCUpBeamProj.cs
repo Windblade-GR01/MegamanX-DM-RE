@@ -5,7 +5,7 @@ public class VoltCUpBeamProj : Projectile
 	public VoltCUpBeamProj(Weapon weapon, Point pos, int xDir, int type, Player player, ushort netProjId, bool rpc = false)
 		: base(weapon, pos, xDir, 0f, 4f, player, "voltc_proj_thunder_small", 26, 0.5f, netProjId, player.ownedByLocalPlayer)
 	{
-		projId = 353;
+		projId = 354;
 		destroyOnHit = false;
 		shouldShieldBlock = false;
 		if (type == 0)
@@ -17,7 +17,7 @@ public class VoltCUpBeamProj : Projectile
 		{
 			vel = new Point(0f, 450f);
 			maxTime = 0.25f;
-			projId = 354;
+			projId = 355;
 		}
 		if (rpc)
 		{

@@ -90,7 +90,7 @@ public class VileCannon : Weapon
 		if ((isLongshotGizmo && !(character.charState is CannonAttack)) || character.charState is Idle || character.charState is Run || character.charState is Dash)
 		{
 			character.setVileShootTime(this);
-			character.changeState(new CannonAttack(), forceChange: true);
+			character.changeState(new CannonAttack(isLongshotGizmo, character.grounded), forceChange: true);
 		}
 		else
 		{
@@ -106,6 +106,14 @@ public class VileCannon : Weapon
 				}
 				character.changeSpriteFromName("ladder_shoot2", resetFrame: true);
 				character.vileLadderShootCooldown = 0.35f;
+			}
+			if (character.charState is Jump || character.charState is Fall || character.charState is WallKick || character.charState is VileHover || character.charState is AirDash)
+			{
+				if (character.charState is AirDash)
+				{
+					character.changeState(new Fall(), forceChange: true);
+				}
+				character.changeSpriteFromName("cannon_air", resetFrame: true);
 			}
 			character.setVileShootTime(this);
 			CannonAttack.shootLogic(character);

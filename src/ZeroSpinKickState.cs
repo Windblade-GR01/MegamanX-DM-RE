@@ -20,6 +20,7 @@ public class ZeroSpinKickState : CharState
 	public override void onExit(CharState newState)
 	{
 		base.onExit(newState);
+		character.dashAttackCooldown = 0.5f;
 	}
 
 	public override void update()

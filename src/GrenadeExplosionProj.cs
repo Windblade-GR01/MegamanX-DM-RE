@@ -14,14 +14,14 @@ public class GrenadeExplosionProj : Projectile
 	public List<int> rands;
 
 	public GrenadeExplosionProj(Weapon weapon, Point pos, int xDir, Player player, int type, IDamagable directHit, int directHitXDir, ushort netProjId)
-		: base(weapon, pos, xDir, 0f, 3f, player, (type == 1) ? "axl_grenade_explosion_hyper" : "axl_grenade_explosion2", 0, 0.25f, netProjId, player.ownedByLocalPlayer)
+		: base(weapon, pos, xDir, 0f, 2f, player, (type == 1) ? "axl_grenade_explosion_hyper" : "axl_grenade_explosion2", 0, 0.25f, netProjId, player.ownedByLocalPlayer)
 	{
 		base.xDir = xDir;
 		this.directHit = directHit;
 		this.directHitXDir = directHitXDir;
 		this.type = type;
 		destroyOnHit = false;
-		projId = 203;
+		projId = 204;
 		playSound("grenadeExplode");
 		shouldShieldBlock = false;
 		rands = new List<int>();

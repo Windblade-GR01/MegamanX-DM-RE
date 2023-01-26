@@ -24,15 +24,14 @@ public class MissileAttack : CharState
 		if (!character.sprite.getCurrentFrame().POIs.IsNullOrEmpty())
 		{
 			Point shootVel = character.getVileShootVel(isStunShot);
-			Point poi = character.sprite.getCurrentFrame().POIs[0];
-			poi.x *= character.xDir;
+			Point shootPos = character.setCannonAim(shootVel);
 			if (isStunShot)
 			{
-				new StunShotProj(player.vileMissileWeapon, character.pos.add(poi), character.getShootXDir(), 0, character.player, character.player.getNextActorNetId(), shootVel, rpc: true);
+				new StunShotProj(player.vileMissileWeapon, shootPos, character.getShootXDir(), 0, character.player, character.player.getNextActorNetId(), shootVel, rpc: true);
 				return;
 			}
 			character.playSound("vileMissile", forcePlay: false, sendRpc: true);
-			new VileMissileProj(player.vileMissileWeapon, character.pos.add(poi), character.getShootXDir(), 0, character.player, character.player.getNextActorNetId(), shootVel, rpc: true);
+			new VileMissileProj(player.vileMissileWeapon, shootPos, character.getShootXDir(), 0, character.player, character.player.getNextActorNetId(), shootVel, rpc: true);
 		}
 	}
 

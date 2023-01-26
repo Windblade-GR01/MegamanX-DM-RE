@@ -8,11 +8,11 @@ public class VoltTornadoProj : Projectile
 		: base(weapon, pos, xDir, 0f, 1f, player, "volt_tornado_proj", 1, 0.25f, netProjId, player.ownedByLocalPlayer)
 	{
 		fadeSprite = "volt_tornado_fade";
-		projId = 222;
+		projId = 223;
 		Character character = player.character;
 		if (character != null && character.isWhiteAxl())
 		{
-			projId = 223;
+			projId = 224;
 		}
 		shouldShieldBlock = false;
 		shouldVortexSuck = false;

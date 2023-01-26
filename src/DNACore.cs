@@ -49,6 +49,10 @@ public class DNACore : AxlWeapon
 			if (charNum == 1)
 			{
 				rakuhouhaAmmo = character.player.zeroGigaAttackWeapon.ammo;
+				if (character.isNightmareZeroBS.getValue())
+				{
+					rakuhouhaAmmo = character.player.zeroDarkHoldWeapon.ammo;
+				}
 			}
 			if (charNum == 2)
 			{
@@ -85,6 +89,10 @@ public class DNACore : AxlWeapon
 			else if (character.isAwakenedZeroBS.getValue())
 			{
 				hyperMode = DNACoreHyperMode.AwakenedZero;
+			}
+			else if (character.isNightmareZeroBS.getValue())
+			{
+				hyperMode = DNACoreHyperMode.NightmareZero;
 			}
 		}
 		rateOfFire = 1f;

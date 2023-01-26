@@ -58,10 +58,7 @@ public class KaiserSigmaVirusState : CharState
 			}
 			return;
 		}
-		if (base.player.input.isPressed("dash", base.player))
-		{
-			lerpBack(kaiserShell.pos, isRelocating: false);
-		}
+		base.player.input.isPressed("dash", base.player);
 		if (isLerpingBack)
 		{
 			if (viralSigmaHeadReturn == null)
@@ -74,10 +71,8 @@ public class KaiserSigmaVirusState : CharState
 				character.changePos(kaiserSigmaDestPos);
 				character.changeSpriteFromName("kaiser_idle", resetFrame: true);
 			}
-			if (isRelocating && !kaiserShell.fadeOut)
+			if (isRelocating && relocatedKaiserShell == null)
 			{
-				kaiserShell.setFadeOut(0.25f);
-				RPC.actorToggle.sendRpc(kaiserShell.netId, RPCActorToggleType.KaiserShellFadeOut);
 				relocatedKaiserShell = new Anim(kaiserSigmaDestPos, "sigma3_kaiser_empty", character.xDir, base.player.getNextActorNetId(), destroyOnEnd: false, sendRpc: true, ownedByLocalPlayer: true, null, null, null, fadeIn: true);
 			}
 			Point lerpDestPos = kaiserSigmaDestPos.addxy(12 * character.xDir, -94f);
@@ -116,7 +111,7 @@ public class KaiserSigmaVirusState : CharState
 	public override void onEnter(CharState oldState)
 	{
 		base.onEnter(oldState);
-		kaiserShell = new Anim(character.pos, "sigma3_kaiser_empty", character.xDir, base.player.getNextActorNetId(), destroyOnEnd: false, sendRpc: true)
+		kaiserShell = new Anim(character.pos, "sigma3_kaiser_empty_fadeout", character.xDir, base.player.getNextActorNetId(), destroyOnEnd: false, sendRpc: true)
 		{
 			zIndex = character.zIndex - 10
 		};

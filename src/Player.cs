@@ -18,6 +18,8 @@ public class Player
 
 	public int? awakenedScrapEnd;
 
+	public float fgMoveAmmo = 32f;
+
 	public Character preTransformedAxl;
 
 	public List<Weapon> savedDNACoreWeapons = new List<Weapon>();
@@ -302,7 +304,9 @@ public class Player
 
 	public Weapon nonOwnerWeapon;
 
-	public int weaponSlot;
+	public int prevWeaponSlot;
+
+	private int _weaponSlot;
 
 	public bool isShootingSpecialBuster;
 
@@ -690,6 +694,22 @@ public class Player
 		set
 		{
 			setArmorNum(3, value);
+		}
+	}
+
+	public int weaponSlot
+	{
+		get
+		{
+			return _weaponSlot;
+		}
+		set
+		{
+			if (_weaponSlot != value)
+			{
+				prevWeaponSlot = _weaponSlot;
+				_weaponSlot = value;
+			}
 		}
 	}
 
@@ -1611,7 +1631,7 @@ public class Player
 	{
 		if (Global.isOnFrameCycle(60) && character != null)
 		{
-			character.damageHistory.Add(new DamageEvent(possesser, 136, 287, envKillOnly: true, Global.time));
+			character.damageHistory.Add(new DamageEvent(possesser, 136, 288, envKillOnly: true, Global.time));
 		}
 		float myMashValue = mashValue();
 		possessedTime -= myMashValue;
@@ -1754,6 +1774,7 @@ public class Player
 		weapons.Add(new UndisguiseWeapon());
 		weaponSlot = 0;
 		zeroGigaAttackWeapon.ammo = dnaCore.rakuhouhaAmmo;
+		zeroDarkHoldWeapon.ammo = dnaCore.rakuhouhaAmmo;
 		sigmaAmmo = dnaCore.rakuhouhaAmmo;
 		bool isVileMK2 = charNum == 2 && dnaCore.hyperMode == DNACoreHyperMode.VileMK2;
 		bool isVileMK3 = charNum == 2 && dnaCore.hyperMode == DNACoreHyperMode.VileMK5;
@@ -1795,6 +1816,10 @@ public class Player
 		else if (charNum == 1 && dnaCore.hyperMode == DNACoreHyperMode.AwakenedZero)
 		{
 			character.awakenedZeroTime = Global.spf;
+		}
+		else if (charNum == 1 && dnaCore.hyperMode == DNACoreHyperMode.NightmareZero)
+		{
+			character.isNightmareZero = true;
 		}
 	}
 
@@ -3296,13 +3321,9 @@ public class Player
 
 	public bool shouldBlockMechSlotScroll()
 	{
-		if (!Global.simultaneousMK5)
+		if (character != null && character.vileStartRideArmor != null && character.isVileMK5)
 		{
-			Character obj = character;
-			if (obj != null && obj.isVileMK5)
-			{
-				return false;
-			}
+			return false;
 		}
 		return Options.main.blockMechSlotScroll;
 	}
@@ -3431,10 +3452,18 @@ public class Player
 			else if (input.isPressed(Keyboard.Key.Num1, canControl) && weapons.Count >= 1)
 			{
 				changeWeaponSlot(0);
+				if (isVile && weapon is MechMenuWeapon mmw4 && shouldBlockMechSlotScroll())
+				{
+					character.onMechSlotSelect(mmw4);
+				}
 			}
 			else if (input.isPressed(Keyboard.Key.Num2, canControl) && weapons.Count >= 2)
 			{
 				changeWeaponSlot(1);
+				if (isVile && weapon is MechMenuWeapon mmw3 && shouldBlockMechSlotScroll())
+				{
+					character.onMechSlotSelect(mmw3);
+				}
 			}
 			else if (input.isPressed(Keyboard.Key.Num3, canControl) && weapons.Count >= 3)
 			{
@@ -3575,7 +3604,15 @@ public class Player
 		{
 			if (ws < 0)
 			{
-				ws = ((!Options.main.blockMechSlotScroll || !isVile || weapons.Count != 3) ? (weapons.Count - 1) : (weapons.Count - 2));
+				ws = weapons.Count - 1;
+				if (shouldBlockMechSlotScroll() && isVile && weapons.ElementAtOrDefault(ws) is MechMenuWeapon)
+				{
+					ws--;
+					if (ws < 0)
+					{
+						ws = 0;
+					}
+				}
 			}
 			if ((!(weapons.ElementAtOrDefault(ws) is GigaCrush) || !Options.main.gigaCrushSpecial) && (!(weapons.ElementAtOrDefault(ws) is NovaStrike) || !Options.main.novaStrikeSpecial))
 			{
@@ -3592,7 +3629,7 @@ public class Player
 		while (true)
 		{
 			int max = weapons.Count;
-			if (Options.main.blockMechSlotScroll && isVile && weapons.Count == 3)
+			if (shouldBlockMechSlotScroll() && isVile && weapons.ElementAtOrDefault(max - 1) is MechMenuWeapon)
 			{
 				max--;
 			}

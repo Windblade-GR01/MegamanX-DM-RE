@@ -4,7 +4,7 @@ public class LaunchOMissileWeapon : Weapon
 {
 	public LaunchOMissileWeapon()
 	{
-		index = 156;
+		index = 157;
 		killFeedIndex = 96;
 	}
 }

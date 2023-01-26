@@ -308,7 +308,7 @@ public class RideArmor : Actor, IDamagable
 		{
 			destroyMusicSource();
 		}
-		if (!ownedByLocalPlayer || !ownedByMK5 || rideArmorState is RADeactive)
+		if (!ownedByLocalPlayer || !ownedByMK5)
 		{
 			return;
 		}
@@ -319,6 +319,10 @@ public class RideArmor : Actor, IDamagable
 			{
 				mk5Rider = chr;
 				chr.mk5RideArmorPlatform = this;
+				if (rideArmorState is RADeactive)
+				{
+					changeState(new RAIdle("ridearmor_activating"), forceChange: true);
+				}
 				break;
 			}
 		}

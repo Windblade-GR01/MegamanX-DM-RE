@@ -6,7 +6,7 @@ public class UndisguiseWeapon : AxlWeapon
 		: base(0)
 	{
 		ammo = 0f;
-		index = 128;
+		index = 129;
 		weaponSlotIndex = 50;
 		sprite = "axl_arm_pistol";
 	}

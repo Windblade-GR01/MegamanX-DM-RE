@@ -7,11 +7,11 @@ public class DrDopplerBallProj : Projectile
 	{
 		if (type == 0)
 		{
-			projId = 379;
+			projId = 380;
 		}
 		else
 		{
-			projId = 380;
+			projId = 381;
 			damager.damage = 0f;
 			destroyOnHit = false;
 		}

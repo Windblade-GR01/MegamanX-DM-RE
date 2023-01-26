@@ -575,6 +575,17 @@ public class Server
 		{
 			shouldSpec = true;
 		}
+		if (players.Count >= maxPlayers + 2)
+		{
+			if (players.Count((ServerPlayer p) => p.isBot) <= 0)
+			{
+				im.SenderConnection.Disconnect("Could not join, over 12 players.");
+				return;
+			}
+			ServerPlayer firstBot2 = players.First((ServerPlayer p) => p.isBot);
+			players.RemoveAll((ServerPlayer p) => p.id == firstBot2.id);
+			periodicPing(s_server);
+		}
 		if (players.Count((ServerPlayer p) => !p.isSpectator) >= maxPlayers)
 		{
 			if (players.Count((ServerPlayer p) => p.isBot) > 0)

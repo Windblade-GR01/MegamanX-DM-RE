@@ -47,12 +47,12 @@ public class RPCAxlShoot : RPC
 		}
 		switch (projId)
 		{
-		case 193:
 		case 194:
 		case 195:
 		case 196:
 		case 197:
 		case 198:
+		case 199:
 		{
 			Point pos = new Point(x, y);
 			new Anim(pos, "axl_pistol_flash", 1, null, destroyOnEnd: true)
@@ -62,29 +62,29 @@ public class RPCAxlShoot : RPC
 			};
 			switch (projId)
 			{
-			case 193:
+			case 194:
 				new AxlBulletProj(new AxlBullet((AxlBulletWeaponType)axlBulletWeaponType), pos, player, Point.createFromAngle(angle), netId);
 				player.character.playSound("axlBullet");
 				break;
-			case 194:
+			case 195:
 				player.character.playSound("mettaurCrash");
 				break;
-			case 195:
+			case 196:
 				player.character.playSound("beastKiller");
 				break;
-			case 196:
+			case 197:
 				player.character.playSound("machineBullets");
 				break;
-			case 197:
+			case 198:
 				player.character.playSound("revolverBarrel");
 				break;
-			case 198:
+			case 199:
 				player.character.playSound("ancientGun3");
 				break;
 			}
 			break;
 		}
-		case 199:
+		case 200:
 		{
 			Point pos6 = new Point(x, y);
 			new CopyShotProj(new AxlBullet(), pos6, 0, player, Point.createFromAngle(angle), netId);
@@ -96,7 +96,7 @@ public class RPCAxlShoot : RPC
 			player.character.playSound("axlBulletCharged");
 			break;
 		}
-		case 202:
+		case 203:
 		{
 			Point pos7 = new Point(x, y);
 			new GrenadeProj(new GLauncher(0), pos7, xDir, player, Point.createFromAngle(angle), null, default(Point), 0, netId);
@@ -108,7 +108,7 @@ public class RPCAxlShoot : RPC
 			player.character.playSound("grenadeShoot");
 			break;
 		}
-		case 204:
+		case 205:
 		{
 			Point pos8 = new Point(x, y);
 			new GrenadeProjCharged(new GLauncher(0), pos8, xDir, player, Point.createFromAngle(angle), null, netId);
@@ -120,18 +120,18 @@ public class RPCAxlShoot : RPC
 			player.character.playSound("rocketShoot");
 			break;
 		}
-		case 206:
 		case 207:
+		case 208:
 		{
 			Point pos2 = new Point(x, y);
 			Point velDir = Point.createFromAngle(angle);
 			switch (projId)
 			{
-			case 206:
+			case 207:
 				new RayGunProj(new RayGun(0), pos2, xDir, player, velDir, netId);
 				player.character.playSound("raygun");
 				break;
-			case 207:
+			case 208:
 				if (!(Global.level.getActorByNetId(netId) is RayGunAltProj))
 				{
 					new RayGunAltProj(new RayGun(0), pos2, pos2, xDir, player, netId);
@@ -146,12 +146,12 @@ public class RPCAxlShoot : RPC
 			anim.frameSpeed = 1f;
 			break;
 		}
-		case 212:
 		case 213:
+		case 214:
 		{
 			Point pos3 = new Point(x, y);
 			SpiralMagnumProj bullet = new SpiralMagnumProj(new SpiralMagnum(0), pos3, 0f, 0, player, Point.createFromAngle(angle), null, null, netId);
-			if (projId == 213)
+			if (projId == 214)
 			{
 				new AssassinBulletTrailAnim(pos3, bullet);
 			}
@@ -163,8 +163,8 @@ public class RPCAxlShoot : RPC
 			player.character.playSound("spiralMagnum");
 			break;
 		}
-		case 224:
-		case 226:
+		case 225:
+		case 227:
 		{
 			Point pos4 = new Point(x, y);
 			new IceGattlingProj(new IceGattling(0), pos4, xDir, player, Point.createFromAngle(angle), netId);
@@ -176,8 +176,8 @@ public class RPCAxlShoot : RPC
 			player.character.playSound("iceGattling");
 			break;
 		}
-		case 200:
 		case 201:
+		case 202:
 		{
 			Point pos5 = new Point(x, y);
 			AssassinBulletProj bullet2 = new AssassinBulletProj(new AssassinBullet(), pos5, default(Point), xDir, player, null, null, netId);

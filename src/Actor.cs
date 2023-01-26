@@ -307,7 +307,7 @@ public class Actor : GameObject
 		}
 	}
 
-	public Frame currentFrame => sprite.getCurrentFrame();
+	public Frame currentFrame => sprite?.getCurrentFrame();
 
 	public float framePercent
 	{
@@ -645,6 +645,22 @@ public class Actor : GameObject
 		}
 	}
 
+	public void addGravity(ref float yVar)
+	{
+		float maxVelY = 1000f;
+		float gravity = 800f;
+		if (isUnderwater())
+		{
+			maxVelY = 200f;
+			gravity *= 0.5f;
+		}
+		yVar += Global.spf * gravity;
+		if (yVar > maxVelY)
+		{
+			yVar = maxVelY;
+		}
+	}
+
 	public virtual void update()
 	{
 		if (immuneToKnockback)
@@ -862,11 +878,18 @@ public class Actor : GameObject
 				bool tooLowOnPlatform = false;
 				if (hitActor != null && hitActor.isPlatform)
 				{
-					isPlatform = true;
-					if (pos.y > hitActor.getTopY() + 10f)
+					if (!(hitActor is WolfSigmaHand) || chr == null || chr.grounded || !chr.player.input.isHeld("down", chr.player))
 					{
-						tooLowOnPlatform = true;
-						isPlatform = false;
+						isPlatform = true;
+						if (pos.y > hitActor.getTopY() + 10f)
+						{
+							tooLowOnPlatform = true;
+							isPlatform = false;
+						}
+					}
+					else
+					{
+						collideData = null;
 					}
 				}
 				if (tooLowOnPlatform)
@@ -2383,13 +2406,13 @@ public class Actor : GameObject
 				charMask.Add(item: false);
 			}
 			charMask[0] = character.player.isX;
-			charMask[1] = character.vaccineTime > 0f;
+			charMask[1] = character.player.isVile;
 			charMask[2] = character.player.isAxl;
 			charMask[3] = character.acidTime > 0f;
 			charMask[4] = character.burnTime > 0f;
 			charMask[5] = character.chargeTime > 0f;
 			charMask[6] = character.igFreezeProgress > 0f;
-			charMask[7] = character.oilTime > 0f || character.infectedTime > 0f;
+			charMask[7] = character.oilTime > 0f || character.infectedTime > 0f || character.vaccineTime > 0f;
 			byte charMaskByte = Convert.ToByte(string.Join("", charMask.Select((bool b) => b ? 1 : 0)), 2);
 			int weaponIndex = character.player.weapon.index;
 			if (weaponIndex == 28)
@@ -2438,7 +2461,7 @@ public class Actor : GameObject
 			}
 			if (charMask[1])
 			{
-				args.Add((byte)(int)(character.vaccineTime * 20f));
+				args.Add((byte)character.cannonAimNum);
 			}
 			if (charMask[2])
 			{
@@ -2468,6 +2491,7 @@ public class Actor : GameObject
 			{
 				args.Add((byte)(int)(character.oilTime * 20f));
 				args.Add((byte)(int)(character.infectedTime * 20f));
+				args.Add((byte)(int)(character.vaccineTime * 20f));
 			}
 			byte[] raNetIdBytes = BitConverter.GetBytes((character.rideArmor?.netId).GetValueOrDefault());
 			args.AddRange(raNetIdBytes);
@@ -2592,6 +2616,11 @@ public class Actor : GameObject
 		{
 			byte[] targetNetId = BitConverter.GetBytes((beeProj.latchTarget?.netId).GetValueOrDefault());
 			args.AddRange(targetNetId);
+		}
+		else if (this is HexaInvoluteProj hiProj)
+		{
+			byte[] hiAng = BitConverter.GetBytes(hiProj.ang);
+			args.AddRange(hiAng);
 		}
 		Global.serverClient?.rpc(RPC.updateActor, args.ToArray());
 		lastPos = pos;

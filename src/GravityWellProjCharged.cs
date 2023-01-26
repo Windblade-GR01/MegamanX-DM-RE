@@ -63,8 +63,8 @@ public class GravityWellProjCharged : Projectile, IDamagable
 			Character chr = item.gameObject as Character;
 			RideArmor ra = item.gameObject as RideArmor;
 			RideChaser rc = item.gameObject as RideChaser;
-			_ = item.gameObject;
-			if (actor == null || !actor.ownedByLocalPlayer || (chr != null && chr.player.alliance == damager.owner.alliance) || (chr != null && chr.isCCImmuneHyperMode()) || (ra != null && ra.character == null) || (ra != null && ra.player != null && ra.player.alliance == damager.owner.alliance) || (rc != null && rc.character == null) || (rc != null && rc.player != null && rc.player.alliance == damager.owner.alliance) || !actor.gravityWellable)
+			Maverick maverick = item.gameObject as Maverick;
+			if (actor == null || !actor.ownedByLocalPlayer || (chr != null && chr.player.alliance == damager.owner.alliance) || (chr != null && chr.isCCImmuneHyperMode()) || (ra != null && ra.character == null) || (ra != null && ra.player != null && ra.player.alliance == damager.owner.alliance) || (rc != null && rc.character == null) || (rc != null && rc.player != null && rc.player.alliance == damager.owner.alliance) || (maverick != null && maverick.player.alliance == damager.owner.alliance) || !actor.gravityWellable)
 			{
 				continue;
 			}

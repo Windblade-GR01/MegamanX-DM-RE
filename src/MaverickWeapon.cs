@@ -207,9 +207,10 @@ public class MaverickWeapon : Weapon
 		{
 			maverick = new BlastHornet(player, pos, destPos, xDir, player.getNextActorNetId(), ownedByLocalPlayer: true, sendRpc: true);
 		}
-		else if (this is DrDopplerWeapon)
+		else if (this is DrDopplerWeapon ddw)
 		{
 			maverick = new DrDoppler(player, pos, destPos, xDir, player.getNextActorNetId(), ownedByLocalPlayer: true, sendRpc: true);
+			(maverick as DrDoppler).ballType = ddw.ballType;
 		}
 		if (maverick != null)
 		{

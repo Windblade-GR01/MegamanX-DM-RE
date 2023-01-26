@@ -9,7 +9,8 @@ public class FStagFireballProj : Projectile
 	public FStagFireballProj(Weapon weapon, Point pos, int xDir, Player player, ushort netProjId, bool rpc = false)
 		: base(weapon, pos, xDir, 0f, 2f, player, "fstag_fireball_proj", 0, 0.01f, netProjId, player.ownedByLocalPlayer)
 	{
-		projId = 310;
+		projId = 311;
+		maxTime = 0.75f;
 		if (rpc)
 		{
 			rpcCreate(pos, player, netProjId, xDir);

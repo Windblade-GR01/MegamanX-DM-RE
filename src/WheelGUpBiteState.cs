@@ -65,7 +65,7 @@ public class WheelGUpBiteState : MaverickState
 			victim = grabbed;
 			if (maverick.ownedByLocalPlayer)
 			{
-				(maverick as WheelGator).upBiteWeapon.applyDamage(victim, weakness: false, maverick, 300);
+				(maverick as WheelGator).upBiteWeapon.applyDamage(victim, weakness: false, maverick, 301);
 				maverick.playSound("wheelgBite", forcePlay: false, sendRpc: true);
 			}
 			return true;

@@ -1135,6 +1135,15 @@ public class Input
 		return true;
 	}
 
+	public bool isLeftOrRightHeld(Player player)
+	{
+		if (!isHeld("left", player))
+		{
+			return isHeld("right", player);
+		}
+		return true;
+	}
+
 	public Point getInputDir(Player player)
 	{
 		Point dir = default(Point);

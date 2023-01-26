@@ -15,7 +15,7 @@ public class GBeetleBallProj : Projectile
 	public GBeetleBallProj(Weapon weapon, Point pos, int xDir, bool isSecond, Player player, ushort netProjId, bool sendRpc = false)
 		: base(weapon, pos, xDir, 200f, 2f, player, "gbeetle_proj1", 0, 0.5f, netProjId, player.ownedByLocalPlayer)
 	{
-		projId = 370;
+		projId = 371;
 		maxTime = 3f;
 		destroyOnHit = false;
 		this.isSecond = isSecond;
@@ -67,25 +67,30 @@ public class GBeetleBallProj : Projectile
 	public override void onHitWall(CollideData other)
 	{
 		base.onHitWall(other);
-		if (!ownedByLocalPlayer || hitWallCooldown > 0f)
+		if (!ownedByLocalPlayer || hitWallCooldown > 0f || other.myCollider.isTrigger)
 		{
 			return;
 		}
 		bool didHit = false;
-		if (!firstHit && !isSecond)
+		if (!firstHit)
 		{
 			firstHit = true;
-			vel.x *= -1f;
-			vel.y = 0f - speed;
 			didHit = true;
-		}
-		else if (other.isSideWallHit())
-		{
 			if (!isSecond)
 			{
 				vel.x *= -1f;
-				didHit = true;
+				vel.y = -200f;
 			}
+			else
+			{
+				vel.x = (float)xDir * 200f;
+				vel.y = 200f;
+			}
+		}
+		else if (other.isSideWallHit())
+		{
+			vel.x *= -1f;
+			didHit = true;
 		}
 		else if (other.isCeilingHit() || other.isGroundHit())
 		{
@@ -96,7 +101,6 @@ public class GBeetleBallProj : Projectile
 		{
 			playSound("gbeetleProjBounce", forcePlay: false, sendRpc: true);
 			increaseSize();
-			hitWallCooldown = 0.1f;
 		}
 	}
 }

@@ -5,7 +5,7 @@ public class KaiserMineWeapon : Weapon
 	public KaiserMineWeapon()
 	{
 		weaponSlotIndex = 115;
-		index = 207;
+		index = 208;
 		killFeedIndex = 165;
 	}
 }

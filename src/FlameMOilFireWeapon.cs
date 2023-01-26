@@ -4,7 +4,7 @@ public class FlameMOilFireWeapon : Weapon
 {
 	public FlameMOilFireWeapon()
 	{
-		index = 174;
+		index = 175;
 		killFeedIndex = 100;
 	}
 }

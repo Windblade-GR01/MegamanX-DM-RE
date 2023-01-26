@@ -108,35 +108,35 @@ public class GenericMeleeProj : Projectile
 		{
 			charGrabCode(CommandGrabScenario.MK2Grab, grabberChar, damagable, new VileMK2GrabState(grabbedChar), new VileMK2Grabbed(grabberChar));
 		}
-		else if (projId == 254 && owningActor is LaunchOctopus lo)
+		else if (projId == 255 && owningActor is LaunchOctopus lo)
 		{
 			maverickGrabCode(CommandGrabScenario.WhirlpoolGrab, lo, damagable, new WhirlpoolGrabbed(lo));
 		}
-		else if (projId == 311 && owningActor is FlameStag fs)
+		else if (projId == 312 && owningActor is FlameStag fs)
 		{
 			maverickGrabCode(CommandGrabScenario.FStagGrab, fs, damagable, new FStagGrabbed(fs));
 		}
-		else if (projId == 299 && owningActor is WheelGator wg)
+		else if (projId == 300 && owningActor is WheelGator wg)
 		{
 			maverickGrabCode(CommandGrabScenario.WheelGGrab, wg, damagable, new WheelGGrabbed(wg));
 		}
-		else if (projId == 323 && owningActor is MagnaCentipede ms)
+		else if (projId == 324 && owningActor is MagnaCentipede ms)
 		{
 			maverickGrabCode(CommandGrabScenario.MagnaCGrab, ms, damagable, new MagnaCDrainGrabbed(ms));
 		}
-		else if (projId == 256 && owningActor is BoomerKuwanger bk)
+		else if (projId == 257 && owningActor is BoomerKuwanger bk)
 		{
 			maverickGrabCode(CommandGrabScenario.DeadLiftGrab, bk, damagable, new DeadLiftGrabbed(bk));
 		}
-		else if (projId == 372 && owningActor is GravityBeetle gb)
+		else if (projId == 373 && owningActor is GravityBeetle gb)
 		{
 			maverickGrabCode(CommandGrabScenario.BeetleLiftGrab, gb, damagable, new BeetleGrabbedState(gb));
 		}
-		else if (projId == 361 && owningActor is CrushCrawfish cc)
+		else if (projId == 362 && owningActor is CrushCrawfish cc)
 		{
 			maverickGrabCode(CommandGrabScenario.CrushCGrab, cc, damagable, new CrushCGrabbed(cc));
 		}
-		else if (projId == 338 && owningActor is BlizzardBuffalo bb)
+		else if (projId == 339 && owningActor is BlizzardBuffalo bb)
 		{
 			maverickGrabCode(CommandGrabScenario.BBuffaloGrab, bb, damagable, new BBuffaloDragged(bb));
 		}

@@ -37,7 +37,7 @@ public class Dash : CharState
 		}
 		character.isDashing = true;
 		character.globalCollider = character.getDashingCollider();
-		new Anim(character.pos.addxy(-initialDashDir * 10, 0f), "dash_sparks", initialDashDir, base.player.getNextActorNetId(), destroyOnEnd: true, sendRpc: true);
+		new Anim(character.getDashSparkEffectPos(initialDashDir), "dash_sparks", initialDashDir, base.player.getNextActorNetId(), destroyOnEnd: true, sendRpc: true);
 	}
 
 	public override void onExit(CharState newState)
@@ -100,7 +100,7 @@ public class Dash : CharState
 		if ((double)stateTime > 0.1)
 		{
 			stateTime = 0f;
-			new Anim(character.pos.addxy(initialDashDir * -16, -4f), "dust", initialDashDir, base.player.getNextActorNetId(), destroyOnEnd: true, sendRpc: true);
+			new Anim(character.getDashDustEffectPos(initialDashDir), "dust", initialDashDir, base.player.getNextActorNetId(), destroyOnEnd: true, sendRpc: true);
 		}
 	}
 }

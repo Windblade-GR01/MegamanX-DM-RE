@@ -7,7 +7,7 @@ public class MagnaCMagnetPullProj : Projectile
 	public MagnaCMagnetPullProj(Weapon weapon, Point pos, int xDir, Player player, ushort netProjId, bool rpc = false)
 		: base(weapon, pos, xDir, 0f, 0f, player, "empty", 0, 0.01f, netProjId, player.ownedByLocalPlayer)
 	{
-		projId = 322;
+		projId = 323;
 		setIndestructableProperties();
 		if (rpc)
 		{

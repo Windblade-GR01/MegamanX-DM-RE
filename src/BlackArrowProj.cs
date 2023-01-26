@@ -19,7 +19,7 @@ public class BlackArrowProj : Projectile
 		vel.x = bulletDir.x * speed;
 		vel.y = bulletDir.y * speed;
 		this.type = type;
-		projId = 210;
+		projId = 211;
 		useGravity = true;
 		updateAngle();
 		if (rpc)
