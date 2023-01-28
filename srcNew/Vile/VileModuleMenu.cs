@@ -204,13 +204,16 @@ public class VileModuleMenu : IMainMenu {
 		targetSlot = pos;
 		girdMenu.currentMenu = 1;
 		girdMenu.cursorPos = (0, 0);
+		Global.playSound("menu2");
 	}
 	public void eraseMain(int pos) {
 		moduleMain[pos] = -1;
+		Global.playSound("menu2");
 	}
 	public void backSub(int pos) {
 		girdMenu.currentMenu = 0;
 		girdMenu.cursorPos = (targetSlot, 0);
+		Global.playSound("menu2");
 	}
 	public void selectSub1(int pos) {
 		moduleSubSelect(armorModuleSub, pos);
@@ -241,6 +244,7 @@ public class VileModuleMenu : IMainMenu {
 		moduleMain[targetSlot] = data[pos];
 		girdMenu.currentMenu = 0;
 		girdMenu.cursorPos = (targetSlot, 0);
+		Global.playSound("menu2");
 	}
 
 	public void updateBg() {
