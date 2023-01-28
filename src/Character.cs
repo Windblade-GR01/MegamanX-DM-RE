@@ -8915,10 +8915,7 @@ public partial class Character : Actor, IDamagable
 				charState.isGrabbing = true;
 				changeSpriteFromName("unpo_grab_dash", resetFrame: true);
 			}
-			else if (
-				player.input.isPressed("weaponleft", player)
-				&& player.weapons.Any((Weapon w) => w is NovaStrike)
-			) {
+			else if (player.input.isPressed("weaponleft", player) && player.weapons.Any((Weapon w) => w is NovaStrike)) {
 				int oldSlot = player.weaponSlot;
 				int novaStrikeSlot = player.weapons.FindIndex((Weapon w) => w is NovaStrike);
 				player.changeWeaponSlot(novaStrikeSlot);

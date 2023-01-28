@@ -22,7 +22,7 @@ public class VileMissileProj : Projectile
 		this.type = type;
 		if (weapon.type == 1)
 		{
-			damager.damage = 3f;
+			damager.damage = 2f;
 			base.vel.x = xDir * 350;
 			maxTime = 0.35f;
 		}

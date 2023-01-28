@@ -37,9 +37,9 @@ public class VileMissile : Weapon
 			displayName = "Humerus Crush";
 			projSprite = "missile_hc_proj";
 			vileAmmo = 8f;
-			description = new string[2] { "This missile shoots straight", "and deals decent damage." };
+			description = new string[2] { "This missile shoots straight", "but deals low damage." };
 			killFeedIndex = 74;
-			vileWeight = 2;
+			vileWeight = 1;
 			break;
 		case VileMissileType.PopcornDemon:
 			rateOfFire = 0.75f;
