@@ -10346,7 +10346,7 @@ public partial class Character : Actor, IDamagable
 		}
 		else if (sprite.name == "zero_attack_air2")
 		{
-			proj = new GenericMeleeProj(player.zSaberWeapon, centerPoint, ProjIds.ZSaberair, player, 1f, 0, 0.125f, null, isShield: false, isDeflectShield: true);
+			proj = new GenericMeleeProj(player.zSaberWeapon, centerPoint, NewProjIds.ZSaberSpin, player, 1f, 0, 1, null, isShield: false, isDeflectShield: true);
 		}
 		else if (sprite.name == "zero_ladder_attack")
 		{
