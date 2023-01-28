@@ -3795,6 +3795,8 @@ public class Player
 		}
 		if (character.isLastStand)
 			return false;
+		if (character.isHyperX)
+			return false;
 		if (character.subTankCooldown > 0)
 			return false;
 		return true;

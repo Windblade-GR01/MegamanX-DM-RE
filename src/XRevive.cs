@@ -28,7 +28,7 @@ public class XRevive : CharState
 			character.playSound("ching", forcePlay: false, sendRpc: true);
 			base.player.health = 1f;
 			character.addHealth(base.player.maxHealth);
-			base.player.weapons.RemoveAll((Weapon w) => !(w is Buster));
+			base.player.weapons.RemoveAll((Weapon w) => (w is not Buster));
 			if (base.player.weapons.Count == 0)
 			{
 				base.player.weapons.Add(new Buster());
@@ -38,6 +38,11 @@ public class XRevive : CharState
 				busterWeapon.setUnpoBuster();
 			}
 			base.player.weaponSlot = 0;
+			if (player.hasUltimateArmor()) {
+				NovaStrike novaWP = new NovaStrike(player);
+				novaWP.ammo = novaWP.maxAmmo;
+				player.weapons.Add(novaWP);
+			}
 			once = true;
 			new Anim(character.pos.addxy(0f, -33f), "up_flash", character.xDir, base.player.getNextActorNetId(), destroyOnEnd: true, sendRpc: true).grow = true;
 		}

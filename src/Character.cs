@@ -1816,7 +1816,7 @@ public partial class Character : Actor, IDamagable
 		if (player.isVile && isVileMK5 && !player.isPilotVile()) {
 			runSpeed = 110f;
 		}
-		if (player.isVile && player.speedDevil && !player.isPilotVile() && !isLastStand) {
+		if (player.isVile && player.speedDevil && !isLastStand) {
 			runSpeed += 10f;
 		}
 		if (player.isZero) {
@@ -4823,7 +4823,6 @@ public partial class Character : Actor, IDamagable
 			factor = 2f;
 		}
 		if (player.isVile) {
-			factor = 1.25f;
 			if (isLastStand) {
 				factor = 2f;
 			}
@@ -8077,24 +8076,19 @@ public partial class Character : Actor, IDamagable
 			vileAmmoRechargeCooldown = 0;
 			usedAmmoLastFrame = false;
 
-			float lastStandTimer = 5f / player.getMaxHealth(); // 20 seconds
+			float lastStandTimer = 5 / 16; // 20 seconds
 
 			if (sprite.name != "vilemk2_grab")
 				lastStandDamageCooldown += Global.spf;
 			if (lastStandDamageCooldown > lastStandTimer) {
 				lastStandDamageCooldown = -lastStandTimer;
 				releaseSharpnel(0, 1);
-				if(player.isPilotVile()) {
-					applyDamage(null, null, 0.75f, null);
-					if (vileStartRideArmor != null) {
-						releaseRideSharpnel();
-						vileStartRideArmor.applyDamage(null, null, 1, (int)NewProjIds.SelfDmg);
-					}
-				} else {
-					applyDamage(null, null, 0.5f, null);
+				applyDamage(null, null, 0.5f, null);
+				if (vileStartRideArmor != null) {
+					releaseRideSharpnel();
+					vileStartRideArmor.applyDamage(null, null, 1, (int)NewProjIds.SelfDmg);
 				}
 			}
-
 			if (lastStandDamageStacks >= 2 && lastStandStacksCooldown <= 0) {
 				lastStandDamageStacks -= 2;
 				releaseSharpnel(1, 0, false);
@@ -8835,7 +8829,10 @@ public partial class Character : Actor, IDamagable
 					player.weaponSlot = oldSlot3;
 					player.changeWeaponSlot(oldSlot3);
 				}
-				else if (Options.main.novaStrikeSpecial && player.input.isPressed("special1", player) && player.weapons.Any((Weapon w) => w is NovaStrike) && !inputDir.isZero())
+				else if (Options.main.novaStrikeSpecial
+					&& player.input.isPressed("special1", player)
+					&& player.weapons.Any((Weapon w) => w is NovaStrike)
+					&& !inputDir.isZero())
 				{
 					int oldSlot3 = player.weaponSlot;
 					int novaStrikeSlot = player.weapons.FindIndex((Weapon w) => w is NovaStrike);
@@ -8903,6 +8900,19 @@ public partial class Character : Actor, IDamagable
 			{
 				charState.isGrabbing = true;
 				changeSpriteFromName("unpo_grab_dash", resetFrame: true);
+			}
+			else if (Options.main.novaStrikeSpecial
+				&& player.input.isPressed("weaponleft", player)
+				&& player.weapons.Any((Weapon w) => w is NovaStrike)
+			) {
+				int oldSlot = player.weaponSlot;
+				int novaStrikeSlot = player.weapons.FindIndex((Weapon w) => w is NovaStrike);
+				player.changeWeaponSlot(novaStrikeSlot);
+				if (player.weapon.shootTime <= 0f) {
+					shoot(doCharge: false, isRelease: false);
+				}
+				player.weaponSlot = oldSlot;
+				player.changeWeaponSlot(oldSlot);
 			}
 			else if (player.input.isWeaponLeftOrRightPressed(player) && (charState is Idle || charState is Run || charState is Fall || charState is Jump || charState is XUPPunchState || charState is XUPGrabState))
 			{
