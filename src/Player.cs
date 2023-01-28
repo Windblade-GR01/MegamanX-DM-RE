@@ -65,6 +65,7 @@ public class Player
 		// Shaders outside character classs
 		invisibleShader = Helpers.cloneShaderSafe("invisible");
 		speedDevilShader = Helpers.cloneShaderSafe("speedDevilTrail");
+		speedDevilShader?.SetUniform("alpha", 0.5f);
 		gatorEatenShader = Helpers.cloneShaderSafe("wheelgEaten");
 		spnongeChargeShader = Helpers.cloneShaderSafe("wspongeCharge");
 

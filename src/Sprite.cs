@@ -577,7 +577,7 @@ public class Sprite
 			{
 				lastTwoBkTrailDraws.Clear();
 			}
-			if (false && renderEffects.Contains(RenderEffectType.Trail))
+			if (renderEffects.Contains(RenderEffectType.Trail))
 			{
 				for (int j = lastFiveTrailDraws.Count - 1; j >= 0; j--) {
 					Trail trail2 = lastFiveTrailDraws[j];
@@ -605,7 +605,7 @@ public class Sprite
 					time = 0.5f
 				});
 			}
-			if (false && renderEffects.Contains(RenderEffectType.SpeedDevilTrail) && character != null && Global.shaderWrappers.ContainsKey("speedDevilTrail"))
+			if (renderEffects.Contains(RenderEffectType.SpeedDevilTrail) && character != null && Global.shaderWrappers.ContainsKey("speedDevilTrail"))
 			{
 				for (int i = character.lastFiveTrailDraws.Count - 1; i >= 0; i--)
 				{
