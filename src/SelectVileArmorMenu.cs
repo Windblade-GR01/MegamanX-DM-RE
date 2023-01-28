@@ -51,16 +51,16 @@ public class SelectVileArmorMenu : IMainMenu
 			{
 				if (!mainPlayer.frozenCastle && mainPlayer.scrap >= 3)
 				{
-					mainPlayer.frozenCastle = true;
-					Global.playSound("ching");
-					mainPlayer.scrap -= 3;
+					//mainPlayer.frozenCastle = true;
+					//Global.playSound("ching");
+					//mainPlayer.scrap -= 3;
 				}
 			}
 			else if (selectArrowPosY == 1 && !mainPlayer.speedDevil && mainPlayer.scrap >= 3)
 			{
-				mainPlayer.speedDevil = true;
-				Global.playSound("ching");
-				mainPlayer.scrap -= 3;
+				//mainPlayer.speedDevil = true;
+				//Global.playSound("ching");
+				//mainPlayer.scrap -= 3;
 			}
 		}
 		else if (Global.input.isPressedMenu("menuback"))

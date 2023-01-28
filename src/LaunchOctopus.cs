@@ -51,7 +51,7 @@ public class LaunchOctopus : Maverick
 		{
 			if (state is MIdle || state is MRun)
 			{
-				if (shootPressed() && totalMisiles < 9)
+				if (shootPressed())
 				{
 					if (ammo > 0f)
 					{
@@ -65,7 +65,7 @@ public class LaunchOctopus : Maverick
 			}
 			else if (state is MJump || state is MFall)
 			{
-				if (base.input.isPressed("shoot", player) && totalMisiles < 9)
+				if (base.input.isPressed("shoot", player))
 				{
 					if (ammo > 0f)
 					{

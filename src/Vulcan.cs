@@ -58,6 +58,7 @@ public class Vulcan : Weapon
 			vileWeight = 4;
 			break;
 		}
+		vileShootStyle = 1;
 	}
 
 	public override void vileShoot(Character character)
@@ -102,5 +103,33 @@ public class Vulcan : Weapon
 			character.vileLadderShootCooldown = rateOfFire;
 			shootTime = rateOfFire;
 		}
+	}
+
+	public override void rideShoot(Character character, bool isHiding) {
+		if (shootTime > 0) {
+			return;
+		}
+		shootRideVulcan(character, isHiding);
+		character.setVileShootTime(this, 2f);
+
+		if (displayName == "Distance Needler") {
+			return;
+		}
+		for (int i = 0; i < 2; i++) {
+			Global.level.delayedActions.Add(new DelayedAction(
+				delegate{ shootRideVulcan(character, isHiding); },
+				rateOfFire * (float)(i + 1) + Global.spf
+			));
+		}
+		character.setVileShootTime(this, 12f);
+	}
+
+	public void shootRideVulcan(Character character, bool isHiding) {
+		Point shootPos = character.pos.addxy(8 * character.xDir, -4);
+		character.playSound("vulcan", forcePlay: false, sendRpc: true);
+		new VulcanProj(
+			this, shootPos, character.getShootXDir(), character.player,
+			character.player.getNextActorNetId(), rpc: true
+		);
 	}
 }

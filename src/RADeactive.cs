@@ -23,4 +23,9 @@ public class RADeactive : RideArmorState
 		rideArmor.consecutiveJumpTimeout = 0f;
 		rideArmor.consecutiveJump = 0;
 	}
+
+	public override void onExit(RideArmorState newState) {
+		base.onExit(newState);
+		rideArmor.manualDisabled = false;
+	}
 }

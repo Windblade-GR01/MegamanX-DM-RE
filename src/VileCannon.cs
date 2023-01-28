@@ -58,6 +58,7 @@ public class VileCannon : Weapon
 			description = new string[2] { "This cannon fires 5 shots at once,", "but leaves you open to attack." };
 			vileWeight = 4;
 		}
+		vileShootStyle = 1;
 	}
 
 	public override void vileShoot(Character character)
@@ -94,8 +95,7 @@ public class VileCannon : Weapon
 		{
 			character.isShootingLongshotGizmo = true;
 		}
-		if ((isLongshotGizmo && character.charState is not CannonAttack)
-			|| character.charState is VileHover
+		if (character.charState is VileHover
 			|| character.charState is Idle
 			|| character.charState is Run
 			|| character.charState is Dash
@@ -143,5 +143,36 @@ public class VileCannon : Weapon
 				shootTime = gizmoFireRate;
 			}
 		}
+	}
+
+	public override void rideShoot(Character character, bool isHiding) {
+		if (shootTime > 0) {
+			return;
+		}
+		rideShootProj(character, isHiding);
+
+		if (displayName == "Longshot Gizmo") {
+			for (int i = 0; i < 2; i++) {
+				Global.level.delayedActions.Add(new DelayedAction(
+					delegate{ rideShootProj(character, isHiding); },
+					gizmoFireRate * (float)(i + 1) + Global.spf
+				));
+			}
+		}
+		character.setVileShootTime(this, 1.3f);
+	}
+
+	public void rideShootProj(Character character, bool isHiding) {
+		Point shootPos = character.pos.addxy(15 * character.xDir, -10f);
+		Point? shootVel = new Point(0.75f, 0.01f);
+		if (isHiding) {
+			shootPos = character.pos;
+			shootVel = new Point(0.75f, -0.1875f);
+		}
+		character.playSound("frontrunner", forcePlay: false, sendRpc: true);
+		new VileCannonProj(
+			this, shootPos, character.getShootXDir(), 0,
+			character.player, character.player.getNextActorNetId(), shootVel, rpc: true
+		);
 	}
 }

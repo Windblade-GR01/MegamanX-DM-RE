@@ -6,41 +6,47 @@ namespace MMXOnline;
 
 [ProtoContract]
 public class VileLoadoutEx {
-	[ProtoMember (1)]
+	[ProtoMember(1)]
 	public byte weaponsShootUp;
-	[ProtoMember (2)]
+	[ProtoMember(2)]
 	public byte weaponsShootDown;
-	[ProtoMember (3)]
+	[ProtoMember(3)]
 	public byte weaponsShootFoward;
-	[ProtoMember (4)]
+	[ProtoMember(4)]
 	public byte weaponsShootNormal;
-	[ProtoMember (5)]
+	[ProtoMember(5)]
 	public byte weaponsSpecialUp;
-	[ProtoMember (6)]
+	[ProtoMember(6)]
 	public byte weaponsSpecialDown;
-	[ProtoMember (7)]
+	[ProtoMember(7)]
 	public byte weaponsSpecialFoward;
-	[ProtoMember (8)]
+	[ProtoMember(8)]
 	public byte weaponsSpecialNormal;
-	[ProtoMember (9)]
+	[ProtoMember(9)]
 	public byte weaponsDashUp;
-	[ProtoMember (10)]
+	[ProtoMember(10)]
 	public byte weaponsDashDown;
-	[ProtoMember (11)]
+	[ProtoMember(11)]
 	public byte weaponsDashFoward;
-	[ProtoMember (12)]
+	[ProtoMember(12)]
 	public byte weaponsDashNormal;
-	[ProtoMember (13)]
+	[ProtoMember(13)]
 	public byte core;
-	[ProtoMember (14)]
+	[ProtoMember(14)]
 	public byte body;
-	[ProtoMember (15)]
+	[ProtoMember(15)]
 	public byte ride;
-	[ProtoMember (16)]
+	[ProtoMember(16)]
+	public byte rideWeapon1;
+	[ProtoMember(17)]
+	public byte rideWeapon2;
+	[ProtoMember(18)]
 	public byte ex1;
-	[ProtoMember (17)]
+	[ProtoMember(19)]
 	public byte ex2;
-	[ProtoMember (18)]
+	[ProtoMember(20)]
+	public byte ex3;
+	[ProtoMember(21)]
 	public bool hasDash;
 
 	public List<Weapon> getWeaponsFromLoadout(bool includeMech) {
@@ -48,14 +54,14 @@ public class VileLoadoutEx {
 
 		// Vile custom weapon system.
 		weapons.Add(new VileWeaponSystem(
-			getWeaponsFromArray(getByteSubArray(2)),
-			getWeaponsFromArray(getByteSubArray(0)),
-			getWeaponsFromArray(getByteSubArray(1))
+			getWeaponsFromArray(getByteSubArray(2), "dash"),
+			getWeaponsFromArray(getByteSubArray(0), "shoot"),
+			getWeaponsFromArray(getByteSubArray(1), "special1")
 		));
 
 		// Check for dash.
 		hasDash = false;
-		byte[] weaponBytes = getArrayOfBytes();
+		byte[] weaponBytes = getArrayOfWeapons();
 		for (int i = 0; i < 12; i++) {
 			if (weaponBytes[i] == (byte)VileWeaponIds.DashJetPack) {
 				hasDash = true;
@@ -72,30 +78,31 @@ public class VileLoadoutEx {
 		return weapons;
 	}
 
-	public static Weapon getWeaponById(int arg) {
-		if (arg == (int)VileWeaponIds.none || arg >= (int)VileWeaponIds.DashJetPack) {
+	public void getRideWeapons(Weapon[] vileRideWeapon) {
+		vileRideWeapon[0] = getWeaponById(rideWeapon1);
+		vileRideWeapon[1] = getWeaponById(rideWeapon2);
+	}
+
+	public static Weapon getWeaponById(int arg, string button = null) {
+		if (arg == (int)VileWeaponIds.none || arg > (int)VileWeaponIds.DashJetPack) {
 			return null;
 		}
 		// --------------------
 		// Cannon
 		else if (arg == (int)VileWeaponIds.FrontRunner) {
 			return new VileCannon(VileCannonType.FrontRunner);
-		}
-		else if (arg == (int)VileWeaponIds.FatBoy) {
+		} else if (arg == (int)VileWeaponIds.FatBoy) {
 			return new VileCannon(VileCannonType.FatBoy);
-		}
-		else if (arg == (int)VileWeaponIds.LongshotGizmo) {
+		} else if (arg == (int)VileWeaponIds.LongshotGizmo) {
 			return new VileCannon(VileCannonType.LongshotGizmo);
 		}
 		// --------------------
 		// Vulcan
 		else if (arg == (int)VileWeaponIds.CherryBlast) {
 			return new Vulcan(VulcanType.CherryBlast);
-		}
-		else if (arg == (int)VileWeaponIds.BuckshotDance) {
+		} else if (arg == (int)VileWeaponIds.BuckshotDance) {
 			return new Vulcan(VulcanType.BuckshotDance);
-		}
-		else if (arg == (int)VileWeaponIds.DistanceNeedler) {
+		} else if (arg == (int)VileWeaponIds.DistanceNeedler) {
 			return new Vulcan(VulcanType.DistanceNeedler);
 		}
 		// --------------------
@@ -107,69 +114,62 @@ public class VileLoadoutEx {
 		// Misile
 		else if (arg == (int)VileWeaponIds.HumerusCrush) {
 			return new VileMissile(VileMissileType.HumerusCrush);
-		}
-		else if (arg == (int)VileWeaponIds.PopcornDemon) {
+		} else if (arg == (int)VileWeaponIds.PopcornDemon) {
 			return new VileMissile(VileMissileType.PopcornDemon);
 		}
 		// --------------------
 		// R.Punch
 		else if (arg == (int)VileWeaponIds.GoGetterRight) {
 			return new RocketPunch(RocketPunchType.GoGetterRight);
-		}
-		else if (arg == (int)VileWeaponIds.SpoiledBrat) {
+		} else if (arg == (int)VileWeaponIds.SpoiledBrat) {
 			return new RocketPunch(RocketPunchType.SpoiledBrat);
-		}
-		else if (arg == (int)VileWeaponIds.InfinityGig) {
+		} else if (arg == (int)VileWeaponIds.InfinityGig) {
 			return new RocketPunch(RocketPunchType.InfinityGig);
 		}
 		// --------------------
 		// Cutter
 		else if (arg == (int)VileWeaponIds.QuickHomesick) {
 			return new VileCutter(VileCutterType.QuickHomesick);
-		}
-		else if (arg == (int)VileWeaponIds.ParasiteSword) {
+		} else if (arg == (int)VileWeaponIds.ParasiteSword) {
 			return new VileCutter(VileCutterType.ParasiteSword);
-		}
-		else if (arg == (int)VileWeaponIds.MaroonedTomahawk) {
+		} else if (arg == (int)VileWeaponIds.MaroonedTomahawk) {
 			return new VileCutter(VileCutterType.MaroonedTomahawk);
 		}
 		// --------------------
 		// Naplam
 		else if (arg == (int)VileWeaponIds.RumblingBang) {
 			return new Napalm(NapalmType.RumblingBang);
-		}
-		else if (arg == (int)VileWeaponIds.FireGrenade) {
+		} else if (arg == (int)VileWeaponIds.FireGrenade) {
 			return new Napalm(NapalmType.FireGrenade);
-		}
-		else if (arg == (int)VileWeaponIds.SplashHit) {
-			return new Napalm(NapalmType.SplashHit);;
+		} else if (arg == (int)VileWeaponIds.SplashHit) {
+			return new Napalm(NapalmType.SplashHit); ;
 		}
 		// --------------------
 		// Ball
 		else if (arg == (int)VileWeaponIds.AirBombs) {
 			return new VileBall(VileBallType.AirBombs);
-		}
-		else if (arg == (int)VileWeaponIds.StunBalls) {
+		} else if (arg == (int)VileWeaponIds.StunBalls) {
 			return new VileBall(VileBallType.StunBalls);
-		}
-		else if (arg == (int)VileWeaponIds.PeaceOutRoller) {
+		} else if (arg == (int)VileWeaponIds.PeaceOutRoller) {
 			return new VileBall(VileBallType.PeaceOutRoller);
 		}
 		// --------------------
 		// Flamethrower
 		else if (arg == (int)VileWeaponIds.WildHorseKick) {
 			return new VileFlamethrower(VileFlamethrowerType.WildHorseKick);
-		}
-		else if (arg == (int)VileWeaponIds.SeaDragonRage) {
+		} else if (arg == (int)VileWeaponIds.SeaDragonRage) {
 			return new VileFlamethrower(VileFlamethrowerType.SeaDragonRage);
-		}
-		else if (arg == (int)VileWeaponIds.DragonsWrath) {
+		} else if (arg == (int)VileWeaponIds.DragonsWrath) {
 			return new VileFlamethrower(VileFlamethrowerType.DragonsWrath);
 		}
 		// --------------------
 		// Other
 		else if (arg == (int)VileWeaponIds.DashJetPack) {
-			return null;
+			var retVal = new VileDash();
+			if (button != null) {
+				retVal.button = button;
+			}
+			return retVal;
 		}
 
 		return null;
@@ -196,11 +196,29 @@ public class VileLoadoutEx {
 	}
 
 	public void validate() {
-		// TODO: implement this.
+		if (getTotalWeight() == 0 || getTotalWeight() > Player.getMaxWeight(core, body)) {
+			Options.main.vileLoadout.weaponsShootUp = weaponsShootUp = 0;
+			Options.main.vileLoadout.weaponsShootDown = weaponsShootDown = (int)VileWeaponIds.AirBombs;
+			Options.main.vileLoadout.weaponsShootFoward = weaponsShootFoward = 0;
+			Options.main.vileLoadout.weaponsShootNormal = weaponsShootNormal = (int)VileWeaponIds.CherryBlast;
+			Options.main.vileLoadout.weaponsSpecialUp = weaponsSpecialUp = 0;
+			Options.main.vileLoadout.weaponsSpecialDown = weaponsSpecialDown = (int)VileWeaponIds.RumblingBang;
+			Options.main.vileLoadout.weaponsSpecialFoward = weaponsSpecialFoward = (int)VileWeaponIds.GoGetterRight;
+			Options.main.vileLoadout.weaponsSpecialNormal = weaponsSpecialNormal = (int)VileWeaponIds.StunShot;
+			Options.main.vileLoadout.weaponsDashUp = weaponsDashUp = 0;
+			Options.main.vileLoadout.weaponsDashDown = weaponsDashDown = 0;
+			Options.main.vileLoadout.weaponsDashFoward = weaponsDashFoward = 0;
+			Options.main.vileLoadout.weaponsDashNormal = weaponsDashNormal = (int)VileWeaponIds.DashJetPack;
+			Options.main.vileLoadout.core = core = 0;
+			Options.main.vileLoadout.body = body = 0;
+		}
+		if (ride > 3) {
+			Options.main.vileLoadout.ride = ride = 0;
+		}
 	}
 
 	public int getTotalWeight() {
-		byte[] weaponBytes = getArrayOfBytes();
+		byte[] weaponBytes = getArrayOfWeapons();
 		int weight = 0;
 		foreach (byte weaponByte in weaponBytes) {
 			if (weaponByte > 0 && weaponByte < 26) {
@@ -210,7 +228,7 @@ public class VileLoadoutEx {
 		return weight;
 	}
 
-	public byte[] getArrayOfBytes() {
+	public byte[] getArrayOfWeapons() {
 		return new byte[] {
 			weaponsShootUp,
 			weaponsShootDown,
@@ -223,10 +241,15 @@ public class VileLoadoutEx {
 			weaponsDashUp,
 			weaponsDashDown,
 			weaponsDashFoward,
-			weaponsDashNormal,
-			core,
-			body,
-			ride
+			weaponsDashNormal
+		};
+	}
+
+	public byte[] getArrayOfExWP() {
+		return new byte[] {
+			ex1,
+			ex2,
+			ex3
 		};
 	}
 
@@ -255,12 +278,43 @@ public class VileLoadoutEx {
 		}
 	}
 
-	public Weapon[] getWeaponsFromArray(byte[] arg) {
+	public Weapon[] getWeaponsFromArray(byte[] arg, string button = null) {
 		List<Weapon> weapons = new();
 		foreach (byte weaponByte in arg) {
-			weapons.Add(getWeaponById(weaponByte));
+			weapons.Add(getWeaponById(weaponByte, button));
 		}
 		return weapons.ToArray();
+	}
+
+	public static Weapon getModuleById(int arg, bool isLoadout = false) {
+		if (arg == (int)VileModuleIds.none) {
+			return null;
+		}
+		// --------------------
+		// Weapons
+		else if (arg == (int)VileModuleIds.NecroBurst) {
+			return new VileLaser(VileLaserType.NecroBurst);
+		}
+		else if (arg == (int)VileModuleIds.RisingSpecter) {
+			return new VileLaser(VileLaserType.RisingSpecter);
+		}
+		else if (arg == (int)VileModuleIds.StraightNightmare) {
+			return new VileLaser(VileLaserType.StraightNightmare);
+		}
+		else if (arg == (int)VileModuleIds.HexaInvolute) {
+			return new HexaInvoluteWeapon();
+		}
+		// --------------------
+		// Armor
+		else if (arg == (int)VileModuleIds.FrozenCastle) {
+			if (!isLoadout) { return null; }
+			return new FrozenCastle();
+		}
+		else if (arg == (int)VileModuleIds.SpeedDevil) {
+			if (!isLoadout) { return null; }
+			return new SpeedDevil();
+		}
+		return null;
 	}
 }
 
@@ -303,29 +357,20 @@ public enum VileWeaponIds {
 	DashJetPack,
 }
 
-public enum VileCoreIds {
+public enum VileModuleIds {
 	none,
-	FrozenCastle,
-	SpeedDevil,
-	RideRF,
-	NightOwl,
-	AirBooster,
+	// Weapons
+	NecroBurst = 1,
 	RisingSpecter,
-	NecroBurst,
 	StraightNightmare,
+	HexaInvolute,
+	// Armor
+	SpeedDevil = 13,
+	FrozenCastle,
+	// Other
+	NightOwl = 19,
+	AirBooster,
+	MaxValue = 31
 }
 
 public delegate Weapon generateVileWeaponFunct();
-
-class VileDash : Weapon {
-	public VileDash() {
-		displayName = "Dash Module";
-		vileWeight = 3;
-		description = new string[] {
-			"A backpack module that allows Vile",
-			"to propel himself at high speeds"
-		};
-	}
-	
-
-}

@@ -37,6 +37,7 @@ public class VileCutterProj : Projectile
 			destroyOnHit = false;
 			maxAngleDist = 45f;
 			returnTime = 0f;
+			damager.damage = 2f;
 			base.globalCollider = new Collider(new Rect(0f, 0f, 19f, 19f).getPoints(), isTrigger: true, this, isClimbable: false, isStatic: false, HitboxFlag.Hitbox, Point.zero);
 		}
 		else if (vileCutterType == VileCutterType.MaroonedTomahawk)
@@ -89,7 +90,7 @@ public class VileCutterProj : Projectile
 				pickup.changePos(character.getCenterPos());
 			}
 			destroySelf();
-			character.player.vileAmmo = Helpers.clampMax(character.player.vileAmmo + 8f, character.player.vileMaxAmmo);
+			character.player.vileAmmo = Helpers.clampMax(character.player.vileAmmo + 4f, character.player.vileMaxAmmo);
 		}
 	}
 

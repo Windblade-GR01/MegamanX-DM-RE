@@ -28,7 +28,8 @@ public class GirdMenuManager {
 		(Texture texture, int height, int size)? spriteSheet = null,
 		(int x, int y)? highlighPos = null,
 		bool verticalDraw = false,
-		int menuId = -1
+		int menuId = -1,
+		short?[] menuCellBg = null
 	) {
 		float borderX = limit * 18;
 		float borderY = MathF.Ceiling((float)data.Length / limit) * 18;
@@ -53,16 +54,22 @@ public class GirdMenuManager {
 						(drawPos.x, drawPos.y) = (drawPos.y, drawPos.x);
 						selected = (highlighPos != null && j == highlighPos.Value.x && i == highlighPos.Value.y);
 					}
+					// BG Spr.
+					int cellSpr = selected ? 1 : 0;
+					if (menuCellBg != null && menuCellBg[k] != null) {
+						cellSpr = (int)menuCellBg[k];
+					}
 					// Draw BG
 					drawMenuSprite(
-						menuCursorSprite, selected ? 1 : 0,
+						menuCursorSprite, cellSpr,
 						renderPos.x + drawPos.x - 2, renderPos.y + drawPos.y - 2
 					);
 					// Draw Contents
 					if (spriteSheet?.texture != null && data[k] >= 0) {
 						drawMenuSprite(
 							spriteSheet.Value, data[k].Value,
-							renderPos.x + drawPos.x + 1, renderPos.y + drawPos.y + 1
+							renderPos.x + drawPos.x + 1, renderPos.y + drawPos.y + 1,
+							cellSpr != 2 ? 1 : 0.5f
 						);
 					}
 				}
@@ -73,12 +80,16 @@ public class GirdMenuManager {
 				)) {
 					var drawPos = new Point(j * 18, i * 18);
 					bool selected = (highlighPos != null && j == highlighPos.Value.x && i == highlighPos.Value.y);
+					int curSpr = selected ? 4 : cursorSpr;
+					if (menuCellBg != null && menuCellBg[k] != null) {
+						curSpr = (int)menuCellBg[k] + 3;
+					}
 					if (verticalDraw) {
 						(drawPos.x, drawPos.y) = (drawPos.y, drawPos.x);
 						selected = (highlighPos != null && j == highlighPos.Value.x && i == highlighPos.Value.y);
 					}
 					drawMenuSprite(
-						menuCursorSprite, data[k] != null ? (!selected ? cursorSpr : 4) : 5,
+						menuCursorSprite, data[k] != null ? curSpr : curSpr + 3,
 						renderPos.x + drawPos.x - 2, renderPos.y + drawPos.y - 2
 					);
 				}
@@ -99,9 +110,11 @@ public class GirdMenuManager {
 	) {
 		if (onSelect != null && Global.input.isPressedMenu("jump")) {
 			menuSelect(onSelect, data, limit, vertical);
+			return;
 		}
 		else if (onSelect2 != null && Global.input.isPressedMenu("shoot")) {
 			menuSelect(onSelect2, data, limit, vertical);
+			return;
 		}
 
 		cursorPos.x += dpadPressed.x;
@@ -119,7 +132,7 @@ public class GirdMenuManager {
 			cursorPos.x = 0;
 			if (neighbours[1] != null) {
 				currentMenu = neighbours[1].Value.menu;
-				cursorPos.x = 0;
+				cursorPos.x = neighbours[1].Value.max;
 			}
 		} else if (cursorPos.x < 0) {
 			cursorPos.x = limit - 1;
@@ -152,14 +165,14 @@ public class GirdMenuManager {
 
 	public void drawMenuSprite(
 		(Texture texture, int height, int size) spriteSheet,
-		int spriteNum, float posX, float posY
+		int spriteNum, float posX, float posY, float alpha = 1
 	) {
 		DrawWrappers.DrawTextureHUD(
 			spriteSheet.texture,
 			4 + (spriteSheet.size + 4) * (spriteNum / spriteSheet.height),
 			4 + (spriteSheet.size + 4) * (spriteNum % spriteSheet.height),
 			spriteSheet.size, spriteSheet.size,
-			posX, posY
+			posX, posY, alpha
 		);
 	}
 }

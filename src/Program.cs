@@ -28,6 +28,7 @@ internal class Program
 			Logger.LogFatalException(ex);
 			Logger.logException(ex, isServer: false, "Fatal exception", forceLog: true);
 			Thread.Sleep(3000);
+			throw ex;
 		}
 	}
 

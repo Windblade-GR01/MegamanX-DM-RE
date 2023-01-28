@@ -104,6 +104,8 @@ public class RideArmor : Actor, IDamagable
 	public bool isPilotRide = false;
 
 	private bool maxHPSet = false;
+	
+	public bool manualDisabled = false;
 
 	public RideArmor(Player owner, Point pos, int raNum, int neutralId, ushort? netId, bool ownedByLocalPlayer, bool sendRpc = false, bool isPilotRide = false)
 		: base(null, pos, netId, ownedByLocalPlayer, dontAddToLevel: true)
@@ -575,27 +577,13 @@ public class RideArmor : Actor, IDamagable
 						new Anim(shootPos2, "dust", 1, player.getNextActorNetId(), destroyOnEnd: true, sendRpc: true).vel = new Point(0f, -100f);
 						continue;
 					}
-					int xDirMod = 1;
-					if (j == 1) {
-						xDirMod = -1;
-					}
-					/*
-					if (j != 1) {
-						Projectile grenade = null;
-						if (player.vileNapalmWeapon.type == 2)
-							grenade = new SplashHitGrenadeProj(player.vileNapalmWeapon, shootPos2, xDir * xDirMod, player, player.getNextActorNetId(), rpc: true);
-						else if (player.vileNapalmWeapon.type == 0)
-							grenade = new NapalmGrenadeProj(player.vileNapalmWeapon, shootPos2, xDir * xDirMod, player, player.getNextActorNetId(), rpc: true);
-						else
-							grenade = new MK2NapalmGrenadeProj(player.vileNapalmWeapon, shootPos2, xDir * xDirMod, player, player.getNextActorNetId(), null, rpc: true);
-
-						grenade.vel = default(Point);
-					}
-					*/
 				}
 				if (!isBombDrop)
 				{
 					playSound("hawkShoot", forcePlay: false, sendRpc: true);
+				}
+				else if (character.charState is InRideArmor charaSt){
+					charaSt.tossGrenade();
 				}
 			}
 			else if (raNum == 3 && !(rideArmorState is RAGroundPound) && !(rideArmorState is RAGroundPoundStart))
@@ -639,22 +627,26 @@ public class RideArmor : Actor, IDamagable
 				punchCooldown = 0.56f;
 			}
 			string attackSprite = rideArmorState.attackSprite;
-			/*if (raNum == 2 && character.player.input.isHeld("down", character.player) && !grounded && !rideArmorState.inTransition())
-			{
+			/*if (raNum == 2 && character.player.input.isHeld("down", character.player)
+				&& !grounded && !rideArmorState.inTransition()
+			) {
 				attackSprite = "hawk_attack_air_down";
 			}*/
 			changeSprite(attackSprite, resetFrame: false);
+			if (isHiding()) {
+				punchCooldown *= 2;
+			}
 		}
+		/*
 		else if (canAttack() && player.isVile
 			&& player.input.isPressed("special1", player)
 			&& player.input.isHeld("down", player) && raNum == 2
-			&& hawkAirGrenadeCooldown <= 0f && !grounded && !rideArmorState.inTransition()
-			//&& player.vileNapalmWeapon.type > -1 
-		)
-		{
+			&& !grounded && !rideArmorState.inTransition()
+		) {
 			//hawkAirGrenadeCooldown = player.vileNapalmWeapon.rateOfFire * 1.5f;
 			changeSprite("hawk_attack_air_down2", resetFrame: false);
 		}
+		*/
 		if (isAttacking() && isAnimOver())
 		{
 			changeSprite(rideArmorState.defaultSprite, resetFrame: true);
@@ -711,7 +703,7 @@ public class RideArmor : Actor, IDamagable
 		{
 			return false;
 		}
-		bool ignoreRideArmorHide = true;
+		bool ignoreRideArmorHide = false;
 		if (raNum == 3)
 		{
 			ignoreRideArmorHide = false;
@@ -746,13 +738,13 @@ public class RideArmor : Actor, IDamagable
 		return false;
 	}
 
-	public void changeState(RideArmorState newState, bool forceChange = false)
+	public void changeState(RideArmorState newState, bool forceChange = false, bool resetFrame = true)
 	{
 		if ((rideArmorState == null || newState == null || !(rideArmorState.GetType() == newState.GetType())) && (!changedStateInFrame || forceChange))
 		{
 			changedStateInFrame = true;
 			newState.rideArmor = this;
-			changeSprite(newState.sprite, resetFrame: true);
+			changeSprite(newState.sprite, resetFrame: resetFrame);
 			RideArmorState oldState = rideArmorState;
 			oldState?.onExit(newState);
 			rideArmorState = newState;
@@ -1220,6 +1212,9 @@ public class RideArmor : Actor, IDamagable
 			}
 			return runSpeed * 0.5f;
 		}
+		if (isHiding()) {
+			runSpeed *= 0.75f;
+		}
 		return runSpeed;
 	}
 
@@ -1238,16 +1233,23 @@ public class RideArmor : Actor, IDamagable
 			}
 		}
 		*/
+		if (isHiding()) {
+			return 275f * 0.8f;
+		}
 		return 275f;
 	}
 
 	public bool canDash()
 	{
-		if (!isAttacking() && character.flag == null)
+		if (!isAttacking() && character.flag == null && !isHiding())
 		{
 			return raNum != 3;
 		}
 		return false;
+	}
+
+	public bool isHiding() {
+		return (character.charState as InRideArmor)?.isHiding == true;
 	}
 
 	public Point? getCarryPos()
@@ -1266,7 +1268,7 @@ public class RideArmor : Actor, IDamagable
 	{
 		spriteName = spriteName?.Replace("ridearmor_", getRaTypeName() + "_");
 		string oldSpriteName = sprite?.name ?? "";
-		base.changeSprite(spriteName, resetFrame: true);
+		base.changeSprite(spriteName, resetFrame: resetFrame);
 		if (!(oldSpriteName == spriteName) && !ownedByLocalPlayer)
 		{
 			spriteName = spriteName ?? "";

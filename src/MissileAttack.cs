@@ -4,8 +4,8 @@ public class MissileAttack : CharState
 {
 	public VileMissile weapon;
 
-	public MissileAttack(VileMissile weapon)
-		: base("idle_shoot", "", "", "")
+	public MissileAttack(VileMissile weapon, bool grounded)
+		: base(grounded ? "idle_shoot" : "cannon_air", "", "", "")
 	{
 		this.weapon = weapon;
 	}
@@ -13,10 +13,20 @@ public class MissileAttack : CharState
 	public override void update()
 	{
 		base.update();
-		groundCodeWithMove();
+		if (character.grounded) {
+			groundCode();
+			if (sprite == "cannon_air") {
+				sprite = "idle_shoot";
+				character.changeSpriteFromName(sprite, resetFrame: false);
+				character.playSound("land", forcePlay: false, sendRpc: true);
+			}
+		} else {
+			airChecks();
+			if (!wasVileHovering) { airMove(); }
+		}
 		if (character.sprite.isAnimOver())
 		{
-			character.changeState(new Idle(), forceChange: true);
+			character.changeToIdleOrFall();
 		}
 	}
 
@@ -27,10 +37,16 @@ public class MissileAttack : CharState
 		if (!character.sprite.getCurrentFrame().POIs.IsNullOrEmpty())
 		{
 			Point shootVel = character.getVileShootVel(isStunShot);
-			Point shootPos = character.setCannonAim(shootVel);
+			Point shootPos = character.pos.add(new Point(
+				character.sprite.getCurrentFrame().POIs[0].x * character.getShootXDir(),
+				character.sprite.getCurrentFrame().POIs[0].y
+			));
+			if (character.sprite.name.EndsWith("idle_shoot")) {
+				shootPos = character.setCannonAim(shootVel);
+			}
 			if (isStunShot)
 			{
-				new StunShotProj(player.vileMissileWeapon, shootPos, character.getShootXDir(), 0, character.player, character.player.getNextActorNetId(), shootVel, rpc: true);
+				new StunShotProj(weapon, shootPos, character.getShootXDir(), 0, character.player, character.player.getNextActorNetId(), shootVel, rpc: true);
 				return;
 			}
 			character.playSound("vileMissile", forcePlay: false, sendRpc: true);
@@ -60,8 +76,28 @@ public class MissileAttack : CharState
 
 	public override void onEnter(CharState oldState)
 	{
+		bool wasHover = false;
+		if (!character.grounded && character.isVileMK5 &&
+			(oldState is VileHover || oldState is AirDash || (
+				oldState.wasVileHovering && oldState is not Fall && oldState is not Jump
+			))
+		) {
+			sprite = "hover";
+			defaultSprite = sprite;
+			character.changeSpriteFromName("hover", resetFrame: true);
+			character.useGravity = false;
+			character.vel.y = 0;
+			wasHover = true;
+		}
 		base.onEnter(oldState);
-		shootLogic(character, weapon);
+		if (wasHover) {
+			wasVileHovering = true;
+		}
+		if (!character.isVileMK2) {
+			shootLogic(character, weapon);
+		} else {
+			mk2ShootLogic(character, weapon);
+		}
 	}
 
 	public override void onExit(CharState newState)

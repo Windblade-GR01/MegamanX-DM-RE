@@ -6,6 +6,8 @@ public class FlamethrowerState : CharState
 
 	public Point shootPOI = new Point(-1f, -1f);
 
+	public bool isGroundAttack = false;
+
 	public VileFlamethrower weapon;
 
 	public FlamethrowerState(VileFlamethrower weapon, string transitionSprite = "")
@@ -28,7 +30,17 @@ public class FlamethrowerState : CharState
 			}
 			shootTime = 0f;
 			character.playSound("flamethrower");
-			new FlamethrowerProj(weapon, character.getPOIPos(shootPOI), character.xDir, base.player, base.player.getNextActorNetId(), sendRpc: true);
+			var proj = new FlamethrowerProj(
+				weapon, character.getPOIPos(shootPOI),
+				character.xDir, base.player,
+				base.player.getNextActorNetId(), sendRpc: true
+			);
+			if (isGroundAttack && weapon.projId != (int)ProjIds.DragonsWrath) {
+				proj.vel.y = -200;
+				proj.vel.x *= 2f;
+				proj.maxTimeMul = 2;
+				proj.useGravity = true;
+			}
 		}
 		if (character.loopCount > 4 || base.player.input.isPressed("special1", base.player))
 		{
@@ -39,8 +51,19 @@ public class FlamethrowerState : CharState
 	public override void onEnter(CharState oldState)
 	{
 		base.onEnter(oldState);
-		character.useGravity = false;
+		character.useGravity = false; 
 		character.vel = default(Point);
+		if (character.grounded) {
+			sprite = "crouch_nade";
+			defaultSprite = sprite;
+			character.changeSpriteFromName(sprite, resetFrame: true);
+			character.useGravity = true;
+			character.sprite.wrapMode = "loop";
+			character.sprite.loopStartFrame = 2;
+			isGroundAttack = true;
+			shootPOI.y = -11;
+			shootPOI.x = 8;
+		}
 	}
 
 	public override void onExit(CharState newState)

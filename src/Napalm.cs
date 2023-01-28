@@ -53,4 +53,27 @@ public class Napalm : Weapon
 			character.changeState(new NapalmAttack(this), forceChange: true);
 		}
 	}
+
+	public override void rideShoot(Character character, bool isHiding) {
+		if (shootTime > 0) {
+			return;
+		}
+		if (type == 0) {
+			var proj = new NapalmGrenadeProj(
+				this, character.pos, character.xDir,
+				character.player, character.player.getNextActorNetId(), rpc: true
+			);
+		} else if (type == 1) {
+			var proj = new MK2NapalmGrenadeProj(
+				this, character.pos, character.xDir,
+				character.player, character.player.getNextActorNetId(), null, rpc: true
+			);
+		} else if (type == 2) {
+			var proj = new SplashHitGrenadeProj(
+				this, character.pos, character.xDir,
+				character.player, character.player.getNextActorNetId(), rpc: true
+			);
+		}
+		character.setVileShootTime(this, 1);
+	}
 }

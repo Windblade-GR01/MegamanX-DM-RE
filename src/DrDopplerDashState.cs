@@ -45,7 +45,7 @@ public class DrDopplerDashState : MaverickState
 		}
 		Point move = new Point(250 * maverick.xDir, 0f);
 		if (maverick.grounded && Global.level.checkCollisionActor(maverick, move.x * Global.spf * 5f, 20f) == null) {
-			maverick.changeToIdleOsrFall();
+			maverick.changeToIdleOrFall();
 			return;
 		}
 		CollideData collideData = Global.level.checkCollisionActor(maverick, move.x * Global.spf * 2f, -5f);

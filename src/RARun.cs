@@ -7,24 +7,38 @@ public class RARun : RideArmorState
 	{
 	}
 
-	public override void update()
-	{
-		if (base.character == null)
-		{
+	public override void update() {
+		float speedMul = 1;
+		
+		if (base.character == null) {
 			rideArmor.changeState(new RAIdle());
 			return;
+		}
+		if (base.character.flag == null &&
+			base.player != null && base.player.isVile
+		) {
+			if (base.player.input.isHeld("down", base.player)) {
+				(base.character.charState as InRideArmor)?.setHiding(isHiding: true);
+			} else {
+				(base.character.charState as InRideArmor)?.setHiding(isHiding: false);
+			}
+		}
+		if (rideArmor.isHiding()) {
+			rideArmor.sprite.frameSpeed = 0.8f;
+		} else {
+			rideArmor.sprite.frameSpeed = 1;
 		}
 		base.update();
 		Point move = new Point(0f, 0f);
 		if (base.player.input.isHeld("left", base.player))
 		{
 			rideArmor.xDir = -1;
-			move.x = 0f - rideArmor.getRunSpeed();
+			move.x = 0f - rideArmor.getRunSpeed() * speedMul;
 		}
 		else if (base.player.input.isHeld("right", base.player))
 		{
 			rideArmor.xDir = 1;
-			move.x = rideArmor.getRunSpeed();
+			move.x = rideArmor.getRunSpeed() * speedMul;
 		}
 		if (move.magnitude > 0f)
 		{

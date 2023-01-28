@@ -40,7 +40,7 @@ public class AirBombAttack : CharState
 				);
 				if (isGroundAttack) {
 					proj.vel.y = -200;
-					proj.maxTime = 20f;
+					proj.maxTime = 1;
 				}
 			}
 			if (stateTime > 0.23f && bombNum == 1)
@@ -57,7 +57,7 @@ public class AirBombAttack : CharState
 				);
 				if (isGroundAttack) {
 					proj.vel.y = -200;
-					proj.maxTime = 20f;
+					proj.maxTime = 1;
 				}
 			}
 			if (stateTime > 0.45f)
@@ -154,7 +154,7 @@ public class AirBombAttack : CharState
 				);
 				if (isGroundAttack) {
 					proj.vel.y = -200;
-					proj.maxTime = 20f;
+					proj.maxTime = 1.6f;
 				}
 			}
 			if (stateTime > 0.25f)

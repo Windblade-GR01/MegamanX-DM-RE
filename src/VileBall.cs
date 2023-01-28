@@ -60,4 +60,65 @@ public class VileBall : Weapon
 			character.changeState(new AirBombAttack(this), forceChange: true);
 		}
 	}
+
+	public override void rideShoot(Character character, bool isHiding) {
+		if (shootTime > 0) {
+			return;
+		}
+		if (type == 0) {
+			Global.level.delayedActions.Add(new DelayedAction(
+				delegate{ rideAirBomb(character); },
+				Global.spf*20
+			));
+			rideAirBomb(character);
+		}
+		else if (type == 1) {
+			
+			Point shootPos = character.pos.addxy(15 * character.xDir, -10f);
+			if (isHiding) {
+				shootPos = character.pos;
+			}
+			new StunShotProj(
+				new VileElectricBomb(), shootPos, character.xDir, 1, character.player,
+				character.player.getNextActorNetId(), new Point(150 * character.xDir, 0f),
+				rpc: true
+			);
+			Global.level.delayedActions.Add(new DelayedAction(
+				delegate{ 
+					new StunShotProj(
+						new VileElectricBomb(), shootPos, character.xDir, 1, character.player,
+						character.player.getNextActorNetId(), new Point(142 * character.xDir, -37.5f),
+						rpc: true
+					);
+				}, 0.1f
+			));
+			Global.level.delayedActions.Add(new DelayedAction(
+				delegate{ 
+					new StunShotProj(
+						new VileElectricBomb(), shootPos, character.xDir, 1, character.player,
+						character.player.getNextActorNetId(), new Point(134 * character.xDir, -75f),
+						rpc: true
+					);
+				}, 0.2f
+			));
+		} else if (type == 2) {
+			var proj = new PeaceOutRollerProj(
+				this, character.pos, character.xDir,
+				character.player, 0, character.player.getNextActorNetId(), null, rpc: true
+			);
+			proj.vel.y = -200;
+			proj.maxTime = 1.6f;
+		}
+		character.setVileShootTime(this, 1.9f);
+	}
+
+	public void rideAirBomb(Character character) {
+		var proj = new VileBombProj(
+			this, character.pos, character.xDir,
+			character.player, 0, character.player.getNextActorNetId(), null, rpc: true
+		);
+		proj.vel.y = -200;
+		proj.maxTime = 1f;
+		character.setVileShootTime(this, 1.9f);
+	}
 }

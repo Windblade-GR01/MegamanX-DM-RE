@@ -8,9 +8,12 @@ public class RisingSpecterState : CharState
 
 	public VileLaser weapon;
 
-	public RisingSpecterState(bool grounded)
+	bool grounded;
+
+	public RisingSpecterState(VileLaser weapon, bool grounded)
 		: base(grounded ? "idle_shoot" : "cannon_air", "", "", "")
 	{
+		this.weapon = weapon;
 		this.grounded = grounded;
 	}
 

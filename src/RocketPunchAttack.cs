@@ -45,12 +45,12 @@ public class RocketPunchAttack : CharState
 			}
 			else if (character.isAnimOver())
 			{
-				character.changeState(new Idle(), forceChange: true);
+			character.changeToIdleOrFall();
 			}
 		}
 		else if (proj.returned || proj.destroyed)
 		{
-			character.changeState(new Idle(), forceChange: true);
+			character.changeToIdleOrFall();
 		}
 	}
 
@@ -70,5 +70,10 @@ public class RocketPunchAttack : CharState
 		character.frameIndex = 0;
 		stateTime = 0f;
 		shot = false;
+	}
+
+	public override void onEnter(CharState oldState)
+	{
+		base.onEnter(oldState);
 	}
 }

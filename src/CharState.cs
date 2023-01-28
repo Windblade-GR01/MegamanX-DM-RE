@@ -403,7 +403,7 @@ public class CharState
 		{
 			return;
 		}
-		if (player.dashPressed(out var dashControl) && character.canAirDash() && character.canDash())
+		if (player.dashPressed(out var dashControl) && character.canAirDash() && character.canDash() && !player.isVile)
 		{
 			CharState dashState = ((!player.input.isHeld("up", player) || !player.isX || !player.hasBootsArmor(3)) ? ((CharState)new AirDash(dashControl)) : ((CharState)new UpDash("dash")));
 			if (!character.isDashing)
@@ -617,8 +617,10 @@ public class CharState
 				) {
 					character.changeState(new XtremeDash("dash"));
 				}
-				else if (character.canDash() && (!(this is Crouch) || !player.isAxl))  {
-					character.changeState(new Dash(dashControl2), forceChange: true);
+				else if (character.canDash() && (!(this is Crouch) || !player.isAxl)) {
+					if (!player.isVile) {
+						character.changeState(new Dash(dashControl2), forceChange: true);
+					}
 				}
 			}
 			else if (player.isZero && !player.isZBusterZero() && !character.isDashing && !player.hasKnuckle() && (player.input.isHeld("weaponleft", player) || player.input.isHeld("weaponright", player)) && (!player.isDisguisedAxl || player.input.isHeld("down", player)))

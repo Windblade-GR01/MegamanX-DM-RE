@@ -51,6 +51,7 @@ public class VileCutter : Weapon
 			vileWeight = 3;
 			break;
 		}
+		vileShootStyle = 1;
 	}
 
 	public override float getAmmoUsage(int chargeLevel)
@@ -63,7 +64,24 @@ public class VileCutter : Weapon
 		if (shootTime == 0f && character.tryUseVileAmmo(vileAmmoUsage))
 		{
 			character.setVileShootTime(this);
-			character.changeState(new CutterAttackState(this), forceChange: true);
+			character.changeState(new CutterAttackState(this, character.grounded), forceChange: true);
 		}
+	}
+
+	public override void rideShoot(Character character, bool isHiding) {
+		if (shootTime > 0) {
+			return;
+		}
+		Point shootPos = character.pos.addxy(15 * character.xDir, -10f);
+		if (isHiding) {
+			shootPos = character.pos;
+			shootPos.x += 10;
+		}
+		character.playSound("frontrunner", forcePlay: false, sendRpc: true);
+		var proj = new VileCutterProj(
+			this, shootPos, character.getShootXDir(),
+			character.player, character.player.getNextActorNetId(), rpc: true
+		);
+		character.setVileShootTime(this, 1.1f);
 	}
 }

@@ -42,6 +42,7 @@ public class AfterImageRenderer {
 
 	public void drawAfterImage(Actor actor, float x, float y) {
 		// Add the current position for future rendering if needed.
+		Point alignOffset = actor.sprite.getAlignOffset(actor.frameIndex, actor.xDir, actor.yDir);
 		afterImage tempAfImg = new(
 			actor.sprite.name, actor.sprite.frameIndex,
 			actor.pos.x + x + (float)actor.xDir * actor.currentFrame.offset.x,
@@ -53,13 +54,13 @@ public class AfterImageRenderer {
 		}
 		afterImageList.Add(tempAfImg);
 
-		if (afterImageList.Count > maxImages * imageGap) {
+		if (afterImageList.Count > (maxImages * imageGap) + 1) {
 			afterImageList.RemoveAt(0);
 		}
 
 		// Draw sprites
-		for (int i = 0; i < afterImageList.Count(); i += imageGap) {
-			if (i == 0) {
+		for (int i = afterImageList.Count() - 1; i >= 0 ; i -= imageGap) {
+			if (i == afterImageList.Count() - 1) {
 				continue;
 			}
 			Global.sprites[afterImageList[i].spriteName].draw(

@@ -25,18 +25,18 @@ public class RAFall : RideArmorState
 		if (base.player != null)
 		{
 			airCode();
-			if (rideArmor.raNum == 0 || rideArmor.raNum == 4 ||
-				(rideArmor.raNum == 1 && rideArmor.xPushVel == 0)
-			) {
-				defaultHoverCode();
-			}
-			if (rideArmor.raNum == 2)
-			{
-				hawkHoverCode();
-			}
-			else if (rideArmor.raNum == 3)
-			{
-				frogHoverCode();
+			var rideArmorState = player.character?.charState as InRideArmor;
+			if (rideArmorState == null || rideArmorState.isHiding == false) {
+				if (rideArmor.raNum == 0 || rideArmor.raNum == 4 ||
+					(rideArmor.raNum == 1 && rideArmor.xPushVel == 0)
+				) {
+					defaultHoverCode();
+				}
+				if (rideArmor.raNum == 2) {
+					hawkHoverCode();
+				} else if (rideArmor.raNum == 3) {
+					frogHoverCode();
+				}
 			}
 		}
 	}

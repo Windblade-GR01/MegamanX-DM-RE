@@ -2,7 +2,7 @@ using SFML.Graphics;
 namespace MMXOnline;
 
 public class ResistDeathVile : CharState {
-	private bool once;
+	private bool runOnce;
 	private float hpTimer = 0;
 	private bool enterRide = false;
 	private bool rideChecked = false;
@@ -19,11 +19,11 @@ public class ResistDeathVile : CharState {
 		else {
 			character.removeRenderEffect(RenderEffectType.Flash);
 		}
-		if (stateTime > 2 && !once) {
+		if (stateTime > 2 && !runOnce) {
 			character.playSound("crush");
 			base.player.health = 1f;
 			character.addHealth(base.player.maxHealth);
-			once = true;
+			runOnce = true;
 		}
 		/*if (stateTime > 2 && player.shieldHealth < player.getShieldlMaxHealth()) {
 			if (hpTimer > 0.05) {

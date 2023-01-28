@@ -64,6 +64,10 @@ public class Weapon
 
 	public float sharedCooldown;
 
+	public int vileShootStyle = 0;
+
+	public int moduleId = -1;
+
 	public Weapon()
 	{
 		ammo = 32f;
@@ -356,6 +360,9 @@ public class Weapon
 
 	public virtual void vileShoot(Character character)
 	{
+	}
+
+	public virtual void rideShoot(Character character, bool isHiding) {
 	}
 
 	public virtual void attack(Character character)

@@ -38,9 +38,19 @@ public class CannonAttack : CharState
 		if (!character.isShootingLongshotGizmo) {
 			if (character.grounded) {
 				groundCode();
+				if (sprite == "cannon_air") {
+					sprite = "idle_shoot";
+					character.changeSpriteFromName(sprite, resetFrame: false);
+					character.playSound("land", forcePlay: false, sendRpc: true);
+				}
+				else if (sprite == "cannon_gizmo_air") {
+					sprite = "idle_gizmo";
+					character.changeSpriteFromName(sprite, resetFrame: false);
+					character.playSound("land", forcePlay: false, sendRpc: true);
+				}
 			} else {
 				airChecks();
-				airMove();
+				if (!wasVileHovering) { airMove(); }
 			}
 			if (character.sprite.isAnimOver()) {
 				character.changeToIdleOrFall();
@@ -85,9 +95,6 @@ public class CannonAttack : CharState
 				oldState.wasVileHovering && oldState is not Fall && oldState is not Jump
 			))
 		) {
-			sprite = "hover";
-			defaultSprite = sprite;
-			character.changeSpriteFromName("hover", resetFrame: true);
 			character.useGravity = false;
 			character.vel.y = 0;
 			wasHover = true;
@@ -97,6 +104,11 @@ public class CannonAttack : CharState
 			wasVileHovering = true;
 		}
 		shootLogic(character, weapon);
+
+		if (character.isShootingLongshotGizmo) {
+			character.useGravity = false;
+			character.stopMovingWeak();
+		}
 	}
 
 	public override void onExit(CharState newState)

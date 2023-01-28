@@ -22,7 +22,7 @@ public class Options
 
 	public bool showFPS;
 
-	public bool showInGameMenuHUD = true;
+	public bool showInGameMenuHUD = false;
 
 	public bool showSysReqPrompt = true;
 
@@ -38,7 +38,7 @@ public class Options
 
 	public int preferredCharacter;
 
-	public bool showMashProgress;
+	public bool showMashProgress = true;
 
 	public bool useOptimizedAssets;
 
@@ -206,12 +206,13 @@ public class Options
 
 	public void validate()
 	{
-		/*if (playerName != null && playerName.Length > 8)
-		{
-			playerName = playerName.Substring(0, 8);
-		}*/
-		playerName = Helpers.censor(playerName);
-		playerName = Regex.Replace(playerName, "[^\\u0000-\\u007F]+", "?");
+		if (playerName != null) {
+			if (playerName.Length > 8) {
+				playerName = playerName.Substring(0, 8);
+			}
+			playerName = Helpers.censor(playerName);
+			playerName = Regex.Replace(playerName, "[^\\u0000-\\u007F]+", "?");
+		}
 		hyperChargeSlot = Helpers.clamp(hyperChargeSlot, 0, 2);
 		sigmaWeaponSlot = Helpers.clamp(sigmaWeaponSlot, 0, 2);
 		preferredCharacter = Helpers.clamp(preferredCharacter, 0, 4);

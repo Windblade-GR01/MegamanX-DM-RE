@@ -135,7 +135,7 @@ public class UpgradeMenu : IMainMenu
 			}
 			else if (mainPlayer.realCharNum == 2)
 			{
-				Menu.change(new SelectVileArmorMenu(prevMenu));
+				Menu.change(new VileModuleMenu(prevMenu));
 				onUpgradeMenu = false;
 				return;
 			}

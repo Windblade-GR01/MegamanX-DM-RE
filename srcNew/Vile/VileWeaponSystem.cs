@@ -4,7 +4,7 @@ namespace MMXOnline;
 
 
 public class VileWeaponSystem : Weapon {
-	public (Weapon dash, Weapon shoot, Weapon special) slots;
+	public (VileWeaponSystemSub dash, VileWeaponSystemSub shoot, VileWeaponSystemSub special) slots;
 
 	public VileWeaponSystem(Weapon[] dashWps, Weapon[] shootWps, Weapon[] specialWps) : base() {
 		slots.dash = new VileWeaponSystemSub(dashWps);
@@ -26,41 +26,41 @@ public class VileWeaponSystem : Weapon {
 	}
 
 	public override void vileShoot(Character character) {
-		if (character.player.input.isHeld("shoot", character.player)) {
-			slots.shoot.vileShoot(character);
+		if (character.player.input.isHeld("shoot", character.player)
+			&& character.chargeTimeEx[1] < 0.75f  &&
+			(character.isVileMK5 || character.player.weapon is VileWeaponSystem)
+		) {
+			slots.shoot.weaponSystemShoot(character, "shoot");
 		}
-		if (character.player.input.isHeld("special1", character.player)) {
-			slots.special.vileShoot(character);
+		if (character.player.input.isHeld("special1", character.player) &&
+			character.chargeTimeEx[2] < 0.75f
+		) {
+			slots.special.weaponSystemShoot(character, "special1");
 		}
-		if (character.player.input.isHeld("dash", character.player)) {
-			slots.dash.vileShoot(character);
+		if (character.player.input.isHeld("dash", character.player) && character.chargeTimeEx[0] < 0.75f) {
+			slots.dash.weaponSystemShoot(character, "dash");
 		}
 	}
 }
 
-public class VileWeaponSystemSub : Weapon {
+public class VileWeaponSystemSub {
 	public (Weapon normal, Weapon foward, Weapon up, Weapon down) weapons;
 
 	public VileWeaponSystemSub(Weapon[] wps) : base() {
-		rateOfFire = 0f;
 		weapons.normal = wps[0];
 		weapons.foward = wps[1];
 		weapons.up = wps[3];
 		weapons.down = wps[2];
 	}
 
-	public override float getAmmoUsage(int chargeLevel) {
-		return 0;
-	}
-
-	public override void update() {
+	public void update() {
 		weapons.normal?.update();
 		weapons.foward?.update();
 		weapons.down?.update();
 		weapons.up?.update();
 	}
 
-	public override void vileShoot(Character character) {
+	public void weaponSystemShoot(Character character, string button) {
 		int yDirPressed = 0;
 		if (character.player.input.isHeld("up", character.player)) { yDirPressed--; }
 		if (character.player.input.isHeld("down", character.player)) { yDirPressed++; }
@@ -68,21 +68,69 @@ public class VileWeaponSystemSub : Weapon {
 		if (character.xDir == -1 && character.player.input.isHeld("left", character.player)) { xDirPressed++; }
 		if (character.xDir == 1 && character.player.input.isHeld("right", character.player)) { xDirPressed++; }
 
+		Weapon targetWeapon = null;
+
 		if (yDirPressed == -1 && weapons.down != null) {
-			if (weapons.down.canShoot(0, character.player)) {
-				weapons.down.vileShoot(character);
-			}
+			targetWeapon = weapons.down;
 		} else if (yDirPressed == 1 && weapons.up != null) {
-			if (weapons.up.canShoot(0, character.player)) {
-				weapons.up.vileShoot(character);
-			}
+			targetWeapon = weapons.up;
 		} else if (xDirPressed != 0 && weapons.foward != null) {
-			if (weapons.foward.canShoot(0, character.player)) {
-				weapons.foward.vileShoot(character);
-			}
+			targetWeapon = weapons.foward;
 		} else if (weapons.normal != null) {
-			if (weapons.normal.canShoot(0, character.player)) {
-				weapons.normal.vileShoot(character);
+			targetWeapon = weapons.normal;
+		}
+
+		if (targetWeapon != null &&
+			targetWeapon.canShoot(0, character.player) &&
+			checkShootAble(character, targetWeapon, button)
+		) {
+			targetWeapon.vileShoot(character);
+		}
+	}
+
+	public bool checkShootAble(Character character, Weapon weapon, string button) {
+		if (weapon.vileShootStyle == 1) {
+			return character.player.input.isHeld(button, character.player);
+		} else {
+			return character.player.input.isPressed(button, character.player);
+		}
+	}
+}
+
+class VileDash : Weapon {
+	public string button = "dash";
+
+	public VileDash() {
+		displayName = "Dash Module";
+		vileWeight = 4;
+		description = new string[] {
+			"A backpack module that allows Vile",
+			"to propel himself at high speeds"
+		};
+	}
+
+	public override float getAmmoUsage(int chargeLevel) {
+		return 0;
+	}
+
+	public override bool canShoot(int chargeLevel, Player player) {
+		if (player.character != null) {
+			if (player.character.grounded) {
+				return player.character.canDash();
+			}
+			return player.character.canAirDash();
+		}
+		return false;
+	}
+
+	public override void vileShoot(Character character) {
+		if (character.grounded) {
+			if (character.canDash()) {
+				character.changeState(new Dash(button), forceChange: true);
+			}
+		} else {
+			if (character.canAirDash()) {
+				character.changeState(new AirDash(button), forceChange: true);
 			}
 		}
 	}

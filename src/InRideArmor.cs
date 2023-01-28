@@ -99,12 +99,9 @@ public class InRideArmor : CharState
 				character.changeSpriteFromName("ra_idle", resetFrame: true);
 			}
 		}
-		/*
-		else if (base.player.isVile && base.player.input.isPressed("special1", base.player) && base.player.vileNapalmWeapon.type > -1)
-		{
+		if (base.player.isVile && base.player.input.isPressed("special1", base.player)) {
 			tossGrenade();
 		}
-		*/
 		if (character.player.input.isHeld("up", base.player) && character.player.input.isPressed("jump", base.player) && character.canEjectFromRideArmor())
 		{
 			character.vel.y = 0f - character.getJumpPower();
@@ -112,18 +109,38 @@ public class InRideArmor : CharState
 		}
 	}
 
-	/*
-	public void tossGrenade()
-	{
-		if (base.player.vileNapalmWeapon.shootTime == 0f)
-		{
-			character.setVileShootTime(base.player.vileNapalmWeapon);
-			Projectile grenade = ((base.player.vileNapalmWeapon.type == 2) ? new SplashHitGrenadeProj(base.player.vileNapalmWeapon, character.pos.addxy(0f, -3f), character.xDir, character.player, character.player.getNextActorNetId(), rpc: true) : ((base.player.vileNapalmWeapon.type != 1) ? ((Projectile)new NapalmGrenadeProj(base.player.vileNapalmWeapon, character.pos.addxy(0f, -3f), character.xDir, character.player, character.player.getNextActorNetId(), rpc: true)) : ((Projectile)new MK2NapalmGrenadeProj(base.player.vileNapalmWeapon, character.pos.addxy(0f, -3f), character.xDir, character.player, character.player.getNextActorNetId(), null, rpc: true))));
-			grenade.vel.x = 75 * character.xDir;
-			grenade.vel.y = -200f;
+	public void tossGrenade() {
+		Weapon[] rideWeapons = character.player.vileRideWeapon;
+
+		bool shotHideWeapon = isHiding;
+		if (character.rideArmor?.raNum == 2) {
+			shotHideWeapon = player.input.isHeld("down", player);
+		}
+
+		if (!shotHideWeapon) {
+			if (rideWeapons[0] != null) {
+				if (rideWeapons[0].shootTime <= 0) {
+					rideWeapons[0].rideShoot(character, isHiding);
+					if (rideWeapons[1] != null) {
+						rideWeapons[1].shootTime = 1;
+						if (rideWeapons[0].shootTime < 1) {
+							rideWeapons[1].shootTime = rideWeapons[0].shootTime;
+						}
+					}
+				}
+			}
+		} else {
+			if (rideWeapons[1] != null && rideWeapons[1].shootTime <= 0) {
+				rideWeapons[1].rideShoot(character, isHiding);
+				if (rideWeapons[0] != null) {
+					rideWeapons[0].shootTime = 1;
+					if (rideWeapons[1].shootTime < 1) {
+						rideWeapons[0].shootTime = rideWeapons[1].shootTime;
+					}
+				}
+			}
 		}
 	}
-	*/
 
 	public override void onEnter(CharState oldState)
 	{

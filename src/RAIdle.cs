@@ -1,82 +1,58 @@
 namespace MMXOnline;
 
-public class RAIdle : RideArmorState
-{
+public class RAIdle : RideArmorState {
 	private float attackCooldown;
 	private bool isLanding = false;
 
 	public RAIdle(string transitionSprite = "", bool isLanding = false)
-		: base("ridearmor_idle", "ridearmor_attack", "ridearmor_carry", transitionSprite)
-	{
+		: base("ridearmor_idle", "ridearmor_attack", "ridearmor_carry", transitionSprite) {
 		this.isLanding = isLanding;
 	}
 
-	public override void update()
-	{
+	public override void update() {
 		base.update();
-		if ((inTransition() && (!(transitionSprite == "frog_land") || rideArmor.frameIndex <= 1)) || base.character == null || (!(base.character.charState is InRideArmor) && !base.character.isVileMK5))
-		{
+		if ((inTransition() && (!(transitionSprite == "frog_land") || rideArmor.frameIndex <= 1)) || base.character == null || (!(base.character.charState is InRideArmor) && !base.character.isVileMK5)) {
 			return;
 		}
 		Helpers.decrementTime(ref attackCooldown);
-		if (rideArmor.raNum == 1 && base.player.input.isHeld("shoot", base.player) && !rideArmor.isAttacking() && !base.character.isInvulnBS.getValue())
-		{
+		if (rideArmor.raNum == 1 && base.player.input.isHeld("shoot", base.player) && !rideArmor.isAttacking() && !base.character.isInvulnBS.getValue()) {
 			shootHeldTime += Global.spf;
-			if (shootHeldTime > 0.5f)
-			{
+			if (shootHeldTime > 0.5f) {
 				shootHeldTime = 0f;
 				rideArmor.chainSoundTime = 1f;
 				rideArmor.changeState(new RAChainCharge(), forceChange: true);
 			}
 		}
-		if (rideArmor.isAttacking())
-		{
+		if (rideArmor.isAttacking()) {
 			shootHeldTime = 0f;
 		}
-		if (base.character.flag == null)
-		{
-			if (base.player != null && base.player.isVile && base.player.input.isHeld("down", base.player))
-			{
+		if (base.character.flag == null &&
+			base.player != null && base.player.isVile
+		) {
+			if (base.player.input.isHeld("down", base.player)) {
 				(base.character.charState as InRideArmor)?.setHiding(isHiding: true);
-				if (!rideArmor.isAttacking())
-				{
-					if (base.player.input.isHeld("left", base.player))
-					{
-						rideArmor.xDir = -1;
-					}
-					if (base.player.input.isHeld("right", base.player))
-					{
-						rideArmor.xDir = 1;
-					}
-				}
-				commonGroundCode();
-				return;
+				//commonGroundCode();
+			} else {
+				(base.character.charState as InRideArmor)?.setHiding(isHiding: false);
 			}
-			(base.character.charState as InRideArmor)?.setHiding(isHiding: false);
 		}
 		bool num = base.player.input.isHeld("jump", base.player);
 		bool dashHeld = base.player.input.isHeld("dash", base.player) && base.character.flag == null;
-		if (num && rideArmor.raNum == 3 && base.character.flag == null)
-		{
-			if (rideArmor.consecutiveJumpTimeout > 0f && base.character.flag == null && !rideArmor.isUnderwater())
-			{
+		if (num && rideArmor.raNum == 3 && base.character.flag == null && !rideArmor.isHiding()) {
+			if (rideArmor.consecutiveJumpTimeout > 0f && base.character.flag == null && !rideArmor.isUnderwater()) {
 				rideArmor.consecutiveJumpTimeout = 0f;
 				rideArmor.consecutiveJump++;
 			}
 			string sound = "frogJump1";
 			float modifier2 = 1f;
-			if (rideArmor.consecutiveJump == 1)
-			{
+			if (rideArmor.consecutiveJump == 1) {
 				sound = "frogJump2";
 				modifier2 = 1.25f;
-			}
-			else if (rideArmor.consecutiveJump == 2)
-			{
+			} else if (rideArmor.consecutiveJump == 2) {
 				sound = "frogJump3";
 				modifier2 = 1.5f;
 			}
-			if (dashHeld)
-			{
+			if (dashHeld) {
 				modifier2 *= 0.75f;
 			}
 			rideArmor.playSound(sound);
@@ -84,18 +60,16 @@ public class RAIdle : RideArmorState
 			rideArmor.changeState(new RAJump(isLeapFrog: false, dashHeld));
 			return;
 		}
-		if ((base.player.input.isHeld("left", base.player) || base.player.input.isHeld("right", base.player)) && !rideArmor.isAttacking())
-		{
-			if (base.player.input.isHeld("left", base.player))
-			{
+		if ((base.player.input.isHeld("left", base.player) || base.player.input.isHeld("right", base.player))
+			&& !rideArmor.isAttacking() && !(rideArmor.raNum == 3 && rideArmor.isHiding())
+		) {
+			if (base.player.input.isHeld("left", base.player)) {
 				rideArmor.xDir = -1;
 			}
-			if (base.player.input.isHeld("right", base.player))
-			{
+			if (base.player.input.isHeld("right", base.player)) {
 				rideArmor.xDir = 1;
 			}
-			if (rideArmor.raNum == 3)
-			{
+			if (rideArmor.raNum == 3) {
 				dashHeld = base.player.input.isHeld("dash", base.player) && base.character.flag == null;
 				float modifier = (dashHeld ? 0.75f : 1f);
 				rideArmor.playSound("rideArmorJump");
@@ -106,14 +80,11 @@ public class RAIdle : RideArmorState
 			rideArmor.changeState(new RARun());
 		}
 		groundCode();
-		if (base.player.input.isPressed("dash", base.player) && rideArmor.canDash())
-		{
+		if (base.player.input.isPressed("dash", base.player) && rideArmor.canDash()) {
 			rideArmor.changeState(new RADash());
 		}
-		if (Global.level.gameMode.isOver && base.player != null && base.character != null && Global.level.gameMode.playerWon(base.player) && base.player.isVile && base.character.rideArmor != null)
-		{
-			if (base.character.charState is InRideArmor inRideArmor)
-			{
+		if (Global.level.gameMode.isOver && base.player != null && base.character != null && Global.level.gameMode.playerWon(base.player) && base.player.isVile && base.character.rideArmor != null) {
+			if (base.character.charState is InRideArmor inRideArmor) {
 				inRideArmor.setHiding(isHiding: false);
 			}
 			rideArmor.changeState(new RATaunt());

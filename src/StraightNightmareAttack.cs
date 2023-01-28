@@ -6,7 +6,7 @@ public class StraightNightmareAttack : CharState
 
 	public VileLaser weapon;
 	
-	public StraightNightmareAttack(bool grounded)
+	public StraightNightmareAttack(VileLaser weapon, bool grounded)
 		: base(grounded ? "idle_shoot" : "cannon_air", "", "", "")
 	{
 		enterSound = "straightNightmareShoot";
@@ -29,7 +29,7 @@ public class StraightNightmareAttack : CharState
 
 	public static void shoot(Character character, VileLaser weapon, bool inRide)
 	{
-		if (character.tryUseVileAmmo(character.player.vileLaserWeapon.getAmmoUsage(0)))
+		if (character.tryUseVileAmmo(weapon.getAmmoUsage(0)))
 		{
 			Point shootPos = character.pos.addxy(15 * character.xDir, -10f);
 			if (!inRide) {

@@ -66,4 +66,18 @@ public class RocketPunch : Weapon
 			}
 		}
 	}
+
+	public override void rideShoot(Character character, bool isHiding) {
+		if (shootTime > 0) {
+			return;
+		}
+		character.playSound("rocketPunch", forcePlay: false, sendRpc: true);
+		var proj = new RocketPunchProj(
+			this, character.pos,
+			character.xDir, character.player,
+			character.player.getNextActorNetId(),
+			rpc: true
+		);
+		character.setVileShootTime(this, 2);
+	}
 }

@@ -21,6 +21,7 @@ public class VileLaser : Weapon
 			description = new string[2] { "It cannot be aimed,", "but its wide shape covers a large area." };
 			killFeedIndex = 120;
 			vileWeight = 3;
+			moduleId = (int)VileModuleIds.RisingSpecter;
 			break;
 		case VileLaserType.NecroBurst:
 			index = 119;
@@ -29,6 +30,7 @@ public class VileLaser : Weapon
 			description = new string[2] { "Use up all your energy at once to", "unleash a powerful energy burst." };
 			killFeedIndex = 75;
 			vileWeight = 2;
+			moduleId = (int)VileModuleIds.NecroBurst;
 			break;
 		case VileLaserType.StraightNightmare:
 			index = 122;
@@ -37,6 +39,7 @@ public class VileLaser : Weapon
 			description = new string[2] { "Though slow, this laser can burn", "through multiple enemies in a row." };
 			killFeedIndex = 171;
 			vileWeight = 3;
+			moduleId = (int)VileModuleIds.StraightNightmare;
 			break;
 		}
 	}

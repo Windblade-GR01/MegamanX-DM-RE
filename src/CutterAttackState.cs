@@ -6,8 +6,8 @@ public class CutterAttackState : CharState
 
 	public VileCutter weapon;
 
-	public CutterAttackState(VileCutter weapon)
-		: base("idle_shoot", "", "", "")
+	public CutterAttackState(VileCutter weapon, bool grounded)
+		: base(grounded ? "idle_shoot" : "cannon_air", "", "", "")
 	{
 		this.weapon = weapon;
 	}
@@ -17,9 +17,14 @@ public class CutterAttackState : CharState
 		base.update();
 		if (character.grounded) {
 			groundCode();
+			if (sprite == "cannon_air") {
+				sprite = "idle_shoot";
+				character.changeSpriteFromName(sprite, resetFrame: false);
+				character.playSound("land", forcePlay: false, sendRpc: true);
+			}
 		} else {
 			airChecks();
-			airMove();
+			if (!wasVileHovering) { airMove(); }
 		}
 		if (proj != null && !base.player.input.isHeld("special1", base.player))
 		{
@@ -47,7 +52,6 @@ public class CutterAttackState : CharState
 
 	public override void onEnter(CharState oldState)
 	{
-		base.onEnter(oldState);
 		bool wasHover = false;
 		if (!character.grounded && character.isVileMK5 &&
 			(oldState is VileHover || oldState is AirDash || (

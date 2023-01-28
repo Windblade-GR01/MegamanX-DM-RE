@@ -44,9 +44,13 @@ public class VileMissileProj : Projectile
 		{
 			rpcCreate(pos, player, netProjId, xDir);
 		}
-
 		if (player?.character != null && player.isVile && player.isGrapplerVile()) {
 			maxTime /= 2f;
+		}
+		if (type == 0 && vel != null) {
+			base.vel.y = vel.Value.y * 500;
+			base.angle = this.vel.angle;
+			if (base.vel.x < 0) { xScale = -1; }
 		}
 	}
 

@@ -3,28 +3,19 @@
 		<AssemblyName>MMXOD</AssemblyName>
 		<OutputType>WinExe</OutputType>
 		<UseWindowsForms>true</UseWindowsForms>
-		<TargetFramework>net6.0-windows</TargetFramework>
+		<TargetFramework>net7.0-windows</TargetFramework>
 		<ImplicitUsings>false</ImplicitUsings>
 		<SelfContained>false</SelfContained>
 		<!--OutDir>C:\Games\MMXOD_HyperDM</OutDir-->
-		<!--RunWorkingDirectory>C:\Games\MMXOD_HyperDM\stable</RunWorkingDirectory-->
+		<!--RunWorkingDirectory>C:\Games\MMXOD_HyperDM</RunWorkingDirectory-->
 		<OutputPath>.\bin\hdm</OutputPath>
 		<AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
 		<ApplicationIcon>app.ico</ApplicationIcon>
 		<Version>19.5</Version>
 		<AssemblyVersion>19.5</AssemblyVersion>
-
-		<BeautySharedRuntimeMode>False</BeautySharedRuntimeMode>
-		<BeautyLibsDir>./libraries</BeautyLibsDir>
-		<DisableBeauty>False</DisableBeauty>
-		<BeautyOnPublishOnly>False</BeautyOnPublishOnly>
-		<BeautyEnableDebugging>True</BeautyEnableDebugging>
-		<BeautyUsePatch>True</BeautyUsePatch>
-		<BeautyLogLevel>Info</BeautyLogLevel>
 	</PropertyGroup>
 
 	<ItemGroup>
-		<PackageReference Include="nulastudio.NetBeauty" Version="2.0.0-beta.7" />
 		<PackageReference Include="protobuf-net" Version="3.1.26" />
 		<PackageReference Include="protobuf-net.Core" Version="3.1.26" />
 		<PackageReference Include="SFML.Graphics" Version="2.5.0" />
@@ -38,9 +29,4 @@
 		<PackageReference Include="Profanity.Detector" Version="0.1.8" />
 		<PackageReference Include="SpaceWizards.Lidgren.Network" Version="0.2.3" />
 	</ItemGroup>
-
-	<Target Name="DeleteDepsFile" BeforeTargets="BeforeBuild">
-		<Message Text="Deleting $(OutDir)$(AssemblyName).deps.json" Importance="high" />
-		<Delete Files="$(OutDir)$(AssemblyName).deps.json"/>
-	</Target>
 </Project>

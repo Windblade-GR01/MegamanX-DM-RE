@@ -51,6 +51,7 @@ public class VileMissile : Weapon
 			vileWeight = 3;
 			break;
 		}
+		vileShootStyle = 1;
 	}
 
 	public override void vileShoot(Character character)
@@ -60,9 +61,15 @@ public class VileMissile : Weapon
 		{
 			return;
 		}
-		if (character.charState is Idle || character.charState is Run || character.charState is Crouch)
-		{
-			if (type < 0 || isRandomMisile) {
+		if (character.charState is VileHover
+			|| character.charState is Idle
+			|| character.charState is Run
+			|| character.charState is Dash
+			|| character.charState is Jump
+			|| character.charState is Fall
+			|| character.charState is AirDash
+		) {
+			if (type < 0) {
 				return;
 			}
 			if (character.tryUseVileAmmo(vileAmmo))
@@ -70,11 +77,12 @@ public class VileMissile : Weapon
 				if (!character.isVileMK2)
 				{
 					character.setVileShootTime(this);
-					character.changeState(new MissileAttack(this), forceChange: true);
+					character.changeState(new MissileAttack(this, character.grounded), forceChange: true);
 				}
 				else if (!character.charState.isGrabbing)
 				{
 					character.setVileShootTime(this);
+					character.changeState(new MissileAttack(this, character.grounded), forceChange: true);
 					MissileAttack.mk2ShootLogic(character, this);
 				}
 			}
@@ -114,5 +122,35 @@ public class VileMissile : Weapon
 				MissileAttack.mk2ShootLogic(character, this);
 			}
 		}
+	}
+
+	public override void rideShoot(Character character, bool isHiding) {
+		if (shootTime > 0) {
+			return;
+		}
+		Point defaultShootPos = character.pos.addxy(15 * character.xDir, -10f);
+		if (isHiding) {
+			defaultShootPos = character.pos;
+		}
+		if (!character.isVileMK2 || isHiding) {
+			if (type == 0) {
+				Point vel = character.getVileShootVel(aimable: false);
+				vel.y *= 0.6f;
+				new StunShotProj(
+					this, defaultShootPos, character.getShootXDir(),
+					0, character.player, character.player.getNextActorNetId(),
+					vel, rpc: true
+				);
+			} else {
+				new VileMissileProj(
+					this, defaultShootPos, character.getShootXDir(),
+					0, character.player, character.player.getNextActorNetId(),
+					character.getVileShootVel(aimable: false), rpc: true
+				);
+			}
+		} else {
+			MissileAttack.mk2ShootLogic(character, this);
+		}
+		character.setVileShootTime(this, 1.3f);
 	}
 }

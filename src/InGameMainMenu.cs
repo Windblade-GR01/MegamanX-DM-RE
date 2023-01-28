@@ -77,7 +77,7 @@ public class InGameMainMenu : IMainMenu
 					}
 					else if (Global.level.mainPlayer.realCharNum == 2)
 					{
-						Menu.change(new SelectVileArmorMenu(this));
+						Menu.change(new VileModuleMenu(this));
 					}
 				}
 				else //if (!Global.level.server.disableHtSt)

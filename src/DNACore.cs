@@ -28,6 +28,8 @@ public class DNACore : AxlWeapon
 
 	public List<Weapon> weapons = new List<Weapon>();
 
+	public Weapon[] rideWeapons = { null, null };
+
 	public DNACore(Character character)
 		: base(0)
 	{
@@ -60,6 +62,7 @@ public class DNACore : AxlWeapon
 				if (loadout.vileLoadout.core == 1) allowMech = true;
 
 				weapons = loadout.vileLoadout.getWeaponsFromLoadout(includeMech: allowMech);
+				loadout.vileLoadout.getRideWeapons(rideWeapons);
 			}
 			if (charNum == 3)
 			{

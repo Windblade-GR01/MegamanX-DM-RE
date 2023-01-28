@@ -284,13 +284,45 @@ public class Player
 
 	public bool oldUltimateArmor;
 
-	public bool frozenCastle;
+	public bool frozenCastle {
+		get{
+			if (!isVile) {
+				return false;
+			}
+			if (loadout.vileLoadout.ex1 == (byte)VileModuleIds.FrozenCastle) {
+				return true;
+			}
+			else if (loadout.vileLoadout.ex2 == (byte)VileModuleIds.FrozenCastle) {
+				return true;
+			}
+			else if (loadout.vileLoadout.ex3 == (byte)VileModuleIds.FrozenCastle) {
+				return true;
+			}
+			return false;
+		}
+	}
 
-	public bool oldFrozenCastle;
+	//public bool oldFrozenCastle;
 
-	public bool speedDevil;
+	public bool speedDevil {
+		get{
+			if (!isVile) {
+				return false;
+			}
+			if (loadout.vileLoadout.ex1 == (byte)VileModuleIds.SpeedDevil) {
+				return true;
+			}
+			else if (loadout.vileLoadout.ex2 == (byte)VileModuleIds.SpeedDevil) {
+				return true;
+			}
+			else if (loadout.vileLoadout.ex3 == (byte)VileModuleIds.SpeedDevil) {
+				return true;
+			}
+			return false;
+		}
+	}
 
-	public bool oldSpeedDevil;
+	//public bool oldSpeedDevil;
 
 	public Disguise disguise;
 
@@ -487,6 +519,14 @@ public class Player
 
 	public VileLaser vileLaserWeapon;
 	*/
+
+	public Weapon[] vileModules = { null, null, null };
+
+	public int[] vileModulesIds = { 0, 0, 0 };
+
+	public bool[] vileModulesPucrashed = new bool[30];
+
+	public Weapon[] vileRideWeapon = { null, null };
 
 	public bool gridModeHeld;
 
@@ -974,7 +1014,7 @@ public class Player
 	}
 
 	public static int getMaxWeight(int core, int body) {
-		int maxWeight = 18;
+		int maxWeight = 20;
 		if (core == 1) {
 			maxWeight -= 2;
 			if (body == 1) {
@@ -1371,6 +1411,11 @@ public class Player
 			{
 				loadout.sigmaLoadout.commandMode = 2;
 			}
+		}
+		if (isVile) {
+			loadout.vileLoadout.ex1 = (byte)vileModulesIds[0];
+			loadout.vileLoadout.ex2 = (byte)vileModulesIds[1];
+			loadout.vileLoadout.ex3 = (byte)vileModulesIds[2];
 		}
 		syncLoadout();
 	}
@@ -1981,12 +2026,12 @@ public class Player
 		disguise = new Disguise(dnaCore.name);
 		charNum = dnaCore.charNum;
 		oldArmorFlag = armorFlag;
-		oldFrozenCastle = frozenCastle;
-		oldSpeedDevil = speedDevil;
+		//oldFrozenCastle = frozenCastle;
+		//oldSpeedDevil = speedDevil;
 		oldUltimateArmor = ultimateArmor;
 		armorFlag = dnaCore.armorFlag;
-		frozenCastle = dnaCore.frozenCastle;
-		speedDevil = dnaCore.speedDevil;
+		//frozenCastle = dnaCore.frozenCastle;
+		//speedDevil = dnaCore.speedDevil;
 		ultimateArmor = dnaCore.ultimateArmor;
 		if (ownedByLocalPlayer)
 		{
@@ -2029,6 +2074,7 @@ public class Player
 		zeroGigaAttackWeapon.ammo = dnaCore.rakuhouhaAmmo;
 		zeroDarkHoldWeapon.ammo = dnaCore.rakuhouhaAmmo;
 		sigmaAmmo = dnaCore.rakuhouhaAmmo;
+		vileRideWeapon = dnaCore.rideWeapons;
 		bool isVileMK2 = charNum == 2 && dnaCore.hyperMode == DNACoreHyperMode.VileMK2;
 		bool isVileMK3 = charNum == 2 && dnaCore.hyperMode == DNACoreHyperMode.VileMK5;
 		Character retChar = new Character(this, character.pos.x, character.pos.y, character.xDir, isVisible: true, character.netId, ownedByLocalPlayer: true, isWarpIn: false, isVileMK2, isVileMK3);
@@ -2110,8 +2156,8 @@ public class Player
 		configureStaticWeapons();
 		weaponSlot = 0;
 		armorFlag = oldArmorFlag;
-		speedDevil = oldSpeedDevil;
-		frozenCastle = oldFrozenCastle;
+		//speedDevil = oldSpeedDevil;
+		//frozenCastle = oldFrozenCastle;
 		ultimateArmor = oldUltimateArmor;
 		if (weapons != null)
 		{
@@ -2155,8 +2201,8 @@ public class Player
 		configureWeapons();
 		weaponSlot = 0;
 		armorFlag = oldArmorFlag;
-		speedDevil = oldSpeedDevil;
-		frozenCastle = oldFrozenCastle;
+		//speedDevil = oldSpeedDevil;
+		//frozenCastle = oldFrozenCastle;
 		ultimateArmor = oldUltimateArmor;
 		character.addTransformAnim();
 	}
@@ -4383,6 +4429,7 @@ public class Player
 			else if (isVile)
 			{
 				weapons = loadout.vileLoadout.getWeaponsFromLoadout(includeMech: true);
+				loadout.vileLoadout.getRideWeapons(vileRideWeapon);
 			}
 			else if (isSigma)
 			{
