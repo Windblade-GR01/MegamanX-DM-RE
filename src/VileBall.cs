@@ -7,8 +7,11 @@ public class VileBall : Weapon
 {
 	public float vileAmmoUsage;
 
-	public VileBall(VileBallType vileBallType)
+	public string attackButton = "none";
+
+	public VileBall(VileBallType vileBallType, string attackButton = "none")
 	{
+		this.attackButton = attackButton;
 		rateOfFire = 1f;
 		index = 115;
 		weaponBarBaseIndex = 27;
@@ -57,7 +60,7 @@ public class VileBall : Weapon
 		if (shootTime == 0f && character.tryUseVileAmmo(vileAmmoUsage))
 		{
 			character.setVileShootTime(this);
-			character.changeState(new AirBombAttack(this), forceChange: true);
+			character.changeState(new AirBombAttack(this, attackButton), forceChange: true);
 		}
 	}
 

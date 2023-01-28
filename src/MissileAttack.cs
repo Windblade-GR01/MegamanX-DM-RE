@@ -54,21 +54,16 @@ public class MissileAttack : CharState
 		}
 	}
 
-	public static void mk2ShootLogic(Character character, VileMissile weapon)
-	{
+	public static void mk2ShootLogic(Character character, VileMissile weapon) {
 		Player player = character.player;
 		Point? headPosNullable = character.getVileMK2StunShotPos();
 		bool isStunShot = weapon.type == 0;
-		if (headPosNullable.HasValue)
-		{
+		if (headPosNullable.HasValue) {
 			character.playSound("mk2rocket", forcePlay: false, sendRpc: true);
 			new Anim(headPosNullable.Value, "dust", 1, character.player.getNextActorNetId(), destroyOnEnd: true, sendRpc: true);
-			if (isStunShot)
-			{
+			if (isStunShot) {
 				new VileMK2StunShotProj(new VileMK2StunShot(), headPosNullable.Value, character.getShootXDir(), character.player, character.player.getNextActorNetId(), character.getVileShootVel(aimable: false), rpc: true);
-			}
-			else
-			{
+			} else {
 				new VileMissileProj(weapon, headPosNullable.Value, character.getShootXDir(), 0, character.player, character.player.getNextActorNetId(), character.getVileShootVel(aimable: false), rpc: true);
 			}
 		}

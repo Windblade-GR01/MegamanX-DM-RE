@@ -58,6 +58,8 @@ public class CharState
 	private float lastJumpPressedTime;
 
 	public Player player => character.player;
+	
+	public bool wasGrounded = true;
 
 	public virtual void releaseGrab()
 	{
@@ -577,6 +579,13 @@ public class CharState
 			}
 			character.vel.y = 0f;
 		}
+	}
+
+	public void sndOnLanding() {
+		if (character.grounded && !wasGrounded) {
+			character.playSound("land", forcePlay: false, sendRpc: true);
+		}
+		wasGrounded = character.grounded;
 	}
 
 	public void groundCode()

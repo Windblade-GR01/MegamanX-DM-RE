@@ -427,6 +427,8 @@ public partial class Character : Actor, IDamagable
 
 	public float vulcanLingerTime;
 
+	public bool vulcanShootThisFrame = false;
+
 	public float calldownMechCooldown;
 
 	public float grabCooldown;
@@ -3528,6 +3530,16 @@ public partial class Character : Actor, IDamagable
 		}
 		else
 		{
+			changeState(new Fall(), forceChange: true);
+		}
+	}
+
+	public void changeToCrouchOrFall() {
+		if (grounded) {
+			changeState(new Crouch(), forceChange: true);
+		} else if (charState.wasVileHovering && canVileHover()) {
+			changeState(new VileHover(), forceChange: true);
+		} else {
 			changeState(new Fall(), forceChange: true);
 		}
 	}
@@ -8179,6 +8191,40 @@ public partial class Character : Actor, IDamagable
 		if (charState is Die || charState is ResistDeathVile || charState is VileRevive) {
 			return;
 		}
+
+		// ChargeShotLogic
+		if (!(player.weapon is AssassinBullet)) {
+			string[] inputs = new String[] { "dash", "shoot", "special1" };
+			chargeTime = 0;
+
+			for (int i = 0; i < 3; i++) {
+				if (player.vileModules[i] != null) {
+					if (player.input.isHeld(inputs[i], player) && invulnTime == 0f && flag == null) {
+						chargeTimeEx[i] += Global.spf * (isLastStand ? 2 : 1);
+					} else {
+						if (player.vileModules[i] is HexaInvoluteWeapon && chargeTimeEx[i] >= charge4Time) {
+							chargeTimeEx[0] = 0;
+							chargeTimeEx[1] = 0;
+							chargeTimeEx[2] = 0;
+							player.vileModules[i].vileShoot(this);
+						} else if (chargeTimeEx[i] >= charge3Time && player.vileModules[i] is VileLaser) {
+							chargeTimeEx[0] = 0;
+							chargeTimeEx[1] = 0;
+							chargeTimeEx[2] = 0;
+							player.vileModules[i].vileShoot(this);
+						}
+						chargeTimeEx[i] = 0;
+					}
+					if (chargeTimeEx[i] > chargeTime) { chargeTime = chargeTimeEx[i]; }
+				}
+			}
+			if (chargeTime <= 0) {
+				stopCharge();
+			}
+			chargeLogic();
+		}
+
+
 		InRideArmor raState = charState as InRideArmor;
 		if (rideArmor != null && raState != null && !raState.isHiding)
 		{
@@ -8274,38 +8320,6 @@ public partial class Character : Actor, IDamagable
 				vileStartRideArmor.manualDisabled = true;
 				vileStartRideArmor.changeState(new RADeactive(), forceChange: true);
 				Global.level.gameMode.setHUDErrorMessage(player, "Deactivated Ride Armor.", playSound: false, resetCooldown: true);
-			}
-
-			// ChargeShotLogic
-			if (!(player.weapon is AssassinBullet)) {
-				string[] inputs = new String[] { "dash", "shoot", "special1" };
-				chargeTime = 0;
-
-				for (int i = 0; i < 3; i++) {
-					if (player.vileModules[i] != null) {
-						if (player.input.isHeld(inputs[i], player) && invulnTime == 0f && flag == null) {
-							chargeTimeEx[i] += Global.spf * (isLastStand ? 2 : 1);
-						} else {
-							if (player.vileModules[i] is HexaInvoluteWeapon && chargeTimeEx[i] >= charge4Time) {
-								chargeTimeEx[0] = 0;
-								chargeTimeEx[1] = 0;
-								chargeTimeEx[2] = 0;
-								player.vileModules[i].vileShoot(this);
-							} else if (chargeTimeEx[i] >= charge3Time && player.vileModules[i] is VileLaser) {
-								chargeTimeEx[0] = 0;
-								chargeTimeEx[1] = 0;
-								chargeTimeEx[2] = 0;
-								player.vileModules[i].vileShoot(this);
-							}
-							chargeTimeEx[i] = 0;
-						}
-						if (chargeTimeEx[i] > chargeTime) { chargeTime = chargeTimeEx[i]; }
-					}
-				}
-				if (chargeTime <= 0) {
-					stopCharge();
-				}
-				chargeLogic();
 			}
 
 			VileWeaponSystem weaponSystem = null;
@@ -8901,8 +8915,8 @@ public partial class Character : Actor, IDamagable
 				charState.isGrabbing = true;
 				changeSpriteFromName("unpo_grab_dash", resetFrame: true);
 			}
-			else if (Options.main.novaStrikeSpecial
-				&& player.input.isPressed("weaponleft", player)
+			else if (
+				player.input.isPressed("weaponleft", player)
 				&& player.weapons.Any((Weapon w) => w is NovaStrike)
 			) {
 				int oldSlot = player.weaponSlot;
@@ -8928,7 +8942,7 @@ public partial class Character : Actor, IDamagable
 		if (player.isSpecialSaber() && canShoot() && canChangeWeapons() && player.armorFlag == 0 && player.input.isPressed("special1", player) && !isAttacking() && !isInvisible() && !charState.isGrabbing && (charState is Idle || charState is Run || charState is Fall || charState is Jump || charState is Dash) && xSaberCooldown == 0f)
 		{
 			xSaberCooldown = xSaberCooldownMax;
-			changeState(new X6SaberState(grounded), forceChange: true);
+			changeState(new X6SaberState(grounded, player.hasUltimateArmor()), forceChange: true);
 			return;
 		}
 		if (isHyperX && !(charState is XUPGrabState))

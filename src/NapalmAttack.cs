@@ -61,11 +61,7 @@ public class NapalmAttack : CharState
 		}
 		if (character.isAnimOver())
 		{
-			if (character.grounded) {
-				character.changeState(new Crouch(""), forceChange: true);
-			} else {
-				character.changeToIdleOrFall();
-			}
+			character.changeToCrouchOrFall();
 		}
 	}
 

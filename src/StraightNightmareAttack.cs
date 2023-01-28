@@ -15,7 +15,13 @@ public class StraightNightmareAttack : CharState
 
 	public override void update()
 	{
-		base.update();
+		base.update(); 
+		airChecks();
+		airMove();
+		if (character.sprite.name.Contains("cannon_air") && character.grounded) {
+			character.changeSpriteFromName("idle_shoot", resetFrame: false);
+			character.playSound("land", forcePlay: false, sendRpc: true);
+		}
 		if (!shot)
 		{
 			shot = true;

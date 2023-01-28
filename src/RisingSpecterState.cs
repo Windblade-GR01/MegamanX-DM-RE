@@ -20,16 +20,15 @@ public class RisingSpecterState : CharState
 	public override void update()
 	{
 		base.update();
-		if (!grounded)
-		{
-			if (!character.grounded)
-			{
-				stateTime = 0f;
-				return;
-			}
-			character.changeSpriteFromName("idle_shoot", resetFrame: true);
+		if (!character.grounded) {
+			airChecks();
+			airMove(); 
+		}
+		if (!grounded && character.grounded) {
 			grounded = true;
-			return;
+			character.changeSpriteFromName("idle_shoot", resetFrame: false);
+			character.setCannonAim(new Point(1.5f, -1f));
+			character.playSound("land", forcePlay: false, sendRpc: true);
 		}
 		if (!shot)
 		{
@@ -38,7 +37,7 @@ public class RisingSpecterState : CharState
 		}
 		if (stateTime > 0.5f)
 		{
-			character.changeState(new Idle(), forceChange: true);
+			character.changeToIdleOrFall();
 		}
 	}
 

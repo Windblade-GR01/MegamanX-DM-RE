@@ -9,11 +9,14 @@ public class AirBombAttack : CharState
 	private bool isGroundAttack = false;
 
 	private Point offset = new(0, 0);
+	
+	private string attackButton = "none";
 
-	public AirBombAttack(VileBall weapon, string transitionSprite = "")
-		: base("air_bomb_attack", "", "", transitionSprite)
+	public AirBombAttack(VileBall weapon, string attackButton)
+		: base("air_bomb_attack", "", "", "")
 	{
 		this.weapon = weapon;
+		this.attackButton = attackButton;
 	}
 
 	public override void update()
@@ -21,9 +24,9 @@ public class AirBombAttack : CharState
 		base.update();
 		if (weapon.type == 0)
 		{
-			if (bombNum > 0 && base.player.input.isPressed("special1", base.player))
+			if (bombNum > 0 && base.player.input.isPressed(attackButton, base.player))
 			{
-				character.changeToIdleOrFall();
+				character.changeToCrouchOrFall();
 				return;
 			}
 			Point inputDir = base.player.input.getInputDir(base.player);
@@ -62,15 +65,15 @@ public class AirBombAttack : CharState
 			}
 			if (stateTime > 0.45f)
 			{
-				character.changeToIdleOrFall();
+				character.changeToCrouchOrFall();
 			}
 		}
 		else if (weapon.type == 1)
 		{
 			VileElectricBomb ebw = new VileElectricBomb();
-			if (bombNum > 0 && base.player.input.isPressed("special1", base.player))
+			if (bombNum > 0 && base.player.input.isPressed(attackButton, base.player))
 			{
-				character.changeToIdleOrFall();
+				character.changeToCrouchOrFall();
 				return;
 			}
 			if (stateTime > 0f && bombNum == 0)
@@ -82,7 +85,7 @@ public class AirBombAttack : CharState
 			{
 				if (!character.tryUseVileAmmo(weapon.getAmmoUsage(0)))
 				{
-					character.changeToIdleOrFall();
+					character.changeToCrouchOrFall();
 					return;
 				}
 				bombNum++;
@@ -92,7 +95,7 @@ public class AirBombAttack : CharState
 			{
 				if (!character.tryUseVileAmmo(weapon.getAmmoUsage(0)))
 				{
-					character.changeToIdleOrFall();
+					character.changeToCrouchOrFall();
 					return;
 				}
 				bombNum++;
@@ -102,7 +105,7 @@ public class AirBombAttack : CharState
 			{
 				if (!character.tryUseVileAmmo(weapon.getAmmoUsage(0)))
 				{
-					character.changeToIdleOrFall();
+					character.changeToCrouchOrFall();
 					return;
 				}
 				bombNum++;
@@ -112,7 +115,7 @@ public class AirBombAttack : CharState
 			{
 				if (!character.tryUseVileAmmo(weapon.getAmmoUsage(0)))
 				{
-					character.changeToIdleOrFall();
+					character.changeToCrouchOrFall();
 					return;
 				}
 				bombNum++;
@@ -122,7 +125,7 @@ public class AirBombAttack : CharState
 			{
 				if (!character.tryUseVileAmmo(weapon.getAmmoUsage(0)))
 				{
-					character.changeToIdleOrFall();
+					character.changeToCrouchOrFall();
 					return;
 				}
 				bombNum++;
@@ -132,7 +135,7 @@ public class AirBombAttack : CharState
 			{
 				if (!character.tryUseVileAmmo(weapon.getAmmoUsage(0)))
 				{
-					character.changeToIdleOrFall();
+					character.changeToCrouchOrFall();
 					return;
 				}
 				bombNum++;
@@ -140,7 +143,7 @@ public class AirBombAttack : CharState
 			}
 			if (stateTime > 0.66f)
 			{
-				character.changeToIdleOrFall();
+				character.changeToCrouchOrFall();
 			}
 		}
 		else if (weapon.type == 2)
@@ -159,7 +162,7 @@ public class AirBombAttack : CharState
 			}
 			if (stateTime > 0.25f)
 			{
-				character.changeToIdleOrFall();
+				character.changeToCrouchOrFall();
 			}
 		}
 	}

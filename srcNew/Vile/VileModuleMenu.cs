@@ -23,9 +23,9 @@ public class VileModuleMenu : IMainMenu {
 		for (int i = 0; i < (int)VileModuleIds.MaxValue - 1; i++) {
 			vileModules[i] = VileLoadoutEx.getModuleById(i + 1, true);
 		}
-		moduleMain[0] = (short?)(Global.level.mainPlayer.loadout.vileLoadout.ex1 - 1);
-		moduleMain[1] = (short?)(Global.level.mainPlayer.loadout.vileLoadout.ex2 - 1);
-		moduleMain[2] = (short?)(Global.level.mainPlayer.loadout.vileLoadout.ex3 - 1);
+		moduleMain[0] = (short?)(Global.level.mainPlayer.vileModulesIds[0] - 1);
+		moduleMain[1] = (short?)(Global.level.mainPlayer.vileModulesIds[1] - 1);
+		moduleMain[2] = (short?)(Global.level.mainPlayer.vileModulesIds[2] - 1);
 
 		updateBg();
 		Global.playSound("menu");
@@ -190,11 +190,11 @@ public class VileModuleMenu : IMainMenu {
 
 		Global.level.mainPlayer.vileModules[1] = VileLoadoutEx.getModuleById((int)moduleMain[1] + 1);
 		Global.level.mainPlayer.loadout.vileLoadout.ex2 = (byte)(moduleMain[1] + 1);
-		Global.level.mainPlayer.vileModulesIds[1] = (int)(moduleMain[0] + 1);
+		Global.level.mainPlayer.vileModulesIds[1] = (int)(moduleMain[1] + 1);
 
 		Global.level.mainPlayer.vileModules[2] = VileLoadoutEx.getModuleById((int)moduleMain[2] + 1);
 		Global.level.mainPlayer.loadout.vileLoadout.ex3 = (byte)(moduleMain[2] + 1);
-		Global.level.mainPlayer.vileModulesIds[2] = (int)(moduleMain[0] + 1);
+		Global.level.mainPlayer.vileModulesIds[2] = (int)(moduleMain[2] + 1);
 	}
 
 

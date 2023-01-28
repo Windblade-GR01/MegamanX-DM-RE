@@ -147,20 +147,20 @@ public class VileLoadoutEx {
 		// --------------------
 		// Ball
 		else if (arg == (int)VileWeaponIds.AirBombs) {
-			return new VileBall(VileBallType.AirBombs);
+			return new VileBall(VileBallType.AirBombs, button);
 		} else if (arg == (int)VileWeaponIds.StunBalls) {
-			return new VileBall(VileBallType.StunBalls);
+			return new VileBall(VileBallType.StunBalls, button);
 		} else if (arg == (int)VileWeaponIds.PeaceOutRoller) {
-			return new VileBall(VileBallType.PeaceOutRoller);
+			return new VileBall(VileBallType.PeaceOutRoller, button);
 		}
 		// --------------------
 		// Flamethrower
 		else if (arg == (int)VileWeaponIds.WildHorseKick) {
-			return new VileFlamethrower(VileFlamethrowerType.WildHorseKick);
+			return new VileFlamethrower(VileFlamethrowerType.WildHorseKick, button);
 		} else if (arg == (int)VileWeaponIds.SeaDragonRage) {
-			return new VileFlamethrower(VileFlamethrowerType.SeaDragonRage);
+			return new VileFlamethrower(VileFlamethrowerType.SeaDragonRage, button);
 		} else if (arg == (int)VileWeaponIds.DragonsWrath) {
-			return new VileFlamethrower(VileFlamethrowerType.DragonsWrath);
+			return new VileFlamethrower(VileFlamethrowerType.DragonsWrath, button);
 		}
 		// --------------------
 		// Other
@@ -189,6 +189,8 @@ public class VileLoadoutEx {
 			weaponsDashDown = (byte)Helpers.randomRange(1, 24),
 			weaponsDashFoward = (byte)Helpers.randomRange(1, 24),
 			weaponsDashNormal = (byte)Helpers.randomRange(1, 24),
+			rideWeapon1 = (byte)Helpers.randomRange(1, 24),
+			rideWeapon2 = (byte)Helpers.randomRange(1, 24),
 			core = (byte)Helpers.randomRange(0, 2),
 			body = (byte)Helpers.randomRange(0, 2),
 			ride = (byte)Helpers.randomRange(0, 3),
@@ -211,6 +213,8 @@ public class VileLoadoutEx {
 			Options.main.vileLoadout.weaponsDashNormal = weaponsDashNormal = (int)VileWeaponIds.DashJetPack;
 			Options.main.vileLoadout.core = core = 0;
 			Options.main.vileLoadout.body = body = 0;
+			Options.main.vileLoadout.core = rideWeapon1 = (int)VileWeaponIds.StunShot;;
+			Options.main.vileLoadout.core = rideWeapon2 = (int)VileWeaponIds.RumblingBang;;
 		}
 		if (ride > 3) {
 			Options.main.vileLoadout.ride = ride = 0;

@@ -10,10 +10,13 @@ public class FlamethrowerState : CharState
 
 	public VileFlamethrower weapon;
 
-	public FlamethrowerState(VileFlamethrower weapon, string transitionSprite = "")
-		: base("flamethrower", "", "", transitionSprite)
+	public string attackButton;
+
+	public FlamethrowerState(VileFlamethrower weapon, string attackButton = "none")
+		: base("flamethrower", "", "", "")
 	{
 		this.weapon = weapon;
+		this.attackButton = attackButton;
 	}
 
 	public override void update()
@@ -42,9 +45,9 @@ public class FlamethrowerState : CharState
 				proj.useGravity = true;
 			}
 		}
-		if (character.loopCount > 4 || base.player.input.isPressed("special1", base.player))
+		if (character.loopCount > 4 || base.player.input.isPressed(attackButton, base.player))
 		{
-			character.changeToIdleOrFall();
+			character.changeToCrouchOrFall();
 		}
 	}
 

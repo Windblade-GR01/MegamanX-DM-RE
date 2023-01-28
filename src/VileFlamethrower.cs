@@ -12,9 +12,12 @@ public class VileFlamethrower : Weapon
 	public string projFadeSprite;
 
 	public int projId;
+	
+	private string attackButton;
 
-	public VileFlamethrower(VileFlamethrowerType vileFlamethrowerType)
+	public VileFlamethrower(VileFlamethrowerType vileFlamethrowerType, string attackButton = "none")
 	{
+		this.attackButton = attackButton;
 		rateOfFire = 1f;
 		index = 121;
 		type = (int)vileFlamethrowerType;
@@ -68,7 +71,7 @@ public class VileFlamethrower : Weapon
 		if (shootTime == 0f && character.player.vileAmmo > 0f)
 		{
 			character.setVileShootTime(this);
-			character.changeState(new FlamethrowerState(this), forceChange: true);
+			character.changeState(new FlamethrowerState(this, attackButton), forceChange: true);
 		}
 	}
 

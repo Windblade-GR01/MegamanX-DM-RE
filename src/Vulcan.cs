@@ -63,8 +63,11 @@ public class Vulcan : Weapon
 
 	public override void vileShoot(Character character)
 	{
-		if ((type == 1 && shootTime > 0f) || string.IsNullOrEmpty(character.charState.shootSprite))
-		{
+		
+		if ((type == 1 && shootTime > 0f)
+			|| string.IsNullOrEmpty(character.charState.shootSprite)
+			|| character.vulcanShootThisFrame
+		) {
 			return;
 		}
 		Player player = character.player;
@@ -84,6 +87,7 @@ public class Vulcan : Weapon
 			}
 		}
 		character.changeSpriteFromName(character.charState.shootSprite, resetFrame: false);
+		character.vulcanShootThisFrame = true;
 		shootVulcan(character);
 	}
 

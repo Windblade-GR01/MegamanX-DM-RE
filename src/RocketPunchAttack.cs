@@ -18,6 +18,10 @@ public class RocketPunchAttack : CharState
 
 	public override void update()
 	{
+		airChecks();
+		airMove();
+		sndOnLanding();
+
 		base.update();
 		Helpers.decrementTime(ref specialPressTime);
 		if (proj != null && !base.player.input.isHeld("special1", base.player) && proj.time >= proj.minTime)

@@ -57,7 +57,7 @@ public class VileMissileProj : Projectile
 	public override void update()
 	{
 		base.update();
-		if (ownedByLocalPlayer && missileWeapon.type == 2 && type == 0 && !split && (time > 0.3f || base.owner.input.isPressed("special1", base.owner)))
+		if (ownedByLocalPlayer && missileWeapon.type == 2 && type == 0 && !split && (time > 0.3f))
 		{
 			split = true;
 			playSound("vileMissile", forcePlay: false, sendRpc: true);

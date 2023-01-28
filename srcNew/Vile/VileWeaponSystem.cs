@@ -26,6 +26,8 @@ public class VileWeaponSystem : Weapon {
 	}
 
 	public override void vileShoot(Character character) {
+		character.vulcanShootThisFrame = false;
+
 		if (character.player.input.isHeld("shoot", character.player)
 			&& character.chargeTimeEx[1] < 0.75f  &&
 			(character.isVileMK5 || character.player.weapon is VileWeaponSystem)

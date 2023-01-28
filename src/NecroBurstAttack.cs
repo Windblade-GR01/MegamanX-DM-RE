@@ -14,10 +14,15 @@ public class NecroBurstAttack : CharState
 
 	public override void update()
 	{
-		if (!character.grounded) {
-			airCode();
-		}
 		base.update();
+		if (!character.grounded) {
+			airChecks();
+			airMove();
+		}
+		if (character.sprite.name.Contains("cannon_air") && character.grounded) {
+			character.changeSpriteFromName("idle_shoot", resetFrame: false);
+			character.playSound("land", forcePlay: false, sendRpc: true);
+		}
 		if (!shot)
 		{
 			shot = true;

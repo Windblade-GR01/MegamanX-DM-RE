@@ -83,7 +83,6 @@ public class VileMissile : Weapon
 				{
 					character.setVileShootTime(this);
 					character.changeState(new MissileAttack(this, character.grounded), forceChange: true);
-					MissileAttack.mk2ShootLogic(character, this);
 				}
 			}
 		}

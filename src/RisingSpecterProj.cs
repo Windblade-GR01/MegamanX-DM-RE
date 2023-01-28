@@ -11,6 +11,12 @@ public class RisingSpecterProj : Projectile
 
 	public Anim muzzle;
 
+	public Character character;
+
+	public Point posOffset = new Point(0, 0);
+	
+	public Point destOffset = new Point(0, 0);
+
 	public RisingSpecterProj(Weapon weapon, Point poi, int xDir, Player player, ushort netProjId, bool rpc = false)
 		: base(weapon, poi, xDir, 0f, 4f, player, "empty", 26, 0.5f, netProjId, player.ownedByLocalPlayer)
 	{
@@ -52,6 +58,13 @@ public class RisingSpecterProj : Projectile
 		{
 			rpcCreate(pos, player, netProjId, xDir);
 		}
+		if (ownedByLocalPlayer && player.character != null) {
+			character = player.character;
+			posOffset.x = pos.x - player.character.pos.x;
+			posOffset.y = pos.y - player.character.pos.y;
+			destOffset.x = destPos.x - player.character.pos.x;
+			destOffset.y = destPos.y - player.character.pos.y;
+		}
 	}
 
 	public override void onDestroy()
@@ -60,9 +73,14 @@ public class RisingSpecterProj : Projectile
 		muzzle?.destroySelf();
 	}
 
-	public override void update()
-	{
+	public override void update() {
 		base.update();
+		if (ownedByLocalPlayer && character != null) {
+			pos.x = character.pos.x + posOffset.x;
+			pos.y = character.pos.y + posOffset.y;
+			destPos.x = destOffset.x + character.pos.x;
+			destPos.y = destOffset.y + character.pos.y;
+		}
 	}
 
 	public override void render(float x, float y)
