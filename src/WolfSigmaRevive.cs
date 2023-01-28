@@ -132,4 +132,9 @@ public class WolfSigmaRevive : CharState
 		Global.level.addGameObjectToGrid(character);
 		groundStart = false;
 	}
+
+	public override void onExit(CharState newState) {
+		base.onExit(newState);
+		player.shieldHealth = 32 * player.getHealthModifier();
+	}
 }
