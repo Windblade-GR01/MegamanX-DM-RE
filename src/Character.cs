@@ -10358,7 +10358,7 @@ public partial class Character : Actor, IDamagable
 		}
 		else if (sprite.name == "zero_attack_crouch")
 		{
-			proj = new GenericMeleeProj(player.zSaberWeapon, centerPoint, ProjIds.ZSabercrouch, player, 3f, 4, 0.25f, null, isShield: false, isDeflectShield: false, isReflectShield: true);
+			proj = new GenericMeleeProj(player.zSaberWeapon, centerPoint, ProjIds.ZSabercrouch, player, 3f, 4, 0.75f, null, isShield: false, isDeflectShield: false, isReflectShield: true);
 		}
 		else if (sprite.name == "zero_raijingeki")
 		{
