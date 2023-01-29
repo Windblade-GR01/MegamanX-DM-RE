@@ -3346,10 +3346,18 @@ public class Player
 
 	public bool dashPressed(out string dashControl)
 	{
+		if (isVile && !loadout.vileLoadout.hasDash) {
+			dashControl = "";
+			return false;
+		}
 		dashControl = "";
-		if (input.isPressed("dash", this))
+		if (!isVile && input.isPressed("dash", this))
 		{
 			dashControl = "dash";
+			return true;
+		}
+		if (isVile && input.isPressed(loadout.vileLoadout.dashInput, this)) {
+			dashControl = loadout.vileLoadout.dashInput;
 			return true;
 		}
 		if (!Options.main.disableDoubleDash)

@@ -49,6 +49,8 @@ public class VileLoadoutEx {
 	[ProtoMember(21)]
 	public bool hasDash;
 
+	public string dashInput = "dash";
+
 	public List<Weapon> getWeaponsFromLoadout(bool includeMech) {
 		List<Weapon> weapons = new List<Weapon>();
 
@@ -60,11 +62,13 @@ public class VileLoadoutEx {
 		));
 
 		// Check for dash.
+		string[] dashButtons = { "shoot", "special1", "dash" };
 		hasDash = false;
 		byte[] weaponBytes = getArrayOfWeapons();
 		for (int i = 0; i < 12; i++) {
 			if (weaponBytes[i] == (byte)VileWeaponIds.DashJetPack) {
 				hasDash = true;
+				dashInput = dashButtons[i / 4];
 				break;
 			}
 		}
