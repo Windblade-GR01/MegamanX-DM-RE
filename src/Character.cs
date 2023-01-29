@@ -8088,7 +8088,7 @@ public partial class Character : Actor, IDamagable
 			vileAmmoRechargeCooldown = 0;
 			usedAmmoLastFrame = false;
 
-			float lastStandTimer = 5 / 16; // 20 seconds
+			float lastStandTimer = 5f / 16f; // 20 seconds
 
 			if (sprite.name != "vilemk2_grab")
 				lastStandDamageCooldown += Global.spf;
@@ -8329,7 +8329,7 @@ public partial class Character : Actor, IDamagable
 				}
 			}
 
-			if (weaponSystem != null) {
+			if (!isInvulnerableAttack() && weaponSystem != null) {
 				if (!sprite.name.EndsWith("dash_grab") &&
 					(charState is Idle
 					|| charState is Run

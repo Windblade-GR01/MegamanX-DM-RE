@@ -282,7 +282,7 @@ public class Global
 
 	private static MatchmakingQuerier _matchmakingQuerier;
 
-	public static string exeModDisplayName = "hyperDm v0.16b";
+	public static string exeModDisplayName = "hyperDm v0.16c";
 	public static string exeModName {
 		get { return "[" + exeModDisplayName + "] ";}
 	}
@@ -301,7 +301,7 @@ public class Global
 		set { prChecksum = value.Replace(exeModName, ""); }
 	}
 
-	public static string prProdChecksum  = "8C547306A6B26DC7393A57D233870A71";
+	public static string prProdChecksum  = "AA3BDF4A3B7ACFD499F4C3904439C90F";
 
 	public static string prodChecksum {
 		get { return  exeModName + prProdChecksum;}

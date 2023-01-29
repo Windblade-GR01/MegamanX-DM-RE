@@ -50,9 +50,10 @@ public class BlackArrow : AxlWeapon
 			}
 			else
 			{
+				shootTime = altShootTime;
 				new BlackArrowProj(weapon, bulletPos, player, bulletDir, 1, netId, rpc: true);
-				new BlackArrowProj(weapon, bulletPos, player, Point.createFromAngle(angle - 20f), 1, player.getNextActorNetId(), rpc: true);
-				new BlackArrowProj(weapon, bulletPos, player, Point.createFromAngle(angle + 20f), 1, player.getNextActorNetId(), rpc: true);
+				new BlackArrowProj(weapon, bulletPos, player, Point.createFromAngle(angle - 30f), 1, player.getNextActorNetId(), rpc: true);
+				new BlackArrowProj(weapon, bulletPos, player, Point.createFromAngle(angle + 30f), 1, player.getNextActorNetId(), rpc: true);
 			}
 			if (player.character != null)
 			{
