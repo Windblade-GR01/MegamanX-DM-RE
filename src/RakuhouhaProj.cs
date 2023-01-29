@@ -36,6 +36,7 @@ public class RakuhouhaProj : Projectile
 		if (!isCFlasher)
 		{
 			fadeSprite = "rakuhouha_fade";
+
 		}
 		else
 		{
@@ -51,6 +52,7 @@ public class RakuhouhaProj : Projectile
 		}
 		reflectable = true;
 		projId = 116;
+		netcodeOverride = NetcodeModel.FavorDefender;
 		if (isCFlasher)
 		{
 			projId = 118;
