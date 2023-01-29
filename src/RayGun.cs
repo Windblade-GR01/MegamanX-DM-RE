@@ -34,7 +34,7 @@ public class RayGun : AxlWeapon
 	{
 		if (chargeLevel == 0)
 		{
-			return 1f;
+			return 0.5f;
 		}
 		if (altFire == 1)
 		{
@@ -48,7 +48,7 @@ public class RayGun : AxlWeapon
 			}
 			return 0.3f;
 		}
-		return 0.5f;
+		return 0.25f;
 	}
 
 	public override void axlGetProjectile(Weapon weapon, Point bulletPos, int xDir, Player player, float angle, IDamagable target, Character headshotTarget, Point cursorPos, int chargeLevel, ushort netId)

@@ -14,10 +14,10 @@ public class SpinWheelProj : Projectile
 
 	private float lastHitTime;
 
-	private const float hitCooldown = 0.2f;
+	private const float hitCooldown = 0.33f;
 
 	public SpinWheelProj(Weapon weapon, Point pos, int xDir, Player player, ushort netProjId, bool rpc = false)
-		: base(weapon, pos, xDir, 0f, 1f, player, "spinwheel_start", 0, 0.2f, netProjId, player.ownedByLocalPlayer)
+		: base(weapon, pos, xDir, 0f, 1f, player, "spinwheel_start", 0, 0.33f, netProjId, player.ownedByLocalPlayer)
 	{
 		destroyOnHit = false;
 		if (rpc)
@@ -107,10 +107,10 @@ public class SpinWheelProj : Projectile
 	{
 		if (damagable is CrackedWall)
 		{
-			damager.hitCooldown = 0.2f;
+			damager.hitCooldown = 0.33f;
 			return;
 		}
-		lastHitTime = 0.2f;
+		lastHitTime = 0.33f;
 		if (damagable is Character chr && chr.ownedByLocalPlayer && !chr.isImmuneToKnockback())
 		{
 			chr.vel = Point.lerp(chr.vel, Point.zero, Global.spf * 10f);

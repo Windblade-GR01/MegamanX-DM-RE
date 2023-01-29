@@ -7,7 +7,7 @@ public class SonicSlicer : Weapon
 	public SonicSlicer()
 	{
 		shootSounds = new List<string> { "sonicSlicer", "sonicSlicer", "sonicSlicer", "sonicSlicerCharged" };
-		rateOfFire = 0.85f;
+		rateOfFire = 1.15f;
 		index = 13;
 		weaponBarBaseIndex = 13;
 		weaponBarIndex = weaponBarBaseIndex;

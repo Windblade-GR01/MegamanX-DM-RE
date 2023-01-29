@@ -127,11 +127,11 @@ public class NeonTiger : Maverick
 	{
 		if (sprite.name == "neont_slash")
 		{
-			return new GenericMeleeProj(weapon, centerPoint, ProjIds.NeonTClaw, player, 2f, 0, 0.2f, this);
+			return new GenericMeleeProj(weapon, centerPoint, ProjIds.NeonTClaw, player, 2f, 0, 0.26f, this);
 		}
 		if (sprite.name == "neont_slash2")
 		{
-			return new GenericMeleeProj(weapon, centerPoint, ProjIds.NeonTClaw2, player, 2f, 13, 0.25f, this);
+			return new GenericMeleeProj(weapon, centerPoint, ProjIds.NeonTClaw2, player, 1f, 26, 0.25f, this);
 		}
 		if (sprite.name == "neont_jump_slash")
 		{

@@ -25,10 +25,6 @@ public class BoundBlasterProj : Projectile
 		vel.y = bulletDir.y * speed;
 		maxTime = 1.25f;
 		Character character = player.character;
-		if (character != null && character.isWhiteAxl())
-		{
-			maxTime = 3.25f;
-		}
 		projId = 217;
 		updateAngle();
 		if (rpc)
