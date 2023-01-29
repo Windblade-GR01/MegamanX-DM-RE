@@ -405,7 +405,8 @@ public class CharState
 		{
 			return;
 		}
-		if (player.dashPressed(out var dashControl) && character.canAirDash() && character.canDash() && !player.isVile)
+		if (player.dashPressed(out var dashControl) && character.canAirDash() && character.canDash()
+			&& (!player.isVile || dashControl != "dash" || character.isInvulnerableAttack()))
 		{
 			CharState dashState = ((!player.input.isHeld("up", player) || !player.isX || !player.hasBootsArmor(3)) ? ((CharState)new AirDash(dashControl)) : ((CharState)new UpDash("dash")));
 			if (!character.isDashing)
@@ -627,7 +628,7 @@ public class CharState
 					character.changeState(new XtremeDash("dash"));
 				}
 				else if (character.canDash() && (!(this is Crouch) || !player.isAxl)) {
-					if (!player.isVile) {
+					if (!player.isVile || dashControl2 != "dash" || character.isInvulnerableAttack()) {
 						character.changeState(new Dash(dashControl2), forceChange: true);
 					}
 				}
