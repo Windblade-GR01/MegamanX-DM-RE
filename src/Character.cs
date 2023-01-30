@@ -1476,6 +1476,9 @@ public partial class Character : Actor, IDamagable
 
 	public bool canDash()
 	{
+		if (flag != null) {
+			return false;
+		}
 		if (player.isVile && player.loadout?.vileLoadout?.hasDash != true) {
 			return false;
 		}
@@ -1536,6 +1539,9 @@ public partial class Character : Actor, IDamagable
 
 	public bool canAirDash()
 	{
+		if (flag != null) {
+			return false;
+		}
 		if (player.isVile && player.loadout?.vileLoadout?.hasDash != true) {
 			return false;
 		}
