@@ -160,6 +160,13 @@ public class InRideArmor : CharState
 
 	public override void onExit(CharState newState)
 	{
+		if (player.isVile) {
+			foreach (Weapon wps in player.weapons) {
+				if (wps is VileWeaponSystem vws) {
+					vws.setAllWeaponsToCooldown();
+				}
+			}
+		}
 		character.rideArmor = null;
 		character.useGravity = true;
 		character.frameSpeed = 1f;
@@ -182,9 +189,6 @@ public class InRideArmor : CharState
 		if (base.player.isAI)
 		{
 			character.calldownMechCooldown = 2f;
-		}
-		if (player.isVile) {
-			
 		}
 		base.onExit(newState);
 	}

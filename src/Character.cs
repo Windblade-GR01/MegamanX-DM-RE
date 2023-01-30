@@ -9346,8 +9346,9 @@ public partial class Character : Actor, IDamagable
 			stockSaberStack(true);
 			xSaberCooldown = 0.2f;
 		}
-		if (chargeLevel >= 3 && (player.hasArmArmor(2) || player.hasArmArmor((int)ArmorId.Xtreme)))
-		{
+		if (chargeLevel >= 3 && (player.hasArmArmor(2) || player.hasArmArmor((int)ArmorId.Xtreme))
+			&& player.weapon is not ParasiticBomb
+		) {
 			if (player.hasArmArmor((int)ArmorId.Xtreme)) {
 				if (stockedCharge < 4) {
 					stockedCharge++;

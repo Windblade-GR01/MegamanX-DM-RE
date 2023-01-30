@@ -111,5 +111,14 @@ public class CreateNewProj {
 		delegate(projParameters arg) {
 			return new BusterXtr2Proj(new ZeroBuster(), arg.pos, arg.xDir, arg.player, arg.netID);
 		}},
+		// ----------------------------------------
+		{(int)NewProjIds.AwakenedZeroSaber,
+		delegate(projParameters arg) {
+			return new AwakenedSaberProj(
+				arg.extraData[0], arg.extraData[1]/60f,
+				new ZSaber(arg.player), arg.pos,
+				arg.xDir, arg.player, arg.netID
+			);
+		}},
 	};
 }

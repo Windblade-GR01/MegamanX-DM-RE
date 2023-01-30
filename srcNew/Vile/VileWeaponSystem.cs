@@ -25,6 +25,12 @@ public class VileWeaponSystem : Weapon {
 		slots.special.update();
 	}
 
+	public void setAllWeaponsToCooldown() {
+		slots.dash.setAllWeaponsToCooldown();
+		slots.shoot.setAllWeaponsToCooldown();
+		slots.special.setAllWeaponsToCooldown();
+	}
+
 	public override void vileShoot(Character character) {
 		character.vulcanShootThisFrame = false;
 
@@ -95,6 +101,21 @@ public class VileWeaponSystemSub {
 			return character.player.input.isHeld(button, character.player);
 		} else {
 			return character.player.input.isPressed(button, character.player);
+		}
+	}
+
+	public void setAllWeaponsToCooldown() {
+		if (weapons.normal != null && weapons.normal.shootTime < 0.75) {
+			weapons.normal.shootTime = 0.6f;
+		}
+		if (weapons.foward != null && weapons.foward.shootTime < 0.75) {
+			weapons.foward.shootTime = 0.6f;
+		}
+		if (weapons.up != null && weapons.up.shootTime < 0.75) {
+			weapons.up.shootTime = 0.6f;
+		}
+		if (weapons.down != null && weapons.down.shootTime < 0.75) {
+			weapons.down.shootTime = 0.6f;
 		}
 	}
 }

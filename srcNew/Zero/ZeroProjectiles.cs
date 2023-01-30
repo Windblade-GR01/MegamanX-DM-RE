@@ -14,6 +14,9 @@ public class AwakenedSaberProj : Projectile {
 		player, "zsaber_shot", 0, 0.25f,
 		netProjId, player.ownedByLocalPlayer
 	) {
+		if (maxTime > 4) {
+			maxTime = 4;
+		}
 		reflectable = true;
 		destroyOnHit = true;
 		fadeOnAutoDestroy = true;
@@ -21,7 +24,7 @@ public class AwakenedSaberProj : Projectile {
 		projId = (int)NewProjIds.AwakenedZeroSaber;
 		Character character = player.character;
 		if (rpc) {
-			rpcCreate(pos, player, netProjId, xDir, new byte[] { (byte)saberId });
+			rpcCreate(pos, player, netProjId, xDir, new byte[] { (byte)saberId , (byte)(maxTime*60f)});
 		}
 		projId = saberId;
 	}
@@ -79,8 +82,6 @@ public class ZeroGroundAttackState : CharState {
 		if (character.isAwakenedZero() && character.frameIndex >= projFrame && !fired) {
 			fired = true;
 			character.playSound("saberShot", forcePlay: false, sendRpc: true);
-			Projectile saberHitbox = character.getZeroProjFromHitbox(null, character.pos);
-			saberHitbox.destroySelf();
 
 			new AwakenedSaberProj(
 				projId, projMaxTime,
