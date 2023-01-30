@@ -718,7 +718,7 @@ public partial class Character : Actor, IDamagable
 
 	public float knuckleSoundCooldown;
 
-	public float maxHyperZeroTime = 40f;
+	public float maxHyperZeroTime = 30;
 
 	public float blackZeroTime;
 
@@ -730,9 +730,9 @@ public partial class Character : Actor, IDamagable
 	
 	public float timeInTwinPhantasm;
 
-	public float twinPhantasmMaxTime = 40;
+	public float twinPhantasmMaxTime = 30;
 
-	public float maxAwakenedZeroTime = 40f;
+	public float maxAwakenedZeroTime = 30;
 
 	public bool hyperZeroUsed;
 
@@ -2438,21 +2438,20 @@ public partial class Character : Actor, IDamagable
 		{
 			addRenderEffect(RenderEffectType.StockedSaber, 0.05f, 0.1f);
 		}
-		if (false && player.isZero && !Global.level.is1v1() && !Global.level.isHyperDM())
-		{
-			if (isBlackZero())
-			{
-				if (musicSource == null)
-				{
+		if (player.isZero && !Global.level.is1v1() && !Global.level.isHyperDM()) {
+			if (isBlackZero()) {
+				if (musicSource == null) {
 					addMusicSource("blackzero", getCenterPos(), moveWithActor: true);
 				}
 			}
-			else
-			{
+			else if (isAwakenedZeroBS.getValue()) {
+				if (musicSource == null) {
+					addMusicSource("x_vs_zero_x5", getCenterPos(), moveWithActor: true);
+				}
+			} else {
 				destroyMusicSource();
 			}
 		}
-
 		/*
 		if (player.isX && !Global.level.isHyperDM()) {
 			if (hasUltimateArmorBS.getValue()) {
@@ -2464,15 +2463,13 @@ public partial class Character : Actor, IDamagable
 			}
 		}
 		*/
-		/*
 		if (player.isVile && charState is not VileRevive) {
-			if (isLastStand && !Global.level.isHyperDM()) {
+			if (isLastStand) {
 				if (musicSource == null) addMusicSource("vile", getCenterPos(), moveWithActor: true);
 			} else {
 				destroyMusicSource();
 			}
 		}
-		*/
 		if (cStingPaletteTime > 5f)
 		{
 			cStingPaletteTime = 0f;
@@ -7209,7 +7206,7 @@ public partial class Character : Actor, IDamagable
 		bool isPuppeteer = player.isPuppeteer();
 		bool isStriker = player.isStriker();
 		bool isTagTeam = player.isTagTeam();
-		
+
 		if (ownedByLocalPlayer && isPuppeteer && player.weapons.Count >= 1 && player.weapons.Count <= 3) {
 			if (Options.main.puppeteerHold == 1) {
 				if (!player.input.isHeld("weaponleft", player) && !player.input.isHeld("weaponright", player)) {
@@ -9899,7 +9896,12 @@ public partial class Character : Actor, IDamagable
 		chargeLogic();
 		Helpers.decrementTime(ref zeroLemonCooldown);
 
-		if (player.input.isPressed("special2", player) && !hyperZeroUsed) {
+		if (player.input.isPressed("special2", player) && (!hyperZeroUsed ||
+			!isNightmareZero ||
+			!isAwakenedZero() ||
+			!isBlackZero() ||
+			!isBlackZero2()
+		)) {
 			if (player.scrap >= hyperZeroCost) {
 				if (player.isZBusterZero() && player.zeroHyperMode != 0) {
 					player.zeroHyperMode = 0;
@@ -10622,7 +10624,7 @@ public partial class Character : Actor, IDamagable
 		if (!isBlackZero() && !isBlackZero2()) {
 			return false;
 		}
-		if (timeInBlackZero % 20 >= 10) {
+		if (timeInBlackZero % 30 >= 15) {
 				return true;
 		}
 		return false;
@@ -10663,7 +10665,7 @@ public partial class Character : Actor, IDamagable
 	public void updateAwakenedZero() {
 		awakenedZeroTime += Global.spf;
 
-		if (!Global.level.isHyperMatch() && awakenedZeroTime > 30 + Global.spf) {
+		if (!Global.level.isHyperMatch() && awakenedZeroTime > maxAwakenedZeroTime + Global.spf) {
 			awakenedZeroTime = 0f;
 		}
 		updateAwakenedAura();

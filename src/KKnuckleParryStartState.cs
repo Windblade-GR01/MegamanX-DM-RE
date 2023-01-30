@@ -52,12 +52,7 @@ public class KKnuckleParryStartState : CharState
 		base.onExit(newState);
 	}
 
-	public bool canParry(Actor damagingActor)
-	{
-		if (!(damagingActor is Projectile proj) || !proj.canBeParried())
-		{
-			return false;
-		}
-		return character.frameIndex == 0;
+	public bool canParry(Actor damagingActor) {
+		return true;
 	}
 }

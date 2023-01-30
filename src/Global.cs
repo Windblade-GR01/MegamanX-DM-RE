@@ -282,7 +282,7 @@ public class Global
 
 	private static MatchmakingQuerier _matchmakingQuerier;
 
-	public static string exeModDisplayName = "hyperDm v0.16c";
+	public static string exeModDisplayName = "hyperDm v0.16d";
 	public static string exeModName {
 		get { return "[" + exeModDisplayName + "] ";}
 	}
@@ -301,7 +301,7 @@ public class Global
 		set { prChecksum = value.Replace(exeModName, ""); }
 	}
 
-	public static string prProdChecksum  = "AA3BDF4A3B7ACFD499F4C3904439C90F";
+	public static string prProdChecksum  = "5107873E8E1FA8A72F93471F7662B872";
 
 	public static string prodChecksum {
 		get { return  exeModName + prProdChecksum;}
@@ -988,7 +988,7 @@ public class Global
 		FloatRect viewPort = new FloatRect(0f, 0f, 1f, 1f);
 		if (!fullscreen)
 		{
-			window = new RenderWindow(new VideoMode(windowW, windowH), "MMX Online: Deathmatch");
+			window = new RenderWindow(new VideoMode(windowW, windowH), "MMX Online HyperDeathmatch");
 			window.SetVerticalSyncEnabled(options.vsync);
 			if (hideMouse)
 			{
@@ -999,7 +999,7 @@ public class Global
 		{
 			uint width = VideoMode.DesktopMode.Width;
 			uint desktopHeight = VideoMode.DesktopMode.Height;
-			window = new RenderWindow(new VideoMode(width, desktopHeight), "MMX Online: Deathmatch", Styles.Fullscreen);
+			window = new RenderWindow(new VideoMode(width, desktopHeight), "MMX Online HyperDeathmatch", Styles.Fullscreen);
 			window.SetMouseCursorVisible(visible: false);
 			viewPort = getFullScreenViewPort();
 		}
