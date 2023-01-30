@@ -768,7 +768,7 @@ public partial class Character : Actor, IDamagable
 
 	public bool doubleBusterDone;
 
-	private int framesSinceLastAttack = 1000;
+	public int framesSinceLastAttack {get; private set;} = 1000;
 
 	public List<BusterProj> zeroLemonsOnField = new List<BusterProj>();
 
@@ -1818,14 +1818,20 @@ public partial class Character : Actor, IDamagable
 				runSpeed = 125f;
 			}
 		}
-		if (player.isVile && isVileMK2 && !player.isGrapplerVile()) {
-			runSpeed = 80f;
-		}
-		if (player.isVile && isVileMK5 && !player.isPilotVile()) {
-			runSpeed = 110f;
-		}
-		if (player.isVile && player.speedDevil && !isLastStand) {
-			runSpeed += 10f;
+		if (player.isVile) {
+			if (isVileMK5 && !player.isPilotVile()) {
+				runSpeed = 110f;
+				if (player.speedDevil) {
+					runSpeed += 10f;
+				}
+			} else if (isVileMK2 && !player.isGrapplerVile()) {
+				runSpeed = 81f;
+				if (player.speedDevil) {
+					runSpeed += 12f;
+				}
+			} else if (player.speedDevil) {
+				runSpeed += 10f;
+			}
 		}
 		if (player.isZero) {
 			if (isBlackZero() || isBlackZero2()) runSpeed = 114;
@@ -2450,11 +2456,7 @@ public partial class Character : Actor, IDamagable
 					addMusicSource("blackzero", getCenterPos(), moveWithActor: true);
 				}
 			}
-			else if (isAwakenedZeroBS.getValue()) {
-				if (musicSource == null) {
-					addMusicSource("x_vs_zero_x5", getCenterPos(), moveWithActor: true);
-				}
-			} else {
+			else {
 				destroyMusicSource();
 			}
 		}
@@ -3547,10 +3549,12 @@ public partial class Character : Actor, IDamagable
 		}
 	}
 
-	public void changeState(CharState newState, bool forceChange = false)
+	public void changeState(CharState newState, bool forceChange = false, bool overrideSafetly = false)
 	{
-		if ((charState != null && newState != null && charState.GetType() == newState.GetType()) || (changedStateInFrame && !forceChange))
-		{
+		if ((charState != null && newState != null && charState.GetType() == newState.GetType()) ||
+			(changedStateInFrame && !forceChange)
+			|| overrideSafetly
+		) {
 			return;
 		}
 		if (charState is InRideArmor && newState is Frozen)
@@ -5129,16 +5133,13 @@ public partial class Character : Actor, IDamagable
 		{
 			retProjs[127] = delegate
 			{
-				Point point3 = base.globalCollider.shape.getRect().center();
-				float value3 = 2f;
-				int value4 = 0;
-				if (isAwakenedGenmuZeroBS.getValue())
-				{
-					value3 = 4f;
-					value4 = 26;
-				}
-				return new GenericMeleeProj(player.awakenedAuraWeapon, point3, ProjIds.AwakenedAura, player, value3, value4, 0.5f)
-				{
+				Point auraPos = base.globalCollider.shape.getRect().center();
+				float auraDamage = 1;
+				int auraFlinch = 0;
+				return new GenericMeleeProj(player.awakenedAuraWeapon,
+					auraPos, ProjIds.AwakenedAura,
+					player, auraDamage, auraFlinch, 0.5f
+				) {
 					globalCollider = base.globalCollider.clone()
 				};
 			};
@@ -5191,8 +5192,9 @@ public partial class Character : Actor, IDamagable
 		}
 		else if (proj.projId == 127 && isAwakenedGenmuZeroBS.getValue())
 		{
-			proj.damager.damage = 4f;
-			proj.damager.flinch = 26;
+			proj.damager.damage = 1f;
+			proj.damager.flinch = 12;
+			proj.damager.hitCooldown = 1;
 		}
 	}
 
@@ -9903,9 +9905,9 @@ public partial class Character : Actor, IDamagable
 		Helpers.decrementTime(ref zeroLemonCooldown);
 
 		if (player.input.isPressed("special2", player) && (!hyperZeroUsed ||
-			!isNightmareZero ||
-			!isAwakenedZero() ||
-			!isBlackZero() ||
+			!isNightmareZero &&
+			!isAwakenedZero() &&
+			!isBlackZero() &&
 			!isBlackZero2()
 		)) {
 			if (player.scrap >= hyperZeroCost) {
@@ -10377,7 +10379,7 @@ public partial class Character : Actor, IDamagable
 		}
 		else if (sprite.name == "zero_attack_crouch")
 		{
-			proj = new GenericMeleeProj(player.zSaberWeapon, centerPoint, ProjIds.ZSabercrouch, player, 3f, 4, 0.75f, null, isShield: false, isDeflectShield: false, isReflectShield: true);
+			proj = new GenericMeleeProj(player.zSaberWeapon, centerPoint, ProjIds.ZSabercrouch, player, 3f, 4, 0.25f, null, isShield: false, isDeflectShield: false, isReflectShield: true);
 		}
 		else if (sprite.name == "zero_raijingeki")
 		{

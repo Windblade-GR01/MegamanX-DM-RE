@@ -183,6 +183,9 @@ public class InRideArmor : CharState
 		{
 			character.calldownMechCooldown = 2f;
 		}
+		if (player.isVile) {
+			
+		}
 		base.onExit(newState);
 	}
 

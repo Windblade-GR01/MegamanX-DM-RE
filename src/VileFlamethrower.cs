@@ -87,6 +87,22 @@ public class VileFlamethrower : Weapon
 			delegate{ shootRideFlame(character);; },
 			Global.spf*8
 		));
+		if (type != 2) {
+			Global.level.delayedActions.Add(new DelayedAction(
+				delegate{ shootRideFlame(character);; },
+				Global.spf*12
+			));
+			Global.level.delayedActions.Add(new DelayedAction(
+				delegate{ shootRideFlame(character);; },
+				Global.spf*16
+			));
+		}
+		if (type == 1) {
+			Global.level.delayedActions.Add(new DelayedAction(
+				delegate{ shootRideFlame(character);; },
+				Global.spf*20
+			));
+		}
 
 		shootRideFlame(character);
 		character.playSound("flamethrower");

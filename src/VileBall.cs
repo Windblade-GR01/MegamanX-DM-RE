@@ -122,6 +122,6 @@ public class VileBall : Weapon
 		);
 		proj.vel.y = -200;
 		proj.maxTime = 1f;
-		character.setVileShootTime(this, 1.9f);
+		character.setVileShootTime(this, 2f);
 	}
 }

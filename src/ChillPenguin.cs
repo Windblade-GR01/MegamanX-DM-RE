@@ -71,6 +71,13 @@ public class ChillPenguin : Maverick
 			}
 		}
 		bool isJumping = state is MFall || state is MJump;
+		if (isJumping && base.input.isHeld("special1", player) && base.input.isHeld("up", player)) {
+			CollideData hit = Global.level.checkCollisionActor(this, 0f, -65f);
+			if (vel.y < 0f && hit?.gameObject is Wall wall && !wall.topWall)
+			{
+				changeState(new ChillPBlizzardState(isAI: false));
+			}
+		}
 
 		if (state is MIdle || state is MRun || isJumping)
 		{
@@ -85,15 +92,6 @@ public class ChillPenguin : Maverick
 			else if (base.input.isPressed("dash", player))
 			{
 				changeState(new ChillPSlideState(isAI: false));
-			}
-		}
-		if ((state is MJump || state is MFall) && base.input.isHeld("special1", player)
-			&& base.input.isHeld("up", player)
-		) {
-			CollideData hit = Global.level.checkCollisionActor(this, 0f, -65f);
-			if (vel.y < 0f && hit?.gameObject is Wall wall && !wall.topWall)
-			{
-				changeState(new ChillPBlizzardState(isAI: false));
 			}
 		}
 	}

@@ -1154,11 +1154,11 @@ public class Input
 			pressedX = true;
 		}
 		if (isHeld("up", player)) {
-			dir.y++;
+			dir.y--;
 			pressedY = true;
 		}
 		if (isHeld("down", player)) {
-			dir.y--;
+			dir.y++;
 			pressedY = true;
 		}
 		if (pressedX && dir.x == 0) {

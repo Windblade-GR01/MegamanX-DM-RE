@@ -19,7 +19,7 @@ public class CrushCShootArmState : MaverickState
 		{
 			once = true;
 			maverick.playSound("crushcClaw", forcePlay: false, sendRpc: true);
-			Point inputDir = base.input.getInputDir(base.player);
+			Point inputDir = input.getInputDir(base.player);
 			if (inputDir.y > 0f)
 			{
 				inputDir.y = 0f;

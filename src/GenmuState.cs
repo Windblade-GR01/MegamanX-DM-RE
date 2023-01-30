@@ -45,4 +45,9 @@ public class GenmuState : CharState
 			}
 		}
 	}
+
+	public override void onEnter(CharState oldState) {
+		base.onEnter(oldState);
+		character.turnToInput(player.input, player);
+	}
 }

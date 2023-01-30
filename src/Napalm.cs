@@ -74,6 +74,6 @@ public class Napalm : Weapon
 				character.player, character.player.getNextActorNetId(), rpc: true
 			);
 		}
-		character.setVileShootTime(this, 1);
+		character.setVileShootTime(this, 1.5f);
 	}
 }

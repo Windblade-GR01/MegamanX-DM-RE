@@ -114,10 +114,12 @@ public class RideArmorState
 				rideArmor.shakeCamera(sendRpc: true);
 			}
 			string ts = "ridearmor_land".Replace("ridearmor", rideArmor.getRaTypeName());
+			/*
 			if (rideArmor.sprite.name.EndsWith("attack_air")) {
 				ts = "ridearmor_attack".Replace("ridearmor", rideArmor.getRaTypeName());
 			}
-			rideArmor.changeState(new RAIdle(ts, true), resetFrame: false);
+			*/
+			rideArmor.changeState(new RAIdle(ts, true), resetFrame: true);
 			if (rideArmor.consecutiveJump < 2)
 			{
 				rideArmor.consecutiveJumpTimeout = 0.25f;

@@ -53,6 +53,6 @@ public class KKnuckleParryStartState : CharState
 	}
 
 	public bool canParry(Actor damagingActor) {
-		return true;
+		return character.frameIndex == 0;
 	}
 }

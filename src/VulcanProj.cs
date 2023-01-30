@@ -60,17 +60,20 @@ public class VulcanProj : Projectile
 
 	public override void onHitDamagable(IDamagable damagable) {
 		base.onHitDamagable(damagable);
-		if (projId == (int)ProjIds.DistanceNeedler && ownedByLocalPlayer) {
-			if (damagable.canBeDamaged(damager.owner.alliance, damager.owner.id, projId)) {
-				damager.damage = 1;
-				if (damagable.projectileCooldown[projId + "_" + owner.id] >= damager.hitCooldown) {
-					numHits++;
-				}
-				if (numHits >= 2) {
-					destroySelf();
+		if (projId != (int)ProjIds.DistanceNeedler || !ownedByLocalPlayer) {
+			return;
+		}
+		if (damagable.canBeDamaged(damager.owner.alliance, damager.owner.id, projId)) {
+			if (damagable.projectileCooldown[projId + "_" + owner.id] >= damager.hitCooldown) {
+				numHits++;
+				if (damager.damage > 1) {
+					updateDamager(1, 0);
 				}
 			}
-		} 
+			if (numHits >= 2) {
+				destroySelf();
+			}
+		}
 	}
 
 	public override void update()

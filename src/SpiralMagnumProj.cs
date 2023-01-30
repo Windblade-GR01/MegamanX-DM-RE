@@ -15,10 +15,6 @@ public class SpiralMagnumProj : Projectile
 
 	public float distTraveled;
 
-	public int passCount;
-
-	public int powerDecrements;
-
 	public bool isScoped;
 
 	private float dist;
@@ -30,6 +26,12 @@ public class SpiralMagnumProj : Projectile
 	private bool isHyper;
 
 	private bool playedSoundOnce;
+
+	private int numHits = 0;
+
+	private int maxHits = 3;
+
+	private bool hasHitWall = false;
 
 	public SpiralMagnumProj(Weapon weapon, Point pos, float jumpDist, int type, Player player, Point bulletDir, IDamagable target, Character headshotChar, ushort netProjId)
 		: base(weapon, pos, 1, 1000f, 1.5f, player, "spiralmagnum_proj", 0, 0.5f, netProjId, player.ownedByLocalPlayer)
@@ -45,7 +47,7 @@ public class SpiralMagnumProj : Projectile
 		this.headshotChar = headshotChar;
 		if (type == 0)
 		{
-			damager.damage = 1.5f;
+			damager.damage = 2f;
 		}
 		isHyper = player.character?.isWhiteAxl() ?? false;
 		isScoped = type == 1;
@@ -54,6 +56,7 @@ public class SpiralMagnumProj : Projectile
 		if (isHyper)
 		{
 			maxDist *= 2f;
+			maxHits = 4;
 		}
 		if (isScoped)
 		{
@@ -205,46 +208,35 @@ public class SpiralMagnumProj : Projectile
 		}
 	}
 
-	public void increasePassCount(int amount)
-	{
-		if (!isHyper && ownedByLocalPlayer)
-		{
-			bool damageChanged = false;
-			if (doubleDamageBonus)
-			{
-				doubleDamageBonus = false;
-				damager.damage /= 2f;
-				damageChanged = true;
-			}
-			passCount += amount;
-			if (passCount >= 5)
-			{
-				passCount = 0;
-				powerDecrements++;
-				damager.damage *= 0.5f;
-				damageChanged = true;
-				vel = vel.times(0.5f);
-			}
-			if (damageChanged)
-			{
-				updateDamager();
-			}
-			if (powerDecrements > 2)
-			{
-				destroySelf();
+	public override void onHitDamagable(IDamagable damagable) {
+		base.onHitDamagable(damagable);
+		if (!ownedByLocalPlayer) {
+			return;
+		}
+		if (damagable.canBeDamaged(damager.owner.alliance, damager.owner.id, projId)) {
+			if (damagable.projectileCooldown[projId + "_" + owner.id] >= damager.hitCooldown) {
+				addHit();
 			}
 		}
-	}
-
-	public override void onHitDamagable(IDamagable damagable)
-	{
-		base.onHitDamagable(damagable);
-		increasePassCount(1);
 	}
 
 	public override void onHitWall(CollideData other)
 	{
 		base.onHitWall(other);
-		increasePassCount(1);
+		if (ownedByLocalPlayer && !hasHitWall && damager.damage > 1) {
+			hasHitWall = true;
+			addHit();
+		}
+	}
+
+	public void addHit() {
+		numHits++;
+		if (numHits >= maxHits) {
+			destroySelf();
+			return;
+		}
+		if (damager.damage > 1) {
+			updateDamager(damager.damage - 1, 0);
+		}
 	}
 }

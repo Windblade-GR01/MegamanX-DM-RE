@@ -12,6 +12,7 @@ public class HyorogaState : CharState
 
 	public override void onEnter(CharState oldState)
 	{
+		character.turnToInput(player.input, player);
 		base.onEnter(oldState);
 		character.vel = new Point(0f, 0f);
 		character.useGravity = false;

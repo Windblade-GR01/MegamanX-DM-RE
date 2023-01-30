@@ -131,7 +131,7 @@ public class Vulcan : Weapon
 		if (displayName == "Distance Needler") {
 			return;
 		}
-		for (int i = 0; i < 2; i++) {
+		for (int i = 0; i < 5; i++) {
 			Global.level.delayedActions.Add(new DelayedAction(
 				delegate{ shootRideVulcan(character, isHiding); },
 				rateOfFire * (float)(i + 1) + Global.spf
