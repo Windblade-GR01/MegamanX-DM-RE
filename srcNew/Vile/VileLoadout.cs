@@ -103,11 +103,11 @@ public class VileLoadoutEx {
 		// --------------------
 		// Vulcan
 		else if (arg == (int)VileWeaponIds.CherryBlast) {
-			return new Vulcan(VulcanType.CherryBlast);
+			return new Vulcan(VulcanType.CherryBlast, button);
 		} else if (arg == (int)VileWeaponIds.BuckshotDance) {
-			return new Vulcan(VulcanType.BuckshotDance);
+			return new Vulcan(VulcanType.BuckshotDance, button);
 		} else if (arg == (int)VileWeaponIds.DistanceNeedler) {
-			return new Vulcan(VulcanType.DistanceNeedler);
+			return new Vulcan(VulcanType.DistanceNeedler, button);
 		}
 		// --------------------
 		// Stun Shots

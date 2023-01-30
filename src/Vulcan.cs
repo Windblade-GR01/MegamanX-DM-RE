@@ -10,7 +10,11 @@ public class Vulcan : Weapon
 
 	public float lingerTime = 0.1f;
 
-	public Vulcan(VulcanType vulcanType)
+	public float lockTime = 0.4f;
+
+	public string shootButton;
+
+	public Vulcan(VulcanType vulcanType, string shootButton = "none")
 	{
 		index = 112;
 		weaponBarBaseIndex = 26;
@@ -26,51 +30,59 @@ public class Vulcan : Weapon
 			killFeedIndex = 126;
 			break;
 		case VulcanType.CherryBlast:
-			rateOfFire = 0.1f;
+			rateOfFire = 0.1125f;
+			lockTime = 0.36f;
+			lingerTime = 0.15f;
 			displayName = "Cherry Blast";
 			vileAmmoUsage = 0.25f;
 			muzzleSprite = "vulcan_muzzle";
 			projSprite = "vulcan_proj";
 			description = new string[2] { "With a range of approximately 6 metres,", "this vulcan is easy to use." };
-			vileWeight = 2;
+			vileWeight = 4;
 			break;
 		case VulcanType.DistanceNeedler:
 			rateOfFire = 0.25f;
+			lockTime = 0.25f;
+			lingerTime = 0.15f;
 			displayName = "Distance Needler";
 			vileAmmoUsage = 6f;
 			muzzleSprite = "vulcan_dn_muzzle";
 			projSprite = "vulcan_dn_proj";
 			killFeedIndex = 88;
 			weaponSlotIndex = 59;
-			description = new string[2] { "This vulcan has range of 8 metres and good speed,", "but cannot fire rapidly." };
+			description = new string[2] { "This vulcan has range of 8 metres and good speed,", "but cannot fire rapidly or while moving." };
 			vileWeight = 2;
 			break;
 		case VulcanType.BuckshotDance:
-			rateOfFire = 0.1f;
+			rateOfFire = 0.125f;
+			lockTime = 0.4f;
 			lingerTime = 0.15f;
 			displayName = "Buckshot Dance";
-			vileAmmoUsage = 0.4f;
+			vileAmmoUsage = 0.35f;
 			muzzleSprite = "vulcan_bd_muzzle";
 			projSprite = "vulcan_bd_proj";
 			killFeedIndex = 89;
 			weaponSlotIndex = 60;
 			description = new string[2] { "The scattering power of this vulcan", "results in less than perfect aiming." };
-			vileWeight = 4;
+			vileWeight = 3;
 			break;
 		}
 		vileShootStyle = 1;
+		this.shootButton = shootButton;
 	}
 
 	public override void vileShoot(Character character)
 	{
-		
-		if ((type == 1 && shootTime > 0f)
-			|| string.IsNullOrEmpty(character.charState.shootSprite)
-			|| character.vulcanShootThisFrame
-		) {
+		if (type == 0 && string.IsNullOrEmpty(character.charState.shootSprite) || character.vulcanShootThisFrame) {
 			return;
 		}
 		Player player = character.player;
+		if (type != 0) {
+			if (player.vileAmmo >= vileAmmoUsage && shootTime <= 0) {
+				character.changeState(new VucanShootState(this, shootButton, lockTime), true);
+			}
+			return;
+		}
 		if (!character.tryUseVileAmmo(vileAmmoUsage))
 		{
 			return;
@@ -135,5 +147,68 @@ public class Vulcan : Weapon
 			this, shootPos, character.getShootXDir(), character.player,
 			character.player.getNextActorNetId(), rpc: true
 		);
+	}
+}
+
+public class VucanShootState : CharState {
+	public Vulcan weapon;
+
+	public string shootButton;
+
+	public bool grounded;
+
+	public float minimunTime;
+
+	public VucanShootState(Vulcan weapon, string shootButton, float minimunTime) : base("shoot") {
+		this.weapon = weapon;
+		this.shootButton = shootButton;
+		this.minimunTime = minimunTime;
+	}
+
+	public override void update() {
+		base.update();
+		airMove();
+		airChecks();
+
+		if ((stateTime > minimunTime && !player.input.isHeld(shootButton, player)) ||
+			player.vileAmmo <= weapon.vileAmmoUsage - 0.1f
+		) {
+			weapon.shootTime = 0.6f;
+			if (character.grounded && player.input.isHeld("down", player)) {
+				character.changeToCrouchOrFall();
+				return;
+			}
+			character.changeToIdleOrFall();
+			return;
+		}
+		if (!grounded && character.grounded) {
+			grounded = true;
+			sprite = "shoot";
+			character.changeSpriteFromName(sprite, resetFrame: true);
+			character.playSound("land", forcePlay: false, sendRpc: true);
+		}
+		if (character.grounded && player.input.isHeld("down", player)) {
+			sprite = "crouch_shoot";
+			character.changeSpriteFromName(sprite, resetFrame: true);
+		}
+		if (weapon.type != 1 || weapon.shootTime <= 0) {
+			character.tryUseVileAmmo(weapon.vileAmmoUsage);
+			weapon.shootVulcan(character);
+		}
+	}
+
+	public override void onEnter(CharState oldState) {
+		base.onEnter(oldState);
+		grounded = character.grounded;
+
+		if (grounded) {
+			sprite = "shoot";
+			if (player.input.isHeld("down", player)) {
+				sprite = "crouch_shoot";
+			}
+		} else {
+			sprite = "fall_shoot";
+		}
+		character.changeSpriteFromName(sprite, resetFrame: true);
 	}
 }

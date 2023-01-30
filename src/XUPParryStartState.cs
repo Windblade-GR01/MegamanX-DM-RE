@@ -5,6 +5,7 @@ public class XUPParryStartState : CharState
 	public XUPParryStartState()
 		: base("unpo_parry_start", "", "", "")
 	{
+		superArmor = true;
 	}
 
 	public override void update()

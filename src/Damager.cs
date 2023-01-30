@@ -1014,11 +1014,33 @@ public class Damager
 
 	public static bool unassistable(int? projId)
 	{
-		if (projId != 393 && projId != 18 && projId != 223 && projId != 224 && projId != 229 && projId != 230 && projId != 231 && projId != 23 && projId != 181 && projId != 180 && projId != 73 && projId != 74 && projId != 66 && projId != 34 && projId != 150 && projId != 55 && projId != 57 && projId != 208 && projId != 178 && projId != 232 && projId != 233 && projId != 203)
-		{
-			return projId == 204;
+		if (projId == (int)ProjIds.Burn ||
+			projId == (int)ProjIds.Tornado ||
+			projId == (int)ProjIds.VoltTornado ||
+			projId == (int)ProjIds.VoltTornadoHyper ||
+			projId == (int)ProjIds.FlameBurner ||
+			projId == (int)ProjIds.FlameBurner2 ||
+			projId == (int)ProjIds.FlameBurnerHyper ||
+			projId == (int)ProjIds.BoomerangCharged ||
+			projId == (int)ProjIds.Napalm2Flame ||
+			projId == (int)ProjIds.Napalm2Wall ||
+			projId == (int)ProjIds.TunnelFang ||
+			projId == (int)ProjIds.TunnelFang2 ||
+			projId == (int)ProjIds.GravityWell ||
+			projId == (int)ProjIds.SpinWheel ||
+			//projId == (int)ProjIds.DistanceNeedler ||
+			projId == (int)ProjIds.TriadThunder ||
+			projId == (int)ProjIds.TriadThunderBeam ||
+			projId == (int)ProjIds.RayGun2 ||
+			projId == (int)ProjIds.Napalm ||
+			projId == (int)ProjIds.CircleBlaze ||
+			projId == (int)ProjIds.CircleBlazeExplosion ||
+			projId == (int)ProjIds.GLauncher ||
+			projId == (int)ProjIds.GLauncherSplash
+		) {
+			return true;
 		}
-		return true;
+		return false;
 	}
 
 	public static DamagerMessage onParasiticBombDamage(IDamagable damagable, Player attacker)

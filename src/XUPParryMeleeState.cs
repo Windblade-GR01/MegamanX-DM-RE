@@ -12,6 +12,7 @@ public class XUPParryMeleeState : CharState
 		invincible = true;
 		this.counterAttackTarget = counterAttackTarget;
 		this.damage = damage;
+		superArmor = true;
 	}
 
 	public override void update()

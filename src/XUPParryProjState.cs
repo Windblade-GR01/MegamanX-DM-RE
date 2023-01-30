@@ -19,6 +19,7 @@ public class XUPParryProjState : CharState
 		invincible = true;
 		this.shootProj = shootProj;
 		this.absorbThenShoot = absorbThenShoot;
+		superArmor = true;
 	}
 
 	public override void update()
