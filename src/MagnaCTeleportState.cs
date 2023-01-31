@@ -105,18 +105,18 @@ public class MagnaCTeleportState : MaverickState
 			state = 1;
 			clone.visible = false;
 			maverick.changeSpriteFromName("teleport_in", resetFrame: true);
-			if (canChangePos())
+			if (canChangePos() && player.character != null)
 			{
 				if ((inverted && !maverick.reversedGravity) || (!inverted && maverick.reversedGravity))
 				{
 					maverick.reverseGravity();
 				}
-				Point prevCamPos = base.player.character.getCamCenterPos();
-				base.player.character.stopCamUpdate = true;
+				Point prevCamPos = player.character.getCamCenterPos();
+				player.character.stopCamUpdate = true;
 				maverick.changePos(clone.pos);
-				if (base.player.isTagTeam())
+				if (player.isTagTeam())
 				{
-					Global.level.snapCamPos(base.player.character.getCamCenterPos(), prevCamPos);
+					Global.level.snapCamPos(player.character.getCamCenterPos(), prevCamPos);
 				}
 				maverick.xDir = clone.xDir;
 			}

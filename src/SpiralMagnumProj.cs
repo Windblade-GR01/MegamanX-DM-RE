@@ -34,7 +34,7 @@ public class SpiralMagnumProj : Projectile
 	private bool hasHitWall = false;
 
 	public SpiralMagnumProj(Weapon weapon, Point pos, float jumpDist, int type, Player player, Point bulletDir, IDamagable target, Character headshotChar, ushort netProjId)
-		: base(weapon, pos, 1, 1000f, 1.5f, player, "spiralmagnum_proj", 0, 0.5f, netProjId, player.ownedByLocalPlayer)
+		: base(weapon, pos, 1, 1000f, 2f, player, "spiralmagnum_proj", 0, 0.5f, netProjId, player.ownedByLocalPlayer)
 	{
 		destroyOnHit = false;
 		this.target = target;
@@ -52,22 +52,21 @@ public class SpiralMagnumProj : Projectile
 		isHyper = player.character?.isWhiteAxl() ?? false;
 		isScoped = type == 1;
 		maxTime = float.MaxValue;
-		maxDist = 149f;
-		if (isHyper)
-		{
-			maxDist *= 2f;
-			maxHits = 4;
-		}
-		if (isScoped)
-		{
+		maxDist = 150f;
+		if (isScoped) {
 			projId = 214;
-			maxDist = player.adjustedZoomRange;
-			dist = jumpDist;
-			damager.damage += MathF.Round(6f * player.character.zoomCharge);
-			if (!player.character.hasScopedTarget())
-			{
-				damager.damage = 0f;
+			maxHits = 2;
+			maxDist = pos.distanceTo(player.axlGenericCursorWorldPos) + 45;
+			if (maxDist < 125) {
+				maxDist = 125;
 			}
+			damager.damage += (MathF.Floor(2.01f * player.character.zoomCharge) / 2f);
+		}
+		if (isHyper) {
+			if (!isScoped) {
+				maxDist *= 2f;
+			}
+			maxHits += 1;
 		}
 	}
 
@@ -96,13 +95,11 @@ public class SpiralMagnumProj : Projectile
 
 	public override void update()
 	{
-		if (playZing())
-		{
+		if (playZing()) {
 			playedSoundOnce = true;
 			playSound("zing1");
 		}
-		if (!ownedByLocalPlayer)
-		{
+		if (!ownedByLocalPlayer) {
 			base.update();
 		}
 		else
@@ -112,26 +109,7 @@ public class SpiralMagnumProj : Projectile
 				return;
 			}
 			bool weakness = false;
-			if (isScoped && damager.damage > 0f && (target != null || headshotChar != null))
-			{
-				IDamagable damagable = headshotChar;
-				IDamagable hitTarget = damagable ?? target;
-				Character obj = hitTarget.actor() as Character;
-				weakness = (obj != null && obj.isAlwaysHeadshot()) || headshotChar != null;
-				float overrideDamage2 = (weakness ? (damager.damage * 2f) : damager.damage);
-				damager.applyDamage(hitTarget, weakness: false, weapon, this, projId, overrideDamage2);
-				if (weakness)
-				{
-					playSound("hurt", forcePlay: false, sendRpc: true);
-				}
-				damager.damage = 0f;
-			}
 			Global.level.checkCollisionPoint(pos, new List<GameObject> { player.character });
-			_ = vel;
-			_ = Global.spf;
-			_ = vel;
-			_ = Global.spf;
-			weakness = false;
 			IDamagable victim = null;
 			Point? hitPoint = null;
 			float distPerFrame = speed * Global.spf;
@@ -220,12 +198,22 @@ public class SpiralMagnumProj : Projectile
 		}
 	}
 
-	public override void onHitWall(CollideData other)
-	{
+	public override void onHitWall(CollideData other) {
 		base.onHitWall(other);
-		if (ownedByLocalPlayer && !hasHitWall && damager.damage > 1) {
+		if (!ownedByLocalPlayer) {
+			return;
+		}
+		if (!isHyper && isScoped) {
+			destroySelf();
+		}
+		else if (!hasHitWall && damager.damage > 1) {
 			hasHitWall = true;
-			addHit();
+			updateDamager(1, 0);
+			if (numHits == 0) {
+				addHit();
+			} else {
+				numHits = maxHits - 1;
+			}
 		}
 	}
 

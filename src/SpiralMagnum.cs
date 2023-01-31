@@ -65,6 +65,7 @@ public class SpiralMagnum : AxlWeapon
 			bullet = new SpiralMagnumProj(weapon, bulletPos, jumpDist, 1, player, bulletDir, target, headshotTarget, netId);
 			new AssassinBulletTrailAnim(origPos, bullet);
 			player.character.zoomCharge = 0f;
+			ammo = maxAmmo;
 		}
 		RPC.axlShoot.sendRpc(player.id, bullet.projId, netId, origPos, xDir, angle);
 	}

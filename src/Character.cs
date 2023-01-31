@@ -7089,10 +7089,17 @@ public partial class Character : Actor, IDamagable
 					}
 				}
 			}
-
+			// If not (still active) reload weapons.
 			foreach (Weapon weapon in player.weapons) {
-				if (weapon is not AxlBullet && weapon is not DoubleBullet && weapon.ammo < weapon.maxAmmo) {
-					weapon.ammo += 1f * Global.spf;
+				// We check if ammo is bellow max and if it's not the main weapon.
+				if (weapon is not AxlBullet 
+					&& weapon is not DoubleBullet
+					&& weapon.ammo < weapon.maxAmmo
+					&& weapon.shootTime == 0
+				) {
+					// Reload happens here.
+					weapon.ammo += 0.25f * Global.spf;
+					// If ammo is over the max by the reload we set it to max.
 					if (weapon.ammo > weapon.maxAmmo) { weapon.ammo = weapon.maxAmmo; }
 				}
 			}
@@ -7108,16 +7115,6 @@ public partial class Character : Actor, IDamagable
 		if (whiteAxlTime <= 0) {
 			whiteAxlTime = 0;
 			return; // This stops the function.
-		}
-		// If not (still active) reload weapons.
-		foreach (Weapon weapon in player.weapons) {
-			// We check if ammo is bellow max and if it's not the main weapon.
-			if (weapon is not AxlBullet && weapon is not DoubleBullet && weapon.ammo < weapon.maxAmmo) {
-				// Reload happens here.
-				weapon.ammo += 0.5f * Global.spf;
-				// If ammo is over the max by the reload we set it to max.
-				if (weapon.ammo > weapon.maxAmmo) { weapon.ammo = weapon.maxAmmo; }
-			}
 		}
 	}
 

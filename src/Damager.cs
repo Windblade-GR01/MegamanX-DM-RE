@@ -523,14 +523,14 @@ public class Damager
 			}
 			switch (projId)
 			{
-			case 225:
-				character.addIgFreezeProgress(0.5f, 2, 0.5f);
+			case (int)ProjIds.IceGattling:
+				character.addIgFreezeProgress(0.5f, 2, 0.75f);
 				break;
-			case 226:
-				character.addIgFreezeProgress(2f, 2);
+			case (int)ProjIds.IceGattlingHeadshot:
+				character.addIgFreezeProgress(0.5f, 2, 0.75f);
 				break;
-			case 227:
-				character.addIgFreezeProgress(0.26f, 2, 0.25f);
+			case (int)ProjIds.IceGattlingHyper:
+				character.addIgFreezeProgress(0.26f, 2, 0.5f);
 				break;
 			case 109:
 				character.addIgFreezeProgress(3f, 2);

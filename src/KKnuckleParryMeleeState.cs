@@ -20,8 +20,9 @@ public class KKnuckleParryMeleeState : CharState
 		{
 			character.turnToPos(counterAttackPos);
 			float dist = character.pos.distanceTo(counterAttackPos);
-			if (dist < 150f && character.frameIndex >= 1 && !once && dist > 5f)
+			if (dist < 350f && character.frameIndex >= 1 && !once && dist > 5f)
 			{
+				counterAttackPos = counterAttackTarget.pos.addxy(character.xDir * 30, 0f);
 				Point destPos = Point.lerp(character.pos, counterAttackPos, Global.spf * 5f);
 				character.changePos(destPos);
 			}
@@ -35,6 +36,7 @@ public class KKnuckleParryMeleeState : CharState
 	public override void onEnter(CharState oldState)
 	{
 		base.onEnter(oldState);
+		character.useGravity = false;
 		if (counterAttackTarget != null)
 		{
 			counterAttackPos = counterAttackTarget.pos.addxy(character.xDir * 30, 0f);
@@ -43,6 +45,7 @@ public class KKnuckleParryMeleeState : CharState
 
 	public override void onExit(CharState newState)
 	{
+		character.useGravity = true;
 		base.onExit(newState);
 	}
 }

@@ -11,7 +11,7 @@ public class IceGattling : AxlWeapon
 		rateOfFire = 0.1f;
 		index = 134;
 		weaponBarBaseIndex = 37;
-		weaponSlotIndex = 57;
+		weaponSlotIndex = 57; 
 		killFeedIndex = 72;
 		sprite = "axl_arm_icegattling";
 		flashSprite = "axl_pistol_flash";
@@ -32,7 +32,7 @@ public class IceGattling : AxlWeapon
 		{
 			return 8f;
 		}
-		return 0.3f;
+		return 0.5f;
 	}
 	public override void axlGetProjectile(Weapon weapon, Point bulletPos, int xDir, Player player, float angle, IDamagable target, Character headshotTarget, Point cursorPos, int chargeLevel, ushort netId)
 	{

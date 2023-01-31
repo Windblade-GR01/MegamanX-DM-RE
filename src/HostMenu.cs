@@ -1484,13 +1484,13 @@ public class HostMenu : IMainMenu
 		string titleText = "";
 		if (!inGame)
 		{
-			DrawWrappers.DrawTextureHUD(selectedLevel.getMapThumbnail(), mapPos.x, mapPos.y);
 			titleText = (isOffline ? "VS. CPU" : ((!isLAN) ? "CREATE MATCH" : "HOST LAN"));
 		}
 		else
 		{
 			titleText = "Create Mext Match";
 		}
+		DrawWrappers.DrawTextureHUD(selectedLevel.getMapThumbnail(), mapPos.x, mapPos.y);
 		Helpers.drawTextStd(TCat.Title, titleText, Global.halfScreenW, 20f, Alignment.Center, outline: true, 48u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Center);
 		int i = 0;
 		foreach (MenuOption menuOption in menuOptions)

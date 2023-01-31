@@ -34,6 +34,7 @@ public class KKnuckleParryStartState : CharState
 		{
 			counterAttackTarget = damagingPlayer?.character ?? damagingActor;
 		}
+		/*
 		if (counterAttackTarget != null && character.pos.distanceTo(counterAttackTarget.pos) < 75f && counterAttackTarget is Character chr)
 		{
 			if (!chr.ownedByLocalPlayer)
@@ -45,6 +46,7 @@ public class KKnuckleParryStartState : CharState
 				chr.changeState(new ParriedState(), forceChange: true);
 			}
 		}
+		*/
 		character.playSound("zeroParry", forcePlay: false, sendRpc: true);
 		character.changeState(new KKnuckleParryMeleeState(counterAttackTarget), forceChange: true);
 	}
@@ -55,7 +57,7 @@ public class KKnuckleParryStartState : CharState
 	}
 
 	public bool canParry(Actor damagingActor) {
-		if (damagingActor is Projectile proj && Damager.isDot(proj.projId)) {
+		if (damagingActor is Projectile proj && (Damager.isDot(proj.projId) || !canParryId(proj.projId))) {
 			return false;
 		}
 		return character.frameIndex == 0;
