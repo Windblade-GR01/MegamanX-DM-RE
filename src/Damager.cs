@@ -32,9 +32,9 @@ public class Damager
 		{ (int)ProjIds.PlasmaGun2, 1f },
 		{ (int)ProjIds.VoltTornado, 1f },
 		{ (int)ProjIds.TornadoCharged, 1f },
-		{ (int)ProjIds.KKnuckle2, 1f },
-		{ (int)ProjIds.KKnuckleSpinKick, 1f },
-		{ (int)ProjIds.KKnuckleAirKick, 1f },
+		//{ (int)ProjIds.KKnuckle2, 1f },
+		//{ (int)ProjIds.KKnuckleSpinKick, 0.75f }, // Modified
+		{ (int)ProjIds.KKnuckleAirKick, 1f }, // Modified
 		{ (int)ProjIds.MechPunch, 1f },
 		{ (int)ProjIds.MechKangarooPunch, 1f },
 		{ (int)ProjIds.MechGoliathPunch, 1f },

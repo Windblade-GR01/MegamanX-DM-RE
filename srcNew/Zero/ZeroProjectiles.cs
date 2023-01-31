@@ -195,9 +195,10 @@ public class ZeroGroundPunches : CharState {
 			sound = "punch2";
 			projMaxTime = 0.2f;
 			projId = (int)ProjIds.KKnuckle2;
+			comboFrame = 4;
 			projFrame = 3;
 		}
-		this.attackNum = 0;
+		this.attackNum = attackNum;
 	}
 
 	public override void update() {
@@ -217,14 +218,15 @@ public class ZeroGroundPunches : CharState {
 				rpc: true
 			);
 		}
-		if (attackNum < 2 && character.sprite.frameIndex >= comboFrame) {
+		if (character.sprite.frameIndex >= comboFrame) {
 			int attackDir = character.getZeroAttackYDir();
 			bool lenientAttackPressed = (
 				player.input.isPressed("shoot", player) ||
 				character.framesSinceLastAttack < 5
 			);
-			if (attackDir == -1 && attackNum >= 1 && character.updateZeroGroundUpCommands()) { return; }
-			if (lenientAttackPressed) {
+			if (attackDir == -1 && character.updateZeroGroundUpCommands()) { return; }
+			if (attackDir == 1 && attackNum >= 1 && character.updateZeroDownSpCommands()) { return; }
+			if (attackNum == 0 && lenientAttackPressed) {
 				character.changeState(new ZeroPunch2(), true);
 				return;
 			}

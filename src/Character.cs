@@ -10320,15 +10320,15 @@ public partial class Character : Actor, IDamagable
 		}
 		else if (sprite.name == "zero_punch2")
 		{
-			proj = new GenericMeleeProj(player.kKnuckleWeapon, centerPoint, ProjIds.KKnuckle2, player, 3f, 26, 0.25f);
+			proj = new GenericMeleeProj(player.kKnuckleWeapon, centerPoint, ProjIds.KKnuckle2, player, 2f, 12, 0.25f);
 		}
 		else if (sprite.name == "zero_spinkick")
 		{
-			proj = new GenericMeleeProj(player.kKnuckleWeapon, centerPoint, ProjIds.KKnuckleSpinKick, player, 3f, 13, 0.5f);
+			proj = new GenericMeleeProj(player.kKnuckleWeapon, centerPoint, ProjIds.KKnuckleSpinKick, player, 2f, 0, 0.5f);
 		}
 		else if (sprite.name == "zero_kick_air")
 		{
-			proj = new GenericMeleeProj(player.kKnuckleWeapon, centerPoint, ProjIds.KKnuckleAirKick, player, 3f, 26, 0.25f);
+			proj = new GenericMeleeProj(player.kKnuckleWeapon, centerPoint, ProjIds.KKnuckleAirKick, player, 2f, 12, 0.25f);
 		}
 		else if (sprite.name == "zero_parry_start")
 		{
@@ -10336,19 +10336,19 @@ public partial class Character : Actor, IDamagable
 		}
 		else if (sprite.name == "zero_parry")
 		{
-			proj = new GenericMeleeProj(new KKnuckleParry(), centerPoint, ProjIds.KKnuckleParry, player, 4f, 26, 0.25f);
+			proj = new GenericMeleeProj(new KKnuckleParry(), centerPoint, ProjIds.KKnuckleParry, player, 3f, 26, 0.25f);
 		}
 		else if (sprite.name == "zero_shoryuken")
 		{
-			proj = new GenericMeleeProj(player.zeroUppercutWeaponA, centerPoint, ProjIds.KKnuckleShoryuken, player, 4f, 26, 0.25f);
+			proj = new GenericMeleeProj(player.zeroUppercutWeaponA, centerPoint, ProjIds.KKnuckleShoryuken, player, 3f, 12, 0.25f);
 		}
 		else if (sprite.name == "zero_megapunch")
 		{
-			proj = new GenericMeleeProj(player.raijingekiWeapon, centerPoint, ProjIds.KKnuckleMegaPunch, player, 6f, 26, 0.25f);
+			proj = new GenericMeleeProj(player.raijingekiWeapon, centerPoint, ProjIds.KKnuckleMegaPunch, player, 4f, 26, 0.25f);
 		}
 		else if (sprite.name == "zero_dropkick")
 		{
-			proj = new GenericMeleeProj(player.zeroDownThrustWeaponA, centerPoint, ProjIds.KKnuckleDropKick, player, 5f, 26, 0.25f);
+			proj = new GenericMeleeProj(player.zeroDownThrustWeaponA, centerPoint, ProjIds.KKnuckleDropKick, player, 2f, 26, 0.25f);
 		}
 		else if (sprite.name == "zero_hyoroga_attack")
 		{

@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+
 namespace MMXOnline;
 
 public class KKnuckleParryStartState : CharState
@@ -53,6 +55,28 @@ public class KKnuckleParryStartState : CharState
 	}
 
 	public bool canParry(Actor damagingActor) {
+		if (damagingActor is Projectile proj && Damager.isDot(proj.projId)) {
+			return false;
+		}
 		return character.frameIndex == 0;
+	}
+
+	public bool canParryId(int projId) {
+		return projId switch {
+			(int)NewProjIds.MegaCrush => false,
+			(int)NewProjIds.MegaCrushOverclock => false,
+			(int)NewProjIds.EnemyTracer => false,
+			(int)NewProjIds.EnemyTracerOverclock => false,
+			(int)NewProjIds.SelfDmg => false,
+			(int)ProjIds.ItemTracer => false,
+			(int)ProjIds.GigaCrush => false,
+			(int)ProjIds.Rekkoha => false,
+			(int)ProjIds.Rakuhouha => false,
+			(int)ProjIds.CFlasher => false,
+			(int)ProjIds.DarkHold => false,
+			(int)ProjIds.ShinMessenkou => false,
+			(int)ProjIds.Sigma2Ball2 => false,
+			_=> true
+		};
 	}
 }
