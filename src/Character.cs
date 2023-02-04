@@ -10402,7 +10402,7 @@ public partial class Character : Actor, IDamagable
 		else if (sprite.name.Contains("rakukojin"))
 		{
 			float damage = 3 + Helpers.clamp(MathF.Floor(deltaPos.y), 0, 11);
-			proj = new GenericMeleeProj(new RakukojinWeapon(player), centerPoint, ProjIds.Rakukojin, player, damage, 26, 1.25f);
+			proj = new GenericMeleeProj(new RakukojinWeapon(player), centerPoint, ProjIds.Rakukojin, player, damage, 12, 1.25f);
 		}
 		else if (sprite.name.Contains("quakeblazer"))
 		{
