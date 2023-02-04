@@ -152,7 +152,7 @@ public class BlastHornet : Maverick
 	{
 		if (sprite.name.EndsWith("_stinger_attack"))
 		{
-			return new GenericMeleeProj(weapon, centerPoint, ProjIds.BHornetSting, player, 5f, 26, 0.5f, this);
+			return new GenericMeleeProj(weapon, centerPoint, ProjIds.BHornetSting, player, 7f, 26, 0.5f, this);
 		}
 		return null;
 	}

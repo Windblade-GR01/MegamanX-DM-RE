@@ -5,7 +5,7 @@ public class SplashLaserProj : Projectile
 	public float maxSpeed = 400f;
 
 	public SplashLaserProj(Weapon weapon, Point pos, Player player, Point bulletDir, ushort netProjId, bool sendRpc = false)
-		: base(weapon, pos, 1, 400f, 1f, player, "splashlaser_proj", 0, 0.4f, netProjId, player.ownedByLocalPlayer)
+		: base(weapon, pos, 1, 400f, 1f, player, "splashlaser_proj", 0, 0.3f, netProjId, player.ownedByLocalPlayer)
 	{
 		fadeSprite = "splashlaser_fade";
 		projId = 209;

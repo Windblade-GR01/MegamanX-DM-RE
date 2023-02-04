@@ -13,16 +13,20 @@ public class MovingWheelProj : Projectile
 	private float hitCooldown;
 
 	public MovingWheelProj(Weapon weapon, Point pos, int xDir, Player player, ushort netProjId, bool rpc = false)
-		: base(weapon, pos, xDir, 0f, 3f, player, "movingwheel_proj", 13, 1f, netProjId, player.ownedByLocalPlayer)
+		: base(weapon, pos, xDir, 0f, 3f, player, "movingwheel_proj", 26, 1f, netProjId, player.ownedByLocalPlayer)
 	{
 		projId = 219;
 		Character character = player.character;
+		if (character != null && character.isWhiteAxl())
+		{
+			startMaxTime = 5f;
+		}
 		maxTime = startMaxTime;
 		useGravity = true;
 		base.collider.isTrigger = false;
 		base.collider.wallOnly = true;
 		damager.damage = 2f;
-		damager.flinch = 13;
+		damager.flinch = 0;
 		destroyOnHit = true;
 		xScale = 0.75f;
 		yScale = 0.75f;

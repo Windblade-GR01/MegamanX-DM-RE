@@ -33,6 +33,12 @@ public class GLauncher : AxlWeapon
 	{
 		return 2.25f;
 	}
+
+	public override float whiteAxlAmmoMod()
+	{
+		return 0.5f;
+	}
+
 	public override void axlGetProjectile(Weapon weapon, Point bulletPos, int xDir, Player player, float angle, IDamagable target, Character headshotTarget, Point cursorPos, int chargeLevel, ushort netId)
 	{
 		Point bulletDir = Point.createFromAngle(angle);

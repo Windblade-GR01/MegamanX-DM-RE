@@ -5,7 +5,7 @@ public class ShingetsurinProj : Projectile
 	public Actor target;
 
 	public ShingetsurinProj(Weapon weapon, Point pos, int xDir, float startTime, Player player, ushort netProjId, bool rpc = false)
-		: base(weapon, pos, xDir, 150f, 2f, player, "shingetsurin_proj", 13, 0.5f, netProjId, player.ownedByLocalPlayer)
+		: base(weapon, pos, xDir, 150f, 2f, player, "shingetsurin_proj", 12, 0.5f, netProjId, player.ownedByLocalPlayer)
 	{
 		maxTime = 3.5f;
 		destroyOnHit = false;

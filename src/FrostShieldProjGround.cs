@@ -2,12 +2,12 @@ namespace MMXOnline;
 
 public class FrostShieldProjGround : Projectile, IDamagable
 {
-	private float health = 2f;
+	private float health = 4f;
 
 	public FrostShieldProjGround(Weapon weapon, Point pos, int xDir, Player player, ushort netProjId, bool rpc = false)
 		: base(weapon, pos, xDir, 0f, 2f, player, "frostshield_ground_start", 0, 0.5f, netProjId, player.ownedByLocalPlayer)
 	{
-		maxTime = 2f;
+		maxTime = 5f;
 		projId = 70;
 		destroyOnHit = true;
 		isShield = true;

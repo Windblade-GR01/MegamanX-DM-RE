@@ -5082,7 +5082,7 @@ public partial class Character : Actor, IDamagable
 			playSound("explosion", forcePlay: false, sendRpc: true);
 			if (!carried)
 			{
-				parasiteDamager.applyDamage(this, player.weapon is FrostShield, new ParasiticBomb(), this, 53, 3f, 13);
+				parasiteDamager.applyDamage(this, player.weapon is FrostShield, new ParasiticBomb(), this, 53, 4f, 26);
 			}
 		}
 		parasiteTime = 0f;
@@ -10349,7 +10349,7 @@ public partial class Character : Actor, IDamagable
 		}
 		else if (sprite.name == "zero_attack_dash2")
 		{
-			proj = new GenericMeleeProj(player.zSaberWeapon, centerPoint, ProjIds.Shippuuga, player, 2f, 26, 0.25f);
+			proj = new GenericMeleeProj(player.zSaberWeapon, centerPoint, ProjIds.Shippuuga, player, 2f, 13, 0.25f);
 		}
 		else if (sprite.name == "zero_attack_air")
 		{
