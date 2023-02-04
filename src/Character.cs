@@ -371,6 +371,12 @@ public partial class Character : Actor, IDamagable
 
 	public float sigmaAmmoRechargeCooldown = 0.5f;
 
+	public float sigma1BallAmmoUse = 3.2f;
+
+	public float sigma1SuperSlashAmmoUse = 8;
+
+	public float sigma1AmmoMaxCooldown = 0.5f;
+
 	public float sigmaAmmoRechargeTime;
 
 	public float sigmaUpSlashCooldown;
@@ -7699,9 +7705,9 @@ public partial class Character : Actor, IDamagable
 		}
 		else if (!isAttacking() && !isInvulnerableAttack() && (charState is Idle || charState is Run))
 		{
-			if (player.isSigma1() && player.input.isHeld("special1", player) && player.sigmaAmmo > 0f)
+			if (player.isSigma1() && player.input.isHeld("special1", player) && player.sigmaAmmo >= sigma1BallAmmoUse)
 			{
-				sigmaAmmoRechargeCooldown = 0.5f;
+				sigmaAmmoRechargeCooldown = sigma1AmmoMaxCooldown;
 				changeState(new SigmaBallShoot(), forceChange: true);
 				return;
 			}

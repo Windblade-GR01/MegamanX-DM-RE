@@ -651,8 +651,9 @@ public class Damager
 					character.flinchCooldown[flinchKey2] = flinchCooldown;
 				}
 			}
-			if (character.isVileMK2 && damage > 0f && !isArmorPiercing(projId) && hitFromBehind(character, damagingActor, owner))
-			{
+			if (character.isVileMK2 && damage > 0f &&
+				!isArmorPiercing(projId) && hitFromBehind(character, damagingActor, owner)
+			) {
 				damage -= 1f;
 				if (damage < 1f)
 				{
@@ -922,34 +923,33 @@ public class Damager
 		return 1000 + projId;
 	}
 
-	private static bool hitFromBehind(Actor actor, Actor proj, Player projOwner)
-	{
-		if (proj != null && proj is Projectile && proj.deltaPos.x != 0f)
-		{
-			if (actor.xDir == -1 && proj.deltaPos.x < 0f)
-			{
-				return true;
-			}
-			if (actor.xDir == 1 && proj.deltaPos.x > 0f)
-			{
+	private static bool hitFromBehind(Actor actor, Actor proj, Player projOwner) {
+		if (proj != null && proj is Projectile && proj.deltaPos.x != 0f) {
+			if (actor.xDir == -1 && proj.deltaPos.x < 0f
+				|| actor.xDir == 1 && proj.deltaPos.x > 0f
+			) {
 				return true;
 			}
 			return false;
 		}
-		if (projOwner.character == null)
-		{
+		// Calculate based on other values if speed is 0.
+		Point? damagePos = null;
+
+		if (proj is GenericMeleeProj gmp) {
+			damagePos = gmp.owningActor.pos;
+		}
+		if (projOwner.character != null) {
+			damagePos = projOwner.character.pos;
+		}
+		if (damagePos == null) {
 			return false;
 		}
-		Point damagePos = projOwner.character.pos;
-		if (!(actor.pos.x < damagePos.x) || actor.xDir != -1)
-		{
-			if (actor.pos.x > damagePos.x)
-			{
-				return actor.xDir == 1;
-			}
-			return false;
+		if (actor.pos.x < damagePos.Value.x && actor.xDir == -1 ||
+			actor.pos.x > damagePos.Value.x && actor.xDir == 1
+		) {
+			return true;
 		}
-		return true;
+		return false;
 	}
 
 	private static bool isArmoredAGuardBlocking(Maverick aa, Actor proj, Player projOwner)

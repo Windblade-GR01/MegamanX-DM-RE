@@ -52,20 +52,14 @@ public class SpiralMagnum : AxlWeapon
 		new SpiralMagnumShell(bulletPos.add(player.character.getAxlBulletDir().times(-20f)), -player.character.xDir, player.getNextActorNetId(), sendRpc: true);
 		if (!player.character.isZooming())
 		{
-			bullet = new SpiralMagnumProj(weapon, bulletPos, 0f, 0, player, bulletDir, target, headshotTarget, netId);
+			bullet = new SpiralMagnumProj(weapon, bulletPos, 0f, 0, player, bulletDir, netId);
 		}
 		else
 		{
 			float jumpDist = 0f;
-			if (headshotTarget != null || target != null)
-			{
-				bulletPos = player.axlGenericCursorWorldPos;
-				jumpDist = bulletPos.distanceTo(bulletPos);
-			}
-			bullet = new SpiralMagnumProj(weapon, bulletPos, jumpDist, 1, player, bulletDir, target, headshotTarget, netId);
+			bullet = new SpiralMagnumProj(weapon, bulletPos, jumpDist, 1, player, bulletDir, netId);
 			new AssassinBulletTrailAnim(origPos, bullet);
 			player.character.zoomCharge = 0f;
-			ammo = maxAmmo;
 		}
 		RPC.axlShoot.sendRpc(player.id, bullet.projId, netId, origPos, xDir, angle);
 	}

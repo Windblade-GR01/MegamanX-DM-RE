@@ -84,8 +84,11 @@ public class Dash : CharState
 				character.changeToIdleOrFall();
 			}
 		}
-		if (base.player.isSigma && base.player.input.isPressed("special1", base.player) && character.flag == null && character.leapSlashCooldown == 0f)
-		{
+		if (player.isSigma &&
+			player.input.isPressed("special1", player) &&
+			character.flag == null &&
+			character.leapSlashCooldown == 0f
+		) {
 			character.changeState(new SigmaWallDashState(-1, fromGround: true), forceChange: true);
 			return;
 		}

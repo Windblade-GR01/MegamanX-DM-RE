@@ -150,7 +150,7 @@ public class RPCAxlShoot : RPC
 		case 214:
 		{
 			Point pos3 = new Point(x, y);
-			SpiralMagnumProj bullet = new SpiralMagnumProj(new SpiralMagnum(0), pos3, 0f, 0, player, Point.createFromAngle(angle), null, null, netId);
+			SpiralMagnumProj bullet = new SpiralMagnumProj(new SpiralMagnum(0), pos3, 0f, 0, player, Point.createFromAngle(angle), netId);
 			if (projId == 214)
 			{
 				new AssassinBulletTrailAnim(pos3, bullet);

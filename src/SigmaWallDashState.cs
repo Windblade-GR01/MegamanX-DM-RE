@@ -82,13 +82,21 @@ public class SigmaWallDashState : CharState
 		{
 			character.changeState(new Fall(), forceChange: true);
 		}
-		if (base.player.input.isPressed("shoot", base.player) && !fired && character.saberCooldown == 0f && character.invulnTime == 0f)
-		{
-			if (yDir == 0)
-			{
+		if (fired) {
+			character.sigmaAmmoRechargeCooldown = character.sigma1AmmoMaxCooldown;
+		}
+		if (player.input.isPressed("shoot", player) &&
+			!fired &&
+			character.saberCooldown == 0f &&
+			character.invulnTime == 0f &&
+			player.sigmaAmmo >= character.sigma1SuperSlashAmmoUse
+		) {
+			if (yDir == 0) {
 				character.changeState(new SigmaSlashState(new Dash("dash")), forceChange: true);
 				return;
 			}
+			player.sigmaAmmo -= character.sigma1SuperSlashAmmoUse;
+			character.sigmaAmmoRechargeCooldown = character.sigma1AmmoMaxCooldown;
 			fired = true;
 			character.saberCooldown = character.sigmaSaberMaxCooldown;
 			character.playSound("saberShot", forcePlay: false, sendRpc: true);

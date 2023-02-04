@@ -7,10 +7,6 @@ public class SpiralMagnumProj : Projectile
 {
 	public Player player;
 
-	public Character headshotChar;
-
-	public IDamagable target;
-
 	public Point destroyPos;
 
 	public float distTraveled;
@@ -33,27 +29,26 @@ public class SpiralMagnumProj : Projectile
 
 	private bool hasHitWall = false;
 
-	public SpiralMagnumProj(Weapon weapon, Point pos, float jumpDist, int type, Player player, Point bulletDir, IDamagable target, Character headshotChar, ushort netProjId)
-		: base(weapon, pos, 1, 1000f, 2f, player, "spiralmagnum_proj", 0, 0.5f, netProjId, player.ownedByLocalPlayer)
+	public SpiralMagnumProj(Weapon weapon, Point pos, float jumpDist, int type, Player player, Point bulletDir, ushort netProjId)
+		: base(weapon, pos, 1, 1000f, 1.5f, player, "spiralmagnum_proj", 0, 0.5f, netProjId, player.ownedByLocalPlayer)
 	{
 		destroyOnHit = false;
-		this.target = target;
 		reflectable = false;
 		vel.x = bulletDir.x * 1000f;
 		vel.y = bulletDir.y * 1000f;
 		base.angle = bulletDir.angle;
 		projId = 213;
 		this.player = player;
-		this.headshotChar = headshotChar;
 		if (type == 0)
 		{
-			damager.damage = 2f;
+			damager.damage = 1.5f;
 		}
 		isHyper = player.character?.isWhiteAxl() ?? false;
 		isScoped = type == 1;
 		maxTime = float.MaxValue;
 		maxDist = 150f;
 		if (isScoped) {
+			damager.damage = 2f;
 			projId = 214;
 			maxHits = 2;
 			maxDist = pos.distanceTo(player.axlGenericCursorWorldPos) + 45;
@@ -102,8 +97,7 @@ public class SpiralMagnumProj : Projectile
 		if (!ownedByLocalPlayer) {
 			base.update();
 		}
-		else
-		{
+		else {
 			if (destroyed)
 			{
 				return;
@@ -114,8 +108,7 @@ public class SpiralMagnumProj : Projectile
 			Point? hitPoint = null;
 			float distPerFrame = speed * Global.spf;
 			distTraveled += distPerFrame;
-			if (distTraveled <= maxTime * speed)
-			{
+			if (distTraveled <= maxTime * speed) {
 				weakness = getHeadshotVictim(player, out victim, out hitPoint);
 			}
 			if (victim != null)

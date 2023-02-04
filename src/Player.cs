@@ -1821,9 +1821,11 @@ public class Player
 		maxHealth = getMaxHealth();
 		if (isSigma)
 		{
+			sigmaMaxAmmo = 32;
 			if (isSigma1())
 			{
-				sigmaAmmo = sigmaMaxAmmo;
+				sigmaAmmo = 0;
+				sigmaMaxAmmo = 16;
 			}
 			else if (isSigma2())
 			{
