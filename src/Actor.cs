@@ -47,6 +47,8 @@ public class Actor : GameObject
 	public bool immuneToKnockback;
 
 	public bool isPlatform;
+	
+	public bool isNonClimbablePlatform;
 
 	public Dictionary<int, SoundWrapper> netSounds = new Dictionary<int, SoundWrapper>();
 
@@ -913,30 +915,26 @@ public class Actor : GameObject
 					yDist = 300f * Global.spf;
 				}
 				yDist *= yMod;
-				CollideData collideData = Global.level.checkCollisionActor(this, 0f, yDist, null, autoVel: false, checkPlatforms: true);
-				Actor hitActor = collideData?.gameObject as Actor;
+				List<CollideData> collideDataArray = Global.level.checkCollisionsActor(
+						this, 0f, yDist, null,
+						autoVel: false, checkPlatforms: true
+				);
+				CollideData collideData = collideData = Global.level.checkCollisionActor(this, 0f, yDist);
 				bool isPlatform = false;
-				bool tooLowOnPlatform = false;
-				if (hitActor != null && hitActor.isPlatform)
-				{
-					if (!(hitActor is WolfSigmaHand) || chr == null || chr.grounded || !chr.player.input.isHeld("down", chr.player))
-					{
-						isPlatform = true;
-						if (pos.y > hitActor.getTopY() + 10f)
-						{
-							tooLowOnPlatform = true;
-							isPlatform = false;
+				foreach (CollideData collision in collideDataArray) {
+					Actor hitActor = collision?.gameObject as Actor;
+					if (hitActor != null && hitActor.isPlatform) {
+						if (!(hitActor is WolfSigmaHand) ||
+							chr == null || chr.grounded ||
+							!chr.player.input.isHeld("down", chr.player)
+						) {
+							if (pos.y <= hitActor.getTopY() + 10) {
+								isPlatform = true;
+								collideData = collision;
+								break;
+							}
 						}
 					}
-					else
-					{
-						collideData = null;
-					}
-				}
-				if (tooLowOnPlatform)
-				{
-					tooLowOnPlatform = false;
-					collideData = Global.level.checkCollisionActor(this, 0f, yDist);
 				}
 				if (collideData != null && vel.y * yMod >= 0f)
 				{
@@ -954,7 +952,7 @@ public class Actor : GameObject
 					}
 					if (isPlatform)
 					{
-						move(hitActor.deltaPos, useDeltaTime: false);
+						move((collideData.gameObject as Actor).deltaPos, useDeltaTime: false);
 					}
 					groundedIce = false;
 					if (hitWall != null && hitWall.slippery)

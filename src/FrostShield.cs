@@ -33,7 +33,7 @@ public class FrostShield : Weapon
 			return;
 		}
 		Character character = player.character;
-		if (character != null && character.isUnderwater())
+		if (character != null && player.input.isHeld("up", player))
 		{
 			new FrostShieldProjPlatform(this, pos, xDir, player, netProjId);
 			return;

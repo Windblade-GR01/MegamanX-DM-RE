@@ -257,8 +257,9 @@ public class CharState
 			character.move(leftWall.deltaMove);
 			lastLeftWallCollider = leftWall.collider;
 		}
-		else if (leftWallPlat?.gameObject is Actor leftActor && leftActor.isPlatform && leftActor.pos.x < character.pos.x)
-		{
+		else if (leftWallPlat?.gameObject is Actor leftActor && leftActor.isPlatform &&
+			!leftActor.isNonClimbablePlatform && leftActor.pos.x < character.pos.x
+		) {
 			lastLeftWallCollider = leftActor.collider;
 		}
 		CollideData rightWallPlat = character.getHitWall(Global.spf * 300f, 0f);
@@ -267,7 +268,8 @@ public class CharState
 			character.move(rightWall.deltaMove);
 			lastRightWallCollider = rightWall.collider;
 		}
-		else if (rightWallPlat?.gameObject is Actor rightActor && rightActor.isPlatform && rightActor.pos.x > character.pos.x)
+		else if (rightWallPlat?.gameObject is Actor rightActor && rightActor.isPlatform &&
+			!rightActor.isNonClimbablePlatform && rightActor.pos.x > character.pos.x)
 		{
 			lastRightWallCollider = rightActor.collider;
 		}

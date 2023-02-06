@@ -5095,7 +5095,7 @@ public partial class Character : Actor, IDamagable
 			playSound("explosion", forcePlay: false, sendRpc: true);
 			if (!carried)
 			{
-				parasiteDamager.applyDamage(this, player.weapon is FrostShield, new ParasiticBomb(), this, 53, 4f, 26);
+				parasiteDamager.applyDamage(this, player.weapon is FrostShield, new ParasiticBomb(), this, 53, 3f, 13);
 			}
 		}
 		parasiteTime = 0f;
