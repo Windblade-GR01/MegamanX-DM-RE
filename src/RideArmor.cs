@@ -1026,7 +1026,7 @@ public class RideArmor : Actor, IDamagable
 					Global.level.gameMode.syncTeamScores();
 				}
 			}
-			killer.awardScrap(scrapReward);
+			killer.awardScrap();
 		}
 		if (assister != null && assister != victim) {
 			assister.addAssist();
@@ -1035,7 +1035,7 @@ public class RideArmor : Actor, IDamagable
 				assister.addKill();
 				assister.halfKills -= 0.34m*3m;
 			}
-			assister.awardScrap(scrapReward);
+			assister.awardScrap();
 		}
 		Global.level.gameMode.addKillFeedEntry(
 			new KillFeedEntry(killer, assister, victim, weaponIndex, specialVictim: 1)

@@ -535,12 +535,12 @@ public class Hunter : Actor, IDamagable {
 				}
 				Global.level.gameMode.syncTeamScores();
 			}
-			killer.awardScrap(1);
+			killer.awardScrap();
 		}
 		if (assister != null && assister != player) {
 			assister.addAssist();
 			assister.addKill();
-			assister.awardScrap(1);
+			assister.awardScrap();
 		}
 		Global.level.gameMode.addKillFeedEntry(
 			new KillFeedEntry(killer, assister, player, weaponIndex),

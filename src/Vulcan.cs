@@ -71,7 +71,7 @@ public class Vulcan : Weapon
 		this.shootButton = shootButton;
 	}
 
-	public override void vileShoot(WeaponIds weaponInput, Character character)
+	public override void vileShoot(Character character)
 	{
 		if (type == 0 && string.IsNullOrEmpty(character.charState.shootSprite) || character.vulcanShootThisFrame) {
 			return;

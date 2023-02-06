@@ -61,7 +61,7 @@ public class VileCannon : Weapon
 		vileShootStyle = 1;
 	}
 
-	public override void vileShoot(WeaponIds weaponInput, Character character)
+	public override void vileShoot(Character character)
 	{
 		if (character.charState is VileMK2GrabState) {
 			return;
@@ -122,7 +122,7 @@ public class VileCannon : Weapon
 				character.vileLadderShootCooldown = 0.35f;
 			}
 			character.setVileShootTime(this);
-			CannonAttack.shootLogic(character);
+			CannonAttack.shootLogic(character, this);
 		}
 		if (isLongshotGizmo)
 		{

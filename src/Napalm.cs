@@ -54,10 +54,10 @@ public class Napalm : Weapon
 		}
 	}
 
-	public override void vileShoot(WeaponIds weaponInput, Character character)
+	public override void vileShoot(Character character)
 	{
 		if (type == -1 || type == 3 || shootTime != 0f || !character.tryUseVileAmmo(vileAmmoUsage)) {
-			reutrn;
+			return;
 		}
 		character.setVileShootTime(this);
 		character.changeState(new NapalmAttack(this), forceChange: true);

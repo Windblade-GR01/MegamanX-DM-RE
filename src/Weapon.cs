@@ -358,7 +358,7 @@ public class Weapon
 		return shootTime / rateOfFire < 1f - percent;
 	}
 
-	public virtual void vileShoot(WeaponIds weaponInput, Character character)
+	public virtual void vileShoot(Character character)
 	{
 	}
 

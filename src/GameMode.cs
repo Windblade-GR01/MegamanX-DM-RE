@@ -1405,7 +1405,7 @@ public class GameMode
 			{
 				int barIndex = 0;
 				Character character = player.character;
-				if (character != null && !mechBarExists) {
+				if (character != null && !renderMech) {
 					if ((character != null && character.isHyperX) || player.character?.charState is XRevive)
 					{
 						barIndex = ((player.character.unpoDamageMaxCooldown >= 2f) ? 1 : ((player.character.unpoDamageMaxCooldown >= 1f) ? 3 : ((!(player.character.unpoDamageMaxCooldown >= 0.5f)) ? 5 : 4)));

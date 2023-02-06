@@ -71,14 +71,14 @@ public class VileFlamethrower : Weapon
 		return vileAmmoUsage;
 	}
 
-	public override void vileShoot(WeaponIds weaponInput, Character character)
+	public override void vileShoot(Character character)
 	{
 		if (shootTime == 0f && character.player.vileAmmo > 0f)
 		{
 			character.setVileShootTime(this);
 			character.changeState(new FlamethrowerState(this, attackButton), forceChange: true);
 		}
-	}s
+	}
 
 	public override void rideShoot(Character character, bool isHiding) {
 		if (shootTime > 0) {
@@ -117,7 +117,7 @@ public class VileFlamethrower : Weapon
 	public void shootRideFlame(Character character) {
 		var proj = new FlamethrowerProj(
 			this, character.pos,
-			character.xDir, character.player,
+			character.xDir, false, character.player,
 			character.player.getNextActorNetId(), sendRpc: true
 		);
 		if (displayName != "Dragon's Wrath") {

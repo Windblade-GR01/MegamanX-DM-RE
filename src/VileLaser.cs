@@ -54,7 +54,7 @@ public class VileLaser : Weapon
 		return 24f;
 	}
 
-	public override void vileShoot(WeaponIds weaponInput, Character character)
+	public override void vileShoot(Character character)
 	{
 		if (character.charState is not InRideArmor) {
 			if (type == 1) {

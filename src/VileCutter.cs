@@ -59,7 +59,7 @@ public class VileCutter : Weapon
 		return vileAmmoUsage;
 	}
 
-	public override void vileShoot(WeaponIds weaponInput, Character character)
+	public override void vileShoot(Character character)
 	{
 		if (shootTime == 0f && character.tryUseVileAmmo(vileAmmoUsage))
 		{

@@ -99,9 +99,9 @@ public partial class Character : Actor, IDamagable
 
 	public float maxParryCooldown = 0.5f;
 
-	public bool stockedCharge;
+	public int stockedCharge;
 
-	public bool stockedXSaber;
+	public int stockedXSaber;
 
 	public float xSaberCooldown;
 
@@ -653,15 +653,7 @@ public partial class Character : Actor, IDamagable
 
 	public bool[] chipPucrashed = new bool[4];
 
-	public int stockedCharge = 0;
-
-	public int stockedXSaber;
-
-	public float xSaberCooldown;
-
 	public float xSaberCooldownMax = 1f;
-
-	public float stockedChargeFlashTime;
 
 	public int unpoShotCount;
 
@@ -908,24 +900,6 @@ public partial class Character : Actor, IDamagable
 	public float ryuenjinCooldown => Math.Max(player.zeroUppercutWeaponA.shootTime, player.zeroUppercutWeaponS.shootTime);
 
 	public float hyouretsuzanCooldown => Math.Max(player.zeroDownThrustWeaponA.shootTime, player.zeroDownThrustWeaponS.shootTime);
-
-	public void stockCharge(bool stockOrUnstock)
-	{
-		stockedCharge = stockOrUnstock;
-		if (ownedByLocalPlayer)
-		{
-			RPC.playerToggle.sendRpc(player.id, stockOrUnstock ? RPCToggleType.StockCharge : RPCToggleType.UnstockCharge);
-		}
-	}
-
-	public void stockSaber(bool stockOrUnstock)
-	{
-		stockedXSaber = stockOrUnstock;
-		if (ownedByLocalPlayer)
-		{
-			RPC.playerToggle.sendRpc(player.id, stockOrUnstock ? RPCToggleType.StockSaber : RPCToggleType.UnstockSaber);
-		}
-	}
 
 	public Character(Player player, float x, float y, int xDir, bool isVisible, ushort? netId, bool ownedByLocalPlayer, bool isWarpIn = true, bool mk2VileOverride = false, bool mk5VileOverride = false)
 		: base(null, new Point(x, y), netId, ownedByLocalPlayer, dontAddToLevel: true)
@@ -8210,7 +8184,7 @@ public partial class Character : Actor, IDamagable
 			charState is Die ||
 			charState is VileRevive ||
 			charState is DarkHoldState ||
-			charState is HexaInvoluteState ||
+			charState is HexaInvoluteState
 		) {
 			if (chargeTime != 0) {
 				stopCharge();
@@ -8689,12 +8663,29 @@ public partial class Character : Actor, IDamagable
 		return proj;
 	}
 
+	public void stockCharge(bool stockOrUnstock)
+	{
+		if (stockOrUnstock && stockedCharge < 1) {
+			stockedCharge++;
+		} else if (!stockOrUnstock && stockedCharge > 0) {
+			stockedCharge--;
+		} else {
+			return;
+		}
+		if (ownedByLocalPlayer)
+		{
+			RPC.playerToggle.sendRpc(player.id, stockOrUnstock ? RPCToggleType.StockCharge : RPCToggleType.UnstockCharge);
+		}
+	}
+
 	public void stockSaber(bool stockOrUnstock)
 	{
 		if (stockOrUnstock && stockedXSaber < 2) {
 			stockedXSaber++;
-		} else if (stockedXSaber > 0){
+		} else if (!stockOrUnstock && stockedXSaber > 0){
 			stockedXSaber--;
+		} else {
+			return;
 		}
 		if (ownedByLocalPlayer)
 		{
@@ -10608,7 +10599,7 @@ public partial class Character : Actor, IDamagable
 		else
 		{
 			int type = (player.isZBusterZero() ? 1 : 0);
-			if (stockedCharge)
+			if (stockedCharge >= 1)
 			{
 				changeState(new ZeroDoubleBuster(isSecond: true, isPinkCharge: true), forceChange: true);
 			}

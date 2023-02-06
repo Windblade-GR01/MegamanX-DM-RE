@@ -54,7 +54,7 @@ public class VileMissile : Weapon
 		vileShootStyle = 1;
 	}
 
-	public override void vileShoot(WeaponIds weaponInput, Character character)
+	public override void vileShoot(Character character)
 	{
 		Player player = character.player;
 		if (shootTime > 0f)
