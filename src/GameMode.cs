@@ -711,6 +711,28 @@ public class GameMode
 				Global.sprites["hud_scrap"].drawToHUD(0, 4f, 138f);
 				Helpers.drawTextStd(TCat.HUD, "x" + Global.level.mainPlayer.scrap, 17f, 140f, Alignment.Left, outline: true, 24u);
 			}
+			if (mainPlayer.character != null && mainPlayer.character.unpoShotCount > 0)
+			{
+				int x = 10;
+				int y = 156;
+				int unpoShotCount = mainPlayer.character.unpoShotCount;
+				if (unpoShotCount >= 1)
+				{
+					Global.sprites["hud_killfeed_weapon"].drawToHUD(180, x, y);
+				}
+				if (unpoShotCount >= 2)
+				{
+					Global.sprites["hud_killfeed_weapon"].drawToHUD(180, x + 13, y);
+				}
+				if (unpoShotCount >= 3)
+				{
+					Global.sprites["hud_killfeed_weapon"].drawToHUD(180, x, y + 11);
+				}
+				if (unpoShotCount >= 4)
+				{
+					Global.sprites["hud_killfeed_weapon"].drawToHUD(180, x + 13, y + 11);
+				}
+			}
 			if (level.mainPlayer.weapons.Count > 1)
 			{
 				drawWeaponSwitchHUD();
@@ -1258,9 +1280,13 @@ public class GameMode
 		{
 			if (i < MathF.Ceiling(health))
 			{
+				int barIndex = 0;
 				Character character = player.character;
-				bool isHyperX = (character != null && character.isHyperX) || player.character?.charState is XRevive;
-				Global.sprites["hud_health_full"].drawToHUD(isHyperX ? 1 : 0, baseX, baseY);
+				if ((character != null && character.isHyperX) || player.character?.charState is XRevive)
+				{
+					barIndex = ((player.character.unpoDamageMaxCooldown >= 2f) ? 1 : ((player.character.unpoDamageMaxCooldown >= 1f) ? 3 : ((!(player.character.unpoDamageMaxCooldown >= 0.5f)) ? 5 : 4)));
+				}
+				Global.sprites["hud_health_full"].drawToHUD(barIndex, baseX, baseY);
 			}
 			else
 			{
@@ -1333,7 +1359,7 @@ public class GameMode
 		{
 			return false;
 		}
-		if (weapon is Buster buster && !buster.isUnpoBuster)
+		if (weapon is Buster)
 		{
 			return false;
 		}
@@ -1742,12 +1768,17 @@ public class GameMode
 		{
 			drawRideArmorIcons();
 		}
-		if (mainPlayer.isVile && mainPlayer.character != null && mainPlayer.character.rideArmor != null && mainPlayer.character.rideArmor == mainPlayer.character.vileStartRideArmor && mainPlayer.character.rideArmor.raNum == 2 && mainPlayer.loadout.vileLoadout.napalm > -1)
+		if (mainPlayer.isVile && mainPlayer.character != null && mainPlayer.character.rideArmor != null && mainPlayer.character.rideArmor == mainPlayer.character.vileStartRideArmor && mainPlayer.character.rideArmor.raNum == 2)
 		{
 			int x2 = 10;
 			int y2 = 155;
-			Global.sprites["hud_hawk_bombs"].drawToHUD(mainPlayer.loadout.vileLoadout.napalm, x2, y2, (mainPlayer.vileNapalmWeapon.shootTime == 0f) ? 1f : 0.5f);
-			Helpers.drawTextStd(TCat.HUD, "x" + mainPlayer.character.rideArmor.hawkBombCount, x2 + 10, y2 - 2, Alignment.Left, outline: true, 24u, Color.White);
+			int napalmNum = mainPlayer.loadout.vileLoadout.napalm;
+			if (napalmNum < 0)
+			{
+				napalmNum = 0;
+			}
+			Global.sprites["hud_hawk_bombs"].drawToHUD(napalmNum, x2, y2, (mainPlayer.vileNapalmWeapon.shootTime == 0f) ? 1f : 0.5f);
+			Helpers.drawTextStd(TCat.HUD, "x" + mainPlayer.character.rideArmor.hawkBombCount, x2 + 10, y2 - 4, Alignment.Left, outline: true, 24u, Color.White);
 		}
 		if (level.mainPlayer.character?.rideArmor != null || level.mainPlayer.character?.rideChaser != null)
 		{
@@ -1760,15 +1791,15 @@ public class GameMode
 		uint startY = 212u;
 		if (mainPlayer.character != null && mainPlayer.character.hasFgMoveEquipped() && mainPlayer.character.canAffordFgMove())
 		{
-			int x5 = 10;
+			int x6 = 10;
 			int y6 = 159;
-			Global.sprites["hud_weapon_icon"].drawToHUD(mainPlayer.character.hasHadoukenEquipped() ? 112 : 113, x5, y6);
+			Global.sprites["hud_weapon_icon"].drawToHUD(mainPlayer.character.hasHadoukenEquipped() ? 112 : 113, x6, y6);
 			float cooldown = Helpers.progress(mainPlayer.fgMoveAmmo, 32f);
-			drawWeaponSlotCooldown(x5, y6, cooldown);
+			drawWeaponSlotCooldown(x6, y6, cooldown);
 		}
 		if (mainPlayer.isAxl && mainPlayer.weapons[0].type > 0)
 		{
-			int x6 = 10;
+			int x5 = 10;
 			int y5 = 156;
 			int index = 0;
 			if (mainPlayer.weapons[0].type == 1)
@@ -1795,9 +1826,9 @@ public class GameMode
 			{
 				index = 5;
 			}
-			Global.sprites["hud_axl_ammo"].drawToHUD(index, x6, y5);
+			Global.sprites["hud_axl_ammo"].drawToHUD(index, x5, y5);
 			MathF.Ceiling(mainPlayer.weapons[0].ammo);
-			Helpers.drawTextStd(TCat.HUD, MathF.Ceiling(mainPlayer.axlBulletTypeAmmo[mainPlayer.weapons[0].type]).ToString(), x6 + 10, y5 - 4, Alignment.Left, outline: true, 24u, Color.White);
+			Helpers.drawTextStd(TCat.HUD, MathF.Ceiling(mainPlayer.axlBulletTypeAmmo[mainPlayer.weapons[0].type]).ToString(), x5 + 10, y5 - 4, Alignment.Left, outline: true, 24u, Color.White);
 		}
 		if (level.mainPlayer.isGridModeEnabled())
 		{
@@ -2818,14 +2849,14 @@ public class GameMode
 	{
 		if (setupTime > 0f)
 		{
-			string timeStr = "Setup: " + new TimeSpan(0, 0, MathF.Ceiling(setupTime.Value)).ToString("m\\:ss");
+			string timeStr = new TimeSpan(0, 0, MathF.Ceiling(setupTime.Value)).ToString("m\\:ss");
 			Helpers.drawTextStd(TCat.HUD, timeStr, 5f, yPos, Alignment.Left, outline: true, 32u, getTimeColor());
 		}
 		else if (setupTime == 0f && goTime < 1f)
 		{
 			goTime += Global.spf;
 			new TimeSpan(0, 0, MathF.Ceiling(setupTime.Value));
-			Helpers.drawTextStd(TCat.HUD, "Setup: GO!", 5f, yPos, Alignment.Left, outline: true, 32u, getTimeColor());
+			Helpers.drawTextStd(TCat.HUD, "GO!", 5f, yPos, Alignment.Left, outline: true, 32u, getTimeColor());
 		}
 		else if (remainingTime.HasValue)
 		{
@@ -3157,7 +3188,7 @@ public class GameMode
 			charName = ((Options.main.axlAimMode != 2) ? ((Options.main.axlAimMode != 1) ? "AxlDirectional" : "AxlAngular") : "AxlCursor");
 			break;
 		case 4:
-			charName = "Sigma";
+			charName = ((Options.main.sigmaLoadout.commandMode != 0) ? ((Options.main.sigmaLoadout.commandMode != 1) ? ((Options.main.sigmaLoadout.commandMode != 2) ? "SigmaTagTeam" : "SigmaStriker") : "SigmaPuppeteer") : "SigmaSummoner");
 			break;
 		default:
 			charName = null;

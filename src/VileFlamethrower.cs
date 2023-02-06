@@ -16,13 +16,18 @@ public class VileFlamethrower : Weapon
 	public VileFlamethrower(VileFlamethrowerType vileFlamethrowerType)
 	{
 		rateOfFire = 1f;
-		index = 121;
+		index = 123;
 		type = (int)vileFlamethrowerType;
 		switch (vileFlamethrowerType)
 		{
-		case VileFlamethrowerType.None:
-			displayName = "None";
-			description = new string[1] { "Do not equip a Flamethrower." };
+		case VileFlamethrowerType.NoneNapalm:
+			displayName = "None(NAPALM)";
+			description = new string[2] { "Do not equip a Flamethrower.", "NAPALM will be used instead." };
+			killFeedIndex = 126;
+			break;
+		case VileFlamethrowerType.NoneBall:
+			displayName = "None(BALL)";
+			description = new string[2] { "Do not equip a Flamethrower.", "BALL will be used instead." };
 			killFeedIndex = 126;
 			break;
 		case VileFlamethrowerType.WildHorseKick:
@@ -63,12 +68,34 @@ public class VileFlamethrower : Weapon
 		return vileAmmoUsage;
 	}
 
-	public override void vileShoot(Character character)
+	public override void vileShoot(WeaponIds weaponInput, Character character)
 	{
-		if (shootTime == 0f && Global.level.raycast(character.pos, character.pos.addxy(0f, 25f), new List<Type> { typeof(Wall) }) == null && character.player.vileAmmo > 0f)
+		if (type == -1 || type == 3 || shootTime != 0f)
 		{
-			character.setVileShootTime(this);
-			character.changeState(new FlamethrowerState(), forceChange: true);
+			return;
+		}
+		switch (weaponInput)
+		{
+		case WeaponIds.VileFlamethrower:
+			if (Global.level.raycast(character.pos, character.pos.addxy(0f, 25f), new List<Type> { typeof(Wall) }) == null && character.player.vileAmmo > 0f)
+			{
+				character.setVileShootTime(this);
+				character.changeState(new FlamethrowerState(), forceChange: true);
+			}
+			break;
+		case WeaponIds.VileBomb:
+			if (Global.level.raycast(character.pos, character.pos.addxy(0f, 25f), new List<Type> { typeof(Wall) }) == null && character.player.vileAmmo > 0f)
+			{
+				character.setVileShootTime(this);
+				character.changeState(new FlamethrowerState(), forceChange: true);
+			}
+			break;
+		case WeaponIds.Napalm:
+			if (character.player.vileAmmo > 0f)
+			{
+				character.changeState(new NapalmAttack(NapalmAttackType.Flamethrower), forceChange: true);
+			}
+			break;
 		}
 	}
 }

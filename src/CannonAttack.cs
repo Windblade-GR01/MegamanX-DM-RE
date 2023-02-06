@@ -29,13 +29,9 @@ public class CannonAttack : CharState
 	public override void update()
 	{
 		base.update();
-		if (!character.isShootingLongshotGizmo)
+		if (!character.isShootingLongshotGizmo && character.sprite.isAnimOver())
 		{
-			groundCodeWithMove();
-			if (character.sprite.isAnimOver())
-			{
-				character.changeState(new Idle(), forceChange: true);
-			}
+			character.changeToIdleOrFall();
 		}
 	}
 

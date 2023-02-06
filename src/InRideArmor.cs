@@ -99,7 +99,7 @@ public class InRideArmor : CharState
 				character.changeSpriteFromName("ra_idle", resetFrame: true);
 			}
 		}
-		else if (base.player.isVile && base.player.input.isPressed("special1", base.player) && base.player.vileNapalmWeapon.type > -1)
+		else if (base.player.isVile && base.player.input.isPressed("special1", base.player))
 		{
 			tossGrenade();
 		}
@@ -112,10 +112,36 @@ public class InRideArmor : CharState
 
 	public void tossGrenade()
 	{
-		if (base.player.vileNapalmWeapon.shootTime == 0f)
+		Projectile grenade = null;
+		if (base.player.vileNapalmWeapon.type == 2)
 		{
+			if (base.player.vileNapalmWeapon.shootTime != 0f)
+			{
+				return;
+			}
 			character.setVileShootTime(base.player.vileNapalmWeapon);
-			Projectile grenade = ((base.player.vileNapalmWeapon.type == 2) ? new SplashHitGrenadeProj(base.player.vileNapalmWeapon, character.pos.addxy(0f, -3f), character.xDir, character.player, character.player.getNextActorNetId(), rpc: true) : ((base.player.vileNapalmWeapon.type != 1) ? ((Projectile)new NapalmGrenadeProj(base.player.vileNapalmWeapon, character.pos.addxy(0f, -3f), character.xDir, character.player, character.player.getNextActorNetId(), rpc: true)) : ((Projectile)new MK2NapalmGrenadeProj(base.player.vileNapalmWeapon, character.pos.addxy(0f, -3f), character.xDir, character.player, character.player.getNextActorNetId(), null, rpc: true))));
+			grenade = new SplashHitGrenadeProj(base.player.vileNapalmWeapon, character.pos.addxy(0f, -3f), character.xDir, character.player, character.player.getNextActorNetId(), rpc: true);
+		}
+		else if (base.player.vileNapalmWeapon.type == 1)
+		{
+			if (base.player.vileNapalmWeapon.shootTime != 0f)
+			{
+				return;
+			}
+			character.setVileShootTime(base.player.vileNapalmWeapon);
+			grenade = new MK2NapalmGrenadeProj(base.player.vileNapalmWeapon, character.pos.addxy(0f, -3f), character.xDir, character.player, character.player.getNextActorNetId(), null, rpc: true);
+		}
+		else
+		{
+			if (base.player.vileNapalmWeapon.shootTime != 0f)
+			{
+				return;
+			}
+			character.setVileShootTime(base.player.vileNapalmWeapon, 1f, new Napalm(NapalmType.RumblingBang));
+			grenade = new NapalmGrenadeProj(new Napalm(NapalmType.RumblingBang), character.pos.addxy(0f, -3f), character.xDir, character.player, character.player.getNextActorNetId(), rpc: true);
+		}
+		if (grenade != null)
+		{
 			grenade.vel.x = 75 * character.xDir;
 			grenade.vel.y = -200f;
 		}

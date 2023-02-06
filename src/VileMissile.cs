@@ -49,7 +49,7 @@ public class VileMissile : Weapon
 		}
 	}
 
-	public override void vileShoot(Character character)
+	public override void vileShoot(WeaponIds weaponInput, Character character)
 	{
 		Player player = character.player;
 		if (shootTime > 0f || !player.cannonWeapon.isCooldownPercentDone(0.5f))
@@ -72,17 +72,37 @@ public class VileMissile : Weapon
 				}
 			}
 		}
-		else if (character.charState is InRideArmor)
+		else
 		{
+			if (!(character.charState is InRideArmor))
+			{
+				return;
+			}
 			if (!character.isVileMK2)
 			{
 				character.setVileShootTime(this);
-				new StunShotProj(this, character.pos.addxy(15 * character.xDir, -10f), character.getShootXDir(), 0, player, player.getNextActorNetId(), character.getVileShootVel(aimable: true), rpc: true);
+				if (player.vileMissileWeapon.type == 2 || player.vileMissileWeapon.type == 1)
+				{
+					character.playSound("vileMissile", forcePlay: false, sendRpc: true);
+					new VileMissileProj(player.vileMissileWeapon, character.getFirstPOIOrDefault(), character.getShootXDir(), 0, character.player, character.player.getNextActorNetId(), new Point(character.xDir, 0f), rpc: true);
+				}
+				else
+				{
+					new StunShotProj(this, character.pos.addxy(15 * character.xDir, -10f), character.getShootXDir(), 0, player, player.getNextActorNetId(), character.getVileShootVel(aimable: true), rpc: true);
+				}
 			}
 			else
 			{
 				character.setVileShootTime(this);
-				MissileAttack.mk2ShootLogic(character, isStunShot: true);
+				if (player.vileMissileWeapon.type == 2 || player.vileMissileWeapon.type == 1)
+				{
+					character.playSound("mk2rocket", forcePlay: false, sendRpc: true);
+					new VileMissileProj(player.vileMissileWeapon, character.getFirstPOIOrDefault(), character.getShootXDir(), 0, character.player, character.player.getNextActorNetId(), new Point(character.xDir, 0f), rpc: true);
+				}
+				else
+				{
+					MissileAttack.mk2ShootLogic(character, isStunShot: true);
+				}
 			}
 		}
 	}

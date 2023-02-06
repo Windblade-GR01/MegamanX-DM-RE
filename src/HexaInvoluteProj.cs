@@ -53,8 +53,8 @@ public class HexaInvoluteProj : Projectile
 		Helpers.decrementTime(ref soundCooldown);
 		if (soundCooldown == 0f)
 		{
-			sound = base.owner.character?.playSound("plasmaGunAlt");
-			soundCooldown = 2.259f;
+			sound = base.owner.character?.playSound("hexaInvolute");
+			soundCooldown = 2.1f;
 		}
 		if (ownedByLocalPlayer)
 		{

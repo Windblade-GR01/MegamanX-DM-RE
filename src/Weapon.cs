@@ -211,15 +211,15 @@ public class Weapon
 	{
 		return weaponIndex switch
 		{
-			124 => 0, 
-			126 => 1, 
-			125 => 2, 
-			130 => 3, 
-			131 => 4, 
-			132 => 5, 
-			133 => 6, 
-			134 => 7, 
-			135 => 8, 
+			126 => 0, 
+			128 => 1, 
+			127 => 2, 
+			132 => 3, 
+			133 => 4, 
+			134 => 5, 
+			135 => 6, 
+			136 => 7, 
+			137 => 8, 
 			_ => 0, 
 		};
 	}
@@ -347,7 +347,7 @@ public class Weapon
 		return shootTime / rateOfFire < 1f - percent;
 	}
 
-	public virtual void vileShoot(Character character)
+	public virtual void vileShoot(WeaponIds weaponInput, Character character)
 	{
 	}
 
@@ -383,7 +383,7 @@ public class Weapon
 		}
 		if (player.character.ownedByLocalPlayer)
 		{
-			float ammoUsage = ((player.character.isInvisibleBS.getValue() && chargeLevel != 3) ? 4f : ((this is FireWave) ? ((chargeLevel == 3) ? 8f : ((!(player.character.chargeTime < 1f)) ? (Global.spf * 20f) : (Global.spf * 10f))) : ((this is BubbleSplash) ? ((chargeLevel == 3) ? 8f : ((!(player.character.chargeTime < 0.75f)) ? (Global.spf * 30f) : (Global.spf * 15f))) : ((!(this is Buster buster)) ? getAmmoUsage(chargeLevel) : ((!buster.isUnpoBuster) ? 0f : 8f)))));
+			float ammoUsage = ((player.character.isInvisibleBS.getValue() && chargeLevel != 3) ? 4f : ((this is FireWave) ? ((chargeLevel == 3) ? 8f : ((!(player.character.chargeTime < 1f)) ? (Global.spf * 20f) : (Global.spf * 10f))) : ((this is BubbleSplash) ? ((chargeLevel == 3) ? 8f : ((!(player.character.chargeTime < 0.75f)) ? (Global.spf * 30f) : (Global.spf * 15f))) : ((!(this is Buster)) ? getAmmoUsage(chargeLevel) : 0f))));
 			addAmmo(0f - ammoUsage, player);
 		}
 	}

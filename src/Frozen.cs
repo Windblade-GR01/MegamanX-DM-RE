@@ -31,7 +31,7 @@ public class Frozen : CharState
 		{
 			return false;
 		}
-		if (!character.isCCImmuneHyperMode())
+		if (!character.isCCImmune())
 		{
 			return !character.charState.invincible;
 		}

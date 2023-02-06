@@ -36,6 +36,8 @@ public class RideChaser : Actor, IDamagable
 
 	public bool mountedOnce;
 
+	private float xMomentum;
+
 	private float bounceSpeed;
 
 	private int stuckFrames;
@@ -103,6 +105,7 @@ public class RideChaser : Actor, IDamagable
 	{
 		base.postUpdate();
 		updateProjectileCooldown();
+		fadeXMomentum();
 		Helpers.decrementTime(ref slowdownTime);
 		if (selfDestructTime > 0f)
 		{
@@ -186,6 +189,12 @@ public class RideChaser : Actor, IDamagable
 				}
 			}
 		}
+		if (Global.level.isRace() && character?.charState is Die)
+		{
+			destroySelf();
+			explode();
+			return;
+		}
 		if (character != null && (character.destroyed || character.rideChaser != this || !(character.charState is InRideChaser)))
 		{
 			enterCooldown = 0.5f;
@@ -240,6 +249,7 @@ public class RideChaser : Actor, IDamagable
 		{
 			moveAmount = new Point((float)(-xDir) * bounceSpeed, 0f);
 		}
+		moveAmount.x += xMomentum;
 		bool hitSideWall = false;
 		if (inclineTime == 0f)
 		{
@@ -292,6 +302,20 @@ public class RideChaser : Actor, IDamagable
 			stuckFrames = 0;
 		}
 		character?.changePos(pos);
+	}
+
+	public void addXMomentum(float moveX)
+	{
+		xMomentum = moveX;
+	}
+
+	public void fadeXMomentum()
+	{
+		xMomentum -= Global.spf * 400f;
+		if (xMomentum < 0f)
+		{
+			xMomentum = 0f;
+		}
 	}
 
 	public void driveCode(out bool shouldDrawIncline, out bool shouldDrawShoot, out bool shouldDrawIdle, out int inclineFrameIndex)
@@ -738,11 +762,11 @@ public class RideChaser : Actor, IDamagable
 	{
 		if (killer != null && killer != player)
 		{
-			killer.awardScrap(2);
+			killer.awardScrap();
 		}
 		if (assister != null && assister != player)
 		{
-			assister.awardScrap(2);
+			assister.awardScrap();
 		}
 		if (ownedByLocalPlayer)
 		{

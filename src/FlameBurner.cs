@@ -10,7 +10,7 @@ public class FlameBurner : AxlWeapon
 		shootSounds = new List<string> { "flameBurner", "flameBurner", "flameBurner", "circleBlaze" };
 		rateOfFire = 0.075f;
 		altFireCooldown = 1.5f;
-		index = 135;
+		index = 137;
 		weaponBarBaseIndex = 38;
 		weaponSlotIndex = 58;
 		killFeedIndex = 73;

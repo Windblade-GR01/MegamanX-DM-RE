@@ -544,7 +544,9 @@ public class Actor : GameObject
 			.Replace("_mc", "")
 			.Replace("_rb", "")
 			.Replace("_ag", "")
-			.Replace("_mb", "");
+			.Replace("_mb", "")
+			.Replace("vilemk2_", "vile_")
+			.Replace("vilemk5_", "vile_");
 		SoundBufferWrapper matchingVoice = Helpers.getRandomMatchingVoice(Global.voiceBuffers, spriteName, charNum);
 		if (matchingVoice != null)
 		{
@@ -909,7 +911,14 @@ public class Actor : GameObject
 					}
 					else if (hitWall != null && hitWall.moveX != 0f)
 					{
-						move(new Point(hitWall.moveX, 0f));
+						if (this is RideChaser rc)
+						{
+							rc.addXMomentum(hitWall.moveX);
+						}
+						else
+						{
+							move(new Point(hitWall.moveX, 0f));
+						}
 					}
 					if (isPlatform)
 					{
@@ -1255,7 +1264,7 @@ public class Actor : GameObject
 		destroyPosSet = true;
 		vel = pos.directionToNorm(destroyPos).times(speed);
 		float distToDestroyPos = pos.distanceTo(destroyPos);
-		maxDestroyTime = distToDestroyPos / speed;
+		maxDestroyTime = Math.Max(distToDestroyPos / speed, 0.1f);
 		if (maxDestroyTime <= 0f)
 		{
 			maxDestroyTime = 1f;

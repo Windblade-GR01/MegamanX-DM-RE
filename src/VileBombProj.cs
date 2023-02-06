@@ -27,6 +27,7 @@ public class VileBombProj : Projectile
 		if (type == 0)
 		{
 			fadeSprite = "explosion";
+			fadeSound = "explosion";
 			useGravity = true;
 		}
 		else

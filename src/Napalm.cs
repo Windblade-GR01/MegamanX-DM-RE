@@ -1,3 +1,6 @@
+using System;
+using System.Collections.Generic;
+
 namespace MMXOnline;
 
 public class Napalm : Weapon
@@ -13,9 +16,14 @@ public class Napalm : Weapon
 		type = (int)napalmType;
 		switch (napalmType)
 		{
-		case NapalmType.None:
-			displayName = "None";
-			description = new string[1] { "Do not equip a Napalm." };
+		case NapalmType.NoneBall:
+			displayName = "None(BALL)";
+			description = new string[2] { "Do not equip a Napalm.", "BALL will be used instead." };
+			killFeedIndex = 126;
+			break;
+		case NapalmType.NoneFlamethrower:
+			displayName = "None(FLAMETHROWER)";
+			description = new string[2] { "Do not equip a Napalm.", "FLAMETHROWER will be used instead." };
 			killFeedIndex = 126;
 			break;
 		case NapalmType.RumblingBang:
@@ -46,11 +54,34 @@ public class Napalm : Weapon
 		}
 	}
 
-	public override void vileShoot(Character character)
+	public override void vileShoot(WeaponIds weaponInput, Character character)
 	{
-		if (shootTime == 0f && character.tryUseVileAmmo(vileAmmoUsage))
+		if (type == -1 || type == 3 || shootTime != 0f)
 		{
-			character.changeState(new NapalmAttack(), forceChange: true);
+			return;
+		}
+		switch (weaponInput)
+		{
+		case WeaponIds.Napalm:
+			if (character.tryUseVileAmmo(vileAmmoUsage))
+			{
+				character.changeState(new NapalmAttack(NapalmAttackType.Napalm), forceChange: true);
+			}
+			break;
+		case WeaponIds.VileFlamethrower:
+			if (Global.level.raycast(character.pos, character.pos.addxy(0f, 25f), new List<Type> { typeof(Wall) }) == null && character.tryUseVileAmmo(vileAmmoUsage))
+			{
+				character.setVileShootTime(this);
+				character.changeState(new AirBombAttack(isNapalm: true), forceChange: true);
+			}
+			break;
+		case WeaponIds.VileBomb:
+			if (Global.level.raycast(character.pos, character.pos.addxy(0f, 25f), new List<Type> { typeof(Wall) }) == null && character.player.vileAmmo >= vileAmmoUsage)
+			{
+				character.setVileShootTime(this);
+				character.changeState(new AirBombAttack(isNapalm: true), forceChange: true);
+			}
+			break;
 		}
 	}
 }

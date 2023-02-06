@@ -32,7 +32,7 @@ public class Crystalized : CharState
 		{
 			return false;
 		}
-		if (!character.isCCImmuneHyperMode())
+		if (!character.isCCImmune())
 		{
 			return !character.charState.invincible;
 		}

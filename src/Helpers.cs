@@ -30,7 +30,7 @@ public class Helpers
 
 	private static int autoInc = 0;
 
-	public static global::ProfanityFilter.ProfanityFilter profanityFilter = new global::ProfanityFilter.ProfanityFilter(BadWords.badWords);
+	private static global::ProfanityFilter.ProfanityFilter _profanityFilter;
 
 	public static Color Gray => new Color(128, 128, 128);
 
@@ -49,6 +49,19 @@ public class Helpers
 				return new Color(64, byte.MaxValue, 64);
 			}
 			return new Color(0, 209, 63);
+		}
+	}
+
+	public static global::ProfanityFilter.ProfanityFilter profanityFilter
+	{
+		get
+		{
+			if (_profanityFilter == null)
+			{
+				_profanityFilter = new global::ProfanityFilter.ProfanityFilter(BadWords.badWords);
+				_profanityFilter.AllowList.Add("azazel");
+			}
+			return _profanityFilter;
 		}
 	}
 

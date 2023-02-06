@@ -23,7 +23,7 @@ public class BoundBlasterProj : Projectile
 		reflectable = true;
 		vel.x = bulletDir.x * speed;
 		vel.y = bulletDir.y * speed;
-		maxTime = 1f;
+		maxTime = 1.5f;
 		Character character = player.character;
 		if (character != null && character.isWhiteAxl())
 		{
@@ -111,7 +111,11 @@ public class BoundBlasterProj : Projectile
 				len = 0f;
 				lenDelay = 0f;
 				updateAngle();
-				increasePower();
+				Player player = base.owner;
+				if (player != null && player.character?.isWhiteAxl() == true)
+				{
+					increasePower();
+				}
 			}
 		}
 		base.update();

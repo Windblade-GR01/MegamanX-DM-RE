@@ -10,7 +10,7 @@ public class SpiralMagnum : AxlWeapon
 		shootSounds = new List<string> { "spiralMagnum", "spiralMagnum", "spiralMagnum", "sniperMissile" };
 		rateOfFire = 0.75f;
 		altFireCooldown = 2f;
-		index = 131;
+		index = 133;
 		weaponBarBaseIndex = 34;
 		weaponSlotIndex = 54;
 		killFeedIndex = 69;

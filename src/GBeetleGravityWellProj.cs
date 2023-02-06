@@ -90,7 +90,7 @@ public class GBeetleGravityWellProj : Projectile
 		base.onHitDamagable(damagable);
 		Actor actor = damagable.actor();
 		Character chr = actor as Character;
-		if ((chr == null || !chr.isCCImmuneHyperMode()) && (actor is Character || actor is RideArmor || actor is Maverick) && (chr == null || (!(chr.charState is DeadLiftGrabbed) && !(chr.charState is BeetleGrabbedState))))
+		if ((chr == null || !chr.isCCImmune()) && (actor is Character || actor is RideArmor || actor is Maverick) && (chr == null || (!(chr.charState is DeadLiftGrabbed) && !(chr.charState is BeetleGrabbedState))))
 		{
 			float mag = 100f;
 			if (!actor.grounded)

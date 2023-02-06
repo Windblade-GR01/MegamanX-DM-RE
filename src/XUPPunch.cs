@@ -7,6 +7,6 @@ public class XUPPunch : Weapon
 		rateOfFire = 0.75f;
 		index = 33;
 		killFeedIndex = 167;
-		damager = new Damager(player, 4f, 26, 0.5f);
+		damager = new Damager(player, 3f, 26, 0.5f);
 	}
 }

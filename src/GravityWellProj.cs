@@ -200,7 +200,7 @@ public class GravityWellProj : Projectile, IDamagable
 	{
 		base.onHitDamagable(damagable);
 		Actor actor = damagable.actor();
-		if ((!(actor is Character chr) || !chr.isCCImmuneHyperMode()) && (actor is Character || actor is RideArmor || actor is Maverick))
+		if ((!(actor is Character chr) || !chr.isCCImmune()) && (actor is Character || actor is RideArmor || actor is Maverick))
 		{
 			float mag = 100f;
 			if (!actor.grounded)

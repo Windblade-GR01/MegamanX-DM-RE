@@ -25,7 +25,7 @@ public class FlamethrowerState : CharState
 			}
 			shootTime = 0f;
 			character.playSound("flamethrower");
-			new FlamethrowerProj(base.player.vileFlamethrowerWeapon, character.getPOIPos(shootPOI), character.xDir, base.player, base.player.getNextActorNetId(), sendRpc: true);
+			new FlamethrowerProj(base.player.vileFlamethrowerWeapon, character.getPOIPos(shootPOI), character.xDir, napalmInput: false, base.player, base.player.getNextActorNetId(), sendRpc: true);
 		}
 		if (character.loopCount > 4 || base.player.input.isPressed("special1", base.player))
 		{
