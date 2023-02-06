@@ -1133,19 +1133,6 @@ public class Player
 		return maverick1v1 == 17;
 	}
 
-	public int getStartScrap()
-	{
-		if (Global.level.levelData.isTraining() || Global.anyQuickStart)
-		{
-			return Global.maxScrap;
-		}
-		if (Global.level?.server?.customMatchSettings != null)
-		{
-			return Global.level.server.customMatchSettings.startScrap;
-		}
-		return 3;
-	}
-
 	public int getStartHeartTanks()
 	{
 		/*
@@ -1168,11 +1155,77 @@ public class Player
 		return 0;
 	}
 
+	public int getStartHeartTanksForChar()
+	{
+		if (!Global.level.server.disableHtSt && Global.level?.server?.customMatchSettings == null && !Global.level.gameMode.isTeamMode)
+		{
+			int leaderKills = Global.level.getLeaderKills();
+			if (leaderKills >= 32)
+			{
+				return 8;
+			}
+			if (leaderKills >= 28)
+			{
+				return 7;
+			}
+			if (leaderKills >= 24)
+			{
+				return 6;
+			}
+			if (leaderKills >= 20)
+			{
+				return 5;
+			}
+			if (leaderKills >= 16)
+			{
+				return 4;
+			}
+			if (leaderKills >= 12)
+			{
+				return 3;
+			}
+			if (leaderKills >= 8)
+			{
+				return 2;
+			}
+			if (leaderKills >= 4)
+			{
+				return 1;
+			}
+		}
+		return 0;
+	}
+
 	public int getStartSubTanks()
 	{
 		if (Global.level?.server?.customMatchSettings != null)
 		{
 			return Global.level.server.customMatchSettings.startSubTanks;
+		}
+		return 0;
+	}
+
+	public int getStartSubTanksForChar()
+	{
+		if (!Global.level.server.disableHtSt && Global.level?.server?.customMatchSettings == null && !Global.level.gameMode.isTeamMode)
+		{
+			int leaderKills = Global.level.getLeaderKills();
+			if (leaderKills >= 32)
+			{
+				return 4;
+			}
+			if (leaderKills >= 24)
+			{
+				return 3;
+			}
+			if (leaderKills >= 16)
+			{
+				return 2;
+			}
+			if (leaderKills >= 8)
+			{
+				return 1;
+			}
 		}
 		return 0;
 	}
@@ -1230,11 +1283,13 @@ public class Player
 		}
 		foreach (int key2 in charHeartTanks.Keys)
 		{
-			charHeartTanks[key2] = getStartHeartTanks();
+			int htCount = ((key2 == charNum) ? getStartHeartTanksForChar() : getStartHeartTanks());
+			charHeartTanks[key2] = htCount;
 		}
 		foreach (int key in charSubTanks.Keys)
 		{
-			for (int i = 0; i < getStartSubTanks(); i++)
+			int stCount = ((key == charNum) ? getStartSubTanksForChar() : getStartSubTanks());
+			for (int i = 0; i < stCount; i++)
 			{
 				charSubTanks[key].Add(new SubTank());
 			}
@@ -1995,7 +2050,7 @@ public class Player
 		{
 			return false;
 		}
-		if (character.isCCImmuneHyperMode())
+		if (character.isCCImmune())
 		{
 			return false;
 		}
@@ -2415,7 +2470,7 @@ public class Player
 		return mechaniloids.Count((Actor m) => m is Mechaniloid mechaniloid && mechaniloid.type == MechaniloidType.Fish);
 	}
 
-	public void awardScrap(int scrapModifier)
+	public void awardScrap()
 	{
 		if (axlBulletType == 6 && isAxl)
 		{
@@ -2424,15 +2479,11 @@ public class Player
 		Character obj = character;
 
 		if (!Global.level.isHyperDM()) {
-			if (character?.isCCImmuneHyperMode() == true
-			|| (character?.rideArmor != null && character.charState is InRideArmor
-				&& character.rideArmor.raNum == 4
-			)){
-				if (isX && hasUltimateArmor() && character != null && health > 0) {
-					foreach (Weapon weapon in weapons) {
-						weapon.addAmmo(4, this);
-					}
-				}
+			if (character?.isCCImmuneHyperMode() == true ||
+				(character?.rideArmor != null &&
+				character.charState is InRideArmor &&
+				character.rideArmor.raNum == 4
+			)) {
 				return;
 			}
 		}
@@ -2440,7 +2491,7 @@ public class Player
 			fillSubtank(6f);
 		}
 		if (isVile) {
-			fillSubtank(2f);
+			fillSubtank(3f);
 		}
 		if (isAxl) {
 			fillSubtank(2f);
@@ -2462,57 +2513,20 @@ public class Player
 				fillSubtank(4f);
 			}
 		}
-		if (Global.level.isElimination())
+		scrap++;
+	}
+
+	public int getStartScrap()
+	{
+		if (Global.level.levelData.isTraining() || Global.anyQuickStart)
 		{
-			int deathscore = Global.level.gameMode.playingTo - deaths;
-			if (deathscore >= 3)
-			{
-				scrap += scrapModifier;
-				return;
-			}
-			switch (deathscore)
-			{
-			case 2:
-				scrap += scrapModifier * 2;
-				break;
-			case 1:
-				scrap += scrapModifier * 3;
-				break;
-			}
-			return;
+			return 9999;
 		}
-		float percentBehind = 0f;
-		if (Global.level.gameMode is FFADeathMatch)
+		if (Global.level?.server?.customMatchSettings != null)
 		{
-			percentBehind = (float)(Global.level.players[0].kills - kills) / (float)Global.level.gameMode.playingTo;
+			return Global.level.server.customMatchSettings.startScrap;
 		}
-		else if (Global.level.gameMode is TeamDeathMatch || Global.level.gameMode is CTF)
-		{
-			percentBehind = (float)(((alliance != 1) ? 1 : (-1)) * (Global.level.gameMode.redPoints - Global.level.gameMode.bluePoints)) / (float)Global.level.gameMode.playingTo;
-		}
-		if (scrap < 14)
-		{
-			if (percentBehind > 0.5f)
-			{
-				scrap += scrapModifier * 3;
-			}
-			else if (percentBehind > 0.25f)
-			{
-				scrap += scrapModifier * 2;
-			}
-			else
-			{
-				scrap += scrapModifier;
-			}
-			if (scrap > 15)
-			{
-				scrap = 15;
-			}
-		}
-		else
-		{
-			scrap++;
-		}
+		return 3;
 	}
 
 	public int getRespawnTime()
@@ -2871,6 +2885,11 @@ public class Player
 
 	public void forceKill()
 	{
+		if (maverick1v1.HasValue && Global.level.is1v1())
+		{
+			currentMaverick?.applyDamage(null, null, 1000f, null);
+			return;
+		}
 		if (currentMaverick != null && isTagTeam())
 		{
 			destroyCharacter();

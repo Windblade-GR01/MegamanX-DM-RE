@@ -13,7 +13,7 @@ public class RayGun : AxlWeapon
 		flashSprite = "axl_raygun_flash";
 		chargedFlashSprite = "axl_raygun_flash";
 		shootSounds = new List<string> { "raygun", "raygun", "raygun", "splashLaser" };
-		index = 126;
+		index = 128;
 		weaponBarBaseIndex = 30;
 		weaponBarIndex = 28;
 		weaponSlotIndex = 34;
@@ -23,6 +23,12 @@ public class RayGun : AxlWeapon
 		{
 			shootSounds[3] = "";
 		}
+	}
+
+	// TODO: Check how unbalanced this is.
+	public override float whiteAxlFireRateMod()
+	{
+		return 1.5f;
 	}
 
 	public override float whiteAxlAmmoMod()

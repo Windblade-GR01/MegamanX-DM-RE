@@ -10,7 +10,7 @@ public class BlackArrow : AxlWeapon
 		shootSounds = new List<string> { "blackArrow", "blackArrow", "blackArrow", "blackArrow" };
 		rateOfFire = 0.4f;
 		altFireCooldown = 0.8f;
-		index = 130;
+		index = 132;
 		weaponBarBaseIndex = 33;
 		weaponSlotIndex = 53;
 		killFeedIndex = 68;

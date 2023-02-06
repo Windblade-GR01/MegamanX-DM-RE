@@ -72,7 +72,7 @@ public class FlameBurnerAltProj : Projectile
 
 	public override void onHitDamagable(IDamagable damagable)
 	{
-		if (damagable is Character character && !character.charState.invincible && !character.charState.immuneToWind && character.ownedByLocalPlayer && !character.isCCImmuneHyperMode())
+		if (damagable is Character character && !character.charState.invincible && !character.charState.immuneToWind && character.ownedByLocalPlayer && !character.isCCImmune())
 		{
 			if (character.isClimbingLadder())
 			{

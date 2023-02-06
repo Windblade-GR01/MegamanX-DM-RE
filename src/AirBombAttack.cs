@@ -9,7 +9,7 @@ public class AirBombAttack : CharState
 	private bool isGroundAttack = false;
 
 	private Point offset = new(0, 0);
-	
+
 	private string attackButton = "none";
 
 	public AirBombAttack(VileBall weapon, string attackButton)

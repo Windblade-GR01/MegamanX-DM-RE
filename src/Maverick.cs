@@ -863,14 +863,14 @@ public class Maverick : Actor, IDamagable
 				}
 				Global.level.gameMode.syncTeamScores();
 			}
-			killer.awardScrap(1);
+			killer.awardScrap();
 			awardXWeapon(killer);
 		}
 		if (assister != null && assister != player)
 		{
 			assister.addAssist();
 			assister.addKill();
-			assister.awardScrap(1);
+			assister.awardScrap();
 			awardXWeapon(killer);
 		}
 		int maverickKillFeedIndex = getMaverickKillFeedIndex();
@@ -1113,6 +1113,10 @@ public class Maverick : Actor, IDamagable
 
 	public bool canBeDamaged(int damagerAlliance, int? damagerPlayerId, int? projId)
 	{
+		if (Global.level.isRace())
+		{
+			return false;
+		}
 		if (this is BoomerKuwanger bk && bk.sprite.name.Contains("teleport"))
 		{
 			return false;

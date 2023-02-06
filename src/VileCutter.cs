@@ -12,13 +12,13 @@ public class VileCutter : Weapon
 
 	public VileCutter(VileCutterType vileCutterType)
 	{
-		index = 115;
+		index = 118;
 		type = (int)vileCutterType;
 		rateOfFire = 1f;
 		if (vileCutterType == VileCutterType.None)
 		{
-			displayName = "None";
-			description = new string[2] { "Without a cutter equipped,", "Vile can aim the Stun Shot upwards." };
+			displayName = "None(MISSILE)";
+			description = new string[2] { "Do not equip a Cutter.", "MISSILE will be used instead." };
 			killFeedIndex = 126;
 		}
 		switch (vileCutterType)
@@ -59,7 +59,7 @@ public class VileCutter : Weapon
 		return vileAmmoUsage;
 	}
 
-	public override void vileShoot(Character character)
+	public override void vileShoot(WeaponIds weaponInput, Character character)
 	{
 		if (shootTime == 0f && character.tryUseVileAmmo(vileAmmoUsage))
 		{

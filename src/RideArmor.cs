@@ -137,8 +137,9 @@ public class RideArmor : Actor, IDamagable
 		Global.level.addGameObject(this);
 		spriteToCollider["deact*"] = getLowCollider();
 		spriteToCollider["warp_beam"] = null;
-
 		netActorCreateId = NetActorCreateId.RideArmor;
+		maxHawkBombCount = 3;
+		hawkBombCount = maxHawkBombCount;
 		if (sendRpc)
 		{
 			createActorRpc(owner.id);
@@ -638,12 +639,16 @@ public class RideArmor : Actor, IDamagable
 			}
 		}
 		/*
-		else if (canAttack() && player.isVile
-			&& player.input.isPressed("special1", player)
-			&& player.input.isHeld("down", player) && raNum == 2
-			&& !grounded && !rideArmorState.inTransition()
-		) {
-			//hawkAirGrenadeCooldown = player.vileNapalmWeapon.rateOfFire * 1.5f;
+		else if (canAttack() && player.isVile && player.input.isPressed("special1", player) && punchCooldown == 0f && player.input.isHeld("down", player) && raNum == 2 && player.vileNapalmWeapon.shootTime == 0f && !rideArmorState.inTransition() && hawkBombCount > 0)
+		{
+			hawkBombCount--;
+			Napalm targetCooldownWeapon = player.vileNapalmWeapon;
+			if (targetCooldownWeapon.type == 3 || targetCooldownWeapon.type == -1)
+			{
+				targetCooldownWeapon = new Napalm(NapalmType.RumblingBang);
+			}
+			character.setVileShootTime(player.vileNapalmWeapon, 2f, targetCooldownWeapon);
+			punchCooldown = 0.56f;
 			changeSprite("hawk_attack_air_down2", resetFrame: false);
 		}
 		*/
@@ -1104,6 +1109,10 @@ public class RideArmor : Actor, IDamagable
 
 	public bool canBeDamaged(int damagerAlliance, int? damagerPlayerId, int? projId)
 	{
+		if (Global.level.isRace())
+		{
+			return false;
+		}
 		if (character == null)
 		{
 			return false;
@@ -1402,11 +1411,11 @@ public class RideArmor : Actor, IDamagable
 	{
 		if (killer != null && killer != player)
 		{
-			killer.awardScrap(1);
+			killer.awardScrap();
 		}
 		if (assister != null && assister != player)
 		{
-			assister.awardScrap(1);
+			assister.awardScrap();
 		}
 		if (ownedByLocalPlayer)
 		{

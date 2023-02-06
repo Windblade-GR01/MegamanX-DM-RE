@@ -106,9 +106,9 @@ public class ArmoredArmadillo : Maverick
 			{
 				rect.x2 += rect.w() * 3f;
 			}
-			foreach (CollideData trigger in Global.level.getTriggerList(rect.getShape(), typeof(Projectile)))
+			foreach (CollideData item in Global.level.checkCollisionsShape(rect.getShape(), null))
 			{
-				if (trigger.gameObject is Projectile proj && proj.owner.alliance != player.alliance && MathF.Sign(proj.deltaPos.x) != xDir)
+				if (item.gameObject is Projectile proj && proj.owner.alliance != player.alliance && MathF.Sign(proj.deltaPos.x) != xDir)
 				{
 					shouldGuard = true;
 					break;

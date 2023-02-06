@@ -47,17 +47,19 @@ public class SelectVileWeaponMenu : IMainMenu
 		}),
 		Tuple.Create("Napalm", new List<Weapon>
 		{
-			new Napalm(NapalmType.None),
+			new Napalm(NapalmType.NoneBall),
 			new Napalm(NapalmType.RumblingBang),
 			new Napalm(NapalmType.FireGrenade),
-			new Napalm(NapalmType.SplashHit)
+			new Napalm(NapalmType.SplashHit),
+			new Napalm(NapalmType.NoneFlamethrower)
 		}),
 		Tuple.Create("Ball", new List<Weapon>
 		{
-			new VileBall(VileBallType.None),
+			new VileBall(VileBallType.NoneNapalm),
 			new VileBall(VileBallType.AirBombs),
 			new VileBall(VileBallType.StunBalls),
-			new VileBall(VileBallType.PeaceOutRoller)
+			new VileBall(VileBallType.PeaceOutRoller),
+			new VileBall(VileBallType.NoneFlamethrower)
 		}),
 		Tuple.Create("Cutter", new List<Weapon>
 		{
@@ -68,10 +70,11 @@ public class SelectVileWeaponMenu : IMainMenu
 		}),
 		Tuple.Create("Flamethrower", new List<Weapon>
 		{
-			new VileFlamethrower(VileFlamethrowerType.None),
+			new VileFlamethrower(VileFlamethrowerType.NoneNapalm),
 			new VileFlamethrower(VileFlamethrowerType.WildHorseKick),
 			new VileFlamethrower(VileFlamethrowerType.DragonsWrath),
-			new VileFlamethrower(VileFlamethrowerType.SeaDragonRage)
+			new VileFlamethrower(VileFlamethrowerType.SeaDragonRage),
+			new VileFlamethrower(VileFlamethrowerType.NoneBall)
 		}),
 		Tuple.Create("Laser", new List<Weapon>
 		{
@@ -304,15 +307,59 @@ public class SelectVileWeaponMenu : IMainMenu
 		Weapon wep = vileWeaponCategories[selCursorIndex].Item2[cursors[selCursorIndex].index];
 		int wsy = 167;
 		DrawWrappers.DrawRect(25f, wsy + 2, 268f, wsy + 28, filled: true, new Color(0, 0, 0, 100), 0.5f, 1000000L, isWorldPos: false, outlineColor);
+		string titleText = wep.displayName;
+		string inputText = "";
+		if (selCursorIndex == 0)
+		{
+			inputText = "INPUT: Attack";
+		}
+		if (selCursorIndex == 1)
+		{
+			inputText = "INPUT: Attack";
+		}
+		if (selCursorIndex == 2)
+		{
+			inputText = "INPUT: Special(Ground)";
+		}
+		if (selCursorIndex == 3)
+		{
+			inputText = "INPUT: Side Special(Ground)";
+		}
+		if (selCursorIndex == 4)
+		{
+			inputText = "INPUT: Down Special (Ground)";
+		}
+		if (selCursorIndex == 5)
+		{
+			inputText = "INPUT: Special(Air)";
+		}
+		if (selCursorIndex == 6)
+		{
+			inputText = "INPUT: Up Special(Ground)";
+		}
+		if (selCursorIndex == 7)
+		{
+			inputText = "INPUT: Down Special(Air)";
+		}
+		if (selCursorIndex == 8)
+		{
+			inputText = "INPUT: Charge Special";
+		}
+		int descLine1 = wsy + 8;
+		int descLine2 = wsy + 17;
+		descLine1 = wsy + 13;
+		descLine2 = wsy + 20;
+		Helpers.drawTextStd(TCat.Title, titleText, 40f, wsy + 6, Alignment.Left, outline: true, 18u, null, null, Text.Styles.Italic);
+		Helpers.drawTextStd(TCat.Title, inputText, 258f, wsy + 6, Alignment.Right, outline: true, 18u, null, null, Text.Styles.Italic);
 		string[] description = wep.description;
 		if (description != null && description.Length != 0)
 		{
-			Helpers.drawTextStd(wep.description[0], 40f, wsy + 8, Alignment.Left, outline: true, 18u, null, null, Text.Styles.Italic);
+			Helpers.drawTextStd(wep.description[0], 40f, (wep.description.Length == 1) ? (descLine1 + 3) : descLine1, Alignment.Left, outline: true, 18u, null, null, Text.Styles.Italic);
 		}
 		string[] description2 = wep.description;
 		if (description2 != null && description2.Length > 1)
 		{
-			Helpers.drawTextStd(wep.description[1], 40f, wsy + 17, Alignment.Left, outline: true, 18u, null, null, Text.Styles.Italic);
+			Helpers.drawTextStd(wep.description[1], 40f, descLine2, Alignment.Left, outline: true, 18u, null, null, Text.Styles.Italic);
 		}
 		Helpers.drawTextStd(TCat.BotHelp, "Left/Right: Change Weapon", 149f, 200f + botOffY, Alignment.Center, outline: true, 18u);
 		Helpers.drawTextStd(TCat.BotHelp, "Up/Down: Change Category", 149f, 205f + botOffY, Alignment.Center, outline: true, 18u);

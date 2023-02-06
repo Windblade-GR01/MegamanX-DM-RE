@@ -645,8 +645,23 @@ public class Level
 				continue;
 			case "Jump Zone":
 			{
-				JumpZone jumpZone = new JumpZone(instanceName, points, (string)instance.properties.targetNode, Helpers.convertDynamicToDir(instance.properties.forceDir));
+				float jumpTime = instance.properties.jumpTime ?? ((object)1);
+				JumpZone jumpZone = new JumpZone(instanceName, points, (string)instance.properties.targetNode, Helpers.convertDynamicToDir(instance.properties.forceDir), jumpTime);
 				addGameObject(jumpZone);
+				continue;
+			}
+			case "Turn Zone":
+			{
+				bool jumpAfterTurn = instance.properties.jumpAfterTurn ?? ((object)false);
+				int turnDir = (((instance.properties.turnDir ?? "") == "right") ? 1 : (-1));
+				TurnZone turnZone = new TurnZone(instanceName, points, turnDir, jumpAfterTurn);
+				addGameObject(turnZone);
+				continue;
+			}
+			case "Brake Zone":
+			{
+				BrakeZone brakeZone = new BrakeZone(instanceName, points);
+				addGameObject(brakeZone);
 				continue;
 			}
 			case "Spawn Point":
@@ -706,7 +721,8 @@ public class Level
 					float offsetY2 = 0f;
 					ushort netId2 = (ushort)((num != 1) ? 15 : 14);
 					int captureTime2 = ((instance.properties.captureTime != null) ? ((int)instance.properties.captureTime) : 30);
-					controlPoints.Add(new ControlPoint(1, pos, num, isHill: false, captureTime2, netId2, isHost)
+					int awardTime = ((instance.properties.awardTime != null) ? ((int)instance.properties.awardTime) : 0);
+					controlPoints.Add(new ControlPoint(1, pos, num, isHill: false, captureTime2, awardTime, netId2, isHost)
 					{
 						yOff = offsetY2
 					});
@@ -716,7 +732,7 @@ public class Level
 					ushort netId = 14;
 					int captureTime = 30;
 					float offsetY = 0f;
-					hill = new ControlPoint(2, pos, 1, isHill: true, captureTime, netId, isHost)
+					hill = new ControlPoint(2, pos, 1, isHill: true, captureTime, 0f, netId, isHost)
 					{
 						yOff = offsetY
 					};
@@ -1425,8 +1441,8 @@ public class Level
 			if (parallaxShaderImage != null)
 			{
 				parallaxShader.SetUniform("image", parallaxShaderImage);
-				backgroundShader.SetUniform("imageW", (int)parallaxShaderImage.Size.X);
-				backgroundShader.SetUniform("imageH", (int)parallaxShaderImage.Size.Y);
+				parallaxShader.SetUniform("imageW", (int)parallaxShaderImage.Size.X);
+				parallaxShader.SetUniform("imageH", (int)parallaxShaderImage.Size.Y);
 			}
 		}
 	}
@@ -1844,7 +1860,7 @@ public class Level
 			foreach (CrystalHunterCharged cch in chargedCrystalHunters)
 			{
 				Character chr = go as Character;
-				if ((chr == null || chr.player.alliance != cch.owner.alliance) && (chr == null || !chr.isCCImmuneHyperMode()))
+				if ((chr == null || chr.player.alliance != cch.owner.alliance) && (chr == null || !chr.isCCImmune()))
 				{
 					Projectile proj = go as Projectile;
 					if (proj == null || proj.damager.owner.alliance != cch.owner.alliance)
@@ -1852,7 +1868,7 @@ public class Level
 						if (proj != null)
 						{
 							Damager damager = proj.damager;
-							if (damager != null && damager.owner?.character?.isCCImmuneHyperMode() == true)
+							if (damager != null && damager.owner?.character?.isCCImmune() == true)
 							{
 								continue;
 							}
@@ -2640,6 +2656,7 @@ public class Level
 		Global.view.Size = new Vector2f(Global.viewScreenW, Global.viewScreenH);
 		Global.radarRenderTexture.Dispose();
 		Global.radarRenderTexture = null;
+		Global.showHitboxes = false;
 		foreach (MusicWrapper musicSource in musicSources)
 		{
 			musicSource.destroy();
@@ -2740,6 +2757,16 @@ public class Level
 		Global.level.redFlag.pickupCooldown = 1f;
 		Global.level.blueFlag.pickupCooldown = 1f;
 		Global.level.gameMode.chatMenu.addChatEntry(new ChatEntry("Flags were reset.", null, null, alwaysShow: true), sendRpc: true);
+	}
+
+	public int getLeaderKills()
+	{
+		List<ServerPlayer> players = Global.level?.server?.players;
+		if (players == null || players.Count == 0)
+		{
+			return 0;
+		}
+		return players.Max((ServerPlayer p) => p.kills);
 	}
 
 	public void setupGrid(float cellWidth)

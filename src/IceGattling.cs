@@ -9,7 +9,7 @@ public class IceGattling : AxlWeapon
 	{
 		shootSounds = new List<string> { "iceGattling", "iceGattling", "iceGattling", "gaeaShield" };
 		rateOfFire = 0.1f;
-		index = 134;
+		index = 136;
 		weaponBarBaseIndex = 37;
 		weaponSlotIndex = 57; 
 		killFeedIndex = 72;

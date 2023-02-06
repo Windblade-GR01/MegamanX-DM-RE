@@ -4,7 +4,7 @@ public class StormEEggWeapon : Weapon
 {
 	public StormEEggWeapon()
 	{
-		index = 171;
+		index = 173;
 		killFeedIndex = 99;
 	}
 }

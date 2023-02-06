@@ -47,7 +47,7 @@ public class Stunned : CharState
 		{
 			return false;
 		}
-		if (!(character.charState is Frozen) && !(character.charState is VileMK2Grabbed) && !character.isCCImmuneHyperMode() && character.chargedRollingShieldProj == null)
+		if (!(character.charState is Frozen) && !(character.charState is VileMK2Grabbed) && !character.isCCImmune() && character.chargedRollingShieldProj == null)
 		{
 			return !character.charState.invincible;
 		}

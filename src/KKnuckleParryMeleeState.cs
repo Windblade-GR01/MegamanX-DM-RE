@@ -47,5 +47,6 @@ public class KKnuckleParryMeleeState : CharState
 	{
 		character.useGravity = true;
 		base.onExit(newState);
+		character.parryCooldown = character.maxParryCooldown;
 	}
 }

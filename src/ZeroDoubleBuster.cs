@@ -10,11 +10,14 @@ public class ZeroDoubleBuster : CharState
 
 	private bool shootPressedAgain;
 
-	public ZeroDoubleBuster(bool isSecond)
+	private bool isPinkCharge;
+
+	public ZeroDoubleBuster(bool isSecond, bool isPinkCharge)
 		: base("doublebuster", "", "", "")
 	{
 		this.isSecond = isSecond;
 		superArmor = true;
+		this.isPinkCharge = isPinkCharge;
 	}
 
 	public override void update()
@@ -40,14 +43,29 @@ public class ZeroDoubleBuster : CharState
 		if (!fired1 && character.frameIndex == 3)
 		{
 			fired1 = true;
-			character.playSound("buster4", forcePlay: false, sendRpc: true);
-			new ZBuster4Proj(base.player.zeroBusterWeapon, character.getShootPos(), character.getShootXDir(), type, base.player, base.player.getNextActorNetId(), rpc: true);
+			if (!isPinkCharge)
+			{
+				character.playSound("buster3", forcePlay: false, sendRpc: true);
+				new ZBuster4Proj(base.player.zeroBusterWeapon, character.getShootPos(), character.getShootXDir(), type, base.player, base.player.getNextActorNetId(), rpc: true);
+			}
+			else
+			{
+				character.playSound("buster2", forcePlay: false, sendRpc: true);
+				new ZBuster2Proj(base.player.zeroBusterWeapon, character.getShootPos(), character.getShootXDir(), type, base.player, base.player.getNextActorNetId(), rpc: true);
+			}
 		}
 		if (!fired2 && character.frameIndex == 7)
 		{
 			fired2 = true;
-			character.doubleBusterDone = true;
-			character.playSound("buster4", forcePlay: false, sendRpc: true);
+			if (!isPinkCharge)
+			{
+				character.doubleBusterDone = true;
+			}
+			else
+			{
+				character.stockCharge(stockOrUnstock: false);
+			}
+			character.playSound("buster3", forcePlay: false, sendRpc: true);
 			new ZBuster4Proj(base.player.zeroBusterWeapon, character.getShootPos(), character.getShootXDir(), type, base.player, base.player.getNextActorNetId(), rpc: true);
 		}
 		if (character.isAnimOver())
@@ -63,8 +81,13 @@ public class ZeroDoubleBuster : CharState
 	public override void onEnter(CharState oldState)
 	{
 		base.onEnter(oldState);
-		if (!isSecond) {
+		if (!isPinkCharge)
+		{
 			character.stockSaber(stockOrUnstock: true);
+		}
+		else if (!isSecond)
+		{
+			character.stockCharge(!isSecond);
 		}
 		if (character.grounded)
 		{

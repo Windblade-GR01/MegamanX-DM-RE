@@ -4,18 +4,34 @@ public class FlamethrowerProj : Projectile
 {
 	public float maxTimeMul = 1;
 
-	public FlamethrowerProj(VileFlamethrower weapon, Point pos, int xDir, Player player, ushort netProjId, bool sendRpc = false)
+	private bool napalmInput;
+
+	public FlamethrowerProj(VileFlamethrower weapon, Point pos, int xDir, bool napalmInput, Player player, ushort netProjId, bool sendRpc = false)
 		: base(weapon, pos, xDir, 0f, 1f, player, weapon.projSprite, 0, 0.1f, netProjId, player.ownedByLocalPlayer)
 	{
 		projId = weapon.projId;
 		fadeSprite = weapon.projFadeSprite;
 		destroyOnHit = true;
-		vel = new Point(xDir, 2f);
-		vel = vel.normalize().times(350f);
-		if (weapon.type == 2)
+		this.napalmInput = napalmInput;
+		if (!napalmInput)
 		{
-			vel.x = xDir * 350;
-			vel.y = 225f;
+			vel = new Point(xDir, 2f);
+			vel = vel.normalize().times(350f);
+			if (weapon.type == 2)
+			{
+				vel.x = xDir * 350;
+				vel.y = 225f;
+			}
+		}
+		else
+		{
+			vel = new Point(xDir, -0.5f);
+			vel = vel.normalize().times(350f);
+			if (weapon.type == 2)
+			{
+				vel.x = xDir * 350;
+				vel.y = -250f;
+			}
 		}
 		base.angle = vel.angle;
 		if (sendRpc)
@@ -40,13 +56,24 @@ public class FlamethrowerProj : Projectile
 			destroySelf();
 			return;
 		}
-		if (weapon.type == 2)
+		if (!napalmInput)
 		{
-			vel.y -= Global.spf * 800f;
+			if (weapon.type == 2)
+			{
+				vel.y -= Global.spf * 800f;
+			}
+			else
+			{
+				vel.x *= 0.9f;
+			}
+		}
+		else if (weapon.type == 2)
+		{
+			vel.x -= (float)xDir * Global.spf * 800f;
 		}
 		else
 		{
-			vel.x *= 0.9f;
+			vel.y *= 0.9f;
 		}
 		if ((double)time > 0.4 * maxTimeMul)
 		{

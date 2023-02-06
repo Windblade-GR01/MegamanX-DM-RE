@@ -1,3 +1,6 @@
+using System;
+using System.Collections.Generic;
+
 namespace MMXOnline;
 
 public class Napalm : Weapon
@@ -13,9 +16,14 @@ public class Napalm : Weapon
 		type = (int)napalmType;
 		switch (napalmType)
 		{
-		case NapalmType.None:
-			displayName = "None";
-			description = new string[1] { "Do not equip a Napalm." };
+		case NapalmType.NoneBall:
+			displayName = "None(BALL)";
+			description = new string[2] { "Do not equip a Napalm.", "BALL will be used instead." };
+			killFeedIndex = 126;
+			break;
+		case NapalmType.NoneFlamethrower:
+			displayName = "None(FLAMETHROWER)";
+			description = new string[2] { "Do not equip a Napalm.", "FLAMETHROWER will be used instead." };
 			killFeedIndex = 126;
 			break;
 		case NapalmType.RumblingBang:
@@ -46,12 +54,13 @@ public class Napalm : Weapon
 		}
 	}
 
-	public override void vileShoot(Character character)
+	public override void vileShoot(WeaponIds weaponInput, Character character)
 	{
-		if (shootTime == 0f && character.tryUseVileAmmo(vileAmmoUsage))
-		{
-			character.changeState(new NapalmAttack(this), forceChange: true);
+		if (type == -1 || type == 3 || shootTime != 0f || !character.tryUseVileAmmo(vileAmmoUsage)) {
+			reutrn;
 		}
+		character.setVileShootTime(this);
+		character.changeState(new NapalmAttack(this), forceChange: true);
 	}
 
 	public override void rideShoot(Character character, bool isHiding) {

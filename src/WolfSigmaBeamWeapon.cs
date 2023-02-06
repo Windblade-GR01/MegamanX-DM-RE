@@ -4,7 +4,7 @@ public class WolfSigmaBeamWeapon : Weapon
 {
 	public WolfSigmaBeamWeapon()
 	{
-		index = 145;
+		index = 147;
 		killFeedIndex = 105;
 	}
 }

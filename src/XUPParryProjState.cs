@@ -75,5 +75,6 @@ public class XUPParryProjState : CharState
 	{
 		base.onExit(newState);
 		absorbAnim?.destroySelf();
+		character.parryCooldown = character.maxParryCooldown;
 	}
 }

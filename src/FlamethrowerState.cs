@@ -35,8 +35,9 @@ public class FlamethrowerState : CharState
 			character.playSound("flamethrower");
 			var proj = new FlamethrowerProj(
 				weapon, character.getPOIPos(shootPOI),
-				character.xDir, base.player,
-				base.player.getNextActorNetId(), sendRpc: true
+				character.xDir, napalmInput: false,
+				player, player.getNextActorNetId(),
+				sendRpc: true
 			);
 			if (isGroundAttack && weapon.projId != (int)ProjIds.DragonsWrath) {
 				proj.vel.y = -200;

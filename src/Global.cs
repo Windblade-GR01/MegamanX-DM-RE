@@ -23,9 +23,9 @@ public class Global
 	
 	public static int quickStartCharNum = 1;
 
-	public static int quickStartBotCharNum = 4;
+	public static int quickStartBotCharNum = 0;
 
-	public static bool _quickStart = false;
+	public static bool _quickStart = true;
 
 	public static string quickStartMap = "training";
 
@@ -73,13 +73,13 @@ public class Global
 
 	public static string quickStartOnlineMap = "training";
 
-	public static string quickStartOnlineGameMode = "team deathmatch";
+	public static string quickStartOnlineGameMode = "deathmatch";
 
-	public static NetcodeModel quickStartNetcodeModel = NetcodeModel.FavorAttacker;
+	public static NetcodeModel quickStartNetcodeModel = NetcodeModel.FavorDefender;
 
 	public static int quickStartNetcodePing = 500;
 
-	public static int quickStartOnlineHostCharNum = 4;
+	public static int quickStartOnlineHostCharNum = 1;
 
 	public static int quickStartOnlineClientCharNum = 2;
 
@@ -159,7 +159,7 @@ public class Global
 
 	public static bool overrideDrawHealth = false;
 
-	public static decimal version = 19.5m;
+	public static decimal version = 19.7m;
 
 	public static bool hideMouse = false;
 
@@ -301,7 +301,7 @@ public class Global
 		set { prChecksum = value.Replace(exeModName, ""); }
 	}
 
-	public static string prProdChecksum  = "534213908080D83C18FC4BB892CDDB2E";
+	public static string prProdChecksum  = "C3E8C9037A8DF5AA00A4B5869C8292AA";
 
 	public static string prodChecksum {
 		get { return  exeModName + prProdChecksum;}

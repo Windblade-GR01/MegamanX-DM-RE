@@ -18,7 +18,7 @@ public class KnockedDown : CharState
 
 	public override bool canEnter(Character character)
 	{
-		if (character.isCCImmuneHyperMode())
+		if (character.isCCImmune())
 		{
 			return false;
 		}

@@ -93,7 +93,7 @@ public class XRevive : CharState
 		Global.level.addGameObjectToGrid(character);
 		if (character != null)
 		{
-			character.invulnTime = 0.5f;
+			character.invulnTime = character.maxParryCooldown;
 		}
 	}
 }

@@ -118,15 +118,11 @@ public class InRideArmor : CharState
 		}
 
 		if (!shotHideWeapon) {
-			if (rideWeapons[0] != null) {
-				if (rideWeapons[0].shootTime <= 0) {
-					rideWeapons[0].rideShoot(character, isHiding);
-					if (rideWeapons[1] != null) {
-						rideWeapons[1].shootTime = 1;
-						if (rideWeapons[0].shootTime < 1) {
-							rideWeapons[1].shootTime = rideWeapons[0].shootTime;
-						}
-					}
+			if (rideWeapons[0] != null && rideWeapons[0].shootTime <= 0) {
+				rideWeapons[0].rideShoot(character, isHiding);
+				if (rideWeapons[1] != null) {
+					rideWeapons[1].shootTime = 1;
+					if (rideWeapons[0].shootTime < 1) { rideWeapons[1].shootTime = rideWeapons[0].shootTime; }
 				}
 			}
 		} else {
@@ -134,9 +130,7 @@ public class InRideArmor : CharState
 				rideWeapons[1].rideShoot(character, isHiding);
 				if (rideWeapons[0] != null) {
 					rideWeapons[0].shootTime = 1;
-					if (rideWeapons[1].shootTime < 1) {
-						rideWeapons[0].shootTime = rideWeapons[1].shootTime;
-					}
+					if (rideWeapons[1].shootTime < 1) { rideWeapons[0].shootTime = rideWeapons[1].shootTime; }
 				}
 			}
 		}

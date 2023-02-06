@@ -2,7 +2,7 @@ namespace MMXOnline;
 
 public class HexaInvoluteWeapon : Weapon {
 	public HexaInvoluteWeapon() {
-		index = 123;
+		index = 125;
 		killFeedIndex = 179;
 		displayName = "Hexa Involute";
 		description = new string[] {

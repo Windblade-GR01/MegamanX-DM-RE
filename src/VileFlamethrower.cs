@@ -19,13 +19,18 @@ public class VileFlamethrower : Weapon
 	{
 		this.attackButton = attackButton;
 		rateOfFire = 1f;
-		index = 121;
+		index = 123;
 		type = (int)vileFlamethrowerType;
 		switch (vileFlamethrowerType)
 		{
-		case VileFlamethrowerType.None:
-			displayName = "None";
-			description = new string[1] { "Do not equip a Flamethrower." };
+		case VileFlamethrowerType.NoneNapalm:
+			displayName = "None(NAPALM)";
+			description = new string[2] { "Do not equip a Flamethrower.", "NAPALM will be used instead." };
+			killFeedIndex = 126;
+			break;
+		case VileFlamethrowerType.NoneBall:
+			displayName = "None(BALL)";
+			description = new string[2] { "Do not equip a Flamethrower.", "BALL will be used instead." };
 			killFeedIndex = 126;
 			break;
 		case VileFlamethrowerType.WildHorseKick:
@@ -66,14 +71,14 @@ public class VileFlamethrower : Weapon
 		return vileAmmoUsage;
 	}
 
-	public override void vileShoot(Character character)
+	public override void vileShoot(WeaponIds weaponInput, Character character)
 	{
 		if (shootTime == 0f && character.player.vileAmmo > 0f)
 		{
 			character.setVileShootTime(this);
 			character.changeState(new FlamethrowerState(this, attackButton), forceChange: true);
 		}
-	}
+	}s
 
 	public override void rideShoot(Character character, bool isHiding) {
 		if (shootTime > 0) {

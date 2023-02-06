@@ -44,4 +44,10 @@ public class XUPParryMeleeState : CharState
 	{
 		base.onEnter(oldState);
 	}
+
+	public override void onExit(CharState newState)
+	{
+		base.onExit(newState);
+		character.parryCooldown = character.maxParryCooldown;
+	}
 }

@@ -54,7 +54,7 @@ public class VileMissile : Weapon
 		vileShootStyle = 1;
 	}
 
-	public override void vileShoot(Character character)
+	public override void vileShoot(WeaponIds weaponInput, Character character)
 	{
 		Player player = character.player;
 		if (shootTime > 0f)
@@ -84,41 +84,6 @@ public class VileMissile : Weapon
 					character.setVileShootTime(this);
 					character.changeState(new MissileAttack(this, character.grounded), forceChange: true);
 				}
-			}
-		}
-		else if (character.charState is InRideArmor)
-		{
-			if (type < 0) {
-				isRandomMisile = true;
-				return;
-			}
-			if (isRandomMisile) {
-				type = Helpers.randomRange(1,2);
-				if (type == 1) {
-					projSprite = "missile_pd_proj";
-				} else {
-					projSprite = "missile_hc_proj";
-				}
-			}
-			if (!character.isVileMK2)
-			{
-				character.setVileShootTime(this, 2);
-				if (type == 0) {
-					new StunShotProj(
-						this, character.pos.addxy(15 * character.xDir, -10f), character.getShootXDir(),
-						0, player, player.getNextActorNetId(), character.getVileShootVel(aimable: false), rpc: true
-					);
-				} else {
-					new VileMissileProj(
-						this, character.pos.addxy(15 * character.xDir, -10f), character.getShootXDir(),
-						0, player, player.getNextActorNetId(), character.getVileShootVel(aimable: false), rpc: true
-					);
-				}
-			}
-			else
-			{
-				character.setVileShootTime(this, 2);
-				MissileAttack.mk2ShootLogic(character, this);
 			}
 		}
 	}

@@ -11,8 +11,8 @@
 		<OutputPath>.\bin\hdm</OutputPath>
 		<AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
 		<ApplicationIcon>app.ico</ApplicationIcon>
-		<Version>19.5</Version>
-		<AssemblyVersion>19.5</AssemblyVersion>
+		<Version>19.7</Version>
+		<AssemblyVersion>19.7</AssemblyVersion>
 	</PropertyGroup>
 
 	<ItemGroup>

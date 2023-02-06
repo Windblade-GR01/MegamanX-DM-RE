@@ -109,7 +109,7 @@ public class Damager
 			else if (newFlinch < 26) { newFlinch = 26; }
 			else if (owner.character.isNightshadeZero()) { newFlinch = 36; }
 		}
-		if (victim is Character chr && chr.isCCImmuneHyperMode())
+		if (victim is Character chr && chr.isCCImmune())
 		{
 			newFlinch = 0;
 			weakness = false;
@@ -482,7 +482,7 @@ public class Damager
 				character.addBurnTime(owner, new FlameBurner(0), 0.5f, 4);
 				break;
 			case 231:
-				character.addBurnTime(owner, new FlameBurner(0), 2f, 6);
+				character.addBurnTime(owner, new FlameBurner(0), 1f);
 				break;
 			case 233:
 				character.addBurnTime(owner, new FlameBurner(0), 2f, 6);
@@ -593,7 +593,7 @@ public class Damager
 				character.addIgFreezeProgress(1.75f, 4);
 				break;
 			default:
-				if (weaponIndex == 7 || weaponIndex == 162)
+				if (weaponIndex == 7 || weaponIndex == 164)
 				{
 					if (character.player.isX)
 					{
@@ -1039,7 +1039,8 @@ public class Damager
 			projId == (int)ProjIds.CircleBlaze ||
 			projId == (int)ProjIds.CircleBlazeExplosion ||
 			projId == (int)ProjIds.GLauncher ||
-			projId == (int)ProjIds.GLauncherSplash
+			projId == (int)ProjIds.GLauncherSplash ||
+			projId == (int)ProjIds.BoundBlaster2
 		) {
 			return true;
 		}

@@ -90,9 +90,10 @@ public class AxlWeapon : Weapon
 		{
 			chargeLevel = overrideChargeLevel.Value;
 		}
-		/*if (chr.isWhiteAxl() && !Global.level.isHyperDM() && this is not IceGattling)
+		/*
+		if (chr.isWhiteAxl() && this is AxlBullet)
 		{
-			chargeLevel += 2;
+			chargeLevel++;
 			if (chargeLevel >= 3)
 			{
 				chargeLevel = 3;

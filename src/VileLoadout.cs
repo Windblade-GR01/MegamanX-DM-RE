@@ -115,11 +115,11 @@ public class VileLoadout
 		{
 			rocketPunch = 0;
 		}
-		if (!inRange(napalm))
+		if (!inRange(napalm, -1, 3))
 		{
 			napalm = 0;
 		}
-		if (!inRange(ball))
+		if (!inRange(ball, -1, 3))
 		{
 			ball = 0;
 		}
@@ -131,7 +131,7 @@ public class VileLoadout
 		{
 			cutter = 0;
 		}
-		if (!inRange(flamethrower))
+		if (!inRange(flamethrower, -1, 3))
 		{
 			flamethrower = 0;
 		}
@@ -171,11 +171,11 @@ public class VileLoadout
 		+ SelectVileWeaponMenu.vileWeaponCategories[11].Item2.FirstOrDefault((Weapon w) => w.type == ride).vileWeight;
 	}
 
-	private bool inRange(int weaponNum)
+	private bool inRange(int weaponNum, int min = -1, int max = 2)
 	{
-		if (weaponNum >= -1)
+		if (weaponNum >= min)
 		{
-			return weaponNum <= 2;
+			return weaponNum <= max;
 		}
 		return false;
 	}

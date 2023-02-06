@@ -445,7 +445,7 @@ public class Projectile : Actor
 		if (this is GenericMeleeProj gmp && gmp.isZSaber())
 		{
 			Character character2 = owner.character;
-			if (character2 == null || !character2.isCCImmuneHyperMode())
+			if (character2 == null || !character2.isCCImmune())
 			{
 				if (ownedByLocalPlayer && otherProj != null && otherProj.owner.alliance != owner.alliance && ((otherProj.canClangChar() && charsCanClang(owner.character, otherProj.owner.character)) || otherProj.isShield))
 				{
