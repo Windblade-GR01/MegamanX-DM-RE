@@ -116,17 +116,17 @@ public class RideArmor : Actor, IDamagable
 		spriteToCollider["warp_beam"] = null;
 		if (ownedByLocalPlayer && raNum == 2)
 		{
-			if (owner.vileNapalmWeapon.type == 0)
-			{
-				maxHawkBombCount = 3;
-			}
 			if (owner.vileNapalmWeapon.type == 1)
 			{
 				maxHawkBombCount = 2;
 			}
-			if (owner.vileNapalmWeapon.type == 2)
+			else if (owner.vileNapalmWeapon.type == 2)
 			{
 				maxHawkBombCount = 2;
+			}
+			else
+			{
+				maxHawkBombCount = 3;
 			}
 			hawkBombCount = maxHawkBombCount;
 		}
@@ -544,7 +544,7 @@ public class RideArmor : Actor, IDamagable
 					{
 						xDirMod = 1;
 					}
-					Projectile grenade = ((player.vileNapalmWeapon.type == 2) ? new SplashHitGrenadeProj(player.vileNapalmWeapon, shootPos2, xDir * xDirMod, player, player.getNextActorNetId(), rpc: true) : ((player.vileNapalmWeapon.type != 1) ? ((Projectile)new NapalmGrenadeProj(player.vileNapalmWeapon, shootPos2, xDir * xDirMod, player, player.getNextActorNetId(), rpc: true)) : ((Projectile)new MK2NapalmGrenadeProj(player.vileNapalmWeapon, shootPos2, xDir * xDirMod, player, player.getNextActorNetId(), null, rpc: true))));
+					Projectile grenade = ((player.vileNapalmWeapon.type == 2) ? new SplashHitGrenadeProj(player.vileNapalmWeapon, shootPos2, xDir * xDirMod, player, player.getNextActorNetId(), rpc: true) : ((player.vileNapalmWeapon.type != 1) ? ((Projectile)new NapalmGrenadeProj(new Napalm(NapalmType.RumblingBang), shootPos2, xDir * xDirMod, player, player.getNextActorNetId(), rpc: true)) : ((Projectile)new MK2NapalmGrenadeProj(player.vileNapalmWeapon, shootPos2, xDir * xDirMod, player, player.getNextActorNetId(), null, rpc: true))));
 					grenade.vel = default(Point);
 				}
 				if (!isBombDrop)
@@ -597,10 +597,15 @@ public class RideArmor : Actor, IDamagable
 			}
 			changeSprite(attackSprite, resetFrame: false);
 		}
-		else if (canAttack() && player.isVile && player.input.isPressed("special1", player) && punchCooldown == 0f && player.input.isHeld("down", player) && raNum == 2 && player.vileNapalmWeapon.type > -1 && player.vileNapalmWeapon.shootTime == 0f && !rideArmorState.inTransition() && hawkBombCount > 0)
+		else if (canAttack() && player.isVile && player.input.isPressed("special1", player) && punchCooldown == 0f && player.input.isHeld("down", player) && raNum == 2 && player.vileNapalmWeapon.shootTime == 0f && !rideArmorState.inTransition() && hawkBombCount > 0)
 		{
 			hawkBombCount--;
-			character.setVileShootTime(player.vileNapalmWeapon, 2f);
+			Napalm targetCooldownWeapon = player.vileNapalmWeapon;
+			if (targetCooldownWeapon.type == 3 || targetCooldownWeapon.type == -1)
+			{
+				targetCooldownWeapon = new Napalm(NapalmType.RumblingBang);
+			}
+			character.setVileShootTime(player.vileNapalmWeapon, 2f, targetCooldownWeapon);
 			punchCooldown = 0.56f;
 			changeSprite("hawk_attack_air_down2", resetFrame: false);
 		}
@@ -977,6 +982,10 @@ public class RideArmor : Actor, IDamagable
 
 	public bool canBeDamaged(int damagerAlliance, int? damagerPlayerId, int? projId)
 	{
+		if (Global.level.isRace())
+		{
+			return false;
+		}
 		if (character == null)
 		{
 			return false;
@@ -1269,11 +1278,11 @@ public class RideArmor : Actor, IDamagable
 	{
 		if (killer != null && killer != player)
 		{
-			killer.awardScrap(2);
+			killer.awardScrap();
 		}
 		if (assister != null && assister != player)
 		{
-			assister.awardScrap(2);
+			assister.awardScrap();
 		}
 		if (ownedByLocalPlayer)
 		{

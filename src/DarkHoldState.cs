@@ -51,7 +51,7 @@ public class DarkHoldState : CharState
 		{
 			return false;
 		}
-		if (!character.isCCImmuneHyperMode())
+		if (!character.isCCImmune())
 		{
 			return !character.charState.invincible;
 		}

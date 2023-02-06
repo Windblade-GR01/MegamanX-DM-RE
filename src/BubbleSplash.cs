@@ -23,6 +23,7 @@ public class BubbleSplash : Weapon
 		weaknessIndex = 12;
 		maxStreams = 7;
 		streamCooldown = 1f;
+		switchCooldown = 0.25f;
 	}
 
 	public override float getAmmoUsage(int chargeLevel)

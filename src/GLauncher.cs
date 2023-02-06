@@ -8,7 +8,7 @@ public class GLauncher : AxlWeapon
 		: base(altFire)
 	{
 		shootSounds = new List<string> { "grenadeShoot", "grenadeShoot", "grenadeShoot", "rocketShoot" };
-		index = 125;
+		index = 127;
 		weaponBarBaseIndex = 29;
 		weaponBarIndex = weaponBarBaseIndex;
 		weaponSlotIndex = 29;
@@ -32,12 +32,12 @@ public class GLauncher : AxlWeapon
 
 	public override float whiteAxlFireRateMod()
 	{
-		return 2f;
+		return 1.5f;
 	}
 
 	public override float whiteAxlAmmoMod()
 	{
-		return 0.5f;
+		return 1f;
 	}
 
 	public override void axlGetProjectile(Weapon weapon, Point bulletPos, int xDir, Player player, float angle, IDamagable target, Character headshotTarget, Point cursorPos, int chargeLevel, ushort netId)

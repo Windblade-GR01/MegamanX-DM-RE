@@ -59,7 +59,7 @@ public class MDie : MaverickState
 		once = true;
 		if (!(maverick is Velguarder) && !(maverick is FakeZero))
 		{
-			ExplodeDieEffect dieEffect = ExplodeDieEffect.createFromActor(maverick.player, maverick, 20, 5.5f, isMaverick: true, maverick.pos);
+			ExplodeDieEffect dieEffect = ExplodeDieEffect.createFromActor(maverick.player, maverick, 20, 5.5f, isMaverick: true, maverick.getCenterPos());
 			Global.level.addEffect(dieEffect);
 		}
 		if (base.player.maverick1v1.HasValue)

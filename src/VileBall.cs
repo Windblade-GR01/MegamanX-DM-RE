@@ -17,15 +17,20 @@ public class VileBall : Weapon
 		type = (int)vileBallType;
 		switch (vileBallType)
 		{
-		case VileBallType.None:
-			displayName = "None";
-			description = new string[1] { "Do not equip a Ball." };
+		case VileBallType.NoneNapalm:
+			displayName = "None(NAPALM)";
+			description = new string[2] { "Do not equip a Ball.", "NAPALM will be used instead." };
+			killFeedIndex = 126;
+			break;
+		case VileBallType.NoneFlamethrower:
+			displayName = "None(FLAMETHROWER)";
+			description = new string[2] { "Do not equip a Ball.", "FLAMETHROWER will be used instead." };
 			killFeedIndex = 126;
 			break;
 		case VileBallType.AirBombs:
-			displayName = "Air Bombs";
+			displayName = "Knee Bombs";
 			vileAmmoUsage = 8f;
-			description = new string[2] { "Three energy bombs split into two", "upon contact with the ground." };
+			description = new string[2] { "These bombs split into two", "upon contact with the ground." };
 			vileWeight = 3;
 			break;
 		case VileBallType.StunBalls:
@@ -51,12 +56,32 @@ public class VileBall : Weapon
 		return vileAmmoUsage;
 	}
 
-	public override void vileShoot(Character character)
+	public override void vileShoot(WeaponIds weaponInput, Character character)
 	{
-		if (shootTime == 0f && Global.level.raycast(character.pos, character.pos.addxy(0f, 25f), new List<Type> { typeof(Wall) }) == null && character.tryUseVileAmmo(vileAmmoUsage))
+		if (type == -1 || type == 3 || shootTime != 0f)
 		{
+			return;
+		}
+		switch (weaponInput)
+		{
+		case WeaponIds.VileBomb:
+			if (Global.level.raycast(character.pos, character.pos.addxy(0f, 25f), new List<Type> { typeof(Wall) }) == null && character.tryUseVileAmmo(vileAmmoUsage))
+			{
+				character.setVileShootTime(this);
+				character.changeState(new AirBombAttack(isNapalm: false), forceChange: true);
+			}
+			break;
+		case WeaponIds.Napalm:
 			character.setVileShootTime(this);
-			character.changeState(new AirBombAttack(), forceChange: true);
+			character.changeState(new NapalmAttack(NapalmAttackType.Ball), forceChange: true);
+			break;
+		case WeaponIds.VileFlamethrower:
+			if (Global.level.raycast(character.pos, character.pos.addxy(0f, 25f), new List<Type> { typeof(Wall) }) == null && character.tryUseVileAmmo(vileAmmoUsage))
+			{
+				character.setVileShootTime(this);
+				character.changeState(new AirBombAttack(isNapalm: false), forceChange: true);
+			}
+			break;
 		}
 	}
 }

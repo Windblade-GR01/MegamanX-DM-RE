@@ -1,3 +1,5 @@
+using System;
+
 namespace MMXOnline;
 
 public class XReviveStart : CharState
@@ -8,7 +10,7 @@ public class XReviveStart : CharState
 
 	private const float boxSpeed = 90f;
 
-	public string dialogLine1Content = "X, I gave you the ability to grow";
+	public string dialogLine1Content = "X, I gave you the power to grow";
 
 	public string dialogLine2Content = "stronger than you could have ever imagined.";
 
@@ -187,8 +189,21 @@ public class XReviveStart : CharState
 			drLightAnim.frameSpeed = 0f;
 			drLightAnim.frameIndex = 0;
 		}
+		if (stateTime > 2f)
+		{
+			character.unpoShotCount = Math.Max(character.unpoShotCount, 1);
+		}
+		if (stateTime > 3.75f)
+		{
+			character.unpoShotCount = Math.Max(character.unpoShotCount, 2);
+		}
+		if (stateTime > 5.75f)
+		{
+			character.unpoShotCount = Math.Max(character.unpoShotCount, 3);
+		}
 		if (stateTime > 7.75f)
 		{
+			character.unpoShotCount = Math.Max(character.unpoShotCount, 4);
 			character.changeState(new XRevive(), forceChange: true);
 		}
 	}

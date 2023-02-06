@@ -141,6 +141,7 @@ public class AI
 		{
 			player.release("shoot");
 		}
+		List<CollideData> brakeZones = Global.level.getTriggerList(character.abstractedActor(), 0f, 0f, null, typeof(BrakeZone));
 		if ((Global.level.gameMode as Race).getPlace(character.player) > 1)
 		{
 			dashTime = 100f;
@@ -149,7 +150,7 @@ public class AI
 		{
 			dashTime = 0f;
 		}
-		if (dashTime > 0f || jumpTime > 0f)
+		if ((dashTime > 0f || jumpTime > 0f) && brakeZones.Count == 0)
 		{
 			player.press("dash");
 			dashTime -= Global.spf;
@@ -158,14 +159,30 @@ public class AI
 				dashTime = 0f;
 			}
 		}
+		List<CollideData> turnZones = Global.level.getTriggerList(character.abstractedActor(), 0f, 0f, null, typeof(TurnZone));
+		if (turnZones.FirstOrDefault()?.gameObject is TurnZone turnZone2 && turnZone2.xDir != character.xDir)
+		{
+			if (turnZone2.xDir == -1)
+			{
+				player.release("left");
+				player.press("left");
+			}
+			else
+			{
+				player.release("right");
+				player.press("right");
+			}
+		}
 		if (jumpTime == 0f)
 		{
-			if (Global.level.getTriggerList(character.abstractedActor(), 0f, 0f, null, typeof(JumpZone)).Count > 0)
+			List<CollideData> jumpZones = Global.level.getTriggerList(character.abstractedActor(), 0f, 0f, null, typeof(JumpZone));
+			int jumpTurnZoneCount = turnZones.Count((CollideData turnZone) => turnZone.gameObject is TurnZone turnZone3 && turnZone3.jumpAfterTurn && turnZone3.xDir == character.xDir);
+			if (jumpZones.Count + jumpTurnZoneCount > 0)
 			{
 				RideChaser rideChaser = character.rideChaser;
 				if (rideChaser != null && rideChaser.grounded)
 				{
-					jumpTime = 1f;
+					jumpTime = (jumpZones.FirstOrDefault()?.gameObject as JumpZone)?.jumpTime ?? 0.5f;
 					return;
 				}
 			}

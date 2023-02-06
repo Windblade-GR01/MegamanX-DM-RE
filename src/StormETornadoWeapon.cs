@@ -4,7 +4,7 @@ public class StormETornadoWeapon : Weapon
 {
 	public StormETornadoWeapon()
 	{
-		index = 167;
+		index = 169;
 		killFeedIndex = 99;
 	}
 }

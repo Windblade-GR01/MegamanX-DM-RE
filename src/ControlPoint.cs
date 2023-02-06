@@ -28,6 +28,8 @@ public class ControlPoint : Actor
 
 	public float maxCaptureTime = 30f;
 
+	public float awardTime;
+
 	public List<Character> chrsOnPoint = new List<Character>();
 
 	public List<Character> defenders = new List<Character>();
@@ -48,7 +50,7 @@ public class ControlPoint : Actor
 
 	public int defenderCount;
 
-	public ControlPoint(int alliance, Point pos, int num, bool isHill, float maxCaptureTime, ushort netId, bool ownedByLocalPlayer)
+	public ControlPoint(int alliance, Point pos, int num, bool isHill, float maxCaptureTime, float awardTime, ushort netId, bool ownedByLocalPlayer)
 		: base("capture_point", pos, netId, ownedByLocalPlayer, dontAddToLevel: false)
 	{
 		this.alliance = alliance;
@@ -58,6 +60,7 @@ public class ControlPoint : Actor
 		useGravity = false;
 		setzIndex(-2000002L);
 		this.maxCaptureTime = maxCaptureTime;
+		this.awardTime = awardTime;
 		sprite.frameSpeed = 0f;
 	}
 
@@ -176,6 +179,7 @@ public class ControlPoint : Actor
 					captured = true;
 					locked = true;
 					captureTime = maxCaptureTime;
+					Global.level.gameMode.remainingTime += awardTime;
 					if (Global.level.gameMode.remainingTime < 120f)
 					{
 						Global.level.gameMode.remainingTime = 120f;

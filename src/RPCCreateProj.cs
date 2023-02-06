@@ -477,13 +477,13 @@ public class RPCCreateProj : RPC
 				proj = new VileCutterProj(new VileCutter(VileCutterType.MaroonedTomahawk), pos, xDir, player, netProjByte);
 				break;
 			case 191:
-				proj = new FlamethrowerProj(new VileFlamethrower(VileFlamethrowerType.WildHorseKick), pos, xDir, player, netProjByte);
+				proj = new FlamethrowerProj(new VileFlamethrower(VileFlamethrowerType.WildHorseKick), pos, xDir, napalmInput: false, player, netProjByte);
 				break;
 			case 192:
-				proj = new FlamethrowerProj(new VileFlamethrower(VileFlamethrowerType.SeaDragonRage), pos, xDir, player, netProjByte);
+				proj = new FlamethrowerProj(new VileFlamethrower(VileFlamethrowerType.SeaDragonRage), pos, xDir, napalmInput: false, player, netProjByte);
 				break;
 			case 193:
-				proj = new FlamethrowerProj(new VileFlamethrower(VileFlamethrowerType.DragonsWrath), pos, xDir, player, netProjByte);
+				proj = new FlamethrowerProj(new VileFlamethrower(VileFlamethrowerType.DragonsWrath), pos, xDir, napalmInput: false, player, netProjByte);
 				break;
 			case 185:
 				proj = new RisingSpecterProj(new VileLaser(VileLaserType.RisingSpecter), pos, xDir, player, netProjByte);

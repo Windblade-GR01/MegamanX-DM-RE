@@ -506,6 +506,7 @@ internal class Program
 		Input.mousePressed[e.Button] = true;
 		Input.mouseHeld[e.Button] = true;
 		Global.input.setLastUpdateTime();
+		Global.input.mashCount++;
 	}
 
 	private static void onMouseReleased(object sender, MouseButtonEventArgs e)

@@ -11,8 +11,8 @@
 		<OutputPath>.\bin\vanilla</OutputPath>
 		<AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
 		<ApplicationIcon>app.ico</ApplicationIcon>
-		<Version>19.5</Version>
-		<AssemblyVersion>19.5</AssemblyVersion>
+		<Version>19.7</Version>
+		<AssemblyVersion>19.7</AssemblyVersion>
 
 		<BeautySharedRuntimeMode>False</BeautySharedRuntimeMode>
 		<BeautyLibsDir>./libraries</BeautyLibsDir>

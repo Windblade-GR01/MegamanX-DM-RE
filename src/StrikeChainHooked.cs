@@ -31,7 +31,7 @@ public class StrikeChainHooked : CharState
 		{
 			return false;
 		}
-		if (character.isCCImmuneHyperMode())
+		if (character.isCCImmune())
 		{
 			return false;
 		}

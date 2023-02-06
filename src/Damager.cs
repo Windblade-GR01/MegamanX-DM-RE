@@ -95,7 +95,7 @@ public class Damager
 		}
 		float newDamage = (overrideDamage.HasValue ? overrideDamage.Value : damage);
 		int newFlinch = (overrideFlinch.HasValue ? overrideFlinch.Value : flinch);
-		if (victim is Character chr && chr.isCCImmuneHyperMode())
+		if (victim is Character chr && chr.isCCImmune())
 		{
 			newFlinch = 0;
 			weakness = false;
@@ -355,7 +355,7 @@ public class Damager
 				character.addBurnTime(owner, new FlameBurner(0), 0.5f);
 				break;
 			case 231:
-				character.addBurnTime(owner, new FlameBurner(0), 2f);
+				character.addBurnTime(owner, new FlameBurner(0), 1f);
 				break;
 			case 233:
 				character.addBurnTime(owner, new FlameBurner(0), 2f);
@@ -403,7 +403,7 @@ public class Damager
 				character.addIgFreezeProgress(2f, 2);
 				break;
 			case 227:
-				character.addIgFreezeProgress(4f, 2);
+				character.addIgFreezeProgress(2f, 2);
 				break;
 			case 109:
 				character.addIgFreezeProgress(3f, 2);
@@ -459,7 +459,7 @@ public class Damager
 				}
 				break;
 			default:
-				if (weaponIndex == 7 || weaponIndex == 162)
+				if (weaponIndex == 7 || weaponIndex == 164)
 				{
 					if (character.player.isX)
 					{
@@ -903,9 +903,9 @@ public class Damager
 
 	public static bool unassistable(int? projId)
 	{
-		if (projId != 393 && projId != 18 && projId != 223 && projId != 224 && projId != 229 && projId != 230 && projId != 231 && projId != 23 && projId != 181 && projId != 180 && projId != 73 && projId != 74 && projId != 66 && projId != 34 && projId != 150 && projId != 55 && projId != 57 && projId != 208 && projId != 178 && projId != 232 && projId != 233 && projId != 203)
+		if (projId != 393 && projId != 18 && projId != 223 && projId != 224 && projId != 229 && projId != 230 && projId != 231 && projId != 23 && projId != 181 && projId != 180 && projId != 73 && projId != 74 && projId != 66 && projId != 34 && projId != 150 && projId != 55 && projId != 57 && projId != 208 && projId != 178 && projId != 232 && projId != 233 && projId != 203 && projId != 204)
 		{
-			return projId == 204;
+			return projId == 218;
 		}
 		return true;
 	}

@@ -15,6 +15,7 @@ public class FireWave : Weapon
 		shootSounds = new List<string> { "fireWave", "fireWave", "fireWave", "fireWave" };
 		rateOfFire = 0.06f;
 		isStream = true;
+		switchCooldown = 0.25f;
 	}
 
 	public override void getProjectile(Point pos, int xDir, Player player, float chargeLevel, ushort netProjId)

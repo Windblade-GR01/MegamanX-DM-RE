@@ -4,7 +4,7 @@ public class VelGIceWeapon : Weapon
 {
 	public VelGIceWeapon()
 	{
-		index = 177;
+		index = 179;
 		killFeedIndex = 101;
 	}
 }

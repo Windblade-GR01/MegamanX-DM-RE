@@ -58,7 +58,7 @@ public class VileCannon : Weapon
 		}
 	}
 
-	public override void vileShoot(Character character)
+	public override void vileShoot(WeaponIds weaponInput, Character character)
 	{
 		bool isLongshotGizmo = type == 2;
 		Player player = character.player;
@@ -87,7 +87,7 @@ public class VileCannon : Weapon
 		{
 			character.isShootingLongshotGizmo = true;
 		}
-		if ((isLongshotGizmo && !(character.charState is CannonAttack)) || character.charState is Idle || character.charState is Run || character.charState is Dash)
+		if ((isLongshotGizmo && !(character.charState is CannonAttack)) || character.charState is Idle || character.charState is Run || character.charState is Dash || character.charState is VileMK2GrabState)
 		{
 			character.setVileShootTime(this);
 			character.changeState(new CannonAttack(isLongshotGizmo, character.grounded), forceChange: true);
@@ -109,14 +109,14 @@ public class VileCannon : Weapon
 			}
 			if (character.charState is Jump || character.charState is Fall || character.charState is WallKick || character.charState is VileHover || character.charState is AirDash)
 			{
-				if (character.charState is AirDash)
-				{
-					character.changeState(new Fall(), forceChange: true);
-				}
-				character.changeSpriteFromName("cannon_air", resetFrame: true);
+				character.setVileShootTime(this);
+				character.changeState(new CannonAttack(isGizmo: false, grounded: false), forceChange: true);
 			}
-			character.setVileShootTime(this);
-			CannonAttack.shootLogic(character);
+			else
+			{
+				character.setVileShootTime(this);
+				CannonAttack.shootLogic(character);
+			}
 		}
 		if (isLongshotGizmo)
 		{

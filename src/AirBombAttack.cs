@@ -4,15 +4,42 @@ public class AirBombAttack : CharState
 {
 	private int bombNum;
 
-	public AirBombAttack(string transitionSprite = "")
+	private bool isNapalm;
+
+	public AirBombAttack(bool isNapalm, string transitionSprite = "")
 		: base("air_bomb_attack", "", "", transitionSprite)
 	{
+		this.isNapalm = isNapalm;
 	}
 
 	public override void update()
 	{
 		base.update();
-		if (base.player.vileBallWeapon.type == 0)
+		if (isNapalm)
+		{
+			Point? poi = character.getFirstPOI();
+			if (!once && poi.HasValue)
+			{
+				once = true;
+				if (base.player.vileNapalmWeapon.type == 0)
+				{
+					new NapalmGrenadeProj(base.player.vileNapalmWeapon, poi.Value, character.xDir, character.player, character.player.getNextActorNetId(), rpc: true).vel = new Point(character.xDir * 100, 0f);
+				}
+				if (base.player.vileNapalmWeapon.type == 1)
+				{
+					new MK2NapalmGrenadeProj(base.player.vileNapalmWeapon, poi.Value, character.xDir, character.player, character.player.getNextActorNetId(), null, rpc: true).vel = new Point(character.xDir * 100, 0f);
+				}
+				if (base.player.vileNapalmWeapon.type == 2)
+				{
+					new SplashHitGrenadeProj(base.player.vileNapalmWeapon, poi.Value, character.xDir, character.player, character.player.getNextActorNetId(), rpc: true).vel = new Point(character.xDir * 100, 0f);
+				}
+			}
+			if (stateTime > 0.25f)
+			{
+				character.changeToIdleOrFall();
+			}
+		}
+		else if (base.player.vileBallWeapon.type == 0)
 		{
 			if (bombNum > 0 && base.player.input.isPressed("special1", base.player))
 			{

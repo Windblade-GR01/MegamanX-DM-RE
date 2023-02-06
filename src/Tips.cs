@@ -11,9 +11,7 @@ public class Tips
 		new string[2] { "A camouflaged enemy with Chameleon Sting", "can be hit with Boomerang Cutter." },
 		new string[1] { "Storm Tornado is effective at keeping Zero away." },
 		new string[2] { "When camoflauged with Chameleon Sting, you are invincible", "and can walk on Spikes and Lava." },
-		new string[2] { "Hit an enemy with all 3 pieces of Chameleon Sting", "for heavy damage!" },
 		new string[2] { "The rolling shield does not protect you", "from melee attacks." },
-		new string[2] { "The Fire Wave will use ammo as it charges.", "Charge up with a different weapon first." },
 		new string[2] { "You earn scrap on each kill.", "As X, use scrap to upgrade your armor in the in-game menu." },
 		new string[1] { "A fully upgraded X is a force to be reckoned with." },
 		new string[1] { "Use the boomerang cutter to retrieve out-of-reach pickups." },
@@ -65,11 +63,11 @@ public class Tips
 
 	public static List<string[]> zeroTipsPool = new List<string[]>
 	{
-		new string[2] { "As Zero, activate the Black Armor with 10 scrap", "by charging up the Beam Saber." },
+		new string[2] { "As Saber or K-Knuckle Zero, activate your Hyper Mode", "by charging up the Beam Saber." },
 		new string[2] { "The Zero Buster can be fired by holding and", "releasing SHOOT for 1 scrap." },
 		new string[1] { "The Zero Buster is a great approach option." },
 		new string[2] { "As Zero, you can reflect projectiles", "with swings from your Z-Saber!" },
-		new string[2] { "As Zero, you can reflect projectiles", "and sword attacks with your guard." },
+		new string[2] { "As Zero, you can deflect projectiles", "and sword attacks with your guard." },
 		new string[2] { "If your sword hits another Zero's sword,", "they will clang and cancel each other out." },
 		new string[2] { "Ambush enemies as Zero to avoid getting focused", "down from range." },
 		new string[2] { "As Zero, the Hyouretsuzan (down+spc btn in air)", "will freeze enemies it hits!" },
@@ -82,9 +80,7 @@ public class Tips
 		new string[1] { "Zero works best on small and closed maps." },
 		new string[2] { "As Zero, the Raijingeki (spc btn on ground)", "deals more damage to foes that are closer to you." },
 		new string[2] { "Zero's Hyouretsuzan (down+spc btn in air)", "does not freeze for as long as Shotgun Ice." },
-		new string[2] { "Zero's Rakuhouha (down+spc btn on ground) makes you", "invincible while it's being used." },
-		new string[3] { "As Zero, for 10 scrap you can don the Black armor!", "To do so, charge and release attack button.", "This hyper mode only lasts 12 seconds." },
-		new string[3] { "As Zero, when donning the Black armor you move", "faster, deal more damage, flinch on each hit", "and cannot be flinched yourself!" }
+		new string[2] { "Zero's Rakuhouha (down+spc btn on ground) makes you", "invincible while it's being used." }
 	};
 
 	public static List<string[]> vileTipsPool = new List<string[]>
@@ -105,8 +101,6 @@ public class Tips
 		new string[2] { "When transformed as Axl, switch to the rightmost", "weapon slot and fire it to undisguise." },
 		new string[2] { "As Axl, the Blast Launcher damages yourself.", "Be careful!" },
 		new string[2] { "As Axl, the Blast Launcher deals knockback to", "both yourself and enemies." },
-		new string[2] { "As Zero, you can reflect Axl's bullets he shoots", "as long as you are facing him." },
-		new string[2] { "As Axl, be wary of Zero's Guard ability, as it", "will reflect your bullets aimed at him." },
 		new string[2] { "As Axl, press and hold JUMP button in the air", "to hover. Let go to stop hovering." },
 		new string[2] { "As Axl, when copying an enemy team member,", "you will look like their ally in their screen!" },
 		new string[3] { "With the Axl Bullets equipped, press SPECIAL btn", "to shoot Copy Shots and gain enemy transformations", "in your inventory on successful kills." },
@@ -156,7 +150,7 @@ public class Tips
 	{
 		new string[1] { "When frozen, mash buttons to break out faster!" },
 		new string[2] { "Homing torpedos, both uncharged and charged", "can be destroyed by hitting them with most weapons." },
-		new string[2] { "You can double-jump as Zero. Use this to reach spots", "inaccessible to Mega Man." },
+		new string[2] { "You can double-jump as Zero. Use this to reach spots", "inaccessible to Mega Man X." },
 		new string[1] { "Use the mid-air dash to avoid Storm Tornado salvos." },
 		new string[2] { "A Rolling Shield protective barrier can be overwhelmed", "with mass fire. Every hit will deplete its health." },
 		new string[2] { "Press 1-9 to switch weapons more quickly.", "If you have these keys bound already, it won't work." },

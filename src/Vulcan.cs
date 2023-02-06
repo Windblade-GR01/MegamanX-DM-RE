@@ -57,7 +57,7 @@ public class Vulcan : Weapon
 		}
 	}
 
-	public override void vileShoot(Character character)
+	public override void vileShoot(WeaponIds weaponInput, Character character)
 	{
 		if ((type == 1 && shootTime > 0f) || string.IsNullOrEmpty(character.charState.shootSprite))
 		{

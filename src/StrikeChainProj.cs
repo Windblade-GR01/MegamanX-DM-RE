@@ -33,6 +33,8 @@ public class StrikeChainProj : Projectile
 
 	public Point chainVel;
 
+	public Actor anchorActor;
+
 	public bool isCharged => type == 1;
 
 	public StrikeChainProj(Weapon weapon, Point pos, int xDir, int type, int upOrDown, Player player, ushort netProjId, bool rpc = false)
@@ -143,6 +145,11 @@ public class StrikeChainProj : Projectile
 				distRetracted += MathF.Abs(speed * Global.spf);
 			}
 			return;
+		}
+		if (anchorActor != null && !anchorActor.destroyed)
+		{
+			incPos(anchorActor.deltaPos);
+			player.character.incPos(anchorActor.deltaPos);
 		}
 		if (hookedActor is Character hookedChar && !hookedChar.ownedByLocalPlayer && !hookedChar.isStrikeChainHookedBS.getValue())
 		{
@@ -263,7 +270,8 @@ public class StrikeChainProj : Projectile
 		}
 		Wall wall = other.gameObject as Wall;
 		Actor actor = other.gameObject as Actor;
-		if (wall != null && wall.collider.isClimbable && !wall.topWall)
+		bool latchToActor = false;
+		if ((wall != null && wall.collider.isClimbable && !wall.topWall) || latchToActor)
 		{
 			reverseDir();
 			state = 2;
@@ -286,6 +294,7 @@ public class StrikeChainProj : Projectile
 			}
 			distMoved = pos.distanceTo(player.character.getShootPos());
 			player.character.changeState(new StrikeChainPullToWall(this, player.character.charState.shootSprite, toWallVel.y < 0f), forceChange: true);
+			anchorActor = actor;
 		}
 		else
 		{

@@ -78,4 +78,10 @@ public class XUPParryStartState : CharState
 	{
 		return character.frameIndex == 0;
 	}
+
+	public override void onExit(CharState newState)
+	{
+		base.onExit(newState);
+		character.parryCooldown = character.maxParryCooldown;
+	}
 }

@@ -6,6 +6,7 @@ public class VileLaser : Weapon
 
 	public VileLaser(VileLaserType vileLaserType)
 	{
+		index = 119;
 		type = (int)vileLaserType;
 		switch (vileLaserType)
 		{
@@ -15,7 +16,7 @@ public class VileLaser : Weapon
 			killFeedIndex = 126;
 			break;
 		case VileLaserType.RisingSpecter:
-			index = 120;
+			index = 122;
 			displayName = "Rising Specter";
 			vileAmmoUsage = 8f;
 			description = new string[2] { "It cannot be aimed,", "but its wide shape covers a large area." };
@@ -23,7 +24,7 @@ public class VileLaser : Weapon
 			vileWeight = 3;
 			break;
 		case VileLaserType.NecroBurst:
-			index = 119;
+			index = 121;
 			displayName = "Necro Burst";
 			vileAmmoUsage = 5f;
 			description = new string[2] { "Use up all your energy at once to", "unleash a powerful energy burst." };
@@ -31,7 +32,7 @@ public class VileLaser : Weapon
 			vileWeight = 3;
 			break;
 		case VileLaserType.StraightNightmare:
-			index = 122;
+			index = 124;
 			displayName = "Straight Nightmare";
 			vileAmmoUsage = 8f;
 			description = new string[2] { "Though slow, this laser can burn", "through multiple enemies in a row." };
@@ -50,7 +51,7 @@ public class VileLaser : Weapon
 		return 24f;
 	}
 
-	public override void vileShoot(Character character)
+	public override void vileShoot(WeaponIds weaponInput, Character character)
 	{
 		if (type == 1 && character.charState is InRideArmor inRideArmor)
 		{

@@ -10,10 +10,6 @@ public class CopyShotProj : Projectile
 		yScale = 0.75f;
 		reflectable = true;
 		maxTime = 0.5f;
-		if (player != null && player.character?.isWhiteAxl() == true)
-		{
-			damager.flinch = 1;
-		}
 		if (chargeLevel == 2)
 		{
 			damager.damage = 3f;

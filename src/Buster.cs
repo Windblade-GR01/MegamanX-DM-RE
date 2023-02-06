@@ -11,10 +11,11 @@ public class Buster : Weapon
 	public void setUnpoBuster()
 	{
 		isUnpoBuster = true;
-		rateOfFire = 1f;
+		rateOfFire = 0.15f;
 		weaponBarBaseIndex = 70;
 		weaponBarIndex = 59;
 		weaponSlotIndex = 121;
+		killFeedIndex = 180;
 	}
 
 	public static bool isNormalBuster(Weapon weapon)
@@ -92,7 +93,7 @@ public class Buster : Weapon
 		{
 			new BusterUnpoProj(this, pos, xDir, player, netProjId);
 			new Anim(pos, "buster_unpo_muzzle", xDir, null, destroyOnEnd: true);
-			shootSound = "buster3";
+			shootSound = "buster2";
 		}
 		else if (player.character.stockedCharge)
 		{

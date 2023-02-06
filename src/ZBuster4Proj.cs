@@ -17,7 +17,8 @@ public class ZBuster4Proj : Projectile
 		else
 		{
 			projId = 125;
-			damager.damage = 4f;
+			damager.damage = 3f;
+			damager.flinch = 13;
 		}
 		ZBuster2Proj.hyorogaCode(this, player);
 		if (rpc)

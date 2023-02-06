@@ -2,8 +2,9 @@ namespace MMXOnline;
 
 public enum VileFlamethrowerType
 {
-	None = -1,
+	NoneNapalm = -1,
 	WildHorseKick,
 	SeaDragonRage,
-	DragonsWrath
+	DragonsWrath,
+	NoneBall
 }

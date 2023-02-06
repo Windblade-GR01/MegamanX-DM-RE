@@ -44,5 +44,6 @@ public class KKnuckleParryMeleeState : CharState
 	public override void onExit(CharState newState)
 	{
 		base.onExit(newState);
+		character.parryCooldown = character.maxParryCooldown;
 	}
 }

@@ -20,7 +20,7 @@ public class InRideChaser : CharState
 		{
 			if (base.player.input.isHeld("weaponleft", base.player))
 			{
-				character.camOffsetX -= Global.spf * 100f;
+				character.camOffsetX -= Global.spf * 150f;
 				character.camOffsetX = MathF.Round(character.camOffsetX);
 				if (character.camOffsetX < -100f)
 				{
@@ -29,7 +29,7 @@ public class InRideChaser : CharState
 			}
 			else if (base.player.input.isHeld("weaponright", base.player))
 			{
-				character.camOffsetX += Global.spf * 100f;
+				character.camOffsetX += Global.spf * 150f;
 				character.camOffsetX = MathF.Round(character.camOffsetX);
 				if (character.camOffsetX > 100f)
 				{
