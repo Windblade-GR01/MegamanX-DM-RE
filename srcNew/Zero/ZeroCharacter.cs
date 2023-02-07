@@ -16,11 +16,16 @@ public partial class Character : Actor, IDamagable {
 		// ----------------------------------------------------------------------
 		// Normal commands.
 		if (attackPressed && charState.attackSprite != "") {
-			if (stockedXSaber >= 1 && xSaberCooldown == 0f) {
+			if (stockedCharge >= 1) {
+				doubleBusterDone = false;
+				changeState(new ZeroDoubleBuster(isSecond: true, isPinkCharge: false), forceChange: true);
+				return;
+			}
+			else if (stockedXSaber >= 1 && xSaberCooldown == 0f) {
 				xSaberCooldown = 1f;
 				turnToInput(player.input, player);
 				stockSaber(stockOrUnstock: false);
-				changeState(new ZSaberProjSwingState(grounded, true, true), forceChange: true);
+				changeState(new ZSaberProjSwingState(grounded, true), forceChange: true);
 				return;
 			}
 			if (player.hasKnuckle()) {
@@ -166,7 +171,7 @@ public partial class Character : Actor, IDamagable {
 			if (stockedXSaber >= 1 && xSaberCooldown == 0f) {
 				xSaberCooldown = 1f;
 				stockSaber(stockOrUnstock: false);
-				changeState(new ZSaberProjSwingState(grounded, true, true), forceChange: true);
+				changeState(new ZSaberProjSwingState(grounded, true), forceChange: true);
 				return;
 			}
 			changeState(new Fall(), forceChange: true);

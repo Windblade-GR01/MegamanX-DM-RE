@@ -60,9 +60,6 @@ public class AfterImageRenderer {
 
 		// Draw sprites
 		for (int i = afterImageList.Count() - 1; i >= 0 ; i -= imageGap) {
-			if (i == afterImageList.Count() - 1) {
-				continue;
-			}
 			Global.sprites[afterImageList[i].spriteName].draw(
 				afterImageList[i].frameNum,
 				afterImageList[i].x, afterImageList[i].y,

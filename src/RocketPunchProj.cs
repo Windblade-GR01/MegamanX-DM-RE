@@ -59,9 +59,10 @@ public class RocketPunchProj : Projectile
 		if (weapon.type == 1)
 		{
 			damager.damage = 2f;
-			damager.hitCooldown = 0.1f;
-			maxTime = 0.25f;
-			destroyOnHit = true;
+			//damager.hitCooldown = 0.1f;
+			maxTime = 0.5f;
+			maxReverseTime = 0.25f;
+			//destroyOnHit = true;
 			projId = 153;
 		}
 		else if (weapon.type == 2)
@@ -92,14 +93,6 @@ public class RocketPunchProj : Projectile
 		{
 			smokeTime = 0f;
 			new Anim(pos, "torpedo_smoke", xDir, null, destroyOnEnd: true).setzIndex(zIndex - 100);
-		}
-		if (rocketPunchWeapon.type == 1)
-		{
-			if (time > maxTime)
-			{
-				destroySelf();
-			}
-			return;
 		}
 		if (rocketPunchWeapon.type == 2 && target == null)
 		{

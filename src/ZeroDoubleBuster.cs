@@ -61,10 +61,7 @@ public class ZeroDoubleBuster : CharState
 			{
 				character.doubleBusterDone = true;
 			}
-			else
-			{
-				character.stockCharge(stockOrUnstock: false);
-			}
+			character.stockCharge(stockOrUnstock: false);
 			character.playSound("buster3", forcePlay: false, sendRpc: true);
 			new ZBuster4Proj(base.player.zeroBusterWeapon, character.getShootPos(), character.getShootXDir(), type, base.player, base.player.getNextActorNetId(), rpc: true);
 		}
@@ -81,13 +78,12 @@ public class ZeroDoubleBuster : CharState
 	public override void onEnter(CharState oldState)
 	{
 		base.onEnter(oldState);
-		if (!isPinkCharge)
+		if (!isSecond && !isPinkCharge)
 		{
 			character.stockSaber(stockOrUnstock: true);
 		}
-		else if (!isSecond)
-		{
-			character.stockCharge(!isSecond);
+		if (!isSecond) {
+			character.stockCharge(true);
 		}
 		if (character.grounded)
 		{

@@ -62,7 +62,7 @@ public class VileBall : Weapon
 
 	public override void vileShoot(Character character)
 	{
-		if (shootTime == 0f && character.tryUseVileAmmo(vileAmmoUsage)) {
+		if (shootTime > 0f || !character.tryUseVileAmmo(vileAmmoUsage)) {
 			return;
 		}
 		character.setVileShootTime(this);

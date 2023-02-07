@@ -2464,7 +2464,7 @@ public partial class Character : Actor, IDamagable
 				transformAnim = null;
 			}
 		}
-		if (stockedCharge > 0)
+		if (stockedCharge >= 1 && stockedXSaber <= 0)
 		{
 			addRenderEffect(RenderEffectType.StockedCharge, 0.05f, 0.1f);
 		}
@@ -9964,16 +9964,7 @@ public partial class Character : Actor, IDamagable
 				{
 					shootAssassinShot();
 				}
-				else if (chargeLevel == 1)
-				{
-					zeroShoot(1);
-				}
-				else if (chargeLevel == 2)
-				{
-					zeroShoot(2);
-				}
-				else if (chargeLevel >= 3)
-				{
+				else {
 					zeroShoot(chargeLevel);
 				}
 			}
@@ -10017,7 +10008,7 @@ public partial class Character : Actor, IDamagable
 				{
 					if (stockedXSaber >= 1)
 					{
-						if (!doubleBusterDone)
+						if (!doubleBusterDone || stockedCharge >= 1)
 						{
 							changeState(new ZeroDoubleBuster(isSecond: true, isPinkCharge: false), forceChange: true);
 						}
@@ -10044,7 +10035,7 @@ public partial class Character : Actor, IDamagable
 				}
 				else
 				{
-					changeState(new ZSaberProjSwingState(grounded, shootProj: false, true), forceChange: true);
+					changeState(new ZSaberProjSwingState(grounded, shootProj: false), forceChange: true);
 				}
 			}
 			if (player.input.isWeaponLeftOrRightHeld(player) && player.scrap >= 5 && !isBlackZero2() && !(charState is HyperZeroStart) && invulnTime == 0f && rideChaser == null && rideArmor == null)
@@ -10365,7 +10356,7 @@ public partial class Character : Actor, IDamagable
 		xSaberCooldown = 1f;
 		doubleBusterDone = false;
 		stockSaber(stockOrUnstock: false);
-		changeState(new ZSaberProjSwingState(grounded, shootProj: true, true), forceChange: true);
+		changeState(new ZSaberProjSwingState(grounded, shootProj: true), forceChange: true);
 	}
 
 	public Projectile getZeroProjFromHitbox(Collider collider, Point centerPoint)
@@ -10595,16 +10586,12 @@ public partial class Character : Actor, IDamagable
 					playSound("saber3", forcePlay: false, sendRpc: true);
 				}, 0.3f));
 			}
-		}
-		else
-		{
+		} else {
 			int type = (player.isZBusterZero() ? 1 : 0);
-			if (stockedCharge >= 1)
-			{
+			if (stockedCharge >= 1) {
 				changeState(new ZeroDoubleBuster(isSecond: true, isPinkCharge: true), forceChange: true);
 			}
-			else
-			{
+			else {
 				switch (chargeLevel)
 				{
 				case 0:

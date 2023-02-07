@@ -7,6 +7,8 @@ public class RocketPunchAttack : CharState
 	private RocketPunchProj proj;
 
 	private float specialPressTime;
+	
+	public float pushBackSpeed;
 
 	public RocketPunch weapon;
 
@@ -19,8 +21,19 @@ public class RocketPunchAttack : CharState
 	public override void update()
 	{
 		airChecks();
-		airMove();
+		//airMove();
 		sndOnLanding();
+
+		if (!character.grounded && pushBackSpeed > 0) {
+			character.useGravity = false;
+			character.move(new Point(-60 * character.xDir, -pushBackSpeed * 2f));
+			pushBackSpeed -= 7.5f;
+		} else {
+			if (!character.grounded) {
+				character.move(new Point(-30 * character.xDir, 0));
+			}
+			character.useGravity = true;
+		}
 
 		base.update();
 		Helpers.decrementTime(ref specialPressTime);
@@ -36,23 +49,7 @@ public class RocketPunchAttack : CharState
 		{
 			return;
 		}
-		if (weapon.type == 1)
-		{
-			if (base.player.input.isPressed("special1", base.player))
-			{
-				specialPressTime = 0.25f;
-			}
-			if (specialPressTime > 0f && (base.player.input.isHeld("left", base.player) || base.player.input.isHeld("right", base.player)))
-			{
-				character.frameIndex = 1;
-				character.frameTime = 0f;
-			}
-			else if (character.isAnimOver())
-			{
-			character.changeToIdleOrFall();
-			}
-		}
-		else if (proj.returned || proj.destroyed)
+		if (proj.returned || proj.destroyed)
 		{
 			character.changeToIdleOrFall();
 		}
@@ -76,8 +73,16 @@ public class RocketPunchAttack : CharState
 		shot = false;
 	}
 
-	public override void onEnter(CharState oldState)
-	{
+	public override void onEnter(CharState oldState) {
 		base.onEnter(oldState);
+		if (!character.grounded) {
+			character.stopMovingWeak();
+			pushBackSpeed = 100;
+		}
+	}
+
+	public override void onExit(CharState newState) {
+		base.onExit(newState);
+		character.useGravity = true;
 	}
 }

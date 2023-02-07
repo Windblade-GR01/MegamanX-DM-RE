@@ -30,7 +30,7 @@ public class RocketPunch : Weapon
 			vileWeight = 3;
 			break;
 		case RocketPunchType.SpoiledBrat:
-			rateOfFire = 0.2f;
+			rateOfFire = 0.75f;
 			displayName = "Spoiled Brat";
 			vileAmmoUsage = 8f;
 			projSprite = "rocket_punch_sb_proj";

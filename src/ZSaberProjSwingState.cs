@@ -6,13 +6,13 @@ public class ZSaberProjSwingState : CharState
 
 	private bool grounded;
 
-	public bool shootProj;
+	private bool shootProj;
 
-	public ZSaberProjSwingState(bool grounded, bool shootProj, bool isBuster)
-		: base(grounded ? (isBuster ? "projswing" : "attack3") : "projswing_air", "", "", "")
+	public ZSaberProjSwingState(bool grounded, bool shootProj)
+		: base(grounded ? "projswing" : "projswing_air", "", "", "")
 	{
 		this.grounded = grounded;
-		landSprite = (isBuster ? "projswing" : "attack3");
+		landSprite = "projswing";
 		this.shootProj = shootProj;
 		if (shootProj)
 		{
