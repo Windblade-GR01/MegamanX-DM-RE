@@ -3007,13 +3007,13 @@ public class GameMode
 		{
 			if (level.mainPlayer.lastDeathWasVileMK2)
 			{
-				Helpers.drawTextStd(TCat.HUD, respawnStr, Global.halfScreenW, halfScreenH - 20, Alignment.Center);
+				Helpers.drawTextStd(TCat.HUD, respawnStr, Global.halfScreenW, Global.halfScreenH - 20, Alignment.Center);
 				string reviveText = Helpers.controlText("[D]: Revive as Vile V (5 scrap)");
 				Helpers.drawTextStd(TCat.HUD, reviveText, Global.halfScreenW, Global.halfScreenH, Alignment.Center, outline: true, 24u);
 			}
 			else
 			{
-				Helpers.drawTextStd(TCat.HUD, respawnStr, Global.halfScreenW, halfScreenH - 20, Alignment.Center);
+				Helpers.drawTextStd(TCat.HUD, respawnStr, Global.halfScreenW, Global.halfScreenH - 20, Alignment.Center);
 				string reviveText2 = Helpers.controlText("[D]: Revive as MK-II (5 scrap)");
 				Helpers.drawTextStd(TCat.HUD, reviveText2, Global.halfScreenW, Global.halfScreenH, Alignment.Center, outline: true, 24u);
 				string reviveText4 = Helpers.controlText("[C]: Revive as MK-V (5 scrap)");

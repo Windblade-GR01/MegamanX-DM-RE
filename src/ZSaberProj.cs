@@ -11,7 +11,7 @@ public class ZSaberProj : Projectile
 		if (character != null && character.isBlackZero2())
 		{
 			damager.damage = 4f;
-			genericShader = player.character.zeroPaletteShader;
+			genericShader = player.zeroPaletteShader;
 		}
 		if (rpc)
 		{
