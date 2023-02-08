@@ -45,12 +45,13 @@ public class RocketPunchAttack : CharState
 		{
 			shoot();
 		}
-		if (proj == null)
-		{
+		if (stateTime >= 0.53) {
+			character.changeToIdleOrFall();
+		}
+		if (proj == null) {
 			return;
 		}
-		if (proj.returned || proj.destroyed)
-		{
+		if (proj.returned || proj.destroyed || weapon.type == (int)RocketPunchType.SpoiledBrat && proj.reversed) {
 			character.changeToIdleOrFall();
 		}
 	}
