@@ -20,6 +20,8 @@ public class GravityBeetle : Maverick
 		: base(player, pos, destPos, xDir, netId, ownedByLocalPlayer)
 	{
 		stateCooldowns.Add(typeof(GBeetleShoot), new MaverickStateCooldown(isGlobal: false, startOnEnter: false, 1f));
+		stateCooldowns.Add(typeof(GBeetleShoot1), new MaverickStateCooldown(isGlobal: false, startOnEnter: false, 0.75f));
+		stateCooldowns.Add(typeof(GBeetleShoot2), new MaverickStateCooldown(isGlobal: false, startOnEnter: false, 0.75f));
 		stateCooldowns.Add(typeof(GBeetleGravityWellState), new MaverickStateCooldown(isGlobal: false, startOnEnter: false, 1f));
 		stateCooldowns.Add(typeof(GBeetleDashState), new MaverickStateCooldown(isGlobal: false, startOnEnter: false, 1.5f));
 		weapon = getWeapon();
@@ -54,13 +56,17 @@ public class GravityBeetle : Maverick
 		{
 			if (base.input.isPressed("shoot", player))
 			{
-				changeState(new GBeetleShoot(isSecond: false));
+				if (base.input.isHeld("up", player)) {
+					changeState(new GBeetleShoot2());
+				} else {
+					changeState(new GBeetleShoot1());
+				}
 			}
 			else if (base.input.isPressed("special1", player) && well == null)
 			{
 				changeState(new GBeetleGravityWellState());
 			}
-			else if (base.input.isPressed("dash", player) && !isJumping)
+			else if (base.input.isPressed("dash", player))
 			{
 				changeState(new GBeetleDashState());
 			}
@@ -69,7 +75,7 @@ public class GravityBeetle : Maverick
 
 	public override float getRunSpeed()
 	{
-		return 80f;
+		return 90f;
 	}
 
 	public override string getMaverickPrefix()
@@ -112,7 +118,7 @@ public class GravityBeetle : Maverick
 
 	public override Projectile getProjFromHitbox(Collider hitbox, Point centerPoint)
 	{
-		if (sprite.name.Contains("gbeetle_dash"))
+		if (sprite.name.Contains("gbeetle_dash") && grounded)
 		{
 			return new GenericMeleeProj(weapon, centerPoint, ProjIds.GBeetleLift, player, 0f, 0, 0f, this);
 		}

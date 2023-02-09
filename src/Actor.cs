@@ -564,9 +564,9 @@ public class Actor : GameObject
 			.Replace("_mc", "")
 			.Replace("_rb", "")
 			.Replace("_ag", "")
-			.Replace("_mb", "")
-			.Replace("vilemk2_", "vile_")
-			.Replace("vilemk5_", "vile_");
+			.Replace("_mb", "");
+			//.Replace("vilemk2_", "vile_")
+			//.Replace("vilemk5_", "vile_");
 		SoundBufferWrapper matchingVoice = Helpers.getRandomMatchingVoice(Global.voiceBuffers, spriteName, charNum);
 		if (matchingVoice != null)
 		{
@@ -2243,6 +2243,7 @@ public class Actor : GameObject
 		Projectile proj = getProjFromHitbox(hitbox, centerPoint);
 		if (proj != null)
 		{
+			proj.hitboxActor = this;
 			proj.globalCollider = hitbox.clone();
 		}
 		return proj;

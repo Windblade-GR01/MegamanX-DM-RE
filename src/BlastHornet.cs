@@ -56,9 +56,12 @@ public class BlastHornet : Maverick
 			{
 				changeState(new BHornetShootState(isGrounded: true));
 			}
-			else if (base.input.isPressed("special1", player) && cursor == null)
+			else if (base.input.isPressed("special1", player))
 			{
-				changeState(new BHornetShootCursorState(isGrounded: true));
+				MaverickState specialState = getSpecialState();
+				if (specialState != null) {
+					changeState(specialState);
+				}
 			}
 		}
 		else
@@ -101,7 +104,7 @@ public class BlastHornet : Maverick
 			}
 			return null;
 		}
-		return new BHornetShootCursorState(isGrounded: false);
+		return new BHornetShootCursorState(grounded);
 	}
 
 	public override MaverickState getRandomAttackState()
@@ -152,7 +155,7 @@ public class BlastHornet : Maverick
 	{
 		if (sprite.name.EndsWith("_stinger_attack"))
 		{
-			return new GenericMeleeProj(weapon, centerPoint, ProjIds.BHornetSting, player, 5f, 26, 0.5f, this);
+			return new GenericMeleeProj(weapon, centerPoint, ProjIds.BHornetSting, player, 6f, 26, 0.5f, this);
 		}
 		return null;
 	}

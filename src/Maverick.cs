@@ -134,10 +134,6 @@ public class Maverick : Actor, IDamagable
 		{
 			return false;
 		}
-		if (state != null && state.inTransition() && this is GravityBeetle)
-		{
-			return false;
-		}
 		return true;
 	}
 
@@ -869,7 +865,6 @@ public class Maverick : Actor, IDamagable
 		if (assister != null && assister != player)
 		{
 			assister.addAssist();
-			assister.addKill();
 			assister.awardScrap();
 			awardXWeapon(killer);
 		}

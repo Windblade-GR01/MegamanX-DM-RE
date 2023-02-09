@@ -368,4 +368,23 @@ public struct Point
 		}
 		return bestPoint;
 	}
+
+	public static Point operator+ (Point l, Point r) {
+		return new Point(l.x + r.x, l.y + r.y);
+	}
+	public static Point operator- (Point l, Point r) {
+		return new Point(l.x - r.x, l.y - r.y);
+	}
+	public static Point operator* (Point l, Point r) {
+		return new Point(l.x * r.x, l.y * r.y);
+	}
+	public static Point operator/ (Point l, Point r) {
+		return new Point(l.x / r.x, l.y / r.y);
+	}
+	public static Point operator% (Point l, Point r) {
+		return new Point(l.x % r.x, l.y % r.y);
+	}
+	public static Point operator* (Point l, float r) {
+		return new Point(l.x * r, l.y * r);
+	}
 }

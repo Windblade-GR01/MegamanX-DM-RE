@@ -539,7 +539,6 @@ public class Hunter : Actor, IDamagable {
 		}
 		if (assister != null && assister != player) {
 			assister.addAssist();
-			assister.addKill();
 			assister.awardScrap();
 		}
 		Global.level.gameMode.addKillFeedEntry(

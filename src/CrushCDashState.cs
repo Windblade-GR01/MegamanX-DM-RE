@@ -24,7 +24,7 @@ public class CrushCDashState : MaverickState
 			return;
 		}
 		Helpers.decrementTime(ref dustTime);
-		if (dustTime == 0f)
+		if (maverick.grounded && dustTime <= 0f)
 		{
 			new Anim(maverick.pos.addxy(-maverick.xDir * 10, 0f), "dust", maverick.xDir, null, destroyOnEnd: true);
 			dustTime = 0.075f;
@@ -34,8 +34,7 @@ public class CrushCDashState : MaverickState
 			return;
 		}
 		Point move = new Point(150 * maverick.xDir, 0f);
-		if (Global.level.checkCollisionActor(maverick, move.x * Global.spf * 5f, 20f) == null)
-		{
+		if (maverick.grounded && Global.level.checkCollisionActor(maverick, move.x * Global.spf * 5f, 20f) == null) {
 			tryChangeToIdleOrFall();
 			return;
 		}

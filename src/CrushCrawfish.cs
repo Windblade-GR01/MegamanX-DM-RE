@@ -52,7 +52,7 @@ public class CrushCrawfish : Maverick
 			{
 				changeState(getShootState(isAI: false));
 			}
-			else if (base.input.isPressed("dash", player) && !isJumping)
+			else if (base.input.isPressed("dash", player))
 			{
 				changeState(new CrushCDashState());
 			}
@@ -95,7 +95,7 @@ public class CrushCrawfish : Maverick
 
 	public override Projectile getProjFromHitbox(Collider hitbox, Point centerPoint)
 	{
-		if (sprite.name.EndsWith("_dash"))
+		if (sprite.name.EndsWith("_dash") && grounded)
 		{
 			return new GenericMeleeProj(weapon, centerPoint, ProjIds.CrushCGrab, player, 0f, 0, 0f, this);
 		}

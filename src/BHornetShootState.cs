@@ -15,6 +15,9 @@ public class BHornetShootState : MaverickState
 		if (!wasFlying) {
 			airMove();
 		}
+		if (maverick.grounded && maverick.sprite.name.EndsWith("fly_attack")) {
+			maverick.changeSpriteFromName("attack", false);
+		}
 		_ = maverick;
 		Point? shootPos = maverick.getFirstPOI("s");
 		if (!shotOnce && shootPos.HasValue)

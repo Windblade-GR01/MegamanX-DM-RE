@@ -28,19 +28,19 @@ public class GBeetleDashState : MaverickState
 			return;
 		}
 		Helpers.decrementTime(ref soundTime);
-		if (soundTime == 0f)
+		if (maverick.grounded && soundTime == 0f)
 		{
 			maverick.playSound("gbeetleDash", forcePlay: false, sendRpc: true);
 			soundTime = 0.085f;
 		}
 		Helpers.decrementTime(ref dustTime);
-		if (dustTime == 0f)
+		if (maverick.grounded && dustTime == 0f)
 		{
 			new Anim(maverick.getFirstPOIOrDefault(), "dust", maverick.xDir, base.player.getNextActorNetId(), destroyOnEnd: true, sendRpc: true);
 			dustTime = 0.05f;
 		}
 		Helpers.decrementTime(ref partTime);
-		if (partTime == 0f)
+		if (maverick.grounded && partTime == 0f)
 		{
 			Point vel = new Point(0f, -250f);
 			float ttl = 0.6f;
@@ -53,7 +53,7 @@ public class GBeetleDashState : MaverickState
 			partTime = 0.1f;
 		}
 		Point move = new Point(250 * maverick.xDir, 0f);
-		if (Global.level.checkCollisionActor(maverick, move.x * Global.spf * 5f, 20f) == null)
+		if (maverick.grounded && Global.level.checkCollisionActor(maverick, move.x * Global.spf * 5f, 20f) == null)
 		{
 			tryChangeToIdle();
 			return;
@@ -83,7 +83,11 @@ public class GBeetleDashState : MaverickState
 				return;
 			}
 		}
-		maverick.changeState(new MIdle("dash_end"));
+		if (maverick.grounded) {
+			maverick.changeState(new MIdle("dash_end"));
+		} else {
+			maverick.changeToIdleOrFall();
+		}
 	}
 
 	public override bool trySetGrabVictim(Character grabbed)

@@ -1605,6 +1605,10 @@ public class GameMode
 				int hudWeaponBaseIndex = 50;
 				int hudWeaponFullIndex = 39;
 				int floorOrCeil = MathF.Ceiling(player.sigmaMaxAmmo * ammoDisplayMultiplier);
+				if (player.isSigma1()) {
+					floorOrCeil = MathF.Floor(player.sigmaMaxAmmo * ammoDisplayMultiplier);
+					ammoDisplayMultiplier = 1;
+				}
 				if (player.isSigma2())
 				{
 					hudWeaponBaseIndex = 51;

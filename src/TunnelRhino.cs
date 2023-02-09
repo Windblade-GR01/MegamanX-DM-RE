@@ -51,7 +51,7 @@ public class TunnelRhino : Maverick
 			{
 				changeState(new TunnelRShoot2State());
 			}
-			else if (base.input.isPressed("dash", player) && !isJumping)
+			else if (base.input.isPressed("dash", player))
 			{
 				changeState(new TunnelRDashState());
 			}
@@ -103,7 +103,7 @@ public class TunnelRhino : Maverick
 
 	public override Projectile getProjFromHitbox(Collider hitbox, Point centerPoint)
 	{
-		if (sprite.name.EndsWith("_dash"))
+		if (sprite.name.EndsWith("_dash") && grounded)
 		{
 			return new GenericMeleeProj(weapon, centerPoint, ProjIds.TunnelRDash, player, 4f, 26, 0.5f, this);
 		}

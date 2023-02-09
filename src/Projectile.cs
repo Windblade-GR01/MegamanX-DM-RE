@@ -96,6 +96,8 @@ public class Projectile : Actor
 	public Player owner => damager.owner;
 
 	public float halfShieldBounceMaxTime => shieldBounceMaxTime / 2f;
+	
+	public Actor hitboxActor = null;
 
 	public Projectile(Weapon weapon, Point pos, int xDir, float speed, float damage, Player player, string sprite, int flinch, float hitCooldown, ushort? netId, bool ownedByLocalPlayer)
 		: base(sprite, pos, netId, ownedByLocalPlayer, dontAddToLevel: false)

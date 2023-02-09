@@ -5,6 +5,8 @@ public class CrushCArmProj : Projectile
 	public int state;
 
 	private Point moveDir;
+	
+	private Point moveOffset;
 
 	private float moveDistance2;
 
@@ -18,7 +20,8 @@ public class CrushCArmProj : Projectile
 		projId = 361;
 		this.moveDir = moveDir.normalize();
 		this.cc = cc;
-		speed = 200f;
+		speed = 3.4f;
+		moveOffset = pos - cc.pos;
 		setIndestructableProperties();
 		if (sendRpc)
 		{
@@ -48,8 +51,13 @@ public class CrushCArmProj : Projectile
 		}
 		if (state == 0)
 		{
-			move(moveDir.times(speed));
-			moveDistance2 += speed * Global.spf;
+			moveOffset += moveDir * speed;
+			if (cc != null) {
+				pos = moveOffset + cc.pos;
+			} else {
+				move(moveDir.times(speed * 60f));
+			}
+			moveDistance2 += speed * 60f * Global.spf;
 			if (moveDistance2 > maxDistance2 || (cc.input.isPressed("shoot", cc.player) && time > 0.25f))
 			{
 				state = 1;
@@ -57,8 +65,13 @@ public class CrushCArmProj : Projectile
 		}
 		else if (state == 1)
 		{
-			move(moveDir.times(0f - speed));
-			moveDistance2 += speed * Global.spf;
+			moveOffset += moveDir * -speed;
+			if (cc != null) {
+				pos = moveOffset.add(cc.pos);
+			} else {
+				move(moveDir.times(-speed * 60f));
+			}
+			moveDistance2 += speed * 60f * Global.spf;
 			if (moveDistance2 > maxDistance2 * 2f || pos.distanceTo(cc.getFirstPOIOrDefault()) < 10f)
 			{
 				state = 2;

@@ -18,7 +18,9 @@ public class GBeetleGravityWellState : MaverickState
 		base.update();
 		airMove();
 		if (maverick.grounded && player.input.isPressed("jump", base.player)) {
-			maverick.vel.y = -maverick.getJumpPower() * getJumpModifier() * maverick.getYMod();
+			maverick.grounded = false;
+			canLandCustom = true;
+			maverick.vel.y = -maverick.getJumpPower() * maverick.getYMod();
 		}
 		if (state == 0)
 		{
@@ -73,5 +75,17 @@ public class GBeetleGravityWellState : MaverickState
 				maverick.changeToIdleOrFall();
 			}
 		}
+	}
+
+	public override void onEnter(MaverickState oldState) {
+		base.onEnter(oldState);
+		if (!maverick.grounded) {
+			canLandCustom = true;
+		}
+	}
+
+	public override void onExit(MaverickState newState) {
+		canLandCustom = false;
+		base.onExit(newState);
 	}
 }

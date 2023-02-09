@@ -253,7 +253,9 @@ public class Player
 
 	public int deaths;
 
-	public decimal halfKills = 0;
+	public int rideKills = 0;
+	
+	public int assistKills = 0;
 
 	public ushort curMaxNetId;
 
@@ -1009,12 +1011,17 @@ public class Player
 		return overrideLoadoutWeight.Value;
 	}
 
+	/*
 	public int getVileWeightActive()
 	{
 		return 0; // TODO: implement this.
 	}
+	*/
 
 	public static int getMaxWeight(int core, int body) {
+		if (core < 0 || core > 2) {
+			return 2;
+		}
 		int maxWeight = 20;
 		if (core == 1) {
 			maxWeight -= 2;
@@ -3495,6 +3502,13 @@ public class Player
 	public void addAssist()
 	{
 		assists++;
+		if (Global.level.gameMode is FFADeathMatch) {
+			assistKills++;
+			if (assistKills >= 2) {
+				assistKills = 0;
+				addKill();
+			}
+		}
 	}
 
 	public void addDeath(bool isSuicide)

@@ -1011,11 +1011,10 @@ public class RideArmor : Actor, IDamagable
 		Player assister, int? weaponIndex
 	) {
 		if (killer != null && killer != victim) {
-			killer.addAssist();
-			killer.halfKills += 0.34m;
-			if (killer.halfKills >= 1) {
+			killer.rideKills += 1;
+			if (killer.rideKills >= 3) {
 				killer.addKill();
-				killer.halfKills -= 0.34m*3m;
+				killer.rideKills = 0;
 				if (Global.level.gameMode is TeamDeathMatch && Global.isHost) {
 					if (killer.alliance == 1) {
 						Global.level.gameMode.bluePoints++;
@@ -1029,11 +1028,10 @@ public class RideArmor : Actor, IDamagable
 			killer.awardScrap();
 		}
 		if (assister != null && assister != victim) {
-			assister.addAssist();
-			assister.halfKills += 0.34m;
-			if (assister.halfKills >= 1) {
-				assister.addKill();
-				assister.halfKills -= 0.34m*3m;
+			assister.rideKills += 1;
+			if (assister.rideKills >= 3) {
+				assister.addAssist();
+				assister.rideKills = 0;
 			}
 			assister.awardScrap();
 		}

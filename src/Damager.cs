@@ -924,27 +924,36 @@ public class Damager
 	}
 
 	private static bool hitFromBehind(Actor actor, Actor proj, Player projOwner) {
-		if (proj != null && proj is Projectile && proj.deltaPos.x != 0f) {
+		if (proj == null) {
+			return false;
+		}
+		if (proj is Projectile && proj.deltaPos.x != 0f) {
 			if (actor.xDir == -1 && proj.deltaPos.x < 0f
 				|| actor.xDir == 1 && proj.deltaPos.x > 0f
 			) {
 				return true;
 			}
-			return false;
 		}
 		// Calculate based on other values if speed is 0.
 		Point? damagePos = null;
 
-		if (proj is GenericMeleeProj gmp) {
+		if (proj is GenericMeleeProj gmp && gmp.owningActor != null) {
 			damagePos = gmp.owningActor.pos;
 		}
-		if (projOwner.character != null) {
+		else if (proj is Projectile prj && prj.hitboxActor != null && !prj.hitboxActor.destroyed) {
+			damagePos = prj.hitboxActor.pos;
+		}
+		else if (proj is GenericMeleeProj && projOwner.character != null) {
 			damagePos = projOwner.character.pos;
+		}
+		else if (proj is not GenericMeleeProj) {
+			damagePos = proj.pos;
 		}
 		if (damagePos == null) {
 			return false;
 		}
-		if (actor.pos.x < damagePos.Value.x && actor.xDir == -1 ||
+		if (actor.pos.x == damagePos.Value.x ||
+			actor.pos.x < damagePos.Value.x && actor.xDir == -1 ||
 			actor.pos.x > damagePos.Value.x && actor.xDir == 1
 		) {
 			return true;
@@ -954,32 +963,41 @@ public class Damager
 
 	private static bool isArmoredAGuardBlocking(Maverick aa, Actor proj, Player projOwner)
 	{
-		if (proj != null && proj is Projectile && proj.deltaPos.x != 0f)
-		{
-			if (aa.xDir == 1 && proj.deltaPos.x < 0f)
-			{
+		if (proj == null) {
+			return false;
+		}
+		if (proj is Projectile && proj.deltaPos.x != 0f) {
+			if (aa.xDir == -1 && proj.deltaPos.x > 0f
+				|| aa.xDir == 1 && proj.deltaPos.x < 0f
+			) {
 				return true;
 			}
-			if (aa.xDir == -1 && proj.deltaPos.x > 0f)
-			{
-				return true;
-			}
+		}
+		// Calculate based on other values if speed is 0.
+		Point? damagePos = null;
+
+		if (proj is GenericMeleeProj gmp && gmp.owningActor != null) {
+			damagePos = gmp.owningActor.pos;
+		}
+		else if (proj is Projectile prj && prj.hitboxActor != null && !prj.hitboxActor.destroyed) {
+			damagePos = prj.hitboxActor.pos;
+		}
+		else if (proj is GenericMeleeProj && projOwner.character != null) {
+			damagePos = projOwner.character.pos;
+		}
+		else if (proj is not GenericMeleeProj) {
+			damagePos = proj.pos;
+		}
+		if (damagePos == null) {
 			return false;
 		}
-		if (projOwner?.character == null)
-		{
-			return false;
+		if (aa.pos.x == damagePos.Value.x ||
+			aa.pos.x > damagePos.Value.x && aa.xDir == -1 ||
+			aa.pos.x < damagePos.Value.x && aa.xDir == 1
+		) {
+			return true;
 		}
-		Point damagePos = projOwner.character.pos;
-		if (!(aa.pos.x < damagePos.x) || aa.xDir != 1)
-		{
-			if (aa.pos.x > damagePos.x)
-			{
-				return aa.xDir == -1;
-			}
-			return false;
-		}
-		return true;
+		return false;
 	}
 
 	private static bool isVictimImmuneToQuake(Actor victim)

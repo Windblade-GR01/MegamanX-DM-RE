@@ -1452,6 +1452,7 @@ public partial class Character : Actor, IDamagable
 		{
 			return true;
 		}
+		/*
 		if (isVileMK5 && player.weapon is MechMenuWeapon && vileStartRideArmor != null)
 		{
 			return true;
@@ -1460,6 +1461,7 @@ public partial class Character : Actor, IDamagable
 		{
 			return true;
 		}
+		*/
 		return false;
 	}
 
@@ -2564,6 +2566,7 @@ public partial class Character : Actor, IDamagable
 			}
 			return;
 		}
+		/*
 		if (player.isVile && !player.isAI
 			&& !player.isDisguisedAxl
 			&& player.getVileWeightActive() > Player.getMaxWeight(
@@ -2575,6 +2578,7 @@ public partial class Character : Actor, IDamagable
 			applyDamage(null, null, 2000f, null);
 			return;
 		}
+		*/
 		updateParasite();
 		updateBarrier();
 		if (beeSwarm != null)
@@ -4755,7 +4759,6 @@ public partial class Character : Actor, IDamagable
 		if (assister != null && assister != player)
 		{
 			assister.addAssist();
-			assister.addKill();
 			assister.awardScrap();
 		}
 		player.addDeath(isSuicide: false);
@@ -8942,7 +8945,9 @@ public partial class Character : Actor, IDamagable
 				int novaStrikeSlot = player.weapons.FindIndex((Weapon w) => w is NovaStrike);
 				player.changeWeaponSlot(novaStrikeSlot);
 				if (player.weapon.shootTime <= 0f) {
-					shoot(doCharge: false, isRelease: false);
+					player.weapon.shootTime = player.weapon.rateOfFire;
+					player.weapon.getProjectile(pos, xDir, player, 0, 0);
+					player.weapon.addAmmo(0f - player.weapon.getAmmoUsage(1), player);
 				}
 				player.weaponSlot = oldSlot;
 				player.changeWeaponSlot(oldSlot);
