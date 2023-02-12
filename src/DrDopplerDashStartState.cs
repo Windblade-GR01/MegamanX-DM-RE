@@ -7,6 +7,7 @@ public class DrDopplerDashStartState : MaverickState
 	{
 		stopMovingOnEnter = true;
 		useGravity = false;
+		superArmor = true;
 	}
 
 	public override void update()

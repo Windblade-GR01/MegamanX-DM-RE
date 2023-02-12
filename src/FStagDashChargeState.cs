@@ -7,6 +7,7 @@ public class FStagDashChargeState : MaverickState
 	public FStagDashChargeState()
 		: base("angry", "")
 	{
+		superArmor = true;
 	}
 
 	public override void update()

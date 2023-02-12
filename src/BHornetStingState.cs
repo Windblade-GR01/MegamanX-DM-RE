@@ -12,6 +12,7 @@ public class BHornetStingState : MaverickState
 		: base("fly_stinger_attack", "fly_stinger_start")
 	{
 		useGravity = false;
+		superArmor = true;
 	}
 
 	public override void update()

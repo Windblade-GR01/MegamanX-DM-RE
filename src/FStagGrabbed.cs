@@ -26,7 +26,7 @@ public class FStagGrabbed : GenericGrabbedState
 		}
 		else if (grabberSpriteName.EndsWith("_updash") || grabberSpriteName.EndsWith("_downdash"))
 		{
-			grabTime -= base.player.mashValue();
+			grabTime -= Global.spf; //base.player.mashValue();
 			if (grabTime <= 0f)
 			{
 				character.changeToIdleOrFall();

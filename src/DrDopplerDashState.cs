@@ -9,6 +9,7 @@ public class DrDopplerDashState : MaverickState
 	{
 		stopMovingOnEnter = true;
 		useGravity = false;
+		superArmor = true;
 	}
 
 	public override void update()
@@ -44,7 +45,7 @@ public class DrDopplerDashState : MaverickState
 			maverick.changeSpriteFromName("dash", resetFrame: false);
 		}
 		Point move = new Point(250 * maverick.xDir, 0f);
-		if (maverick.grounded && Global.level.checkCollisionActor(maverick, move.x * Global.spf * 5f, 20f) == null) {
+		if (maverick.grounded && player.isSummoner() && Global.level.checkCollisionActor(maverick, move.x * Global.spf * 5f, 20f) == null) {
 			maverick.changeToIdleOrFall();
 			return;
 		}

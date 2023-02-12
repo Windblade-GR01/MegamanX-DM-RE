@@ -7,6 +7,7 @@ public class BHornetShootState : MaverickState
 	public BHornetShootState(bool isGrounded)
 		: base(isGrounded ? "attack" : "fly_attack", "")
 	{
+		superArmor = false;
 	}
 
 	public override void update()
@@ -17,6 +18,9 @@ public class BHornetShootState : MaverickState
 		}
 		if (maverick.grounded && maverick.sprite.name.EndsWith("fly_attack")) {
 			maverick.changeSpriteFromName("attack", false);
+			if (maverick.sprite.frameIndex < 3) {
+				maverick.sprite.frameSpeed = 2;
+			}
 		}
 		_ = maverick;
 		Point? shootPos = maverick.getFirstPOI("s");
@@ -28,6 +32,10 @@ public class BHornetShootState : MaverickState
 			new BHornetBeeProj(maverick.weapon, shootPos.Value, maverick.xDir, new Point(maverick.xDir, 1f).normalize(), base.player, base.player.getNextActorNetId(), rpc: true);
 			new BHornetBeeProj(maverick.weapon, shootPos.Value, maverick.xDir, new Point(maverick.xDir, 1.5f).normalize(), base.player, base.player.getNextActorNetId(), rpc: true);
 			new BHornetBeeProj(maverick.weapon, shootPos.Value, maverick.xDir, new Point(maverick.xDir, 2f).normalize(), base.player, base.player.getNextActorNetId(), rpc: true);
+			maverick.sprite.frameTime = 0.08f;
+		}
+		if (maverick.sprite.frameIndex >= 3) {
+			maverick.sprite.frameSpeed = 1;
 		}
 		if (maverick.isAnimOver())
 		{
@@ -42,6 +50,7 @@ public class BHornetShootState : MaverickState
 		{
 			maverick.useGravity = false;
 		}
+		maverick.sprite.frameSpeed = 2;
 	}
 
 	public override void onExit(MaverickState newState)

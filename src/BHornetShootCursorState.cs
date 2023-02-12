@@ -7,6 +7,7 @@ public class BHornetShootCursorState : MaverickState
 	public BHornetShootCursorState(bool isGrounded)
 		: base(isGrounded ? "attack" : "fly_attack", "")
 	{
+		superArmor = true;
 	}
 
 	public override void update()

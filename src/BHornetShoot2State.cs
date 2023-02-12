@@ -12,6 +12,7 @@ public class BHornetShoot2State : MaverickState
 		: base("fly_wasp_spawn", "")
 	{
 		this.target = target;
+		superArmor = true;
 	}
 
 	public override void update()
