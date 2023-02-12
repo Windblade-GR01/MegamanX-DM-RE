@@ -9,6 +9,7 @@ public class WheelGSpinState : MaverickState
 	public WheelGSpinState()
 		: base("drill_start", "jump_start")
 	{
+		superArmor = true;
 	}
 
 	public override void update()

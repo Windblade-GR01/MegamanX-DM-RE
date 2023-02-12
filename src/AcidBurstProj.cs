@@ -10,7 +10,7 @@ public class AcidBurstProj : Projectile
 		projId = 48;
 		vel = new Point(xDir * 100, -200f);
 		fadeSound = "acidBurst";
-		checkUnderwater();
+		//checkUnderwater();
 		if (rpc)
 		{
 			rpcCreate(pos, player, netProjId, xDir);
@@ -20,10 +20,6 @@ public class AcidBurstProj : Projectile
 	public override void update()
 	{
 		base.update();
-		if (ownedByLocalPlayer)
-		{
-			checkUnderwater();
-		}
 	}
 
 	public void checkUnderwater()

@@ -48,6 +48,9 @@ public class HyperZeroStart : CharState
 				character.isNightmareZero = true;
 			}
 			character.playSound("ching");
+			if (character.ownedByLocalPlayer) {
+				character.useAllSubTanks();
+			}
 			//character.fillHealthToMax();
 		}
 		else

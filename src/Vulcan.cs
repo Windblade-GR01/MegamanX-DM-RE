@@ -45,7 +45,7 @@ public class Vulcan : Weapon
 			lockTime = 0.25f;
 			lingerTime = 0.15f;
 			displayName = "Distance Needler";
-			vileAmmoUsage = 6f;
+			vileAmmoUsage = 4f;
 			muzzleSprite = "vulcan_dn_muzzle";
 			projSprite = "vulcan_dn_proj";
 			killFeedIndex = 88;

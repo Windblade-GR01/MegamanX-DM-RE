@@ -1,10 +1,10 @@
 using System;
 using System.Globalization;
-using GoogleAnalyticsTracker.Core.Interface;
+//using GoogleAnalyticsTracker.Core.Interface;
 
 namespace MMXOnline;
 
-public class AnalyticsSession : IAnalyticsSession
+public class AnalyticsSession// : IAnalyticsSession
 {
 	public string GenerateCacheBuster()
 	{

@@ -65,7 +65,7 @@ public class SigmaBallShoot : CharState
 		{
 			shot = true;
 			Point poi = character.getFirstPOI() ?? character.getCenterPos();
-			base.player.sigmaAmmo -= character.sigma1BallAmmoUse;
+			base.player.sigmaAmmo -= Character.sigma1BallAmmoUse;
 			character.sigmaAmmoRechargeCooldown = character.sigma1AmmoMaxCooldown;
 			character.playSound("energyBall", forcePlay: false, sendRpc: true);
 			new SigmaBallProj(base.player.sigmaBallWeapon, poi, character.xDir, base.player, base.player.getNextActorNetId(), vel.normalize(), rpc: true);

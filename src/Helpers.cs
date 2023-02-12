@@ -514,7 +514,7 @@ public class Helpers
 		{
 			Logger.logException(ex4, isServer);
 			Logger.LogFatalException(ex4);
-			System.Threading.Thread.Sleep(3000);
+			System.Threading.Thread.Sleep(1000);
 			throw;
 		}
 	}
@@ -818,6 +818,7 @@ public class Helpers
 		text = text.Replace("[DASH]", Control.getKeyOrButtonName("dash", isController));
 		text = text.Replace("[WeaponL]", Control.getKeyOrButtonName("weaponleft", isController));
 		text = text.Replace("[WeaponR]", Control.getKeyOrButtonName("weaponright", isController));
+		text = text.Replace("[CMD]", Control.getKeyOrButtonName("special2", isController));
 		return text;
 	}
 

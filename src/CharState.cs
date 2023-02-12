@@ -150,6 +150,21 @@ public class CharState
 		}
 	}
 
+	public static bool isVileNormalState(CharState charState) {
+		if (charState is Idle ||
+			charState is Run ||
+			charState is Dash ||
+			charState is Jump ||
+			charState is Crouch ||
+			charState is Fall ||
+			charState is AirDash ||
+			charState is VileHover
+		) {
+			return true;
+		}
+		return false;
+	}
+
 	public virtual void onEnter(CharState oldState)
 	{
 		if (!string.IsNullOrEmpty(enterSound))
@@ -158,6 +173,12 @@ public class CharState
 		}
 		if ((oldState is VileHover || oldState is AirDash) && character.isVileMK5)
 		{
+			wasVileHovering = true;
+		}
+		if (oldState != null &&
+			oldState.wasVileHovering && 
+			!isVileNormalState(oldState)
+		) {
 			wasVileHovering = true;
 		}
 		if (!useGravity)

@@ -7,6 +7,7 @@ public class TunnelRDashState : MaverickState
 	public TunnelRDashState()
 		: base("dash", "dash_start")
 	{
+		superArmor = true;
 	}
 
 	public override void update()

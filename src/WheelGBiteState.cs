@@ -7,6 +7,7 @@ public class WheelGBiteState : MaverickState
 	public WheelGBiteState()
 		: base("eat_start", "")
 	{
+		superArmor = true;
 	}
 
 	public override void update()

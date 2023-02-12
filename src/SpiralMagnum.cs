@@ -27,9 +27,13 @@ public class SpiralMagnum : AxlWeapon
 
 	public override float getAmmoUsage(int chargeLevel)
 	{
-		if (chargeLevel == 3 && altFire == 0)
+		if (chargeLevel == 3)
 		{
-			return 8f;
+			if (altFire == 0) {
+				return 8f;
+			} else {
+				return 6f;
+			}
 		}
 		return 4f;
 	}

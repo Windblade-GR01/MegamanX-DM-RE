@@ -7,7 +7,7 @@ public class MK2NapalmProj : Projectile
 	public MK2NapalmProj(Weapon weapon, Point pos, int xDir, Player player, ushort netProjId, bool rpc = false)
 		: base(weapon, pos, xDir, 100f, 1f, player, "napalm2_proj", 0, 1f, netProjId, player.ownedByLocalPlayer)
 	{
-		maxTime = 2f;
+		maxTime = 1f;
 		projId = 179;
 		useGravity = true;
 		base.collider.wallOnly = true;
@@ -19,7 +19,7 @@ public class MK2NapalmProj : Projectile
 		}
 
 		if (player?.character != null && player.isVile && player.isGrapplerVile()) {
-			maxTime /= 2f;
+			maxTime *= 0.75f;
 		}
 	}
 

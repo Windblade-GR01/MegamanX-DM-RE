@@ -29,7 +29,7 @@ public class Napalm : Weapon
 		case NapalmType.RumblingBang:
 			displayName = "Rumbling Bang";
 			vileAmmoUsage = 8f;
-			rateOfFire = 2f;
+			rateOfFire = 1.75f;
 			description = new string[2] { "This napalm sports a wide horizontal", "range but cannot attack upward." };
 			vileWeight = 3;
 			break;
@@ -38,7 +38,7 @@ public class Napalm : Weapon
 		{
 			displayName = "Fire Grenade";
 			vileAmmoUsage = 16f;
-			rateOfFire = 4f;
+			rateOfFire = 1.8f;
 			description = new string[2] { "This napalm travels along the", "ground, laying a path of fire." };
 			killFeedIndex = 54;
 			vileWeight = 3;
@@ -47,7 +47,7 @@ public class Napalm : Weapon
 		{
 			displayName = "Splash Hit";
 			vileAmmoUsage = 16f;
-			rateOfFire = 3f;
+			rateOfFire = 1.5f;
 			description = new string[2] { "This napalm can attack foes above,", "but has a narrow horizontal range." };
 			killFeedIndex = 79;
 			vileWeight = 3;
@@ -56,7 +56,12 @@ public class Napalm : Weapon
 
 	public override void vileShoot(Character character)
 	{
-		if (type == -1 || type == 3 || shootTime != 0f || !character.tryUseVileAmmo(vileAmmoUsage)) {
+		if (type == -1 ||
+			type >= 3 ||
+			shootTime != 0f ||
+			character.sharedNapalmCooldown > 0 ||
+			!character.tryUseVileAmmo(vileAmmoUsage)
+		) {
 			return;
 		}
 		character.setVileShootTime(this);
@@ -83,6 +88,7 @@ public class Napalm : Weapon
 				character.player, character.player.getNextActorNetId(), rpc: true
 			);
 		}
-		character.setVileShootTime(this, 1.5f);
+		character.setVileShootTime(this, 1.4f);
+		character.sharedNapalmCooldown = character.sharedNapalmMaxCooldown / 2f;
 	}
 }

@@ -10,9 +10,9 @@ public class MHurt : MaverickState
 
 	public MHurt(int dir, int flinchFrames)
 		: base("hurt")
-	{
+	{ 
 		hurtDir = dir;
-		hurtSpeed = dir * 200;
+		hurtSpeed = dir * 100;
 		flinchTime = (float)flinchFrames * (1f / 60f);
 	}
 
@@ -29,9 +29,14 @@ public class MHurt : MaverickState
 			wasFlying = true;
 			maverick.useGravity = false;
 		}
+		/*
 		if (shouldKnockUp())
 		{
 			maverick.vel.y = -100f;
+		}
+		*/
+		if (!maverick.sprite.name.EndsWith("hurt")) {
+			maverick.changeSpriteFromName("die", resetFrame: true);
 		}
 	}
 
@@ -64,9 +69,9 @@ public class MHurt : MaverickState
 		base.update();
 		if (base.player != null)
 		{
-			if (hurtSpeed != 0f && !noMove())
+			if (hurtSpeed != 0f)
 			{
-				hurtSpeed = Helpers.toZero(hurtSpeed, 600f * Global.spf, hurtDir);
+				hurtSpeed = Helpers.toZero(hurtSpeed, 400f * Global.spf, hurtDir);
 				maverick.move(new Point(hurtSpeed, 0f));
 			}
 			if (stateTime >= flinchTime)

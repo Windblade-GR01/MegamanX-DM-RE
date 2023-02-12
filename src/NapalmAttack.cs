@@ -78,11 +78,17 @@ public class NapalmAttack : CharState
 			shootFrame = 2;
 			character.sprite.wrapMode = "once";
 		}
+		if (player.isVile) {
+			character.sharedNapalmCooldown = character.sharedNapalmMaxCooldown;
+		}
 	}
 
 	public override void onExit(CharState newState)
 	{
 		base.onExit(newState);
 		character.useGravity = true;
+		if (player.isVile) {
+			character.sharedNapalmCooldown = character.sharedNapalmMaxCooldown;
+		}
 	}
 }

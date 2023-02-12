@@ -819,7 +819,7 @@ public class HostMenu : IMainMenu
 				}
 			}, delegate(Point pos, int index)
 			{
-				string textStr6 = "HEART/SUB TANKS: " + (disableHtSt ? "Disabled" : "Enabled");
+				string textStr6 = "HYPER MATCH: " + (disableHtSt ? "Enabled" : "Disabled");
 				float x6 = pos.x;
 				float y6 = pos.y;
 				Color? color5 = Color.White;

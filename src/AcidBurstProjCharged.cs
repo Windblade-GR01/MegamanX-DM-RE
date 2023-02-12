@@ -26,7 +26,7 @@ public class AcidBurstProjCharged : Projectile
 		{
 			rpcCreate(pos, player, netProjId, xDir);
 		}
-		checkBigAcidUnderwater();
+		//checkBigAcidUnderwater();
 	}
 
 	public override void update()
@@ -39,7 +39,7 @@ public class AcidBurstProjCharged : Projectile
 				changeSprite("acidburst_charged", resetFrame: true);
 				vel.x = xDir * 100;
 			}
-			checkBigAcidUnderwater();
+			//checkBigAcidUnderwater();
 		}
 	}
 

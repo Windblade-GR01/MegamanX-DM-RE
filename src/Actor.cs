@@ -600,6 +600,7 @@ public class Actor : GameObject
 		if (sprite != null)
 		{
 			spriteKey = sprite.name + "_" + sprite.frameIndex;
+			if (sprite.getCurrentFrame()?.hitboxes != null) {
 			List<Collider> hitboxes = sprite.getCurrentFrame().hitboxes.ToList();
 			hitboxes.AddRange(sprite.hitboxes);
 			if (spriteFrameToProjs.ContainsKey(spriteKey) && spriteFrameToProjs[spriteKey] != null)
@@ -624,6 +625,7 @@ public class Actor : GameObject
 						spriteFrameToProjs[spriteKey].Add(proj2);
 					}
 				}
+			}
 			}
 		}
 		foreach (string key in spriteFrameToProjs.Keys)

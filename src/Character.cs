@@ -381,7 +381,7 @@ public partial class Character : Actor, IDamagable
 
 	public float sigmaAmmoRechargeCooldown = 0.5f;
 
-	public float sigma1BallAmmoUse = 3.2f;
+	public static float sigma1BallAmmoUse = 3.2f;
 
 	public float sigma1SuperSlashAmmoUse = 8;
 
@@ -470,6 +470,14 @@ public partial class Character : Actor, IDamagable
 	public int longshotGizmoCount;
 
 	public bool summonedGoliath;
+	
+	public float sharedNapalmCooldown = 0;
+
+	public float sharedNapalmMaxCooldown {
+		get {
+			return 1f;
+		}
+	}
 
 	public RideArmor vileStartRideArmor;
 
@@ -479,7 +487,7 @@ public partial class Character : Actor, IDamagable
 
 	public float vileHoverTime;
 
-	public float vileMaxHoverTime = 6f;
+	public float vileMaxHoverTime = 4f;
 
 	public static int lastStandCost = 8;
 
@@ -754,7 +762,7 @@ public partial class Character : Actor, IDamagable
 	public int hyperZeroCost {
 		get {
 			if (player.isZBusterZero()) {
-				return 8;
+				return 5;
 			}
 			if (player.zeroHyperMode == 1) {
 				return 6;
@@ -1093,9 +1101,11 @@ public partial class Character : Actor, IDamagable
 			{
 				return;
 			}
-			acidHurtCooldown = 0.5f;
+			if (acidHurtCooldown <= 0) {
+				acidHurtCooldown = 0.5f;
+			}
 			acidTime += time;
-			oilTime = 0f;
+			//oilTime = 0f;
 			if (acidTime > 8f)
 			{
 				acidTime = 8f;
@@ -1117,7 +1127,7 @@ public partial class Character : Actor, IDamagable
 				return;
 			}
 			oilTime += time;
-			acidTime = 0f;
+			//acidTime = 0f;
 			if (oilTime > 8f)
 			{
 				oilTime = 8f;
@@ -2297,13 +2307,18 @@ public partial class Character : Actor, IDamagable
 			if (acidHurtCooldown > 1f)
 			{
 				acidHurtCooldown = 0f;
-				acidDamager?.applyDamage(this, player.weapon is TunnelFang, new AcidBurst(), this, 51, 1f);
+				acidDamager?.applyDamage(
+					this, player.weapon is TunnelFang, new AcidBurst(),
+					this, (int)ProjIds.AcidBurstPoison, 1f
+				);
 				new Anim(getCenterPos().addxy(0f, -20f), "torpedo_smoke", 1, null, destroyOnEnd: true).vel = new Point(0f, -50f);
 			}
+			/*
 			if (isUnderwater() || charState.invincible || isCCImmune())
 			{
 				acidTime = 0f;
 			}
+			*/
 			if (acidTime <= 0f)
 			{
 				removeAcid();
@@ -2777,6 +2792,9 @@ public partial class Character : Actor, IDamagable
 
 	public Point getCharRideArmorPos()
 	{
+		if (rideArmor == null) {
+			return pos;
+		}
 		if (rideArmor.currentFrame.POIs.Count == 0)
 		{
 			return default(Point);
@@ -3530,13 +3548,13 @@ public partial class Character : Actor, IDamagable
 		}
 		if (player.isVile)
 		{
-			clampTo3 = !isVileMK5;
+			clampTo3 = false;
 		}
 		if (player.isX)
 		{
 			clampTo3 = !isHyperX;
 		}
-		if (chargeTime < 0.75f)
+		if (chargeTime < charge1Time)
 		{
 			return 0;
 		}
@@ -3710,6 +3728,9 @@ public partial class Character : Actor, IDamagable
 			Global.level.camY + (float)Global.viewScreenH + 50f
 		);
 		if (!rect.overlaps(camRect)) {
+			if (player.isAxl) {
+				renderAxl();
+			}
 			return;
 		}
 
@@ -7501,7 +7522,7 @@ public partial class Character : Actor, IDamagable
 				if (sigmaAmmoRechargeTime == 0f)
 				{
 					player.sigmaAmmo = Helpers.clampMax(player.sigmaAmmo + 1f, player.sigmaMaxAmmo);
-					sigmaAmmoRechargeTime = 0.25f;
+					sigmaAmmoRechargeTime = 0.125f;
 				}
 			}
 		}
@@ -8086,7 +8107,7 @@ public partial class Character : Actor, IDamagable
 			if (lastStandDamageCooldown > lastStandTimer) {
 				lastStandDamageCooldown = -lastStandTimer;
 				releaseSharpnel(0, 1);
-				applyDamage(null, null, 0.5f, null);
+				applyDamage(null, null, 0.25f, null);
 				if (vileStartRideArmor != null) {
 					releaseRideSharpnel();
 					vileStartRideArmor.applyDamage(null, null, 1, (int)NewProjIds.SelfDmg);
@@ -8178,7 +8199,7 @@ public partial class Character : Actor, IDamagable
 		Helpers.decrementTime(ref grabCooldown);
 		Helpers.decrementTime(ref vileLadderShootCooldown);
 		Helpers.decrementTime(ref mechBusterCooldown);
-
+		Helpers.decrementTime(ref sharedNapalmCooldown);
 		
 		if (charState is DarkHoldState) {
 			return;
@@ -8216,12 +8237,14 @@ public partial class Character : Actor, IDamagable
 					if (player.input.isHeld(inputs[i], player) && invulnTime == 0f && flag == null) {
 						chargeTimeEx[i] += Global.spf * (isLastStand ? 2 : 1);
 					} else if (!cannotAct) {
-						if (player.vileModules[i] is HexaInvoluteWeapon && chargeTimeEx[i] >= charge4Time) {
-							chargeTimeEx[0] = 0;
-							chargeTimeEx[1] = 0;
-							chargeTimeEx[2] = 0;
-							player.vileModules[i].vileShoot(this);
-						} else if (chargeTimeEx[i] >= charge3Time && player.vileModules[i] is VileLaser) {
+						float chargeRequired = charge3Time;
+
+						if (player.vileModules[i] is HexaInvoluteWeapon ||
+							(player.vileModules[i] as VileLaser)?.moduleId == (int)VileModuleIds.NecroBurst
+						) {
+							chargeRequired = charge4Time;
+						}
+						if (chargeTimeEx[i] >= chargeRequired) {
 							chargeTimeEx[0] = 0;
 							chargeTimeEx[1] = 0;
 							chargeTimeEx[2] = 0;
@@ -9978,12 +10001,16 @@ public partial class Character : Actor, IDamagable
 		chargeLogic();
 		Helpers.decrementTime(ref zeroLemonCooldown);
 
-		if (player.input.isPressed("special2", player) && (!hyperZeroUsed ||
-			!isNightmareZero &&
-			!isAwakenedZero() &&
-			!isBlackZero() &&
-			!isBlackZero2()
-		)) {
+		if (!player.isZBusterZero() &&
+			player.input.isPressed("special2", player) &&
+			charState is not HyperZeroStart && (
+				!hyperZeroUsed ||
+				!isNightmareZero &&
+				!isAwakenedZero() &&
+				!isBlackZero() &&
+				!isBlackZero2()
+			)
+		) {
 			if (player.scrap >= hyperZeroCost) {
 				if (player.isZBusterZero() && player.zeroHyperMode != 0) {
 					player.zeroHyperMode = 0;
@@ -10421,7 +10448,7 @@ public partial class Character : Actor, IDamagable
 		}
 		else if (sprite.name == "zero_dropkick")
 		{
-			proj = new GenericMeleeProj(player.zeroDownThrustWeaponA, centerPoint, ProjIds.KKnuckleDropKick, player, 2f, 26, 0.25f);
+			proj = new GenericMeleeProj(player.zeroDownThrustWeaponA, centerPoint, ProjIds.KKnuckleDropKick, player, 3f, 12, 0.25f);
 		}
 		else if (sprite.name == "zero_hyoroga_attack")
 		{
@@ -10665,7 +10692,7 @@ public partial class Character : Actor, IDamagable
 		{
 			return true;
 		}
-		if (blackZeroTime > 0 || awakenedZeroTime > 0 || isNightmareZero) {
+		if (awakenedZeroTime > 0) {
 			return true;
 		}
 		return false;
@@ -10904,5 +10931,19 @@ public partial class Character : Actor, IDamagable
 		isNightmareZeroBS.updateValue();
 		isDarkHoldBS.updateValue();
 		return netCharState2;
+	}
+
+	public void useAllSubTanks() {
+		if (!ownedByLocalPlayer || player.subtanks.Count <= 0 || player.health + healAmount >= player.maxHealth) {
+			return;
+		}
+		for (int i = player.subtanks.Count - 1; i >= 0; i++) {
+			if (player.subtanks[i].health > 0) {
+				player.subtanks[i].use(this);
+			}
+			if (player.health + healAmount >= player.maxHealth) {
+				break;
+			}
+		}
 	}
 }

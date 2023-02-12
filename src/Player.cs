@@ -148,6 +148,12 @@ public class Player
 		}
 	}
 
+	public static int ultimateArmorCost {
+		get {
+			return 8;
+		}
+	}
+
 	public bool lastDeathCanRevive;
 
 	public int vileFormToRespawnAs;
@@ -1156,15 +1162,12 @@ public class Player
 		{
 			return Global.level.server.customMatchSettings.startHeartTanks;
 		}
-		if (Global.level.server.disableHtSt) {
-			return maxHeartTanks;
-		}
 		return 0;
 	}
 
 	public int getStartHeartTanksForChar()
 	{
-		if (!Global.level.server.disableHtSt && Global.level?.server?.customMatchSettings == null && !Global.level.gameMode.isTeamMode)
+		if (Global.level?.server?.customMatchSettings == null && !Global.level.gameMode.isTeamMode)
 		{
 			int leaderKills = Global.level.getLeaderKills();
 			if (leaderKills >= 32)
@@ -1214,7 +1217,7 @@ public class Player
 
 	public int getStartSubTanksForChar()
 	{
-		if (!Global.level.server.disableHtSt && Global.level?.server?.customMatchSettings == null && !Global.level.gameMode.isTeamMode)
+		if (Global.level?.server?.customMatchSettings == null && !Global.level.gameMode.isTeamMode)
 		{
 			int leaderKills = Global.level.getLeaderKills();
 			if (leaderKills >= 32)
@@ -1686,7 +1689,7 @@ public class Player
 					reviveVile(toMK5: true);
 				}
 			}
-			if (canEnterLastStand() && input.isPressed("special1", this)) {
+			if (canEnterLastStand() && input.isPressed("special2", this)) {
 				resistDeathVile();
 			}
 		}
@@ -1727,7 +1730,7 @@ public class Player
 				reviveSigma(spawnPoint2);
 			}
 		}
-		else if (isX && canReviveX() && (input.isPressed("special1", this) || Global.shouldAiAutoRevive))
+		else if (isX && canReviveX() && (input.isPressed("special2", this) || Global.shouldAiAutoRevive))
 		{
 			reviveX();
 		}
@@ -1886,7 +1889,7 @@ public class Player
 			sigmaMaxAmmo = 32;
 			if (isSigma1())
 			{
-				sigmaAmmo = 0;
+				sigmaAmmo = 16;
 				sigmaMaxAmmo = 16;
 			}
 			else if (isSigma2())
@@ -2336,7 +2339,7 @@ public class Player
 	public bool canUpgradeUltimateX()
 	{
 		if (character != null && isX && !isDisguisedAxl && !(character.charState is Die) && !Global.level.is1v1() && !hasUltimateArmor() && !hasAnyArmorEquipped()) {
-			return scrap >= 10;
+			return scrap >= ultimateArmorCost;
 		}
 		return false;
 	}
@@ -3503,11 +3506,8 @@ public class Player
 	{
 		assists++;
 		if (Global.level.gameMode is FFADeathMatch) {
-			assistKills++;
-			if (assistKills >= 2) {
-				assistKills = 0;
-				addKill();
-			}
+			//assistKills++;
+			addKill();
 		}
 	}
 

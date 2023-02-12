@@ -1,7 +1,7 @@
 using System;
 using System.Globalization;
 using System.IO;
-using GoogleAnalyticsTracker.Simple;
+//using GoogleAnalyticsTracker.Simple;
 
 namespace MMXOnline;
 
@@ -9,7 +9,7 @@ public class Logger
 {
 	public const string trackingId = "UA-177846150-1";
 
-	public static SimpleTracker tracker;
+	//public static SimpleTracker tracker;
 
 	public static double minSecondsBetweenLogs = 1.0;
 
@@ -21,6 +21,7 @@ public class Logger
 
 	public static void logException(Exception ex, bool isServer, string additionalDetails = "", bool forceLog = false)
 	{
+		/*
 		if (ex.Message == null || !ex.Message.ToLower().Contains("unable to read data from the transport connection"))
 		{
 			string innerException = "";
@@ -43,10 +44,12 @@ public class Logger
 			string errorMsg = ex.Message + "\n" + ex.StackTrace + innerException + additionalDetails;
 			logEvent("error", (isServer ? server : client) + errorMsg, 0L, isServer, forceLog);
 		}
+		*/
 	}
 
 	public static void logEvent(string action, string label, long val = 0L, bool isServer = false, bool forceLog = false)
 	{
+		/*
 		if (Global.debug)
 		{
 			return;
@@ -70,6 +73,7 @@ public class Logger
 		catch
 		{
 		}
+		*/
 	}
 
 	public static string getMatchLabel(string selectedLevel, string gameMode)

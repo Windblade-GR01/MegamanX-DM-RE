@@ -4,7 +4,7 @@ public class NapalmPartProj : Projectile
 {
 	private int times;
 
-	private int maxTimes = 8;
+	private int maxTimes = 2;
 
 	private float xDist;
 
@@ -17,7 +17,7 @@ public class NapalmPartProj : Projectile
 	private float napalmPeriod = 0.5f;
 
 	public NapalmPartProj(Weapon weapon, Point pos, int xDir, Player player, ushort netProjId, bool isTimeOffset, float xDist, bool rpc = false)
-		: base(weapon, pos, xDir, 0f, 1f, player, "napalm_part", 0, 0.5f, netProjId, player.ownedByLocalPlayer)
+		: base(weapon, pos, xDir, 0f, 1f, player, "napalm_part", 0, 0.33f, netProjId, player.ownedByLocalPlayer)
 	{
 		projId = 178;
 		if (rpc)
@@ -37,8 +37,9 @@ public class NapalmPartProj : Projectile
 		maxXDist = xDist;
 		visible = false;
 
+		maxTime = 1.3f;
 		if (player?.character != null && player.isVile && player.isGrapplerVile()) {
-			maxTimes = 4;
+			maxTime *= 0.6f;
 		}
 	}
 

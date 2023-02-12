@@ -536,9 +536,9 @@ public class UpgradeArmorMenu : IMainMenu
 		{
 			if (mainPlayer.canUpgradeUltimateX())
 			{
-				if (!mainPlayer.character.boughtUltimateArmorOnce)
+				if (!mainPlayer.character.boughtUltimateArmorOnce && !Global.level.isHyperMatch())
 				{
-					mainPlayer.scrap -= 10;
+					mainPlayer.scrap -= Player.ultimateArmorCost;
 					mainPlayer.character.boughtUltimateArmorOnce = true;
 				}
 				mainPlayer.setUltimateArmor(addOrRemove: true);
@@ -580,7 +580,10 @@ public class UpgradeArmorMenu : IMainMenu
 			string specialText = "";
 			if (mainPlayer.canUpgradeUltimateX() && mainPlayer.isX && !mainPlayer.isDisguisedAxl)
 			{
-				specialText = "[D]: Ultimate Armor" + (mainPlayer.character.boughtUltimateArmorOnce ? "" : " (10 scrap)");
+				specialText = "[D]: Ultimate Armor" + (
+					mainPlayer.character.boughtUltimateArmorOnce ? "" :
+					" (" + Player.ultimateArmorCost + " scrap)"
+				);
 			}
 			/*else if (mainPlayer.canUpgradeGoldenX() && mainPlayer.isX && !mainPlayer.isDisguisedAxl)
 			{

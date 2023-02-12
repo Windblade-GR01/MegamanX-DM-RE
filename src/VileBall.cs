@@ -117,7 +117,7 @@ public class VileBall : Weapon
 			proj.vel.y = -200;
 			proj.maxTime = 1.6f;
 		}
-		character.setVileShootTime(this, 1.9f);
+		character.setVileShootTime(this, 1.8f);
 	}
 
 	public void rideAirBomb(Character character) {
@@ -127,6 +127,6 @@ public class VileBall : Weapon
 		);
 		proj.vel.y = -200;
 		proj.maxTime = 1f;
-		character.setVileShootTime(this, 2f);
+		character.setVileShootTime(this, 1.8f);
 	}
 }

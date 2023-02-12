@@ -1517,6 +1517,9 @@ public class GameMode
 		if (Options.main.smallBars && !forceSmallBarsOff) {
 			ammoDisplayMultiplier = 0.5f;
 		}
+		if (player.isX && player.weapon is MegaCrush) {
+			ammoDisplayMultiplier = 1f;
+		}
 
 		if (player.isSigma)
 		{
@@ -1604,23 +1607,23 @@ public class GameMode
 				}
 				int hudWeaponBaseIndex = 50;
 				int hudWeaponFullIndex = 39;
-				int floorOrCeil = MathF.Ceiling(player.sigmaMaxAmmo * ammoDisplayMultiplier);
+				int floorOrCeil = MathF.Ceiling(player.sigmaAmmo * ammoDisplayMultiplier);
 				if (player.isSigma1()) {
-					floorOrCeil = MathF.Floor(player.sigmaMaxAmmo * ammoDisplayMultiplier);
 					ammoDisplayMultiplier = 1;
+					floorOrCeil = MathF.Floor(player.sigmaAmmo * ammoDisplayMultiplier);
 				}
 				if (player.isSigma2())
 				{
 					hudWeaponBaseIndex = 51;
 					hudWeaponFullIndex = ((player.sigmaAmmo < 16f) ? 30 : 40);
-					floorOrCeil = MathF.Floor(player.sigmaMaxAmmo * ammoDisplayMultiplier);
+					floorOrCeil = MathF.Floor(player.sigmaAmmo * ammoDisplayMultiplier);
 				}
 				baseY += 25f;
 				Global.sprites["hud_weapon_base"].drawToHUD(hudWeaponBaseIndex, baseX, baseY);
 				baseY -= 16f;
-				for (int k = 0; k < floorOrCeil; k++)
+				for (int k = 0; k < player.sigmaMaxAmmo * ammoDisplayMultiplier; k++)
 				{
-					if ((double)k < Math.Ceiling(player.sigmaAmmo * ammoDisplayMultiplier))
+					if ((double)k < floorOrCeil)
 					{
 						Global.sprites["hud_weapon_full"].drawToHUD(hudWeaponFullIndex, baseX, baseY);
 					}
@@ -2732,10 +2735,10 @@ public class GameMode
 		int top = padding + 2;
 		int fontSize = 32;
 		int col1x = padding + 10;
-		float col2x = 98.340004f;
-		float col3x = 141.55f;
-		float col4x = 193.7f;
-		float col5x = 253.3f;
+		float col2x = 88;
+		float col3x = 132;
+		float col4x = 194;
+		float col5x = 252;
 		int lineY = padding + 35;
 		int num = lineY - 1;
 		int labelTextY = num + 2;
@@ -2764,8 +2767,16 @@ public class GameMode
 		DrawWrappers.DrawLine(padding + 10, lineY, 298L - (long)padding - 10, lineY, Color.White, 1f, 1000000L, isWorldPos: false);
 		Helpers.drawTextStd(TCat.HUD, "Player", col1x, labelTextY, Alignment.Left, outline: true, (uint)fontSize);
 		Helpers.drawTextStd(TCat.HUD, "Char", col2x, labelTextY, Alignment.Left, outline: true, (uint)fontSize);
-		Helpers.drawTextStd(TCat.HUD, "Kills", col3x, labelTextY, Alignment.Left, outline: true, (uint)fontSize);
-		Helpers.drawTextStd(TCat.HUD, (this is Elimination) ? "Lives" : "Deaths", col4x, labelTextY, Alignment.Left, outline: true, (uint)fontSize);
+		// KDA Text (teams)
+		if (this is FFADeathMatch) {
+			Helpers.drawTextStd(TCat.HUD, "S / K / D / A", col3x, labelTextY, Alignment.Left, outline: true, (uint)fontSize);
+		}
+		else if (this is Elimination) {
+			Helpers.drawTextStd(TCat.HUD, "K / D / A", col3x, labelTextY, Alignment.Left, outline: true, (uint)fontSize);
+		} else {
+			Helpers.drawTextStd(TCat.HUD, "K / L / A", col3x, labelTextY, Alignment.Left, outline: true, (uint)fontSize);
+		}
+		//Helpers.drawTextStd(TCat.HUD, (this is Elimination) ? "Lives" : "Deaths", col4x, labelTextY, Alignment.Left, outline: true, (uint)fontSize);
 		if (Global.serverClient != null)
 		{
 			Helpers.drawTextStd(TCat.HUD, "Ping", col5x, labelTextY, Alignment.Left, outline: true, (uint)fontSize);
@@ -2798,12 +2809,32 @@ public class GameMode
 				Color? color2 = color;
 				float alpha2 = alpha;
 				Helpers.drawTextStd(TCat.HUD, name, x, y, Alignment.Left, outline: true, (uint)fontSize, color2, null, Text.Styles.Regular, null, alpha2);
-				string textStr = player.kills.ToString();
+				// KDA Text
+				string mainScoreText = String.Format("{0,-3}", player.kills);
+				string subScoreText = "";
+				if (this is FFADeathMatch) {
+					subScoreText = (
+						"    " +
+						String.Format("{0,-3}", player.kills-player.assists) + " " +
+						String.Format("{0,-3}", player.getDeathScore()) + " " +
+						String.Format("{0,-3}", player.assists) 
+					);
+				} else {
+					subScoreText = (
+						"    " +
+						String.Format("{0,-3}", player.getDeathScore()) + " " +
+						String.Format("{0,-3}", player.assists) 
+					);
+				}
 				float y2 = topPlayerY + i * rowH;
 				Color? color3 = color;
 				alpha2 = alpha;
-				Helpers.drawTextStd(TCat.HUD, textStr, col3x, y2, Alignment.Left, outline: true, (uint)fontSize, color3, null, Text.Styles.Regular, null, alpha2);
-				string deathScore = player.getDeathScore();
+				// Kill score
+				Helpers.drawTextStd(TCat.Title, mainScoreText, col3x, y2, Alignment.Left, outline: true, (uint)fontSize, color3, null, Text.Styles.Regular, null, alpha2);
+				// Marked Score
+				Helpers.drawTextStd(TCat.HUD, subScoreText, col3x, y2, Alignment.Left, outline: true, (uint)fontSize, color3, null, Text.Styles.Regular, null, alpha2);
+	
+				string deathScore = " ";//player.getDeathScore();
 				float y3 = topPlayerY + i * rowH;
 				Color? color4 = color;
 				alpha2 = alpha;
@@ -2893,11 +2924,16 @@ public class GameMode
 		Helpers.drawTextStd(TCat.HUDColored, "Player", x2, y2, Alignment.Left, outline: true, fontSize, null, outlineColor);
 		float y3 = labelY;
 		outlineColor = Helpers.DarkBlue;
-		Helpers.drawTextStd(TCat.HUDColored, "K", col3x, y3, Alignment.Left, outline: true, fontSize, null, outlineColor);
-		string textStr2 = (isTE ? "L" : "D");
+		// KDA Text (teams)
+		string kdaTeamText = "K/D/A";
+		if (isTE) {
+			kdaTeamText = "K/L/A";
+		}
+		Helpers.drawTextStd(TCat.HUDColored, kdaTeamText, col3x-1, y3, Alignment.Left, outline: true, fontSize, null, outlineColor);
+		//string textStr2 = (isTE ? "L" : "D");
 		float y4 = labelY;
 		outlineColor = Helpers.DarkBlue;
-		Helpers.drawTextStd(TCat.HUDColored, textStr2, col4x, y4, Alignment.Left, outline: true, fontSize, null, outlineColor);
+		//Helpers.drawTextStd(TCat.HUDColored, textStr2, col4x, y4, Alignment.Left, outline: true, fontSize, null, outlineColor);
 		if (Global.serverClient != null)
 		{
 			float y5 = labelY;
@@ -2929,12 +2965,13 @@ public class GameMode
 		float x5 = (float)Global.halfScreenW + col3x;
 		float y8 = labelY;
 		outlineColor = Helpers.DarkRed;
-		Helpers.drawTextStd(TCat.HUDColored, "K", x5, y8, Alignment.Left, outline: true, fontSize, null, outlineColor);
-		string textStr4 = (isTE ? "L" : "D");
+		// KDA team text.
+		Helpers.drawTextStd(TCat.HUDColored, kdaTeamText, x5, y8, Alignment.Left, outline: true, fontSize, null, outlineColor);
+		//string textStr4 = (isTE ? "L" : "D");
 		float x6 = (float)Global.halfScreenW + col4x;
 		float y9 = labelY;
 		outlineColor = Helpers.DarkRed;
-		Helpers.drawTextStd(TCat.HUDColored, textStr4, x6, y9, Alignment.Left, outline: true, fontSize, null, outlineColor);
+		//Helpers.drawTextStd(TCat.HUDColored, textStr4, x6, y9, Alignment.Left, outline: true, fontSize, null, outlineColor);
 		if (Global.serverClient != null)
 		{
 			float x7 = (float)Global.halfScreenW + col5x;
@@ -2967,13 +3004,18 @@ public class GameMode
 				Color? outlineColor2 = Helpers.DarkBlue;
 				float alpha3 = alpha2;
 				Helpers.drawTextStd(TCat.HUDColored, name, x8, y11, Alignment.Left, outline: true, 24u, color3, outlineColor2, Text.Styles.Regular, null, alpha3);
-				string textStr5 = player2.kills.ToString();
+				// KDA Text (teams)
+				string textStr5 = (
+					String.Format("{0,-3}", player2.kills) +
+					String.Format("{0,-3}", player2.getDeathScore()) +
+					String.Format("{0,-3}", player2.assists)
+				); 
 				float y12 = topPlayerY + i * 10;
 				Color? color4 = color2;
 				Color? outlineColor3 = Helpers.DarkBlue;
 				alpha3 = alpha2;
-				Helpers.drawTextStd(TCat.HUDColored, textStr5, col3x, y12, Alignment.Left, outline: true, 24u, color4, outlineColor3, Text.Styles.Regular, null, alpha3);
-				string deathScore = player2.getDeathScore();
+				Helpers.drawTextStd(TCat.HUDColored, textStr5, col3x, y12+1, Alignment.Left, outline: true, 20u, color4, outlineColor3, Text.Styles.Regular, null, alpha3);
+				string deathScore = " ";//player2.getDeathScore();
 				float y13 = topPlayerY + i * 10;
 				Color? color5 = color2;
 				Color? outlineColor4 = Helpers.DarkBlue;
@@ -3010,14 +3052,19 @@ public class GameMode
 				Color? outlineColor6 = Helpers.DarkRed;
 				float alpha3 = alpha;
 				Helpers.drawTextStd(TCat.HUDColored, name2, x9, y15, Alignment.Left, outline: true, 24u, color7, outlineColor6, Text.Styles.Regular, null, alpha3);
-				string textStr6 = player.kills.ToString();
+				// KDA Text (teams)
+				string textStr6 = (
+					String.Format("{0,-2}", player.kills) + " " +
+					String.Format("{0,-2}", player.getDeathScore()) + " " +
+					String.Format("{0,-2}", player.assists)
+				);
 				float x10 = (float)Global.halfScreenW + col3x;
 				float y16 = topPlayerY + i * 10;
 				Color? color8 = color;
 				Color? outlineColor7 = Helpers.DarkRed;
 				alpha3 = alpha;
-				Helpers.drawTextStd(TCat.HUDColored, textStr6, x10, y16, Alignment.Left, outline: true, 24u, color8, outlineColor7, Text.Styles.Regular, null, alpha3);
-				string deathScore2 = player.getDeathScore();
+				Helpers.drawTextStd(TCat.HUDColored, textStr6, x10, y16+1, Alignment.Left, outline: true, 20u, color8, outlineColor7, Text.Styles.Regular, null, alpha3);
+				string deathScore2 = " ";//player.getDeathScore();
 				float x11 = (float)Global.halfScreenW + col4x;
 				float y17 = topPlayerY + i * 10;
 				Color? color9 = color;
@@ -3205,7 +3252,7 @@ public class GameMode
 	{
 		if (level.mainPlayer.character != null && level.mainPlayer.readyTextOver && level.mainPlayer.canReviveX())
 		{
-			Helpers.drawTextStd(TCat.HUD, Helpers.controlText("[D]: Activate Unlimited Potential"), Global.halfScreenW, Global.halfScreenH, Alignment.Center, outline: true, 21u);
+			Helpers.drawTextStd(TCat.HUD, Helpers.controlText("[CMD]: Activate Unlimited Potential"), Global.halfScreenW, Global.halfScreenH, Alignment.Center, outline: true, 21u);
 		}
 		if (level.mainPlayer.randomTip == null || level.mainPlayer.isSpectator || level.mainPlayer.character != null || !level.mainPlayer.readyTextOver)
 		{
@@ -3244,7 +3291,7 @@ public class GameMode
 		else if (level.mainPlayer.canEnterLastStand())
 		{
 			Helpers.drawTextStd(TCat.HUD, respawnStr, 149f, 102f, Alignment.Center);
-			string reviveText = Helpers.controlText("Press [D] to enter last stand (5 scrap)");
+			string reviveText = Helpers.controlText("Press [CMD] to enter last stand (5 scrap)");
 			Helpers.drawTextStd(TCat.HUD, reviveText, 149f, 122f, Alignment.Center, outline: true, 24u);
 		}
 		else if (level.mainPlayer.canReviveSigma(out spawnPoint))

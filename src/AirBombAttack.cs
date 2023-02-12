@@ -50,7 +50,7 @@ public class AirBombAttack : CharState
 			{
 				if (!character.tryUseVileAmmo(weapon.getAmmoUsage(0)))
 				{
-					character.changeState(new Fall(), forceChange: true);
+					character.changeToCrouchOrFall();
 					return;
 				}
 				bombNum++;
@@ -79,7 +79,7 @@ public class AirBombAttack : CharState
 			if (stateTime > 0f && bombNum == 0)
 			{
 				bombNum++;
-				new StunShotProj(ebw, character.pos, character.xDir, 1, character.player, character.player.getNextActorNetId(), new Point(150 * character.xDir, 0f), rpc: true);
+				new StunShotProj(ebw, character.pos.add(offset), character.xDir, 1, character.player, character.player.getNextActorNetId(), new Point(150 * character.xDir, 0f), rpc: true);
 			}
 			if (stateTime > 0.1f && bombNum == 1)
 			{
@@ -89,7 +89,7 @@ public class AirBombAttack : CharState
 					return;
 				}
 				bombNum++;
-				new StunShotProj(ebw, character.pos, character.xDir, 1, character.player, character.player.getNextActorNetId(), new Point(133 * character.xDir, 75f), rpc: true);
+				new StunShotProj(ebw, character.pos.add(offset), character.xDir, 1, character.player, character.player.getNextActorNetId(), new Point(133 * character.xDir, 75f), rpc: true);
 			}
 			if (stateTime > 0.2f && bombNum == 2)
 			{
@@ -99,7 +99,7 @@ public class AirBombAttack : CharState
 					return;
 				}
 				bombNum++;
-				new StunShotProj(ebw, character.pos, character.xDir, 1, character.player, character.player.getNextActorNetId(), new Point(75 * character.xDir, 133f), rpc: true);
+				new StunShotProj(ebw, character.pos.add(offset), character.xDir, 1, character.player, character.player.getNextActorNetId(), new Point(75 * character.xDir, 133f), rpc: true);
 			}
 			if (stateTime > 0.3f && bombNum == 3)
 			{
@@ -109,7 +109,7 @@ public class AirBombAttack : CharState
 					return;
 				}
 				bombNum++;
-				new StunShotProj(ebw, character.pos, character.xDir, 1, character.player, character.player.getNextActorNetId(), new Point(0f, 150f), rpc: true);
+				new StunShotProj(ebw, character.pos.add(offset), character.xDir, 1, character.player, character.player.getNextActorNetId(), new Point(0f, 150f), rpc: true);
 			}
 			if (stateTime > 0.4f && bombNum == 4)
 			{
@@ -119,7 +119,7 @@ public class AirBombAttack : CharState
 					return;
 				}
 				bombNum++;
-				new StunShotProj(ebw, character.pos, character.xDir, 1, character.player, character.player.getNextActorNetId(), new Point(-75 * character.xDir, 133f), rpc: true);
+				new StunShotProj(ebw, character.pos.add(offset), character.xDir, 1, character.player, character.player.getNextActorNetId(), new Point(-75 * character.xDir, 133f), rpc: true);
 			}
 			if (stateTime > 0.5f && bombNum == 5)
 			{
@@ -129,7 +129,7 @@ public class AirBombAttack : CharState
 					return;
 				}
 				bombNum++;
-				new StunShotProj(ebw, character.pos, character.xDir, 1, character.player, character.player.getNextActorNetId(), new Point(-133 * character.xDir, 75f), rpc: true);
+				new StunShotProj(ebw, character.pos.add(offset), character.xDir, 1, character.player, character.player.getNextActorNetId(), new Point(-133 * character.xDir, 75f), rpc: true);
 			}
 			if (stateTime > 0.6f && bombNum == 6)
 			{
@@ -139,7 +139,7 @@ public class AirBombAttack : CharState
 					return;
 				}
 				bombNum++;
-				new StunShotProj(ebw, character.pos, character.xDir, 1, character.player, character.player.getNextActorNetId(), new Point(-150 * character.xDir, 0f), rpc: true);
+				new StunShotProj(ebw, character.pos.add(offset), character.xDir, 1, character.player, character.player.getNextActorNetId(), new Point(-150 * character.xDir, 0f), rpc: true);
 			}
 			if (stateTime > 0.66f)
 			{
@@ -152,7 +152,7 @@ public class AirBombAttack : CharState
 			{
 				bombNum++;
 				var proj = new PeaceOutRollerProj(
-					weapon, character.pos, character.xDir,
+					weapon, character.pos.add(offset), character.xDir,
 					base.player, 0, character.player.getNextActorNetId(), null, rpc: true
 				);
 				if (isGroundAttack) {

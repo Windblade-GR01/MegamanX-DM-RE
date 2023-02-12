@@ -9,6 +9,7 @@ public class BBuffaloDashState : MaverickState
 	public BBuffaloDashState()
 		: base("dash", "dash_start")
 	{
+		superArmor = true;
 	}
 
 	public override void update()

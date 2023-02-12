@@ -92,7 +92,7 @@ public class Damager
 		{
 			return false;
 		}
-		if (projId == 67)
+		if (projId == (int)ProjIds.GravityWellCharged)
 		{
 			return false;
 		}
@@ -109,10 +109,17 @@ public class Damager
 			else if (newFlinch < 26) { newFlinch = 26; }
 			else if (owner.character.isNightshadeZero()) { newFlinch = 36; }
 		}
-		if (victim is Character chr && chr.isCCImmune())
-		{
-			newFlinch = 0;
-			weakness = false;
+		if (victim is Character chr) {
+			if (chr.player.isAxl && newFlinch > 0) {
+				if (newFlinch < 4) { newFlinch = 4; }
+				else if (newFlinch < 12) { newFlinch = 12; }
+				else if (newFlinch < 26) { newFlinch = 26; }
+				else if (newFlinch < 36) { newFlinch = 40; }
+			}
+			if (chr.isCCImmune()) {
+				newFlinch = 0;
+				weakness = false;
+			}
 		}
 		return applyDamage(owner, newDamage, hitCooldown, newFlinch, victim as Actor, weakness, weapon.index, weapon.killFeedIndex, actor, projId, sendRpc);
 	}
@@ -371,7 +378,7 @@ public class Damager
 				damage *= 2f;
 			}
 
-			if (character != null && damage > 0 && damagable != owner) {
+			if (character != null && damage > 0 && character.player != owner) {
 				if (projId == (int)ProjIds.Shoryuken) {
 					damage = (float)Math.Floor((decimal)character.player.maxHealth * 0.625m);
 				}
@@ -383,11 +390,11 @@ public class Damager
 					character.scannerDamageStacks -= 1;
 					damage += 1;
 				}
-				if (!character.sprite.name.StartsWith("sigma_head")) {
+				if (!character.sprite.name.StartsWith("sigma_head") && projId != (int)ProjIds.Burn) {
 					character.subTankCooldown = Character.subTankCooldownMax;
 				}
 			}
-			if (maverick != null && damage > 0 && damagable != owner) {
+			if (maverick != null && damage > 0 && maverick.player != owner) {
 				if (projId == (int)ProjIds.Shoryuken) {
 					damage = (float)Math.Floor((decimal)maverick.maxHealth * 0.625m);
 				}
@@ -399,9 +406,11 @@ public class Damager
 					maverick.scannerDamageStacks -= 1;
 					damage += 1;
 				}
-				maverick.subTankCooldown = Maverick.subTankCooldownMax;
+				if (projId != (int)ProjIds.Burn) {
+					maverick.subTankCooldown = Maverick.subTankCooldownMax;
+				}
 			}
-			if (rideArmor != null && damage > 0 && damagable != owner) {
+			if (rideArmor != null && damage > 0 && rideArmor.player != owner) {
 				if (projId == (int)ProjIds.Shoryuken) {
 					damage = (float)Math.Floor((decimal)rideArmor.maxHealth * 0.625m);
 				}
@@ -413,7 +422,9 @@ public class Damager
 					rideArmor.scannerDamageStacks -= 1;
 					damage += 1;
 				}
-				rideArmor.subTankCooldown = RideArmor.subTankCooldownMax;
+				if (projId != (int)ProjIds.Burn) {
+					rideArmor.subTankCooldown = RideArmor.subTankCooldownMax;
+				}
 			}
 		}
 		bool spiked = false;
@@ -735,23 +746,13 @@ public class Damager
 			{
 				damage *= 2f;
 			}
-			if (maverick.player.isTagTeam() && !maverick.state.superArmor)
-			{
-				if (flinch < 13)
-				{
-					flinch = 0;
-				}
-				if (maverick.isHeavy)
-				{
-					flinch = 0;
-				}
-				else if (!(maverick is ChillPenguin) && !(maverick is Velguarder) && !(maverick is MorphMothCocoon) && !(maverick is BubbleCrab) && !(maverick is CrystalSnail))
-				{
-					flinch = ((flinch == 26) ? 13 : flinch);
-				}
+			if (maverick.isHeavy && flinch <= 4) {
+				if (flinch <= 4) { flinch = 0; }
+				else if (flinch <= 13) { flinch = 4; }
+				else if (flinch <= 26) { flinch = 12; }
+				else { flinch = 26; }
 			}
-			else
-			{
+			if (maverick.state.superArmor || maverick is GravityBeetle) {
 				flinch = 0;
 			}
 			bool isOnFlinchCooldown = false;
@@ -786,21 +787,24 @@ public class Damager
 			{
 				maverick.changeState(newState, ignoreCooldown: true);
 			}
-			if (weakness)
+			if (weakness && !maverick.state.superArmor)
 			{
-				flinch = 26;
+				if (flinch < 4) { flinch = 4; }
+				else if (flinch < 12) { flinch = 12; }
+				else if (flinch < 26) { flinch = 26; }
+				else { flinch = 36; }
 			}
-			else
-			{
+			else {
 				if (maverick is ArmoredArmadillo aa && (hitFromBehind(maverick, damagingActor, owner) || maverick.sprite.name == "armoreda_roll") && !aa.hasNoArmor() && !isArmorPiercingOrElectric(projId))
 				{
 					damage = MathF.Floor(damage * 0.5f);
 					if (damage == 0f)
 					{
 						maverick.playSound("ding");
+						flinch = 0;
 					}
 				}
-				if (maverick.sprite.name == "armoreda_block" && damage > 0f && !isArmorPiercingOrElectric(projId) && isArmoredAGuardBlocking(maverick, damagingActor, owner))
+				if (maverick.sprite.name == "armoreda_block" && damage > 0f && !isArmorPiercingOrElectric(projId) && hitFromFront(maverick, damagingActor, owner))
 				{
 					if (maverick.ownedByLocalPlayer && damage > 2f && damagingActor is Projectile proj && proj.shouldVortexSuck && proj.destroyOnHit)
 					{
@@ -819,13 +823,25 @@ public class Damager
 			{
 				if (flinch > 0 && !isOnFlinchCooldown)
 				{
-					victim.playSound("weakness");
+					if (weakness) {
+						victim.playSound("weakness");
+					} else {
+						if (flinch <= 4) {
+							victim.playSound("hit");
+						} else {
+							victim?.playSound("hurt");
+						}
+					}
 					if (newState == null)
 					{
 						int hurtDir = -maverick.xDir;
 						if (damagingActor != null)
 						{
-							hurtDir = ((!(damagingActor.pos.x > maverick.pos.x)) ? 1 : (-1));
+							if (hitFromFront(maverick, damagingActor, owner)) {
+								hurtDir = -maverick.xDir;
+							} else {
+								hurtDir = maverick.xDir;
+							}
 						}
 						if (maverick.ownedByLocalPlayer)
 						{
@@ -953,22 +969,22 @@ public class Damager
 			return false;
 		}
 		if (actor.pos.x == damagePos.Value.x ||
-			actor.pos.x < damagePos.Value.x && actor.xDir == -1 ||
-			actor.pos.x > damagePos.Value.x && actor.xDir == 1
+			actor.pos.x < damagePos.Value.x + 2 && actor.xDir == -1 ||
+			actor.pos.x > damagePos.Value.x - 2 && actor.xDir == 1
 		) {
 			return true;
 		}
 		return false;
 	}
 
-	private static bool isArmoredAGuardBlocking(Maverick aa, Actor proj, Player projOwner)
+	private static bool hitFromFront(Actor actor, Actor proj, Player projOwner)
 	{
 		if (proj == null) {
 			return false;
 		}
 		if (proj is Projectile && proj.deltaPos.x != 0f) {
-			if (aa.xDir == -1 && proj.deltaPos.x > 0f
-				|| aa.xDir == 1 && proj.deltaPos.x < 0f
+			if (actor.xDir == -1 && proj.deltaPos.x > 0f
+				|| actor.xDir == 1 && proj.deltaPos.x < 0f
 			) {
 				return true;
 			}
@@ -991,9 +1007,9 @@ public class Damager
 		if (damagePos == null) {
 			return false;
 		}
-		if (aa.pos.x == damagePos.Value.x ||
-			aa.pos.x > damagePos.Value.x && aa.xDir == -1 ||
-			aa.pos.x < damagePos.Value.x && aa.xDir == 1
+		if (actor.pos.x == damagePos.Value.x ||
+			actor.pos.x > damagePos.Value.x - 2 && actor.xDir == -1 ||
+			actor.pos.x < damagePos.Value.x + 2 && actor.xDir == 1
 		) {
 			return true;
 		}
@@ -1040,11 +1056,11 @@ public class Damager
 			projId == (int)ProjIds.VoltTornado ||
 			projId == (int)ProjIds.VoltTornadoHyper ||
 			projId == (int)ProjIds.FlameBurner ||
-			projId == (int)ProjIds.FlameBurner2 ||
+			projId == (int)ProjIds.FlameBurner2 || 
 			projId == (int)ProjIds.FlameBurnerHyper ||
 			projId == (int)ProjIds.BoomerangCharged ||
 			projId == (int)ProjIds.Napalm2Flame ||
-			projId == (int)ProjIds.Napalm2Wall ||
+			//projId == (int)ProjIds.Napalm2Wall ||
 			projId == (int)ProjIds.TunnelFang ||
 			projId == (int)ProjIds.TunnelFang2 ||
 			projId == (int)ProjIds.GravityWell ||
@@ -1053,7 +1069,7 @@ public class Damager
 			projId == (int)ProjIds.TriadThunder ||
 			projId == (int)ProjIds.TriadThunderBeam ||
 			projId == (int)ProjIds.RayGun2 ||
-			projId == (int)ProjIds.Napalm ||
+			//projId == (int)ProjIds.Napalm ||
 			projId == (int)ProjIds.CircleBlaze ||
 			projId == (int)ProjIds.CircleBlazeExplosion ||
 			projId == (int)ProjIds.GLauncher ||

@@ -5,6 +5,12 @@ public class KKnuckleParryMeleeState : CharState
 	private Actor counterAttackTarget;
 
 	private Point counterAttackPos;
+	private Point counterAttackFacingPos;
+
+	private Point currentPos;
+	private bool calcOnce = false;
+	private bool canCounterDash = false;
+	private float counterSpeed = 0.1f;
 
 	public KKnuckleParryMeleeState(Actor counterAttackTarget)
 		: base("parry", "", "", "")
@@ -16,19 +22,40 @@ public class KKnuckleParryMeleeState : CharState
 	public override void update()
 	{
 		base.update();
-		if (counterAttackTarget != null)
-		{
-			character.turnToPos(counterAttackPos);
-			float dist = character.pos.distanceTo(counterAttackPos);
-			if (dist < 350f && character.frameIndex >= 1 && !once && dist > 5f)
-			{
-				counterAttackPos = counterAttackTarget.pos.addxy(character.xDir * 30, 0f);
-				Point destPos = Point.lerp(character.pos, counterAttackPos, Global.spf * 5f);
-				character.changePos(destPos);
+		if (counterAttackTarget == null) {
+			goto SkipDash;
+		}
+
+		if (!calcOnce && character.frameIndex >= 1) {
+			float dist = currentPos.distanceTo(counterAttackPos);
+			counterAttackFacingPos = counterAttackTarget.pos;
+			counterAttackPos = counterAttackTarget.pos.addxy(character.xDir * 15, 0f);
+			float dist2 = currentPos.distanceTo(counterAttackPos);
+
+			if (dist < 350f || dist2 < 350) {
+				canCounterDash = true;
+			}
+			calcOnce = true;
+		}
+		if (canCounterDash) {
+			character.turnToPos(counterAttackTarget.pos);
+			currentPos += (counterAttackPos - currentPos) * ((Global.spf / Global.spf2) * counterSpeed);
+			character.pos = currentPos;
+			counterSpeed += 0.05f;
+			if (counterSpeed >= 0.25) {
+				counterSpeed += 0.1f;
+			}
+			if (counterSpeed > 1) {
+				canCounterDash = false;
+				currentPos = counterAttackTarget.pos.addxy(character.xDir * 15, 0f);
 			}
 		}
-		if (character.isAnimOver())
-		{
+		// If "counterAttackTarget == null".
+		SkipDash:
+
+		if (character.isAnimOver() && !canCounterDash)
+		{ 
+			character.changePos(character.pos);
 			character.changeToIdleOrFall();
 		}
 	}
@@ -39,7 +66,8 @@ public class KKnuckleParryMeleeState : CharState
 		character.useGravity = false;
 		if (counterAttackTarget != null)
 		{
-			counterAttackPos = counterAttackTarget.pos.addxy(character.xDir * 30, 0f);
+			currentPos = character.pos;
+			counterAttackPos = counterAttackTarget.pos.addxy(0f, 0f);
 		}
 	}
 

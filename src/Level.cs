@@ -2575,7 +2575,7 @@ public class Level
 		{
 			return false;
 		}
-		return server.customMatchSettings?.hyperModeMatch == true;
+		return server.customMatchSettings?.hyperModeMatch == true || server.disableHtSt;
 	}
 
 	public bool isHyper1v1() {

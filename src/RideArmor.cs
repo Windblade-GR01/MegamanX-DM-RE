@@ -1256,6 +1256,9 @@ public class RideArmor : Actor, IDamagable
 	}
 
 	public bool isHiding() {
+		if (character == null || !character.player.isVile || character.isVileMK5) {
+			return false;
+		}
 		return (character.charState as InRideArmor)?.isHiding == true;
 	}
 

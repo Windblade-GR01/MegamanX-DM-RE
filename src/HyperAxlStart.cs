@@ -22,6 +22,11 @@ public class HyperAxlStart : CharState
 				weapon.rechargeAmmo(0.1f);
 			}
 		}
+		if (time == 0) {
+			if (character.ownedByLocalPlayer) {
+				character.useAllSubTanks();
+			}
+		}
 		if (character.loopCount > 8)
 		{
 			character.whiteAxlTime = character.maxHyperAxlTime;

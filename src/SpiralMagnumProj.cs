@@ -30,7 +30,7 @@ public class SpiralMagnumProj : Projectile
 	private bool hasHitWall = false;
 
 	public SpiralMagnumProj(Weapon weapon, Point pos, float jumpDist, int type, Player player, Point bulletDir, ushort netProjId)
-		: base(weapon, pos, 1, 1000f, 1.5f, player, "spiralmagnum_proj", 0, 0.5f, netProjId, player.ownedByLocalPlayer)
+		: base(weapon, pos, 1, 1000f, 2f, player, "spiralmagnum_proj", 0, 0.5f, netProjId, player.ownedByLocalPlayer)
 	{
 		destroyOnHit = false;
 		reflectable = false;
@@ -41,25 +41,25 @@ public class SpiralMagnumProj : Projectile
 		this.player = player;
 		if (type == 0)
 		{
-			damager.damage = 1.5f;
+			damager.damage = 2f;
 		}
 		isHyper = player.character?.isWhiteAxl() ?? false;
 		isScoped = type == 1;
 		maxTime = float.MaxValue;
 		maxDist = 150f;
 		if (isScoped) {
-			damager.damage = 2f;
+			damager.damage = 1f;
 			projId = 214;
 			maxHits = 2;
-			maxDist = pos.distanceTo(player.axlGenericCursorWorldPos) + 45;
-			if (maxDist < 125) {
-				maxDist = 125;
+			maxDist = pos.distanceTo(player.axlGenericCursorWorldPos) + 40;
+			if (maxDist < 100) {
+				maxDist = 100;
 			}
-			damager.damage += (MathF.Floor(2.01f * player.character.zoomCharge) / 2f);
+			damager.damage += (MathF.Floor(4.02f * player.character.zoomCharge) / 2f);
 		}
 		if (isHyper) {
 			if (!isScoped) {
-				maxDist *= 2f;
+				maxDist *= 1.5f;
 			}
 			maxHits += 1;
 		}
@@ -155,11 +155,13 @@ public class SpiralMagnumProj : Projectile
 				}
 				else
 				{
-					float overrideDamage = (weakness ? (damager.damage * 2f) : damager.damage);
+					float overrideDamage = (weakness ? (damager.damage * 1.5f) : damager.damage);
+					/*
 					if (weapon is AssassinBullet && weakness)
 					{
 						overrideDamage = 500f;
 					}
+					*/
 					damager.applyDamage(victim, weakness: false, weapon, this, projId, overrideDamage);
 					if (hitChar != null && weakness)
 					{

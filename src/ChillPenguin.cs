@@ -76,6 +76,7 @@ public class ChillPenguin : Maverick
 			if (vel.y < 0f && hit?.gameObject is Wall wall && !wall.topWall)
 			{
 				changeState(new ChillPBlizzardState(isAI: false));
+				return;
 			}
 		}
 

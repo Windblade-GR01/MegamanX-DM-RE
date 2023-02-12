@@ -224,8 +224,11 @@ public class ZeroGroundPunches : CharState {
 				player.input.isPressed("shoot", player) ||
 				character.framesSinceLastAttack < 5
 			);
-			if (attackDir == -1 && character.updateZeroGroundUpCommands()) { return; }
-			if (attackDir == 1 && attackNum >= 1 && character.updateZeroDownSpCommands()) { return; }
+			if (attackNum == 1) {
+				if (attackDir == -1 && character.updateZeroGroundUpCommands()) { return; }
+				if (attackDir == 1 && character.updateZeroDownSpCommands()) { return; }
+				if (attackDir == 0 && character.updateZeroGroundSpecials()) { return; }
+			}
 			if (attackNum == 0 && lenientAttackPressed) {
 				character.changeState(new ZeroPunch2(), true);
 				return;

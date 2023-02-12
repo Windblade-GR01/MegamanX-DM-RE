@@ -26,8 +26,7 @@ internal class Program
 		catch (Exception ex)
 		{
 			Logger.LogFatalException(ex);
-			Logger.logException(ex, isServer: false, "Fatal exception", forceLog: true);
-			Thread.Sleep(3000);
+			Thread.Sleep(1000);
 			throw ex;
 		}
 	}

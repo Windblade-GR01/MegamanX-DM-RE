@@ -33,7 +33,7 @@ public class VileMissile : Weapon
 			vileWeight = 3;
 			break;
 		case VileMissileType.HumerusCrush:
-			rateOfFire = 0.75f;
+			rateOfFire = 0.5f;
 			displayName = "Humerus Crush";
 			projSprite = "missile_hc_proj";
 			vileAmmo = 8f;

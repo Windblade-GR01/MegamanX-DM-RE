@@ -7,6 +7,7 @@ public class WheelGEatState : MaverickState
 	public WheelGEatState()
 		: base("eat_loop", "")
 	{
+		superArmor = true;
 	}
 
 	public override void update()
