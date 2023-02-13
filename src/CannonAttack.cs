@@ -4,9 +4,12 @@ namespace MMXOnline;
 
 public class CannonAttack : CharState
 {
+	private bool isGizmo;
+
 	public CannonAttack(bool isGizmo, bool grounded)
 		: base(getSprite(isGizmo, grounded), "", "", "")
 	{
+		this.isGizmo = isGizmo;
 	}
 
 	public static string getSprite(bool isGizmo, bool grounded)
@@ -74,5 +77,9 @@ public class CannonAttack : CharState
 		base.onExit(newState);
 		character.isShootingLongshotGizmo = false;
 		character.useGravity = true;
+		if (isGizmo)
+		{
+			character.gizmoCooldown = 0.5f;
+		}
 	}
 }

@@ -138,7 +138,12 @@ public class RPCAxlShoot : RPC
 				}
 				break;
 			}
-			Anim anim = new Anim(pos2, "axl_raygun_flash", 1, null, destroyOnEnd: true);
+			string fs = "axl_raygun_flash";
+			if (Global.level.gameMode.isTeamMode && player.alliance == 1)
+			{
+				fs = "axl_raygun_flash2";
+			}
+			Anim anim = new Anim(pos2, fs, 1, null, destroyOnEnd: true);
 			anim.setzIndex(player.character.zIndex - 100);
 			anim.xScale = 0.75f;
 			anim.yScale = 0.75f;

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -991,16 +992,21 @@ public class Helpers
 			select normalizePath(f)).ToList();
 	}
 
-	public static string getMyDocumentsPath()
+	public static string getBaseDocumentsPath()
 	{
-		string myDocumentsPath = "";
 		try
 		{
-			myDocumentsPath = normalizePath(Environment.GetFolderPath(Environment.SpecialFolder.Personal));
+			return normalizePath(Environment.GetFolderPath(Environment.SpecialFolder.Personal));
 		}
 		catch
 		{
+			return null;
 		}
+	}
+
+	public static string getMMXODDocumentsPath()
+	{
+		string myDocumentsPath = getBaseDocumentsPath();
 		if (!string.IsNullOrEmpty(myDocumentsPath))
 		{
 			string fullPath = myDocumentsPath + "/MMXOD/";
@@ -1313,5 +1319,32 @@ public class Helpers
 			sign = 1;
 		}
 		return sign;
+	}
+
+	public static int compareVersions(decimal versionA, decimal versionB)
+	{
+		string text = versionA.ToString(CultureInfo.InvariantCulture);
+		string strB = versionB.ToString(CultureInfo.InvariantCulture);
+		int rightOfDotNumA = 0;
+		string[] piecesA = text.Split('.');
+		if (piecesA.Length >= 2)
+		{
+			int.TryParse(piecesA[1], out rightOfDotNumA);
+		}
+		int rightOfDotNumB = 0;
+		string[] piecesB = strB.Split('.');
+		if (piecesB.Length >= 2)
+		{
+			int.TryParse(piecesB[1], out rightOfDotNumB);
+		}
+		if (rightOfDotNumA < rightOfDotNumB)
+		{
+			return -1;
+		}
+		if (rightOfDotNumA > rightOfDotNumB)
+		{
+			return 1;
+		}
+		return 0;
 	}
 }

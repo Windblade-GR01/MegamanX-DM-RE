@@ -462,6 +462,42 @@ public class Maverick : Actor, IDamagable
 		{
 			return 150;
 		}
+		if (this is BlizzardBuffalo)
+		{
+			return 151;
+		}
+		if (this is ToxicSeahorse)
+		{
+			return 152;
+		}
+		if (this is TunnelRhino)
+		{
+			return 153;
+		}
+		if (this is VoltCatfish)
+		{
+			return 154;
+		}
+		if (this is CrushCrawfish)
+		{
+			return 155;
+		}
+		if (this is NeonTiger)
+		{
+			return 156;
+		}
+		if (this is GravityBeetle)
+		{
+			return 157;
+		}
+		if (this is BlastHornet)
+		{
+			return 158;
+		}
+		if (this is DrDoppler)
+		{
+			return 159;
+		}
 		return 0;
 	}
 
@@ -907,6 +943,38 @@ public class Maverick : Actor, IDamagable
 		if (awardWeaponId == WeaponIds.SpeedBurner)
 		{
 			weaponToAdd = new SpeedBurner(player);
+		}
+		if (awardWeaponId == WeaponIds.AcidBurst)
+		{
+			weaponToAdd = new AcidBurst();
+		}
+		if (awardWeaponId == WeaponIds.ParasiticBomb)
+		{
+			weaponToAdd = new ParasiticBomb();
+		}
+		if (awardWeaponId == WeaponIds.TriadThunder)
+		{
+			weaponToAdd = new TriadThunder();
+		}
+		if (awardWeaponId == WeaponIds.SpinningBlade)
+		{
+			weaponToAdd = new SpinningBlade();
+		}
+		if (awardWeaponId == WeaponIds.RaySplasher)
+		{
+			weaponToAdd = new RaySplasher();
+		}
+		if (awardWeaponId == WeaponIds.GravityWell)
+		{
+			weaponToAdd = new GravityWell();
+		}
+		if (awardWeaponId == WeaponIds.FrostShield)
+		{
+			weaponToAdd = new FrostShield();
+		}
+		if (awardWeaponId == WeaponIds.TunnelFang)
+		{
+			weaponToAdd = new TunnelFang();
 		}
 		if (weaponToAdd != null)
 		{
