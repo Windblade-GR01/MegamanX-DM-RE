@@ -19,6 +19,7 @@ public class VileMissile : Weapon
 		case VileMissileType.None:
 			displayName = "None";
 			description = new string[1] { "Do not equip a Missile." };
+			vileAmmo = 8f;
 			killFeedIndex = 126;
 			break;
 		case VileMissileType.StunShot:

@@ -142,9 +142,9 @@ public class WarpIn : CharState
 		{
 			warpAnim.destroySelf();
 		}
-		if (addInvulnFrames)
+		if (addInvulnFrames && character.ownedByLocalPlayer)
 		{
-			character.invulnTime = (base.player.warpedInOnce ? 2 : 0);
+			character.invulnTime = ((base.player.warpedInOnce || Global.level.joinedLate) ? 2 : 0);
 		}
 		base.player.warpedInOnce = true;
 	}

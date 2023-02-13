@@ -285,12 +285,12 @@ public class JoinMenu : IMainMenu
 
 	public static void joinServer(Server serverToJoin)
 	{
-		if (Global.version < serverToJoin.gameVersion)
+		if (Helpers.compareVersions(Global.version, serverToJoin.gameVersion) == -1)
 		{
 			Menu.change(new ErrorMenu(new string[1] { "Your game version is too old. Update to v" + serverToJoin.gameVersion }, new MainMenu()));
 			return;
 		}
-		if (Global.version > serverToJoin.gameVersion)
+		if (Helpers.compareVersions(Global.version, serverToJoin.gameVersion) == 1)
 		{
 			Menu.change(new ErrorMenu(new string[1] { "The match game version (v" + serverToJoin.gameVersion + ") is too old." }, new MainMenu()));
 			return;

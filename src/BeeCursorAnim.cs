@@ -65,7 +65,7 @@ public class BeeCursorAnim : Anim
 				if (!target.destroyed)
 				{
 					character.chargeTime = 3f;
-					character.shoot(doCharge: true, isRelease: false);
+					character.shoot(doCharge: true);
 					character.chargeTime = 0f;
 					new ParasiticBombProjCharged(new ParasiticBomb(), character.getShootPos(), (character.pos.x - target.getCenterPos().x < 0f) ? 1 : (-1), character.player, character.player.getNextActorNetId(), target, rpc: true);
 				}

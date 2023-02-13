@@ -19,7 +19,7 @@ namespace MMXOnline;
 
 public class Global
 {
-	public static int quickStartCharNum = 1;
+	public static int quickStartCharNum = 0;
 
 	public static int quickStartBotCharNum = 0;
 
@@ -33,7 +33,7 @@ public class Global
 
 	public static string quickStartTrainingGameMode = "deathmatch";
 
-	public static bool spawnTrainingHealth = true;
+	public static bool spawnTrainingHealth = false;
 
 	public static bool underwaterTraining = false;
 
@@ -157,7 +157,7 @@ public class Global
 
 	public static bool overrideDrawHealth = false;
 
-	public static decimal version = 19.7m;
+	public static decimal version = 19.8m;
 
 	public static bool hideMouse = false;
 
@@ -283,7 +283,7 @@ public class Global
 
 	public static string checksum = "";
 
-	public static string prodChecksum = "C3E8C9037A8DF5AA00A4B5869C8292AA";
+	public static string prodChecksum = "282B8F1D01634B62EEEB8D3E19474D41";
 
 	public static string assetPath = "./";
 

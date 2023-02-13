@@ -15,16 +15,18 @@ public class KaiserSigmaFallState : KaiserSigmaBaseState
 		base.update();
 		character.addGravity(ref velY);
 		Point moveAmount = new Point(0f, velY);
-		if (!character.tryMove(moveAmount, out var hitData))
+		if (!moveAmount.isZero())
 		{
-			character.playSound("crash", forcePlay: false, sendRpc: true);
-			character.shakeCamera(sendRpc: true);
-			float snapY = hitData.getHitPointSafe().y;
-			if (snapY > character.pos.y)
+			if (moveAmount.y > 0f && character.checkCollision(0f, moveAmount.y * Global.spf) != null)
 			{
-				character.changePos(new Point(character.pos.x, snapY));
+				character.changeToKaiserIdleOrFall();
+				character.playSound("crash", forcePlay: false, sendRpc: true);
+				character.shakeCamera(sendRpc: true);
 			}
-			character.changeToKaiserIdleOrFall();
+			else
+			{
+				character.move(new Point(moveAmount.x, moveAmount.y));
+			}
 		}
 	}
 

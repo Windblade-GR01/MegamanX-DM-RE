@@ -40,7 +40,7 @@ public class XUPGrabState : CharState
 			}
 			if (character.isDefenderFavored())
 			{
-				if (leechTime > 0.5f)
+				if (leechTime > 0.33f)
 				{
 					leechTime = 0f;
 					character.addHealth(1f);
@@ -59,7 +59,7 @@ public class XUPGrabState : CharState
 				character.changeSpriteFromName("unpo_grab2", resetFrame: true);
 			}
 		}
-		if (leechTime > 0.25f)
+		if (leechTime > 0.33f)
 		{
 			leechTime = 0f;
 			character.addHealth(1f);

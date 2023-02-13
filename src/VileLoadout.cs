@@ -37,7 +37,7 @@ public class VileLoadout
 	[ProtoMember(10)]
 	public int hyperMode;
 
-	public const int maxWeight = 16;
+	public const int maxWeight = 1000;
 
 	public List<Weapon> getWeaponsFromLoadout(bool includeMech)
 	{
@@ -76,19 +76,19 @@ public class VileLoadout
 
 	public void validate()
 	{
-		if (!inRange(cannon))
+		if (!inRange(cannon, 0))
 		{
 			cannon = 0;
 		}
-		if (!inRange(vulcan))
+		if (!inRange(vulcan, 0))
 		{
 			vulcan = 0;
 		}
-		if (!inRange(missile))
+		if (!inRange(missile, 0))
 		{
 			missile = 0;
 		}
-		if (!inRange(rocketPunch))
+		if (!inRange(rocketPunch, 0))
 		{
 			rocketPunch = 0;
 		}
@@ -100,7 +100,7 @@ public class VileLoadout
 		{
 			ball = 0;
 		}
-		if (!inRange(laser))
+		if (!inRange(laser, 0))
 		{
 			laser = 0;
 		}
@@ -116,11 +116,7 @@ public class VileLoadout
 		{
 			hyperMode = 0;
 		}
-		if (cannon == -1 && vulcan == -1)
-		{
-			cannon = 0;
-		}
-		if (getTotalWeight() > 16)
+		if (getTotalWeight() > 1000)
 		{
 			cannon = 0;
 			vulcan = 0;

@@ -544,10 +544,13 @@ public class Actor : GameObject
 			.Replace("_mc", "")
 			.Replace("_rb", "")
 			.Replace("_ag", "")
-			.Replace("_mb", "")
-			.Replace("vilemk2_", "vile_")
-			.Replace("vilemk5_", "vile_");
+			.Replace("_mb", "");
 		SoundBufferWrapper matchingVoice = Helpers.getRandomMatchingVoice(Global.voiceBuffers, spriteName, charNum);
+		if (matchingVoice == null && (spriteName.StartsWith("vilemk2_") || spriteName.StartsWith("vilemk5_")))
+		{
+			spriteName = spriteName.Replace("vilemk2_", "vile_").Replace("vilemk5_", "vile_");
+			matchingVoice = Helpers.getRandomMatchingVoice(Global.voiceBuffers, spriteName, charNum);
+		}
 		if (matchingVoice != null)
 		{
 			playSound(matchingVoice);
@@ -1357,8 +1360,8 @@ public class Actor : GameObject
 		float offsetX = (float)xDir * currentFrame.offset.x;
 		float offsetY = (float)yDir * currentFrame.offset.y;
 		Point alignOffset = sprite.getAlignOffset(frameIndex, xDir, yDir);
-		float rx = pos.x + offsetX + alignOffset.x;
-		float ry = pos.y + offsetY + alignOffset.y;
+		float rx = pos.x + alignOffset.x;
+		float ry = pos.y + alignOffset.y;
 		Rect rect = new Rect(rx, ry, rx + currentFrame.rect.w(), ry + currentFrame.rect.h());
 		Rect camRect = new Rect(Global.level.camX, Global.level.camY, Global.level.camX + (float)Global.viewScreenW, Global.level.camY + (float)Global.viewScreenH);
 		if (rect.overlaps(camRect))
@@ -2357,7 +2360,6 @@ public class Actor : GameObject
 		byte[] networkIdBytes = Helpers.convertToBytes(netId.Value);
 		if ((netId == 10 || netId == 11) && !(this is Flag))
 		{
-			Logger.logException(new Exception($"NetId {netId.Value.ToString()} was not flag. Was {GetType().ToString()}"), isServer: false);
 			return;
 		}
 		List<byte> args = new List<byte>

@@ -44,7 +44,7 @@ public class Vulcan : Weapon
 			vileWeight = 2;
 			break;
 		case VulcanType.BuckshotDance:
-			rateOfFire = 0.1f;
+			rateOfFire = 0.12f;
 			displayName = "Buckshot Dance";
 			vileAmmoUsage = 0.3f;
 			muzzleSprite = "vulcan_bd_muzzle";

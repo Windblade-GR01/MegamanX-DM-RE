@@ -432,6 +432,8 @@ public class Character : Actor, IDamagable
 
 	public int longshotGizmoCount;
 
+	public float gizmoCooldown;
+
 	public bool summonedGoliath;
 
 	public RideArmor vileStartRideArmor;
@@ -2210,7 +2212,7 @@ public class Character : Actor, IDamagable
 			}
 			return;
 		}
-		if (player.isVile && !player.isAI && !player.isDisguisedAxl && player.getVileWeightActive() > 16 && !(charState is WarpIn) && !(charState is Die))
+		if (player.isVile && !player.isAI && !player.isDisguisedAxl && player.getVileWeightActive() > 1000 && !(charState is WarpIn) && !(charState is Die))
 		{
 			applyDamage(null, null, 2000f, null);
 			return;
@@ -6027,7 +6029,7 @@ public class Character : Actor, IDamagable
 			muzzleFlash.visible = true;
 			muzzleFlash.angle = netArmAngle;
 			muzzleFlash.pos = getAxlBulletPos();
-			if (muzzleFlash.sprite.name == "axl_raygun_flash")
+			if (muzzleFlash.sprite.name.StartsWith("axl_raygun_flash"))
 			{
 				muzzleFlash.xScale = 0.75f;
 				muzzleFlash.yScale = 0.75f;
@@ -7152,7 +7154,7 @@ public class Character : Actor, IDamagable
 
 	public Sprite getCannonSprite(out Point poiPos, out int zIndexDir)
 	{
-		poiPos = Point.zero;
+		poiPos = getCenterPos();
 		zIndexDir = 0;
 		string vilePrefix = "vile_";
 		if (isVileMK2)
@@ -7228,7 +7230,7 @@ public class Character : Actor, IDamagable
 		int zIndexDir;
 		Point? nullablePos = getCannonSprite(out poiPos, out zIndexDir)?.frames?.ElementAtOrDefault(cannonAimNum)?.POIs?.FirstOrDefault();
 		_ = nullablePos.HasValue;
-		Point cannonSpritePOI = nullablePos ?? getCenterPos();
+		Point cannonSpritePOI = nullablePos ?? Point.zero;
 		return poiPos.addxy(cannonSpritePOI.x * (float)getShootXDir(), cannonSpritePOI.y);
 	}
 
@@ -7315,6 +7317,7 @@ public class Character : Actor, IDamagable
 		Helpers.decrementTime(ref grabCooldown);
 		Helpers.decrementTime(ref vileLadderShootCooldown);
 		Helpers.decrementTime(ref mechBusterCooldown);
+		Helpers.decrementTime(ref gizmoCooldown);
 		if (!(player.weapon is AssassinBullet) && (player.vileLaserWeapon.type > -1 || isVileMK5))
 		{
 			if (player.input.isHeld("special1", player) && !(charState is Die) && invulnTime == 0f && flag == null && player.vileAmmo >= player.vileLaserWeapon.getAmmoUsage(0))
@@ -7355,9 +7358,12 @@ public class Character : Actor, IDamagable
 				{
 					if (player.vileMissileWeapon.type == 1 || player.vileMissileWeapon.type == 2)
 					{
-						player.vileMissileWeapon.vileShoot(WeaponIds.StunShot, this);
+						if (tryUseVileAmmo(player.vileMissileWeapon.vileAmmo))
+						{
+							player.vileMissileWeapon.vileShoot(WeaponIds.StunShot, this);
+						}
 					}
-					else if (player.vileStunShotWeapon.type == -1 || player.vileStunShotWeapon.type == 0)
+					else if ((player.vileStunShotWeapon.type == -1 || player.vileStunShotWeapon.type == 0) && tryUseVileAmmo(player.vileMissileWeapon.vileAmmo))
 					{
 						player.vileStunShotWeapon.vileShoot(WeaponIds.StunShot, this);
 					}
@@ -7940,7 +7946,7 @@ public class Character : Actor, IDamagable
 						player.changeWeaponSlot(9);
 						if (shootTime <= 0f)
 						{
-							shoot(doCharge: false, isRelease: false);
+							shoot(doCharge: false);
 						}
 						player.weaponSlot = oldSlot;
 						player.changeWeaponSlot(oldSlot);
@@ -7951,7 +7957,7 @@ public class Character : Actor, IDamagable
 					int oldSlot2 = player.weaponSlot;
 					int gCrushSlot = player.weapons.FindIndex((Weapon w) => w is GigaCrush);
 					player.changeWeaponSlot(gCrushSlot);
-					shoot(doCharge: false, isRelease: false);
+					shoot(doCharge: false);
 					player.weaponSlot = oldSlot2;
 					player.changeWeaponSlot(oldSlot2);
 				}
@@ -7962,7 +7968,7 @@ public class Character : Actor, IDamagable
 					player.changeWeaponSlot(novaStrikeSlot);
 					if (player.weapon.shootTime <= 0f)
 					{
-						shoot(doCharge: false, isRelease: false);
+						shoot(doCharge: false);
 					}
 					player.weaponSlot = oldSlot3;
 					player.changeWeaponSlot(oldSlot3);
@@ -8035,23 +8041,19 @@ public class Character : Actor, IDamagable
 			}
 			if (unpoTime > 24f)
 			{
-				unpoDamageMaxCooldown = 0.5f;
+				unpoDamageMaxCooldown = 0.75f;
 			}
 			if (unpoTime > 36f)
 			{
-				unpoDamageMaxCooldown = 0.25f;
+				unpoDamageMaxCooldown = 0.5f;
 			}
 			if (unpoTime > 48f)
 			{
-				unpoDamageMaxCooldown = 0.125f;
+				unpoDamageMaxCooldown = 0.25f;
 			}
 			if (!(charState is XUPGrabState))
 			{
 				UPDamageCooldown += Global.spf;
-				if (sprite.name.Contains("shoot"))
-				{
-					UPDamageCooldown += Global.spf;
-				}
 				if (UPDamageCooldown > unpoDamageMaxCooldown)
 				{
 					UPDamageCooldown = 0f;
@@ -8061,7 +8063,8 @@ public class Character : Actor, IDamagable
 		}
 		if (player.hasHelmetArmor(2) && scannerCooldown == 0f && canScan() && inputDir.isZero())
 		{
-			Point scanPos = getHeadPos() ?? getCenterPos().addxy(0f, -10f);
+			Point? headPos = getHeadPos();
+			Point scanPos = ((!headPos.HasValue) ? getCenterPos().addxy(0f, -10f) : headPos.Value.addxy(xDir * 10, 0f));
 			if (Global.level.raycast(scanPos, scanPos.addxy(getShootXDir() * 150, 0f), new List<Type> { typeof(Actor) })?.gameObject is Character chr && chr.player.alliance != player.alliance && !chr.player.scanned && !chr.isStealthy(player.alliance))
 			{
 				new ItemTracer().getProjectile(scanPos, getShootXDir(), player, 0f, player.getNextActorNetId());
@@ -8141,7 +8144,7 @@ public class Character : Actor, IDamagable
 			bool shootCondition = shootPressed || (framesSinceLastShootPressed < Global.normalizeFrames(6) && framesSinceLastShootReleased > Global.normalizeFrames(30)) || (shootHeld && player.weapon.isStream && chargeTime < 0.75f);
 			if (!fgMotion && offCooldown && shootCondition)
 			{
-				shoot(doCharge: false, isRelease: false);
+				shoot(doCharge: false);
 			}
 			if (!isHyperX)
 			{
@@ -8151,6 +8154,10 @@ public class Character : Actor, IDamagable
 			{
 				unpoChargeControls();
 			}
+		}
+		else if ((charState is Dash || charState is AirDash || charState is XUPParryMeleeState || charState is XUPParryProjState || charState is XUPParryStartState || charState is XUPGrabState) && isHyperX)
+		{
+			unpoChargeControls();
 		}
 		player.isShootingSpecialBuster = false;
 		if (chargedSpinningBlade != null || chargedFrostShield != null || chargedTunnelFang != null)
@@ -8252,7 +8259,7 @@ public class Character : Actor, IDamagable
 			increaseCharge();
 			if (player.weapon is ParasiticBomb && getChargeLevel() == 3)
 			{
-				shoot(doCharge: true, isRelease: false);
+				shoot(doCharge: true);
 			}
 		}
 		else if (isCharging())
@@ -8264,7 +8271,7 @@ public class Character : Actor, IDamagable
 			}
 			if (shootTime == 0f)
 			{
-				shoot(doCharge: true, isRelease: true);
+				shoot(doCharge: true);
 			}
 			stopCharge();
 			lastShootReleased = Global.frameCount;
@@ -8307,7 +8314,7 @@ public class Character : Actor, IDamagable
 		}
 	}
 
-	public void shoot(bool doCharge, bool isRelease, bool isSpecialBuster = false)
+	public void shoot(bool doCharge)
 	{
 		int chargeLevel = getChargeLevel();
 		if ((!doCharge && chargeLevel == 3) || (isHyperX && unpoShotCount <= 0) || !player.weapon.canShoot(chargeLevel, player) || player.weapon is AssassinBullet || player.weapon is UndisguiseWeapon)
@@ -8981,7 +8988,7 @@ public class Character : Actor, IDamagable
 					changeState(new ZSaberProjSwingState(grounded, shootProj: false), forceChange: true);
 				}
 			}
-			if (player.input.isWeaponLeftOrRightHeld(player) && player.scrap >= 5 && !isBlackZero2() && !(charState is HyperZeroStart) && invulnTime == 0f && rideChaser == null && rideArmor == null)
+			if (player.input.isWeaponLeftOrRightHeld(player) && player.scrap >= 5 && !isBlackZero2() && !(charState is HyperZeroStart) && invulnTime == 0f && rideChaser == null && rideArmor == null && !(charState is WarpIn))
 			{
 				hyperProgress += Global.spf;
 			}

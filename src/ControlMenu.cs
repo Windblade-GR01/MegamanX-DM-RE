@@ -109,6 +109,11 @@ public class ControlMenu : IMainMenu
 		}
 	}
 
+	public bool isBindingControl()
+	{
+		return listenForKey;
+	}
+
 	public void update()
 	{
 		if (isController && !Control.isJoystick())
@@ -185,6 +190,11 @@ public class ControlMenu : IMainMenu
 			mappingClone[inputName] = key;
 		}
 		bindFrames = 3;
+		selectArrowPosY++;
+		if (selectArrowPosY > bindableControls.Count - 1)
+		{
+			selectArrowPosY = bindableControls.Count - 1;
+		}
 	}
 
 	public void render()

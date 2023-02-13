@@ -46,8 +46,8 @@ public class VileCannon : Weapon
 		}
 		if (vileCannonType == VileCannonType.LongshotGizmo)
 		{
-			rateOfFire = 0.15f;
-			vileAmmoUsage = 7f;
+			rateOfFire = 0.1f;
+			vileAmmoUsage = 4f;
 			displayName = "Longshot Gizmo";
 			projSprite = "vile_mk2_lg_proj";
 			fadeSprite = "vile_mk2_lg_proj_fade";
@@ -61,6 +61,10 @@ public class VileCannon : Weapon
 	public override void vileShoot(WeaponIds weaponInput, Character character)
 	{
 		bool isLongshotGizmo = type == 2;
+		if (isLongshotGizmo && character.gizmoCooldown > 0f)
+		{
+			return;
+		}
 		Player player = character.player;
 		if (shootTime > 0f || !player.vileMissileWeapon.isCooldownPercentDone(0.5f) || character.charState is MissileAttack || character.charState is RocketPunchAttack)
 		{
@@ -110,7 +114,19 @@ public class VileCannon : Weapon
 			if (character.charState is Jump || character.charState is Fall || character.charState is WallKick || character.charState is VileHover || character.charState is AirDash)
 			{
 				character.setVileShootTime(this);
-				character.changeState(new CannonAttack(isGizmo: false, grounded: false), forceChange: true);
+				if (!Options.main.lockInAirCannon)
+				{
+					if (character.charState is AirDash)
+					{
+						character.changeState(new Fall(), forceChange: true);
+					}
+					character.changeSpriteFromName("cannon_air", resetFrame: true);
+					CannonAttack.shootLogic(character);
+				}
+				else
+				{
+					character.changeState(new CannonAttack(isGizmo: false, grounded: false), forceChange: true);
+				}
 			}
 			else
 			{

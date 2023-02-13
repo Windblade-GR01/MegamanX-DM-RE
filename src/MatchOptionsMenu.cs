@@ -582,10 +582,6 @@ public class MatchOptionsMenu : IMainMenu
 		{
 			return false;
 		}
-		if (Global.isHost)
-		{
-			return true;
-		}
 		if (Global.serverClient == null)
 		{
 			return true;

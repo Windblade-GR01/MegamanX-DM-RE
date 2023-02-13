@@ -26,7 +26,7 @@ public class VileCannonProj : Projectile
 		{
 			xScale = 0.75f * (float)xDir;
 			yScale = 0.75f;
-			damager.damage = 2f;
+			damager.damage = 1f;
 			projId = 163;
 		}
 		if (vel.HasValue)

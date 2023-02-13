@@ -60,7 +60,7 @@ public class WolfSigmaRevive : CharState
 				character.useGravity = false;
 				character.grounded = false;
 				character.collider.isTrigger = true;
-				float destY = Global.level.getTopScreenY(character.pos.y) + 30f;
+				float destY = Math.Max(character.pos.y - 140f, Global.level.getTopScreenY(character.pos.y) + 30f);
 				int headH = 20;
 				CollideData hit = Global.level.raycast(character.pos.addxy(0f, -5f), new Point(character.pos.x, Global.level.getTopScreenY(character.pos.y)), new List<Type> { typeof(Wall) });
 				if (hit != null)

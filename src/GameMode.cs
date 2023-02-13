@@ -445,7 +445,7 @@ public class GameMode
 				level.mainPlayer.character?.resetToggle();
 				Menu.change(new InGameMainMenu());
 			}
-			else if (Menu.inMenu && Global.input.isPressedMenu("menuenter"))
+			else if (Menu.inMenu && Global.input.isPressedMenu("menuenter") && !isBindingControl())
 			{
 				Menu.exit();
 			}
@@ -463,7 +463,7 @@ public class GameMode
 					level.mainPlayer.character?.resetToggle();
 					Menu.change(new InGameMainMenu());
 				}
-				else if (Menu.inMenu && Global.input.isPressedMenu("menuenter"))
+				else if (Menu.inMenu && Global.input.isPressedMenu("menuenter") && !isBindingControl())
 				{
 					Menu.exit();
 				}
@@ -495,6 +495,15 @@ public class GameMode
 				}));
 			}
 		}
+	}
+
+	private bool isBindingControl()
+	{
+		if (Menu.mainMenu is ControlMenu cm)
+		{
+			return cm.isBindingControl();
+		}
+		return false;
 	}
 
 	public void checkIfWin()
@@ -1774,6 +1783,10 @@ public class GameMode
 			int y2 = 155;
 			int napalmNum = mainPlayer.loadout.vileLoadout.napalm;
 			if (napalmNum < 0)
+			{
+				napalmNum = 0;
+			}
+			if (napalmNum > 2)
 			{
 				napalmNum = 0;
 			}
