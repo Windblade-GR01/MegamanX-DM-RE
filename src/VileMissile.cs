@@ -23,6 +23,7 @@ public class VileMissile : Weapon
 			rateOfFire = 0.75f;
 			projSprite = "missile_hc_proj";
 			description = new string[1] { "Do not equip a Missile." };
+			vileAmmo = 8f;
 			killFeedIndex = 126;
 			break;
 		case VileMissileType.StunShot:

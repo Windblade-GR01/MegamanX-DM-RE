@@ -6,6 +6,8 @@ public class FlamethrowerProj : Projectile
 
 	private bool napalmInput;
 
+	private float destroyTime;
+
 	public FlamethrowerProj(VileFlamethrower weapon, Point pos, int xDir, bool napalmInput, Player player, ushort netProjId, bool sendRpc = false)
 		: base(weapon, pos, xDir, 0f, 1f, player, weapon.projSprite, 0, 0.1f, netProjId, player.ownedByLocalPlayer)
 	{
@@ -13,6 +15,11 @@ public class FlamethrowerProj : Projectile
 		fadeSprite = weapon.projFadeSprite;
 		destroyOnHit = true;
 		this.napalmInput = napalmInput;
+		destroyTime = 0.3f;
+		if (weapon.type == 1)
+		{
+			destroyTime = 0.2f;
+		}
 		if (!napalmInput)
 		{
 			vel = new Point(xDir, 2f);
@@ -31,6 +38,7 @@ public class FlamethrowerProj : Projectile
 			{
 				vel.x = xDir * 350;
 				vel.y = -250f;
+				destroyTime = 0.4f;
 			}
 		}
 		base.angle = vel.angle;
@@ -75,7 +83,7 @@ public class FlamethrowerProj : Projectile
 		{
 			vel.y *= 0.9f;
 		}
-		if ((double)time > 0.4 * maxTimeMul)
+		if (time > destroyTime)
 		{
 			destroySelf(fadeSprite);
 		}

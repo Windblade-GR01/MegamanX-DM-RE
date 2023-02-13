@@ -49,7 +49,7 @@ public class VileCannon : Weapon
 		if (vileCannonType == VileCannonType.LongshotGizmo)
 		{
 			rateOfFire = 1f;
-			vileAmmoUsage = 2f;
+			vileAmmoUsage = 3f;
 			displayName = "Longshot Gizmo";
 			projSprite = "vile_mk2_lg_proj";
 			fadeSprite = "vile_mk2_lg_proj_fade";
@@ -67,6 +67,10 @@ public class VileCannon : Weapon
 			return;
 		}
 		bool isLongshotGizmo = type == 2;
+		if (isLongshotGizmo && character.gizmoCooldown > 0f)
+		{
+			return;
+		}
 		Player player = character.player;
 		if (shootTime > 0f || character.charState is MissileAttack || character.charState is RocketPunchAttack)
 		{

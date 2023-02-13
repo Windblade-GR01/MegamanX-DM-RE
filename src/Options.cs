@@ -48,6 +48,8 @@ public class Options
 
 	public float networkTimeoutSeconds = 3f;
 
+	public bool autoCreateDocFolderPromptShown;
+
 	public bool fullScreen;
 
 	public bool integerFullscreen;
@@ -93,6 +95,8 @@ public class Options
 	public bool blockMechSlotScroll;
 
 	public bool mk5PuppeteerHoldOrToggle;
+
+	public bool lockInAirCannon = true;
 
 	public VileLoadoutEx vileLoadout = new VileLoadoutEx();
 

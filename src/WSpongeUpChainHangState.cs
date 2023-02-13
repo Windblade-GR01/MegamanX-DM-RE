@@ -18,18 +18,18 @@ public class WSpongeUpChainHangState : MaverickState
 			maverick.changeToIdleOrFall();
 			return;
 		}
-		if (base.player.input.isPressed("jump", base.player))
+		if (base.input.isPressed("jump", base.player))
 		{
 			maverick.changeToIdleOrFall();
 			return;
 		}
-		if (base.player.input.isPressed("special1", base.player))
+		if (base.input.isPressed("special1", base.player))
 		{
 			maverick.changeState(new WSpongeHangSeedThrowState(proj, "special1"));
 			return;
 		}
 		CollideData hit2;
-		if (base.player.input.isPressed("left", base.player) && maverick.xDir == 1)
+		if (base.input.isPressed("left", base.player) && maverick.xDir == 1)
 		{
 			maverick.xDir = -1;
 			if (!maverick.tryMoveExact(new Point(maverick.xDir * 17, 0f), out hit2))
@@ -37,7 +37,7 @@ public class WSpongeUpChainHangState : MaverickState
 				maverick.xDir = 1;
 			}
 		}
-		else if (base.player.input.isPressed("right", base.player) && maverick.xDir == -1)
+		else if (base.input.isPressed("right", base.player) && maverick.xDir == -1)
 		{
 			maverick.xDir = 1;
 			if (!maverick.tryMoveExact(new Point(maverick.xDir * 17, 0f), out hit2))
@@ -46,11 +46,11 @@ public class WSpongeUpChainHangState : MaverickState
 			}
 		}
 		Point moveAmount = new Point(0f, 0f);
-		if (base.player.input.isHeld("up", base.player) && maverick.pos.y - proj.pos.y > 70f)
+		if (base.input.isHeld("up", base.player) && maverick.pos.y - proj.pos.y > 70f)
 		{
 			moveAmount.y = -1f;
 		}
-		else if (base.player.input.isHeld("down", base.player) && maverick.pos.y - proj.pos.y < 200f)
+		else if (base.input.isHeld("down", base.player) && maverick.pos.y - proj.pos.y < 200f)
 		{
 			moveAmount.y = 1f;
 		}

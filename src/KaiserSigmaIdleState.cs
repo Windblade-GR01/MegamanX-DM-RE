@@ -28,7 +28,14 @@ public class KaiserSigmaIdleState : KaiserSigmaBaseState
 		{
 			if (base.player.input.isPressed("dash", base.player))
 			{
-				character.changeState(new KaiserSigmaVirusState(), forceChange: true);
+				if (UpgradeMenu.subtankDelay > 0f)
+				{
+					Global.level.gameMode.setHUDErrorMessage(base.player, "Cannot become Virus in battle");
+				}
+				else
+				{
+					character.changeState(new KaiserSigmaVirusState(), forceChange: true);
+				}
 				return;
 			}
 			if (base.player.input.isPressed("taunt", base.player))

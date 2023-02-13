@@ -21,7 +21,7 @@ public class Global
 {
 	public static int maxScrap = 999;
 	
-	public static int quickStartCharNum = 1;
+	public static int quickStartCharNum = 0;
 
 	public static int quickStartBotCharNum = 0;
 
@@ -35,7 +35,7 @@ public class Global
 
 	public static string quickStartTrainingGameMode = "deathmatch";
 
-	public static bool spawnTrainingHealth = true;
+	public static bool spawnTrainingHealth = false;
 
 	public static bool underwaterTraining = false;
 
@@ -159,7 +159,7 @@ public class Global
 
 	public static bool overrideDrawHealth = false;
 
-	public static decimal version = 19.7m;
+	public static decimal version = 19.8m;
 
 	public static bool hideMouse = false;
 
@@ -301,7 +301,7 @@ public class Global
 		set { prChecksum = value.Replace(exeModName, ""); }
 	}
 
-	public static string prProdChecksum  = "1F23E6142E84AE5710EA7C6D31F17F00";
+	public static string prProdChecksum  = "282B8F1D01634B62EEEB8D3E19474D41";
 
 	public static string prodChecksum {
 		get { return  exeModName + prProdChecksum;}

@@ -283,7 +283,18 @@ public class UpgradeMenu : IMainMenu
 				Global.sprites["menu_subtank_bar"].drawToHUD(0, optionPos.x + 5f, optionPos.y - 3f);
 				float yPos = 14f * (subtank.health / 16f);
 				DrawWrappers.DrawRect(optionPos.x + 5f, optionPos.y - 3f, optionPos.x + 9f, optionPos.y + 11f - yPos, filled: true, Color.Black, 1f, 1000000L, isWorldPos: false);
-
+				if (!canUseSubtankInMenu(canUseSubtank))
+				{
+					if (canUseSubtank)
+					{
+						GameMode.drawWeaponSlotCooldown(optionPos.x + 7f, optionPos.y + 4f, subtankDelay / 2f);
+						buyOrUseStr = "Cannot Use Sub Tank In Battle";
+					}
+					else
+					{
+						Global.sprites["menu_subtank"].drawToHUD(2, optionPos.x - 1f, optionPos.y - 4f, 0.5f);
+					}
+				}
 				if (selectArrowPosY == j + 1 && subtankTargets.Count > 0)
 				{
 					if (!subtankTargets.InRange(subtankTargetIndex))
@@ -326,19 +337,21 @@ public class UpgradeMenu : IMainMenu
 			Point size2 = Helpers.measureTextStd(TCat.Default, buyOrUseStr, outline: true, 24u);
 			if (!num)
 			{
+				string textStr = buyOrUseStr;
 				float x2 = optionPos.x + 20f;
 				float y2 = optionPos.y;
 				Color? color2 = (canUseSubtankInMenu(canUseSubtank) ? Color.White : Helpers.Gray);
 				selected = selectArrowPosY == j + 1;
-				Helpers.drawTextStd(TCat.Option, buyOrUseStr, x2, y2, Alignment.Left, outline: true, 24u, color2, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected);
+				Helpers.drawTextStd(TCat.Option, textStr, x2, y2, Alignment.Left, outline: true, 24u, color2, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected);
 			}
 			else
 			{
+				string textStr2 = buyOrUseStr;
 				float x3 = optionPos.x + 20f;
 				float y3 = optionPos.y;
 				Color? color3 = (canUseSubtank ? Color.White : Helpers.Gray);
 				selected = selectArrowPosY == j + 1;
-				Helpers.drawTextStd(TCat.Option, buyOrUseStr, x3, y3, Alignment.Left, outline: true, 24u, color3, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected);
+				Helpers.drawTextStd(TCat.Option, textStr2, x3, y3, Alignment.Left, outline: true, 24u, color3, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected);
 			}
 			if (num)
 			{

@@ -142,7 +142,12 @@ public class SelectVileWeaponMenu : IMainMenu
 			return;
 		}
 		int maxCatCount = vileWeaponCategories[selCursorIndex].Item2.Count;
-		Helpers.menuLeftRightInc(ref cursors[selCursorIndex].index, 0, maxCatCount - 1, wrap: true, playSound: true);
+		int minIndex = 0;
+		if (selCursorIndex == 0 || selCursorIndex == 1 || selCursorIndex == 2 || selCursorIndex == 3 || selCursorIndex == 8)
+		{
+			minIndex = 1;
+		}
+		Helpers.menuLeftRightInc(ref cursors[selCursorIndex].index, minIndex, maxCatCount - 1, wrap: true, playSound: true);
 		Helpers.menuUpDown(ref selCursorIndex, 0, vileWeaponCategories.Count - 1);
 		bool backPressed = Global.input.isPressedMenu("menuback");
 		if (Global.input.isPressedMenu("menuselectprimary") || (backPressed && !inGame))
@@ -261,14 +266,12 @@ public class SelectVileWeaponMenu : IMainMenu
 			DrawWrappers.DrawTextureHUD(Global.textures["pausemenu"], 0f, 0f);
 			//DrawWrappers.DrawRect(5f, 5f, 293f, 219f, filled: true, Helpers.MenuBgColor, 0f, 1000200L, isWorldPos: false);
 		}
-		Helpers.drawTextStd(TCat.Title, "Vile Loadout", 149, 9, Alignment.Center, outline: true, 32u);
-		Helpers.drawTextStd("Weight: ", 99, 18, Alignment.Left, outline: true, 32u);
-		Helpers.drawTextStd(getWeightSum() + "/" + getMaxWeight(), 159, 18, Alignment.Left, outline: true, 32u, (getWeightSum() > getMaxWeight()) ? Color.Red : Color.White);
+		Helpers.drawTextStd(TCat.Title, "Vile Loadout", 149f, 12f, Alignment.Center, outline: true, 48u);
 		Color outlineColor = (inGame ? Color.White : Helpers.LoadoutBorderColor);
 		float botOffY = ((!inGame) ? (-2) : 0);
-		int startY = 38;
-		int startX = 18;
-		int wepH = 11;
+		int startY = 44;
+		int startX = 20;
+		int wepH = 14;
 		float wepPosX = 120f;
 		float wepTextX = 132f;
 		Global.sprites["cursor"].drawToHUD(0, startX, startY + selCursorIndex * wepH - 2);
@@ -296,12 +299,6 @@ public class SelectVileWeaponMenu : IMainMenu
 				Color? color3 = Color.White;
 				selected = selCursorIndex == i;
 				Helpers.drawTextStd(TCat.Option, displayName2, x2, yPos, Alignment.Left, outline: true, 24u, color3, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected);
-			}
-			if (weapon.displayWeight) {
-				string textStr2 = "W:" + weapon.vileWeight;
-				Color? color4 = Color.White;
-				selected = selCursorIndex == i;
-				Helpers.drawTextStd(TCat.Option, textStr2, 268f, yPos, Alignment.Right, outline: true, 24u, color4, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected);
 			}
 		}
 		Weapon wep = vileWeaponCategories[selCursorIndex].Item2[cursors[selCursorIndex].index];

@@ -44,11 +44,28 @@ internal class Program
 		}
 		if (!Global.debug || Global.testDocumentsInDebug)
 		{
-			string myDocumentsPath = Helpers.getMyDocumentsPath();
-			if (!string.IsNullOrEmpty(myDocumentsPath))
+			string baseDocumentsPath = Helpers.getBaseDocumentsPath();
+			string mmxodDocumentsPath = Helpers.getMMXODDocumentsPath();
+			if (string.IsNullOrEmpty(mmxodDocumentsPath) && !string.IsNullOrEmpty(baseDocumentsPath) && !Options.main.autoCreateDocFolderPromptShown)
 			{
-				Global.writePath = myDocumentsPath;
-				if (Directory.Exists(myDocumentsPath + "/assets"))
+				Options.main.autoCreateDocFolderPromptShown = true;
+				if (Helpers.showMessageBoxYesNo("Auto-create MMXOD folder in Documents folder?\nThis will be used to store settings, controls, logs and more and will persist across updates.", "MMXOD folder not found in Documents"))
+				{
+					try
+					{
+						Directory.CreateDirectory(baseDocumentsPath + "/MMXOD");
+						mmxodDocumentsPath = Helpers.getMMXODDocumentsPath();
+					}
+					catch (Exception e)
+					{
+						Helpers.showMessageBox("Could not create MMXOD folder in Documents. Error details:\n\n" + e.Message, "Error creating MMXOD folder");
+					}
+				}
+			}
+			if (!string.IsNullOrEmpty(mmxodDocumentsPath))
+			{
+				Global.writePath = mmxodDocumentsPath;
+				if (Directory.Exists(mmxodDocumentsPath + "/assets"))
 				{
 					Global.assetPath = Global.writePath;
 				}

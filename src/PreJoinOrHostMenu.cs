@@ -154,12 +154,12 @@ public class PreJoinOrHostMenu : IMainMenu
 			Menu.change(new ErrorMenu(new string[2] { "Could not fetch server version.", "Close and re-open game to try again." }, new MainMenu()));
 			return false;
 		}
-		if (Global.version < Global.serverVersion)
+		if (Helpers.compareVersions(Global.version, Global.serverVersion) == -1)
 		{
 			Menu.change(new ErrorMenu(getOutdatedClientMessage(Global.version, Global.serverVersion), new MainMenu()));
 			return false;
 		}
-		if (Global.version > Global.serverVersion)
+		if (Helpers.compareVersions(Global.version, Global.serverVersion) == 1)
 		{
 			Menu.change(new ErrorMenu(getOutdatedClientMessage2(Global.version, Global.serverVersion), new MainMenu()));
 			return false;

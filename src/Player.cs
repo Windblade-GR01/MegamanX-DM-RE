@@ -880,7 +880,7 @@ public class Player
 			{
 				if (isShootingSpecialBuster)
 				{
-					return busterWeapon;
+					return weapons.FirstOrDefault((Weapon w) => w is Buster) ?? busterWeapon;
 				}
 				if (weapons.InRange(weaponSlot))
 				{

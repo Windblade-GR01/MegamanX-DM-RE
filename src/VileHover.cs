@@ -43,7 +43,7 @@ public class VileHover : CharState
 			character.vel.y = 0f;
 		}
 		Point move = getHoverMove();
-		if (!character.sprite.name.EndsWith("cannon_air") || character.sprite.frameTime > 0.1f)
+		if (!character.sprite.name.EndsWith("cannon_air") || character.sprite.time > 0.1f)
 		{
 			if (MathF.Abs(move.x) > 75f && !character.isUnderwater())
 			{

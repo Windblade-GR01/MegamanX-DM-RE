@@ -26,7 +26,7 @@ public class KaiserSigmaBaseState : CharState
 		Helpers.decrementTime(ref character.kaiserLeftMineShootTime);
 		Helpers.decrementTime(ref character.kaiserRightMineShootTime);
 		Helpers.decrementTime(ref character.kaiserHoverCooldown);
-		if (character.checkCollision(0f, 5f) == null && (character.charState is KaiserSigmaIdleState || character.charState is KaiserSigmaBeamState))
+		if (!isKaiserSigmaTouchingGround() && (character.charState is KaiserSigmaIdleState || character.charState is KaiserSigmaBeamState))
 		{
 			character.changeState(new KaiserSigmaHoverState(), forceChange: true);
 		}
@@ -76,6 +76,11 @@ public class KaiserSigmaBaseState : CharState
 		{
 			character.changeState(new ViralSigmaTaunt(isWin: false), forceChange: true);
 		}
+	}
+
+	public bool isKaiserSigmaTouchingGround()
+	{
+		return character.checkCollision(0f, 5f) != null;
 	}
 
 	public void ballisticAttackLogic()
