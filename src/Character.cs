@@ -9854,6 +9854,7 @@ public partial class Character : Actor, IDamagable
 			}
 			if (hasUltimateArmorBS.getValue()) {
 				proj.damager.damage = 2;
+				proj.damager.flinch = 12;
 			}
 		}
 		else if (sprite.name.Contains("nova_strike"))
