@@ -25,7 +25,7 @@ public class Global
 
 	public static int quickStartBotCharNum = 0;
 
-	public static bool _quickStart = true;
+	public static bool _quickStart = false;
 
 	public static string quickStartMap = "training";
 
@@ -159,7 +159,7 @@ public class Global
 
 	public static bool overrideDrawHealth = false;
 
-	public static decimal version = 19.8m;
+	public static decimal version = 19.9m;
 
 	public static bool hideMouse = false;
 
