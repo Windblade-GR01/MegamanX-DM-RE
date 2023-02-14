@@ -12,6 +12,9 @@ public class NewVileWeaponMenu : IMainMenu {
 	(Texture texture, int height, int size) weaponMenuSprite;
 	(Texture texture, int height, int size) menuIconSprite;
 	public Weapon[] vileWeapons;
+	public Weapon[] vileBodiesData;
+	public Weapon[] vileCoresData;
+	public Weapon[] vileRidesData;
 
 	public GirdMenuManager girdMenu;
 	public int targetWeapon;
@@ -22,6 +25,9 @@ public class NewVileWeaponMenu : IMainMenu {
 	public int coreSelected = 0;
 	public int bodySelected = 0;
 	public int rideSelected = 0;
+
+	(int x, int y) lastSubMenuPos = (0, 0);
+	int lastSubMenuId = 7;
 
 	// ------------------------------------------
 	// Initialize stuff
@@ -55,11 +61,30 @@ public class NewVileWeaponMenu : IMainMenu {
 
 		girdMenu = new();
 
+		// Weapon data.
 		vileWeapons = new Weapon[25];
-
 		for (int i = 0; i < 25; i++) {
 			vileWeapons[i] = VileLoadoutEx.getWeaponById(i + 1);
 		}
+		vileBodiesData = new Weapon[] {
+			new VileBody(0),
+			new VileBody(1),
+			new VileBody(2),
+		};
+		vileCoresData = new Weapon[] {
+			new VileCore(0),
+			new VileCore(1),
+			new VileCore(2),
+		};
+		vileRidesData = new Weapon[] {
+			new VileRideCore(0),
+			new VileRideCore(1),
+			new VileRideCore(2),
+			new VileRideCore(3),
+			new VileRideCore(4),
+			new VileRideCore(5),
+			new VileRideCore(6),
+		};
 	}
 
 	// ------------------------------------------
@@ -96,12 +121,12 @@ public class NewVileWeaponMenu : IMainMenu {
 		} else if (girdMenu.currentMenu == 7) {
 			girdMenu.menuUpdate(
 				weaponMenuArray, 11, new (int, int)?[] { (8, 2), (8, 0) },
-				selectNWpMenu, backWpArrayMenu, vertical: 3
+				selectNWpMenu, backWpArrayMenu, vertical: 3, allowNull2: true
 			);
 		} else if (girdMenu.currentMenu == 8) {
 			girdMenu.menuUpdate(
 				exWeaponArray, 2, new (int, int)?[] { (7, 11), (7, 0) },
-				selectExWpSubMenu, backWpArrayMenu
+				selectExWpSubMenu, backWpArrayMenu, allowNull2: true
 			);
 		}
 
@@ -178,13 +203,36 @@ public class NewVileWeaponMenu : IMainMenu {
 	}
 
 	public void drawWeaponDescription() {
-		if (girdMenu.currentMenu > 3 && girdMenu.currentMenu < 7) {
-			return;
-		}
+		// Data variables.
 		short?[] currentArray = null;
+		Weapon[] weaponData = vileWeapons;
+		bool displayWeight = true;
 		int pos = -1;
+		// Configure data based on menu.
 		if (girdMenu.currentMenu <= 2) {
 			currentArray = weaponArray[girdMenu.currentMenu];
+			pos = (girdMenu.cursorPos.x + girdMenu.cursorPos.y * 2);
+		}
+		else if (girdMenu.currentMenu == 3) {
+			currentArray = rideWeaponArray;
+			pos = girdMenu.cursorPos.y;
+		}
+		else if (girdMenu.currentMenu == 4) {
+			currentArray = new short?[] {0, 1, 2};
+			weaponData = vileBodiesData;
+			displayWeight = false;
+			pos = (girdMenu.cursorPos.y);
+		}
+		else  if (girdMenu.currentMenu == 5) {
+			currentArray = new short?[] {0, 1, 2};
+			weaponData = vileCoresData;
+			displayWeight = false;
+			pos = (girdMenu.cursorPos.y);
+		}
+		else  if (girdMenu.currentMenu == 6) {
+			currentArray = new short?[] {0, 1, 2, 3};
+			weaponData = vileRidesData;
+			displayWeight = false;
 			pos = (girdMenu.cursorPos.x + girdMenu.cursorPos.y * 2);
 		}
 		else if (girdMenu.currentMenu == 7) {
@@ -195,36 +243,40 @@ public class NewVileWeaponMenu : IMainMenu {
 			currentArray = exWeaponArray;
 			pos = (girdMenu.cursorPos.x + girdMenu.cursorPos.y * 2);
 		}
+
+		// Check if data is valid.
 		if (currentArray == null || pos < 0 || pos >= currentArray.Length ||
 			currentArray[pos] == null || currentArray[pos] == -1 ||
-			currentArray[pos] >= vileWeapons.Length
+			currentArray[pos] >= weaponData.Length
 		) {
 			return;
 		}
 		int dataPos = (int)currentArray[pos];
 
 		Helpers.drawTextStd(
-			TCat.Option, vileWeapons[dataPos].displayName, 28, 160 + 6,
+			TCat.Option, weaponData[dataPos].displayName, 28, 160 + 6,
 			Alignment.Left, outline: true, 18u, null, null, Text.Styles.Italic
 		);
 
+		if (weaponData[dataPos].description != null && weaponData[dataPos].description.Length > 0) {
+			Helpers.drawTextStd(
+				weaponData[dataPos].description[0], 29, 160 + 14,
+				Alignment.Left, outline: true, 18u, null, null, Text.Styles.Italic
+			);
+		}
+		if (weaponData[dataPos].description.Length > 1) {
+			Helpers.drawTextStd(
+				weaponData[dataPos].description[1], 29, 160 + 22,
+				Alignment.Left, outline: true, 18u, null, null, Text.Styles.Italic
+			);
+		}
+		if (!displayWeight) {
+			return;
+		}
 		Helpers.drawTextStd(
-			TCat.Title, "Wgt:" + vileWeapons[dataPos].vileWeight.ToString(), 251, 160 + 6,
+			TCat.Title, "Wgt:" + weaponData[dataPos].vileWeight.ToString(), 251, 160 + 6,
 			Alignment.Left, outline: true, 18u, null, null, Text.Styles.Italic
 		);
-
-		if (vileWeapons[dataPos].description != null && vileWeapons[dataPos].description.Length > 0) {
-			Helpers.drawTextStd(
-				vileWeapons[dataPos].description[0], 29, 160 + 14,
-				Alignment.Left, outline: true, 18u, null, null, Text.Styles.Italic
-			);
-		}
-		if (vileWeapons[dataPos].description.Length > 1) {
-			Helpers.drawTextStd(
-				vileWeapons[dataPos].description[1], 29, 160 + 22,
-				Alignment.Left, outline: true, 18u, null, null, Text.Styles.Italic
-			);
-		}
 	}
 
 	// ------------------------------------------
@@ -232,19 +284,23 @@ public class NewVileWeaponMenu : IMainMenu {
 	public void updateGirdMenus() {
 		girdMenu.renderGirdMenu(
 			new Point(27, 31), weaponArray[0], 2,
-			weaponMenuSprite, menuId: 0
+			weaponMenuSprite, menuId: 0,
+			menuDefaultSpr: weaponArrayCellBg
 		);
 		girdMenu.renderGirdMenu(
 			new Point(68, 31), weaponArray[1], 2,
-			weaponMenuSprite, menuId: 1
+			weaponMenuSprite, menuId: 1,
+			menuDefaultSpr: weaponArrayCellBg
 		);
 		girdMenu.renderGirdMenu(
 			new Point(108, 31), weaponArray[2], 2,
-			weaponMenuSprite, menuId: 2
+			weaponMenuSprite, menuId: 2,
+			menuDefaultSpr: weaponArrayCellBg
 		);
 		girdMenu.renderGirdMenu(
 			new Point(154, 31), rideWeaponArray, 1,
-			weaponMenuSprite, menuId: 3
+			weaponMenuSprite, menuId: 3,
+			menuDefaultSpr: rideArrayCellBg
 		);
 
 		girdMenu.renderGirdMenu(
@@ -326,8 +382,12 @@ public class NewVileWeaponMenu : IMainMenu {
 		} else {
 			return;
 		}
+
+		lastSubMenuId = girdMenu.currentMenu;
+		lastSubMenuPos = girdMenu.cursorPos;
 		girdMenu.currentMenu = girdMenu.prevMenu;
 		girdMenu.cursorPos = girdMenu.prevPos;
+
 		Global.playSound("menu2");
 		currentWeigth = -1;
 
@@ -350,9 +410,10 @@ public class NewVileWeaponMenu : IMainMenu {
 
 		targetArray = girdMenu.currentMenu;
 		girdMenu.prevMenu = girdMenu.currentMenu;
-		girdMenu.currentMenu = 7;
 		girdMenu.prevPos = girdMenu.cursorPos;
-		girdMenu.cursorPos = (0, 0);
+		girdMenu.currentMenu = lastSubMenuId;
+		girdMenu.cursorPos = lastSubMenuPos;
+
 		Global.playSound("menu2");
 		colorWpMenuPilot();
 	}
@@ -379,8 +440,11 @@ public class NewVileWeaponMenu : IMainMenu {
 	}
 
 	public void backWpArrayMenu(int pos) {
+		lastSubMenuId = girdMenu.currentMenu;
+		lastSubMenuPos = girdMenu.cursorPos;
 		girdMenu.currentMenu = girdMenu.prevMenu;
 		girdMenu.cursorPos = girdMenu.prevPos;
+
 		Global.playSound("menu2");
 
 		if (targetArray == 3 || coreSelected == 1) {
@@ -396,9 +460,10 @@ public class NewVileWeaponMenu : IMainMenu {
 		targetWeapon = girdMenu.cursorPos.y;
 		targetArray = girdMenu.currentMenu;
 		girdMenu.prevMenu = girdMenu.currentMenu;
-		girdMenu.currentMenu = 7;
 		girdMenu.prevPos = girdMenu.cursorPos;
-		girdMenu.cursorPos = (0, 0);
+		girdMenu.currentMenu = lastSubMenuId;
+		girdMenu.cursorPos = lastSubMenuPos;
+
 		Global.playSound("menu2");
 		colorWpMenu();
 	}
@@ -549,6 +614,17 @@ public class NewVileWeaponMenu : IMainMenu {
 			-1, -1,
 			-1, null
 		},
+	};
+
+	public short?[] weaponArrayCellBg = new short?[]{
+		4, null,
+		0, 7,
+		5, null
+	};
+
+	public short?[] rideArrayCellBg = new short?[]{
+		0,
+		5,
 	};
 
 	public short?[] rideWeaponArray = new short?[] {

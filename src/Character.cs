@@ -663,7 +663,7 @@ public partial class Character : Actor, IDamagable
 
 	public bool[] chipPucrashed = new bool[4];
 
-	public float xSaberCooldownMax = 1f;
+	public float xSaberCooldownMax = 0.5f;
 
 	public int unpoShotCount;
 
@@ -5690,7 +5690,7 @@ public partial class Character : Actor, IDamagable
 			zoomCharge += Global.spf * 0.5f;
 			if (isWhiteAxl())
 			{
-				zoomCharge = 1f;
+				zoomCharge += Global.spf * 0.5f;;
 			}
 			if (zoomCharge > 1f)
 			{
@@ -9852,6 +9852,9 @@ public partial class Character : Actor, IDamagable
 			if (player.hasGoldenArmor()) {
 				proj.damager.damage = 2;
 			}
+			if (hasUltimateArmorBS.getValue()) {
+				proj.damager.damage = 2;
+			}
 		}
 		else if (sprite.name.Contains("nova_strike"))
 		{
@@ -10512,7 +10515,7 @@ public partial class Character : Actor, IDamagable
 		}
 		else if (sprite.name.Contains("zero_projswing"))
 		{
-			proj = new GenericMeleeProj(player.zSaberProjSwingWeapon, centerPoint, ProjIds.ZSaberProjSwing, player, isBlackZero2() ? 4 : 3, 26, 0.5f, null, isShield: false, isDeflectShield: false, isReflectShield: true);
+			proj = new GenericMeleeProj(player.zSaberProjSwingWeapon, centerPoint, ProjIds.ZSaberProjSwing, player, 3, 12, 0.5f, null, isShield: false, isDeflectShield: false, isReflectShield: true);
 		}
 		else if (sprite.name.Contains("zero_block") && !collider.isHurtBox())
 		{

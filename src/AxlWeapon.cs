@@ -202,7 +202,7 @@ public class AxlWeapon : Weapon
 		{
 			return;
 		}
-		float waMod = ((!chr.isWhiteAxl()) ? 1 : 0);
+		float waMod = ((!chr.isWhiteAxl()) ? 1 : 0.9f);
 		axlRechargeTime += Global.spf;
 		if (!(axlRechargeTime > 0.1f * modifier * waMod))
 		{

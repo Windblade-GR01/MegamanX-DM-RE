@@ -187,9 +187,9 @@ public class AxlBullet : AxlWeapon {
 	}
 
 	public override float whiteAxlAmmoMod() {
-		return 1.5f;
+		return 1.25f;
 	}
 	public override float whiteAxlFireRateMod() {
-		return 1.5f;
+		return 1.25f;
 	}
 }

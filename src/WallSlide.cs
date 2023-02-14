@@ -42,7 +42,7 @@ public class WallSlide : CharState
 			{
 				character.isDashing = true;
 			}
-			character.vel.y = 0f - character.getJumpPower();
+			character.vel.y = 0f - character.getJumpPower() * character.getYMod();
 			character.changeState(new WallKick(wallDir * -1));
 			return;
 		}

@@ -7,6 +7,7 @@ namespace MMXOnline;
 
 public class GirdMenuManager {
 	(Texture texture, int height, int size) menuCursorSprite;
+	(Texture texture, int height, int size) defaultIconSprite;
 
 	public (int x, int y) dpadPressed = (0, 0);
 	public (int x, int y) cursorPos = (0, 0);
@@ -17,6 +18,7 @@ public class GirdMenuManager {
 
 	public GirdMenuManager() {
 		menuCursorSprite = (Global.textures["loadout_cursor"], 3, 18);
+		defaultIconSprite = (Global.textures["loadout_default_icons"], 4, 12);
 	}
 
 	// ------------------------------------------
@@ -29,7 +31,8 @@ public class GirdMenuManager {
 		(int x, int y)? highlighPos = null,
 		bool verticalDraw = false,
 		int menuId = -1,
-		short?[] menuCellBg = null
+		short?[] menuCellBg = null,
+		short?[] menuDefaultSpr = null
 	) {
 		float borderX = limit * 18;
 		float borderY = MathF.Ceiling((float)data.Length / limit) * 18;
@@ -72,6 +75,14 @@ public class GirdMenuManager {
 							cellSpr != 2 ? 1 : 0.5f
 						);
 					}
+					else if (menuDefaultSpr != null && k < menuDefaultSpr.Length &&
+						menuDefaultSpr[k] != null && menuDefaultSpr[k] >= 0
+					) {
+						drawMenuSprite(
+							defaultIconSprite, menuDefaultSpr[k].Value,
+							renderPos.x + drawPos.x + 1, renderPos.y + drawPos.y + 1
+						);
+					}
 				}
 				// Draw cursor
 				if (currentMenu == menuId && (
@@ -106,14 +117,16 @@ public class GirdMenuManager {
 		(int menu, int max)?[] neighbours,
 		Action<int> onSelect = null,
 		Action<int> onSelect2 = null,
-		int vertical = -1
+		int vertical = -1,
+		bool allowNull = false,
+		bool allowNull2 = false
 	) {
 		if (onSelect != null && Global.input.isPressedMenu("jump")) {
-			menuSelect(onSelect, data, limit, vertical);
+			menuSelect(onSelect, data, limit, vertical, allowNull);
 			return;
 		}
 		else if (onSelect2 != null && Global.input.isPressedMenu("shoot")) {
-			menuSelect(onSelect2, data, limit, vertical);
+			menuSelect(onSelect2, data, limit, vertical, allowNull2);
 			return;
 		}
 
@@ -143,12 +156,12 @@ public class GirdMenuManager {
 		}
 	}
 
-	public void menuSelect(Action<int> selectAction, short?[] data, int limit, int vertical) {
+	public void menuSelect(Action<int> selectAction, short?[] data, int limit, int vertical, bool allowNull = false) {
 		int target = (cursorPos.x + cursorPos.y * limit);
 		if (vertical > 0) {
 			target = (cursorPos.y + cursorPos.x * vertical);
 		}
-		if (data[target] != null) {
+		if (data[target] != null || allowNull) {
 			selectAction(target);
 		}
 	}

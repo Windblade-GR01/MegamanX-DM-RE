@@ -12,6 +12,8 @@ public class VileModuleMenu : IMainMenu {
 	public Weapon[] vileModules = new Weapon[30];
 	(Texture texture, int height, int size) moduleMenuSprite;
 	public short[] currentGird;
+	(int x, int y) lastSubMenuPos = (0, 0);
+	int lastSubMenuId = 1;
 
 	// Creation code.
 	public VileModuleMenu(IMainMenu prevMenu) {
@@ -42,17 +44,17 @@ public class VileModuleMenu : IMainMenu {
 		} else if (girdMenu.currentMenu == 1) {
 			girdMenu.menuUpdate(
 				armorModuleSub, 2, new (int, int)?[] { (3, 2), (2, 0) },
-				selectSub1, backSub
+				selectSub1, backSub, allowNull2: true
 			);
 		} else if (girdMenu.currentMenu == 2) {
 			girdMenu.menuUpdate(
 				weaponModuleSub, 2, new (int, int)?[] { (1, 2), (3, 0) },
-				selectSub2, backSub
+				selectSub2, backSub, allowNull2: true
 			);
 		} else if (girdMenu.currentMenu == 3) {
 			girdMenu.menuUpdate(
 				etcModuleSub, 2, new (int, int)?[] { (2, 2), (1, 0) },
-				selectSub3, backSub
+				selectSub3, backSub, allowNull2: true
 			);
 		}
 
@@ -118,7 +120,8 @@ public class VileModuleMenu : IMainMenu {
 	public void renderGird() {
 		girdMenu.renderGirdMenu(
 			new Point(35, 45), moduleMain, 3,
-			moduleMenuSprite, menuId: 0
+			moduleMenuSprite, menuId: 0,
+			menuDefaultSpr: moduleMainDefault
 		);
 
 		girdMenu.renderGirdMenu(
@@ -134,6 +137,11 @@ public class VileModuleMenu : IMainMenu {
 		girdMenu.renderGirdMenu(
 			new Point(125, 76), etcModuleSub, 2,
 			moduleMenuSprite, menuId: 3, menuCellBg: loadoutBg[2]
+		);
+
+		Helpers.drawTextStd(
+			TCat.Option, lastSubMenuPos.ToString(), 10, 10,
+			Alignment.Left, outline: true, 18u, null, null, Text.Styles.Italic
 		);
 	}
 
@@ -202,15 +210,18 @@ public class VileModuleMenu : IMainMenu {
 	// Select code.
 	public void selectMain(int pos) {
 		targetSlot = pos;
-		girdMenu.currentMenu = 1;
-		girdMenu.cursorPos = (0, 0);
+		girdMenu.currentMenu = lastSubMenuId;
+		girdMenu.cursorPos = lastSubMenuPos;
 		Global.playSound("menu2");
 	}
 	public void eraseMain(int pos) {
 		moduleMain[pos] = -1;
 		Global.playSound("menu2");
+		saveStuff();
 	}
 	public void backSub(int pos) {
+		lastSubMenuId = girdMenu.currentMenu;
+		lastSubMenuPos = girdMenu.cursorPos;
 		girdMenu.currentMenu = 0;
 		girdMenu.cursorPos = (targetSlot, 0);
 		Global.playSound("menu2");
@@ -242,9 +253,12 @@ public class VileModuleMenu : IMainMenu {
 			}
 		}
 		moduleMain[targetSlot] = data[pos];
+		lastSubMenuId = girdMenu.currentMenu;
+		lastSubMenuPos = girdMenu.cursorPos;
 		girdMenu.currentMenu = 0;
 		girdMenu.cursorPos = (targetSlot, 0);
 		Global.playSound("menu2");
+		saveStuff();
 	}
 
 	public void updateBg() {
@@ -271,6 +285,10 @@ public class VileModuleMenu : IMainMenu {
 	// Menu arrays
 	public short?[] moduleMain = new short?[]{
 		-1, -1, -1
+	};
+
+	public short?[] moduleMainDefault = new short?[]{
+		0, 0, 0
 	};
 
 	public short?[] armorModuleSub = new short?[]{

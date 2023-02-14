@@ -98,7 +98,7 @@ public class Player
 
 	public int[] axlBulletAmmoPerShot = {1, 1, 5, 2, 1, 1, 2};
 
-	public int[] axlBulletDefaultAmmo = {96, 96, 96, 96, 96, 96, 144};
+	public int[] axlBulletDefaultAmmo = {64, 64, 64, 64, 64, 64, 96};
 	
 	//public List<float> axlBulletTypeAmmo = new List<float> { 0f, 0f, 0f, 0f, 0f, 0f, 0f };
 

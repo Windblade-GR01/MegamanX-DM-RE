@@ -55,20 +55,32 @@ public class VileRideCore : Weapon {
 		} else if (type == 2) {
 			displayName = "DRA-00 Hawk";
 			description = new string[] {
-				"An armor designed for flight, equipped with a vernier",
+				"An armor designed for aerial combat, equipped with a vernier",
 				"jet on the back and missile launchers on the arms."
 			};
 		} else if (type == 3) {
 			displayName = "DRA-00 Frog";
 			description = new string[] {
-				"An amphibious armor that functions underwater.",
-				"Has good jump ability."
+				"An amphibious armor that functions underwater, made for",
+				"subsea exploration. Has good jump ability."
 			};	
 		} else if (type == 4) {
 			displayName = "GRZL Goliath";
 			description = new string[] {
 				"Co-created with Blast Hornet. This combat ride armor",
 				"has an impressive amount of power and resistance."
+			};
+		} else if (type == 5) {
+			displayName = "EG-08 Devil's Bear";
+			description = new string[] {
+				"Based on the engineering armor Golem, this ride armor is",
+				"vitually indestructible. But generates too much heat to pilot."
+			};
+		} else if (type == 6) {
+			displayName = "EG-02 Rabbit";
+			description = new string[] {
+				"A modified mining Ride Armor model once used for rock drilling",
+				"has superior speed and damage, but lacks resistance."
 			};
 		}
 	}
@@ -92,13 +104,13 @@ public class VileBody : Weapon {
 			displayName = "MK2";
 			description = new string[] {
 				"Vile body rebuild by Dr. Doppler.",
-				"Has good defense but is slower."
+				"Has good defense but is slower because of it."
 			};
 		} else if (type == 2) {
 			displayName = "MKV";
 			description = new string[] {
 				"Vile body used in Jakob's incident. Can fly and use",
-				"remote rides but has mediocre defense and attack power."
+				"remote rides, but has mediocre defenses."
 			};
 		}
 	}

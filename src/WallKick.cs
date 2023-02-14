@@ -36,7 +36,7 @@ public class WallKick : CharState
 			}
 		}
 		airCode();
-		if (character.vel.y > 0f)
+		if (!character.reversedGravity && character.vel.y > 0f || character.reversedGravity && character.vel.y < 0f)
 		{
 			character.changeState(new Fall());
 		}
