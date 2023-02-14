@@ -42,7 +42,7 @@ internal class Program
 		{
 			Global.promptDebugSettings();
 		}
-		if (!Global.debug || Global.testDocumentsInDebug)
+		if (false)//(!Global.debug || Global.testDocumentsInDebug)
 		{
 			string baseDocumentsPath = Helpers.getBaseDocumentsPath();
 			string mmxodDocumentsPath = Helpers.getMMXODDocumentsPath();

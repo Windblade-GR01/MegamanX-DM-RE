@@ -8887,7 +8887,7 @@ public partial class Character : Actor, IDamagable
 					int oldSlot3 = player.weaponSlot;
 					int mCrushSlot = player.weapons.FindIndex((Weapon w) => w is MegaCrush);
 					player.changeWeaponSlot(mCrushSlot);
-					shoot(doCharge: false, isRelease: false);
+					shoot(doCharge: false);
 					player.weaponSlot = oldSlot3;
 					player.changeWeaponSlot(oldSlot3);
 				}
@@ -9104,7 +9104,7 @@ public partial class Character : Actor, IDamagable
 			
 			bool shootCondition = shootPressed || (framesSinceLastShootPressed < Global.normalizeFrames(6) && framesSinceLastShootReleased > Global.normalizeFrames(30)) || (shootHeld && player.weapon.isStream && chargeTime < 0.75f);
 			if (shootPressed && stockedXSaber >= 1 && xSaberCooldown <= 0f) {
-				shoot(doCharge: false, isRelease: false);
+				shoot(doCharge: false);
 			} else if (!fgMotion && offCooldown && shootCondition)
 			{
 				shoot(doCharge: false);
