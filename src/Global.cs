@@ -23,7 +23,7 @@ public class Global
 
 	public static int quickStartBotCharNum = 0;
 
-	public static bool _quickStart = true;
+	public static bool _quickStart = false;
 
 	public static string quickStartMap = "training";
 
@@ -157,7 +157,7 @@ public class Global
 
 	public static bool overrideDrawHealth = false;
 
-	public static decimal version = 19.8m;
+	public static decimal version = 19.9m;
 
 	public static bool hideMouse = false;
 
@@ -283,7 +283,7 @@ public class Global
 
 	public static string checksum = "";
 
-	public static string prodChecksum = "282B8F1D01634B62EEEB8D3E19474D41";
+	public static string prodChecksum = "FBF9BBB4EBE350EF880E06C474CBAE17";
 
 	public static string assetPath = "./";
 
