@@ -1415,11 +1415,20 @@ public class GameMode
 				int barIndex = 0;
 				Character character = player.character;
 				if (character != null && !renderMech) {
-					if ((character != null && character.isHyperX) || player.character?.charState is XRevive)
-					{
-						barIndex = ((player.character.unpoDamageMaxCooldown >= 2f) ? 1 : ((player.character.unpoDamageMaxCooldown >= 1f) ? 3 : ((!(player.character.unpoDamageMaxCooldown >= 0.5f)) ? 5 : 4)));
+					if (character.isHyperX || character.isLastStand  ||
+						character.charState is XRevive ||
+						character.charState is ResistDeathVile
+					) {
+						decimal healthPercentage = (decimal)player.health / (decimal)player.maxHealth;
+						barIndex = 1;
+						if (healthPercentage <= 0.25m) {
+							barIndex = 5;
+						} else if (healthPercentage <= 0.5m) {
+							barIndex = 4;
+						} else if (healthPercentage <= 0.75m) {
+							barIndex = 3;
+						}
 					}
-					if (character.isLastStand || player.character.charState is ResistDeathVile) barIndex = 1;
 				}
 				Global.sprites["hud_health_full"].drawToHUD(barIndex, baseX, baseY);
 			}

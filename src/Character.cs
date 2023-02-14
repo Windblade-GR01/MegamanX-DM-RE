@@ -8985,22 +8985,25 @@ public partial class Character : Actor, IDamagable
 		if (isHyperX)
 		{
 			unpoTime += Global.spf;
-			if (unpoTime > 12f)
+			unpoDamageMaxCooldown = 1.5f;
+			/*
+			if (unpoTime > 5f)
+			{
+				unpoDamageMaxCooldown = 1.75f;
+			}
+			if (unpoTime > 10f)
+			{
+				unpoDamageMaxCooldown = 1.5f;
+			}
+			if (unpoTime > 15f)
+			{
+				unpoDamageMaxCooldown = 1.25f;
+			}
+			if (unpoTime > 20f)
 			{
 				unpoDamageMaxCooldown = 1f;
 			}
-			if (unpoTime > 24f)
-			{
-				unpoDamageMaxCooldown = 0.75f;
-			}
-			if (unpoTime > 36f)
-			{
-				unpoDamageMaxCooldown = 0.5f;
-			}
-			if (unpoTime > 48f)
-			{
-				unpoDamageMaxCooldown = 0.25f;
-			}
+			*/
 			if (!(charState is XUPGrabState))
 			{
 				UPDamageCooldown += Global.spf;
@@ -9839,7 +9842,7 @@ public partial class Character : Actor, IDamagable
 		Projectile proj = null;
 		if (sprite.name.Contains("beam_saber") && sprite.name.Contains("2"))
 		{
-			float overrideDamage = 3f;
+			float overrideDamage = 2f;
 			if (!grounded)
 			{
 				overrideDamage = 2f;
