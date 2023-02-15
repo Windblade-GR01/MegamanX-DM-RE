@@ -1655,7 +1655,7 @@ public class Player
 		hyperXRespawn = false;
 		if (isVile)
 		{
-			int maxRAIndex = 3;
+			int maxRAIndex = 4;
 			if (character?.isVileMK2 == true || character?.isVileMK5 == true) {
 				maxRAIndex = 4;
 			}

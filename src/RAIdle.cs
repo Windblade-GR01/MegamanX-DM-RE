@@ -15,9 +15,13 @@ public class RAIdle : RideArmorState {
 			return;
 		}
 		Helpers.decrementTime(ref attackCooldown);
-		if (rideArmor.raNum == 1 && base.player.input.isHeld("shoot", base.player) && !rideArmor.isAttacking() && !base.character.isInvulnBS.getValue()) {
+		if (rideArmor.raNum == 1 &&
+			base.player.input.isHeld("shoot", base.player) &&
+			!rideArmor.isAttacking() &&
+			!base.character.isInvulnBS.getValue()
+		) {
 			shootHeldTime += Global.spf;
-			if (shootHeldTime > 0.5f) {
+			if (shootHeldTime > 0.5f && !rideArmor.isHiding()) {
 				shootHeldTime = 0f;
 				rideArmor.chainSoundTime = 1f;
 				rideArmor.changeState(new RAChainCharge(), forceChange: true);

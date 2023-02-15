@@ -84,8 +84,10 @@ public class InRideArmor : CharState
 		}
 		if (!isHiding)
 		{
-			if (character.rideArmor != null && character.rideArmor.isAttacking())
-			{
+			if (character.rideArmor != null && character.rideArmor.isAttacking() &&
+				character.rideArmor.rideArmorState is not RAChainCharge &&
+				character.rideArmor.rideArmorState is not RAChainChargeDash
+			) {
 				character.changeSpriteFromName("ra_attack", resetFrame: true);
 				character.frameSpeed = 0f;
 				List<int> mapping = new List<int> { 0, 1, 1, 1, 0 };

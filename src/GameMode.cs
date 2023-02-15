@@ -2706,8 +2706,7 @@ public class GameMode
 		{
 			float x2 = startX;
 			float y2 = startY - (float)j * height;
-			if (j == 4 && (!isMK2Or5 || level.mainPlayer.scrap < 10))
-			{
+			if (j == 4 && level.mainPlayer.scrap < 10) {
 				DrawWrappers.DrawRectWH(x2 - 8f, y2 - 8f, 16f, 16f, filled: true, new Color(0, 0, 0, 128), 1, 1000000L, isWorldPos: false);
 			}
 		}

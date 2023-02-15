@@ -1213,7 +1213,7 @@ public class RideArmor : Actor, IDamagable
 		else if (raNum == 2) {
 			runSpeed = 66f;
 		}
-		else if (raNum == 1) {
+		else if (raNum == 1 || raNum == 4) {
 			runSpeed = 54f; 
 		}
 
