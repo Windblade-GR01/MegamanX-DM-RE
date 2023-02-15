@@ -38,11 +38,17 @@ public class WallSlide : CharState
 		}
 		if (base.player.input.isPressed("jump", base.player))
 		{
-			if (base.player.input.isHeld("dash", base.player))
+			string dashButton = "dash";
+			bool canDash = !player.isVile;
+			if (player.isVile && player.loadout.vileLoadout.hasDash) {
+				dashButton = player.loadout.vileLoadout.dashInput;
+				canDash = true;
+			}
+			if (canDash && player.input.isHeld(dashButton, base.player))
 			{
 				character.isDashing = true;
 			}
-			character.vel.y = 0f - character.getJumpPower() * character.getYMod();
+			character.vel.y = 0f - character.getJumpPower();
 			character.changeState(new WallKick(wallDir * -1));
 			return;
 		}

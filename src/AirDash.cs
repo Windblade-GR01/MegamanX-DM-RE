@@ -27,7 +27,7 @@ public class AirDash : CharState
 			return;
 		}
 		if (character.isVileMK5) {
-			character.vileHoverTime += Global.spf * 1.5f;
+			character.vileHoverTime += Global.spf * 1.125f;
 		}
 		float modifier = 1f;
 		if (base.player.isX && base.player.hasBootsArmor(2))

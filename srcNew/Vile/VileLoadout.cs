@@ -74,7 +74,7 @@ public class VileLoadoutEx {
 		}
 
 		// Ride slot.
-		if (includeMech) {
+		if (includeMech && core != 2) {
 			weapons.Add(new MechMenuWeapon((VileMechMenuType)0));
 			weapons = Helpers.sortWeapons(weapons, Options.main.weaponOrderingVile);
 		}

@@ -489,7 +489,14 @@ public partial class Character : Actor, IDamagable
 
 	public float vileHoverTime;
 
-	public float vileMaxHoverTime = 4f;
+	public float vileMaxHoverTime {
+		get {
+			if (player?.loadout?.vileLoadout?.core == 1) {
+				return 2.5f;
+			}
+			return 3.5f;
+		}
+	}
 
 	public static int lastStandCost = 8;
 

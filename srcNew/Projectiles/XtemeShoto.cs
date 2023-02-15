@@ -148,7 +148,9 @@ public class KoryukenState : CharState {
 		if (wallAbove != null && wallAbove.gameObject is Wall) {
 			timeInWall += Global.spf;
 			if (timeInWall > 0.1f) {
-				character.vel.y = 1;
+				if (character.vel.y < 1) {
+					character.vel.y = 1;
+				}
 				character.changeState(new Fall());
 				return;
 			}

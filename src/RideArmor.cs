@@ -161,17 +161,21 @@ public class RideArmor : Actor, IDamagable
 				colorShader?.SetUniform("palette", 1);
 			}
 		}
-		else if (raNum == 1 && isNeutral)
+		else if (raNum == 0 && !isPilotRide) {
+			colorShader = Helpers.cloneGenericPaletteShader("paletteBlackBear");
+			colorShader?.SetUniform("palette", 1);
+		}
+		else if (raNum == 1 && (isNeutral || isPilotRide))
 		{
 			colorShader = Helpers.cloneGenericPaletteShader("paletteKangaroo");
 			colorShader?.SetUniform("palette", 1);
 		}
-		else if (raNum == 2 && !isNeutral)
+		else if (raNum == 2 && !isNeutral && !isPilotRide)
 		{
 			colorShader = Helpers.cloneGenericPaletteShader("paletteHawk");
 			colorShader?.SetUniform("palette", 1);
 		}
-		else if (raNum == 3 && !isNeutral)
+		else if (raNum == 3 && !isNeutral && !isPilotRide)
 		{
 			colorShader = Helpers.cloneGenericPaletteShader("paletteFrog");
 			colorShader?.SetUniform("palette", 1);

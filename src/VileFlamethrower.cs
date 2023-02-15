@@ -51,7 +51,7 @@ public class VileFlamethrower : Weapon
 			projId = 192;
 			description = new string[2] { "This powerful flamethrower can freeze", "enemies and even be used underwater." };
 			killFeedIndex = 119;
-			vileWeight = 4;
+			vileWeight = 3;
 			break;
 		case VileFlamethrowerType.DragonsWrath:
 			displayName = "Dragon's Wrath";

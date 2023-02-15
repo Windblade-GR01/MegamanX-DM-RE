@@ -21,7 +21,9 @@ public class CrushCArmProj : Projectile
 		this.moveDir = moveDir.normalize();
 		this.cc = cc;
 		speed = 3.4f;
-		moveOffset = pos - cc.pos;
+		if (cc != null) {
+			moveOffset = pos - cc.pos;
+		}
 		setIndestructableProperties();
 		if (sendRpc)
 		{

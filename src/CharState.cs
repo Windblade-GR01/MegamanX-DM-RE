@@ -529,6 +529,9 @@ public class CharState
 			return;
 		}
 		bool velYRequirementMet = character.vel.y > 0f || (this is VileHover vh && vh.fallY > 0f);
+		if (character.reversedGravity) {
+			velYRequirementMet = character.vel.y < 0f;
+		}
 		if ((player.input.isPressed("left", player) && !player.isAI) || (player.input.isHeld("left", player) && (velYRequirementMet || lastLeftWallCollider == null)))
 		{
 			if (lastLeftWallCollider != null)

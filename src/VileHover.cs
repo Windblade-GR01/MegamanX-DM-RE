@@ -91,7 +91,7 @@ public class VileHover : CharState
 		if (staticHover) {
 			character.frameSpeed = 1f;
 			fallY = 0;
-			character.vileHoverTime += Global.spf / 4;
+			character.vileHoverTime += Global.spf / 6;
 		}
 		else if (inputDir.y == 0f || character.gravityWellModifier > 1f)
 		{
