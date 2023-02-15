@@ -10939,12 +10939,13 @@ public partial class Character : Actor, IDamagable
 	}
 
 	public void useAllSubTanks() {
-		if (!ownedByLocalPlayer || player.subtanks.Count <= 0 || player.health + healAmount >= player.maxHealth) {
+		List<SubTank> stList = player.subtanks;
+		if (!ownedByLocalPlayer || stList.Count <= 0  || player.health + healAmount >= player.maxHealth) {
 			return;
 		}
-		for (int i = player.subtanks.Count - 1; i >= 0; i++) {
-			if (player.subtanks[i].health > 0) {
-				player.subtanks[i].use(this);
+		for (int i = stList.Count - 1; i >= 0; i++) {
+			if (stList[i].health > 0) {
+				stList[i].use(this);
 			}
 			if (player.health + healAmount >= player.maxHealth) {
 				break;

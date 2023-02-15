@@ -120,10 +120,13 @@ public class VileFlamethrower : Weapon
 			character.xDir, false, character.player,
 			character.player.getNextActorNetId(), sendRpc: true
 		);
-		if (displayName != "Dragon's Wrath") {
+		if (projId != (int)ProjIds.DragonsWrath) {
 			proj.vel.y = -200;
 			proj.vel.x *= 2.5f;
-			proj.maxTimeMul = 2;
+			proj.maxTimeMul = 2.25f;
+			if (projId == (int)ProjIds.SeaDragonRage) {
+				proj.maxTimeMul = 3.125f;
+			}
 			proj.useGravity = true;
 		}
 	}

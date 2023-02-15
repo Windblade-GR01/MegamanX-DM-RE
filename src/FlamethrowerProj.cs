@@ -83,7 +83,7 @@ public class FlamethrowerProj : Projectile
 		{
 			vel.y *= 0.9f;
 		}
-		if (time > destroyTime)
+		if (time > destroyTime * maxTimeMul)
 		{
 			destroySelf(fadeSprite);
 		}

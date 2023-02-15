@@ -42,7 +42,10 @@ public class FlamethrowerState : CharState
 			if (isGroundAttack && weapon.projId != (int)ProjIds.DragonsWrath) {
 				proj.vel.y = -200;
 				proj.vel.x *= 2f;
-				proj.maxTimeMul = 2;
+				proj.maxTimeMul = 2.125f;
+				if (proj.projId == (int)ProjIds.SeaDragonRage) {
+					proj.maxTimeMul = 3;
+				}
 				proj.useGravity = true;
 			}
 		}
