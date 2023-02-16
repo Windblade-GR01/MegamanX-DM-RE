@@ -35,6 +35,11 @@ public class BoundBlaster : AxlWeapon
 		}
 		return 4f;
 	}
+	public override float whiteAxlAmmoMod()
+	{
+		return 0.5f;
+	}
+
 
 	public override void axlGetProjectile(Weapon weapon, Point bulletPos, int xDir, Player player, float angle, IDamagable target, Character headshotTarget, Point cursorPos, int chargeLevel, ushort netId)
 	{

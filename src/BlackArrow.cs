@@ -27,14 +27,8 @@ public class BlackArrow : AxlWeapon
 			}
 			return 4f;
 		}
-		return 2f;
+		return 3f;
 	}
-
-	public override float whiteAxlFireRateMod()
-	{
-		return 1f;
-	}
-
 	public override void axlGetProjectile(Weapon weapon, Point bulletPos, int xDir, Player player, float angle, IDamagable target, Character headshotTarget, Point cursorPos, int chargeLevel, ushort netId)
 	{
 		if (player.ownedByLocalPlayer)

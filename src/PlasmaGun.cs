@@ -32,16 +32,16 @@ public class PlasmaGun : AxlWeapon
 			}
 			return 0.5f;
 		}
-		return 4f;
+		return 8f;
 	}
 
 	public override float whiteAxlFireRateMod()
 	{
-		return 1.15f;
+		return 1.5f;
 	}
 	public override float whiteAxlAmmoMod()
 	{
-		return 0.75f;
+		return 0.5f;
 	}
 
 	public override void axlGetProjectile(Weapon weapon, Point bulletPos, int xDir, Player player, float angle, IDamagable target, Character headshotTarget, Point cursorPos, int chargeLevel, ushort netId)

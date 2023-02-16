@@ -17,7 +17,7 @@ public class DoubleBullet : AxlWeapon
 		weaponSlotIndex = 35;
 		killFeedIndex = 34;
 		altFireCooldown = 0.2f;
-		rateOfFire = 0.09f;
+		rateOfFire = 0.11f;
 		displayName = "Double Bullets";
 		type = 4;
 	}
@@ -53,12 +53,5 @@ public class DoubleBullet : AxlWeapon
 	public override void axlShoot(Player player, AxlBulletType bulletType = 0, int? chargeLevel = null) {
 		base.axlShoot(player, bulletType, chargeLevel);
 		axlUseAmmo(player);
-	}
-
-	public override float whiteAxlAmmoMod() {
-		return 1.5f;
-	}
-	public override float whiteAxlFireRateMod() {
-		return 1.5f;
 	}
 }

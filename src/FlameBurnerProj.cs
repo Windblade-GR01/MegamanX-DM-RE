@@ -5,7 +5,7 @@ public class FlameBurnerProj : Projectile
 	private bool hitWall;
 
 	public FlameBurnerProj(Weapon weapon, Point pos, int xDir, Player player, Point bulletDir, ushort netProjId, bool sendRpc = false)
-		: base(weapon, pos, xDir, 150f, 1f, player, "flameburner_proj", 0, 0.2f, netProjId, player.ownedByLocalPlayer)
+		: base(weapon, pos, xDir, 150f, 1f, player, "flameburner_proj", 0, 0.25f, netProjId, player.ownedByLocalPlayer)
 	{
 		projId = 229;
 		maxTime = 0.5f;

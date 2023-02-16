@@ -2,16 +2,16 @@ namespace MMXOnline;
 
 public class SplashLaserProj : Projectile
 {
-	public float maxSpeed = 400f;
+	public float maxSpeed = 400;
 
 	public SplashLaserProj(Weapon weapon, Point pos, Player player, Point bulletDir, ushort netProjId, bool sendRpc = false)
-		: base(weapon, pos, 1, 400f, 1f, player, "splashlaser_proj", 0, 0.3f, netProjId, player.ownedByLocalPlayer)
+		: base(weapon, pos, 1, 400, 1f, player, "splashlaser_proj", 0, 0.45f, netProjId, player.ownedByLocalPlayer)
 	{
 		fadeSprite = "splashlaser_fade";
 		projId = 209;
 		maxTime = 0.4f;
-		useGravity = false;
-		gravityModifier = 0.5f;
+		useGravity = true;
+		gravityModifier = 1f;
 		xScale = 0.5f;
 		yScale = 0.5f;
 		vel.x = bulletDir.x * speed;
