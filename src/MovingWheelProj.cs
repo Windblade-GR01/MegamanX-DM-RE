@@ -26,8 +26,8 @@ public class MovingWheelProj : Projectile
 		base.collider.isTrigger = false;
 		base.collider.wallOnly = true;
 		damager.damage = 2f;
-		damager.flinch = 0;
-		destroyOnHit = true;
+		damager.flinch = 26;
+		destroyOnHit = false;
 		xScale = 0.75f;
 		yScale = 0.75f;
 		base.angle = 0f;
@@ -37,26 +37,26 @@ public class MovingWheelProj : Projectile
 		}
 	}
 
-	public override void onHitDamagable(IDamagable damagable)
-	{
-		base.onHitDamagable(damagable);
-		if (!(hitCooldown > 0f) && started != 0)
-		{
-			hitCooldown = 0.75f;
-			speed *= 0.66f;
-			damager.damage -= 1f;
-			damager.flinch /= 2;
-			hitCount++;
-			if (damager.damage <= 1f)
-			{
-				damager.damage = 1f;
-				damager.flinch = 0;
-			}
-			updateDamager();
-			_ = hitCount;
-			_ = 3;
-		}
-	}
+	//public override void onHitDamagable(IDamagable damagable)
+	//{
+		//base.onHitDamagable(damagable);
+		//if (!(hitCooldown > 0f) && started != 0)
+		//{
+			//hitCooldown = 0.75f;
+			//speed *= 0.66f;
+			//damager.damage -= 1f;
+		//	damager.flinch /= 2;
+		//	hitCount++;
+		//	if (damager.damage <= 1f)
+		//	{
+		//		damager.damage = 1f;
+		//		damager.flinch = 0;
+		//	}
+		//	updateDamager();
+		//	_ = hitCount;
+		//	_ = 3;
+		//}
+	//}
 
 	public override void update()
 	{
@@ -71,15 +71,16 @@ public class MovingWheelProj : Projectile
 			if (grounded)
 			{
 				started = 1;
-				damager.damage = 3f;
+				damager.damage = 1f;
+				damager.hitCooldown = 0.25f;
 				if (isDefenderFavored())
 				{
 					damager.damage = 4f;
 				}
-				damager.flinch = 26;
+				damager.flinch = 0;
 				destroyOnHit = false;
 				maxTime = startMaxTime;
-				speed = 250f;
+				speed = 150f;
 				updateDamager();
 			}
 		}

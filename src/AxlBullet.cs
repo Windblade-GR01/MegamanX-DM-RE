@@ -185,11 +185,4 @@ public class AxlBullet : AxlWeapon {
 		base.axlShoot(player, bulletType, chargeLevel);
 		axlUseAmmo(player);
 	}
-
-	public override float whiteAxlAmmoMod() {
-		return 1.25f;
-	}
-	public override float whiteAxlFireRateMod() {
-		return 1.25f;
-	}
 }

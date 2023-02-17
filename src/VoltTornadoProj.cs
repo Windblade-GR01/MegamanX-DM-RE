@@ -5,7 +5,7 @@ public class VoltTornadoProj : Projectile
 	private Player player;
 
 	public VoltTornadoProj(Weapon weapon, Point pos, int xDir, Player player, ushort netProjId, bool sendRpc = false)
-		: base(weapon, pos, xDir, 0f, 1.5f, player, "volt_tornado_proj", 1, 0.35f, netProjId, player.ownedByLocalPlayer)
+		: base(weapon, pos, xDir, 0f, 2f, player, "volt_tornado_proj", 0, 0.5f, netProjId, player.ownedByLocalPlayer)
 	{
 		fadeSprite = "volt_tornado_fade";
 		projId = 223;
@@ -34,9 +34,9 @@ public class VoltTornadoProj : Projectile
 	public override void update()
 	{
 		base.update();
-		if (ownedByLocalPlayer && time > 1f)
+		if (ownedByLocalPlayer && time > 1.25f)
 		{
-			vel.x = xDir * 300;
+			vel.x = xDir * 400;
 		}
 	}
 }

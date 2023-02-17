@@ -72,7 +72,7 @@ public class BlackArrowProj : Projectile
 			}
 			if (getHeadshotVictim(base.owner, out var victim, out var _))
 			{
-				damager.applyDamage(victim, weakness: false, weapon, this, projId, damager.damage * 2f);
+				damager.applyDamage(victim, weakness: false, weapon, this, projId, damager.damage * 1.5f);
 				damager.damage = 0f;
 				playSound("hurt");
 				destroySelf();
