@@ -106,6 +106,7 @@ public class VileCannon : Weapon
 			|| character.charState is Jump
 			|| character.charState is Fall
 			|| character.charState is AirDash
+			|| (character.charState is Crouch && isLongshotGizmo)
 		) {
 			character.setVileShootTime(this);
 			character.changeState(new CannonAttack(this, isLongshotGizmo, character.grounded), forceChange: true);

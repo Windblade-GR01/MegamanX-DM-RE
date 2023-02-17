@@ -96,7 +96,7 @@ public class RAIdle : RideArmorState {
 	}
 	public override void onEnter(RideArmorState oldState) {
 		base.onEnter(oldState);
-		if (rideArmor.ownedByLocalPlayer == true && isLanding && rideArmor.raNum != 3) {
+		if (rideArmor.ownedByLocalPlayer == true && rideArmor.player != null && isLanding && rideArmor.raNum != 3) {
 			new RideStompProj(
 				new Point(rideArmor.pos.x, rideArmor.pos.y), rideArmor.xDir,
 				rideArmor.raNum,

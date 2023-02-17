@@ -59,6 +59,10 @@ public class NewVileWeaponMenu : IMainMenu {
 		bodySelected = Options.main.vileLoadout.body;
 		rideSelected = Options.main.vileLoadout.ride;
 
+		coreSelected = Helpers.clamp(coreSelected, 0, 2);
+		bodySelected = Helpers.clamp(bodySelected, 0, 2);
+		rideSelected = Helpers.clamp(rideSelected, 0, 5);
+
 		girdMenu = new();
 
 		// Weapon data.
