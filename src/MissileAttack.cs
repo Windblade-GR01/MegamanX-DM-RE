@@ -22,7 +22,10 @@ public class MissileAttack : CharState
 			}
 		} else {
 			airChecks();
-			if (!wasVileHovering) { airMove(); }
+			if (!wasVileHovering) {
+				wallClimbCheck();
+				airMove();
+			}
 		}
 		if (character.sprite.isAnimOver())
 		{

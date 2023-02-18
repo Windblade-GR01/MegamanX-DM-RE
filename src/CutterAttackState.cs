@@ -24,7 +24,10 @@ public class CutterAttackState : CharState
 			}
 		} else {
 			airChecks();
-			if (!wasVileHovering) { airMove(); }
+			if (!wasVileHovering) {
+				wallClimbCheck();
+				airMove();
+			}
 		}
 		if (proj != null && !base.player.input.isHeld("special1", base.player))
 		{

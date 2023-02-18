@@ -32,9 +32,9 @@ public class Vulcan : Weapon
 		case VulcanType.CherryBlast:
 			rateOfFire = 0.1125f;
 			lockTime = 0.36f;
-			lingerTime = 0.15f;
+			lingerTime = 0.1125f;
 			displayName = "Cherry Blast";
-			vileAmmoUsage = 0.25f;
+			vileAmmoUsage = 1.675f;
 			muzzleSprite = "vulcan_muzzle";
 			projSprite = "vulcan_proj";
 			description = new string[2] { "With a range of approximately 6 metres,", "this vulcan is easy to use." };
@@ -43,7 +43,7 @@ public class Vulcan : Weapon
 		case VulcanType.DistanceNeedler:
 			rateOfFire = 0.25f;
 			lockTime = 0.25f;
-			lingerTime = 0.15f;
+			lingerTime = 0f;
 			displayName = "Distance Needler";
 			vileAmmoUsage = 4f;
 			muzzleSprite = "vulcan_dn_muzzle";
@@ -56,9 +56,9 @@ public class Vulcan : Weapon
 		case VulcanType.BuckshotDance:
 			rateOfFire = 0.125f;
 			lockTime = 0.4f;
-			lingerTime = 0.15f;
+			lingerTime = 0f;
 			displayName = "Buckshot Dance";
-			vileAmmoUsage = 0.35f;
+			vileAmmoUsage = 2.45f;
 			muzzleSprite = "vulcan_bd_muzzle";
 			projSprite = "vulcan_bd_proj";
 			killFeedIndex = 89;
@@ -79,12 +79,11 @@ public class Vulcan : Weapon
 		Player player = character.player;
 		if (type != 0) {
 			if (player.vileAmmo >= vileAmmoUsage && shootTime <= 0) {
-				character.changeState(new VucanShootState(this, shootButton, lockTime), true);
+				character.changeState(new VulcanShootState(this, shootButton, lockTime), true);
 			}
 			return;
 		}
-		if (!character.tryUseVileAmmo(vileAmmoUsage))
-		{
+		if (player.vileAmmo <= vileAmmoUsage - 0.1f) {
 			return;
 		}
 		if (character.charState is LadderClimb)
@@ -98,6 +97,9 @@ public class Vulcan : Weapon
 				character.xDir = 1;
 			}
 		}
+		if (shootTime > 0f || !character.tryUseVileAmmo(vileAmmoUsage)) {
+			return;
+		}
 		character.changeSpriteFromName(character.charState.shootSprite, resetFrame: false);
 		character.vulcanShootThisFrame = true;
 		shootVulcan(character);
@@ -108,7 +110,7 @@ public class Vulcan : Weapon
 		Player player = character.player;
 		if (shootTime <= 0f)
 		{
-			character.vulcanLingerTime = 0f;
+			character.vulcanLingerTime = lingerTime;
 			new VulcanMuzzleAnim(this, character.getShootPos(), character.getShootXDir(), character, player.getNextActorNetId(), sendRpc: true);
 			new VulcanProj(this, character.getShootPos(), character.getShootXDir(), player, player.getNextActorNetId(), rpc: true);
 			if (type == 2 && Global.isOnFrame(3))
@@ -150,7 +152,7 @@ public class Vulcan : Weapon
 	}
 }
 
-public class VucanShootState : CharState {
+public class VulcanShootState : CharState {
 	public Vulcan weapon;
 
 	public string shootButton;
@@ -159,7 +161,7 @@ public class VucanShootState : CharState {
 
 	public float minimunTime;
 
-	public VucanShootState(Vulcan weapon, string shootButton, float minimunTime) : base("shoot") {
+	public VulcanShootState(Vulcan weapon, string shootButton, float minimunTime) : base("shoot") {
 		this.weapon = weapon;
 		this.shootButton = shootButton;
 		this.minimunTime = minimunTime;
@@ -169,6 +171,7 @@ public class VucanShootState : CharState {
 		base.update();
 		airMove();
 		airChecks();
+		wallClimbCheck();
 
 		if ((stateTime > minimunTime && !player.input.isHeld(shootButton, player)) ||
 			player.vileAmmo <= weapon.vileAmmoUsage - 0.1f
@@ -191,7 +194,7 @@ public class VucanShootState : CharState {
 			sprite = "crouch_shoot";
 			character.changeSpriteFromName(sprite, resetFrame: true);
 		}
-		if (weapon.type != 1 || weapon.shootTime <= 0) {
+		if (weapon.shootTime <= 0) {
 			character.tryUseVileAmmo(weapon.vileAmmoUsage);
 			weapon.shootVulcan(character);
 		}

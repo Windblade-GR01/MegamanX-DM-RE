@@ -8136,25 +8136,24 @@ public partial class Character : Actor, IDamagable
 				vileHoverTime = 0f;
 			}
 		}
-		bool isShootingVulcan = vulcanLingerTime <= 0.1;
-		if (isShootingVulcan)
-		{
-			vileAmmoRechargeCooldown = 0.15f;
-		}
-
+		bool isShootingVulcan = (
+			vulcanLingerTime > 0 ||
+			charState is VulcanShootState
+		);
 		// Ammo reload
-		if (usedAmmoLastFrame || vileAmmoRechargeCooldown > 0f) {
+		if (isShootingVulcan) {
+			vileAmmoRechargeCooldown = 0.05f;
+		}
+		else if (usedAmmoLastFrame || vileAmmoRechargeCooldown > 0f) {
 			usedAmmoLastFrame = false;
 			Helpers.decrementTime(ref vileAmmoRechargeCooldown);
 		}
-		else if (!isShootingLongshotGizmo && !isShootingVulcan)
-		{
+		else if (!isShootingLongshotGizmo && !isShootingVulcan) {
 			player.vileAmmo += Global.spf * 15f;
 			if (isLastStand) {
 				player.vileAmmo += Global.spf;
 			}
-			if (player.vileAmmo > player.vileMaxAmmo)
-			{
+			if (player.vileAmmo > player.vileMaxAmmo) {
 				player.vileAmmo = player.vileMaxAmmo;
 			}
 		}
@@ -8175,12 +8174,13 @@ public partial class Character : Actor, IDamagable
 			}
 		}
 		// Vulcan energy cooldown.
-		if (vulcanLingerTime <= 0.1 && player.weapon.shootTime == 0f)
-		{
-			vulcanLingerTime += Global.spf;
-			if (vulcanLingerTime > 0.1f && sprite.name.EndsWith("shoot"))
-			{
-				changeSpriteFromName(charState.sprite, resetFrame: false);
+		if (vulcanLingerTime > 0) {
+			vulcanLingerTime -= Global.spf;
+			if (vulcanLingerTime <= 0) {
+				if (sprite.name.EndsWith("shoot")) {
+					changeSpriteFromName(charState.sprite, resetFrame: false);
+				}
+				vulcanLingerTime = 0;
 			}
 		}
 
@@ -8374,6 +8374,9 @@ public partial class Character : Actor, IDamagable
 					|| charState is Fall
 					|| charState is AirDash
 					|| charState is VileHover
+					|| charState is LadderClimb
+					|| charState is WallKick
+					|| charState is WallSlide
 				)) {
 					weaponSystem.vileShoot(this);
 				}

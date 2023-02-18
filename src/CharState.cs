@@ -608,6 +608,31 @@ public class CharState
 		}
 	}
 
+	public void wallClimbCheck() {
+		if (character.grounded) {
+			return;
+		}
+		bool velYRequirementMet = character.vel.y > 0f || (this is VileHover vh && vh.fallY > 0f);
+		if (character.reversedGravity) {
+			velYRequirementMet = character.vel.y < 0f;
+		}
+		if ((player.input.isPressed("left", player) && !player.isAI) ||
+			(player.input.isHeld("left", player) &&
+			(velYRequirementMet || lastLeftWallCollider == null))
+		) {
+			if (lastLeftWallCollider != null) {
+				player.character.changeState(new WallSlide(-1, lastLeftWallCollider));
+			}
+		}
+		else if (((player.input.isPressed("right", player) && !player.isAI) ||
+			(player.input.isHeld("right", player) &&
+			(velYRequirementMet || lastRightWallCollider == null)))
+			&& lastRightWallCollider != null
+		) {
+			player.character.changeState(new WallSlide(1, lastRightWallCollider));
+		}
+	}
+
 	public void sndOnLanding() {
 		if (character.grounded && !wasGrounded) {
 			character.playSound("land", forcePlay: false, sendRpc: true);

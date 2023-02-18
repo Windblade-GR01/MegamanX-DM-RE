@@ -1660,9 +1660,9 @@ public class GameMode
 			baseY += 25f;
 			Global.sprites["hud_weapon_base"].drawToHUD(39, baseX, baseY);
 			baseY -= 16f;
-			for (int j = 0; j < MathF.Ceiling(player.vileMaxAmmo * ammoDisplayMultiplier); j++)
+			for (int j = 0; j < MathF.Round(player.vileMaxAmmo * ammoDisplayMultiplier); j++)
 			{
-				if ((double)j < Math.Ceiling(player.vileAmmo * ammoDisplayMultiplier))
+				if ((double)j < Math.Round(player.vileAmmo * ammoDisplayMultiplier))
 				{
 					Global.sprites["hud_weapon_full"].drawToHUD(32, baseX, baseY);
 				}

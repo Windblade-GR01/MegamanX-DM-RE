@@ -346,6 +346,7 @@ public class NewVileWeaponMenu : IMainMenu {
 		if (data[pos] == null) {
 			return;
 		}
+		/*
 		if (coreSelected == 1 && (
 			data[pos] == (int)VileWeaponIds.CherryBlast - 1 ||
 			data[pos] == (int)VileWeaponIds.BuckshotDance - 1 ||
@@ -353,6 +354,7 @@ public class NewVileWeaponMenu : IMainMenu {
 		)) {
 			return;
 		}
+		*/
 
 		if (targetArray != 3 && data[pos] != weaponArray[targetArray][targetWeapon]) {
 			if (rideWeaponArray[0] == weaponArray[targetArray][targetWeapon]) {
@@ -419,7 +421,7 @@ public class NewVileWeaponMenu : IMainMenu {
 		girdMenu.cursorPos = lastSubMenuPos;
 
 		Global.playSound("menu2");
-		colorWpMenuPilot();
+		//colorWpMenuPilot();
 	}
 
 	public void eraseWpArrayMenu(int pos) {
@@ -451,7 +453,7 @@ public class NewVileWeaponMenu : IMainMenu {
 
 		Global.playSound("menu2");
 
-		if (targetArray == 3 || coreSelected == 1) {
+		if (targetArray == 3) {// || coreSelected == 1) {
 			for (int i = 0; i < weaponMenuArrayBg.Length; i++) {
 				weaponMenuArrayBg[i] = null;
 			}
@@ -528,7 +530,7 @@ public class NewVileWeaponMenu : IMainMenu {
 			if (coreSelected == 2) {
 				bodySelected = 1;
 			}
-			clearIllegalWeapons();
+			//clearIllegalWeapons();
 		}
 	}
 

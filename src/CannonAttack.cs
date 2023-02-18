@@ -53,7 +53,10 @@ public class CannonAttack : CharState
 				}
 			} else {
 				airChecks();
-				if (!wasVileHovering) { airMove(); }
+				if (!wasVileHovering) {
+					wallClimbCheck();
+					airMove();
+				}
 			}
 			if (character.sprite.isAnimOver()) {
 				character.changeToIdleOrFall();

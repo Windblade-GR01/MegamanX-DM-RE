@@ -23,6 +23,7 @@ public class RisingSpecterState : CharState
 		if (!character.grounded) {
 			airChecks();
 			airMove(); 
+			if (shot) { wallClimbCheck(); }
 		}
 		if (!grounded && character.grounded) {
 			grounded = true;

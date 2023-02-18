@@ -18,6 +18,8 @@ public class StraightNightmareAttack : CharState
 		base.update(); 
 		airChecks();
 		airMove();
+		if (shot) { wallClimbCheck(); }
+
 		if (character.sprite.name.Contains("cannon_air") && character.grounded) {
 			character.changeSpriteFromName("idle_shoot", resetFrame: false);
 			character.playSound("land", forcePlay: false, sendRpc: true);

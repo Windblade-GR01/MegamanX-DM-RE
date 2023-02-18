@@ -18,6 +18,7 @@ public class NecroBurstAttack : CharState
 		if (!character.grounded) {
 			airChecks();
 			airMove();
+			if (shot) { wallClimbCheck(); }
 		}
 		if (character.sprite.name.Contains("cannon_air") && character.grounded) {
 			character.changeSpriteFromName("idle_shoot", resetFrame: false);
