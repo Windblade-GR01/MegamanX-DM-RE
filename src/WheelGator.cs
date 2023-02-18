@@ -12,8 +12,6 @@ public class WheelGator : Maverick
 
 	public ShaderWrapper eatenShader;
 
-	public int activeWheels = 0;
-
 	public static Weapon getWeapon()
 	{
 		return new Weapon(WeaponIds.WheelGGeneric, 142);
@@ -59,12 +57,8 @@ public class WheelGator : Maverick
 		}
 		if (damageEaten > 0 && state is not WheelGEatState) {
 			damageEaten -= Global.spf;
-			ammo = MathF.Ceiling((damageEaten / 3f) * 12f);
-			if (ammo > 12) { ammo = 12; }
-			if (damageEaten < 0) {
-				damageEaten = 0;
-				ammo = 0;
-			}
+			ammo = 0;
+			ammoRechargeTime = 0;
 		}
 		if (eatCooldown > 0) {
 			eatCooldown--;

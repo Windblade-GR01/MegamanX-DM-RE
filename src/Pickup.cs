@@ -114,8 +114,10 @@ public class Pickup : Actor
 				maverick.addHealth(healAmount, fillSubtank: true);
 				destroySelf(null, null, disableRpc: false, doRpcEvenIfNotOwned: true);
 			}
-			else if (pickupType == PickupType.Ammo && maverick.ammo < maverick.maxAmmo)
-			{
+			else if (pickupType == PickupType.Ammo &&
+				maverick.ammo < maverick.maxAmmo &&
+				!(maverick is WheelGator wg && wg.damageEaten > 0)
+			) {
 				maverick.addAmmo(healAmount);
 				destroySelf(null, null, disableRpc: false, doRpcEvenIfNotOwned: true);
 			}

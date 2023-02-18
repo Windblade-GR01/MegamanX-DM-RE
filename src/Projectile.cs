@@ -417,8 +417,8 @@ public class Projectile : Actor
 				&& gator.sprite.frameIndex >= 3 && gator.sprite.frameIndex <= 6
 				&& reflectable
 				&& damager.owner.alliance != gator.player.alliance
-				&& Math.Sign(deltaPos.x) != gator.xDir
-			){
+				&& Damager.hitFromFront(gator, this, owner, projId)
+			) {
 				playSound("hit", forcePlay: false, sendRpc: true);
 				if (gator.netId != null && !gator.ownedByLocalPlayer && damager != null) {
 					RPC.giveMaverickAmmo.sendRpc(damager.damage, gator.netId.Value);

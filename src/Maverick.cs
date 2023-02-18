@@ -102,7 +102,7 @@ public class Maverick : Actor, IDamagable
 
 	private Input _input;
 
-	private float ammoRechargeTime;
+	public float ammoRechargeTime;
 
 	private float ammoDrainTime;
 

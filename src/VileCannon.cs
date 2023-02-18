@@ -139,6 +139,13 @@ public class VileCannon : Weapon
 			} else {
 				shootTime = gizmoFireRate;
 			}
+			if (character.isShootingLongshotGizmo && character.charState is not CannonAttack) {
+				character.isShootingLongshotGizmo = false;
+				if (character.longshotGizmoCount > 0) {
+					character.longshotGizmoCount = 0;
+					shootTime = gizmoFireRate*2;
+				}
+			}
 		}
 	}
 

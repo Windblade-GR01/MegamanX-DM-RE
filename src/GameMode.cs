@@ -1590,10 +1590,16 @@ public class GameMode
 				renderAmmo(player, baseX, ref baseY, 62, 51, player.currentMaverick.ammo, 8f);
 			}
 			else if (player.isMainPlayer && player.currentMaverick is WheelGator wg) {
+				float ammoLevel = wg.ammo;
+				int ammoColor = 17;
+				if (wg.damageEaten > 0) {
+					ammoLevel = MathF.Ceiling((wg.damageEaten / 3f) * 12f);
+					ammoColor = 5;
+				}
 				renderAmmo(
 					player, baseX, ref baseY,
-					3, 17,
-					player.currentMaverick.ammo,
+					3, ammoColor,
+					ammoLevel,
 					maxAmmo: wg.maxAmmo
 				);
 			}

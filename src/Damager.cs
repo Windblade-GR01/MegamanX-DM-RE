@@ -662,8 +662,10 @@ public class Damager
 					character.flinchCooldown[flinchKey2] = flinchCooldown;
 				}
 			}
-			if (character.isVileMK2 && damage > 0f &&
-				!isArmorPiercing(projId) && hitFromBehind(character, damagingActor, owner)
+			if (character.isVileMK2 &&
+				damage > 0f &&
+				!isArmorPiercing(projId) &&
+				hitFromBehind(character, damagingActor, owner, projId)
 			) {
 				damage -= 1f;
 				if (damage < 1f)
@@ -795,17 +797,22 @@ public class Damager
 				else { flinch = 36; }
 			}
 			else {
-				if (maverick is ArmoredArmadillo aa && (hitFromBehind(maverick, damagingActor, owner) || maverick.sprite.name == "armoreda_roll") && !aa.hasNoArmor() && !isArmorPiercingOrElectric(projId))
-				{
+				if (maverick is ArmoredArmadillo aa &&
+					!aa.hasNoArmor() &&
+					!isArmorPiercingOrElectric(projId) &&
+					(maverick.sprite.name == "armoreda_roll" ||
+					hitFromBehind(maverick, damagingActor, owner, projId)
+				)) {
 					damage = MathF.Floor(damage * 0.5f);
-					if (damage == 0f)
-					{
+					if (damage == 0f) {
 						maverick.playSound("ding");
 						flinch = 0;
 					}
 				}
-				if (maverick.sprite.name == "armoreda_block" && damage > 0f && !isArmorPiercingOrElectric(projId) && hitFromFront(maverick, damagingActor, owner))
-				{
+				if (maverick.sprite.name == "armoreda_block" &&
+					damage > 0f && !isArmorPiercingOrElectric(projId) &&
+					hitFromFront(maverick, damagingActor, owner, projId)
+				) {
 					if (maverick.ownedByLocalPlayer && damage > 2f && damagingActor is Projectile proj && proj.shouldVortexSuck && proj.destroyOnHit)
 					{
 						maverick.changeState(new ArmoredAGuardChargeState(damage * 2f));
@@ -837,7 +844,7 @@ public class Damager
 						int hurtDir = -maverick.xDir;
 						if (damagingActor != null)
 						{
-							if (hitFromFront(maverick, damagingActor, owner)) {
+							if (hitFromFront(maverick, damagingActor, owner, -1)) {
 								hurtDir = -maverick.xDir;
 							} else {
 								hurtDir = maverick.xDir;
@@ -939,78 +946,103 @@ public class Damager
 		return 1000 + projId;
 	}
 
-	private static bool hitFromBehind(Actor actor, Actor proj, Player projOwner) {
-		if (proj == null) {
-			return false;
-		}
-		if (proj is Projectile && proj.deltaPos.x != 0f) {
-			if (actor.xDir == -1 && proj.deltaPos.x < 0f
-				|| actor.xDir == 1 && proj.deltaPos.x > 0f
-			) {
-				return true;
+	public static bool hitFromBehind(Actor actor, Actor damager, Player projOwner, int projId) {
+		return hitFromSub(
+			actor, damager,
+			projOwner, projId,
+			delegate(Actor actor, Point deltaPos) {
+				if (deltaPos.x != 0f && (
+					actor.xDir == -1 && deltaPos.x < 0f ||
+					actor.xDir == 1 && deltaPos.x > 0f
+				)) {
+					return true;
+				}
+				return false;
+			},
+			delegate(Actor actor, Point damagePos) {
+				if (actor.pos.x == damagePos.x ||
+					actor.pos.x < damagePos.x + 2 && actor.xDir == -1 ||
+					actor.pos.x > damagePos.x - 2 && actor.xDir == 1	
+				) {
+					return true;
+				}
+				return false;
 			}
-		}
-		// Calculate based on other values if speed is 0.
-		Point? damagePos = null;
-
-		if (proj is GenericMeleeProj gmp && gmp.owningActor != null) {
-			damagePos = gmp.owningActor.pos;
-		}
-		else if (proj is Projectile prj && prj.hitboxActor != null && !prj.hitboxActor.destroyed) {
-			damagePos = prj.hitboxActor.pos;
-		}
-		else if (proj is GenericMeleeProj && projOwner.character != null) {
-			damagePos = projOwner.character.pos;
-		}
-		else if (proj is not GenericMeleeProj) {
-			damagePos = proj.pos;
-		}
-		if (damagePos == null) {
-			return false;
-		}
-		if (actor.pos.x == damagePos.Value.x ||
-			actor.pos.x < damagePos.Value.x + 2 && actor.xDir == -1 ||
-			actor.pos.x > damagePos.Value.x - 2 && actor.xDir == 1
-		) {
-			return true;
-		}
-		return false;
+		);
 	}
 
-	private static bool hitFromFront(Actor actor, Actor proj, Player projOwner)
-	{
-		if (proj == null) {
+	public static bool hitFromFront(Actor actor, Actor damager, Player projOwner, int projId) {
+		return hitFromSub(
+			actor, damager,
+			projOwner, projId,
+			delegate(Actor actor, Point deltaPos) {
+				if (deltaPos.x != 0f && (
+					actor.xDir == -1 && deltaPos.x > 0f ||
+					actor.xDir == 1 && deltaPos.x < 0f
+				)) {
+					return true;
+				}
+				return false;
+			},
+			delegate(Actor actor, Point damagePos) {
+				if (actor.pos.x == damagePos.x ||
+					actor.pos.x > damagePos.x - 2 && actor.xDir == -1 ||
+					actor.pos.x < damagePos.x + 2 && actor.xDir == 1
+				) {
+					return true;
+				}
+				return false;
+			}
+		);
+	}
+
+	private static bool hitFromSub(
+		Actor actor, Actor damager, Player projOwner, int projId,
+		Func<Actor, Point, bool>checkDelta,
+		Func<Actor, Point, bool>checkPos
+	) {
+		if (projId >= 0 && (
+			damager is not Projectile ||
+			projId == (int)ProjIds.Burn ||
+			projId == (int)NewProjIds.SelfDmg ||
+			projId == (int)NewProjIds.vileSharpnel
+		)) {
 			return false;
 		}
-		if (proj is Projectile && proj.deltaPos.x != 0f) {
-			if (actor.xDir == -1 && proj.deltaPos.x > 0f
-				|| actor.xDir == 1 && proj.deltaPos.x < 0f
-			) {
-				return true;
-			}
+		if (damager is Projectile && checkDelta(actor, damager.deltaPos)) {
+			return true;
 		}
 		// Calculate based on other values if speed is 0.
 		Point? damagePos = null;
 
-		if (proj is GenericMeleeProj gmp && gmp.owningActor != null) {
-			damagePos = gmp.owningActor.pos;
-		}
-		else if (proj is Projectile prj && prj.hitboxActor != null && !prj.hitboxActor.destroyed) {
-			damagePos = prj.hitboxActor.pos;
-		}
-		else if (proj is GenericMeleeProj && projOwner.character != null) {
+		if (projOwner.character != null && (
+			projId == (int)ProjIds.PlasmaGun ||
+			projId == (int)ProjIds.PlasmaGun2 ||
+			projId == (int)ProjIds.PlasmaGun2Hyper ||
+			projId == (int)ProjIds.FlameBurner ||
+			projId == (int)ProjIds.FlameBurnerHyper ||
+			projId == (int)ProjIds.RayGun2 ||
+			projId == (int)ProjIds.TriadThunder ||
+			projId == (int)ProjIds.TriadThunderBall ||
+			projId == (int)ProjIds.TriadThunderQuake
+		)) {
 			damagePos = projOwner.character.pos;
 		}
-		else if (proj is not GenericMeleeProj) {
-			damagePos = proj.pos;
+		else if (damager is GenericMeleeProj gmp && gmp.owningActor != null) {
+			damagePos = gmp.owningActor.pos;
 		}
-		if (damagePos == null) {
-			return false;
+		else if (damager is Projectile prj && prj.hitboxActor != null && !prj.hitboxActor.destroyed) {
+			damagePos = prj.hitboxActor.pos;
 		}
-		if (actor.pos.x == damagePos.Value.x ||
-			actor.pos.x > damagePos.Value.x - 2 && actor.xDir == -1 ||
-			actor.pos.x < damagePos.Value.x + 2 && actor.xDir == 1
-		) {
+		else if (damager is GenericMeleeProj && projOwner.character != null) {
+			damagePos = projOwner.character.pos;
+		}
+		else if (damager is not GenericMeleeProj) {
+			damagePos = damager.pos;
+		}
+
+		// Call function if pos is not null.
+		if (damagePos != null && checkPos(actor, damagePos.Value)) {
 			return true;
 		}
 		return false;
