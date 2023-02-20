@@ -135,6 +135,6 @@ public class WolfSigmaRevive : CharState
 
 	public override void onExit(CharState newState) {
 		base.onExit(newState);
-		player.shieldHealth = 32 * player.getHealthModifier();
+		player.shieldHealth = 8 * player.getHealthModifier();
 	}
 }

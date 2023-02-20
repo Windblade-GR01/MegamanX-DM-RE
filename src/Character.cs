@@ -97,7 +97,7 @@ public partial class Character : Actor, IDamagable
 
 	public float parryCooldown;
 
-	public float maxParryCooldown = 0.5f;
+	public float maxParryCooldown = 0.5f; // 0.5f;
 
 	public int stockedCharge;
 
@@ -7913,9 +7913,10 @@ public partial class Character : Actor, IDamagable
 
 	public int getMaverickCost()
 	{
+		return 0;
+
 		if (Global.level.isHyperMatch())
 			return 0;
-
 		if (player.isSummoner())
 		{
 			return 3;
@@ -8778,8 +8779,8 @@ public partial class Character : Actor, IDamagable
 		}
 		if (hasShoryukenEquipped()) {
 			fgMove2Ammo += Global.spf;
-			if (fgMove2Ammo > 16f) {
-				fgMove2Ammo = 16f;
+			if (fgMove2Ammo > 8f) {
+				fgMove2Ammo = 8f;
 			}
 		}
 		Helpers.decrementTime(ref xSaberCooldown);
@@ -10428,7 +10429,7 @@ public partial class Character : Actor, IDamagable
 		}
 		else if (sprite.name == "zero_punch2")
 		{
-			proj = new GenericMeleeProj(player.kKnuckleWeapon, centerPoint, ProjIds.KKnuckle2, player, 2f, 12, 0.25f);
+			proj = new GenericMeleeProj(player.kKnuckleWeapon, centerPoint, ProjIds.KKnuckle2, player, 2f, 4, 0.25f);
 		}
 		else if (sprite.name == "zero_spinkick")
 		{
@@ -10436,7 +10437,7 @@ public partial class Character : Actor, IDamagable
 		}
 		else if (sprite.name == "zero_kick_air")
 		{
-			proj = new GenericMeleeProj(player.kKnuckleWeapon, centerPoint, ProjIds.KKnuckleAirKick, player, 2f, 12, 0.25f);
+			proj = new GenericMeleeProj(player.kKnuckleWeapon, centerPoint, ProjIds.KKnuckleAirKick, player, 2f, 0, 0.25f);
 		}
 		else if (sprite.name == "zero_parry_start")
 		{
@@ -10444,7 +10445,7 @@ public partial class Character : Actor, IDamagable
 		}
 		else if (sprite.name == "zero_parry")
 		{
-			proj = new GenericMeleeProj(new KKnuckleParry(), centerPoint, ProjIds.KKnuckleParry, player, 3f, 26, 0.25f);
+			proj = new GenericMeleeProj(new KKnuckleParry(), centerPoint, ProjIds.KKnuckleParry, player, 3f, 26, 0.4f);
 		}
 		else if (sprite.name == "zero_shoryuken")
 		{
@@ -10942,11 +10943,14 @@ public partial class Character : Actor, IDamagable
 	}
 
 	public void useAllSubTanks() {
-		List<SubTank> stList = player.subtanks;
-		if (!ownedByLocalPlayer || stList.Count <= 0  || player.health + healAmount >= player.maxHealth) {
+		SubTank[] stList = player.subtanks.ToArray();
+		if (!ownedByLocalPlayer || stList.Length <= 0  || player.health + healAmount >= player.maxHealth) {
 			return;
 		}
-		for (int i = stList.Count - 1; i >= 0; i++) {
+		for (int i = stList.Length - 1; i >= 0; i++) {
+			if (stList[i] == null) {
+				continue;
+			}
 			if (stList[i].health > 0) {
 				stList[i].use(this);
 			}

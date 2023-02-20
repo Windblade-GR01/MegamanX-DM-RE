@@ -13,6 +13,7 @@ public class GBeetleDashState : MaverickState
 	public GBeetleDashState()
 		: base("dash", "dash_start")
 	{
+		superArmor = true;
 	}
 
 	public override void update()

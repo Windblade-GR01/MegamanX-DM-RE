@@ -63,7 +63,7 @@ public class GadokenProj : Projectile {
 	private bool isFire = false;
 
 	public GadokenProj(bool overclock, Weapon weapon, Point pos, int xDir, Player player, ushort netProjId, bool rpc = false)
-		: base(weapon, pos, xDir, 200f, 1, player, "proj_gadoken", 0, 0.5f, netProjId, player.ownedByLocalPlayer) {
+		: base(weapon, pos, xDir, 200f, 2, player, "proj_gadoken", 26, 0.5f, netProjId, player.ownedByLocalPlayer) {
 		fadeSprite = "proj_gadoken_fade";
 		reflectable = true;
 		destroyOnHit = false;

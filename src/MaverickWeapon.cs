@@ -78,6 +78,7 @@ public class MaverickWeapon : Weapon
 	{
 		base.update();
 		Helpers.decrementTime(ref cooldown);
+		/*
 		if (player != null && !summonedOnce && !player.isStriker() && player.character != null && scrapGainCooldown < scrapGainMaxCooldown)
 		{
 			scrapGainCooldown += Global.spf;
@@ -88,6 +89,7 @@ public class MaverickWeapon : Weapon
 				player.scrap++;
 			}
 		}
+		*/
 		if (scrapHUDAnimTime > 0f)
 		{
 			scrapHUDAnimTime += Global.spf;

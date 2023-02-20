@@ -83,6 +83,6 @@ public class XUPParryStartState : CharState
 	public override void onExit(CharState newState)
 	{
 		base.onExit(newState);
-		character.parryCooldown = character.maxParryCooldown;
+		//character.parryCooldown = character.maxParryCooldown;
 	}
 }

@@ -1001,9 +1001,11 @@ public class RideArmor : Actor, IDamagable
 			ref assisterProjId, ref assisterWeaponId
 		);
 		byte scrapReward = 1;
+		/*
 		if (character != null && character.isLastStand) {
 			scrapReward = 2;
 		}
+		*/
 		creditRideKill(scrapReward, netOwner, killer, assister, weaponIndex);
 		RPC.creditKillOther.sendRpc(0, 0, scrapReward, netOwner, killer, assister, weaponIndex);
 	}

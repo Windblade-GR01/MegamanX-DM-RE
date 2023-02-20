@@ -312,10 +312,10 @@ public class Damager
 				damagerMessage = onTracerDamage(true, damagable, owner);
 				break;
 			case (int)NewProjIds.Gadoken:
-				damagerMessage = onStunShotDamage(1f, false, damagable, owner);
+				damagerMessage = onStunShotDamage(0.7f, false, damagable, owner);
 				break;
 			case (int)NewProjIds.GadokenOverclock:
-				damagerMessage = onStunShotDamage(0.5f, false, damagable, owner);
+				damagerMessage = onStunShotDamage(0.44f, false, damagable, owner);
 				if (character != null) {
 					character.addBurnTime(owner, Gadoken.defaultObj, 1f);
 				}
@@ -380,7 +380,7 @@ public class Damager
 
 			if (character != null && damage > 0 && character.player != owner) {
 				if (projId == (int)ProjIds.Shoryuken) {
-					damage = (float)Math.Floor((decimal)character.player.maxHealth * 0.625m);
+					damage = (float)Math.Floor((decimal)character.player.maxHealth * 0.5625m);
 				}
 				if (projId == (int)ProjIds.Hadouken) {
 					damage = (float)Math.Floor((decimal)character.player.maxHealth * 0.4375m);
@@ -396,7 +396,7 @@ public class Damager
 			}
 			if (maverick != null && damage > 0 && maverick.player != owner) {
 				if (projId == (int)ProjIds.Shoryuken) {
-					damage = (float)Math.Floor((decimal)maverick.maxHealth * 0.625m);
+					damage = (float)Math.Floor((decimal)maverick.maxHealth * 0.5625m);
 				}
 				if (projId == (int)ProjIds.Hadouken) {
 					damage = (float)Math.Floor((decimal)maverick.maxHealth * 0.4375m);
@@ -412,7 +412,7 @@ public class Damager
 			}
 			if (rideArmor != null && damage > 0 && rideArmor.player != owner) {
 				if (projId == (int)ProjIds.Shoryuken) {
-					damage = (float)Math.Floor((decimal)rideArmor.maxHealth * 0.625m);
+					damage = (float)Math.Floor((decimal)rideArmor.maxHealth * 0.5625m);
 				}
 				if (projId == (int)ProjIds.Hadouken) {
 					damage = (float)Math.Floor((decimal)rideArmor.maxHealth * 0.4375m);
@@ -748,13 +748,13 @@ public class Damager
 			{
 				damage *= 2f;
 			}
-			if (maverick.isHeavy && flinch <= 4) {
-				if (flinch <= 4) { flinch = 0; }
-				else if (flinch <= 13) { flinch = 4; }
-				else if (flinch <= 26) { flinch = 12; }
-				else { flinch = 26; }
+			if (maverick.isHeavy) {
+				flinch = reduceFlinch(flinch);
+				if (maverick is BlizzardBuffalo || maverick is GravityBeetle) {
+					flinch = reduceFlinch(flinch);
+				}
 			}
-			if (maverick.state.superArmor || maverick is GravityBeetle) {
+			if (maverick.state.superArmor) {
 				flinch = 0;
 			}
 			bool isOnFlinchCooldown = false;
@@ -804,10 +804,12 @@ public class Damager
 					hitFromBehind(maverick, damagingActor, owner, projId)
 				)) {
 					damage = MathF.Floor(damage * 0.5f);
-					if (damage == 0f) {
+					if (damage < 1f) {
 						maverick.playSound("ding");
+						damage = 0;
 						flinch = 0;
 					}
+					flinch = reduceFlinch(flinch);
 				}
 				if (maverick.sprite.name == "armoreda_block" &&
 					damage > 0f && !isArmorPiercingOrElectric(projId) &&
@@ -1240,5 +1242,14 @@ public class Damager
 			return (2, 0.1f);
 		} 
 		return (1, 10);
+	}
+
+	public static int reduceFlinch(int flinch) {
+		if (flinch <= 4) { flinch = 0; }
+		else if (flinch <= 13) { flinch = 4; }
+		else if (flinch <= 26) { flinch = 12; }
+		else { flinch = 26; }
+
+		return flinch;
 	}
 }

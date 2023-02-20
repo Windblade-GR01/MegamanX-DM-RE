@@ -11,6 +11,7 @@ public class GBeetleGravityWellState : MaverickState
 	public GBeetleGravityWellState()
 		: base("blackhole_start", "")
 	{
+		superArmor = true;
 	}
 
 	public override void update()

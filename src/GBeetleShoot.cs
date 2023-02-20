@@ -11,6 +11,7 @@ public class GBeetleShoot : MaverickState
 	{
 		this.isSecond = isSecond;
 		exitOnAnimEnd = true;
+		superArmor = true;
 	}
 
 	public override void update()

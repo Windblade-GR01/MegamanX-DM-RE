@@ -102,7 +102,7 @@ public class MegaCrushProj : Projectile {
 	bool isOverclock;
 
 	public MegaCrushProj(bool isOverclock, Weapon weapon, Point pos, int xDir, Player player, ushort netProjId, bool rpc = false)
-		: base(weapon, pos, xDir, 0f, 1f, player, "empty", 0, 0.5f, netProjId, player.ownedByLocalPlayer) {
+		: base(weapon, pos, xDir, 0f, 1f, player, "empty", 26, 0.5f, netProjId, player.ownedByLocalPlayer) {
 		maxTime = 0.4f;
 		destroyOnHit = false;
 		shouldShieldBlock = false;

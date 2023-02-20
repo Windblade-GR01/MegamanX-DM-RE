@@ -166,7 +166,7 @@ public class Server
 		this.gameMode = gameMode;
 		this.playTo = playTo;
 		this.botCount = botCount;
-		this.maxPlayers = Helpers.clamp(maxPlayers, 10, 10);
+		this.maxPlayers = Helpers.clamp(maxPlayers, 12, 12);
 		this.timeLimit = ((timeLimit == 0) ? null : new int?(timeLimit));
 		this.fixedCamera = fixedCamera;
 		this.hidden = hidden;

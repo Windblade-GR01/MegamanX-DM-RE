@@ -12,6 +12,8 @@ public class XUPParryProjState : CharState
 
 	private bool absorbThenShoot;
 
+	private bool hasShootProjectile;
+
 	public XUPParryProjState(Projectile otherProj, bool shootProj, bool absorbThenShoot)
 		: base("unpo_parry_attack", "", "", "")
 	{
@@ -50,10 +52,12 @@ public class XUPParryProjState : CharState
 		if (!once && shootPos.HasValue)
 		{
 			once = true;
+			hasShootProjectile = true;
 			float damage = Math.Max(otherProj.damager.damage * 2f, 4f);
 			int flinch = 26;
 			float hitCooldown = otherProj.damager.hitCooldown;
 			new UPParryRangedProj(new XUPParry(), shootPos.Value, character.xDir, otherProj.sprite.name, damage, flinch, hitCooldown, base.player, base.player.getNextActorNetId(), rpc: true);
+
 		}
 		if (character.isAnimOver())
 		{
@@ -75,6 +79,8 @@ public class XUPParryProjState : CharState
 	{
 		base.onExit(newState);
 		absorbAnim?.destroySelf();
-		character.parryCooldown = character.maxParryCooldown;
+		if (hasShootProjectile) {
+			character.parryCooldown = character.maxParryCooldown;
+		}
 	}
 }

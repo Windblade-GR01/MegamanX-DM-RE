@@ -108,6 +108,8 @@ public class Maverick : Actor, IDamagable
 
 	public bool canUseAirRisingAttacks = false;
 
+	public int maverickMode;
+
 	public Input input
 	{
 		get
@@ -146,9 +148,16 @@ public class Maverick : Actor, IDamagable
 		return false;
 	}
 
-	public Maverick(Player player, Point pos, Point destPos, int xDir, ushort? netId, bool ownedByLocalPlayer, MaverickState overrideState = null)
-		: base(null, pos, netId, ownedByLocalPlayer, dontAddToLevel: true)
-	{
+	public Maverick(
+		Player player, Point pos, Point destPos, int xDir,
+		ushort? netId, bool ownedByLocalPlayer,
+		int maverickMode,
+		MaverickState overrideState = null
+	) : base(
+		null, pos, netId, ownedByLocalPlayer,
+		dontAddToLevel: true
+	) {
+		this.maverickMode = maverickMode;
 		this.player = player;
 		base.xDir = xDir;
 		spriteToCollider.Add("enter", null);
@@ -188,7 +197,9 @@ public class Maverick : Actor, IDamagable
 		useFrameProjs = true;
 		maxHealth = player.getMaverickMaxHp();
 		health = maxHealth;
-		shieldHealth = player.getShieldlMaxHealth();
+		if (!player.isStriker()) {
+			shieldHealth = player.getShieldlMaxHealth();
+		}
 		splashable = true;
 		changeState(overrideState ?? new MEnter(destPos));
 		_input = new Input(isAI: true);
@@ -880,28 +891,30 @@ public class Maverick : Actor, IDamagable
 
 	public void creditMaverickKill(Player killer, Player assister, int? weaponIndex)
 	{
-		if (killer != null && killer != player)
-		{
-			killer.addKill();
-			if (Global.level.gameMode is TeamDeathMatch && Global.isHost)
-			{
-				if (player.alliance == 1)
-				{
-					Global.level.gameMode.bluePoints++;
-				}
-				if (player.alliance == 0)
-				{
-					Global.level.gameMode.redPoints++;
-				}
-				Global.level.gameMode.syncTeamScores();
+		if (killer != null && killer != player) {
+			killer.maverickKills++;
+			if (killer.maverickKills >= 2) {
+				/*killer.addKill();
+				if (Global.level.gameMode is TeamDeathMatch && Global.isHost) {
+					if (player.alliance == 1) {
+						Global.level.gameMode.bluePoints++;
+					}
+					if (player.alliance == 0) {
+						Global.level.gameMode.redPoints++;
+					}
+					Global.level.gameMode.syncTeamScores();
+				}*/
+				killer.awardScrap();
 			}
-			killer.awardScrap();
 			awardXWeapon(killer);
 		}
 		if (assister != null && assister != player)
 		{
-			assister.addAssist();
-			assister.awardScrap();
+			assister.maverickKills++;
+			if (assister.maverickKills >= 2) {
+				assister.awardScrap();
+				//assister.addAssist();
+			}
 			awardXWeapon(killer);
 		}
 		int maverickKillFeedIndex = getMaverickKillFeedIndex();

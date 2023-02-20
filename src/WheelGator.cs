@@ -48,10 +48,7 @@ public class WheelGator : Maverick
 	public override void update()
 	{
 		base.update();
-		if (!ownedByLocalPlayer || aiBehavior != MaverickAIBehavior.Control)
-		{
-			return;
-		}
+
 		if (grounded && state is not WheelGUpBiteState) {
 			canUseAirRisingAttacks = true;
 		}
@@ -64,6 +61,9 @@ public class WheelGator : Maverick
 			eatCooldown--;
 		}
 
+		if (!ownedByLocalPlayer || aiBehavior != MaverickAIBehavior.Control) {
+			return;
+		}
 		bool isJumping = state is MFall || state is MJump;
 
 		if (state is MIdle || state is MRun || isJumping)

@@ -65,6 +65,8 @@ public class Stunned : CharState
 			{
 				character.vel.y = 0f;
 			}
+			character.stopMovingWeak();
+			character.useGravity = false;
 		}
 	}
 
@@ -75,6 +77,7 @@ public class Stunned : CharState
 		{
 			stunAnim?.destroySelf();
 			character.stunInvulnTime = 2f;
+			character.useGravity = true;
 		}
 	}
 

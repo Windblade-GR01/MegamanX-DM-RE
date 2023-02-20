@@ -21,7 +21,7 @@ public class XUPParryMeleeState : CharState
 		if (counterAttackTarget != null)
 		{
 			character.turnToPos(counterAttackTarget.pos);
-			if (character.pos.distanceTo(counterAttackTarget.pos) < 150f && character.frameIndex >= 4 && !once && character.pos.distanceTo(counterAttackTarget.pos) > 10f)
+			if (character.pos.distanceTo(counterAttackTarget.pos) < 350f && character.frameIndex >= 4 && !once && character.pos.distanceTo(counterAttackTarget.pos) > 10f)
 			{
 				character.moveToPos(counterAttackTarget.pos, 350f);
 			}

@@ -262,6 +262,8 @@ public class Player
 	public int rideKills = 0;
 	
 	public int assistKills = 0;
+	
+	public int maverickKills = 0;
 
 	public ushort curMaxNetId;
 
@@ -1344,14 +1346,19 @@ public class Player
 
 	public float getMaverickMaxHp()
 	{
-		if (!Global.level.is1v1() && isTagTeam())
-		{
-			return 16f * getHealthModifier();
+		if (Global.level.is1v1()) {
+			return 32f * getHealthModifier();
 		}
-		else if (!Global.level.is1v1() && isPuppeteer()) {
-			return 24 * getHealthModifier();
+		if (isPuppeteer()) {
+			return 20f * getHealthModifier();
 		}
-		return 32f * getHealthModifier();
+		else if (isSummoner()) {
+			return 24f * getHealthModifier();
+		}
+		 else if (isStriker()) {
+			return 4f * getHealthModifier();
+		}
+		return 16f * getHealthModifier();
 	}
 
 	public bool hasAllItems()
@@ -4502,6 +4509,7 @@ public class Player
 				{
 					weapons = loadout.sigmaLoadout.getWeaponsFromLoadout(this, Options.main.sigmaWeaponSlot);
 				}
+				/*
 				if (oldWeapons != null && isRefundableMode() && previousLoadout?.sigmaLoadout?.commandMode == loadout.sigmaLoadout.commandMode)
 				{
 					foreach (Weapon weapon2 in weapons)
@@ -4515,6 +4523,7 @@ public class Player
 						}
 					}
 				}
+				*/
 			}
 		}
 		else

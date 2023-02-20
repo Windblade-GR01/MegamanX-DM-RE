@@ -2008,7 +2008,7 @@ public class GameMode
 				iconId = 113;
 				canUse = mainPlayer.character.shoryukenCooldownTime <= 0;
 				currentMoveAmmo = mainPlayer.character.fgMove2Ammo;
-				cooldown = Helpers.progress(currentMoveAmmo, 16f);
+				cooldown = Helpers.progress(currentMoveAmmo, 8f);
 			}
 			Global.sprites["hud_weapon_icon"].drawToHUD(iconId, x4, y4);
 
@@ -2221,7 +2221,7 @@ public class GameMode
 				float mMaxHealth4 = mw.maverick?.maxHealth ?? maxHealth;
 				if (!mw.summonedOnce)
 				{
-					mHealth4 = 0f;
+					mHealth4 = mMaxHealth4;
 				}
 				drawWeaponSlotAmmo(x, y, mHealth4 / mMaxHealth4);
 				drawWeaponSlotCooldown(x, y, mw.shootTime / 2f);
@@ -2232,7 +2232,7 @@ public class GameMode
 				float mMaxHealth3 = mw.maverick?.maxHealth ?? maxHealth;
 				if (!mw.summonedOnce)
 				{
-					mHealth3 = 0f;
+					mHealth3 = mMaxHealth3;
 				}
 				drawWeaponSlotAmmo(x, y, mHealth3 / mMaxHealth3);
 			}
@@ -2242,7 +2242,7 @@ public class GameMode
 				float mMaxHealth2 = mw.maverick?.maxHealth ?? maxHealth;
 				if (level.mainPlayer.isStriker() && level.mainPlayer.mavericks.Count > 0 && mw.maverick == null)
 				{
-					mHealth2 = 0f;
+					mHealth2 = mMaxHealth2;
 				}
 				drawWeaponSlotAmmo(x, y, mHealth2 / mMaxHealth2);
 				drawWeaponSlotCooldown(x, y, mw.cooldown / 4f);
@@ -2253,9 +2253,9 @@ public class GameMode
 				float mMaxHealth = mw.maverick?.maxHealth ?? maxHealth;
 				if (!mw.summonedOnce)
 				{
-					mHealth = 0f;
+					mHealth = mMaxHealth;
 				}
-				drawWeaponSlotAmmo(x, y, mHealth / mMaxHealth);
+				//drawWeaponSlotAmmo(x, y, mHealth / mMaxHealth);
 				drawWeaponSlotCooldown(x, y, mw.cooldown / 4f);
 			}
 			if (mw is ChillPenguinWeapon)

@@ -22,7 +22,7 @@ public class LevelData
 
 	public float? killY;
 
-	public int maxPlayers = 10;
+	public int maxPlayers = 12;
 
 	public double playToMultiplier;
 
@@ -106,7 +106,7 @@ public class LevelData
 		this.path = levelJson.path;
 		width = levelJson.width;
 		height = levelJson.height;
-		maxPlayers = levelJson.maxPlayers ?? ((object)10);
+		maxPlayers = levelJson.maxPlayers ?? 12;
 		killY = levelJson.killY;
 		mirrorMapImages = levelJson.mirrorMapImages ?? ((object)true);
 		this.isCustomMap = isCustomMap;
