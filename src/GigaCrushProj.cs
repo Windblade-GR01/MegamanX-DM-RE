@@ -7,11 +7,11 @@ public class GigaCrushProj : Projectile
 	public float radius = 10f;
 
 	public GigaCrushProj(Weapon weapon, Point pos, int xDir, Player player, ushort netProjId, bool rpc = false)
-		: base(weapon, pos, xDir, 0f, 12f, player, "empty", 32, 1f, netProjId, player.ownedByLocalPlayer)
+		: base(weapon, pos, xDir, 0f, 2f, player, "empty", 26, 0.035f, netProjId, player.ownedByLocalPlayer)
 	{
 		maxTime = 0.4f;
 		destroyOnHit = false;
-		shouldShieldBlock = false;
+		shouldShieldBlock = false;	
 		vel = default(Point);
 		projId = 76;
 		shouldVortexSuck = false;
