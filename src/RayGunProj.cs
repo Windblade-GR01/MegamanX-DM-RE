@@ -13,20 +13,20 @@ public class RayGunProj : Projectile
 	private const float maxLen = 50f;
 
 	public RayGunProj(Weapon weapon, Point pos, int xDir, Player player, Point bulletDir, ushort netProjId)
-		: base(weapon, pos, xDir, 400f, 1f, player, "axl_raygun_laser", 0, 0.125f, netProjId, player.ownedByLocalPlayer)
+		: base(weapon, pos, xDir, 400f, 1f, player, "axl_raygun_laser", 0, 0.12f, netProjId, player.ownedByLocalPlayer)
 	{
 		reflectable = true;
-		//if (player != null && player.character?.isWhiteAxl() == true) i think these don't even work
-		//{
-		//	speed = 525f;
-		//	damager.hitCooldown = 0f;
-		//	maxTime *= 1.5f;
-		//	reflectable = false;
-		//}
+		if (player != null && player.character?.isWhiteAxl() == true) {
+			speed = 525f;
+			//	damager.hitCooldown = 0f;
+			//	maxTime *= 1.5f;
+			//	reflectable = false;
+		}
 		vel.x = bulletDir.x * speed;
 		vel.y = bulletDir.y * speed;
-		maxTime = 0.35f;
+		maxTime = 0.28f;
 		projId = 207;
+		destroyOnHit = false;
 		updateAngle();
 	}
 

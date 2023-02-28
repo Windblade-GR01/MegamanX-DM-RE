@@ -27,9 +27,15 @@ public class OverdriveOstrich : Maverick
 		return new Weapon(WeaponIds.OverdriveOGeneric, 149);
 	}
 
-	public OverdriveOstrich(Player player, Point pos, Point destPos, int xDir, ushort? netId, bool ownedByLocalPlayer, bool sendRpc = false)
-		: base(player, pos, destPos, xDir, netId, ownedByLocalPlayer)
-	{
+	public OverdriveOstrich(
+		Player player, Point pos, Point destPos, int xDir,
+		ushort? netId, bool ownedByLocalPlayer,
+		int commandModeArg,
+		bool sendRpc = false
+	) : base(
+		player, pos, destPos, xDir,
+		netId, ownedByLocalPlayer, commandModeArg
+	) {
 		stateCooldowns.Add(typeof(OverdriveOShootState), new MaverickStateCooldown(isGlobal: false, startOnEnter: true, 0.75f));
 		stateCooldowns.Add(typeof(OverdriveOShoot2State), new MaverickStateCooldown(isGlobal: true, startOnEnter: true, 2f));
 		stateCooldowns.Add(typeof(OverdriveOJumpKickState), new MaverickStateCooldown(isGlobal: true, startOnEnter: true, 1f));

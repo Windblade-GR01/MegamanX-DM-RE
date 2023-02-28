@@ -9,9 +9,15 @@ public class ToxicSeahorse : Maverick
 		return new Weapon(WeaponIds.TSeahorseGeneric, 152);
 	}
 
-	public ToxicSeahorse(Player player, Point pos, Point destPos, int xDir, ushort? netId, bool ownedByLocalPlayer, bool sendRpc = false)
-		: base(player, pos, destPos, xDir, netId, ownedByLocalPlayer)
-	{
+	public ToxicSeahorse(
+		Player player, Point pos, Point destPos, int xDir,
+		ushort? netId, bool ownedByLocalPlayer,
+		int commandModeArg,
+		bool sendRpc = false
+	) : base(
+		player, pos, destPos, xDir,
+		netId, ownedByLocalPlayer, commandModeArg
+	) {
 		stateCooldowns.Add(typeof(MShoot), new MaverickStateCooldown(isGlobal: true, startOnEnter: true, 1f));
 		stateCooldowns.Add(typeof(TSeahorseShoot2State), new MaverickStateCooldown(isGlobal: true, startOnEnter: true, 2f));
 		stateCooldowns.Add(typeof(TSeahorseTeleportState), new MaverickStateCooldown(isGlobal: false, startOnEnter: true, 0.75f));

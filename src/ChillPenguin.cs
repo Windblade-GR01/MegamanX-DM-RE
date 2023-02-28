@@ -15,9 +15,15 @@ public class ChillPenguin : Maverick
 
 	public ChillPSlideWeapon slideWeapon;
 
-	public ChillPenguin(Player player, Point pos, Point destPos, int xDir, ushort? netId, bool ownedByLocalPlayer, bool sendRpc = false)
-		: base(player, pos, destPos, xDir, netId, ownedByLocalPlayer)
-	{
+	public ChillPenguin(
+		Player player, Point pos, Point destPos, int xDir,
+		ushort? netId, bool ownedByLocalPlayer,
+		int commandModeArg,
+		bool sendRpc = false
+	) : base(
+		player, pos, destPos, xDir,
+		netId, ownedByLocalPlayer, commandModeArg
+	) {
 		slideWeapon = new ChillPSlideWeapon(player);
 		stateCooldowns.Add(typeof(ChillPIceBlowState), new MaverickStateCooldown(isGlobal: true, startOnEnter: false, 2f));
 		stateCooldowns.Add(typeof(ChillPSlideState), new MaverickStateCooldown(isGlobal: true, startOnEnter: false, 2f)); // 0.5

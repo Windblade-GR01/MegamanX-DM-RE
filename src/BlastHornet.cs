@@ -13,9 +13,15 @@ public class BlastHornet : Maverick
 		return new Weapon(WeaponIds.BHornetGeneric, 158);
 	}
 
-	public BlastHornet(Player player, Point pos, Point destPos, int xDir, ushort? netId, bool ownedByLocalPlayer, bool sendRpc = false)
-		: base(player, pos, destPos, xDir, netId, ownedByLocalPlayer)
-	{
+	public BlastHornet(
+		Player player, Point pos, Point destPos, int xDir,
+		ushort? netId, bool ownedByLocalPlayer,
+		int commandModeArg,
+		bool sendRpc = false
+	) : base(
+		player, pos, destPos, xDir,
+		netId, ownedByLocalPlayer, commandModeArg
+	) {
 		stateCooldowns.Add(typeof(BHornetShootState), new MaverickStateCooldown(isGlobal: false, startOnEnter: false, 2f));
 		stateCooldowns.Add(typeof(BHornetShootCursorState), new MaverickStateCooldown(isGlobal: false, startOnEnter: false, 0.25f));
 		stateCooldowns.Add(typeof(BHornetShoot2State), new MaverickStateCooldown(isGlobal: false, startOnEnter: false, 0f));
@@ -32,6 +38,7 @@ public class BlastHornet : Maverick
 		{
 			createActorRpc(player.id);
 		}
+		isTough = true;
 	}
 
 	public override void update()

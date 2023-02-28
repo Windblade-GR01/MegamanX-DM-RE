@@ -12,9 +12,15 @@ public class BoomerKuwanger : Maverick
 
 	public float teleportCooldown;
 
-	public BoomerKuwanger(Player player, Point pos, Point destPos, int xDir, ushort? netId, bool ownedByLocalPlayer, bool sendRpc = false)
-		: base(player, pos, destPos, xDir, netId, ownedByLocalPlayer)
-	{
+	public BoomerKuwanger(
+		Player player, Point pos, Point destPos, int xDir,
+		ushort? netId, bool ownedByLocalPlayer,
+		int commandModeArg,
+		bool sendRpc = false
+	) : base(
+		player, pos, destPos, xDir,
+		netId, ownedByLocalPlayer, commandModeArg
+	) {
 		stateCooldowns.Add(typeof(MShoot), new MaverickStateCooldown(isGlobal: false, startOnEnter: true, 0.75f));
 		stateCooldowns.Add(typeof(BoomerKDeadLiftState), new MaverickStateCooldown(isGlobal: false, startOnEnter: true, 0.75f));
 		deadLiftWeapon = new BoomerKDeadLiftWeapon(player);
@@ -73,7 +79,7 @@ public class BoomerKuwanger : Maverick
 				{
 					changeState(new BoomerKDeadLiftState());
 				}
-				else if (player.dashPressed(out dashControl) && teleportCooldown == 0f && !bald && ammo >= 8f && !isJumping)
+				else if (player.dashPressed(out dashControl) && teleportCooldown == 0f && !bald && ammo >= 8f)
 				{
 					deductAmmo(8);
 					changeState(new BoomerKTeleportState());

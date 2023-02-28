@@ -22,9 +22,15 @@ public class WheelGator : Maverick
 		return new Weapon(WeaponIds.WheelGGeneric, 142, new Damager(player, 4f, 26, 0.25f));
 	}
 
-	public WheelGator(Player player, Point pos, Point destPos, int xDir, ushort? netId, bool ownedByLocalPlayer, bool sendRpc = false)
-		: base(player, pos, destPos, xDir, netId, ownedByLocalPlayer)
-	{
+	public WheelGator(
+		Player player, Point pos, Point destPos, int xDir,
+		ushort? netId, bool ownedByLocalPlayer,
+		int commandModeArg,
+		bool sendRpc = false
+	) : base(
+		player, pos, destPos, xDir,
+		netId, ownedByLocalPlayer, commandModeArg
+	) {
 		stateCooldowns.Add(typeof(WheelGShootState), new MaverickStateCooldown(isGlobal: false, startOnEnter: false, 1.25f));
 		stateCooldowns.Add(typeof(WheelGSpinState), new MaverickStateCooldown(isGlobal: false, startOnEnter: false, 2f));
 		weapon = getWeapon();
@@ -43,6 +49,7 @@ public class WheelGator : Maverick
 		}
 		maxAmmo = 12;
 		ammo = 4;
+		isTough = true;
 	}
 
 	public override void update()

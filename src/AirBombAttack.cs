@@ -17,6 +17,7 @@ public class AirBombAttack : CharState
 	{
 		this.weapon = weapon;
 		this.attackButton = attackButton;
+		isVileAttack = true;
 	}
 
 	public override void update()

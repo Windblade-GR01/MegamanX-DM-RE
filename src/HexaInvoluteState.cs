@@ -14,6 +14,7 @@ public class HexaInvoluteState : CharState
 		superArmor = true;
 		immuneToWind = true;
 		invincible = true;
+		isVileAttack = true;
 	}
 
 	public override void update()

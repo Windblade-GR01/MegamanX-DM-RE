@@ -33,6 +33,7 @@ public class BoomerKTeleportState : MaverickState
 			clone.visible = false;
 			clone.useGravity = false;
 			maverick.useGravity = false;
+			maverick.stopMoving();
 		}
 		if (isInvisible && stateTime > 0.4f)
 		{

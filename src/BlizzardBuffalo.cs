@@ -14,9 +14,15 @@ public class BlizzardBuffalo : Maverick
 		return new Weapon(WeaponIds.BBuffaloGeneric, 151, new Damager(player, 4f, 26, 1f));
 	}
 
-	public BlizzardBuffalo(Player player, Point pos, Point destPos, int xDir, ushort? netId, bool ownedByLocalPlayer, bool sendRpc = false)
-		: base(player, pos, destPos, xDir, netId, ownedByLocalPlayer)
-	{
+	public BlizzardBuffalo(
+		Player player, Point pos, Point destPos, int xDir,
+		ushort? netId, bool ownedByLocalPlayer,
+		int commandModeArg,
+		bool sendRpc = false
+	) : base(
+		player, pos, destPos, xDir,
+		netId, ownedByLocalPlayer, commandModeArg
+	) {
 		stateCooldowns.Add(typeof(MShoot), new MaverickStateCooldown(isGlobal: false, startOnEnter: true, 0.75f));
 		stateCooldowns.Add(typeof(BBuffaloDashState), new MaverickStateCooldown(isGlobal: false, startOnEnter: true, 1.25f));
 		stateCooldowns.Add(typeof(BBuffaloShootBeamState), new MaverickStateCooldown(isGlobal: false, startOnEnter: false, 2f));
@@ -34,6 +40,7 @@ public class BlizzardBuffalo : Maverick
 		{
 			createActorRpc(player.id);
 		}
+		isTough = true;
 	}
 
 	public override void update()
@@ -62,7 +69,7 @@ public class BlizzardBuffalo : Maverick
 
 	public override float getRunSpeed()
 	{
-		return 75f;
+		return 84; // 75;
 	}
 
 	public override string getMaverickPrefix()

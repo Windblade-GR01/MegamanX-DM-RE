@@ -18,7 +18,7 @@ public class RayGun : AxlWeapon
 		weaponBarIndex = 28;
 		weaponSlotIndex = 34;
 		killFeedIndex = 33;
-		rateOfFire = 0.1f;
+		rateOfFire = 0.12f;
 		if (altFire == 1)
 		{
 			shootSounds[3] = "";
@@ -33,14 +33,14 @@ public class RayGun : AxlWeapon
 
 	public override float whiteAxlAmmoMod()
 	{
-		return 0.5f;
+		return 0.75f;
 	}
 
 	public override float getAmmoUsage(int chargeLevel)
 	{
 		if (chargeLevel == 0)
 		{
-			return 0.5f;
+			return 1f;
 		}
 		if (altFire == 1)
 		{

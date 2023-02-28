@@ -240,7 +240,7 @@ public class UpgradeMenu : IMainMenu
 			Helpers.drawTextStd(TCat.Option, "X1", 284f, Global.halfScreenH + 15, Alignment.Center, outline: true, 20u);
 		}
 		bool soldOut = false;
-		if (mainPlayer.heartTanks == getMaxHeartTanks())
+		if (mainPlayer.heartTanks >= getMaxHeartTanks())
 		{
 			soldOut = true;
 		}

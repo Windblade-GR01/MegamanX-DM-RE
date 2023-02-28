@@ -4,9 +4,15 @@ public class FlameMammoth : Maverick
 {
 	public FlameMStompWeapon stompWeapon;
 
-	public FlameMammoth(Player player, Point pos, Point destPos, int xDir, ushort? netId, bool ownedByLocalPlayer, bool sendRpc = false)
-		: base(player, pos, destPos, xDir, netId, ownedByLocalPlayer)
-	{
+	public FlameMammoth(
+		Player player, Point pos, Point destPos, int xDir,
+		ushort? netId, bool ownedByLocalPlayer,
+		int commandModeArg,
+		bool sendRpc = false
+	) : base(
+		player, pos, destPos, xDir,
+		netId, ownedByLocalPlayer, commandModeArg
+	) {
 		stateCooldowns.Add(typeof(MShoot), new MaverickStateCooldown(isGlobal: false, startOnEnter: true, 0.5f));
 		stompWeapon = new FlameMStompWeapon(player);
 		stateCooldowns.Add(typeof(FlameMOilState), new MaverickStateCooldown(isGlobal: false, startOnEnter: true, 0.5f));
@@ -20,6 +26,7 @@ public class FlameMammoth : Maverick
 		{
 			createActorRpc(player.id);
 		}
+		isTough = true;
 	}
 
 	public override void update()

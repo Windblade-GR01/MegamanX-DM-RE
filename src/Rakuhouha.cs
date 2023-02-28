@@ -38,16 +38,16 @@ public class Rakuhouha : CharState
 		if (character.frameIndex > 7 && !fired)
 		{
 			fired = true;
-			if (isShinMessenkou)
+			if (isShinMessenkou || player.isRaidBoss)
 			{
 				new ShinMessenkouProj(weapon, new Point(x - 40f, y), character.xDir, base.player, base.player.getNextActorNetId(), rpc: true);
 				new ShinMessenkouProj(weapon, new Point(x + 40f, y), character.xDir, base.player, base.player.getNextActorNetId(), rpc: true);
 			}
-			else if (isDarkHold)
+			if (isDarkHold || player.isRaidBoss)
 			{
 				darkHoldProj = new DarkHoldProj(weapon, new Point(x, y), character.xDir, base.player, base.player.getNextActorNetId(), rpc: true);
 			}
-			else
+			if (!isShinMessenkou && !isDarkHold || player.isRaidBoss)
 			{
 				new RakuhouhaProj(weapon, new Point(x, y), isCFlasher, -1f, 0f, base.player, base.player.getNextActorNetId(), 180, rpc: true);
 				new RakuhouhaProj(weapon, new Point(x, y), isCFlasher, -0.92f, -0.38f * character.getYMod(), base.player, base.player.getNextActorNetId(), 135, rpc: true);
@@ -59,10 +59,24 @@ public class Rakuhouha : CharState
 				new RakuhouhaProj(weapon, new Point(x, y), isCFlasher, 0.38f, -0.92f * character.getYMod(), base.player, base.player.getNextActorNetId(), 45, rpc: true);
 				new RakuhouhaProj(weapon, new Point(x, y), isCFlasher, 1f, 0f, base.player, base.player.getNextActorNetId(), 0, rpc: true);
 			}
-			if (!isCFlasher && !isDarkHold)
+			if (player.isRaidBoss) {
+				float topScreenY = Global.level.getTopScreenY(character.pos.y);
+				new RekkohaProj(weapon, new Point(character.pos.x, topScreenY), base.player, base.player.getNextActorNetId(), rpc: true);
+				new RekkohaProj(weapon, new Point(character.pos.x - 35f, topScreenY-20), base.player, base.player.getNextActorNetId(), rpc: true);
+				new RekkohaProj(weapon, new Point(character.pos.x + 35f, topScreenY-20), base.player, base.player.getNextActorNetId(), rpc: true);
+				new RekkohaProj(weapon, new Point(character.pos.x - 70f, topScreenY-40), base.player, base.player.getNextActorNetId(), rpc: true);
+				new RekkohaProj(weapon, new Point(character.pos.x + 70f, topScreenY-40), base.player, base.player.getNextActorNetId(), rpc: true);
+			}
+
+			if (!isCFlasher && !isDarkHold || player.isRaidBoss)
 			{
 				character.shakeCamera(sendRpc: true);
-				character.playSound("rakuhouha", forcePlay: false, sendRpc: true);
+				if (!player.isRaidBoss) {
+					character.playSound("cflasher", forcePlay: false, sendRpc: true);
+				} else {
+					character.playSound("rakuhouha", forcePlay: false, sendRpc: true);
+					character.playSound("rekkoha", forcePlay: false, sendRpc: true);
+				}
 			}
 			else
 			{

@@ -156,6 +156,7 @@ public class MagnaCTeleportState : MaverickState
 		clone.visible = false;
 		clone.useGravity = false;
 		maverick.useGravity = false;
+		maverick.stopMoving();
 		if (maverick.reversedGravity)
 		{
 			inverted = true;

@@ -11,9 +11,15 @@ public class DrDoppler : Maverick
 		return new Weapon(WeaponIds.DrDoppler, 159);
 	}
 
-	public DrDoppler(Player player, Point pos, Point destPos, int xDir, ushort? netId, bool ownedByLocalPlayer, bool sendRpc = false)
-		: base(player, pos, destPos, xDir, netId, ownedByLocalPlayer)
-	{
+	public DrDoppler(
+		Player player, Point pos, Point destPos, int xDir,
+		ushort? netId, bool ownedByLocalPlayer,
+		int commandModeArg,
+		bool sendRpc = false
+	) : base(
+		player, pos, destPos, xDir,
+		netId, ownedByLocalPlayer, commandModeArg
+	) {
 		stateCooldowns.Add(typeof(MShoot), new MaverickStateCooldown(isGlobal: false, startOnEnter: true, 0.75f));
 		stateCooldowns.Add(typeof(DrDopplerAbsorbState), new MaverickStateCooldown(isGlobal: false, startOnEnter: true, 0.75f));
 		stateCooldowns.Add(typeof(DrDopplerDashStartState), new MaverickStateCooldown(isGlobal: false, startOnEnter: false, 1.5f));

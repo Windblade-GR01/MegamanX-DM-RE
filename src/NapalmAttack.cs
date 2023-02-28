@@ -12,6 +12,7 @@ public class NapalmAttack : CharState
 		: base("crouch_nade", "", "", transitionSprite)
 	{
 		this.weapon = weapon;
+		isVileAttack = true;
 	}
 
 	public override void update()

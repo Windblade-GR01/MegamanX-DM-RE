@@ -283,6 +283,12 @@ public class Player
 
 	public LoadoutData oldAxlLoadout;
 
+	public bool isRaidBoss {
+		get {
+			return false;//this == Global.level.mainPlayer;
+		}
+	}
+
 	public bool frozenCastlePurchased;
 
 	public bool speedDevilPurchased;
@@ -946,13 +952,11 @@ public class Player
 	{
 		get
 		{
-			Character obj = character;
-			if (obj != null && obj.isAwakenedZero())
+			if (character != null && character.isAwakenedZero())
 			{
 				return zeroShinMessenkouWeapon;
 			}
-			Character obj2 = character;
-			if (obj2 != null && obj2.isNightmareZeroBS.getValue())
+			if (character != null && character.isNightmareZeroBS.getValue())
 			{
 				return zeroDarkHoldWeapon;
 			}
@@ -964,19 +968,35 @@ public class Player
 		}
 	}
 
-	public Maverick currentMaverick => (weapons.FirstOrDefault(delegate(Weapon w)
-	{
-		if (w is MaverickWeapon maverickWeapon)
-		{
-			Maverick maverick = maverickWeapon.maverick;
-			if (maverick == null)
-			{
-				return false;
+	public Maverick currentMaverick {
+		get {
+			if (isTagTeam()) {
+				return getCurrentTagMaverick();
 			}
-			return maverick.aiBehavior == MaverickAIBehavior.Control;
+			return (weapons.FirstOrDefault(delegate(Weapon w) {
+				if (w is MaverickWeapon maverickWeapon) {
+					Maverick maverick = maverickWeapon.maverick;
+					if (maverick == null) {
+						return false;
+					}
+					return maverick.aiBehavior == MaverickAIBehavior.Control;
+				}
+				return false;
+			}) as MaverickWeapon)?.maverick;
 		}
-		return false;
-	}) as MaverickWeapon)?.maverick;
+	}
+
+	public Maverick getCurrentTagMaverick() {
+		if (currentTagMaverickId >= weapons.Count) {
+			return null;
+		}
+		if (weapons[currentTagMaverickId] is MaverickWeapon maverickWeapon) {
+			return maverickWeapon.maverick;
+		}
+		return null;
+	}
+
+	public int currentTagMaverickId = 0;
 
 	public string getDisplayPing()
 	{
@@ -1411,10 +1431,13 @@ public class Player
 
 	public float getMaxHealth()
 	{
+		if (isRaidBoss) {
+			return 32 * getHealthModifier();
+		}
 		if (Global.level.isNon1v1Elimination() && Global.level.gameMode.playingTo <= 2) {
-			return 32 * getHealthModifier();;
+			return 32 * getHealthModifier();
 		} else if (Global.level.is1v1()) {
-			return 32 * getHealthModifier();;
+			return 32 * getHealthModifier();
 		}
 		if (isVile && disguise == null) {
 			bool isVileMK2 = loadout?.vileLoadout?.body == 1;
@@ -1454,6 +1477,9 @@ public class Player
 	}
 
 	public float getShieldlMaxHealth() {
+		if (isRaidBoss) {
+			return getMaxHealth() * 4f;
+		}
 		return heartTanks * getHeartTankModifier() * getHealthModifier();
 	}
 
@@ -1917,7 +1943,7 @@ public class Player
 				mk2VileOverride = true;
 			}
 			character = new Character(this, pos.x, pos.y, xDir, isVisible: false, charNetId, ownedByLocalPlayer, isWarpIn: true, mk2VileOverride);
-			if (Global.level.isHyperMatch() && ownedByLocalPlayer)
+			if ((Global.level.isHyperMatch() || isRaidBoss) && ownedByLocalPlayer)
 			{
 				if (Global.level.isHyper1v1()) {
 					scrap = Global.maxScrap;
@@ -1929,14 +1955,16 @@ public class Player
 					if (isZBusterZero()) {
 						loadout.zeroLoadout.hyperMode = 0;
 					}
-					if (loadout.zeroLoadout.hyperMode == 0) {
+					if (loadout.zeroLoadout.hyperMode == 0 || isRaidBoss) {
 						character.blackZeroTime = character.maxHyperZeroTime + 1f;
 						character.hyperZeroUsed = true;
 						RPC.setHyperZeroTime.sendRpc(character.player.id, character.blackZeroTime, 0);
-					} else if (loadout.zeroLoadout.hyperMode == 2) {
+					}
+					if (loadout.zeroLoadout.hyperMode == 2 || isRaidBoss) {
 						character.isNightmareZero = true;
 						character.hyperZeroUsed = true;
-					} else {
+					}
+					if (loadout.zeroLoadout.hyperMode == 1 || isRaidBoss) {
 						character.awakenedZeroTime = Global.spf;
 						character.hyperZeroUsed = true;
 						RPC.setHyperZeroTime.sendRpc(character.player.id, character.awakenedZeroTime, 2);
@@ -2495,7 +2523,7 @@ public class Player
 		}
 		Character obj = character;
 
-		if (!Global.level.isHyperDM()) {
+		if (!Global.level.isHyperDM() && !isRaidBoss) {
 			if (character?.isCCImmuneHyperMode() == true ||
 				(character?.rideArmor != null &&
 				character.charState is InRideArmor &&
@@ -2529,6 +2557,9 @@ public class Player
 			} else {
 				fillSubtank(4f);
 			}
+		}
+		if (isRaidBoss && shieldHealth < maxHealth * 4) {
+			shieldHealth += 2;
 		}
 		scrap++;
 	}
@@ -2891,7 +2922,9 @@ public class Player
 
 	public void maverick1v1Kill()
 	{
-		character?.applyDamage(null, null, 1000f, null);
+		if (health > 0) {
+			character?.applyDamage(null, null, 1000f, null);
+		}
 		character?.destroySelf();
 		character = null;
 		respawnTime = getRespawnTime() * ((!suicided) ? 1 : 2);
@@ -3748,11 +3781,11 @@ public class Player
 
 	public bool isRefundableMode()
 	{
-		if (!isSummoner() && !isPuppeteer())
+		if (isSummoner() || isPuppeteer())
 		{
-			return isTagTeam();
+			return true;
 		}
-		return true;
+		return false;
 	}
 
 	public bool isAlivePuppeteer()
@@ -4509,7 +4542,6 @@ public class Player
 				{
 					weapons = loadout.sigmaLoadout.getWeaponsFromLoadout(this, Options.main.sigmaWeaponSlot);
 				}
-				/*
 				if (oldWeapons != null && isRefundableMode() && previousLoadout?.sigmaLoadout?.commandMode == loadout.sigmaLoadout.commandMode)
 				{
 					foreach (Weapon weapon2 in weapons)
@@ -4523,7 +4555,6 @@ public class Player
 						}
 					}
 				}
-				*/
 			}
 		}
 		else

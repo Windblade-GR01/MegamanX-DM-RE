@@ -23,9 +23,15 @@ public class StingChameleon : Maverick
 
 	public float uncloakTransitionTime;
 
-	public StingChameleon(Player player, Point pos, Point destPos, int xDir, ushort? netId, bool ownedByLocalPlayer, bool sendRpc = false)
-		: base(player, pos, destPos, xDir, netId, ownedByLocalPlayer)
-	{
+	public StingChameleon(
+		Player player, Point pos, Point destPos, int xDir,
+		ushort? netId, bool ownedByLocalPlayer,
+		int commandModeArg,
+		bool sendRpc = false
+	) : base(
+		player, pos, destPos, xDir,
+		netId, ownedByLocalPlayer, commandModeArg
+	) {
 		tongueWeapon = new StingCTongueWeapon(player);
 		stateCooldowns.Add(typeof(MShoot), new MaverickStateCooldown(isGlobal: false, startOnEnter: true, 0.75f));
 		stateCooldowns.Add(typeof(StingCTongueState), new MaverickStateCooldown(isGlobal: false, startOnEnter: true, 1f));
@@ -96,7 +102,7 @@ public class StingChameleon : Maverick
 
 		if (state is MIdle || state is MRun || isJumping)
 		{
-			if (specialPressed() && !isInvisible && !isJumping)
+			if (shootPressed() && !isInvisible)
 			{
 				Point inputDir = base.input.getInputDir(player);
 				int type = 0;
@@ -110,7 +116,7 @@ public class StingChameleon : Maverick
 				}
 				changeState(new StingCTongueState(type));
 			}
-			else if (shootPressed() && !isInvisible)
+			else if (specialPressed() && !isInvisible)
 			{
 				changeState(getShootState(isAI: false));
 			}
@@ -121,7 +127,7 @@ public class StingChameleon : Maverick
 		}
 		if (state is MJump || state is MFall)
 		{
-			if (base.input.isHeld("special1", player) && !isInvisible)
+			if (base.input.isPressed("dash", player) && !isInvisible)
 			{
 				CollideData hit = Global.level.raycast(pos, pos.addxy(0f, -105f), new List<Type> { typeof(Wall) });
 				if (vel.y < 100f && hit?.gameObject is Wall wall && !wall.topWall)
@@ -132,12 +138,12 @@ public class StingChameleon : Maverick
 		}
 		else if (state is StingCClimb)
 		{
-			if (base.input.isPressed("special1", player) && !isInvisible)
+			if (base.input.isPressed("shoot", player) && !isInvisible)
 			{
 				Point inputDir2 = base.input.getInputDir(player);
 				changeState(new StingCClimbTongueState(inputDir2));
 			}
-			else if (base.input.isPressed("shoot", player) && !isInvisible)
+			else if (base.input.isPressed("special1", player) && !isInvisible)
 			{
 				changeState(new StingCClingShootState());
 			}

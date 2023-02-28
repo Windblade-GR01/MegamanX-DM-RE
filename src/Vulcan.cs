@@ -165,6 +165,7 @@ public class VulcanShootState : CharState {
 		this.weapon = weapon;
 		this.shootButton = shootButton;
 		this.minimunTime = minimunTime;
+		isVileAttack = true;
 	}
 
 	public override void update() {

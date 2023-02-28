@@ -16,6 +16,7 @@ public class RocketPunchAttack : CharState
 		: base("rocket_punch", "", "", transitionSprite)
 	{
 		this.weapon = weapon;
+		isVileAttack = true;
 	}
 
 	public override void update()

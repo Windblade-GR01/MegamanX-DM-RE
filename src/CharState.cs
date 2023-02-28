@@ -61,6 +61,8 @@ public class CharState
 	
 	public bool wasGrounded = true;
 
+	public bool isVileAttack = false;
+
 	public virtual void releaseGrab()
 	{
 		grabTime = 0f;
@@ -684,17 +686,17 @@ public class CharState
 					}
 				}
 			}
-			else if (player.isZero && !player.isZBusterZero() && !character.isDashing && !player.hasKnuckle() && (player.input.isHeld("weaponleft", player) || player.input.isHeld("weaponright", player)) && (!player.isDisguisedAxl || player.input.isHeld("down", player)))
+			else if (!player.isRaidBoss && player.isZero && !player.isZBusterZero() && !character.isDashing && !player.hasKnuckle() && (player.input.isHeld("weaponleft", player) || player.input.isHeld("weaponright", player)) && (!player.isDisguisedAxl || player.input.isHeld("down", player)))
 			{
 				character.changeState(new SwordBlock());
 			}
 			else if (player.isZero && !player.isZBusterZero() && !character.isDashing && (player.input.isPressed("weaponleft", player) || player.input.isPressed("weaponright", player)) && (!player.isDisguisedAxl || player.input.isHeld("down", player)))
 			{
-				if (!player.hasKnuckle())
+				if (!player.hasKnuckle() && !player.isRaidBoss)
 				{
 					character.changeState(new SwordBlock());
 				}
-				else if (character.parryCooldown == 0f)
+				else if (character.parryCooldown == 0f || player.isRaidBoss)
 				{
 					character.changeState(new KKnuckleParryStartState());
 				}

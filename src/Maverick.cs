@@ -56,6 +56,8 @@ public class Maverick : Actor, IDamagable
 
 	public bool isHeavy;
 
+	public bool isTough;
+
 	public Dictionary<Type, MaverickStateCooldown> stateCooldowns = new Dictionary<Type, MaverickStateCooldown>();
 
 	public bool canFly;
@@ -108,7 +110,7 @@ public class Maverick : Actor, IDamagable
 
 	public bool canUseAirRisingAttacks = false;
 
-	public int maverickMode;
+	public int commandMode;
 
 	public Input input
 	{
@@ -151,13 +153,13 @@ public class Maverick : Actor, IDamagable
 	public Maverick(
 		Player player, Point pos, Point destPos, int xDir,
 		ushort? netId, bool ownedByLocalPlayer,
-		int maverickMode,
+		int commandModeArg,
 		MaverickState overrideState = null
 	) : base(
 		null, pos, netId, ownedByLocalPlayer,
 		dontAddToLevel: true
 	) {
-		this.maverickMode = maverickMode;
+		this.commandMode = commandModeArg;
 		this.player = player;
 		base.xDir = xDir;
 		spriteToCollider.Add("enter", null);
@@ -250,6 +252,10 @@ public class Maverick : Actor, IDamagable
 
 	public void addHealth(float amount, bool fillSubtank)
 	{
+		if (commandMode == (int)MaverickModeId.TagTeam) {
+			player.character?.addHealth(amount, fillSubtank);
+			return;
+		}
 		if (health >= maxHealth && fillSubtank)
 		{
 			player.fillSubtank(amount);
@@ -259,6 +265,10 @@ public class Maverick : Actor, IDamagable
 
 	public virtual void setHealth(float lastHealth)
 	{
+		if (commandMode == (int)MaverickModeId.TagTeam) {
+			player.health = lastHealth;
+			return;
+		}
 		health = lastHealth;
 	}
 
@@ -281,6 +291,10 @@ public class Maverick : Actor, IDamagable
 		base.update();
 		Helpers.decrementTime(ref invulnTime);
 		Helpers.decrementTime(ref subTankCooldown);
+
+		if (commandMode == (int)MaverickModeId.TagTeam) {
+			tagUpdate();
+		}
 
 		if (wallKickSpeed != 0) {
 			move(new Point(wallKickSpeed, 0f));
@@ -361,7 +375,7 @@ public class Maverick : Actor, IDamagable
 				changeState(new MExit(pos, isRecall: true));
 			}
 		}
-		else if (aiBehavior != MaverickAIBehavior.Control)
+		else if (aiBehavior != MaverickAIBehavior.Control && commandMode != (int)MaverickModeId.TagTeam)
 		{
 			aiUpdate();
 		}
@@ -853,17 +867,22 @@ public class Maverick : Actor, IDamagable
 			damage *= 0.75f;
 		}
 
-		// Damage happens here.
-		if (shieldHealth > 0) {
-			shieldHealth -= damage;
-			if (shieldHealth < 0) {
-				health += shieldHealth;
-				shieldHealth = 0;
-			}
+		if (commandMode == (int)MaverickModeId.TagTeam && player.character != null) {
+			player.character.applyDamage(owner, weaponIndex, damage, projId);
+			shieldHealth = player.shieldHealth;
+			health = player.health;
 		} else {
-			health -= damage;
+			// Damage happens here.
+			if (shieldHealth > 0) {
+				shieldHealth -= damage;
+				if (shieldHealth < 0) {
+					health += shieldHealth;
+					shieldHealth = 0;
+				}
+			} else {
+				health -= damage;
+			}
 		}
-
 		if (owner != null && weaponIndex.HasValue)
 		{
 			damageHistory.Add(new DamageEvent(owner, weaponIndex.Value, projId, envKillOnly: false, Global.time));
@@ -876,9 +895,16 @@ public class Maverick : Actor, IDamagable
 		if (health <= 0f && ownedByLocalPlayer)
 		{
 			health = 0f;
-			if (!(state is MDie))
-			{
+			if (commandMode == (int)MaverickModeId.Striker) {
+				if (state is not MExit) {
+					changeState(new MExit(pos, true));
+				}
+			}
+			else if (!(state is MDie)) {
 				changeState(new MDie(damage == 2000f));
+				if (commandMode == (int)MaverickModeId.TagTeam) {
+					return;
+				}
 				int? assisterProjId = null;
 				int? assisterWeaponId = null;
 				Player killer = null;
@@ -1263,11 +1289,7 @@ public class Maverick : Actor, IDamagable
 		return dashSpeed;
 	}
 
-	public virtual float getRunSpeed()
-	{
-		if (xFlinchPushVel != 0) {
-			return 15f;
-		}
+	public virtual float getRunSpeed() {
 		return 100f;
 	}
 
@@ -1386,7 +1408,9 @@ public class Maverick : Actor, IDamagable
 		currentLabelY = 0f - getLabelOffY();
 		if (player == Global.level.mainPlayer && player.currentMaverick != this && health > 0f)
 		{
-			drawHealthBar();
+			if (commandMode != (int)MaverickModeId.TagTeam) {
+				drawHealthBar();
+			}
 		}
 		if (player != Global.level.mainPlayer && player.alliance == Global.level.mainPlayer.alliance)
 		{
@@ -1492,5 +1516,27 @@ public class Maverick : Actor, IDamagable
 
 		lastDirPressed.y = dPadDirY;
 		return dPadDirY;
+	}
+
+	public void tagUpdate() {
+		if (player.currentMaverick != this && (
+			player.currentMaverick != null && player.currentMaverick.state is not MEnter ||
+			player.currentMaverick == null && player.character != null && player.character.charState is not WarpIn
+		)) {
+			if (state is MIdle ||
+				state is MJump ||
+				state is MFly ||
+				state is MFall ||
+				state is MLand ||
+				state is MRun
+			) {
+				changeState(new MExit(pos, true));
+			}
+		}
+
+		if (player.character != null) {
+			health = player.health;
+			shieldHealth = player.shieldHealth;
+		}
 	}
 }

@@ -69,6 +69,9 @@ public class KKnuckleParryStartState : CharState
 	}
 
 	public bool canParry(Actor damagingActor) {
+		if (player.isRaidBoss) {
+			return true;
+		}
 		if (damagingActor is Projectile proj && (Damager.isDot(proj.projId) || !canParryId(proj.projId))) {
 			return false;
 		}

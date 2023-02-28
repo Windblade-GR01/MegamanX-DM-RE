@@ -21,9 +21,15 @@ public class MagnaCentipede : Maverick
 		return new Weapon(WeaponIds.MagnaCGeneric, 147);
 	}
 
-	public MagnaCentipede(Player player, Point pos, Point destPos, int xDir, ushort? netId, bool ownedByLocalPlayer, bool sendRpc = false)
-		: base(player, pos, destPos, xDir, netId, ownedByLocalPlayer)
-	{
+	public MagnaCentipede(
+		Player player, Point pos, Point destPos, int xDir,
+		ushort? netId, bool ownedByLocalPlayer,
+		int commandModeArg,
+		bool sendRpc = false
+	) : base(
+		player, pos, destPos, xDir,
+		netId, ownedByLocalPlayer, commandModeArg
+	) {
 		stateCooldowns.Add(typeof(MagnaCShootState), new MaverickStateCooldown(isGlobal: false, startOnEnter: true, 0.5f));
 		stateCooldowns.Add(typeof(MagnaCMagnetPullState), new MaverickStateCooldown(isGlobal: true, startOnEnter: false, 2f));
 		stateCooldowns.Add(typeof(MagnaCDrainState), new MaverickStateCooldown(isGlobal: true, startOnEnter: false, 2f));
@@ -86,9 +92,11 @@ public class MagnaCentipede : Maverick
 				}
 			}
 			if (isJumping) {
-				if (base.input.isPressed("shoot", player))
-				{
+				if (base.input.isPressed("shoot", player)) {
 					changeState(new MagnaCShootState());
+				} else if (base.input.isPressed("dash", player) && ammo >= 8f && teleportCooldown == 0f) {
+					deductAmmo(8);
+					changeState(new MagnaCTeleportState());
 				}
 			}
 

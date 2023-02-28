@@ -43,6 +43,9 @@ public class Pickup : Actor
 			{
 				return;
 			}
+			if (chr.charState is HexaInvoluteState) {
+				return;
+			}
 			if (pickupType == PickupType.Health)
 			{
 				if (!(chr.player.health >= chr.player.maxHealth) || chr.player.hasSubtankCapacity())
@@ -68,7 +71,7 @@ public class Pickup : Actor
 			{
 				if (rideArmor.health >= rideArmor.maxHealth)
 				{
-					if (rideArmor.character != null && (rideArmor.character.player.health >= rideArmor.character.player.maxHealth || rideArmor.character.isVileMK5))
+					if (rideArmor.character != null && (rideArmor.character.player.health >= rideArmor.character.player.maxHealth)
 					{
 						return;
 					}

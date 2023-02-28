@@ -14,9 +14,15 @@ public class TunnelRhino : Maverick
 		return new Weapon(WeaponIds.TunnelRGeneric, 153);
 	}
 
-	public TunnelRhino(Player player, Point pos, Point destPos, int xDir, ushort? netId, bool ownedByLocalPlayer, bool sendRpc = false)
-		: base(player, pos, destPos, xDir, netId, ownedByLocalPlayer)
-	{
+	public TunnelRhino(
+		Player player, Point pos, Point destPos, int xDir,
+		ushort? netId, bool ownedByLocalPlayer,
+		int commandModeArg,
+		bool sendRpc = false
+	) : base(
+		player, pos, destPos, xDir,
+		netId, ownedByLocalPlayer, commandModeArg
+	) {
 		stateCooldowns.Add(typeof(TunnelRShootState), new MaverickStateCooldown(isGlobal: true, startOnEnter: false, 0.75f));
 		stateCooldowns.Add(typeof(TunnelRShoot2State), new MaverickStateCooldown(isGlobal: true, startOnEnter: false, 0.75f));
 		stateCooldowns.Add(typeof(TunnelRDashState), new MaverickStateCooldown(isGlobal: false, startOnEnter: false, 1f));
@@ -34,6 +40,7 @@ public class TunnelRhino : Maverick
 		{
 			createActorRpc(player.id);
 		}
+		isTough = true;
 	}
 
 	public override void update()
@@ -60,7 +67,7 @@ public class TunnelRhino : Maverick
 
 	public override float getRunSpeed()
 	{
-		return 75f;
+		return 84; // 75f;
 	}
 
 	public override string getMaverickPrefix()

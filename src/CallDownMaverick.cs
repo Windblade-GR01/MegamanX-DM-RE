@@ -16,7 +16,6 @@ public class CallDownMaverick : CharState
 		this.maverick = maverick;
 		this.isNew = isNew;
 		this.isRecall = isRecall;
-		superArmor = true;
 	}
 
 	public override void update()

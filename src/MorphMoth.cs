@@ -9,9 +9,16 @@ public class MorphMoth : Maverick
 		return new Weapon(WeaponIds.MorphMGeneric, 146);
 	}
 
-	public MorphMoth(Player player, Point pos, Point destPos, int xDir, ushort? netId, bool ownedByLocalPlayer, bool isHatch, bool sendRpc = false)
-		: base(player, pos, destPos, xDir, netId, ownedByLocalPlayer, isHatch ? new MorphMHatchState() : null)
-	{
+	public MorphMoth(
+		Player player, Point pos, Point destPos, int xDir,
+		ushort? netId, bool ownedByLocalPlayer, bool isHatch,
+		int commandModeArg,
+		bool sendRpc = false
+	) : base(
+		player, pos, destPos,
+		xDir, netId, ownedByLocalPlayer, commandModeArg,
+		isHatch ? new MorphMHatchState() : null
+	) {
 		stateCooldowns.Add(typeof(MorphMShoot), new MaverickStateCooldown(isGlobal: true, startOnEnter: false, 0.5f));
 		stateCooldowns.Add(typeof(MorphMShootAir), new MaverickStateCooldown(isGlobal: true, startOnEnter: false, 0.5f));
 		weapon = getWeapon();

@@ -8,7 +8,7 @@ public class PlasmaGun : AxlWeapon
 		: base(altFire)
 	{
 		shootSounds = new List<string> { "plasmaGun", "plasmaGun", "plasmaGun", "plasmaGun" };
-		rateOfFire = 1.5f;
+		rateOfFire = 1f;
 		altFireCooldown = 2f;
 		index = 135;
 		weaponBarBaseIndex = 36;

@@ -15,6 +15,7 @@ public class RisingSpecterState : CharState
 	{
 		this.weapon = weapon;
 		this.grounded = grounded;
+		isVileAttack = true;
 	}
 
 	public override void update()

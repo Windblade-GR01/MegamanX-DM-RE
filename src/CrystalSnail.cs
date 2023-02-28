@@ -15,9 +15,15 @@ public class CrystalSnail : Maverick
 		return new Weapon(WeaponIds.CSnailGeneric, 148);
 	}
 
-	public CrystalSnail(Player player, Point pos, Point destPos, int xDir, ushort? netId, bool ownedByLocalPlayer, bool sendRpc = false)
-		: base(player, pos, destPos, xDir, netId, ownedByLocalPlayer)
-	{
+	public CrystalSnail(
+		Player player, Point pos, Point destPos, int xDir,
+		ushort? netId, bool ownedByLocalPlayer,
+		int commandModeArg,
+		bool sendRpc = false
+	) : base(
+		player, pos, destPos, xDir,
+		netId, ownedByLocalPlayer, commandModeArg
+	) {
 		stateCooldowns.Add(typeof(CSnailShootState), new MaverickStateCooldown(isGlobal: false, startOnEnter: false, 0.75f));
 		spriteToCollider.Add("shell", getShellCollider());
 		spriteToCollider.Add("shell_spin", getShellCollider());

@@ -23,9 +23,15 @@ public class VoltCatfish : Maverick
 		return new Weapon(WeaponIds.VoltCatfish, 154);
 	}
 
-	public VoltCatfish(Player player, Point pos, Point destPos, int xDir, ushort? netId, bool ownedByLocalPlayer, bool sendRpc = false)
-		: base(player, pos, destPos, xDir, netId, ownedByLocalPlayer)
-	{
+	public VoltCatfish(
+		Player player, Point pos, Point destPos, int xDir,
+		ushort? netId, bool ownedByLocalPlayer,
+		int commandModeArg,
+		bool sendRpc = false
+	) : base(
+		player, pos, destPos, xDir,
+		netId, ownedByLocalPlayer, commandModeArg
+	) {
 		stateCooldowns.Add(typeof(MShoot), new MaverickStateCooldown(isGlobal: false, startOnEnter: false, 1f));
 		stateCooldowns.Add(typeof(VoltCTriadThunderState), new MaverickStateCooldown(isGlobal: false, startOnEnter: true, 0.75f));
 		weapon = getWeapon();

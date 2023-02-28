@@ -1,3 +1,5 @@
+using System;
+
 namespace MMXOnline;
 
 public class MaverickWeapon : Weapon
@@ -44,7 +46,7 @@ public class MaverickWeapon : Weapon
 		{
 			if (_maverick != null && _maverick.destroyed)
 			{
-				cooldown = (_maverick.player.isTagTeam() ? 4f : 4f);
+				cooldown = (_maverick.player.isTagTeam() ? 0 : 4f);
 				lastHealth = _maverick.health;
 				lastShieldHealth = _maverick.shieldHealth;
 				if (_maverick.health <= 0f)
@@ -68,8 +70,11 @@ public class MaverickWeapon : Weapon
 
 	public float scrapGainMaxCooldown => 10 + player.scrap;
 
-	public MaverickWeapon(Player player)
-	{
+	public int maverickMode = 0;
+
+	public Type maverickObj;
+
+	public MaverickWeapon(Player player) {
 		lastHealth = player?.getMaverickMaxHp() ?? 32f;
 		this.player = player;
 	}
@@ -100,137 +105,203 @@ public class MaverickWeapon : Weapon
 		}
 	}
 
-	public Maverick summon(Player player, Point pos, Point destPos, int xDir, bool isMothHatch = false, bool isHyper = false)
-	{
-		if (this is ChillPenguinWeapon)
-		{
-			maverick = new ChillPenguin(player, pos, destPos, xDir, player.getNextActorNetId(), ownedByLocalPlayer: true, sendRpc: true);
-		}
-		else if (this is SparkMandrillWeapon)
-		{
-			maverick = new SparkMandrill(player, pos, destPos, xDir, player.getNextActorNetId(), ownedByLocalPlayer: true, sendRpc: true);
-		}
-		else if (this is ArmoredArmadilloWeapon)
-		{
-			maverick = new ArmoredArmadillo(player, pos, destPos, xDir, player.getNextActorNetId(), ownedByLocalPlayer: true, sendRpc: true);
-		}
-		else if (this is LaunchOctopusWeapon)
-		{
-			maverick = new LaunchOctopus(player, pos, destPos, xDir, player.getNextActorNetId(), ownedByLocalPlayer: true, sendRpc: true);
-		}
-		else if (this is BoomerKuwangerWeapon)
-		{
-			maverick = new BoomerKuwanger(player, pos, destPos, xDir, player.getNextActorNetId(), ownedByLocalPlayer: true, sendRpc: true);
-		}
-		else if (this is StingChameleonWeapon)
-		{
-			maverick = new StingChameleon(player, pos, destPos, xDir, player.getNextActorNetId(), ownedByLocalPlayer: true, sendRpc: true);
-		}
-		else if (this is StormEagleWeapon)
-		{
-			maverick = new StormEagle(player, pos, destPos, xDir, player.getNextActorNetId(), ownedByLocalPlayer: true, sendRpc: true);
-		}
-		else if (this is FlameMammothWeapon)
-		{
-			maverick = new FlameMammoth(player, pos, destPos, xDir, player.getNextActorNetId(), ownedByLocalPlayer: true, sendRpc: true);
-		}
-		else if (this is VelguarderWeapon)
-		{
-			maverick = new Velguarder(player, pos, destPos, xDir, player.getNextActorNetId(), ownedByLocalPlayer: true, sendRpc: true);
-		}
-		else if (this is WireSpongeWeapon)
-		{
-			maverick = new WireSponge(player, pos, destPos, xDir, player.getNextActorNetId(), ownedByLocalPlayer: true, sendRpc: true);
-		}
-		else if (this is WheelGatorWeapon)
-		{
-			maverick = new WheelGator(player, pos, destPos, xDir, player.getNextActorNetId(), ownedByLocalPlayer: true, sendRpc: true);
-		}
-		else if (this is BubbleCrabWeapon)
-		{
-			maverick = new BubbleCrab(player, pos, destPos, xDir, player.getNextActorNetId(), ownedByLocalPlayer: true, sendRpc: true);
-		}
-		else if (this is FlameStagWeapon)
-		{
-			maverick = new FlameStag(player, pos, destPos, xDir, player.getNextActorNetId(), ownedByLocalPlayer: true, sendRpc: true);
-		}
-		else if (this is MorphMothWeapon mmw)
-		{
-			if (mmw.isMoth)
-			{
-				maverick = new MorphMoth(player, pos, destPos, xDir, player.getNextActorNetId(), ownedByLocalPlayer: true, isMothHatch, sendRpc: true);
+	public virtual Maverick summon(
+		Player player, Point pos, Point destPos,
+		int xDir, bool isMothHatch = false
+	) {
+		if (this is ChillPenguinWeapon) {
+			maverick = new ChillPenguin(
+				player, pos, destPos, xDir,
+				player.getNextActorNetId(), true,
+				maverickMode, true
+			);
+		} else if (this is SparkMandrillWeapon) {
+			maverick = new SparkMandrill(
+				player, pos, destPos, xDir,
+				player.getNextActorNetId(), true,
+				maverickMode, true
+			);
+		} else if (this is ArmoredArmadilloWeapon) {
+			maverick = new ArmoredArmadillo(
+				player, pos, destPos, xDir,
+				player.getNextActorNetId(), true,
+				maverickMode, true
+			);
+		} else if (this is LaunchOctopusWeapon) {
+			maverick = new LaunchOctopus(
+				player, pos, destPos, xDir,
+				player.getNextActorNetId(), true,
+				maverickMode, true
+			);
+		} else if (this is BoomerKuwangerWeapon) {
+			maverick = new BoomerKuwanger(
+				player, pos, destPos, xDir,
+				player.getNextActorNetId(), true,
+				maverickMode, true
+			);
+		} else if (this is StingChameleonWeapon) {
+			maverick = new StingChameleon(
+				player, pos, destPos, xDir,
+				player.getNextActorNetId(), true,
+				maverickMode, true
+			);
+		} else if (this is StormEagleWeapon) {
+			maverick = new StormEagle(
+				player, pos, destPos, xDir,
+				player.getNextActorNetId(), true,
+				maverickMode, true
+			);
+		} else if (this is FlameMammothWeapon) {
+			maverick = new FlameMammoth(
+				player, pos, destPos, xDir,
+				player.getNextActorNetId(), true,
+				maverickMode, true
+			);
+		} else if (this is VelguarderWeapon) {
+			maverick = new Velguarder(
+				player, pos, destPos, xDir,
+				player.getNextActorNetId(), true,
+				maverickMode, true
+			);
+		} else if (this is WireSpongeWeapon) {
+			maverick = new WireSponge(
+				player, pos, destPos, xDir,
+				player.getNextActorNetId(), true,
+				maverickMode, true
+			);
+		} else if (this is WheelGatorWeapon) {
+			maverick = new WheelGator(
+				player, pos, destPos, xDir,
+				player.getNextActorNetId(), true,
+				maverickMode, true
+			);
+		} else if (this is BubbleCrabWeapon) {
+			maverick = new BubbleCrab(
+				player, pos, destPos, xDir,
+				player.getNextActorNetId(), true,
+				maverickMode, true
+			);
+		} else if (this is FlameStagWeapon) {
+			maverick = new FlameStag(
+				player, pos, destPos, xDir,
+				player.getNextActorNetId(), true,
+				maverickMode, true
+			);
+		} else if (this is MorphMothWeapon mmw) {
+			if (mmw.isMoth) {
+				maverick = new MorphMoth(
+					player, pos, destPos, xDir,
+					player.getNextActorNetId(), ownedByLocalPlayer: true,
+					isMothHatch, maverickMode, sendRpc: true
+				);
+			} else {
+				maverick = new MorphMothCocoon(
+					player, pos, destPos, xDir,
+					player.getNextActorNetId(), true,
+					maverickMode, true
+				);
 			}
-			else
-			{
-				maverick = new MorphMothCocoon(player, pos, destPos, xDir, player.getNextActorNetId(), ownedByLocalPlayer: true, sendRpc: true);
-			}
-		}
-		else if (this is MagnaCentipedeWeapon)
-		{
-			maverick = new MagnaCentipede(player, pos, destPos, xDir, player.getNextActorNetId(), ownedByLocalPlayer: true, sendRpc: true);
-		}
-		else if (this is CrystalSnailWeapon)
-		{
-			maverick = new CrystalSnail(player, pos, destPos, xDir, player.getNextActorNetId(), ownedByLocalPlayer: true, sendRpc: true);
-		}
-		else if (this is OverdriveOstrichWeapon)
-		{
-			maverick = new OverdriveOstrich(player, pos, destPos, xDir, player.getNextActorNetId(), ownedByLocalPlayer: true, sendRpc: true);
-		}
-		else if (this is FakeZeroWeapon)
-		{
-			maverick = new FakeZero(player, pos, destPos, xDir, player.getNextActorNetId(), ownedByLocalPlayer: true, sendRpc: true);
-		}
-		else if (this is BlizzardBuffaloWeapon)
-		{
-			maverick = new BlizzardBuffalo(player, pos, destPos, xDir, player.getNextActorNetId(), ownedByLocalPlayer: true, sendRpc: true);
-		}
-		else if (this is ToxicSeahorseWeapon)
-		{
-			maverick = new ToxicSeahorse(player, pos, destPos, xDir, player.getNextActorNetId(), ownedByLocalPlayer: true, sendRpc: true);
-		}
-		else if (this is TunnelRhinoWeapon)
-		{
-			maverick = new TunnelRhino(player, pos, destPos, xDir, player.getNextActorNetId(), ownedByLocalPlayer: true, sendRpc: true);
-		}
-		else if (this is VoltCatfishWeapon)
-		{
-			maverick = new VoltCatfish(player, pos, destPos, xDir, player.getNextActorNetId(), ownedByLocalPlayer: true, sendRpc: true);
-		}
-		else if (this is CrushCrawfishWeapon)
-		{
-			maverick = new CrushCrawfish(player, pos, destPos, xDir, player.getNextActorNetId(), ownedByLocalPlayer: true, sendRpc: true);
-		}
-		else if (this is NeonTigerWeapon)
-		{
-			maverick = new NeonTiger(player, pos, destPos, xDir, player.getNextActorNetId(), ownedByLocalPlayer: true, sendRpc: true);
-		}
-		else if (this is GravityBeetleWeapon)
-		{
-			maverick = new GravityBeetle(player, pos, destPos, xDir, player.getNextActorNetId(), ownedByLocalPlayer: true, sendRpc: true);
-		}
-		else if (this is BlastHornetWeapon)
-		{
-			maverick = new BlastHornet(player, pos, destPos, xDir, player.getNextActorNetId(), ownedByLocalPlayer: true, sendRpc: true);
-		}
-		else if (this is DrDopplerWeapon ddw)
-		{
-			maverick = new DrDoppler(player, pos, destPos, xDir, player.getNextActorNetId(), ownedByLocalPlayer: true, sendRpc: true);
+		} else if (this is MagnaCentipedeWeapon) {
+			maverick = new MagnaCentipede(
+				player, pos, destPos, xDir,
+				player.getNextActorNetId(), true,
+				maverickMode, true
+			);
+		} else if (this is CrystalSnailWeapon) {
+			maverick = new CrystalSnail(
+				player, pos, destPos, xDir,
+				player.getNextActorNetId(), true,
+				maverickMode, true
+			);
+		} else if (this is OverdriveOstrichWeapon) {
+			maverick = new OverdriveOstrich(
+				player, pos, destPos, xDir,
+				player.getNextActorNetId(), true,
+				maverickMode, true
+			);
+		} else if (this is FakeZeroWeapon) {
+			maverick = new FakeZero(
+				player, pos, destPos, xDir,
+				player.getNextActorNetId(), true,
+				maverickMode, true
+			);
+		} else if (this is BlizzardBuffaloWeapon) {
+			maverick = new BlizzardBuffalo(
+				player, pos, destPos, xDir,
+				player.getNextActorNetId(), true,
+				maverickMode, true
+			);
+		} else if (this is ToxicSeahorseWeapon) {
+			maverick = new ToxicSeahorse(
+				player, pos, destPos, xDir,
+				player.getNextActorNetId(), true,
+				maverickMode, true
+			);
+		} else if (this is TunnelRhinoWeapon) {
+			maverick = new TunnelRhino(
+				player, pos, destPos, xDir,
+				player.getNextActorNetId(), true,
+				maverickMode, true
+			);
+		} else if (this is VoltCatfishWeapon) {
+			maverick = new VoltCatfish(
+				player, pos, destPos, xDir,
+				player.getNextActorNetId(), true,
+				maverickMode, true
+			);
+		} else if (this is CrushCrawfishWeapon) {
+			maverick = new CrushCrawfish(
+				player, pos, destPos, xDir,
+				player.getNextActorNetId(), true,
+				maverickMode, true
+			);
+		} else if (this is NeonTigerWeapon) {
+			maverick = new NeonTiger(
+				player, pos, destPos, xDir,
+				player.getNextActorNetId(), true,
+				maverickMode, true
+			);
+		} else if (this is GravityBeetleWeapon) {
+			maverick = new GravityBeetle(
+				player, pos, destPos, xDir,
+				player.getNextActorNetId(), true,
+				maverickMode, true
+			);
+		} else if (this is BlastHornetWeapon) {
+			maverick = new BlastHornet(
+				player, pos, destPos, xDir,
+				player.getNextActorNetId(), true,
+				maverickMode, true
+			);
+		} else if (this is DrDopplerWeapon ddw) {
+			maverick = new DrDoppler(
+				player, pos, destPos, xDir,
+				player.getNextActorNetId(), true,
+				maverickMode, true
+			);
 			(maverick as DrDoppler).ballType = ddw.ballType;
 		}
-		if (maverick != null)
-		{
+		restoreData(maverick);
+		return maverick;
+	}
+
+	public void restoreData(Maverick maverick) {
+		if (maverick != null) {
 			maverick.setHealth(lastHealth);
 			if (lastShieldHealth != null) { maverick.shieldHealth = lastShieldHealth.Value; }
 
 			smd?.applySavedMaverickData(maverick, player.isPuppeteer());
-			if (player.isStriker() && !(maverick is MorphMothCocoon) || isHyper)
-			{
+			if (maverickMode == (int)MaverickModeId.Striker && !(maverick is MorphMothCocoon)) {
 				maverick.ammo = maverick.maxAmmo;
+				maverick.health = maverick.maxHealth;
 			}
 			summonedOnce = true;
+
+			if (player != null && maverickMode == (int)MaverickModeId.TagTeam) {
+				maverick.health = player.health;
+				maverick.shieldHealth = player.shieldHealth;
+			}
 		}
-		return maverick;
 	}
 
 	public bool canUseSubtank(SubTank subtank) {
@@ -239,4 +310,11 @@ public class MaverickWeapon : Weapon
 		}
 		return false;
 	}
+}
+
+public enum MaverickModeId {
+	Summoner,
+	Puppeteer,
+	Striker,
+	TagTeam
 }

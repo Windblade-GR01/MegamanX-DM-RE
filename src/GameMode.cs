@@ -975,6 +975,9 @@ public class GameMode
 		{
 			return false;
 		}
+		if (level.mainPlayer.isRaidBoss) {
+			return true;
+		}
 		if (level.mainPlayer.isX && level.mainPlayer.hasHelmetArmor(3))
 		{
 			return true;
@@ -1044,12 +1047,12 @@ public class GameMode
 			}
 			revealedRadius = (float)Global.viewScreenW * 0.5f;
 		}
-		if (Global.level.isRace()) {
+		if (Global.level.isRace() || Global.level.mainPlayer.isRaidBoss) {
 			revealedRadius = (float)Global.viewScreenW;
 		}
 		float borderThickness = 1f;
 		float dotRadius = 0.75f;
-		if (Global.level.isRace())
+		if (Global.level.isRace() || Global.level.mainPlayer.isRaidBoss)
 		{
 			revealedSpots.Add(new Point(level.camX, level.camY));
 			revealedRadius = float.MaxValue;
@@ -1436,9 +1439,23 @@ public class GameMode
 			{
 				Global.sprites["hud_health_empty"].drawToHUD(0, baseX, baseY);
 			}
-			if (twoLayerHealth > 0f && i < MathF.Ceiling(twoLayerHealth))
-			{
-				Global.sprites["hud_health_full"].drawToHUD(2, baseX, baseY);
+
+			if (twoLayerHealth > 0f) {
+				if (i + MathF.Ceiling(maxHealth) * 4 < MathF.Ceiling(twoLayerHealth)) {
+					Global.sprites["hud_weapon_full"].drawToHUD(19, baseX, baseY);
+				}
+				else if (i + MathF.Ceiling(maxHealth) * 3 < MathF.Ceiling(twoLayerHealth)) {
+					Global.sprites["hud_weapon_full"].drawToHUD(44, baseX, baseY);
+				}
+				else if (i + MathF.Ceiling(maxHealth) * 2 < MathF.Ceiling(twoLayerHealth)) {
+					Global.sprites["hud_weapon_full"].drawToHUD(11, baseX, baseY);
+				}
+				else if (i + MathF.Ceiling(maxHealth) < MathF.Ceiling(twoLayerHealth)) {
+					Global.sprites["hud_weapon_full"].drawToHUD(60, baseX, baseY);
+				}
+				else if (i < MathF.Ceiling(twoLayerHealth)) {
+					Global.sprites["hud_health_full"].drawToHUD(2, baseX, baseY);
+				}
 			}
 			baseY -= 2f;
 		}
@@ -2221,7 +2238,7 @@ public class GameMode
 				float mMaxHealth4 = mw.maverick?.maxHealth ?? maxHealth;
 				if (!mw.summonedOnce)
 				{
-					mHealth4 = mMaxHealth4;
+					mHealth4 = 0;
 				}
 				drawWeaponSlotAmmo(x, y, mHealth4 / mMaxHealth4);
 				drawWeaponSlotCooldown(x, y, mw.shootTime / 2f);
@@ -2232,7 +2249,7 @@ public class GameMode
 				float mMaxHealth3 = mw.maverick?.maxHealth ?? maxHealth;
 				if (!mw.summonedOnce)
 				{
-					mHealth3 = mMaxHealth3;
+					mHealth3 = 0;
 				}
 				drawWeaponSlotAmmo(x, y, mHealth3 / mMaxHealth3);
 			}
@@ -2244,7 +2261,7 @@ public class GameMode
 				{
 					mHealth2 = mMaxHealth2;
 				}
-				drawWeaponSlotAmmo(x, y, mHealth2 / mMaxHealth2);
+				//drawWeaponSlotAmmo(x, y, mHealth2 / mMaxHealth2);
 				drawWeaponSlotCooldown(x, y, mw.cooldown / 4f);
 			}
 			else if (level.mainPlayer.isTagTeam())

@@ -23,9 +23,15 @@ public class WireSponge : Maverick
 		return new Weapon(WeaponIds.WSpongeStrikeChain, 141, new Damager(player, 4f, 26, 0.5f));
 	}
 
-	public WireSponge(Player player, Point pos, Point destPos, int xDir, ushort? netId, bool ownedByLocalPlayer, bool sendRpc = false)
-		: base(player, pos, destPos, xDir, netId, ownedByLocalPlayer)
-	{
+	public WireSponge(
+		Player player, Point pos, Point destPos, int xDir,
+		ushort? netId, bool ownedByLocalPlayer,
+		int commandModeArg,
+		bool sendRpc = false
+	) : base(
+		player, pos, destPos, xDir,
+		netId, ownedByLocalPlayer, commandModeArg
+	) {
 		stateCooldowns.Add(typeof(WSpongeSeedThrowState), new MaverickStateCooldown(isGlobal: false, startOnEnter: true, 0.75f));
 		stateCooldowns.Add(typeof(WSpongeHangSeedThrowState), new MaverickStateCooldown(isGlobal: false, startOnEnter: true, 0.75f));
 		stateCooldowns.Add(typeof(WSpongeLightningState), new MaverickStateCooldown(isGlobal: false, startOnEnter: true, 0.75f));

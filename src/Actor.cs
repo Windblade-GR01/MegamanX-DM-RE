@@ -467,6 +467,11 @@ public class Actor : GameObject
 				netProjIdByte[1],
 				(byte)(xDir + 128)
 			};
+			if (this is Maverick mvrk) {
+				bytes.Add((byte)mvrk.commandMode);
+			} else {
+				bytes.Add(0);
+			}
 			Global.serverClient?.rpc(RPC.createActor, bytes.ToArray());
 		}
 	}

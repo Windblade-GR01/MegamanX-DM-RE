@@ -18,9 +18,15 @@ public class BubbleCrab : Maverick
 		return new Weapon(WeaponIds.BCrabGeneric, 143);
 	}
 
-	public BubbleCrab(Player player, Point pos, Point destPos, int xDir, ushort? netId, bool ownedByLocalPlayer, bool sendRpc = false)
-		: base(player, pos, destPos, xDir, netId, ownedByLocalPlayer)
-	{
+	public BubbleCrab(
+		Player player, Point pos, Point destPos, int xDir,
+		ushort? netId, bool ownedByLocalPlayer,
+		int commandModeArg,
+		bool sendRpc = false
+	) : base(
+		player, pos, destPos, xDir,
+		netId, ownedByLocalPlayer, commandModeArg
+	) {
 		weapon = getWeapon();
 		awardWeaponId = WeaponIds.BubbleSplash;
 		weakWeaponId = WeaponIds.SpinWheel;

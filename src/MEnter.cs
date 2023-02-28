@@ -18,14 +18,18 @@ public class MEnter : MaverickState
 		maverick.vel.y += 800f * Global.spf;
 		if (maverick.pos.y >= destY)
 		{
-			maverick.changePos(new Point(maverick.pos.x, destY));
+			maverick.changePos(new Point(maverick.pos.x, MathF.Ceiling(destY)));
 			if (maverick is DrDoppler)
 			{
 				maverick.changeState(new DrDopplerUncoatState(), ignoreCooldown: true);
 			}
 			else
 			{
-				landingCode();
+				if (maverick.commandMode != (int)MaverickModeId.TagTeam) {
+					landingCode();
+				} else {
+					maverick.changeState(new MIdle(), true);
+				}
 			}
 		}
 	}

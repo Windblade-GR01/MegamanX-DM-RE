@@ -5,7 +5,8 @@ public class KKnuckleParryMeleeState : CharState
 	private Actor counterAttackTarget;
 
 	private Point counterAttackPos;
-	private Point counterAttackFacingPos;
+	private Point enemyAttackPos;
+	private int initialFacingPos;
 
 	private Point currentPos;
 	private bool calcOnce = false;
@@ -26,11 +27,13 @@ public class KKnuckleParryMeleeState : CharState
 			goto SkipDash;
 		}
 
-		if (!calcOnce && character.frameIndex >= 1) {
+		if (!calcOnce && character.frameIndex >= 2) {
 			float dist = currentPos.distanceTo(counterAttackPos);
-			counterAttackFacingPos = counterAttackTarget.pos;
-			counterAttackPos = counterAttackTarget.pos.addxy(character.xDir * 15, 0f);
-			float dist2 = currentPos.distanceTo(counterAttackPos);
+			enemyAttackPos = counterAttackTarget.pos;
+			character.turnToPos(counterAttackTarget.pos);
+			initialFacingPos = character.xDir;
+			counterAttackPos = counterAttackTarget.pos.addxy(character.xDir * 35, 0f);
+			float dist2 = currentPos.distanceTo(enemyAttackPos);
 
 			if (dist < 350f || dist2 < 350) {
 				canCounterDash = true;
@@ -41,20 +44,28 @@ public class KKnuckleParryMeleeState : CharState
 			character.turnToPos(counterAttackTarget.pos);
 			currentPos += (counterAttackPos - currentPos) * ((Global.spf / Global.spf2) * counterSpeed);
 			character.pos = currentPos;
-			counterSpeed += 0.05f;
+			counterSpeed += 0.02f;
 			if (counterSpeed >= 0.25) {
 				counterSpeed += 0.1f;
 			}
 			if (counterSpeed > 1) {
 				canCounterDash = false;
-				currentPos = counterAttackTarget.pos.addxy(character.xDir * 15, 0f);
+				character.pos = enemyAttackPos;
+				for (int i = 0; i < 7; i++) {
+					character.move(new Point(initialFacingPos * 5, 0), false, true, false);
+				}
+				character.sprite.frameIndex = 3;
+				character.sprite.frameTime = 0;
 			}
+		}
+		if (character.isAnimOver() && canCounterDash) {
+			character.sprite.frameIndex = 2;
+			character.sprite.frameTime = 0;
 		}
 		// If "counterAttackTarget == null".
 		SkipDash:
 
-		if (character.isAnimOver() && !canCounterDash)
-		{ 
+		if (!canCounterDash && character.isAnimOver()) { 
 			character.changePos(character.pos);
 			character.changeToIdleOrFall();
 		}

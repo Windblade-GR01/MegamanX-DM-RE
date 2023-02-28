@@ -10,6 +10,7 @@ public class CutterAttackState : CharState
 		: base(grounded ? "idle_shoot" : "cannon_air", "", "", "")
 	{
 		this.weapon = weapon;
+		isVileAttack = true;
 	}
 
 	public override void update()

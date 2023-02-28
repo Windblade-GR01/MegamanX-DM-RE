@@ -20,9 +20,15 @@ public class FlameStag : Maverick
 		return new Weapon(WeaponIds.FStagGeneric, 144, new Damager(player, 4f, 26, 0.25f));
 	}
 
-	public FlameStag(Player player, Point pos, Point destPos, int xDir, ushort? netId, bool ownedByLocalPlayer, bool sendRpc = false)
-		: base(player, pos, destPos, xDir, netId, ownedByLocalPlayer)
-	{
+	public FlameStag(
+		Player player, Point pos, Point destPos, int xDir,
+		ushort? netId, bool ownedByLocalPlayer,
+		int commandModeArg,
+		bool sendRpc = false
+	) : base(
+		player, pos, destPos, xDir,
+		netId, ownedByLocalPlayer, commandModeArg
+	) {
 		weapon = getWeapon();
 		uppercutWeapon = getUppercutWeapon(player);
 		canClimbWall = true;

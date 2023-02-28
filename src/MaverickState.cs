@@ -409,8 +409,11 @@ public class MaverickState
 
 	public void climbIfCheckClimbTrue()
 	{
-		if (input.isHeld("up", player) && !(this is StingCClimb) && checkClimb())
-		{
+		if (!maverick.grounded &&
+			!(this is StingCClimb) &&
+			checkClimb() &&
+			(input.isPressed("jump", player) || hitLadder && input.isHeld("up", player))
+		) {
 			if (maverick.grounded)
 			{
 				maverick.incPos(new Point(0f, -7.5f));

@@ -4,9 +4,15 @@ public class StormEagle : Maverick
 {
 	public StormEDiveWeapon diveWeapon;
 
-	public StormEagle(Player player, Point pos, Point destPos, int xDir, ushort? netId, bool ownedByLocalPlayer, bool sendRpc = false)
-		: base(player, pos, destPos, xDir, netId, ownedByLocalPlayer)
-	{
+	public StormEagle(
+		Player player, Point pos, Point destPos, int xDir,
+		ushort? netId, bool ownedByLocalPlayer,
+		int commandModeArg,
+		bool sendRpc = false
+	) : base(
+		player, pos, destPos, xDir,
+		netId, ownedByLocalPlayer, commandModeArg
+	) {
 		diveWeapon = new StormEDiveWeapon(player);
 		stateCooldowns.Add(typeof(StormEAirShootState), new MaverickStateCooldown(isGlobal: true, startOnEnter: true, 2f));
 		stateCooldowns.Add(typeof(MShoot), new MaverickStateCooldown(isGlobal: true, startOnEnter: true, 2f));

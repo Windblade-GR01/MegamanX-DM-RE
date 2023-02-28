@@ -62,8 +62,9 @@ public class MDie : MaverickState
 			ExplodeDieEffect dieEffect = ExplodeDieEffect.createFromActor(maverick.player, maverick, 20, 5.5f, isMaverick: true, maverick.getCenterPos());
 			Global.level.addEffect(dieEffect);
 		}
-		if (base.player.maverick1v1.HasValue)
-		{
+		if ((player.maverick1v1.HasValue || maverick.commandMode == (int)MaverickModeId.TagTeam)
+			&& player.health <= 0
+		) {
 			base.player.maverick1v1Kill();
 		}
 		else if (base.player.currentMaverick == maverick)

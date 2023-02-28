@@ -38,6 +38,9 @@ public class HyperSigmaManager {
 			new FakeZeroWeapon(player)
 		};
 		maverickWps[13].isMoth = true;
+		foreach (MaverickWeapon mwp in maverickWps) {
+			mwp.maverickMode = (int)MaverickModeId.Summoner;
+		}
 	}
 
 	public void SummonMaverick() {
@@ -75,7 +78,7 @@ public class HyperSigmaManager {
 			maverickWps[id].summon(
 				player, player.character.pos.addxy((float)getrandom.Next(-20, 20), -112f),
 				player.character.pos, player.character.xDir,
-				isMothHatch: false, isHyper: true
+				isMothHatch: false
 			);
 			maverickWps[id].maverick.aiBehavior = MaverickAIBehavior.Follow;
 			maverickWps[id].maverick.isHyperMaverick = true;

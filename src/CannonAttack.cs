@@ -13,6 +13,7 @@ public class CannonAttack : CharState
 	{
 		this.weapon = weapon;
 		this.isGizmo = isGizmo;
+		isVileAttack = true;
 	}
 
 	public static string getSprite(bool isGizmo, bool grounded)

@@ -1210,10 +1210,6 @@ public partial class Character : Actor, IDamagable
 		{
 			return false;
 		}
-		if (hasUltimateArmorBS.getValue())
-		{
-			return false;
-		}
 		if (!isInvisibleBS.getValue())
 		{
 			return false;
@@ -1296,7 +1292,6 @@ public partial class Character : Actor, IDamagable
 				palette?.SetUniform("palette", cStingPaletteIndex % 9);
 				palette?.SetUniform("paletteTexture", Global.textures["cStingPalette"]);
 			}
-			
 		}
 		else if (player.isZero)
 		{
@@ -2115,7 +2110,7 @@ public partial class Character : Actor, IDamagable
 		{
 			return;
 		}
-		if (other.gameObject is KillZone killZone)
+		if (other.gameObject is KillZone killZone && !player.isRaidBoss)
 		{
 			if (charState is WolfSigmaRevive wsr)
 			{
@@ -2418,7 +2413,7 @@ public partial class Character : Actor, IDamagable
 		}
 		Helpers.decrementTime(ref slowdownTime);
 
-		if (!Global.level.isHyperMatch()) {
+		if (!Global.level.isHyperMatch() && !player.isRaidBoss) {
 			Helpers.decrementTime(ref blackZeroTime);
 		}
 		if (stealthAxlTime > 0) {
@@ -2740,6 +2735,19 @@ public partial class Character : Actor, IDamagable
 		else if (player.isAxl)
 		{
 			updateAxl();
+		}
+
+		if (ownedByLocalPlayer && player.isRaidBoss && !isLastStand
+			&& charState is not WarpIn
+			&& charState is not WarpOut
+		) {
+			if (lastStandDamageStacks >= 2 && lastStandStacksCooldown <= 0) {
+				lastStandDamageStacks -= 2;
+				releaseSharpnel(1, 0, false);
+				lastStandStacksCooldown = lastStandStacksMaxCooldown;
+			} else if (lastStandStacksCooldown > 0) {
+				lastStandStacksCooldown--;
+			}
 		}
 	}
 
@@ -3713,6 +3721,22 @@ public partial class Character : Actor, IDamagable
 		if (sprite?.frames == null || sprite.frameIndex >= sprite.frames.Count) {
 			return;
 		}
+		if (player.isZero && isAwakenedZeroBS.getValue() && visible) {
+			float xOff = 0f;
+			int auraXDir = 1;
+			float yOff = 5f;
+			string auraSprite = "zero_awakened_aura";
+			if (sprite.name.Contains("dash")) {
+				auraSprite = "zero_awakened_aura2";
+				auraXDir = xDir;
+				yOff = 8f;
+			}
+			List<ShaderWrapper> shaders = new List<ShaderWrapper>();
+			if (isAwakenedGenmuZeroBS.getValue() && Global.frameCount % Global.normalizeFrames(6) > Global.normalizeFrames(3) && Global.shaderWrappers.ContainsKey("awakened")) {
+				shaders.Add(Global.shaderWrappers["awakened"]);
+			}
+			Global.sprites[auraSprite].draw(awakenedAuraFrame, pos.x + x + xOff * (float)auraXDir, pos.y + y + yOff, auraXDir, 1, null, 1f, 1f, 1f, zIndex - 1, shaders);
+		}
 		Point alignOffset = sprite.getAlignOffset(frameIndex, xDir, yDir);
 		float rx = pos.x + ((float)xDir * currentFrame.offset.x) + alignOffset.x;
 		float ry = pos.y + ((float)yDir * currentFrame.offset.y) + alignOffset.y;
@@ -3820,26 +3844,6 @@ public partial class Character : Actor, IDamagable
 			}
 			afterImageRenderer.drawAfterImage(this, x, y);
 			//addRenderEffect(RenderEffectType.Trail);
-		}
-
-		if (player.isZero && isAwakenedZeroBS.getValue() && visible)
-		{
-			float xOff = 0f;
-			int auraXDir = 1;
-			float yOff = 5f;
-			string auraSprite = "zero_awakened_aura";
-			if (sprite.name.Contains("dash"))
-			{
-				auraSprite = "zero_awakened_aura2";
-				auraXDir = xDir;
-				yOff = 8f;
-			}
-			List<ShaderWrapper> shaders = new List<ShaderWrapper>();
-			if (isAwakenedGenmuZeroBS.getValue() && Global.frameCount % Global.normalizeFrames(6) > Global.normalizeFrames(3) && Global.shaderWrappers.ContainsKey("awakened"))
-			{
-				shaders.Add(Global.shaderWrappers["awakened"]);
-			}
-			Global.sprites[auraSprite].draw(awakenedAuraFrame, pos.x + x + xOff * (float)auraXDir, pos.y + y + yOff, auraXDir, 1, null, 1f, 1f, 1f, zIndex - 1, shaders);
 		}
 		if (player.isX && isHyperChargeActiveBS.getValue() && visible)
 		{
@@ -4116,6 +4120,7 @@ public partial class Character : Actor, IDamagable
 			{
 				drawSpinner(Helpers.progress(player.zeroGigaAttackWeapon.shootTime, player.zeroGigaAttackWeapon.rateOfFire));
 			}
+			/*
 			if (!num && !drewSubtankHealing && player.isSigma && tagTeamSwapProgress > 0f)
 			{
 				float healthBarInnerWidth4 = 30f;
@@ -4129,6 +4134,7 @@ public partial class Character : Actor, IDamagable
 				DrawWrappers.DrawText("Swapping...", pos.x, pos.y - 15f + currentLabelY, Alignment.Center, outline: true, 0.75f, Color.White, Helpers.getAllianceColor(), Text.Styles.Regular, 1f, isWorldPos: true, 1000000L);
 				deductLabelY(15f);
 			}
+			*/
 			if (!num && !drewSubtankHealing && player.isViralSigma() && charState is ViralSigmaPossessStart)
 			{
 				float healthBarInnerWidth3 = 30f;
@@ -4712,7 +4718,7 @@ public partial class Character : Actor, IDamagable
 		}
 
 		// Release Red Sharpnel on LastStand damage.
-		if (player.isVile && isLastStand && ownedByLocalPlayer
+		if ((player.isVile && isLastStand || player.isRaidBoss) && ownedByLocalPlayer
 			&& attacker != player && attacker != null
 		) {
 			lastStandDamageStacks += damage; 
@@ -7376,82 +7382,89 @@ public partial class Character : Actor, IDamagable
 			}
 			return;
 		}
-		bool isMaverickIdle = player.currentMaverick?.state is MIdle;
-		if (player.currentMaverick is MagnaCentipede ms && ms.reversedGravity)
-		{
-			isMaverickIdle = false;
-		}
-		bool isSigmaIdle = charState is Idle;
-		if (isTagTeam && shootPressed)
-		{
-			if (isMaverickIdle && player.weapon is SigmaMenuWeapon sw && sw.shootTime == 0f && !(charState is Die) && tagTeamSwapProgress == 0f)
-			{
+
+		// Tag team swap
+		if (isTagTeam && ownedByLocalPlayer && Global.level.mainPlayer.readyTextOver) {
+			if (player.weapon is SigmaMenuWeapon sw
+				&& player.currentMaverick != null
+				&& !(charState is Die) && tagTeamSwapProgress == 0
+			) {
 				tagTeamSwapProgress = Global.spf;
 				tagTeamSwapCase = 0;
 			}
-			else if (player.weapon is MaverickWeapon mw2 && (mw2.maverick == null || mw2.maverick != player.currentMaverick) && mw2.cooldown == 0f && (isSigmaIdle || isMaverickIdle))
-			{
-				if (canAffordMaverick(mw2))
-				{
-					tagTeamSwapProgress = Global.spf;
-					tagTeamSwapCase = 1;
-				}
-				else
-				{
-					cantAffordMaverickMessage();
-				}
+			else if (player.weapon is MaverickWeapon mw2
+				&& (mw2.maverick == null || mw2.maverick != player.currentMaverick)
+				&& (mw2.maverick == null || mw2.maverick.state is not MDie)
+			) {
+				tagTeamSwapProgress = Global.spf;
+				tagTeamSwapCase = 1;
 			}
 		}
-		if (player.currentMaverick != null)
-		{
-			if (!isMaverickIdle || !player.currentMaverick.grounded)
-			{
-				tagTeamSwapProgress = 0f;
-			}
-		}
-		else if (!isSigmaIdle || !grounded)
-		{
-			tagTeamSwapProgress = 0f;
-		}
-		if (!(tagTeamSwapProgress > 0f))
-		{
-			return;
-		}
-		tagTeamSwapProgress += Global.spf * 2f;
-		if (!(tagTeamSwapProgress > 1f))
-		{
+		if (tagTeamSwapProgress <= 0f || player.health <= 0) {
 			return;
 		}
 		tagTeamSwapProgress = 0f;
-		if (tagTeamSwapCase == 0)
-		{
-			Weapon? weapon = player.weapons.FirstOrDefault((Weapon w) => w is SigmaMenuWeapon);
-			weapon.shootTime = weapon.rateOfFire;
-			player.currentMaverick.changeState(new MExit(player.currentMaverick.pos, isRecall: true));
+
+		// ----------------------------------------------
+		if (tagTeamSwapCase == 0) {
+			Weapon weapon = player.weapons.FirstOrDefault((Weapon w) => w is SigmaMenuWeapon);
 			becomeSigma(player.currentMaverick.pos, player.currentMaverick.xDir);
+
+			player.currentMaverickCommand = MaverickAIBehavior.Defend;
+			resetMaverickBehavior();
+			player.currentTagMaverickId = player.weaponSlot;
 		}
-		else if (player.weapon is MaverickWeapon mw && mw.maverick == null)
-		{
-			buyMaverick(mw);
+		else if (player.weapon is MaverickWeapon mw && mw.maverick == null)	{
 			Point currentPos = pos;
-			if (player.currentMaverick == null)
-			{
-				changeState(new WarpOut());
-			}
-			else
-			{
+			if (player.currentMaverick != null) {
 				currentPos = player.currentMaverick.pos;
-				player.currentMaverick.changeState(new MExit(currentPos, isRecall: true));
 			}
 			mw.summon(player, currentPos.addxy(0f, -112f), currentPos, xDir);
-			mw.maverick.health = mw.lastHealth;
-			if (mw.lastShieldHealth != null) { mw.maverick.shieldHealth = mw.lastShieldHealth.Value; }
-			becomeMaverick(mw.maverick);
+			mw.maverick.health = player.health;
+			mw.maverick.shieldHealth = player.shieldHealth;
+
+			if (player.currentMaverick != null && mw.maverick != null) {
+				mw.maverick.xDir = player.currentMaverick.xDir;
+			}
+			player.currentTagMaverickId = player.weaponSlot;
+
+			player.currentMaverickCommand = MaverickAIBehavior.Defend;
+			resetMaverickBehavior();
+			mw.maverick.aiBehavior = MaverickAIBehavior.Control;
+		}
+		else if (player.weapon is MaverickWeapon mw2 &&
+			mw2.maverick != null &&
+			mw2.maverick.state is not MExit &&
+			mw2.maverick.state is not MDie
+		) {
+			player.currentTagMaverickId = player.weaponSlot;
+
+			player.currentMaverickCommand = MaverickAIBehavior.Defend;
+			resetMaverickBehavior();
+			mw2.maverick.aiBehavior = MaverickAIBehavior.Control;
 		}
 	}
 
-	public void updateSigma()
-	{
+	public void updateSigma() {
+		if (player.isTagTeam()) {
+			if (player.currentMaverick != null &&
+				player.currentMaverick.state is not MEnter && (
+					charState is Idle ||
+					charState is Run ||
+					charState is Dash ||
+					charState is Jump ||
+					charState is Crouch ||
+					charState is Fall ||
+					charState is AirDash ||
+					charState is VileHover ||
+					charState is LadderClimb ||
+					charState is WallKick ||
+					charState is WallSlide
+				)
+			) {
+				changeState(new WarpOut());
+			}
+		}
 		sigmaSaberMaxCooldown = (player.isSigma1() ? 1f : 0.5f);
 		if (dashAttackCooldown > 0f)
 		{
@@ -7852,7 +7865,9 @@ public partial class Character : Actor, IDamagable
 		}
 		changePos(warpInPos.Value);
 		base.xDir = xDir;
-		changeState(new WarpIn(addInvulnFrames: false), forceChange: true);
+		if (charState is WarpOut) {
+			changeState(new WarpIn(addInvulnFrames: false, tagWrap: true), forceChange: true);
+		}
 		Global.level.snapCamPos(getCamCenterPos(), prevCamPos);
 	}
 
@@ -7900,7 +7915,7 @@ public partial class Character : Actor, IDamagable
 
 	private bool canAffordMaverick(MaverickWeapon mw)
 	{
-		if (player.isStriker())
+		if (player.isStriker() || player.isTagTeam())
 		{
 			return true;
 		}
@@ -7913,8 +7928,6 @@ public partial class Character : Actor, IDamagable
 
 	public int getMaverickCost()
 	{
-		return 0;
-
 		if (Global.level.isHyperMatch())
 			return 0;
 		if (player.isSummoner())
@@ -7931,7 +7944,7 @@ public partial class Character : Actor, IDamagable
 		}
 		if (player.isTagTeam())
 		{
-			return 5;
+			return 0;
 		}
 		return 3;
 	}
@@ -8142,14 +8155,21 @@ public partial class Character : Actor, IDamagable
 			charState is VulcanShootState
 		);
 		// Ammo reload
-		if (isShootingVulcan) {
+		if (!ownedByLocalPlayer) {
+
+		}
+		else if (isShootingVulcan) {
 			vileAmmoRechargeCooldown = 0.05f;
 		}
 		else if (usedAmmoLastFrame || vileAmmoRechargeCooldown > 0f) {
 			usedAmmoLastFrame = false;
 			Helpers.decrementTime(ref vileAmmoRechargeCooldown);
 		}
-		else if (!isShootingLongshotGizmo && !isShootingVulcan) {
+		else if (
+			!isShootingLongshotGizmo &&
+			!isShootingVulcan &&
+			(!player.isPilotVile() || !charState.isVileAttack)
+		) {
 			player.vileAmmo += Global.spf * 15f;
 			if (isLastStand) {
 				player.vileAmmo += Global.spf;
@@ -10716,28 +10736,35 @@ public partial class Character : Actor, IDamagable
 		return false;
 	}
 
-	public bool isHyperZero()
+	public bool isHyperZeroClangImmue()
 	{
-		if (!isBlackZero())
-		{
-			return isAwakenedZeroBS.getValue();
+		if (isNightshadeZero() || isAwakenedGenmuZeroBS.getValue()) {
+			return true;
 		}
-		return true;
+		return false;
 	}
 
-	public bool isBlackZero()
-	{
-		if (player.isZero && blackZeroTime > 0f)
-		{
+	public bool isBlackZero() {
+		if (!player.isZero) {
+			return false;
+		}
+		if (player.isRaidBoss) {
+			return !player.isZBusterZero();
+		}
+		if (blackZeroTime > 0f) {
 			return !player.isZBusterZero();
 		}
 		return false;
 	}
 
-	public bool isBlackZero2()
-	{
-		if (player.isZero && blackZeroTime > 0f)
-		{
+	public bool isBlackZero2() {
+		if (!player.isZero) {
+			return false;
+		}
+		if (player.isRaidBoss) {
+			return player.isZBusterZero();
+		}
+		if (blackZeroTime > 0f) {
 			return player.isZBusterZero();
 		}
 		return false;
@@ -10747,33 +10774,38 @@ public partial class Character : Actor, IDamagable
 		if (!isBlackZero() && !isBlackZero2()) {
 			return false;
 		}
+		if (player.isRaidBoss) {
+			return true;
+		}
 		if (timeInBlackZero % 30 >= 15) {
-				return true;
+			return true;
 		}
 		return false;
 	}
 
-	public bool isAwakenedZero()
-	{
-		if (player.isZero)
-		{
-			return awakenedZeroTime > 0f;
+	public bool isAwakenedZero() {
+		if (!player.isZero) {
+			return false;
 		}
-		return false;
+		if (player.isRaidBoss) {
+			return true;
+		}
+		return awakenedZeroTime > 0f;
 	}
 
-	public bool isAwakenedGenmuZero()
-	{
-		if (player.isZero)
-		{
-			return awakenedZeroTime % 30 >= 15;
+	public bool isAwakenedGenmuZero() {
+		if (!player.isZero) {
+			return false;
 		}
-		return false;
+		if (player.isRaidBoss) {
+			return true;
+		}
+		return awakenedZeroTime % 30 >= 15;
 	}
 
 	public bool isTwinPhantasm() {
 		if (player.isZero) {
-			return twinPhantasmTime > 0;
+			return twinPhantasmTime > 0 || player.isRaidBoss;
 		}
 		return false;
 	}
@@ -10788,7 +10820,7 @@ public partial class Character : Actor, IDamagable
 	public void updateAwakenedZero() {
 		awakenedZeroTime += Global.spf;
 
-		if (!Global.level.isHyperMatch() && awakenedZeroTime > maxAwakenedZeroTime + Global.spf) {
+		if (!player.isRaidBoss && !Global.level.isHyperMatch() && awakenedZeroTime > maxAwakenedZeroTime + Global.spf) {
 			awakenedZeroTime = 0f;
 		}
 		updateAwakenedAura();

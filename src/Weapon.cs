@@ -148,6 +148,21 @@ public class Weapon
 			weapons.Add(new BlastHornetWeapon(player));
 			weapons.Add(new DrDopplerWeapon(player));
 		}
+		if (player != null) {
+			int maverickModeId = (int)MaverickModeId.Summoner;
+			if (player.isPuppeteer()) {
+				maverickModeId = (int)MaverickModeId.Puppeteer;
+			} else if (player.isStriker()) {
+				maverickModeId = (int)MaverickModeId.Striker;
+			} else if (player.isTagTeam()) {
+				maverickModeId = (int)MaverickModeId.TagTeam;
+			}
+			foreach (Weapon weapon in weapons) {
+				if (weapon is MaverickWeapon mwp) {
+					mwp.maverickMode = maverickModeId;
+				}
+			}
+		}
 		return weapons;
 	}
 

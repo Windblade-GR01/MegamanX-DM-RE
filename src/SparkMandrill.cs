@@ -10,9 +10,15 @@ public class SparkMandrill : Maverick
 
 	public SparkMPunchWeapon airPunchWeapon;
 
-	public SparkMandrill(Player player, Point pos, Point destPos, int xDir, ushort? netId, bool ownedByLocalPlayer, bool sendRpc = false)
-		: base(player, pos, destPos, xDir, netId, ownedByLocalPlayer)
-	{
+	public SparkMandrill(
+		Player player, Point pos, Point destPos, int xDir,
+		ushort? netId, bool ownedByLocalPlayer,
+		int commandModeArg,
+		bool sendRpc = false
+	) : base(
+		player, pos, destPos, xDir,
+		netId, ownedByLocalPlayer, commandModeArg
+	) {
 		isHeavy = true;
 		punchWeapon = new SparkMPunchWeapon(player);
 		sparkWeapon = new SparkMSparkWeapon(player);

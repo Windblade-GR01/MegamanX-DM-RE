@@ -16,9 +16,15 @@ public class GravityBeetle : Maverick
 		return new Weapon(WeaponIds.GravityBeetle, 157, new Damager(player, 6f, 26, 0.5f));
 	}
 
-	public GravityBeetle(Player player, Point pos, Point destPos, int xDir, ushort? netId, bool ownedByLocalPlayer, bool sendRpc = false)
-		: base(player, pos, destPos, xDir, netId, ownedByLocalPlayer)
-	{
+	public GravityBeetle(
+		Player player, Point pos, Point destPos, int xDir,
+		ushort? netId, bool ownedByLocalPlayer,
+		int commandModeArg,
+		bool sendRpc = false
+	) : base(
+		player, pos, destPos, xDir,
+		netId, ownedByLocalPlayer, commandModeArg
+	) {
 		stateCooldowns.Add(typeof(GBeetleShoot), new MaverickStateCooldown(isGlobal: false, startOnEnter: false, 1f));
 		stateCooldowns.Add(typeof(GBeetleShoot1), new MaverickStateCooldown(isGlobal: false, startOnEnter: false, 0.75f));
 		stateCooldowns.Add(typeof(GBeetleShoot2), new MaverickStateCooldown(isGlobal: false, startOnEnter: false, 0.75f));
@@ -36,6 +42,7 @@ public class GravityBeetle : Maverick
 		{
 			createActorRpc(player.id);
 		}
+		isTough = true;
 	}
 
 	public override void update()
@@ -75,7 +82,7 @@ public class GravityBeetle : Maverick
 
 	public override float getRunSpeed()
 	{
-		return 90f;
+		return 90;
 	}
 
 	public override string getMaverickPrefix()

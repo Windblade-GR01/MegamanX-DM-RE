@@ -29,7 +29,7 @@ public class WarpOut : CharState
 			if (character.player == Global.level.mainPlayer && !warpSoundPlayed)
 			{
 				warpSoundPlayed = true;
-				character.playSound("warpIn");
+				//character.playSound("warpIn");
 			}
 			warpAnim.pos.y -= Global.spf * 1000f;
 			if (character.pos.y <= destY)

@@ -4,9 +4,15 @@ public class Velguarder : Maverick
 {
 	public VelGMeleeWeapon meleeWeapon;
 
-	public Velguarder(Player player, Point pos, Point destPos, int xDir, ushort? netId, bool ownedByLocalPlayer, bool sendRpc = false)
-		: base(player, pos, destPos, xDir, netId, ownedByLocalPlayer)
-	{
+	public Velguarder(
+		Player player, Point pos, Point destPos, int xDir,
+		ushort? netId, bool ownedByLocalPlayer,
+		int commandModeArg,
+		bool sendRpc = false
+	) : base(
+		player, pos, destPos, xDir,
+		netId, ownedByLocalPlayer, commandModeArg
+	) {
 		stateCooldowns.Add(typeof(VelGShootIceState), new MaverickStateCooldown(isGlobal: false, startOnEnter: false, 0.2f));
 
 		meleeWeapon = new VelGMeleeWeapon(player);

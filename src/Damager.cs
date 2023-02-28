@@ -32,7 +32,7 @@ public class Damager
 		{ (int)ProjIds.PlasmaGun2, 1f },
 		{ (int)ProjIds.VoltTornado, 1f },
 		{ (int)ProjIds.TornadoCharged, 1f },
-		//{ (int)ProjIds.KKnuckle2, 1f },
+		{ (int)ProjIds.KKnuckle2, 1f },
 		//{ (int)ProjIds.KKnuckleSpinKick, 0.75f }, // Modified
 		{ (int)ProjIds.KKnuckleAirKick, 1f }, // Modified
 		{ (int)ProjIds.MechPunch, 1f },
@@ -667,10 +667,11 @@ public class Damager
 				!isArmorPiercing(projId) &&
 				hitFromBehind(character, damagingActor, owner, projId)
 			) {
-				damage -= 1f;
-				if (damage < 1f)
-				{
-					damage = 0f;
+				damage -= 1;
+				flinch = reduceFlinch(flinch);
+				if (damage < 1) {
+					damage = 0;
+					flinch = 0;
 					character.playSound("ding");
 				}
 			}
@@ -748,11 +749,8 @@ public class Damager
 			{
 				damage *= 2f;
 			}
-			if (maverick.isHeavy) {
+			if (maverick.isTough) {
 				flinch = reduceFlinch(flinch);
-				if (maverick is BlizzardBuffalo || maverick is GravityBeetle) {
-					flinch = reduceFlinch(flinch);
-				}
 			}
 			if (maverick.state.superArmor) {
 				flinch = 0;
@@ -797,17 +795,33 @@ public class Damager
 				else { flinch = 36; }
 			}
 			else {
+				if (maverick is GravityBeetle gb &&
+					!isArmorPiercing(projId) &&
+					hitFromBehind(maverick, damagingActor, owner, projId)
+				) {
+					flinch = reduceFlinch(flinch);
+					if (damage > 0) {
+						damage -= 1;
+						if (damage < 1f) {
+							maverick.playSound("ding");
+							damage = 0;
+							flinch = 0;
+						}
+					}
+				}
 				if (maverick is ArmoredArmadillo aa &&
 					!aa.hasNoArmor() &&
 					!isArmorPiercingOrElectric(projId) &&
 					(maverick.sprite.name == "armoreda_roll" ||
 					hitFromBehind(maverick, damagingActor, owner, projId)
 				)) {
-					damage = MathF.Floor(damage * 0.5f);
-					if (damage < 1f) {
-						maverick.playSound("ding");
-						damage = 0;
-						flinch = 0;
+					if (damage > 0) {
+						damage = MathF.Floor(damage * 0.5f);
+						if (damage < 1f) {
+							maverick.playSound("ding");
+							damage = 0;
+							flinch = 0;
+						}
 					}
 					flinch = reduceFlinch(flinch);
 				}
@@ -822,7 +836,7 @@ public class Damager
 					flinch = 0;
 					damage = 0f;
 					maverick.playSound("ding");
-					if (owner.isZero && owner.character != null && owner.ownedByLocalPlayer && !owner.character.isHyperZero() && (projId == 92 || projId == 93 || projId == 94 || projId == 95))
+					if (owner.isZero && owner.character != null && owner.ownedByLocalPlayer && !owner.character.isHyperZeroClangImmue() && (projId == 92 || projId == 93 || projId == 94 || projId == 95))
 					{
 						owner.character.changeState(new ZeroClang(-owner.character.xDir));
 					}

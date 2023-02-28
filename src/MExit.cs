@@ -15,6 +15,7 @@ public class MExit : MaverickState
 	{
 		this.destPos = destPos;
 		this.isRecall = isRecall;
+		superArmor = true;
 	}
 
 	public override void update()

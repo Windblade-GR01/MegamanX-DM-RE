@@ -26,10 +26,13 @@ public class WarpIn : CharState
 
 	public bool isSigma => base.player.isSigma;
 
-	public WarpIn(bool addInvulnFrames = true)
+	public bool tagWrap;
+
+	public WarpIn(bool addInvulnFrames = true, bool tagWrap = false)
 		: base("warp_in")
 	{
 		this.addInvulnFrames = addInvulnFrames;
+		this.tagWrap = tagWrap;
 	}
 
 	public override void update()
@@ -59,7 +62,9 @@ public class WarpIn : CharState
 			if (isSigma && base.player.isSigma2() && character.sprite.frameIndex >= 4 && !sigma2Once)
 			{
 				sigma2Once = true;
-				character.playSound("sigma2start", forcePlay: false, sendRpc: true);
+				if (!tagWrap) {
+					character.playSound("sigma2start", forcePlay: false, sendRpc: true);
+				}
 			}
 			if (character.isAnimOver())
 			{
@@ -70,7 +75,9 @@ public class WarpIn : CharState
 		if (character.player == Global.level.mainPlayer && !warpSoundPlayed)
 		{
 			warpSoundPlayed = true;
-			character.playSound("warpIn", forcePlay: false, sendRpc: true);
+			if (!tagWrap) {
+				character.playSound("warpIn", forcePlay: false, sendRpc: true);
+			}
 		}
 		float yInc = Global.spf * 450f * getSigmaRoundsMod(sigmaRounds);
 		warpAnim.incPos(new Point(0f, yInc));
@@ -91,6 +98,9 @@ public class WarpIn : CharState
 				sigmaRounds++;
 				landOnce = false;
 				warpAnim.changePos(new Point(warpAnim.pos.x, destY - getSigmaYOffset(sigmaRounds)));
+			}
+			if (player.isSigma && player.isTagTeam() && tagWrap) {
+				character.changeToIdleOrFall();
 			}
 		}
 	}

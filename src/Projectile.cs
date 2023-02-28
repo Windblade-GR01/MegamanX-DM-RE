@@ -370,7 +370,7 @@ public class Projectile : Actor
 		{
 			return false;
 		}
-		if (attacker.isHyperZero())
+		if (attacker.isHyperZeroClangImmue())
 		{
 			return false;
 		}
