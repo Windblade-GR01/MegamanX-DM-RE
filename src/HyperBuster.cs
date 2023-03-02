@@ -33,10 +33,6 @@ public class HyperBuster : Weapon
 
 	public float getChipFactoredAmmoUsage(Player player)
 	{
-		if (!player.hasChip(3))
-		{
-			return 8f;
-		}
 		return 4f;
 	}
 

@@ -56,7 +56,7 @@ public class BoomerangProj : Projectile
 		destroySelf();
 		if (character.player.weapon is Boomerang)
 		{
-			if (character.player.hasChip(3))
+			if (character.player.armArmorNum == 3)
 			{
 				character.player.weapon.ammo += 0.5f;
 			}

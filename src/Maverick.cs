@@ -857,17 +857,21 @@ public class Maverick : Actor, IDamagable
 
 	public void applyDamage(Player owner, int? weaponIndex, float damage, int? projId)
 	{
-		if (this is FakeZero fz && fz.state is FakeZeroGuardState)
-		{
+		if (damage > 0 && damage <= 100 && this is FakeZero fz && fz.state is FakeZeroGuardState) {
 			ammo += damage;
-			if (ammo > 32f)
-			{
+			if (ammo > 32f) {
 				ammo = 32f;
 			}
 			damage *= 0.75f;
-		}
 
+			damage = MathF.Ceiling(damage - 1);
+			if (damage < 0) { damage = 0; }
+		}
 		if (commandMode == (int)MaverickModeId.TagTeam && player.character != null) {
+			if (damage >= 100 && player.currentMaverick != this) {
+				if (state is not MExit) { changeState(new MExit(pos, true), true); }
+				return;
+			}
 			player.character.applyDamage(owner, weaponIndex, damage, projId);
 			shieldHealth = player.shieldHealth;
 			health = player.health;

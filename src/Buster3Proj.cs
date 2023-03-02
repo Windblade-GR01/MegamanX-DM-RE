@@ -12,8 +12,10 @@ public class Buster3Proj : Projectile
 
 	private float partTime;
 
-	public Buster3Proj(Weapon weapon, Point pos, int xDir, int type, Player player, ushort netProjId, bool rpc = false)
-		: base(weapon, pos, xDir, 350f, 3f, player, "buster3", 26, 0f, netProjId, player.ownedByLocalPlayer)
+	public Buster3Proj(
+		Weapon weapon, Point pos, int xDir, int type, Player player, ushort netProjId, bool rpc = false
+	) : base(
+		weapon, pos, xDir, 350f, 3f, player, "buster3", 26, 0f, netProjId, player.ownedByLocalPlayer)
 	{
 		this.type = type;
 		maxTime = 0.5f;
@@ -46,11 +48,16 @@ public class Buster3Proj : Projectile
 			changeSprite("buster4_x3", resetFrame: true);
 			fadeSprite = "buster4_x2_fade";
 			vel.x = 0f;
-			maxTime = 0.75f;
+			maxTime = 0.9f; // 0.75
 		}
 		if (type == 5)
 		{
 			changeSprite("buster3_x2", resetFrame: true);
+		}
+		if (type == 10) {
+			damager.damage = 4f;
+			changeSprite("buster4_x3", resetFrame: true);
+			fadeSprite = "buster4_x2_fade";
 		}
 		reflectable = true;
 		projId = 2;
@@ -74,11 +81,15 @@ public class Buster3Proj : Projectile
 			{
 				vel.x = 300 * xDir;
 			}
+		}
+		if (type == 3 || type == 10) {
 			partTime += Global.spf;
-			if (partTime > 0.05f)
-			{
+			if (partTime > 0.05f){
 				partTime = 0f;
-				new Anim(pos.addRand(0, 16), "buster4_x3_part", 1, null, destroyOnEnd: true).acc = new Point((0f - vel.x) * 3f, 0f);
+				new Anim(
+					pos.addRand(0, 16), "buster4_x3_part",
+					1, null, destroyOnEnd: true
+				).acc = new Point((0f - vel.x) * 3f, 0f);
 			}
 		}
 	}

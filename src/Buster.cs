@@ -112,7 +112,6 @@ public class Buster : Weapon
 		}
 		else if (chargeLevel == 1f) {
 			var tempProj = new Buster2Proj(this, pos, xDir, player, netProjId);
-
 		}
 		else if (chargeLevel == 2f)
 		{
@@ -137,14 +136,27 @@ public class Buster : Weapon
 				}
 				shootSound = "plasmaShot";
 			}
-			else if (player.hasArmArmor(0) || player.hasArmArmor(1))
-			{
+			else if (player.hasArmArmor(0)) {
+				if (player.character.ownedByLocalPlayer) {
+					new Anim(character.getShootPos(), "buster4_x3_muzzle", character.getShootXDir(), player.getNextActorNetId(), destroyOnEnd: true, sendRpc: true);
+					new Buster3Proj(
+						this, character.getShootPos(),
+						character.getShootXDir(), 10,
+						player, player.getNextActorNetId()
+					);
+				}
+			} else if (player.hasArmArmor(1)) {
 				new Anim(pos.clone(), "buster4_muzzle_flash", xDir, null, destroyOnEnd: true);
-				int xOff = -50 * xDir;
+				int xOff = xDir * -5;
 				player.setNextActorNetId(netProjId);
+
 				createBuster4Line(pos.x + (float)xOff, pos.y, xDir, player, 0f);
-				createBuster4Line(pos.x + (float)xOff + (float)(15 * xDir), pos.y, xDir, player, 1f);
-				createBuster4Line(pos.x + (float)xOff + (float)(30 * xDir), pos.y, xDir, player, 2f);
+				Global.level.delayedActions.Add(new DelayedAction(delegate{
+					createBuster4Line(pos.x + (float)xOff, pos.y, xDir, player, 10f / 60f);
+				}, 2.8f/60f));
+				Global.level.delayedActions.Add(new DelayedAction(delegate{
+					createBuster4Line(pos.x + (float)xOff, pos.y, xDir, player, 5f / 60f, true);
+				}, 5.8f/60f));
 			}
 			else if (player.hasArmArmor(2))
 			{

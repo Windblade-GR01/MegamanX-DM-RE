@@ -18,7 +18,7 @@ public class RayGun : AxlWeapon
 		weaponBarIndex = 28;
 		weaponSlotIndex = 34;
 		killFeedIndex = 33;
-		rateOfFire = 0.12f;
+		rateOfFire = 0.1f;
 		if (altFire == 1)
 		{
 			shootSounds[3] = "";

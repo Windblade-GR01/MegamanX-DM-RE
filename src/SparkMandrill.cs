@@ -26,9 +26,9 @@ public class SparkMandrill : Maverick
 		airPunchWeapon = new SparkMPunchWeapon(player);
 		airPunchWeapon.damager.damage = 2;
 
-		stateCooldowns.Add(typeof(SparkMPunchState), new MaverickStateCooldown(isGlobal: true, startOnEnter: true, 2f));
-		stateCooldowns.Add(typeof(SparkMDashPunchState), new MaverickStateCooldown(isGlobal: false, startOnEnter: false, 0.75f));
-		stateCooldowns.Add(typeof(MShoot), new MaverickStateCooldown(isGlobal: true, startOnEnter: true, 2f));
+		stateCooldowns.Add(typeof(SparkMPunchState), new MaverickStateCooldown(isGlobal: false, startOnEnter: true, 1f));
+		stateCooldowns.Add(typeof(SparkMDashPunchState), new MaverickStateCooldown(isGlobal: true, startOnEnter: false, 1.5f));
+		stateCooldowns.Add(typeof(MShoot), new MaverickStateCooldown(isGlobal: true, startOnEnter: false, 1.5f));
 		spriteToCollider.Add("dash_punch", getDashCollider());
 		awardWeaponId = WeaponIds.ElectricSpark;
 		weakWeaponId = WeaponIds.ShotgunIce;

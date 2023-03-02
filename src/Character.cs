@@ -2598,7 +2598,7 @@ public partial class Character : Actor, IDamagable
 			if (player.isX)
 			{
 				stingChargeTime -= Global.spf;
-				player.weapon.ammo -= Global.spf * 3f * (player.hasChip(3) ? 0.5f : 1f);
+				player.weapon.ammo -= Global.spf * 3f * (player.armArmorNum == 3 ? 0.5f : 1f);
 				if (player.weapon.ammo < 0f)
 				{
 					player.weapon.ammo = 0f;
@@ -2765,7 +2765,7 @@ public partial class Character : Actor, IDamagable
 
 	public bool canEnterRideArmor()
 	{
-		if (charState is Fall fall && rideArmor == null && rideChaser == null && !isVileMK5)
+		if (charState is Fall fall && rideArmor == null && rideChaser == null)
 		{
 			return fall.limboVehicleCheckTime == 0f;
 		}
@@ -4196,6 +4196,9 @@ public partial class Character : Actor, IDamagable
 			float healthPct2 = Helpers.clamp01((vileMaxHoverTime - vileHoverTime) / vileMaxHoverTime);
 			float sy2 = -27f;
 			float sx2 = 20f;
+			if (charState is InRideArmor) {
+				sy2 += 15;
+			}
 			if (xDir == -1)
 			{
 				sx2 = 70f;
@@ -8142,8 +8145,13 @@ public partial class Character : Actor, IDamagable
 			xDir = mk5RideArmorPlatform.xDir;
 			grounded = true;
 		}
-		if ((grounded || charState is LadderClimb || charState is LadderEnd || charState is WallSlide) && vileHoverTime > 0f)
-		{
+		if ((grounded ||
+			charState is LadderClimb ||
+			charState is LadderEnd ||
+			charState is WallSlide ||
+			charState is InRideArmor) &&
+			vileHoverTime > 0f
+		) {
 			vileHoverTime -= Global.spf * 2f;
 			if (vileHoverTime < 0f)
 			{
@@ -8156,7 +8164,7 @@ public partial class Character : Actor, IDamagable
 		);
 		// Ammo reload
 		if (!ownedByLocalPlayer) {
-
+			// Do nothing
 		}
 		else if (isShootingVulcan) {
 			vileAmmoRechargeCooldown = 0.05f;

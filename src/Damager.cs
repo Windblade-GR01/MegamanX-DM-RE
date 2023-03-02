@@ -1254,7 +1254,7 @@ public class Damager
 			return (3, 0.1f);
 		} else if (projId == (int)ProjIds.Raijingeki2) {
 			return (2, 0.1f);
-		} 
+		}
 		return (1, 10);
 	}
 

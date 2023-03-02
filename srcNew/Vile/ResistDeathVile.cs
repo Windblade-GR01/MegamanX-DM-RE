@@ -57,8 +57,8 @@ public class ResistDeathVile : CharState {
 			if (character.ownedByLocalPlayer && !character.isVileMK5 && character.vileStartRideArmor != null) {
 				character.vileStartRideArmor.character = character;
 				character.rideArmor = character.vileStartRideArmor;
+				character.vileStartRideArmor.changeState(new RACalldownMK2(character.pos), true);
 				character.changeState(new InRideArmor(), true);
-				character.vileStartRideArmor.changeState(new RAFall(), true);
 			} else {
 				character.changeState(new Fall(), forceChange: true);
 			}

@@ -274,13 +274,21 @@ public class RideArmor : Actor, IDamagable
 				DrawWrappers.DrawRect(pos.x - 15f, botY - 4f, pos.x - 15f + shieldWidth, botY - 1f, filled: true, shieldColor, 0f, 999999L);
 			}
 		}
-		if (character == null || !character.isVileMK5
-			|| (!visible && (rideArmorState is  RACalldown || rideArmorState is RADropIn))
+		if (character == null || !character.isVileMK5 || isMkvPiloting()
+			|| (!visible && (rideArmorState is RACalldown || rideArmorState is RADropIn))
 		) {
 			return;
 		}
 		Point charPos = character.getCenterPos().addxy(0f, -10f);
+		if (character.rideArmor != null) {
+			charPos = character.pos.addxy(character.xDir * 5, 10f);
+		}
 		Point raPos = getCenterPos().addxy(0f, -10f);
+		if (currentFrame.POIs.Count > 0) {
+			Point poi = currentFrame.POIs[0];
+			poi.x *= xDir;
+			raPos = (pos.add(poi)).addxy(xDir * 5, 10f);
+		}
 		Point dirTo = charPos.directionTo(raPos);
 		float dist = charPos.distanceTo(raPos);
 		float dashLen = 4f;
@@ -343,7 +351,7 @@ public class RideArmor : Actor, IDamagable
 		{
 			destroyMusicSource();
 		}
-		if (!ownedByLocalPlayer || !ownedByMK5)
+		if (!ownedByLocalPlayer || !ownedByMK5 || raNum != 5)
 		{
 			return;
 		}
@@ -660,16 +668,21 @@ public class RideArmor : Actor, IDamagable
 		{
 			changeSprite(rideArmorState.defaultSprite, resetFrame: true);
 		}
-		if (character != null && !character.isVileMK5 && (character.destroyed || !(character.charState is InRideArmor))
-			&& rideArmorState is not RACalldown && rideArmorState is not RADropIn)
-		{
+		if (character != null &&
+			(!character.isVileMK5 || character.ownedByLocalPlayer && character.vileStartRideArmor != this) &&
+			(character.destroyed || character.charState is not InRideArmor) &&
+			rideArmorState is not RACalldown && rideArmorState is not RADropIn
+		) {
 			enterCooldown = 0.5f;
 			character.rideArmor = null;
 			removeCharacter();
 			changeState(new RADeactive(), forceChange: true);
 		}
-		else if (character != null && character.isVileMK5 && (character.destroyed || !character.canLinkMK5()))
-		{
+		else if (character != null &&
+			character.isVileMK5 &&
+			character.vileStartRideArmor == this &&
+			(character.destroyed || !character.canLinkMK5())
+		) {
 			enterCooldown = 0.5f;
 			unlinkMK5();
 		}
@@ -677,7 +690,7 @@ public class RideArmor : Actor, IDamagable
 		{
 			rideArmorState.update();
 		}
-		if (character != null && !character.isVileMK5)
+		if (character != null && (!character.isVileMK5 || isMkvPiloting()))
 		{
 			Point charPos = character.getCharRideArmorPos();
 			character.xDir = xDir;
@@ -763,8 +776,9 @@ public class RideArmor : Actor, IDamagable
 
 	public bool canBeEntered()
 	{
-		if (rideArmorState is RADeactive && !rideArmorState.inTransition() && character == null)
-		{
+		if (rideArmorState is RADeactive && !rideArmorState.inTransition() && character == null ||
+			character != null && character.isVileMK5 && rideArmorState is RADeactive
+		) {
 			return raNum != 5;
 		}
 		return false;
@@ -974,8 +988,10 @@ public class RideArmor : Actor, IDamagable
 		}
 		if (health <= 0f)
 		{
-			if (character != null && !character.isVileMK5 && character.vileStartRideArmor == this)
-			{
+			if (character != null &&
+				(!character.isVileMK5 || isMkvPiloting()) &&
+				character.vileStartRideArmor == this
+			) {
 				character.invulnTime = 1f;
 			}
 
@@ -1221,11 +1237,14 @@ public class RideArmor : Actor, IDamagable
 
 		if (raNum != 2 && raNum != 3 && rideArmorState is RAFall jumpState && jumpState.hovering) {
 			if (raNum == 2) {
-				return runSpeed * 0.25f;
+				runSpeed *= 0.25f;
 			}
-			return runSpeed * 0.5f;
+			runSpeed *= 0.5f;
 		}
 		if (isHiding()) {
+			runSpeed *= 0.75f;
+		}
+		if (isMkvPiloting() || !isNeutral) {
 			runSpeed *= 0.75f;
 		}
 		return runSpeed;
@@ -1262,7 +1281,7 @@ public class RideArmor : Actor, IDamagable
 	}
 
 	public bool isHiding() {
-		if (character == null || !character.player.isVile || character.isVileMK5) {
+		if (character == null || !character.player.isVile || character.isVileMK5 && !isMkvPiloting()) {
 			return false;
 		}
 		return (character.charState as InRideArmor)?.isHiding == true;
@@ -1394,7 +1413,7 @@ public class RideArmor : Actor, IDamagable
 			{
 				player.weapons.RemoveAll((Weapon w) => w is MechMenuWeapon);
 			}
-			if (!character.isVileMK5)
+			if (!character.isVileMK5 || isMkvPiloting())
 			{
 				character.changeState(new Fall(), forceChange: true);
 				character.changePos(pos.addxy(0f, -10f));
@@ -1430,4 +1449,16 @@ public class RideArmor : Actor, IDamagable
 		}
 	}
 	*/
+
+	public bool isMkvPiloting(bool checkOwnership = false) {
+		if (character != null &&
+			character.isVileMK5 &&
+			character.rideArmor == this && 
+			(!checkOwnership || character.vileStartRideArmor == this) &&
+			character.charState is InRideArmor
+		) {
+			return true;
+		}
+		return false;
+	}
 }

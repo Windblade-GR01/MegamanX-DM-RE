@@ -3185,8 +3185,14 @@ public class Player
 		return getArmorNum(armorFlag, (int)armorIndex, isChipCheck: true) == 15;
 	}
 
-	public void setChipNum(int armorIndex, bool remove)
-	{
+	public void setChipNum(int armorIndex, bool remove) {
+		if (armorIndex == 3) {
+			if (remove) {
+				removeHyperCharge();
+			} else {
+				addHyperCharge();
+			}
+		}
 		setArmorNum(armorIndex, remove ? 3 : 15);
 	}
 

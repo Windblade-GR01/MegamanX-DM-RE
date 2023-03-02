@@ -71,7 +71,7 @@ public class Pickup : Actor
 			{
 				if (rideArmor.health >= rideArmor.maxHealth)
 				{
-					if (rideArmor.character != null && (rideArmor.character.player.health >= rideArmor.character.player.maxHealth)
+					if (rideArmor.character != null && (rideArmor.character.player.health >= rideArmor.character.player.maxHealth))
 					{
 						return;
 					}

@@ -1319,7 +1319,7 @@ public class GameMode
 		return new Point(x, y);
 	}
 
-	public int renderHealth(Player player, HUDHealthPosition position, bool isMech)
+	public int renderHealth(Player player, HUDHealthPosition position, bool isMech, bool forceThird = false)
 	{
 		bool renderMech = false;
 		int weaponBarType = (int)EnergyBarType.Second;
@@ -1352,12 +1352,19 @@ public class GameMode
 
 		RideArmor targetRide = null;
 		if (isMech && !isMaverick && player.character != null) {
-			if (player.character?.rideArmor != null) {
+			if (player.character?.rideArmor != null && !forceThird) {
 				targetRide = player.character.rideArmor;
 				weaponBarType = (int)EnergyBarType.None;
 				baseX = getHUDHealthPosition(position, (int)EnergyBarType.Second).x;
+
+				if (player.character.isVileMK5 == true &&
+					player.character.vileStartRideArmor != null &&
+					player.character.vileStartRideArmor != player.character.rideArmor
+				) {
+					renderHealth(player, position, true, true);
+				}
 			}
-			else if (player.character?.isVileMK5 == true && player.character?.vileStartRideArmor != null){
+			else if (player.character?.isVileMK5 == true && player.character?.vileStartRideArmor != null) {
 				targetRide = player.character.vileStartRideArmor;
 				if (targetRide.raNum != 5) {
 					baseX = getHUDHealthPosition(position, (int)EnergyBarType.Third).x;
@@ -2104,15 +2111,28 @@ public class GameMode
 				break;
 			}
 		}
-		for (int i = 0; i < level.mainPlayer.weapons.Count; i++)
-		{
-			Weapon weapon = level.mainPlayer.weapons[i];
+
+		Weapon[] weaponArray = level.mainPlayer.weapons.ToArray();
+
+		if (level.mainPlayer.isSigma && level.mainPlayer.isTagTeam()) {
+			int currentSlot = level.mainPlayer.weaponSlot - 1;
+			if (currentSlot < 0) { currentSlot = weaponArray.Length - 1; }
+			else if (currentSlot >= weaponArray.Length) { currentSlot = 0; }
+
+			for (int i = 0; i < level.mainPlayer.weapons.Count; i++) {
+				if (i + currentSlot < weaponArray.Length) {
+					weaponArray[i] = level.mainPlayer.weapons[i + currentSlot];
+				} else {
+					weaponArray[i] = level.mainPlayer.weapons[i + currentSlot - weaponArray.Length];
+				}
+			}
+		}
+		for (int i = 0; i < weaponArray.Length; i++) {
 			float x = startX + (float)(i * width);
 			uint y = startY;
-			drawWeaponSlot(weapon, x, y);
+			drawWeaponSlot(weaponArray[i], x, y);
 		}
-		if (level.mainPlayer.isSelectingCommand())
-		{
+		if (level.mainPlayer.isSelectingCommand()) {
 			drawMaverickCommandIcons();
 		}
 	}

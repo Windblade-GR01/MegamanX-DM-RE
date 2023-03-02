@@ -23,7 +23,14 @@ public class RARun : RideArmorState
 				(base.character.charState as InRideArmor)?.setHiding(isHiding: false);
 			}
 		}
-		if (rideArmor.isHiding()) {
+		
+		if (!rideArmor.isNeutral && rideArmor.isMkvPiloting()) {
+			if (rideArmor.isHiding()) {
+				rideArmor.sprite.frameSpeed = 0.7f;
+			} else {
+				rideArmor.sprite.frameSpeed = 0.8f;
+			}
+		} else if (rideArmor.isHiding()) {
 			rideArmor.sprite.frameSpeed = 0.8f;
 		} else {
 			rideArmor.sprite.frameSpeed = 1;

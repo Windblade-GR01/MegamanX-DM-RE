@@ -27,7 +27,7 @@ public class RAFall : RideArmorState
 			airCode();
 			var rideArmorState = player.character?.charState as InRideArmor;
 			if (rideArmorState == null || rideArmorState.isHiding == false) {
-				if (rideArmor.raNum == 0 || rideArmor.raNum == 4 ||
+				if (rideArmor.raNum == 0 || rideArmor.raNum == 4 || rideArmor.raNum == 5 ||
 					(rideArmor.raNum == 1 && rideArmor.xPushVel == 0)
 				) {
 					defaultHoverCode();

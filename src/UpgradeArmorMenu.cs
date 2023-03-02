@@ -344,12 +344,7 @@ public class UpgradeArmorMenu : IMainMenu
 	public static void upgradeArmArmor(Player player, int type)
 	{
 		player.armArmorNum = type;
-		if (type == 3)
-		{
-			player.addHyperCharge();
-		}
-		if (type == 0)
-		{
+		if (type == 0) {
 			player.removeHyperCharge();
 		}
 		if (type == 3 && player?.character != null && player.character.chipPucrashed[(int)ArmorP.Arm]) {
