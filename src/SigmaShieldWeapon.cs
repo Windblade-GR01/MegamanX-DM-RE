@@ -4,7 +4,7 @@ public class SigmaShieldWeapon : Weapon
 {
 	public SigmaShieldWeapon()
 	{
-		index = 207;
+		index = 216;
 		killFeedIndex = 162;
 	}
 }

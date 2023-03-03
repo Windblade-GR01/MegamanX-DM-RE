@@ -897,6 +897,10 @@ public class Actor : GameObject
 						collideData = null;
 					}
 				}
+				if (this is Flag && hitActor is WolfSigmaHand)
+				{
+					isPlatform = false;
+				}
 				if (tooLowOnPlatform)
 				{
 					tooLowOnPlatform = false;

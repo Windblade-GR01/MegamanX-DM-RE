@@ -18,6 +18,7 @@ public class BoomerKuwanger : Maverick
 		stateCooldowns.Add(typeof(MShoot), new MaverickStateCooldown(isGlobal: false, startOnEnter: true, 0.75f));
 		deadLiftWeapon = new BoomerKDeadLiftWeapon(player);
 		gravityModifier = 1.25f;
+		weapon = new Weapon(WeaponIds.BoomerKGeneric, 97);
 		awardWeaponId = WeaponIds.Boomerang;
 		weakWeaponId = WeaponIds.Torpedo;
 		weakMaverickWeaponId = WeaponIds.LaunchOctopus;

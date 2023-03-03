@@ -477,11 +477,19 @@ public class Player
 			{
 				return false;
 			}
-			if (character != null)
+			if (character == null)
 			{
-				return character.charState is Die;
+				return true;
 			}
-			return true;
+			if (ownedByLocalPlayer && character.charState is Die)
+			{
+				return true;
+			}
+			if (!ownedByLocalPlayer)
+			{
+				return health <= 0f;
+			}
+			return false;
 		}
 	}
 
@@ -1191,7 +1199,12 @@ public class Player
 		{
 			return 32f * getHealthModifier();
 		}
-		return (float)(16 + heartTanks * getHeartTankModifier()) * getHealthModifier();
+		int bonus = 0;
+		if (isSigma && isPuppeteer())
+		{
+			bonus = 4;
+		}
+		return (float)(16 + bonus + heartTanks * getHeartTankModifier()) * getHealthModifier();
 	}
 
 	public void creditHealing(float healAmount)
@@ -2091,7 +2104,7 @@ public class Player
 			return;
 		}
 		Character obj = character;
-		if ((obj == null || !obj.isCCImmuneHyperMode()) && (character == null || !character.isNightmareZero) && (character == null || character.rideArmor == null || !(character.charState is InRideArmor) || character.rideArmor.raNum != 4) && (!isX || !hasUltimateArmor()) && !Global.level.is1v1())
+		if ((obj == null || !obj.isCCImmuneHyperMode()) && (character == null || !character.isNightmareZero) && (character == null || !character.isBlackZero2()) && (character == null || character.rideArmor == null || !(character.charState is InRideArmor) || character.rideArmor.raNum != 4) && (!isX || !hasUltimateArmor()) && !Global.level.is1v1())
 		{
 			if (isZero || isVile)
 			{
@@ -3017,7 +3030,14 @@ public class Player
 		int mashCount = input.mashCount;
 		if (isAI)
 		{
-			mashCount = ((Helpers.randomRange(0, 3) == 0) ? 1 : 0);
+			if (character.ai.mashType == 1)
+			{
+				mashCount = ((Helpers.randomRange(0, 6) == 0) ? 1 : 0);
+			}
+			else if (character.ai.mashType == 2)
+			{
+				mashCount = ((Helpers.randomRange(0, 3) == 0) ? 1 : 0);
+			}
 		}
 		float mashAmount = (0.3333f + health / maxHealth * 0.6666f) * (float)mashCount * 0.25f;
 		if (Global.frameCount - lastMashAmountSetFrame > 10)
@@ -3279,6 +3299,10 @@ public class Player
 			return false;
 		}
 		if (character.isCStingInvisible())
+		{
+			return false;
+		}
+		if (character.isHyperSigmaBS.getValue())
 		{
 			return false;
 		}

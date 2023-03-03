@@ -19,7 +19,7 @@ public class WolfSigmaBeam : Projectile
 	private int newFrameIndex;
 
 	public WolfSigmaBeam(Weapon weapon, Point pos, int xDir, int yDir, int type, Player player, ushort netProjId, bool rpc = false)
-		: base(weapon, pos, xDir, 800f, 10f, player, (type == 0) ? "ws_proj_beam" : "wsponge_thunder_point", 26, 0.5f, netProjId, player.ownedByLocalPlayer)
+		: base(weapon, pos, xDir, 800f, 8f, player, (type == 0) ? "ws_proj_beam" : "wsponge_thunder_point", 26, 0.5f, netProjId, player.ownedByLocalPlayer)
 	{
 		base.yDir = yDir;
 		this.type = type;

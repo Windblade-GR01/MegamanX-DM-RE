@@ -14,6 +14,8 @@ public class ShotgunIceProjSled : Projectile
 
 	private float nonRideTime;
 
+	public bool ridden;
+
 	public ShotgunIceProjSled(Weapon weapon, Point pos, int xDir, Player player, ushort netProjId)
 		: base(weapon, pos, xDir, 0f, 2f, player, "shotgun_ice_charge", 0, 1f, netProjId, player.ownedByLocalPlayer)
 	{
@@ -135,6 +137,7 @@ public class ShotgunIceProjSled : Projectile
 			}
 		}
 		lastY = pos.y;
+		ridden = character != null;
 	}
 
 	public override void onDestroy()

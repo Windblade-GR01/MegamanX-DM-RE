@@ -39,7 +39,7 @@ public class Pickup : Actor
 		if (other.gameObject is Character)
 		{
 			Character chr = other.gameObject as Character;
-			if (!chr.ownedByLocalPlayer || chr.player.isKaiserNonViralSigma())
+			if (!chr.ownedByLocalPlayer || chr.isHyperSigmaBS.getValue())
 			{
 				return;
 			}

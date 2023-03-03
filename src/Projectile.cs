@@ -65,6 +65,8 @@ public class Projectile : Actor
 
 	private const float leeway = 500f;
 
+	private bool clangedOnce;
+
 	private bool acidFadeOnce;
 
 	public float shieldBounceTimeX;
@@ -413,13 +415,17 @@ public class Projectile : Actor
 			{
 				if (ownedByLocalPlayer && otherProj != null && otherProj.owner.alliance != owner.alliance && ((otherProj.canClangChar() && charsCanClang(owner.character, otherProj.owner.character)) || otherProj.isShield))
 				{
-					owner.character.changeState(new ZeroClang(-owner.character.xDir), forceChange: true);
-					owner.character.playSound("ding", forcePlay: false, sendRpc: true);
-					if (other.hitData.hitPoint.HasValue)
+					if (!clangedOnce)
 					{
-						new Anim(other.hitData.hitPoint.Value, "zsaber_shot_fade", 1, owner.getNextActorNetId(), destroyOnEnd: true, sendRpc: true);
+						clangedOnce = true;
+						owner.character.changeState(new ZeroClang(-owner.character.xDir), forceChange: true);
+						owner.character.playSound("ding", forcePlay: false, sendRpc: true);
+						if (other.hitData.hitPoint.HasValue)
+						{
+							new Anim(other.hitData.hitPoint.Value, "zsaber_shot_fade", 1, owner.getNextActorNetId(), destroyOnEnd: true, sendRpc: true);
+						}
+						destroySelf();
 					}
-					destroySelf();
 					return;
 				}
 				if (other.gameObject is Character chr && charsCanClang(owner.character, chr))

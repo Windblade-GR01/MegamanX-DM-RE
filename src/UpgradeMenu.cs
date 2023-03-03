@@ -292,6 +292,10 @@ public class UpgradeMenu : IMainMenu
 			Point size2 = Helpers.measureTextStd(TCat.Default, buyOrUseStr, outline: true, 24u);
 			if (!num)
 			{
+				if (!canUseSubtank)
+				{
+					buyOrUseStr = "Cannot use Sub Tank Now";
+				}
 				string textStr = buyOrUseStr;
 				float x2 = optionPos.x + 20f;
 				float y2 = optionPos.y;

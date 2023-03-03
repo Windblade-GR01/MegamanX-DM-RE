@@ -7,7 +7,7 @@ public class VileBombProj : Projectile
 	private bool split;
 
 	public VileBombProj(Weapon weapon, Point pos, int xDir, Player player, int type, ushort netProjId, Point? vel = null, bool rpc = false)
-		: base(weapon, pos, xDir, 100f, 3f, player, (type == 0) ? "vile_bomb_air" : "vile_bomb_ground", 0, 0.2f, netProjId, player.ownedByLocalPlayer)
+		: base(weapon, pos, xDir, 100f, 2f, player, (type == 0) ? "vile_bomb_air" : "vile_bomb_ground", 0, 0.2f, netProjId, player.ownedByLocalPlayer)
 	{
 		projId = 169;
 		if (type == 0)

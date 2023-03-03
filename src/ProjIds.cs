@@ -395,11 +395,12 @@ public enum ProjIds
 	Sigma3KaiserBeam = 390,
 	Sigma3KaiserStomp = 391,
 	Sigma3KaiserSuit = 392,
-	Burn = 393,
-	SigmaVirus = 394,
-	RideChaserProj = 395,
-	RideChaserHit = 396,
-	RideChaserCrash = 397,
-	DarkHold = 398,
-	KillZone = 399
+	MaverickContactDamage = 393,
+	Burn = 394,
+	SigmaVirus = 395,
+	RideChaserProj = 396,
+	RideChaserHit = 397,
+	RideChaserCrash = 398,
+	DarkHold = 399,
+	KillZone = 400
 }

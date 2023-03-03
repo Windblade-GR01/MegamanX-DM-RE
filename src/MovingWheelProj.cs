@@ -28,8 +28,6 @@ public class MovingWheelProj : Projectile
 		damager.damage = 2f;
 		damager.flinch = 0;
 		destroyOnHit = true;
-		xScale = 0.75f;
-		yScale = 0.75f;
 		base.angle = 0f;
 		if (rpc)
 		{

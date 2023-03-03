@@ -125,6 +125,10 @@ public class DevConsole
 			Global.level.otherPlayer?.forceKill();
 		}),
 		new Command("aiswitch", aiSwitch),
+		new Command("aimash", delegate(string[] args)
+		{
+			aiMash(args);
+		}),
 		new Command("scrap", scrapCommand),
 		new Command("die", delegate
 		{
@@ -327,6 +331,17 @@ public class DevConsole
 			Global.shouldAiAutoRevive = true;
 			Global.level.otherPlayer.character?.applyDamage(null, null, 2000f, null);
 		}
+	}
+
+	public static void aiMash(string[] args)
+	{
+		int mashType = 0;
+		if (args.Length != 0)
+		{
+			mashType = int.Parse(args[0]);
+		}
+		mashType = Helpers.clamp(mashType, 0, 2);
+		Global.level.otherPlayer.character.ai.mashType = mashType;
 	}
 
 	public static void spawnRideChaser()

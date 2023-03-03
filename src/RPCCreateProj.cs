@@ -689,7 +689,7 @@ public class RPCCreateProj : RPC
 			case 381:
 				proj = new DrDopplerBallProj(DrDoppler.getWeapon(), pos, xDir, 1, player, netProjByte);
 				break;
-			case 395:
+			case 396:
 				proj = new RCProj(RideChaser.getGunWeapon(), pos, xDir, 0f, player, netProjByte);
 				break;
 			case 0:
@@ -739,7 +739,7 @@ public class RPCCreateProj : RPC
 			case 379:
 				proj = new BHornetCursorProj(BlastHornet.getWeapon(), pos, xDir, Point.zero, null, player, netProjByte);
 				break;
-			case 398:
+			case 399:
 				proj = new DarkHoldProj(new DarkHoldWeapon(), pos, xDir, player, netProjByte);
 				break;
 			case 187:

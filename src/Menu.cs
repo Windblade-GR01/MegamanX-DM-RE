@@ -54,6 +54,10 @@ public class Menu
 
 	public static void render()
 	{
+		if (chatMenu != null)
+		{
+			chatMenu.render();
+		}
 		if (mainMenu != null)
 		{
 			Level level = Global.level;
@@ -61,10 +65,6 @@ public class Menu
 			{
 				mainMenu.render();
 			}
-		}
-		if (chatMenu != null)
-		{
-			chatMenu.render();
 		}
 	}
 
