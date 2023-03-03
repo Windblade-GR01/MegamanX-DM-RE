@@ -81,3 +81,53 @@ public class RADash : RideArmorState
 		return new Point(rideArmor.getRunSpeed() * rideArmor.getDashSpeed() * (float)rideArmor.xDir, 0f);
 	}
 }
+
+public class RADashMkvFail : RideArmorState {
+	public float dashTime;
+
+	public RADashMkvFail()
+		: base("ridearmor_dash", "ridearmor_attack_dash", "ridearmor_carry_dash") {
+		enterSound = "dash";
+	}
+
+	public override void onEnter(RideArmorState oldState) {
+		base.onEnter(oldState);
+		rideArmor.playSound("rideArmorDash");
+		new Anim(rideArmor.pos.addxy(rideArmor.xDir * -15, 0f), "dash_sparks", rideArmor.xDir, null, destroyOnEnd: true);
+
+		if (rideArmor.raNum == 3) {
+			rideArmor.changeSprite("ridearmor_land", true);
+			rideArmor.sprite.frameSpeed = 0.5f;
+			rideArmor.sprite.frameIndex = 1;
+		}
+	}
+
+	public override void onExit(RideArmorState newState) {
+		base.onExit(newState);
+	}
+
+	public override void update() {
+		base.update();
+		groundCode();
+		rideArmor.move(new Point(getDashVel() * rideArmor.xDir, 0));
+		dashTime += Global.spf;
+
+		if (rideArmor.raNum == 3 && rideArmor.sprite.frameIndex == 2) {
+			rideArmor.sprite.frameSpeed = 0;
+		}
+		if (dashTime > 0.6 || !player.input.isHeld("dash", base.player)) {
+			rideArmor.changeState(new RAIdle());
+		}
+		if (stateTime > 0.1) {
+			stateTime = 0f;
+			new Anim(rideArmor.pos.addxy(rideArmor.xDir * -15, -4f), "dust", rideArmor.xDir, null, destroyOnEnd: true);
+		}
+	}
+
+	public float getDashVel() {
+		if (rideArmor.raNum == 3) {
+			return 60;
+		}
+		return 15;
+	}
+}

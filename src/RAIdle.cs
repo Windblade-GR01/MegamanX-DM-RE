@@ -40,9 +40,12 @@ public class RAIdle : RideArmorState {
 				(base.character.charState as InRideArmor)?.setHiding(isHiding: false);
 			}
 		}
-		bool num = base.player.input.isHeld("jump", base.player);
-		bool dashHeld = base.player.input.isHeld("dash", base.player) && base.character.flag == null;
-		if (num && rideArmor.raNum == 3 && base.character.flag == null && !rideArmor.isHiding()) {
+		bool jumpHeld = player.input.isHeld("jump", base.player);
+		bool dashHeld = player.input.isHeld("dash", base.player) &&
+			(!rideArmor.isMkvPiloting() || rideArmor.isNeutral) &&
+			character.flag == null;
+
+		if (jumpHeld && rideArmor.raNum == 3 && base.character.flag == null && !rideArmor.isHiding()) {
 			if (rideArmor.consecutiveJumpTimeout > 0f && base.character.flag == null && !rideArmor.isUnderwater()) {
 				rideArmor.consecutiveJumpTimeout = 0f;
 				rideArmor.consecutiveJump++;
@@ -74,7 +77,7 @@ public class RAIdle : RideArmorState {
 				rideArmor.xDir = 1;
 			}
 			if (rideArmor.raNum == 3) {
-				dashHeld = base.player.input.isHeld("dash", base.player) && base.character.flag == null;
+				//dashHeld = base.player.input.isHeld("dash", base.player) && base.character.flag == null;
 				float modifier = (dashHeld ? 0.75f : 1f);
 				rideArmor.playSound("rideArmorJump");
 				rideArmor.vel.y = (0f - rideArmor.getJumpPower()) * modifier;
@@ -83,9 +86,19 @@ public class RAIdle : RideArmorState {
 			}
 			rideArmor.changeState(new RARun());
 		}
+		else if (rideArmor.raNum == 3 && !rideArmor.isAttacking() && rideArmor.isHiding()) {
+			int iDir = (int)player.input.checkXDir(player);
+			if (iDir != 0) {
+				rideArmor.xDir = iDir;
+			}
+		}
 		groundCode();
-		if (base.player.input.isPressed("dash", base.player) && rideArmor.canDash()) {
-			rideArmor.changeState(new RADash());
+		if (player.input.isPressed("dash", player)) {
+			if (rideArmor.canDash()) {
+				rideArmor.changeState(new RADash());
+			} else if (rideArmor.canDoFailedDash()) {
+				rideArmor.changeState(new RADashMkvFail());
+			}
 		}
 		if (Global.level.gameMode.isOver && base.player != null && base.character != null && Global.level.gameMode.playerWon(base.player) && base.player.isVile && base.character.rideArmor != null) {
 			if (base.character.charState is InRideArmor inRideArmor) {

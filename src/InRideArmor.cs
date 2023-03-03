@@ -115,7 +115,10 @@ public class InRideArmor : CharState
 		Weapon[] rideWeapons = character.player.vileRideWeapon;
 
 		bool shotHideWeapon = isHiding;
-		if (character.rideArmor?.raNum == 2) {
+		if (isHiding && character.rideArmor?.grounded == false ||
+			character.rideArmor?.raNum == 2 ||
+			character.rideArmor?.raNum == 3
+		) {
 			shotHideWeapon = player.input.isHeld("down", player);
 		}
 

@@ -24,13 +24,7 @@ public class RARun : RideArmorState
 			}
 		}
 		
-		if (!rideArmor.isNeutral && rideArmor.isMkvPiloting()) {
-			if (rideArmor.isHiding()) {
-				rideArmor.sprite.frameSpeed = 0.7f;
-			} else {
-				rideArmor.sprite.frameSpeed = 0.8f;
-			}
-		} else if (rideArmor.isHiding()) {
+		if (rideArmor.isHiding()) {
 			rideArmor.sprite.frameSpeed = 0.8f;
 		} else {
 			rideArmor.sprite.frameSpeed = 1;
@@ -56,9 +50,12 @@ public class RARun : RideArmorState
 			rideArmor.changeState(new RAIdle());
 		}
 		groundCode();
-		if (base.player.input.isPressed("dash", base.player) && rideArmor.canDash())
-		{
-			rideArmor.changeState(new RADash());
+		if (base.player.input.isPressed("dash", base.player)) {
+			if (rideArmor.canDash()) {
+				rideArmor.changeState(new RADash());
+			} else if (rideArmor.canDoFailedDash()) {
+				rideArmor.changeState(new RADashMkvFail());
+			}
 		}
 	}
 }

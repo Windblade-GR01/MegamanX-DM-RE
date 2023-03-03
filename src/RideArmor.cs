@@ -1244,9 +1244,6 @@ public class RideArmor : Actor, IDamagable
 		if (isHiding()) {
 			runSpeed *= 0.75f;
 		}
-		if (isMkvPiloting() || !isNeutral) {
-			runSpeed *= 0.75f;
-		}
 		return runSpeed;
 	}
 
@@ -1273,9 +1270,20 @@ public class RideArmor : Actor, IDamagable
 
 	public bool canDash()
 	{
-		if (!isAttacking() && character.flag == null && !isHiding())
+		if (isMkvPiloting() && !isNeutral) {
+			return false;
+		}
+		if (!isAttacking() && character.flag == null && !isHiding() && raNum != 3)
 		{
-			return raNum != 3;
+			return true;
+		}
+		return false;
+	}
+
+	public bool canDoFailedDash()
+	{
+		if (!isAttacking() && (raNum != 3 || raNum == 3 && isHiding())) {
+			return true;
 		}
 		return false;
 	}
