@@ -1930,8 +1930,8 @@ public class Player
 			sigmaMaxAmmo = 32;
 			if (isSigma1())
 			{
-				sigmaAmmo = 16;
-				sigmaMaxAmmo = 16;
+				sigmaAmmo = 32;
+				sigmaMaxAmmo = 32;
 			}
 			else if (isSigma2())
 			{

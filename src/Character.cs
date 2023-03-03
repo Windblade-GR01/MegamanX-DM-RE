@@ -395,9 +395,7 @@ public partial class Character : Actor, IDamagable
 
 	public float sigmaAmmoRechargeCooldown = 0.5f;
 
-	public static float sigma1BallAmmoUse = 3.2f;
-
-	public float sigma1SuperSlashAmmoUse = 8;
+	public static float sigma1BallAmmoUse = 7;
 
 	public float sigma1AmmoMaxCooldown = 0.5f;
 
