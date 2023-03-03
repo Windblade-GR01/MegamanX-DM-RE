@@ -30,6 +30,7 @@ public class SparkMandrill : Maverick
 		stateCooldowns.Add(typeof(SparkMDashPunchState), new MaverickStateCooldown(isGlobal: true, startOnEnter: false, 1.5f));
 		stateCooldowns.Add(typeof(MShoot), new MaverickStateCooldown(isGlobal: true, startOnEnter: false, 1.5f));
 		spriteToCollider.Add("dash_punch", getDashCollider());
+		weapon = new Weapon(WeaponIds.SparkMGeneric, 94);
 		awardWeaponId = WeaponIds.ElectricSpark;
 		weakWeaponId = WeaponIds.ShotgunIce;
 		weakMaverickWeaponId = WeaponIds.ChillPenguin;

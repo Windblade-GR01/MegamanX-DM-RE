@@ -26,7 +26,7 @@ public class LaunchOctopus : Maverick
 		stateCooldowns.Add(typeof(LaunchOShoot), new MaverickStateCooldown(isGlobal: false, startOnEnter: true, 0.325f));
 		stateCooldowns.Add(typeof(LaunchOHomingTorpedoState), new MaverickStateCooldown(isGlobal: false, startOnEnter: true, 1.5f));
 		stateCooldowns.Add(typeof(LaunchOWhirlpoolState), new MaverickStateCooldown(isGlobal: false, startOnEnter: false, 2f));
-		
+		weapon = new Weapon(WeaponIds.LaunchOGeneric, 96);
 		awardWeaponId = WeaponIds.Torpedo;
 		weakWeaponId = WeaponIds.RollingShield;
 		weakMaverickWeaponId = WeaponIds.ArmoredArmadillo;

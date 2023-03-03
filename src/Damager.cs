@@ -618,7 +618,7 @@ public class Damager
 					character.addOilTime(owner, 8f);
 					character.playSound("flamemOil");
 					break;
-				case 398:
+				case 399:
 					character.addDarkHoldTime(owner, 4f);
 					break;
 				case 324:
@@ -939,7 +939,7 @@ public class Damager
 		}
 		if (projId != 51)
 		{
-			return projId == 393;
+			return projId == 394;
 		}
 		return false;
 	}

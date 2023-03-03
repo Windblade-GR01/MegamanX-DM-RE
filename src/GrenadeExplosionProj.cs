@@ -14,7 +14,7 @@ public class GrenadeExplosionProj : Projectile
 	public List<int> rands;
 
 	public GrenadeExplosionProj(Weapon weapon, Point pos, int xDir, Player player, int type, IDamagable directHit, int directHitXDir, ushort netProjId)
-		: base(weapon, pos, xDir, 0f, 2f, player, (type == 1) ? "axl_grenade_explosion_hyper" : "axl_grenade_explosion2", 0, 0.25f, netProjId, player.ownedByLocalPlayer)
+		: base(weapon, pos, xDir, 0f, 2f, player, "axl_grenade_explosion2", 0, 0.25f, netProjId, player.ownedByLocalPlayer)
 	{
 		base.xDir = xDir;
 		this.directHit = directHit;
@@ -56,8 +56,8 @@ public class GrenadeExplosionProj : Projectile
 	public override void render(float x, float y)
 	{
 		base.render(x, y);
-		float maxTime = ((type == 0) ? 0.15f : 0.2f);
-		float len = ((type == 0) ? 10 : 15);
+		float maxTime = 0.175f;
+		float len = 7f;
 		if (time < maxTime)
 		{
 			for (int i = 0; i < 8; i++)

@@ -37,6 +37,8 @@ public class StingChameleon : Maverick
 		stateCooldowns.Add(typeof(StingCTongueState), new MaverickStateCooldown(isGlobal: false, startOnEnter: true, 1f));
 		stateCooldowns.Add(typeof(StingCClimbTongueState), new MaverickStateCooldown(isGlobal: false, startOnEnter: true, 1f));
 		stateCooldowns.Add(typeof(StingCHangState), new MaverickStateCooldown(isGlobal: false, startOnEnter: false, 2f));
+		stateCooldowns.Add(typeof(StingCClingShootState), new MaverickStateCooldown(isGlobal: false, startOnEnter: true, 0.5f));
+		weapon = new Weapon(WeaponIds.StingCGeneric, 98);
 		canClimb = true;
 		// TODO: Unused.
 		//invisibleShader = Helpers.cloneShaderSafe("invisible");

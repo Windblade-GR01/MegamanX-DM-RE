@@ -637,11 +637,19 @@ public class Player
 			{
 				return false;
 			}
-			if (character != null)
+			if (character == null)
 			{
-				return character.charState is Die;
+				return true;
 			}
-			return true;
+			if (ownedByLocalPlayer && character.charState is Die)
+			{
+				return true;
+			}
+			if (!ownedByLocalPlayer)
+			{
+				return health <= 0f;
+			}
+			return false;
 		}
 	}
 
@@ -1434,7 +1442,7 @@ public class Player
 		if (isRaidBoss) {
 			return 32 * getHealthModifier();
 		}
-		if (Global.level.isNon1v1Elimination() && Global.level.gameMode.playingTo <= 2) {
+		if (Global.level.isNon1v1Elimination() && Global.level.gameMode.playingTo <= 1) {
 			return 32 * getHealthModifier();
 		} else if (Global.level.is1v1()) {
 			return 32 * getHealthModifier();
@@ -2522,7 +2530,6 @@ public class Player
 			return;
 		}
 		Character obj = character;
-
 		if (!Global.level.isHyperDM() && !isRaidBoss) {
 			if (character?.isCCImmuneHyperMode() == true ||
 				(character?.rideArmor != null &&
@@ -3590,7 +3597,14 @@ public class Player
 		int mashCount = input.mashCount;
 		if (isAI)
 		{
-			mashCount = ((Helpers.randomRange(0, 3) == 0) ? 1 : 0);
+			if (character.ai.mashType == 1)
+			{
+				mashCount = ((Helpers.randomRange(0, 6) == 0) ? 1 : 0);
+			}
+			else if (character.ai.mashType == 2)
+			{
+				mashCount = ((Helpers.randomRange(0, 3) == 0) ? 1 : 0);
+			}
 		}
 		float mashAmount = (0.3333f + health / maxHealth * 0.6666f) * (float)mashCount * 0.25f;
 		if (Global.frameCount - lastMashAmountSetFrame > 10)
@@ -3888,6 +3902,9 @@ public class Player
 			return false;
 		if (character.subTankCooldown > 0)
 			return false;
+		if (character.isHyperSigmaBS.getValue()) {
+			return false;
+		}
 		return true;
 	}
 

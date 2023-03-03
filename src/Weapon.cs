@@ -457,7 +457,7 @@ public class Weapon
 		}
 		if (player.character.ownedByLocalPlayer)
 		{
-			float ammoUsage = ((player.character.isInvisibleBS.getValue() && chargeLevel != 3) ? 4f : ((this is FireWave) ? ((chargeLevel == 3) ? 8f : ((!(player.character.chargeTime < 1f)) ? (Global.spf * 20f) : (Global.spf * 10f))) : ((this is BubbleSplash) ? ((chargeLevel == 3) ? 8f : ((!(player.character.chargeTime < 0.75f)) ? (Global.spf * 30f) : (Global.spf * 15f))) : ((!(this is Buster)) ? getAmmoUsage(chargeLevel) : 0f))));
+			float ammoUsage = ((player.character.isInvisibleBS.getValue() && chargeLevel != 3) ? 4f : ((this is FireWave) ? ((chargeLevel == 3) ? 8f : ((!(player.character.chargeTime < 1f)) ? (Global.spf * 20f) : (Global.spf * 10f))) : ((!(this is Buster)) ? getAmmoUsage(chargeLevel) : 0f)));
 			addAmmo(0f - ammoUsage, player);
 		}
 	}

@@ -479,7 +479,10 @@ internal class Program
 			}
 			else
 			{
-				AI.trainingBehavior = AITrainingBehavior.Idle;
+				if (Global.level.isTraining())
+				{
+					AI.trainingBehavior = AITrainingBehavior.Idle;
+				}
 				Global.level.mainPlayer.aiTakeover = false;
 				Global.level.mainPlayer.isAI = false;
 				if (Global.level.mainPlayer.character != null)

@@ -57,9 +57,18 @@ public class MagnaCentipede : Maverick
 		{
 			magnetMineParent?.comeBack();
 		}
-		if (!(state is MagnaCTeleportState))
+		if (!(state is MagnaCTeleportState) && !reversedGravity)
 		{
 			rechargeAmmo(4f);
+		}
+		if (reversedGravity)
+		{
+			drainAmmo(1f);
+			if (ammo <= 0f)
+			{
+				changeState(new MagnaCCeilingStartState());
+				return;
+			}
 		}
 		if (pos.y < 0f && reversedGravity && !(state is MagnaCCeilingStartState))
 		{

@@ -25,11 +25,8 @@ public class MovingWheelProj : Projectile
 		useGravity = true;
 		base.collider.isTrigger = false;
 		base.collider.wallOnly = true;
-		damager.damage = 2f;
-		damager.flinch = 26;
-		destroyOnHit = false;
-		xScale = 0.75f;
-		yScale = 0.75f;
+		damager.flinch = 0;
+		destroyOnHit = true;
 		base.angle = 0f;
 		if (rpc)
 		{

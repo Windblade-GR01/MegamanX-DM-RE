@@ -802,11 +802,11 @@ public class Level
 					continue;
 				}
 				List<ItemSpawner> rcSpawners = new List<ItemSpawner>();
-				for (int l = 0; l < 12; l++)
+				for (int k = 0; k < 12; k++)
 				{
 					ItemSpawner rcSpawner = new ItemSpawner(pos, typeof(RideChaser), 0, 60f, xDir);
 					rcSpawner.isStacked = true;
-					rcSpawner.stackAssignedPlayerId = l;
+					rcSpawner.stackAssignedPlayerId = k;
 					itemSpawners.Add(rcSpawner);
 					rcSpawners.Add(rcSpawner);
 				}
@@ -815,6 +815,7 @@ public class Level
 			}
 			if (objectName.StartsWith("Map Sprite"))
 			{
+				bool enabledInLargeCam = instance.properties.enabledInLargeCam ?? ((object)true);
 				int destructableFlag = instance.properties?.destructableFlag ?? ((object)0);
 				int repeatX = instance.properties.repeatX ?? ((object)1);
 				int repeatY = instance.properties.repeatY ?? ((object)1);
@@ -832,6 +833,10 @@ public class Level
 				string destroyInstanceName = instance.properties.destroyInstanceName ?? "";
 				float spriteWidth = Global.sprites[spriteName].frames[0].rect.w();
 				float spriteHeight = Global.sprites[spriteName].frames[0].rect.h();
+				if (!enabledInLargeCam && server.fixedCamera)
+				{
+					continue;
+				}
 				if (rawParallaxIndex.HasValue)
 				{
 					if (!Options.main.enableMapSprites)
@@ -843,11 +848,11 @@ public class Level
 					{
 						continue;
 					}
-					for (int k = 0; k < repeatY; k++)
+					for (int l = 0; l < repeatY; l++)
 					{
 						for (int j2 = 0; j2 < repeatX; j2++)
 						{
-							Point mapSpritePos = new Point(pos.x + (float)(j2 * xDir) * ((float)repeatXPadding + spriteWidth), pos.y + (float)(k * yDir) * ((float)repeatYPadding + spriteHeight));
+							Point mapSpritePos = new Point(pos.x + (float)(j2 * xDir) * ((float)repeatXPadding + spriteWidth), pos.y + (float)(l * yDir) * ((float)repeatYPadding + spriteHeight));
 							ParallaxSprite parallaxSprite = new ParallaxSprite(spriteName, mapSpritePos, xDir, yDir);
 							parallaxSprites[parallaxIndex].Add(parallaxSprite);
 						}
@@ -1678,12 +1683,22 @@ public class Level
 				}
 				updateCamPos(deltaX, deltaY);
 			}
+			else
+			{
+				shakeX = 0f;
+				shakeY = 0f;
+			}
 			if (camPlayer.character.isZooming())
 			{
 				Player p = camPlayer.character.player;
 				p.axlScopeCursorWorldPos.x = Helpers.clamp(p.axlScopeCursorWorldPos.x, camCenterX - (float)Global.halfViewScreenW, camCenterX + (float)Global.halfViewScreenW);
 				p.axlScopeCursorWorldPos.y = Helpers.clamp(p.axlScopeCursorWorldPos.y, camCenterY - (float)Global.halfViewScreenH, camCenterY + (float)Global.halfViewScreenH);
 			}
+		}
+		else
+		{
+			shakeX = 0f;
+			shakeY = 0f;
 		}
 		foreach (Effect item in effects.ToList())
 		{
@@ -2354,7 +2369,12 @@ public class Level
 			shakeX = Helpers.clampMin(shakeX - Global.spf, 0f);
 			shakeY = Helpers.clampMin(shakeY - Global.spf, 0f);
 		}
-		Global.view.Center = new Vector2f(camCenterX + offsetX, camCenterY + offsetY);
+		float yOff = 0f;
+		if (Global.level.isRace() && server.fixedCamera && Global.level.height < 448)
+		{
+			yOff = (448 - Global.level.height) / 2;
+		}
+		Global.view.Center = new Vector2f(camCenterX + offsetX, camCenterY + offsetY + yOff);
 		Global.window.SetView(Global.view);
 		camSetFirstTime = true;
 	}
@@ -3360,12 +3380,12 @@ public class Level
 	{
 		float maxDist = aMaxDist ?? 223.5f;
 		List<Actor> targets = new List<Actor>();
-		Shape shape = Rect.createFromWH(pos.x - (float)Global.halfScreenW, pos.y - (float)Global.halfScreenH, 298f, 224f).getShape();
+		Shape shape = Rect.createFromWH(pos.x - (float)Global.halfScreenW, pos.y - 168f, 298f, 224f).getShape();
 		foreach (CollideData hit in Global.level.checkCollisionsShape(shape, null))
 		{
 			IDamagable damagable = hit.gameObject as IDamagable;
 			Actor actor2 = damagable?.actor();
-			if (actor2 != null && !(actor2.pos.distanceTo(pos) > maxDist) && (!checkWalls || noWallsInBetween(pos, actor2.pos)) && actor2 != callingActor && (!(hit.gameObject is Character character) || (!(character.charState is Die) && (includeAllies || character.player.alliance != alliance) && (character.player.alliance == alliance || !character.player.isDisguisedAxl || !gameMode.isTeamMode || (isRequesterAI && character.disguiseCoverBlown)) && !character.isInvisibleBS.getValue())) && (includeAllies || damagable.canBeDamaged(alliance, null, null)))
+			if (actor2 != null && !(actor2.pos.distanceTo(pos) > maxDist) && (!checkWalls || noWallsInBetween(pos, actor2.getCenterPos())) && actor2 != callingActor && (!(hit.gameObject is Character character) || (!character.player.isDead && (includeAllies || character.player.alliance != alliance) && (character.player.alliance == alliance || !character.player.isDisguisedAxl || !gameMode.isTeamMode || (isRequesterAI && character.disguiseCoverBlown)) && !character.isInvisibleBS.getValue())) && (includeAllies || damagable.canBeDamaged(alliance, null, null)))
 			{
 				targets.Add(actor2);
 			}
@@ -3378,7 +3398,9 @@ public class Level
 		List<Type> filters = new List<Type>
 		{
 			typeof(Character),
-			typeof(Maverick)
+			typeof(Maverick),
+			typeof(RaySplasher),
+			typeof(Mechaniloid)
 		};
 		List<Actor> targets = getTargets(pos, alliance, checkWalls, aMaxDist, isRequesterAI, includeAllies, callingActor);
 		for (int i = 0; i < targets.Count; i++)

@@ -947,6 +947,21 @@ public class Actor : GameObject
 							}
 						}
 					}
+					else
+					{
+						collideData = null;
+					}
+				}
+				/*
+				if (this is Flag && hitActor is WolfSigmaHand)
+				{
+					isPlatform = false;
+				}
+				*/
+				if (tooLowOnPlatform)
+				{
+					tooLowOnPlatform = false;
+					collideData = Global.level.checkCollisionActor(this, 0f, yDist);
 				}
 				if (collideData != null && vel.y * yMod >= 0f)
 				{

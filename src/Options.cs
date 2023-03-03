@@ -212,12 +212,8 @@ public class Options
 
 	public void validate()
 	{
-		if (playerName != null) {
-			if (playerName.Length > 8) {
-				playerName = playerName.Substring(0, 8);
-			}
-			playerName = Helpers.censor(playerName);
-			playerName = Regex.Replace(playerName, "[^\\u0000-\\u007F]+", "?");
+		if (playerName != null && playerName.Length > 12) {
+			playerName = playerName.Substring(0, 12);
 		}
 		hyperChargeSlot = Helpers.clamp(hyperChargeSlot, 0, 2);
 		sigmaWeaponSlot = Helpers.clamp(sigmaWeaponSlot, 0, 2);

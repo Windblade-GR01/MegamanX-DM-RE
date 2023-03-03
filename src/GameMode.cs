@@ -2926,9 +2926,9 @@ public class GameMode
 		uint fontSize = 32u;
 		int col1x = padding + 5;
 		int playerNameX = padding + 15;
-		float col3x = 74.5f;
-		float col4x = 96.85f;
-		float col5x = 119.200005f;
+		float col3x = 77.479996f;
+		float col4x = 99.83f;
+		float col5x = 122.18f;
 		int teamLabelY = padding + 35;
 		int labelY = teamLabelY + 10 + 5;
 		int line2Y = labelY + 10;

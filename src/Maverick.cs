@@ -766,6 +766,25 @@ public class Maverick : Actor, IDamagable
 		return sprite.name.Contains("attack");
 	}
 
+	public override Dictionary<int, Func<Projectile>> getGlobalProjs()
+	{
+		Dictionary<int, Func<Projectile>> retProjs = new Dictionary<int, Func<Projectile>>();
+		if (base.globalCollider != null && Global.level.is1v1() && player.maverick1v1.HasValue && (sprite.name.Contains("_jump") || sprite.name.Contains("_fall")))
+		{
+			retProjs[393] = delegate
+			{
+				Point point = base.globalCollider.shape.getRect().center();
+				float value = 3f;
+				int value2 = 0;
+				return new GenericMeleeProj(weapon, point, ProjIds.MaverickContactDamage, player, value, value2, 0.5f)
+				{
+					globalCollider = base.globalCollider.clone()
+				};
+			};
+		}
+		return retProjs;
+	}
+
 	public void maxOutAllCooldowns(float maxAllowedCooldown)
 	{
 		foreach (MaverickStateCooldown stateCooldown in stateCooldowns.Values)

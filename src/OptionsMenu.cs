@@ -1180,7 +1180,7 @@ public class OptionsMenu : IMainMenu
 			{
 				blinkTime = 0f;
 			}
-			playerName = Helpers.getTypedString(playerName, 8);
+			playerName = Helpers.getTypedString(playerName, 9);
 			if (Global.input.isPressed(Keyboard.Key.Enter) && !string.IsNullOrWhiteSpace(playerName.Trim()))
 			{
 				isChangingName = false;

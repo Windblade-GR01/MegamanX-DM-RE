@@ -20,6 +20,7 @@ public class StormEagle : Maverick
 		stateCooldowns.Add(typeof(StormEGustState), new MaverickStateCooldown(isGlobal: false, startOnEnter: true, 0.75f));
 		stateCooldowns.Add(typeof(StormEDiveState), new MaverickStateCooldown(isGlobal: false, startOnEnter: false, 1f));
 		canFly = true;
+		weapon = new Weapon(WeaponIds.StormEGeneric, 99);
 		awardWeaponId = WeaponIds.Tornado;
 		weakWeaponId = WeaponIds.Sting;
 		weakMaverickWeaponId = WeaponIds.StingChameleon;

@@ -367,6 +367,12 @@ public partial class Character : Actor, IDamagable
 
 	public float angularAimCooldown = 0;
 
+	private float mcFrameTime;
+
+	private float mcMaxFrameTime = 0.03f;
+
+	private int mcFrameIndex;
+
 	public ushort netAxlArmSpriteIndex;
 
 	private float stealthScrapTime;
@@ -408,6 +414,10 @@ public partial class Character : Actor, IDamagable
 	public float sigma3ShieldCooldown;
 
 	public float maxSigma3ShieldCooldown = 1.125f;
+
+	public float sigmaHeadBeamRechargePeriod = 0.05f;
+
+	public float sigmaHeadBeamTimeBeforeRecharge = 0.33f;
 
 	public float viralSigmaTackleCooldown;
 
@@ -1182,7 +1192,7 @@ public partial class Character : Actor, IDamagable
 			if (oilTime > 0f)
 			{
 				playSound("flamemOilBurn", forcePlay: false, sendRpc: true);
-				damager.applyDamage(this, weakness: false, weapon, this, 393, 2f, 26);
+				damager.applyDamage(this, weakness: false, weapon, this, 394, 2f, 26);
 				burnTime += oilTime;
 				oilTime = 0f;
 			}
@@ -1602,6 +1612,19 @@ public partial class Character : Actor, IDamagable
 			if (dashedInAir == 1 && player.isX)
 			{
 				return player.hasChip(0);
+			}
+			return false;
+		}
+		return true;
+	}
+
+	public bool canAirJump()
+	{
+		if (dashedInAir != 0)
+		{
+			if (dashedInAir == 1 && player.isZero)
+			{
+				return isBlackZero2();
 			}
 			return false;
 		}
@@ -2384,7 +2407,7 @@ public partial class Character : Actor, IDamagable
 			if (burnHurtCooldown > 1f)
 			{
 				burnHurtCooldown = 0f;
-				burnDamager?.applyDamage(this, weakness: false, burnWeapon, this, 393, 1f);
+				burnDamager?.applyDamage(this, weakness: false, burnWeapon, this, 394, 1f);
 			}
 			if (isUnderwater() || charState.invincible || isCCImmune())
 			{
@@ -2925,7 +2948,7 @@ public partial class Character : Actor, IDamagable
 
 	public bool isCCImmuneHyperMode()
 	{
-		if (isHyperSigmaBS.getValue()) {
+		if (isHyperSigmaBS.getValue()) { //!isInvisibleBS.getValue() || !player.isAxl
 			return true;
 		}
 		return false;
@@ -2943,6 +2966,15 @@ public partial class Character : Actor, IDamagable
 			return true;
 		}
 		return false;
+	}
+
+	public bool isToughGuyHyperMode()
+	{
+		if (!isBlackZero())
+		{
+			return isWhiteAxl();
+		}
+		return true;
 	}
 
 	public bool isImmuneToKnockback()
@@ -3074,7 +3106,7 @@ public partial class Character : Actor, IDamagable
 		{
 			return false;
 		}
-		if (Global.level.isRace())
+		if (Global.level.isRace() && (!player.isAxl || damagerAlliance != player.alliance))
 		{
 			return false;
 		}
@@ -4583,7 +4615,7 @@ public partial class Character : Actor, IDamagable
 		{
 			damage /= 2;
 		}
-		if (Global.level.isRace() && damage != 2000f && damage != 1000f)
+		if (Global.level.isRace() && damage != 2000f && damage != 1000f && attacker != player)
 		{
 			damage = 0f;
 		}
@@ -4602,26 +4634,11 @@ public partial class Character : Actor, IDamagable
 		}
 		if (!num)
 		{
-			/*
-			if (player.isSigma && player.isPuppeteer())
-			{
-				damageSavings += damage * 0.25f;
-			}
-			*/
 			if (charState is SwordBlock)
 			{
 				if (player.isSigma)
 				{
 					damageSavings += damage * 0.5f;
-					/*
-					if (player.isPuppeteer())
-					{
-						damageSavings += damage * 0.25f;
-					}
-					else
-					{
-						damageSavings += damage * 0.5f;
-					}*/
 				}
 				else
 				{
@@ -4701,7 +4718,7 @@ public partial class Character : Actor, IDamagable
 		}
 		if (damage > 0f && attacker != null)
 		{
-			if (projId != 393 && projId != 51)
+			if (projId != 394 && projId != 51)
 			{
 				player.delaySubtank();
 			}
@@ -4885,15 +4902,16 @@ public partial class Character : Actor, IDamagable
 		{
 			factor = 1.5f;
 		}
-		if (player.isX && player.hasArmArmor((int)ArmorId.Xtreme))
-		{
+		if (player.isX && player.hasArmArmor((int)ArmorId.Xtreme)) {
 			factor = 1.25f;
 		}
 		if (player.isVile && isLastStand) {
 			factor = 2f;
 		}
-		if (isBlackZero2())
-		{
+		if (player.isX && isHyperX) {
+			factor = 2f;
+		}
+		if (isBlackZero2()) {
 			factor = 1.5f;
 		}
 		chargeTime += Global.spf * factor;
@@ -4945,7 +4963,7 @@ public partial class Character : Actor, IDamagable
 
 	public void setHurt(int dir, int flinchFrames, float miniFlinchTime, bool spiked)
 	{
-		if (player.isSigma || isHyperXBS.getValue() || isBlackZero())
+		if (player.isSigma || isToughGuyHyperMode())
 		{
 			if (miniFlinchTime > 0f)
 			{
@@ -5013,6 +5031,10 @@ public partial class Character : Actor, IDamagable
 
 	public bool canBeHealed(int healerAlliance)
 	{
+		if (isHyperSigmaBS.getValue())
+		{
+			return false;
+		}
 		if (player.alliance == healerAlliance && player.health > 0f)
 		{
 			return player.health < player.maxHealth;
@@ -6145,7 +6167,7 @@ public partial class Character : Actor, IDamagable
 				{
 					Global.level.gameMode.setHUDErrorMessage(player, "Transformation requires 1 scrap");
 				}
-				else if (isCCImmuneHyperMode() && !Global.level.isHyperDM())
+				else if ((isWhiteAxl() || isStealthMode()) && !Global.level.isHyperDM())
 				{
 					Global.level.gameMode.setHUDErrorMessage(player, "Cannot transform as Hyper Axl");
 				}
@@ -6969,6 +6991,23 @@ public partial class Character : Actor, IDamagable
 				frameIndex = (int)revIndex;
 			}
 		}
+		if (player.axlWeapon is AxlBullet ab && ab.type == 1)
+		{
+			if (shootTime > 0f)
+			{
+				mcFrameTime += Global.spf;
+				if (mcFrameTime > mcMaxFrameTime)
+				{
+					mcFrameTime = 0f;
+					mcFrameIndex++;
+					if (mcFrameIndex > 3)
+					{
+						mcFrameIndex = 0;
+					}
+				}
+			}
+			frameIndex = mcFrameIndex;
+		}
 		Sprite axlArmSprite2 = getAxlArmSprite();
 		int num4 = frameIndex;
 		float x3 = gunArmOrigin.x;
@@ -7667,7 +7706,7 @@ public partial class Character : Actor, IDamagable
 				if (sigmaAmmoRechargeTime == 0f)
 				{
 					player.sigmaAmmo = Helpers.clampMax(player.sigmaAmmo + 1f, player.sigmaMaxAmmo);
-					sigmaAmmoRechargeTime = 0.125f;
+					sigmaAmmoRechargeTime = sigmaHeadBeamRechargePeriod;
 				}
 			}
 		}
@@ -10246,7 +10285,7 @@ public partial class Character : Actor, IDamagable
 					changeState(new ZSaberProjSwingState(grounded, shootProj: false), forceChange: true);
 				}
 			}
-			if (player.input.isWeaponLeftOrRightHeld(player) && player.scrap >= 5 && !isBlackZero2() && !(charState is HyperZeroStart) && invulnTime == 0f && rideChaser == null && rideArmor == null && !(charState is WarpIn))
+			if (player.input.isWeaponLeftOrRightHeld(player) && player.scrap >= 10 && !isBlackZero2() && !(charState is HyperZeroStart) && invulnTime == 0f && rideChaser == null && rideArmor == null && !(charState is WarpIn))
 			{
 				hyperProgress += Global.spf;
 			}
@@ -10254,7 +10293,7 @@ public partial class Character : Actor, IDamagable
 			{
 				hyperProgress = 0f;
 			}
-			if (hyperProgress >= 1f && player.scrap >= 5 && !isBlackZero2())
+			if (hyperProgress >= 1f && player.scrap >= 10 && !isBlackZero2())
 			{
 				hyperProgress = 0f;
 				changeState(new HyperZeroStart(0), forceChange: true);

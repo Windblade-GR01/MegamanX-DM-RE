@@ -7,7 +7,7 @@ public class RCProj : Projectile
 	{
 		reflectable = true;
 		maxTime = 0.5f;
-		projId = 395;
+		projId = 396;
 		if (sendRpc)
 		{
 			rpcCreate(pos, player, netProjId, xDir);

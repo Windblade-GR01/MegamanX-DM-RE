@@ -20,6 +20,7 @@ public class Velguarder : Maverick
 		awardWeaponId = WeaponIds.Buster;
 		weakWeaponId = WeaponIds.ShotgunIce;
 		weakMaverickWeaponId = WeaponIds.ChillPenguin;
+		weapon = new Weapon(WeaponIds.VelGGeneric, 101);
 		netActorCreateId = NetActorCreateId.Velguarder;
 		netOwner = player;
 		if (sendRpc)

@@ -30,6 +30,7 @@ public class ChillPenguin : Maverick
 		stateCooldowns.Add(typeof(ChillPBlizzardState), new MaverickStateCooldown(isGlobal: false, startOnEnter: false, 3f));
 		stateCooldowns.Add(typeof(MShoot), new MaverickStateCooldown(isGlobal: false, startOnEnter: true, 0.75f));
 		spriteToCollider.Add("slide", getDashCollider());
+		weapon = new Weapon(WeaponIds.ChillPGeneric, 93);
 		awardWeaponId = WeaponIds.ShotgunIce;
 		weakWeaponId = WeaponIds.FireWave;
 		weakMaverickWeaponId = WeaponIds.FlameMammoth;

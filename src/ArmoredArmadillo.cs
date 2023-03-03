@@ -24,6 +24,7 @@ public class ArmoredArmadillo : Maverick
 		rollWeapon = new ArmoredARollWeapon(player);
 		stateCooldowns.Add(typeof(MShoot), new MaverickStateCooldown(isGlobal: false, startOnEnter: true, 0.6f));
 		spriteToCollider.Add("roll", getRollCollider());
+		weapon = new Weapon(WeaponIds.ArmoredAGeneric, 95);
 		awardWeaponId = WeaponIds.RollingShield;
 		weakWeaponId = WeaponIds.ElectricSpark;
 		weakMaverickWeaponId = WeaponIds.SparkMandrill;
