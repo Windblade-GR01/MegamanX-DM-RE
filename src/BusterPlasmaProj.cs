@@ -10,9 +10,9 @@ public class BusterPlasmaProj : Projectile
 	public BusterPlasmaProj(Weapon weapon, Point pos, int xDir, Player player, ushort netProjId, bool rpc = false)
 		: base(weapon, pos, xDir, 400f, 4f, player, "buster_plasma", 26, 0.25f, netProjId, player.ownedByLocalPlayer)
 	{
-		maxTime = 0.5f;
+		maxTime = 0.6f;
 		projId = 6;
-		destroyOnHit = false;
+		destroyOnHit = true;
 		if (rpc)
 		{
 			rpcCreate(pos, player, netProjId, xDir);
