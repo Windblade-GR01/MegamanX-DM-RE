@@ -933,6 +933,7 @@ public class Actor : GameObject
 				);
 				CollideData collideData = collideData = Global.level.checkCollisionActor(this, 0f, yDist);
 				bool isPlatform = false;
+				bool tooLowOnPlatform = false;
 				foreach (CollideData collision in collideDataArray) {
 					Actor hitActor = collision?.gameObject as Actor;
 					if (hitActor != null && hitActor.isPlatform) {
@@ -958,8 +959,7 @@ public class Actor : GameObject
 					isPlatform = false;
 				}
 				*/
-				if (tooLowOnPlatform)
-				{
+				if (tooLowOnPlatform) {
 					tooLowOnPlatform = false;
 					collideData = Global.level.checkCollisionActor(this, 0f, yDist);
 				}
