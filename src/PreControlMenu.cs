@@ -48,9 +48,9 @@ public class PreControlMenu : IMainMenu
 		else if (Global.input.isPressedMenu("menuright"))
 		{
 			cursorToCharNum[selArrowPosY]++;
-			if (cursorToCharNum[selArrowPosY] > 5)
+			if (cursorToCharNum[selArrowPosY] > 6)
 			{
-				cursorToCharNum[selArrowPosY] = 5;
+				cursorToCharNum[selArrowPosY] = 6;
 			}
 		}
 		Helpers.menuUpDown(ref selArrowPosY, 0, 1);
@@ -79,10 +79,13 @@ public class PreControlMenu : IMainMenu
 		if (rawCharNum == 4)
 		{
 			charNum = 3;
+			aimMode = 1;
+		}
+		if (rawCharNum == 5) {
+			charNum = 3;
 			aimMode = 2;
 		}
-		if (rawCharNum == 5)
-		{
+		if (rawCharNum == 6) {
 			charNum = 4;
 		}
 	}
@@ -137,8 +140,9 @@ public class PreControlMenu : IMainMenu
 			1 => "(ZERO)", 
 			2 => "(VILE)", 
 			3 => "(AXL, DIRECTIONAL)", 
-			4 => "(AXL, CURSOR)", 
-			5 => "(SIGMA)", 
+			4 => "(AXL, ANGULAR)", 
+			5 => "(AXL, CURSOR)", 
+			6 => "(SIGMA)", 
 			_ => "(ERROR)", 
 		};
 	}

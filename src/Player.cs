@@ -4301,20 +4301,18 @@ public class Player
 				{
 					weapons = (from w in Weapon.getAllXWeapons()
 						select w.clone()).ToList();
-					if (hasArmArmor(3))
-					{
+					/*
+					if (hasArmArmor(3)) {
 						weapons.Add(new HyperBuster());
 					}
-					if (hasBodyArmor(2))
-					{
+					*/
+					if (hasBodyArmor(2)) {
 						weapons.Add(new GigaCrush());
 					}
-					if (hasBodyArmor((int)ArmorId.Xtreme))
-					{
+					if (hasBodyArmor((int)ArmorId.Xtreme)) {
 						weapons.Add(new MegaCrush());
 					}
-					if (hasUltimateArmor())
-					{
+					if (hasUltimateArmor()) {
 						weapons.Add(new NovaStrike(this));
 					}
 				}
@@ -4356,7 +4354,7 @@ public class Player
 						weapons.Add(new GravityWell());
 						weapons.Add(new FrostShield());
 						weapons.Add(new TunnelFang());
-						weapons.Add(new HyperBuster());
+						//weapons.Add(new HyperBuster());
 					}
 					foreach (Player enemyPlayer in Global.level.players)
 					{

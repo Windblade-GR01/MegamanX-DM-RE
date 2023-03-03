@@ -67,6 +67,10 @@ public class Stunned : CharState
 			}
 			character.stopMovingWeak();
 			character.useGravity = false;
+
+			if (!character.grounded) {
+				character.changeSpriteFromName("hurt", true);
+			}
 		}
 	}
 

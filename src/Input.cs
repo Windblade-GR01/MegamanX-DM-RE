@@ -785,7 +785,7 @@ public class Input
 		{
 			return true;
 		}
-		if (Options.main.aimKeyFunction == 0)
+		if (Options.main.aimKeyFunction == 0 || Options.main.axlAimMode == 1)
 		{
 			return isHeld("axlaimbackwards", player);
 		}
@@ -832,7 +832,7 @@ public class Input
 		}
 		else if (isPressed("axlaimbackwards", player))
 		{
-			if (Options.main.aimKeyFunction == 0)
+			if (Options.main.aimKeyFunction == 0 || Options.main.axlAimMode == 1)
 			{
 				player.character.aimBackwardsToggle = !player.character.aimBackwardsToggle;
 			}

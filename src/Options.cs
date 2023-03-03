@@ -122,6 +122,8 @@ public class Options
 
 	public bool showRollCooldown;
 	
+	public int angularSensitivity = 10;
+	
 	public AxlLoadout axlLoadout = new AxlLoadout();
 
 	public int sigmaWeaponSlot;

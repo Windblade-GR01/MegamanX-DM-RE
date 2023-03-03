@@ -26,8 +26,10 @@ public class HyperBuster : Weapon
 		base.update();
 	}
 
-	public override float getAmmoUsage(int chargeLevel)
-	{
+	public override float getAmmoUsage(int chargeLevel) {
+		if (chargeLevel >= 3) {
+			return 0f;
+		}
 		return 8f;
 	}
 
@@ -52,8 +54,10 @@ public class HyperBuster : Weapon
 
 	public override bool canShoot(int chargeLevel, Player player)
 	{
-		if (ammo >= getChipFactoredAmmoUsage(player) && player.weapons[player.hyperChargeSlot].ammo > 0f && shootTime == 0f)
-		{
+		if (chargeLevel >= 3 && player.weapons[player.hyperChargeSlot].ammo > 0f && shootTime == 0f) {
+			return true;
+		}
+		if (ammo >= getChipFactoredAmmoUsage(player) && player.weapons[player.hyperChargeSlot].ammo > 0f && shootTime == 0f) {
 			return player.character?.flag == null;
 		}
 		return false;
@@ -70,6 +74,6 @@ public class HyperBuster : Weapon
 
 	public override void getProjectile(Point pos, int xDir, Player player, float chargeLevel, ushort netProjId)
 	{
-		player.character.changeState(new X3ChargeShot(this), forceChange: true);
+		player.character.changeState(new X3ChargeShot(chargeLevel >= 3 ? null : this), forceChange: true);
 	}
 }

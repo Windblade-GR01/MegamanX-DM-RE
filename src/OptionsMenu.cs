@@ -739,12 +739,16 @@ public class OptionsMenu : IMainMenu
 			{
 				new MenuOption(30, startY, delegate
 				{
-					if (Global.input.isPressedMenu("menuleft"))
-					{
+					if (Global.input.isPressedMenu("menuleft")) {
+						Options.main.axlAimMode--;
+					}
+					else if (Global.input.isPressedMenu("menuright")) {
+						Options.main.axlAimMode++;
+					}
+					if (Options.main.axlAimMode > 2) {
 						Options.main.axlAimMode = 0;
 					}
-					else if (Global.input.isPressedMenu("menuright"))
-					{
+					else if (Options.main.axlAimMode < 0) {
 						Options.main.axlAimMode = 2;
 					}
 				}, delegate(Point pos, int index)
@@ -752,7 +756,7 @@ public class OptionsMenu : IMainMenu
 					string text = "Directional";
 					if (Options.main.axlAimMode == 1)
 					{
-						text = "Directional";
+						text = "Angular";
 					}
 					else if (Options.main.axlAimMode == 2)
 					{
@@ -891,7 +895,22 @@ public class OptionsMenu : IMainMenu
 					float y5 = pos.y;
 					bool selected5 = optionsMenu.selectedArrowPosY == index;
 					Helpers.drawTextStd(TCat.Option, textStr5, x5, y5, Alignment.Left, outline: true, 20u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected5, isWorldPos: false, 26);
-				}, "If enabled, shows a cooldown circle above Axl's head\nafter Dodge Roll is used, indicating time until next available roll.")
+				},
+				"If enabled, shows a cooldown circle above Axl's head\nafter Dodge Roll is used, indicating time until next available roll."
+				),
+				// ----------------------------------------
+				new MenuOption(
+					30, startY,
+					delegate {
+						Helpers.menuLeftRightInc(ref Options.main.angularSensitivity, 4, 20);
+					},
+					delegate(Point pos, int index) {
+						string textStr5 = "ANGULAR SENSITIVITY: " + Options.main.angularSensitivity;
+						bool selected5 = optionsMenu.selectedArrowPosY == index;
+						Helpers.drawTextStd(TCat.Option, textStr5, pos.x, pos.y, Alignment.Left, outline: true, 20u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected5, isWorldPos: false, 26);
+					},
+					"Ajust the frame delay of angular change if the button is held.\nLower is faster."
+				)
 			};
 		}
 		else if (charNum == 4)

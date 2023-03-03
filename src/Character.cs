@@ -359,6 +359,14 @@ public partial class Character : Actor, IDamagable
 
 	private float axlCursorAngle;
 
+	public float aimIncrement;
+
+	public bool aimingBackwardsLastFrame;
+	
+	public bool wasUsing2Handed;
+
+	public float angularAimCooldown = 0;
+
 	public ushort netAxlArmSpriteIndex;
 
 	private float stealthScrapTime;
@@ -4102,7 +4110,11 @@ public partial class Character : Actor, IDamagable
 				{
 					if (player.input.isAimingBackwards(player))
 					{
-						Global.sprites["hud_axl_aim"].draw(0, pos.x, pos.y + currentLabelY, xDir, 1, null, 1f, 1f, 1f, 1000000L);
+						Global.sprites["hud_axl_aim"].draw(
+							0, pos.x, pos.y + currentLabelY,
+							xDir * (player.axlWeapon.isTwoHanded(false) ? 1 : -1), 1,
+							null, 1f, 1f, 1f, 1000000L
+						);
 						deductLabelY(15f);
 					}
 					else if (player.input.isPositionLocked(player))
@@ -6244,10 +6256,112 @@ public partial class Character : Actor, IDamagable
 		{
 			updateAxlCursorPos();
 		}
-		else
-		{
+		else if (Options.main.axlAimMode == 1) {
+			updateAxlAngularAim();
+		} else {
 			updateAxlDirectionalAim();
 		}
+	}
+
+	public void updateAxlAngularAim() {
+		Point aimDir = new Point(0f, 0f);
+		bool aimUp = player.input.isHeld("aimangleup", player);
+		bool aimDown = player.input.isHeld("aimangledown", player);
+		bool pressUp = player.input.isPressed("aimangleup", player);
+		bool pressDown = player.input.isPressed("aimangledown", player);
+		if (aimUp && aimDown) {
+			aimUp = false;
+			aimDown = false;
+		}
+		if (pressUp && pressDown) {
+			pressUp = false;
+			pressDown = false;
+		}
+		if (angularAimCooldown > 0) {
+			angularAimCooldown -= 1;
+			if (!pressUp && !pressDown) {
+				aimUp = false;
+				aimDown = false;
+			}
+		}
+		if ((aimUp || aimDown) && canUpdateAimAngle()) {
+			angularAimCooldown = Options.main.angularSensitivity;
+		}
+		if (player.input.isPressed("aimanglereset", player)) {
+			aimIncrement = 0;
+		}
+		else if (canUpdateAimAngle()) {
+			if (aimUp) {
+				aimIncrement -= 1;
+				if (aimIncrement <= -4) {
+					aimIncrement = -4;
+				}
+			} else if (aimDown) {
+				aimIncrement += 1;
+				if (aimIncrement > 4) {
+					aimIncrement = 4;
+				}
+			}
+		}
+		if (aimDir.magnitude < 10f) {
+			float aimAngle = aimIncrement * 22.5f;
+			if (aimAngle > 89.5) {
+				aimAngle = 89.5f;
+			} else if (aimAngle < -89.5) {
+				aimAngle = -89.5f;
+			} else {
+				Point dir = new Point(Helpers.cosd(aimAngle), Helpers.sind(aimAngle));
+				aimDir = new Point(dir.x * (float)xDir * 100f, dir.y * 100f);
+			}
+		}
+		if (charState is WallSlide) {
+			if (xDir == -1 && aimDir.x < 0f) {
+				aimDir.x *= -1f;
+			}
+			if (xDir == 1 && aimDir.x > 0f) {
+				aimDir.x *= -1f;
+			}
+			wasUsing2Handed = false;
+			aimingBackwardsLastFrame = false;
+		} else if (player.input.isAimingBackwards(player)) {
+			AxlWeapon axlWeapon = player.axlWeapon;
+			if (axlWeapon == null || !axlWeapon.isTwoHanded(includeDoubleBullet: false)) {
+				if (wasUsing2Handed) {
+					xDir *= -1;
+				}
+				if (Math.Sign(aimDir.x) == Math.Sign(xDir)) {
+					aimDir.x *= -1f;
+				}
+				wasUsing2Handed = false;
+			} else {
+				if (!aimingBackwardsLastFrame || !wasUsing2Handed) {
+					xDir *= -1;
+				}
+				int inputDir = (int)player.input.checkXDir(player);
+				if (inputDir != 0) {
+					xDir = -inputDir;
+				}
+				if (Math.Sign(aimDir.x) != Math.Sign(xDir)) {
+					aimDir.x *= -1;
+				}
+				wasUsing2Handed = true;
+			}
+			aimingBackwardsLastFrame = true;
+		} else {
+			if (aimingBackwardsLastFrame && wasUsing2Handed) {
+				xDir *= -1;
+				if (Math.Sign(aimDir.x) != Math.Sign(xDir)) {
+					aimDir.x *= -1;
+				}
+			}
+			aimingBackwardsLastFrame = false;
+			wasUsing2Handed = false;
+		}
+		float yOff = -24f;
+		if (charState is Crouch) {
+			yOff = -16f;
+		}
+		player.axlCursorPos = pos.addxy(0f, yOff).addxy(aimDir.x, aimDir.y).addxy(-Global.level.camX, -Global.level.camY);
 	}
 
 	public void updateAxlDirectionalAim()
@@ -6295,28 +6409,41 @@ public partial class Character : Actor, IDamagable
 			}
 			aimingBackwards = player.input.isAimingBackwards(player);
 			int aimBackwardsMod = 1;
-			if (aimingBackwards && !(charState is LadderClimb))
-			{
+			if (aimingBackwards && !(charState is LadderClimb)) {
 				AxlWeapon axlWeapon = player.axlWeapon;
-				if (axlWeapon == null || !axlWeapon.isTwoHanded(includeDoubleBullet: false))
-				{
-					if (Math.Sign(aimDir.x) == Math.Sign(xDir))
-					{
+				if (axlWeapon == null || !axlWeapon.isTwoHanded(includeDoubleBullet: false)) {
+					if (wasUsing2Handed) {
+						xDir *= -1;
+					}
+					if (Math.Sign(aimDir.x) == Math.Sign(xDir)) {
 						aimDir.x *= -1f;
 					}
-					aimBackwardsMod = -1;
+					wasUsing2Handed = false;
+				} else {
+					if (!aimingBackwardsLastFrame || !wasUsing2Handed) {
+						xDir *= -1;
+					}
+					int inputDir = (int)player.input.checkXDir(player);
+					if (inputDir != 0) {
+						xDir = -inputDir;
+					}
+					if (Math.Sign(aimDir.x) != Math.Sign(xDir)) {
+						aimDir.x *= -1;
+					}
+					wasUsing2Handed = true;
 				}
-				else
-				{
-					xDir = lastXDir;
-					if (Math.Sign(aimDir.x) != Math.Sign(xDir))
-					{
-						aimDir.x *= -1f;
+				aimingBackwardsLastFrame = true;
+			} else {
+				if (aimingBackwardsLastFrame && wasUsing2Handed) {
+					xDir *= -1;
+					if (Math.Sign(aimDir.x) != Math.Sign(xDir)) {
+						aimDir.x *= -1;
 					}
 				}
+				aimingBackwardsLastFrame = false;
+				wasUsing2Handed = false;
 			}
-			if (aimDir.magnitude < 10f)
-			{
+			if (aimDir.magnitude < 10f) {
 				aimDir = new Point(xDir * 100 * aimBackwardsMod, 0f);
 			}
 			if (charState is WallSlide)
@@ -6374,7 +6501,7 @@ public partial class Character : Actor, IDamagable
 		return false;
 	}
 
-	public Character getLockOnTarget()
+	public Character getLockOnTarget(bool isAutoAim = false)
 	{
 		Character newTarget = null;
 		foreach (Player enemy in Global.level.players)
@@ -6386,7 +6513,11 @@ public partial class Character : Actor, IDamagable
 				Point dirToCursor = getAxlBulletPos().directionTo(player.axlGenericCursorWorldPos);
 				float num = dirToEnemy.angleWith(dirToCursor);
 				float leeway = 22.5f;
-				if (num < leeway + distPercent * (90f - leeway))
+				float maxAngle = leeway + distPercent * (90f - leeway);
+				if (isAutoAim) {
+					maxAngle = leeway + distPercent * (45f - leeway);
+				}
+				if (num <= maxAngle)
 				{
 					return enemy.character;
 				}
@@ -6411,8 +6542,8 @@ public partial class Character : Actor, IDamagable
 		{
 			return;
 		}
-		axlCursorTarget = axlCursorTargetDirectional;
-		axlCursorTargetDirectional = null;
+		axlCursorTarget =  getLockOnTarget(Options.main.lockOnSound && Options.main.axlAimMode == 0);;
+		//axlCursorTargetDirectional = null;
 
 		if (axlCursorTarget != null && prevTarget == null && player.isMainPlayer && targetSoundCooldown == 0f)
 		{
@@ -6989,7 +7120,9 @@ public partial class Character : Actor, IDamagable
 		{
 			adjustedAngle += 180f;
 		}
-		return adjustedAngle;
+		decimal finalAngle = Math.Round((decimal)adjustedAngle / 22.5m) * 22.5m;
+
+		return (float)finalAngle;
 	}
 
 	public Point getTwoHandedOffset()
@@ -8742,28 +8875,21 @@ public partial class Character : Actor, IDamagable
 		} else {
 			return;
 		}
-		if (ownedByLocalPlayer)
-		{
+		if (ownedByLocalPlayer) {
 			RPC.playerToggle.sendRpc(player.id, stockOrUnstock ? RPCToggleType.StockSaber : RPCToggleType.UnstockSaber);
 		}
 	}
 
-	public void stockSaberStack(bool addCharge) {
-		if (addCharge) {
+	public void stockSaberNonStack(bool addCharge) {
+		if (addCharge && stockedXSaber < 1) {
 			stockedXSaber++;
-			if (stockedXSaber > 2) {
-				stockedXSaber = 2;
-				return;
-			}
-		} else {
+		} else if (addCharge && stockedXSaber > 0) {
 			stockedXSaber--;
-			if (stockedXSaber < 0) {
-				stockedXSaber = 0;
-				return;
-			}
+		} else {
+			return;
 		}
 		if (ownedByLocalPlayer) {
-			RPC.playerToggle.sendRpc(player.id, stockedXSaber >= 1 ? RPCToggleType.StockSaber : RPCToggleType.UnstockSaber);
+			RPC.playerToggle.sendRpc(player.id, addCharge ? RPCToggleType.StockSaber : RPCToggleType.UnstockSaber);
 		}
 	}
 
@@ -9019,6 +9145,15 @@ public partial class Character : Actor, IDamagable
 		{
 			xSaberCooldown = xSaberCooldownMax;
 			changeState(new X6SaberState(grounded, player.hasUltimateArmor()), forceChange: true);
+			return;
+		}
+		if (stockedXSaber >= 1 && xSaberCooldown == 0f &&
+			player.input.isPressed("special1", player) &&
+			canShoot() && canChangeWeapons() &&
+			charState is not XSaberState && !isInvisible()
+		) {
+			stockSaber(stockOrUnstock: false);
+			changeState(new XSaberState(grounded), forceChange: true);
 			return;
 		}
 		if (isHyperX)
@@ -9384,6 +9519,8 @@ public partial class Character : Actor, IDamagable
 	public void shoot(bool doCharge)
 	{
 		int chargeLevel = getChargeLevel();
+		int baseChargeLevel = chargeLevel;
+
 		if ((!doCharge && chargeLevel == 3) || (isHyperX && unpoShotCount <= 0) || !player.weapon.canShoot(chargeLevel, player) || player.weapon is AssassinBullet || player.weapon is UndisguiseWeapon)
 		{
 			return;
@@ -9398,7 +9535,7 @@ public partial class Character : Actor, IDamagable
 				doCharge = true;
 				chargeLevel = 3;
 				hb.shootTime = hb.getRateOfFire(player);
-				hb.addAmmo(0f - hb.getAmmoUsage(3), player);
+				hb.addAmmo(0f - hb.getAmmoUsage(baseChargeLevel), player);
 				player.changeWeaponSlot(player.hyperChargeSlot);
 				if (hyperChargeWeapon is BubbleSplash bs)
 				{
@@ -9414,6 +9551,7 @@ public partial class Character : Actor, IDamagable
 		{
 			hbWep.shootTime = hbWep.getRateOfFire(player);
 		}
+		/*
 		if (stockedXSaber >= 1 && chargeLevel < 3) {
 			if (xSaberCooldown == 0f) {
 				stockSaber(stockOrUnstock: false);
@@ -9421,6 +9559,7 @@ public partial class Character : Actor, IDamagable
 			}
 			return;
 		}
+		*/
 		if (isHyperX && !player.weapon.canShoot(chargeLevel, player)) {
 			return;
 		}
@@ -9472,8 +9611,8 @@ public partial class Character : Actor, IDamagable
 		}
 		shootRpc(getShootPos(), player.weapon.index, xDir, cl, player.getNextActorNetId(), sendRpc: true);
 
-		if (chargeLevel >= 3 && player.hasAllX3Armor()) {
-			stockSaberStack(true);
+		if (baseChargeLevel >= 3 && player.hasAllX3Armor()) {
+			stockSaberNonStack(true);
 			xSaberCooldown = 0.2f;
 		}
 		if (chargeLevel >= 3 && (player.hasArmArmor(2) || player.hasArmArmor((int)ArmorId.Xtreme))
@@ -9550,8 +9689,8 @@ public partial class Character : Actor, IDamagable
 					weapon.addAmmo(-8f, player);
 					oldWeaponAmmo = weapon.ammo;
 				}
+				chargeLevel = 3;
 			}
-			chargeLevel = 3;
 		}
 		weapon.shoot(pos, xDir, player, chargeLevel, netProjId);
 		if (ownedByLocalPlayer && nonBusterHyperCharge)
