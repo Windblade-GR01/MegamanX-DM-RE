@@ -12,7 +12,7 @@ public class MK2NapalmFlame : Projectile
 		}
 		useGravity = true;
 		base.collider.wallOnly = true;
-		destroyOnHit = false;
+		destroyOnHit = true;
 		shouldShieldBlock = false;
 		gravityModifier = 0.25f;
 	}

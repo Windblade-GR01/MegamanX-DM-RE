@@ -12,6 +12,10 @@ public class FStagUppercutState : MaverickState
 
 	private float topDelay;
 
+	private int upHitCount;
+
+	private int downHitCount;
+
 	public FStagUppercutState(Character victim)
 		: base("updash", "")
 	{
@@ -48,6 +52,13 @@ public class FStagUppercutState : MaverickState
 				{
 					crashAndDamage(isCeiling: true);
 					reverse();
+					return;
+				}
+				upHitCount++;
+				if (upHitCount > 5)
+				{
+					crashAndDamage(isCeiling: true);
+					reverse();
 				}
 				else
 				{
@@ -70,17 +81,25 @@ public class FStagUppercutState : MaverickState
 			return;
 		}
 		CollideData hit = checkCollisionNormal(moveAmount.x * Global.spf, moveAmount.y * Global.spf);
-		if (hit != null)
+		if (hit == null)
 		{
-			if (hit.isGroundHit())
-			{
-				crashAndDamage(isCeiling: false);
-				maverick.changeToIdleOrFall();
-			}
-			else
-			{
-				maverick.xDir *= -1;
-			}
+			return;
+		}
+		if (hit.isGroundHit())
+		{
+			crashAndDamage(isCeiling: false);
+			maverick.changeToIdleOrFall();
+			return;
+		}
+		downHitCount++;
+		if (downHitCount > 5)
+		{
+			crashAndDamage(isCeiling: false);
+			maverick.changeToIdleOrFall();
+		}
+		else
+		{
+			maverick.xDir *= -1;
 		}
 	}
 

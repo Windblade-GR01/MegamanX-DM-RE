@@ -117,12 +117,13 @@ public class SigmaShieldProj : Projectile
 	{
 		if (ownedByLocalPlayer)
 		{
-			if (player.input.isHeld("up", player) && !player.input.isXDirHeld(xDir, player))
+			bool upHeld = player.input.isHeld("up", player) || player.isAI;
+			if (upHeld && !player.input.isXDirHeld(xDir, player))
 			{
 				additiveVelDir = new Point(xDir, -3f).normalize();
 				ang = ((xDir != 1) ? 180 : 0);
 			}
-			else if (player.input.isHeld("up", player))
+			else if (upHeld)
 			{
 				additiveVelDir = new Point(xDir, -1f).normalize();
 				ang = ((xDir == 1) ? 45 : 135);

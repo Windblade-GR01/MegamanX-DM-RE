@@ -19,9 +19,9 @@ namespace MMXOnline;
 
 public class Global
 {
-	public static int quickStartCharNum = 0;
+	public static int quickStartCharNum = 3;
 
-	public static int quickStartBotCharNum = 0;
+	public static int quickStartBotCharNum = 2;
 
 	public static bool _quickStart = false;
 
@@ -33,7 +33,7 @@ public class Global
 
 	public static string quickStartTrainingGameMode = "deathmatch";
 
-	public static bool spawnTrainingHealth = false;
+	public static bool spawnTrainingHealth = true;
 
 	public static bool underwaterTraining = false;
 
@@ -73,13 +73,13 @@ public class Global
 
 	public static string quickStartOnlineGameMode = "deathmatch";
 
-	public static NetcodeModel quickStartNetcodeModel = NetcodeModel.FavorDefender;
+	public static NetcodeModel quickStartNetcodeModel = NetcodeModel.FavorAttacker;
 
 	public static int quickStartNetcodePing = 500;
 
-	public static int quickStartOnlineHostCharNum = 1;
+	public static int quickStartOnlineHostCharNum = 4;
 
-	public static int quickStartOnlineClientCharNum = 2;
+	public static int quickStartOnlineClientCharNum = 1;
 
 	public static int quickStartOnlineHostSound = 0;
 
@@ -157,7 +157,7 @@ public class Global
 
 	public static bool overrideDrawHealth = false;
 
-	public static decimal version = 19.9m;
+	public static decimal version = 19.10m;
 
 	public static bool hideMouse = false;
 
@@ -283,7 +283,7 @@ public class Global
 
 	public static string checksum = "";
 
-	public static string prodChecksum = "FBF9BBB4EBE350EF880E06C474CBAE17";
+	public static string prodChecksum = "E4507AF94A081C191A0C0A6E3FB6BE08";
 
 	public static string assetPath = "./";
 
@@ -315,7 +315,7 @@ public class Global
 
 	public static bool paused = false;
 
-	public const int maxPlayerNameLength = 8;
+	public const int maxPlayerNameLength = 9;
 
 	public static Point startPos;
 
@@ -674,10 +674,7 @@ public class Global
 		{
 			return;
 		}
-		if (input.isPressed(Keyboard.Key.F1))
-		{
-			DevConsole.toggleFTD();
-		}
+		input.isPressed(Keyboard.Key.F1);
 		if (input.isPressed(Keyboard.Key.F2))
 		{
 			showHitboxes = !showHitboxes;

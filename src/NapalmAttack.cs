@@ -57,7 +57,7 @@ public class NapalmAttack : CharState
 		{
 			if (base.player.vileBallWeapon.type == 0)
 			{
-				if (shootCount < 2 && character.sprite.frameIndex == 2)
+				if (shootCount < 3 && character.sprite.frameIndex == 2)
 				{
 					if (!character.tryUseVileAmmo(base.player.vileBallWeapon.vileAmmoUsage))
 					{

@@ -66,7 +66,17 @@ public class AirBombAttack : CharState
 				bombNum++;
 				new VileBombProj(base.player.vileBallWeapon, character.pos, (int)inputDir.x, base.player, 0, character.player.getNextActorNetId(), null, rpc: true);
 			}
-			if (stateTime > 0.45f)
+			if (stateTime > 0.45f && bombNum == 2)
+			{
+				if (!character.tryUseVileAmmo(base.player.vileBallWeapon.getAmmoUsage(0)))
+				{
+					character.changeState(new Fall(), forceChange: true);
+					return;
+				}
+				bombNum++;
+				new VileBombProj(base.player.vileBallWeapon, character.pos, (int)inputDir.x, base.player, 0, character.player.getNextActorNetId(), null, rpc: true);
+			}
+			if (stateTime > 0.68f)
 			{
 				character.changeToIdleOrFall();
 			}

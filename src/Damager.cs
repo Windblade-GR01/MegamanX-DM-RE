@@ -95,10 +95,17 @@ public class Damager
 		}
 		float newDamage = (overrideDamage.HasValue ? overrideDamage.Value : damage);
 		int newFlinch = (overrideFlinch.HasValue ? overrideFlinch.Value : flinch);
-		if (victim is Character chr && chr.isCCImmune())
+		if (victim is Character chr)
 		{
-			newFlinch = 0;
-			weakness = false;
+			if (chr.isCCImmune())
+			{
+				newFlinch = 0;
+				weakness = false;
+			}
+			if (chr.player.isAxl && newFlinch > 0)
+			{
+				newFlinch = ((newFlinch < 4) ? 4 : ((newFlinch < 12) ? 12 : ((newFlinch >= 26) ? 36 : 26)));
+			}
 		}
 		return applyDamage(owner, newDamage, hitCooldown, newFlinch, victim as Actor, weakness, weapon.index, weapon.killFeedIndex, actor, projId, sendRpc);
 	}
@@ -473,7 +480,7 @@ public class Damager
 					character.addOilTime(owner, 8f);
 					character.playSound("flamemOil");
 					break;
-				case 398:
+				case 399:
 					character.addDarkHoldTime(owner, 4f);
 					break;
 				case 324:
@@ -500,7 +507,7 @@ public class Damager
 			{
 				flinchCooldown = projectileFlinchCooldowns[projId];
 			}
-			if (owner.character != null && owner.character.isBlackZero() && projId != 393)
+			if (owner.character != null && owner.character.isBlackZero() && projId != 394)
 			{
 				if (flinch >= 13)
 				{
@@ -583,7 +590,7 @@ public class Damager
 		}
 		else if (rideArmor != null)
 		{
-			if (flinch > 0 && rideArmor.ownedByLocalPlayer && owner != null && rideArmor.raNum != 4)
+			if (flinch > 0 && rideArmor.ownedByLocalPlayer && owner != null)
 			{
 				float pushDirection = -victim.xDir;
 				if (owner?.character != null)
@@ -598,7 +605,7 @@ public class Damager
 					}
 				}
 				rideArmor.xPushVel = pushDirection * 240f * ((float)flinch / 26f);
-				if (rideArmor.raNum == 1)
+				if (rideArmor.raNum == 1 || rideArmor.raNum == 4)
 				{
 					rideArmor.xPushVel *= 0.5f;
 				}
@@ -785,7 +792,7 @@ public class Damager
 		}
 		if (projId != 51)
 		{
-			return projId == 393;
+			return projId == 394;
 		}
 		return true;
 	}
@@ -903,9 +910,9 @@ public class Damager
 
 	public static bool unassistable(int? projId)
 	{
-		if (projId != 393 && projId != 18 && projId != 223 && projId != 224 && projId != 229 && projId != 230 && projId != 231 && projId != 23 && projId != 181 && projId != 180 && projId != 73 && projId != 74 && projId != 66 && projId != 34 && projId != 150 && projId != 55 && projId != 57 && projId != 208 && projId != 178 && projId != 232 && projId != 233 && projId != 203 && projId != 204)
+		if (projId != 394 && projId != 18 && projId != 223 && projId != 224 && projId != 229 && projId != 230 && projId != 231 && projId != 23 && projId != 181 && projId != 180 && projId != 73 && projId != 74 && projId != 66 && projId != 34 && projId != 150 && projId != 55 && projId != 57 && projId != 208 && projId != 178 && projId != 232 && projId != 233 && projId != 203 && projId != 204 && projId != 218)
 		{
-			return projId == 218;
+			return projId == 177;
 		}
 		return true;
 	}

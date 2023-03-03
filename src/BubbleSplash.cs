@@ -13,7 +13,7 @@ public class BubbleSplash : Weapon
 	public BubbleSplash()
 	{
 		shootSounds = new List<string> { "bubbleSplash", "bubbleSplash", "bubbleSplash", "bubbleSplashCharged" };
-		rateOfFire = 0.075f;
+		rateOfFire = 0.1f;
 		isStream = true;
 		index = 10;
 		weaponBarBaseIndex = 10;
@@ -32,7 +32,7 @@ public class BubbleSplash : Weapon
 		{
 			return base.getAmmoUsage(chargeLevel);
 		}
-		return Global.spf * 10f;
+		return 0.5f;
 	}
 
 	public override bool canShoot(int chargeLevel, Player player)

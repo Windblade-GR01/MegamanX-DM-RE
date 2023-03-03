@@ -112,9 +112,18 @@ public class WolfSigmaHand : Actor, IDamagable
 		}
 		if (owner.character != null)
 		{
-			if (pos.distanceTo(owner.character.getCenterPos()) > 298f)
+			if (pos.distanceTo(owner.character.getCenterPos()) > 223.5f)
 			{
-				offScreenTime += Global.spf;
+				float mod = 1f;
+				if (beamTime > 0f)
+				{
+					mod = 5f;
+				}
+				if (lungeTime > 0f)
+				{
+					mod = 4f;
+				}
+				offScreenTime += Global.spf * mod;
 				if (offScreenTime > maxOffscreenTime)
 				{
 					offScreenTime = maxOffscreenTime;
@@ -155,10 +164,10 @@ public class WolfSigmaHand : Actor, IDamagable
 				return;
 			}
 			lungeReturnTime += Global.spf;
-			float returnSpeed = 200f;
-			Point moveAmount4 = pos.directionTo(lungeStartPos).normalize().times(Global.spf * returnSpeed);
+			float returnSpeed2 = 200f;
+			Point moveAmount4 = pos.directionTo(lungeStartPos).normalize().times(Global.spf * returnSpeed2);
 			move(moveAmount4, useDeltaTime: false);
-			if (pos.distanceTo(lungeStartPos) < Global.spf * returnSpeed * 2f)
+			if (pos.distanceTo(lungeStartPos) < Global.spf * returnSpeed2 * 2f)
 			{
 				changePos(lungeStartPos);
 				movedOnce = true;
@@ -249,10 +258,10 @@ public class WolfSigmaHand : Actor, IDamagable
 		}
 		else if (movedOnce)
 		{
-			float returnSpeed2 = 400f;
-			Point moveAmount2 = pos.directionTo(origPos).normalize().times(Global.spf * returnSpeed2);
+			float returnSpeed = 400f;
+			Point moveAmount2 = pos.directionTo(origPos).normalize().times(Global.spf * returnSpeed);
 			move(moveAmount2, useDeltaTime: false);
-			if (pos.distanceTo(origPos) < Global.spf * returnSpeed2 * 2f)
+			if (pos.distanceTo(origPos) < Global.spf * returnSpeed * 2f)
 			{
 				changePos(origPos);
 				movedOnce = false;

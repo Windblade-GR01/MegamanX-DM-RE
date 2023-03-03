@@ -204,9 +204,9 @@ public class Options
 
 	public void validate()
 	{
-		if (playerName != null && playerName.Length > 8)
+		if (playerName != null && playerName.Length > 9)
 		{
-			playerName = playerName.Substring(0, 8);
+			playerName = playerName.Substring(0, 9);
 		}
 		playerName = Helpers.censor(playerName);
 		playerName = Regex.Replace(playerName, "[^\\u0000-\\u007F]+", "?");

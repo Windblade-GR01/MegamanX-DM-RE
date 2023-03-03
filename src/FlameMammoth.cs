@@ -14,6 +14,7 @@ public class FlameMammoth : Maverick
 		awardWeaponId = WeaponIds.FireWave;
 		weakWeaponId = WeaponIds.Tornado;
 		weakMaverickWeaponId = WeaponIds.StormEagle;
+		weapon = new Weapon(WeaponIds.FlameMGeneric, 100);
 		netActorCreateId = NetActorCreateId.FlameMammoth;
 		netOwner = player;
 		if (sendRpc)

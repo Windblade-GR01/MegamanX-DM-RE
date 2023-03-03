@@ -4,6 +4,8 @@ public class MagnetMineProjCharged : Projectile
 {
 	public float size;
 
+	private float startY;
+
 	public MagnetMineProjCharged(Weapon weapon, Point pos, int xDir, Player player, ushort netProjId, bool rpc = false)
 		: base(weapon, pos, xDir, 50f, 1f, player, "magnetmine_charged", 26, 0.2f, netProjId, player.ownedByLocalPlayer)
 	{
@@ -11,6 +13,7 @@ public class MagnetMineProjCharged : Projectile
 		destroyOnHit = false;
 		shouldShieldBlock = false;
 		projId = 42;
+		startY = pos.y;
 		if (rpc)
 		{
 			rpcCreate(pos, player, netProjId, xDir);
@@ -29,6 +32,28 @@ public class MagnetMineProjCharged : Projectile
 				size = 11f;
 				changeSprite("magnetmine_charged3", resetFrame: true);
 				damager.damage = 4f;
+			}
+		}
+		if (ownedByLocalPlayer && base.owner != null)
+		{
+			int maxY = 150;
+			if (base.owner.input.isHeld("up", base.owner))
+			{
+				vel.y = Helpers.clampMin(vel.y - Global.spf * 2000f, -300f);
+			}
+			if (base.owner.input.isHeld("down", base.owner))
+			{
+				vel.y = Helpers.clampMax(vel.y + Global.spf * 2000f, 300f);
+			}
+			if (pos.y > startY + (float)maxY)
+			{
+				pos.y = startY + (float)maxY;
+				vel.y = 0f;
+			}
+			if (pos.y < startY - (float)maxY)
+			{
+				pos.y = startY - (float)maxY;
+				vel.y = 0f;
 			}
 		}
 	}

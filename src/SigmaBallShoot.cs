@@ -18,10 +18,10 @@ public class SigmaBallShoot : CharState
 			return;
 		}
 		Point vel = new Point(0f, 0.2f);
-		bool lHeld = base.player.input.isHeld("left", base.player);
-		bool rHeld = base.player.input.isHeld("right", base.player);
-		bool num = base.player.input.isHeld("up", base.player);
-		bool dHeld = base.player.input.isHeld("down", base.player);
+		bool lHeld = base.player.input.isHeld("left", base.player) && !base.player.isAI;
+		bool rHeld = base.player.input.isHeld("right", base.player) && !base.player.isAI;
+		bool num = base.player.input.isHeld("up", base.player) || base.player.isAI;
+		bool dHeld = base.player.input.isHeld("down", base.player) && !base.player.isAI;
 		if (lHeld)
 		{
 			character.xDir = -1;
@@ -65,13 +65,17 @@ public class SigmaBallShoot : CharState
 		{
 			shot = true;
 			Point poi = character.getFirstPOI() ?? character.getCenterPos();
-			base.player.sigmaAmmo -= 2f;
-			character.sigmaAmmoRechargeCooldown = 0.5f;
+			base.player.sigmaAmmo -= 7f;
+			if (base.player.sigmaAmmo < 0f)
+			{
+				base.player.sigmaAmmo = 0f;
+			}
+			character.sigmaAmmoRechargeCooldown = character.sigmaHeadBeamTimeBeforeRecharge;
 			character.playSound("energyBall", forcePlay: false, sendRpc: true);
 			new SigmaBallProj(base.player.sigmaBallWeapon, poi, character.xDir, base.player, base.player.getNextActorNetId(), vel.normalize(), rpc: true);
 			new Anim(poi, "sigma_proj_ball_muzzle", character.xDir, base.player.getNextActorNetId(), destroyOnEnd: true, sendRpc: true);
 		}
-		if (character.sprite.loopCount > 5 || base.player.sigmaAmmo == 0f)
+		if (character.sprite.loopCount > 5 || base.player.sigmaAmmo <= 0f)
 		{
 			character.changeState(new Idle(), forceChange: true);
 		}

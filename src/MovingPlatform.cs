@@ -104,14 +104,15 @@ public class MovingPlatform : Wall
 		{
 			sprite.update();
 		}
-		globalSyncTime += timeOffset;
-		float syncTime = globalSyncTime % period;
-		Point syncPos = getSyncPos(syncTime);
-		Point deltaPos = Point.zero;
-		if (lastSyncPos.HasValue)
+		Point syncPos;
+		if (!lastSyncPos.HasValue)
 		{
-			deltaPos = syncPos.subtract(lastSyncPos.Value);
+			syncPos = getSyncPos(globalSyncTime % period);
+			lastSyncPos = syncPos;
 		}
+		globalSyncTime += timeOffset;
+		syncPos = getSyncPos(globalSyncTime % period);
+		Point deltaPos = syncPos.subtract(lastSyncPos.Value);
 		changePos(syncPos);
 		killZone?.move(deltaPos);
 		linkedCrackedWall?.move(deltaPos);

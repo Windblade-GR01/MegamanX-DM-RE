@@ -10,16 +10,17 @@ public class MagnetMineProj : Projectile, IDamagable
 
 	public Player player;
 
+	private float maxSpeed = 150f;
+
 	public MagnetMineProj(Weapon weapon, Point pos, int xDir, int yDir, Player player, ushort netProjId, bool rpc = false)
-		: base(weapon, pos, xDir, 150f, 2f, player, "magnetmine_proj", 0, 0f, netProjId, player.ownedByLocalPlayer)
+		: base(weapon, pos, xDir, 75f, 2f, player, "magnetmine_proj", 0, 0f, netProjId, player.ownedByLocalPlayer)
 	{
-		maxTime = 2f;
+		maxDistance = 224f;
 		fadeSprite = "explosion";
 		fadeSound = "explosion";
 		reflectable = false;
 		projId = 41;
 		this.player = player;
-		vel.y = (float)yDir * speed;
 		if (rpc)
 		{
 			rpcCreate(pos, player, netProjId, xDir);
@@ -41,6 +42,26 @@ public class MagnetMineProj : Projectile, IDamagable
 				isStatic = true;
 			}
 			moveWithMovingPlatform();
+		}
+		if (ownedByLocalPlayer && base.owner != null && !landed)
+		{
+			vel.x += (float)(xDir * 600) * Global.spf;
+			if (vel.x > maxSpeed)
+			{
+				vel.x = maxSpeed;
+			}
+			if (vel.x < 0f - maxSpeed)
+			{
+				vel.x = 0f - maxSpeed;
+			}
+			if (base.owner.input.isHeld("up", base.owner))
+			{
+				vel.y = Helpers.clampMin(vel.y - Global.spf * 2000f, -300f);
+			}
+			if (base.owner.input.isHeld("down", base.owner))
+			{
+				vel.y = Helpers.clampMax(vel.y + Global.spf * 2000f, 300f);
+			}
 		}
 	}
 

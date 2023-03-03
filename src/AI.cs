@@ -32,6 +32,8 @@ public class AI
 
 	public int axlAccuracy;
 
+	public int mashType;
+
 	public RideChaser raceAiSetupRc;
 
 	public Player player => character.player;
@@ -46,6 +48,11 @@ public class AI
 			Global.level.flaggerCount++;
 		}
 		axlAccuracy = Helpers.randomRange(10, 30);
+		mashType = Helpers.randomRange(0, 2);
+		if (Global.level.isTraining())
+		{
+			mashType = 0;
+		}
 	}
 
 	public void doJump(float jumpTime = 0.75f)
@@ -411,60 +418,113 @@ public class AI
 		}
 		if (aiState.shouldAttack && target != null)
 		{
-			if (shootTime == 0f && character.isFacing(target))
+			if (shootTime == 0f)
 			{
-				if (framesChargeHeld > 0)
+				bool isTargetInAir = target.pos.y < character.pos.y - 50f;
+				if (target is Character chr && chr.player.isKaiserNonViralSigma())
 				{
-					if (character.chargeTime >= maxChargeTime)
-					{
-						player.release("shoot");
-						framesChargeHeld = 0;
-					}
+					isTargetInAir = true;
 				}
-				else
+				if (character.isFacing(target))
 				{
-					if (player.isZero && !(character.charState is LadderClimb))
+					if (framesChargeHeld > 0)
 					{
-						switch (Helpers.randomRange(0, 10))
+						if (character.chargeTime >= maxChargeTime)
 						{
-						case 0:
-							player.press("special1");
-							break;
-						case 1:
-							player.press("special1");
-							player.press("up");
-							break;
-						case 2:
-							if (!character.grounded || player.zeroGigaAttackWeapon.ammo >= 16f)
-							{
-								player.press("special1");
-								player.press("down");
-							}
-							else
-							{
-								player.press("shoot");
-							}
-							break;
-						default:
-							player.press("shoot");
-							break;
-						}
-					}
-					if (player.isSigma && player.currentMaverick != null)
-					{
-						switch (Helpers.randomRange(0, 1))
-						{
-						case 0:
-							player.press("special1");
-							break;
-						case 1:
-							player.press("shoot");
-							break;
+							player.release("shoot");
+							framesChargeHeld = 0;
 						}
 					}
 					else
 					{
-						player.press("shoot");
+						if (player.isZero && !(character.charState is LadderClimb))
+						{
+							int attack = Helpers.randomRange(0, 10);
+							if (isTargetInAir)
+							{
+								attack = 1;
+							}
+							switch (attack)
+							{
+							case 0:
+								player.press("special1");
+								break;
+							case 1:
+								player.press("special1");
+								player.press("up");
+								break;
+							case 2:
+								if (!character.grounded || player.zeroGigaAttackWeapon.ammo >= 16f)
+								{
+									player.press("special1");
+									player.press("down");
+								}
+								else
+								{
+									player.press("shoot");
+								}
+								break;
+							default:
+								player.press("shoot");
+								break;
+							}
+						}
+						if (player.isSigma && player.currentMaverick != null)
+						{
+							if (isTargetInAir && player.maverick1v1.HasValue)
+							{
+								doJump(1f);
+							}
+							else
+							{
+								switch (Helpers.randomRange(0, 1))
+								{
+								case 0:
+									player.press("special1");
+									break;
+								case 1:
+									player.press("shoot");
+									break;
+								}
+							}
+						}
+						else if (isTargetInAir && (player.isVile || player.isSigma))
+						{
+							if (player.isVile)
+							{
+								int cannonSlot = player.weapons.FindIndex((Weapon c) => c is VileCannon);
+								if (cannonSlot != -1)
+								{
+									player.changeWeaponSlot(cannonSlot);
+								}
+								player.press("up");
+								player.press("shoot");
+							}
+							else if (player.isSigma1AndSigma())
+							{
+								if (character.grounded)
+								{
+									player.press("special1");
+								}
+								else
+								{
+									player.press("shoot");
+								}
+							}
+							else if (player.isSigma2AndSigma())
+							{
+								player.press("shoot");
+								player.press("up");
+							}
+							else if (player.isSigma3AndSigma())
+							{
+								player.press("special1");
+							}
+						}
+						else
+						{
+							player.press("shoot");
+						}
 					}
 				}
 			}

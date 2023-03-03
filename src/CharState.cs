@@ -306,7 +306,6 @@ public class CharState
 		{
 			ts = "dropkick_land";
 		}
-		character.player.vileBallWeapon.shootTime = 0f;
 		character.quakeBlazerBounces = 0;
 		character.dashedInAir = 0;
 		changeToIdle(ts);
@@ -365,7 +364,7 @@ public class CharState
 		{
 			lastJumpPressedTime = Global.time;
 		}
-		if (player.isZero && Global.time - lastJumpPressedTime < 0.1f && !character.isDashing && character.canAirDash() && character.wallKickCooldown == 0f && character.flag == null && !character.sprite.name.Contains("kick_air"))
+		if (player.isZero && Global.time - lastJumpPressedTime < 0.1f && !character.isDashing && character.canAirJump() && character.wallKickCooldown == 0f && character.flag == null && !character.sprite.name.Contains("kick_air"))
 		{
 			character.dashedInAir++;
 			character.vel.y = 0f - character.getJumpPower();
