@@ -286,7 +286,7 @@ public class MaverickWeapon : Weapon
 	}
 
 	public void restoreData(Maverick maverick) {
-		if (maverick != null) {
+		if (maverick != null && maverickMode != (int)MaverickModeId.TagTeam) {
 			maverick.setHealth(lastHealth);
 			if (lastShieldHealth != null) { maverick.shieldHealth = lastShieldHealth.Value; }
 
