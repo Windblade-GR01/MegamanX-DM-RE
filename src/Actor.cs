@@ -937,20 +937,17 @@ public class Actor : GameObject
 				foreach (CollideData collision in collideDataArray) {
 					Actor hitActor = collision?.gameObject as Actor;
 					if (hitActor != null && hitActor.isPlatform) {
-						if (!(hitActor is WolfSigmaHand) ||
+						if (hitActor is not WolfSigmaHand ||
 							chr == null || chr.grounded ||
 							!chr.player.input.isHeld("down", chr.player)
 						) {
 							if (pos.y <= hitActor.getTopY() + 10) {
 								isPlatform = true;
+								tooLowOnPlatform = false;
 								collideData = collision;
 								break;
 							}
 						}
-					}
-					else
-					{
-						collideData = null;
 					}
 				}
 				/*
@@ -958,11 +955,11 @@ public class Actor : GameObject
 				{
 					isPlatform = false;
 				}
-				*/
 				if (tooLowOnPlatform) {
 					tooLowOnPlatform = false;
 					collideData = Global.level.checkCollisionActor(this, 0f, yDist);
 				}
+				*/
 				if (collideData != null && vel.y * yMod >= 0f)
 				{
 					grounded = true;
