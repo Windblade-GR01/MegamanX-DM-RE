@@ -9178,19 +9178,19 @@ public partial class Character : Actor, IDamagable
 				changeState(new XUPParryStartState(), forceChange: true);
 			}
 		}
-		if (player.isSpecialSaber() && canShoot() && canChangeWeapons() && player.armorFlag == 0 && player.input.isPressed("special1", player) && !isAttacking() && !isInvisible() && !charState.isGrabbing && (charState is Idle || charState is Run || charState is Fall || charState is Jump || charState is Dash) && xSaberCooldown == 0f)
-		{
-			xSaberCooldown = xSaberCooldownMax;
-			changeState(new X6SaberState(grounded, player.hasUltimateArmor()), forceChange: true);
-			return;
-		}
-		if (stockedXSaber >= 1 && xSaberCooldown == 0f &&
+		if (stockedXSaber >= 1 && xSaberCooldown <= 0f &&
 			player.input.isPressed("special1", player) &&
 			canShoot() && canChangeWeapons() &&
 			charState is not XSaberState && !isInvisible()
 		) {
 			stockSaber(stockOrUnstock: false);
 			changeState(new XSaberState(grounded), forceChange: true);
+			return;
+		}
+		if (player.isSpecialSaber() && canShoot() && canChangeWeapons() && player.armorFlag == 0 && player.input.isPressed("special1", player) && !isAttacking() && !isInvisible() && !charState.isGrabbing && (charState is Idle || charState is Run || charState is Fall || charState is Jump || charState is Dash) && xSaberCooldown == 0f)
+		{
+			xSaberCooldown = xSaberCooldownMax;
+			changeState(new X6SaberState(grounded, player.hasUltimateArmor()), forceChange: true);
 			return;
 		}
 		if (isHyperX)
@@ -9317,10 +9317,12 @@ public partial class Character : Actor, IDamagable
 			}
 			
 			bool shootCondition = shootPressed || (framesSinceLastShootPressed < Global.normalizeFrames(6) && framesSinceLastShootReleased > Global.normalizeFrames(30)) || (shootHeld && player.weapon.isStream && chargeTime < 0.75f);
+			/*
 			if (shootPressed && stockedXSaber >= 1 && xSaberCooldown <= 0f) {
 				shoot(doCharge: false);
-			} else if (!fgMotion && offCooldown && shootCondition)
-			{
+			} else
+			*/
+			if (!fgMotion && offCooldown && shootCondition) {
 				shoot(doCharge: false);
 			}
 			if (!isHyperX)

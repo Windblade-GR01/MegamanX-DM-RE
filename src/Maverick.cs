@@ -1110,8 +1110,7 @@ public class Maverick : Actor, IDamagable
 		}
 		if ((weaponId == WeaponIds.ElectricSpark || projId == ProjIds.SparkMSpark) && this is ArmoredArmadillo aa)
 		{
-			if (!aa.noArmor)
-			{
+			if (!aa.noArmor) {
 				newState = new ArmoredAZappedState();
 			}
 			return true;
@@ -1126,8 +1125,7 @@ public class Maverick : Actor, IDamagable
 		}
 		if ((weaponId == WeaponIds.Boomerang || projId == ProjIds.BoomerKBoomerang) && this is StingChameleon sc)
 		{
-			if (sc.isInvisible && sc.ownedByLocalPlayer)
-			{
+			if (sc.isInvisible && sc.ownedByLocalPlayer) {
 				sc.decloak();
 			}
 			return true;
@@ -1162,8 +1160,7 @@ public class Maverick : Actor, IDamagable
 		}
 		if ((weaponId == WeaponIds.SpeedBurner || projId == ProjIds.FStagFireball || projId == ProjIds.FStagDash || projId == ProjIds.FStagDashCharge || projId == ProjIds.FStagDashTrail) && this is MorphMothCocoon mmc)
 		{
-			if (ownedByLocalPlayer)
-			{
+			if (ownedByLocalPlayer) {
 				newState = mmc.burn();
 			}
 			return true;
@@ -1174,16 +1171,14 @@ public class Maverick : Actor, IDamagable
 		}
 		if ((weaponId == WeaponIds.SilkShot || projId == ProjIds.MorphMCScrap || projId == ProjIds.MorphMBeam) && this is MagnaCentipede ms)
 		{
-			if (ownedByLocalPlayer && !ms.noTail)
-			{
+			/*if (ownedByLocalPlayer && !ms.noTail) {
 				ms.removeTail();
-			}
+			}*/
 			return true;
 		}
 		if ((weaponId == WeaponIds.MagnetMine || projId == ProjIds.MagnaCMagnetMine) && this is CrystalSnail cs)
 		{
-			if (ownedByLocalPlayer && !cs.noShell)
-			{
+			if (ownedByLocalPlayer && !cs.noShell) {
 				newState = new CSnailWeaknessState(wasMagnetMine: true);
 			}
 			return true;

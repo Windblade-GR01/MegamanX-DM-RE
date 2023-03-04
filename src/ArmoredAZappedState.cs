@@ -38,9 +38,11 @@ public class ArmoredAZappedState : MaverickState
 	public override void onExit(MaverickState newState)
 	{
 		base.onExit(newState);
+		/*
 		if (maverick is ArmoredArmadillo aa && !aa.noArmor)
 		{
 			aa.removeArmor(playAnim: true);
 		}
+		*/
 	}
 }

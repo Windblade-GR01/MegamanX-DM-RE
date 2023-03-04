@@ -49,10 +49,11 @@ public class CSnailWeaknessState : MaverickState
 		else
 		{
 			CrystalSnail cs = maverick as CrystalSnail;
-			if (!cs.noShell)
-			{
+			/*
+			if (!cs.noShell) {
 				cs.removeShell();
 			}
+			*/
 			hurtSpeed = Helpers.toZero(hurtSpeed, 600f * Global.spf, 1);
 			maverick.move(new Point(hurtSpeed * (float)maverick.xDir, 0f));
 			if (stateTime > 1.5f)
