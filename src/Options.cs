@@ -146,6 +146,8 @@ public class Options
 
 	public bool smallBarsEx;
 
+	public bool tagScroll;
+
 	private static Options _main;
 
 	public static Options main

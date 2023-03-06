@@ -55,9 +55,12 @@ public class Buster3Proj : Projectile
 			changeSprite("buster3_x2", resetFrame: true);
 		}
 		if (type == 10) {
+			maxTime = 1.2f;
+			vel.x = 0f;
 			damager.damage = 4f;
-			changeSprite("buster4_x3", resetFrame: true);
+			changeSprite("buster4_def", resetFrame: true);
 			fadeSprite = "buster4_x2_fade";
+			fadeOnAutoDestroy = true;
 		}
 		reflectable = true;
 		projId = 2;
@@ -80,6 +83,12 @@ public class Buster3Proj : Projectile
 			if (MathF.Abs(vel.x) > 300f)
 			{
 				vel.x = 300 * xDir;
+			}
+		}
+		if (type == 10 && vel.x < 350) {
+			vel.x += Global.spf * (float)xDir * 550f;
+			if (MathF.Abs(vel.x) > 350f) {
+				vel.x = 350 * xDir;
 			}
 		}
 		if (type == 3 || type == 10) {

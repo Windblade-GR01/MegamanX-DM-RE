@@ -243,6 +243,8 @@ public class RPC
 
 	public static RPC_GiveMaverickAmmo giveMaverickAmmo = new RPC_GiveMaverickAmmo();
 
+	public static RPC_UpdateHdmPlayer updateHdmPlayer = new RPC_UpdateHdmPlayer();
+
 	public virtual void invoke(params byte[] arguments)
 	{
 	}

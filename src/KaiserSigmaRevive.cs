@@ -25,8 +25,10 @@ public class KaiserSigmaRevive : CharState
 			if (explodeDieEffect == null || explodeDieEffect.destroyed)
 			{
 				state = 1;
-				character.addMusicSource("kaisersigma", character.pos, moveWithActor: true);
-				RPC.actorToggle.sendRpc(character.netId, RPCActorToggleType.AddKaiserSigmaMusicSource);
+				if (Global.level.gameMode is not RaidBoss) {
+					character.addMusicSource("kaisersigma", character.pos, moveWithActor: true);
+					RPC.actorToggle.sendRpc(character.netId, RPCActorToggleType.AddKaiserSigmaMusicSource);
+				}
 				character.visible = true;
 				character.changePos(spawnPoint);
 			}

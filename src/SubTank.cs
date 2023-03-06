@@ -19,6 +19,13 @@ public class SubTank
 
 	public void use(Maverick maverick)
 	{
+		if (maverick.commandMode == (int)MaverickModeId.TagTeam) {
+			if (maverick.player?.character == null) {
+				return;
+			}
+			use(maverick.player.character);
+			return;
+		}
 		maverick.addHealth(health, fillSubtank: false);
 		maverick.usedSubtank = this;
 		RPC.useSubtank.sendRpc(maverick.netId, (int)health);

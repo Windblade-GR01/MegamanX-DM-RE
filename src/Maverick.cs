@@ -68,7 +68,7 @@ public class Maverick : Actor, IDamagable
 
 	public bool canClimbWall;
 
-	public Point? lastGroundedPos;
+	public Point? lastMaverickGroundedPos;
 
 	public bool autoExit;
 
@@ -111,6 +111,10 @@ public class Maverick : Actor, IDamagable
 	public bool canUseAirRisingAttacks = false;
 
 	public int commandMode;
+
+	public float tagSwitchTime = 0;
+
+	public float tagSwitchTimeLimit = Int16.MaxValue;
 
 	public Input input
 	{
@@ -203,7 +207,11 @@ public class Maverick : Actor, IDamagable
 			shieldHealth = player.getShieldlMaxHealth();
 		}
 		splashable = true;
-		changeState(overrideState ?? new MEnter(destPos));
+		if (ownedByLocalPlayer) {
+			changeState(overrideState ?? new MEnter(destPos));
+		} else {
+			state = new MNull();
+		}
 		_input = new Input(isAI: true);
 		if (Global.level.gameMode.isTeamMode)
 		{
@@ -256,8 +264,7 @@ public class Maverick : Actor, IDamagable
 			player.character?.addHealth(amount, fillSubtank);
 			return;
 		}
-		if (health >= maxHealth && fillSubtank)
-		{
+		if (health >= maxHealth && fillSubtank) {
 			player.fillSubtank(amount);
 		}
 		healAmount += amount;
@@ -308,6 +315,19 @@ public class Maverick : Actor, IDamagable
 		if (ammo >= maxAmmo)
 		{
 			weaponHealAmount = 0f;
+		}
+		if (grounded) {
+			lastMaverickGroundedPos = pos;
+		}
+		if (canFly) {
+			if (grounded) {
+				ammo += Global.spf * 10f;
+			} else if (!isFlying) {
+				ammo += Global.spf * 2.5f;
+			}
+			if (ammo > 32f) {
+				ammo = 32f;
+			}
 		}
 		if (weaponHealAmount > 0f && health > 0f)
 		{
@@ -887,7 +907,10 @@ public class Maverick : Actor, IDamagable
 			if (damage < 0) { damage = 0; }
 		}
 		if (commandMode == (int)MaverickModeId.TagTeam && player.character != null) {
-			if (damage >= 100 && player.currentMaverick != this) {
+			if (player.health <= 0) {
+				return;
+			}
+			if (damage >= 1000 && player.currentMaverick != this) {
 				if (state is not MExit) { changeState(new MExit(pos, true), true); }
 				return;
 			}
@@ -944,7 +967,7 @@ public class Maverick : Actor, IDamagable
 			killer.maverickKills++;
 			if (killer.maverickKills >= 2) {
 				/*killer.addKill();
-				if (Global.level.gameMode is TeamDeathMatch && Global.isHost) {
+				if ((Global.level.gameMode is TeamDeathMatch || Global.level.isRaidBossMode()) && Global.isHost) {
 					if (player.alliance == 1) {
 						Global.level.gameMode.bluePoints++;
 					}
@@ -1108,8 +1131,7 @@ public class Maverick : Actor, IDamagable
 			newState = new SparkMFrozenState();
 			return true;
 		}
-		if ((weaponId == WeaponIds.ElectricSpark || projId == ProjIds.SparkMSpark) && this is ArmoredArmadillo aa)
-		{
+		if ((weaponId == WeaponIds.ElectricSpark || projId == ProjIds.SparkMSpark) && this is ArmoredArmadillo aa) {
 			if (!aa.noArmor) {
 				newState = new ArmoredAZappedState();
 			}
@@ -1290,6 +1312,14 @@ public class Maverick : Actor, IDamagable
 
 	public void heal(Player healer, float healAmount, bool allowStacking = true, bool drawHealText = false)
 	{
+		if (commandMode == (int)MaverickModeId.TagTeam) {
+			if (player.character == null || (!allowStacking && player.character?.healAmount > 0f)) {
+				return;
+			}
+			commonHealLogic(healer, healAmount, health, maxHealth, drawHealText);
+			player.character?.heal(healer, healAmount, allowStacking, false);
+			return;
+		}
 		if (allowStacking || !(this.healAmount > 0f))
 		{
 			commonHealLogic(healer, healAmount, health, maxHealth, drawHealText);
@@ -1546,15 +1576,35 @@ public class Maverick : Actor, IDamagable
 				state is MFly ||
 				state is MFall ||
 				state is MLand ||
-				state is MRun
+				state is MRun || 
+				state is TSeahorseTeleportState ||
+				tagSwitchTime >= tagSwitchTimeLimit
 			) {
 				changeState(new MExit(pos, true));
+			}
+
+			if (state is ArmoredARollState) {
+				tagSwitchTimeLimit = 1f;
+			} else {
+				tagSwitchTimeLimit = Int16.MaxValue;
+			}
+			if (tagSwitchTimeLimit < Int16.MaxValue - 10) {
+				tagSwitchTime += Global.spf;
+			} else {
+				tagSwitchTime = 0;
 			}
 		}
 
 		if (player.character != null) {
 			health = player.health;
 			shieldHealth = player.shieldHealth;
+			usedSubtank = player.character.usedSubtank;
+		} else {
+			usedSubtank = null;
+		}
+
+		if (player.health == 0 && state is not MDie && state is not MExit) {
+			changeState(new MDie(false));
 		}
 	}
 }

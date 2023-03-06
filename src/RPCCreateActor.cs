@@ -51,7 +51,11 @@ public class RPCCreateActor : RPC
 				new RaySplasherTurret(pos, player, 1, netProjByte, ownedByLocalPlayer: false);
 				break;
 			case 1:
-				new RideArmor(player, pos, 0, 0, netProjByte, ownedByLocalPlayer: false);
+				new RideArmor(
+					player, pos, 0, 0, netProjByte,
+					ownedByLocalPlayer: false,
+					isPilotRide: commandModeArg == 1 ? true : false
+				);
 				break;
 			case 3:
 				new ChillPenguin(player, pos, pos, xDir, netProjByte, ownedByLocalPlayer: false, commandModeArg);

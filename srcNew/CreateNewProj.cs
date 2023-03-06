@@ -120,5 +120,13 @@ public class CreateNewProj {
 				arg.xDir, arg.player, arg.netID
 			);
 		}},
+		// ----------------------------------------
+		{(int)ProjIds.FrostShield,
+		delegate(projParameters arg) {
+			return new FrostShieldProj(
+				new FrostShield(), arg.pos, arg.xDir,
+				arg.player, arg.netID
+			);
+		}}
 	};
 }

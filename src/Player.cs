@@ -84,6 +84,8 @@ public class Player
 
 	public int? awakenedScrapEnd;
 
+	public int autoScrapTimer;
+
 	public float fgMoveAmmo = 32f;
 
 	public Character preTransformedAxl;
@@ -285,7 +287,10 @@ public class Player
 
 	public bool isRaidBoss {
 		get {
-			return false;//this == Global.level.mainPlayer;
+			if (Global.level.isRaidBossMode() && teamAlliance == 1) {
+				return true;
+			}
+			return false;
 		}
 	}
 
@@ -703,7 +708,7 @@ public class Player
 
 	public const int maxHeartTanks = 4;
 
-	public const int maxSubTanks = 4;
+	public const int maxSubTanks = 2;
 
 	public int heartTanks
 	{
@@ -736,6 +741,9 @@ public class Player
 	{
 		get
 		{
+			if (isNonSpectatorOverride) {
+				return false;
+			}
 			if (Global.serverClient == null)
 			{
 				return isOfflineSpectator;
@@ -754,6 +762,8 @@ public class Player
 			}
 		}
 	}
+
+	public bool isNonSpectatorOverride;
 
 	public AxlLoadout axlLoadout => loadout.axlLoadout;
 
@@ -1188,6 +1198,9 @@ public class Player
 			return 8;
 		}
 		*/
+		if (isRaidBoss) {
+			return UpgradeMenu.getMaxHeartTanks();
+		}
 		if (Global.level?.server?.customMatchSettings != null)
 		{
 			return Global.level.server.customMatchSettings.startHeartTanks;
@@ -1195,51 +1208,23 @@ public class Player
 		return 0;
 	}
 
-	public int getStartHeartTanksForChar()
-	{
-		if (Global.level?.server?.customMatchSettings == null && !Global.level.gameMode.isTeamMode)
-		{
+	public int getStartHeartTanksForChar() {
+		if (Global.level?.server?.customMatchSettings == null && !Global.level.gameMode.isTeamMode) {
+			int startHeartTanks = 0;
 			int leaderKills = Global.level.getLeaderKills();
-			if (leaderKills >= 32)
-			{
-				return 8;
+			if (leaderKills > 0) {
+				startHeartTanks = (int)Math.Floor((decimal)leaderKills / 4m);
 			}
-			if (leaderKills >= 28)
-			{
-				return 7;
+			if (startHeartTanks > UpgradeMenu.getMaxHeartTanks()) {
+				startHeartTanks = UpgradeMenu.getMaxHeartTanks();
 			}
-			if (leaderKills >= 24)
-			{
-				return 6;
-			}
-			if (leaderKills >= 20)
-			{
-				return 5;
-			}
-			if (leaderKills >= 16)
-			{
-				return 4;
-			}
-			if (leaderKills >= 12)
-			{
-				return 3;
-			}
-			if (leaderKills >= 8)
-			{
-				return 2;
-			}
-			if (leaderKills >= 4)
-			{
-				return 1;
-			}
+			return startHeartTanks;
 		}
 		return 0;
 	}
 
-	public int getStartSubTanks()
-	{
-		if (Global.level?.server?.customMatchSettings != null)
-		{
+	public int getStartSubTanks() {
+		if (Global.level?.server?.customMatchSettings != null) {
 			return Global.level.server.customMatchSettings.startSubTanks;
 		}
 		return 0;
@@ -1247,25 +1232,16 @@ public class Player
 
 	public int getStartSubTanksForChar()
 	{
-		if (Global.level?.server?.customMatchSettings == null && !Global.level.gameMode.isTeamMode)
-		{
+		if (Global.level?.server?.customMatchSettings == null && !Global.level.gameMode.isTeamMode) {
+			int startSubTanks = 0;
 			int leaderKills = Global.level.getLeaderKills();
-			if (leaderKills >= 32)
-			{
-				return 4;
+			if (leaderKills > 0) {
+				startSubTanks = (int)Math.Floor((decimal)leaderKills / 8m);
 			}
-			if (leaderKills >= 24)
-			{
-				return 3;
+			if (startSubTanks > UpgradeMenu.getMaxSubTanks()) {
+				startSubTanks = UpgradeMenu.getMaxSubTanks();
 			}
-			if (leaderKills >= 16)
-			{
-				return 2;
-			}
-			if (leaderKills >= 8)
-			{
-				return 1;
-			}
+			return startSubTanks;
 		}
 		return 0;
 	}
@@ -1321,14 +1297,22 @@ public class Player
 		{
 			charScrap[j] = getStartScrap();
 		}
-		foreach (int key2 in charHeartTanks.Keys)
-		{
-			int htCount = ((key2 == charNum) ? getStartHeartTanksForChar() : getStartHeartTanks());
+		foreach (int key2 in charHeartTanks.Keys) {
+			int htCountBase = getStartHeartTanks();
+			int htCount = getStartHeartTanksForChar();
+
+			if (htCountBase > htCount) {
+				htCount = htCountBase;
+			}
 			charHeartTanks[key2] = htCount;
 		}
-		foreach (int key in charSubTanks.Keys)
-		{
-			int stCount = ((key == charNum) ? getStartSubTanksForChar() : getStartSubTanks());
+		foreach (int key in charSubTanks.Keys) {
+			int stCountBase = getStartSubTanks();
+			int stCount = getStartSubTanksForChar();
+
+			if (stCountBase > stCount) {
+				stCount = stCountBase;
+			}
 			for (int i = 0; i < stCount; i++)
 			{
 				charSubTanks[key].Add(new SubTank());
@@ -1353,6 +1337,12 @@ public class Player
 		}
 		configureWeapons();
 		is1v1Combatant = !isSpectator;
+
+		if (Global.level.isRaidBossMode() && alliance > 1) {
+			Global.serverClient?.rpc(RPC.switchTeam, RPCSwitchTeam.getSendMessage(id, 0));
+			alliance = 0;
+			newAlliance = 0;
+		}
 	}
 
 	public int getHeartTankModifier()
@@ -1486,7 +1476,7 @@ public class Player
 
 	public float getShieldlMaxHealth() {
 		if (isRaidBoss) {
-			return getMaxHealth() * 4f;
+			return getMaxHealth() * 5f;
 		}
 		return heartTanks * getHeartTankModifier() * getHealthModifier();
 	}
@@ -1639,6 +1629,13 @@ public class Player
 	{
 		hyperMaverickCount = 0;
 
+		if (Global.level.isRaidBossMode() == true && !isRaidBoss) {
+			autoScrapTimer += 1;
+			if (autoScrapTimer > 240) {
+				scrap++;
+				autoScrapTimer = 0;
+			}
+		}
 		if (character != null)
 		{
 			character.fgMotion = false;
@@ -1678,6 +1675,7 @@ public class Player
 		if (ownedByLocalPlayer && Global.isOnFrame(30))
 		{
 			RPC.updatePlayer.sendRpc(id, kills, deaths);
+			RPC.updateHdmPlayer.sendRpc(id, assists, isNonSpectatorOverride);
 		}
 		if (character == null && respawnTime <= 0f && eliminated())
 		{
@@ -1879,6 +1877,10 @@ public class Player
 			alliance = newAlliance;
 		}
 		charNum = newCharNum;
+
+		if (isRaidBoss) {
+			charNum = 1;
+		}
 		if (isMainPlayer)
 		{
 			previousLoadout = loadout;
@@ -2566,7 +2568,7 @@ public class Player
 			}
 		}
 		if (isRaidBoss && shieldHealth < maxHealth * 4) {
-			shieldHealth += 2;
+			shieldHealth += 6;
 		}
 		scrap++;
 	}
@@ -2575,7 +2577,7 @@ public class Player
 	{
 		if (Global.level.levelData.isTraining() || Global.anyQuickStart)
 		{
-			return 9999;
+			return Global.maxScrap;
 		}
 		if (Global.level?.server?.customMatchSettings != null)
 		{
@@ -3595,7 +3597,7 @@ public class Player
 	public float mashValue()
 	{
 		int mashCount = input.mashCount;
-		if (isAI)
+		if (isAI && character.ai != null)
 		{
 			if (character.ai.mashType == 1)
 			{
@@ -3902,9 +3904,11 @@ public class Player
 			return false;
 		if (character.subTankCooldown > 0)
 			return false;
+		/*
 		if (character.isHyperSigmaBS.getValue()) {
 			return false;
 		}
+		*/
 		return true;
 	}
 

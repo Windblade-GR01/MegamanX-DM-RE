@@ -526,7 +526,7 @@ public class Hunter : Actor, IDamagable {
 	public void creditHunterKill(Player killer, Player assister, int? weaponIndex) {
 		if (killer != null && killer != player) {
 			killer.addKill();
-			if (Global.level.gameMode is TeamDeathMatch && Global.isHost) {
+			if ((Global.level.gameMode is TeamDeathMatch || Global.level.isRaidBossMode()) && Global.isHost) {
 				if (player.alliance == 1) {
 					Global.level.gameMode.bluePoints++;
 				}

@@ -73,8 +73,10 @@ public class WolfSigmaRevive : CharState
 				}
 				stateTime = 0f;
 				state = 3;
-				character.addMusicSource("wolfsigma", character.pos.addxy(0f, -75f), moveWithActor: false);
-				RPC.actorToggle.sendRpc(character.netId, RPCActorToggleType.AddWolfSigmaMusicSource);
+				if (Global.level.gameMode is not RaidBoss) {
+					character.addMusicSource("wolfsigma", character.pos.addxy(0f, -75f), moveWithActor: false);
+					RPC.actorToggle.sendRpc(character.netId, RPCActorToggleType.AddWolfSigmaMusicSource);
+				}
 			}
 		}
 		else if (state == 3)

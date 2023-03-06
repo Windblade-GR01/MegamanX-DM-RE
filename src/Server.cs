@@ -278,7 +278,7 @@ public class Server
 		serverPlayer.connection = connection;
 		serverPlayer.joinedLate = started;
 		serverPlayer.isBot = isBot;
-		if (GameMode.isStringTeamMode(gameMode))
+		if (GameMode.isStringTeamMode(gameMode, true))
 		{
 			if (serverPlayer.preferredAlliance.HasValue)
 			{
@@ -337,7 +337,7 @@ public class Server
 		{
 			player.ping = MathF.Round(player.connection.AverageRoundtripTime * 1000f);
 		}
-		if (!hidden && GameMode.isStringTeamMode(gameMode) && gameMode != "team elimination" && level != "training")
+		if (!hidden && GameMode.isStringTeamMode(gameMode, true) && gameMode != "team elimination" && level != "training")
 		{
 			GameMode.getAllianceCounts(players, out var redCount, out var blueCount);
 			bool tooManyReds = redCount > blueCount + 1;
@@ -614,7 +614,7 @@ public class Server
 				{
 					overrideCharNum = cpuData?.charNum;
 				}
-				int? overrideAlliance = ((GameMode.isStringTeamMode(gameMode) && cpuData != null && cpuData.alliance >= 0) ? cpuData?.alliance : null);
+				int? overrideAlliance = ((GameMode.isStringTeamMode(gameMode, true) && cpuData != null && cpuData.alliance >= 0) ? cpuData?.alliance : null);
 				addPlayer("BOT", playerContract, im.SenderConnection, isBot: true, overrideCharNum, overrideAlliance);
 			}
 		}
@@ -776,7 +776,7 @@ public class Server
 		}
 		else if (rpcTemplate is RPCAddBot)
 		{
-			if (players.Count < 10)
+			if (players.Count < 12)
 			{
 				ushort argCount3 = BitConverter.ToUInt16(im.ReadBytes(2), 0);
 				byte[] array = im.ReadBytes(argCount3);

@@ -112,6 +112,6 @@ public class FireWaveProjCharged : Projectile
 
 	public void putOutFire()
 	{
-		destroySelf(null, null, rpc: false, doRpcEvenIfNotOwned: true);
+		destroySelf(null, null, disableRpc: false, doRpcEvenIfNotOwned: true);
 	}
 }

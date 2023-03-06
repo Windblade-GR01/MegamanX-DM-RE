@@ -563,7 +563,7 @@ public class MatchOptionsMenu : IMainMenu
 
 	private bool canSpectate()
 	{
-		if (Global.level.mainPlayer.isSpectator && Global.level.players.Count((Player p) => !p.isSpectator) >= Global.level.server.maxPlayers)
+		if (Global.level.mainPlayer.isSpectator && Global.level.players.Count((Player p) => !p.isSpectator) >= 12)
 		{
 			return false;
 		}
@@ -647,7 +647,7 @@ public class MatchOptionsMenu : IMainMenu
 		{
 			return true;
 		}
-		if (Global.level.server != null && Global.level.server.hidden)
+		if (Global.level.server != null && (Global.level.server.hidden || Global.level.server.isLAN))
 		{
 			return true;
 		}

@@ -1,3 +1,5 @@
+using System;
+
 namespace MMXOnline;
 
 public class AxlWeapon : Weapon
@@ -128,6 +130,8 @@ public class AxlWeapon : Weapon
 		Point cursorPos = chr.getCorrectedCursorPos();
 		Point dirTo = bulletPos.directionTo(cursorPos);
 		float aimAngle = dirTo.angle;
+		aimAngle = (float)(Math.Round((decimal)aimAngle/ 22.5m) * 22.5m);
+
 		if (isWhiteAxlCopyShot && isSecondShot)
 		{
 			bulletPos.inc(dirTo.normalize().times(-5f));

@@ -21,8 +21,10 @@ public class ViralSigmaRevive : CharState
 			{
 				state = 1;
 				character.frameSpeed = 1f;
-				character.addMusicSource("viralsigma", character.pos, moveWithActor: true);
-				RPC.actorToggle.sendRpc(character.netId, RPCActorToggleType.AddViralSigmaMusicSource);
+				if (Global.level.gameMode is not RaidBoss) {
+					character.addMusicSource("viralsigma", character.pos, moveWithActor: true);
+					RPC.actorToggle.sendRpc(character.netId, RPCActorToggleType.AddViralSigmaMusicSource);
+				}
 				character.visible = true;
 			}
 		}

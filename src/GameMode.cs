@@ -25,7 +25,18 @@ public class GameMode
 
 	public const string Race = "race";
 
-	public static List<string> allGameModes = new List<string> { "deathmatch", "team deathmatch", "ctf", "king of the hill", "control point", "elimination", "team elimination" };
+	public const string RaidBossStr = "raid boss";
+
+	public static List<string> allGameModes = new List<string> {
+		"deathmatch",
+		"team deathmatch",
+		"ctf",
+		"king of the hill",
+		"control point",
+		"elimination",
+		"team elimination",
+		GameMode.RaidBossStr
+	};
 
 	public const int blueAlliance = 0;
 
@@ -163,8 +174,11 @@ public class GameMode
 
 	public Player mainPlayer => level?.mainPlayer;
 
-	public static bool isStringTeamMode(string selectedGameMode)
-	{
+	public static bool isStringTeamMode(string selectedGameMode, bool isServer = false) {
+		// This exists to simulate the server not detecting the new modes.
+		if (/*!isServer &&*/ selectedGameMode == RaidBossStr) {
+			return true;
+		}
 		switch (selectedGameMode)
 		{
 		case "ctf":
@@ -189,6 +203,7 @@ public class GameMode
 			"team elimination" => "t.elim", 
 			"king of the hill" => "koth", 
 			"race" => "race", 
+			GameMode.RaidBossStr => "rboss",
 			_ => "dm", 
 		};
 	}
@@ -975,7 +990,7 @@ public class GameMode
 		{
 			return false;
 		}
-		if (level.mainPlayer.isRaidBoss) {
+		if (this is RaidBoss) {
 			return true;
 		}
 		if (level.mainPlayer.isX && level.mainPlayer.hasHelmetArmor(3))
@@ -1052,11 +1067,11 @@ public class GameMode
 		}
 		float borderThickness = 1f;
 		float dotRadius = 0.75f;
-		if (Global.level.isRace() || Global.level.mainPlayer.isRaidBoss)
+		if (Global.level.isRace() || this is RaidBoss)
 		{
 			revealedSpots.Add(new Point(level.camX, level.camY));
 			revealedRadius = float.MaxValue;
-			borderThickness = 0.5f;
+			//borderThickness = 0.5f;
 			dotRadius = 0.75f;
 		}
 		Global.radarRenderTexture.Clear(Color.Transparent);
@@ -1246,6 +1261,9 @@ public class GameMode
 		if (!level.is1v1() && !level.levelData.isTraining())
 		{
 			renderHealthAndWeapon(level.mainPlayer, HUDHealthPosition.Left);
+			if (this is RaidBoss) {
+				renderRaidBossHealth();
+			}
 			return;
 		}
 		if (!hudPositionsAssigned)
@@ -1283,6 +1301,23 @@ public class GameMode
 				}
 			}
 		}
+	}
+
+	public void renderRaidBossHealth() {
+		if (level.mainPlayer.alliance == 1) {
+			return;
+		}
+		Player raidBoss = null;
+		foreach (Player player in level.players) {
+			if (player.alliance == 1 && !player.isSpectator)  {
+				raidBoss = player;
+				break;
+			}
+		}
+		if (raidBoss == null) {
+			return;
+		}
+		renderHealth(raidBoss, HUDHealthPosition.Right, isMech: false);
 	}
 
 	public Point getHUDHealthPosition(HUDHealthPosition position, int energyBarType)
@@ -2114,7 +2149,7 @@ public class GameMode
 
 		Weapon[] weaponArray = level.mainPlayer.weapons.ToArray();
 
-		if (level.mainPlayer.isSigma && level.mainPlayer.isTagTeam()) {
+		if (Options.main.tagScroll && level.mainPlayer.isSigma && level.mainPlayer.isTagTeam()) {
 			int currentSlot = level.mainPlayer.weaponSlot - 1;
 			if (currentSlot < 0) { currentSlot = weaponArray.Length - 1; }
 			else if (currentSlot >= weaponArray.Length) { currentSlot = 0; }
@@ -2946,6 +2981,10 @@ public class GameMode
 		{
 			Helpers.drawTextStd(TCat.HUD, string.Format("Mode: Team Elimination", playingTo.ToString()), padding + 5, top, Alignment.Left, outline: true, fontSize);
 		}
+		else if (this is RaidBoss)
+		{
+			Helpers.drawTextStd(TCat.HUD, $"Mode: Raid Boss(to {playingTo.ToString()})", padding + 5, top, Alignment.Left, outline: true, fontSize);
+		}
 		else
 		{
 			Helpers.drawTextStd(TCat.HUD, $"Mode: {Global.level.server.gameMode}", padding + 5, top, Alignment.Left, outline: true, fontSize);
@@ -3590,6 +3629,17 @@ public class GameMode
 			Helpers.drawTextStd(TCat.HUDColored, redText, 5f, 12f, Alignment.Left, outline: true, 32u, null, outlineColor);
 		}
 		drawTimeIfSet(27);
+	}
+
+	public void drawRaidTopHUD() {
+		string livesText = "Lives: " + (playingTo - redPoints);
+		Color outlineColor = Helpers.DarkBlue;
+
+		if (Global.level.mainPlayer.isRaidBoss) {
+			outlineColor = Helpers.DarkRed;
+		}
+		Helpers.drawTextStd(TCat.HUDColored, livesText, 5f, 2f, Alignment.Left, outline: true, 32u, null, outlineColor);
+		drawTimeIfSet(12);
 	}
 
 	public void drawObjectiveNavpoint(string label, Point objPos)

@@ -54,7 +54,7 @@ public class RayGun : AxlWeapon
 			}
 			return 0.3f;
 		}
-		return 0.25f;
+		return 0.2f;
 	}
 
 	public override void axlGetProjectile(Weapon weapon, Point bulletPos, int xDir, Player player, float angle, IDamagable target, Character headshotTarget, Point cursorPos, int chargeLevel, ushort netId)

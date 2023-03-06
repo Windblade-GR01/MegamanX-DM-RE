@@ -64,15 +64,15 @@ public class ArmoredArmadillo : Maverick
 		}
 		if (state is ArmoredARollState)
 		{
-			drainAmmo(4f);
+			drainAmmo(10f);
 		}
 		else if (state is ArmoredAGuardState)
 		{
-			drainAmmo(1f);
+			drainAmmo(2f);
 		}
 		else if (!(state is ArmoredARollEnterState) && !(state is ArmoredARollExitState) && !(state is ArmoredAGuardState))
 		{
-			rechargeAmmo(2f);
+			rechargeAmmo(10f);
 		}
 		if (aiBehavior == MaverickAIBehavior.Control)
 		{
@@ -93,7 +93,7 @@ public class ArmoredArmadillo : Maverick
 			}
 			else if (base.input.isPressed("dash", player) && ammo >= 8f)
 			{
-				deductAmmo(8);
+				deductAmmo(6);
 				changeState(new ArmoredARollEnterState());
 			}
 		}

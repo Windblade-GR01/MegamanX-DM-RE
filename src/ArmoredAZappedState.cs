@@ -21,7 +21,7 @@ public class ArmoredAZappedState : MaverickState
 			}
 			if (stateTime > 1f)
 			{
-				(maverick as ArmoredArmadillo).removeArmor(playAnim: true);
+				//(maverick as ArmoredArmadillo).removeArmor(playAnim: true);
 				maverick.changeState(new MIdle());
 			}
 		}

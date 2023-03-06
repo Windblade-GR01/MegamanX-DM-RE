@@ -343,8 +343,9 @@ public class RideArmor : Actor, IDamagable
 				}
 			}
 		}
-		if (raNum == 4 && character != null && musicSource == null && !Global.level.isHyperDM())
-		{
+		if (raNum == 4 && character != null && musicSource == null &&
+			!Global.level.isHyperDM() && Global.level.gameMode is not RaidBoss
+		) {
 			addMusicSource("goliath", getCenterPos(), moveWithActor: true);
 		}
 		if (character == null && musicSource != null)

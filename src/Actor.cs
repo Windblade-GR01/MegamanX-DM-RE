@@ -30,6 +30,8 @@ public class Actor : GameObject
 
 	public Point deltaPos;
 
+	public Point lastGroundedPos;
+
 	public Point vel;
 
 	public float xPushVel;
@@ -412,6 +414,7 @@ public class Actor : GameObject
 	public Actor(string spriteName, Point pos, ushort? netId, bool ownedByLocalPlayer, bool dontAddToLevel)
 	{
 		this.pos = pos;
+		lastGroundedPos = pos;
 		prevPos = pos;
 		if (Global.debug && Global.serverClient != null && netId.HasValue && Global.level.getActorByNetId(netId.Value) != null)
 		{
@@ -469,6 +472,8 @@ public class Actor : GameObject
 			};
 			if (this is Maverick mvrk) {
 				bytes.Add((byte)mvrk.commandMode);
+			} else if (this is RideArmor ride) {
+				bytes.Add(ride.isPilotRide ? (byte)1 : (byte)0);
 			} else {
 				bytes.Add(0);
 			}

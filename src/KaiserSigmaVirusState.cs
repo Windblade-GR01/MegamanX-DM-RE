@@ -80,9 +80,11 @@ public class KaiserSigmaVirusState : CharState
 			if (viralSigmaHeadReturn.pos.distanceTo(lerpDestPos) < 10f && viralSigmaHeadReturn.xScale == 0f)
 			{
 				character.changeToKaiserIdleOrFall();
-				character.destroyMusicSource();
-				character.addMusicSource("kaisersigma", character.getCenterPos(), moveWithActor: true);
-				RPC.actorToggle.sendRpc(character.netId, RPCActorToggleType.AddKaiserSigmaMusicSource);
+				if (Global.level.gameMode is not RaidBoss) {
+					character.destroyMusicSource();
+					character.addMusicSource("kaisersigma", character.getCenterPos(), moveWithActor: true);
+					RPC.actorToggle.sendRpc(character.netId, RPCActorToggleType.AddKaiserSigmaMusicSource);
+				}
 				character.xScale = 1f;
 				character.yScale = 1f;
 			}
@@ -119,9 +121,11 @@ public class KaiserSigmaVirusState : CharState
 		origXDir = character.xDir;
 		character.xScale = 0f;
 		character.yScale = 0f;
-		RPC.actorToggle.sendRpc(character.netId, RPCActorToggleType.AddKaiserViralSigmaMusicSource);
-		character.destroyMusicSource();
-		character.addMusicSource("kaisersigmavirus", character.getCenterPos(), moveWithActor: true);
+		if (Global.level.gameMode is not RaidBoss) {
+			RPC.actorToggle.sendRpc(character.netId, RPCActorToggleType.AddKaiserViralSigmaMusicSource);
+			character.destroyMusicSource();
+			character.addMusicSource("kaisersigmavirus", character.getCenterPos(), moveWithActor: true);
+		}
 	}
 
 	public override void onExit(CharState newState)

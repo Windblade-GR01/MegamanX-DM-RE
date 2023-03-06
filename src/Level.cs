@@ -426,6 +426,9 @@ public class Level
 		{
 			gameMode = new Race(this);
 		}
+		else if (isRaidBossMode()) {
+			gameMode = new RaidBoss(this, server.playTo, server.timeLimit);
+		}
 		float maxDim = 50f;
 		if (levelData.width > levelData.height * 3)
 		{
@@ -1054,6 +1057,12 @@ public class Level
 				{
 					charNum = Global.quickStartSameChar.Value;
 				}
+				if (isRaidBossMode()) {
+					int redCount = players.Count((Player p) => p.alliance == 1 && !p.isSpectator);
+					if (redCount >= 1) {
+						alliance = 0;
+					}
+				}
 				Player cpu = new Player("CPU" + (i + 1), id, charNum, playerData, isAI: true, ownedByLocalPlayer: true, alliance, new Input(isAI: true), null);
 				players.Add(cpu);
 			}
@@ -1312,6 +1321,7 @@ public class Level
 		Input input = (isPlayerIdMainPlayer ? Global.input : new Input(isAI: false));
 		bool ownedByLocalPlayer = (serverPlayer.isBot ? Global.isHost : isPlayerIdMainPlayer);
 		bool isBot = Global.isHost && serverPlayer.isBot;
+
 		Player player = new Player(serverPlayer.name, serverPlayer.id, serverPlayer.charNum, playerData, isBot, ownedByLocalPlayer, serverPlayer.alliance, input, serverPlayer);
 		if (joinedLate)
 		{
@@ -1338,6 +1348,12 @@ public class Level
 				joinMsg = serverPlayer.name + " added to match.";
 			}
 			gameMode.chatMenu.addChatEntry(new ChatEntry(joinMsg, null, null, alwaysShow: true), sendRpc: true);
+		}
+		if (isRaidBossMode()) {
+			int redCount = players.Count((Player p) => p.alliance == 1 && !p.isSpectator);
+			if (redCount >= 1) {
+				player.alliance = 0;
+			}
 		}
 	}
 
@@ -1423,6 +1439,7 @@ public class Level
 
 	public void setMainPlayerSpectate()
 	{
+		Global.level.mainPlayer.isNonSpectatorOverride = Global.level.mainPlayer.isSpectator;
 		Global.level.mainPlayer.setSpectate(!Global.level.mainPlayer.isSpectator);
 		Global.level.mainPlayer.forceKill();
 		Global.level.specPlayer = Global.level.getNextSpecPlayer(1);
@@ -3417,6 +3434,13 @@ public class Level
 	{
 		if (raycastAll(pos1, pos2, new List<Type> { typeof(Wall) }).Count == 0)
 		{
+			return true;
+		}
+		return false;
+	}
+
+	public bool isRaidBossMode() {
+		if (server?.gameMode == GameMode.RaidBossStr || gameMode is RaidBoss) {
 			return true;
 		}
 		return false;

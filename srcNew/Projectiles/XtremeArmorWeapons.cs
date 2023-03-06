@@ -99,11 +99,13 @@ public class MegaCrushCharState : CharState {
 public class MegaCrushProj : Projectile {
 	public float radius = 10f;
 
+	public float maxActiveTime;
+
 	bool isOverclock;
 
 	public MegaCrushProj(bool isOverclock, Weapon weapon, Point pos, int xDir, Player player, ushort netProjId, bool rpc = false)
 		: base(weapon, pos, xDir, 0f, 1f, player, "empty", 26, 0.5f, netProjId, player.ownedByLocalPlayer) {
-		maxTime = 0.4f;
+		maxActiveTime = 0.4f;
 		destroyOnHit = false;
 		shouldShieldBlock = false;
 		vel = default(Point);
@@ -121,21 +123,26 @@ public class MegaCrushProj : Projectile {
 
 	public override void update() {
 		base.update();
-		if (isRunByLocalPlayer()) {
-			foreach (GameObject item in Global.level.getGameObjectArray()) {
-				Actor actor = item as Actor;
-				IDamagable damagable = item as IDamagable;
-				if (actor != null && damagable != null && damagable.canBeDamaged(damager.owner.alliance, damager.owner.id, null) && !(actor.pos.distanceTo(pos) > radius + 15f)) {
-					damager.applyDamage(damagable, weakness: false, weapon, this, projId);
-				}
+		foreach (GameObject item in Global.level.getGameObjectArray()) {
+			Actor actor = item as Actor;
+			IDamagable damagable = item as IDamagable;
+			if (actor != null && damagable != null && actor.ownedByLocalPlayer &&
+				damagable.canBeDamaged(damager.owner.alliance, damager.owner.id, null) &&
+				!(actor.pos.distanceTo(pos) > radius + 15f)
+			) {
+				damager.applyDamage(damagable, weakness: false, weapon, this, projId);
 			}
 		}
 		radius += Global.spf * 400f;
+
+		if (time > 0.4f) {
+			destroySelf(disableRpc: true);
+		}
 	}
 
 	public override void render(float x, float y) {
 		base.render(x, y);
-		double transparency = (time - 0.2) / (maxTime - 0.2);
+		double transparency = (time - 0.2) / (maxActiveTime - 0.2);
 		if (transparency < 0) { transparency = 0; }
 		Color col1 = new(238, 226, 142, (byte)(225.0 - 225.0 * transparency));
 		Color col2 = new(255, 250, 230, (byte)(225.0 - 225.0 * transparency));

@@ -80,7 +80,7 @@ public class RPCDestroyActor : RPC
 			}
 			else if (actor is RollingShieldProjCharged)
 			{
-				(actor as RollingShieldProjCharged).destroySelf(destroySprite, destroySound, rpc: true);
+				(actor as RollingShieldProjCharged).destroySelf(destroySprite, destroySound, disableRpc: true);
 			}
 			else
 			{

@@ -68,8 +68,9 @@ public class Stunned : CharState
 			character.stopMovingWeak();
 			character.useGravity = false;
 
-			if (!character.grounded) {
+			if (!character.grounded && character.ownedByLocalPlayer) {
 				character.changeSpriteFromName("hurt", true);
+				character.sprite.frameSpeed = 0;
 			}
 		}
 	}

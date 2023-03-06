@@ -93,7 +93,17 @@ public class LevelData
 
 	public bool raceOnly;
 
-	public List<string> gameModeSortOrder = new List<string> { "deathmatch", "team deathmatch", "ctf", "king of the hill", "control point", "elimination", "team elimination", "race" };
+	public List<string> gameModeSortOrder = new List<string> {
+		"deathmatch",
+		"team deathmatch",
+		"ctf",
+		"king of the hill",
+		"control point",
+		"elimination",
+		"team elimination",
+		"race",
+		GameMode.RaidBossStr
+	};
 
 	public LevelData()
 	{
@@ -228,6 +238,7 @@ public class LevelData
 			maxPlayers = 12;
 			supportedGameModesSet.Add("deathmatch");
 			supportedGameModesSet.Add("team deathmatch");
+			supportedGameModesSet.Add(GameMode.RaidBossStr);
 		}
 		if (levelJson.supportsCTF == true)
 		{

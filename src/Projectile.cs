@@ -344,14 +344,14 @@ public class Projectile : Actor
 		return false;
 	}
 
-	public override void destroySelf(string spriteName = null, string fadeSound = null, bool rpc = false, bool doRpcEvenIfNotOwned = false, bool favorDefenderProjDestroy = false)
+	public override void destroySelf(string spriteName = null, string fadeSound = null, bool disableRpc = false, bool doRpcEvenIfNotOwned = false, bool favorDefenderProjDestroy = false)
 	{
-		base.destroySelf(fadeSprite, this.fadeSound, rpc, doRpcEvenIfNotOwned, favorDefenderProjDestroy);
+		base.destroySelf(fadeSprite, this.fadeSound, disableRpc, doRpcEvenIfNotOwned, favorDefenderProjDestroy);
 	}
 
-	public void destroySelfNoEffect(bool rpc = false, bool doRpcEvenIfNotOwned = false)
+	public void destroySelfNoEffect(bool disableRpc = false, bool doRpcEvenIfNotOwned = false)
 	{
-		base.destroySelf(null, null, rpc, doRpcEvenIfNotOwned);
+		base.destroySelf(null, null, disableRpc, doRpcEvenIfNotOwned);
 	}
 
 	public static bool charsCanClang(Character attacker, Character defender)
@@ -510,8 +510,8 @@ public class Projectile : Actor
 			{
 				if (this is ElectricSparkProj || this is ElectricSparkProjCharged || this is PlasmaGunProj || projId == 248)
 				{
-					otherRs?.destroySelf(null, null, rpc: false, doRpcEvenIfNotOwned: true);
-					otherRsc?.destroySelf(null, null, rpc: false, doRpcEvenIfNotOwned: true);
+					otherRs?.destroySelf(null, null, disableRpc: false, doRpcEvenIfNotOwned: true);
+					otherRsc?.destroySelf(null, null, disableRpc: false, doRpcEvenIfNotOwned: true);
 				}
 				else
 				{
@@ -551,7 +551,7 @@ public class Projectile : Actor
 			}
 			if (other.gameObject is BubbleSplashProjCharged otherBsc && damager.owner.alliance != otherProj.damager.owner.alliance)
 			{
-				otherBsc.destroySelf(null, null, rpc: false, doRpcEvenIfNotOwned: true);
+				otherBsc.destroySelf(null, null, disableRpc: false, doRpcEvenIfNotOwned: true);
 				if (shouldShieldBlock && !(this is SpinWheelProj) && !(this is SpinWheelProjCharged) && !(this is SpinWheelProjCharged))
 				{
 					destroySelf(fadeSprite, fadeSound);
@@ -560,12 +560,12 @@ public class Projectile : Actor
 			}
 			if (otherProj != null && otherProj is FrostShieldProj && projId == 133)
 			{
-				otherProj.destroySelf(null, null, rpc: false, doRpcEvenIfNotOwned: true);
+				otherProj.destroySelf(null, null, disableRpc: false, doRpcEvenIfNotOwned: true);
 			}
 			ShotgunIceProjSled otherPenguinSled = other.gameObject as ShotgunIceProjSled;
 			if ((this is FireWaveProj || this is FireWaveProjCharged) && otherPenguinSled != null && damager.owner.alliance != otherPenguinSled.damager.owner.alliance)
 			{
-				otherPenguinSled.destroySelf(null, null, rpc: false, doRpcEvenIfNotOwned: true);
+				otherPenguinSled.destroySelf(null, null, disableRpc: false, doRpcEvenIfNotOwned: true);
 			}
 			FireWaveProjCharged otherFireWaveCharged = other.gameObject as FireWaveProjCharged;
 			if ((this is TornadoProj || this is TornadoProjCharged) && otherFireWaveCharged != null && damager.owner.alliance != otherFireWaveCharged.damager.owner.alliance)
@@ -580,12 +580,12 @@ public class Projectile : Actor
 			FlameMBigFireProj otherFlameMBigFire = other.gameObject as FlameMBigFireProj;
 			if ((this is TornadoProj || this is TornadoProjCharged) && otherFlameMBigFire != null && damager.owner.alliance != otherFlameMBigFire.damager.owner.alliance)
 			{
-				otherFlameMBigFire.destroySelf(null, null, rpc: false, doRpcEvenIfNotOwned: true);
+				otherFlameMBigFire.destroySelf(null, null, disableRpc: false, doRpcEvenIfNotOwned: true);
 			}
 			SpeedBurnerProj otherSpeedBurner = other.gameObject as SpeedBurnerProj;
 			if ((this is BubbleSplashProj || this is BubbleSplashProjCharged) && otherSpeedBurner != null && damager.owner.alliance != otherSpeedBurner.damager.owner.alliance)
 			{
-				otherSpeedBurner.destroySelf(null, null, rpc: false, doRpcEvenIfNotOwned: true);
+				otherSpeedBurner.destroySelf(null, null, disableRpc: false, doRpcEvenIfNotOwned: true);
 			}
 		}
 		Character character = other.gameObject as Character;
@@ -674,7 +674,7 @@ public class Projectile : Actor
 		if (destroyOnHit)
 		{
 			damagedOnce = true;
-			destroySelf(fadeSprite, fadeSound, rpc: false, doRpcEvenIfNotOwned: false, isDefenderFavoredAndOwner());
+			destroySelf(fadeSprite, fadeSound, disableRpc: false, doRpcEvenIfNotOwned: false, isDefenderFavoredAndOwner());
 		}
 	}
 

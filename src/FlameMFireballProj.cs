@@ -43,7 +43,7 @@ public class FlameMFireballProj : Projectile
 		{
 			playSound("flamemOilBurn", forcePlay: false, sendRpc: true);
 			new FlameMBigFireProj(new FlameMOilFireWeapon(), oilSpill.pos, oilSpill.xDir, oilSpill.angle.GetValueOrDefault(), base.owner, base.owner.getNextActorNetId(), rpc: true);
-			oilSpill.destroySelf(null, null, rpc: false, doRpcEvenIfNotOwned: true);
+			oilSpill.destroySelf(null, null, disableRpc: false, doRpcEvenIfNotOwned: true);
 			destroySelf();
 		}
 	}

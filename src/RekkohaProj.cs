@@ -17,6 +17,7 @@ public class RekkohaProj : Projectile
 		{
 			rpcCreate(pos, player, netProjId, xDir);
 		}
+		netcodeOverride = NetcodeModel.FavorDefender;
 	}
 
 	public override void update()

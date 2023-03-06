@@ -111,6 +111,8 @@ public class HdmCustomRPC : RPC {
 			RPC.creditKillOther.invoke(finalArguments);
 		} if (type == 2) {
 			RPC.giveMaverickAmmo.invoke(finalArguments);
+		} if (type == 3) {
+			RPC.updateHdmPlayer.invoke(finalArguments);
 		}
 	}
 
@@ -122,5 +124,34 @@ public class HdmCustomRPC : RPC {
 		if (Global.serverClient != null) {
 			Global.serverClient.rpc(RPC.hdmCustomRPC, sendValues);
 		}
+	}
+}
+
+public class RPC_UpdateHdmPlayer : RPC {
+	public RPC_UpdateHdmPlayer() {
+		netDeliveryMethod = NetDeliveryMethod.ReliableOrdered;
+	}
+
+	public override void invoke(params byte[] arguments) {
+		byte id = arguments[0];
+		byte assists = arguments[1];
+		bool nonSpectator = (arguments[2] == 1 ? true : false);
+
+		Player player = Global.level.getPlayerById(id);
+
+		if (player == null) {
+			return;
+		}
+		player.assists = assists;
+		player.isNonSpectatorOverride = nonSpectator;
+	}
+
+	public void sendRpc(int id, int assists, bool isNonSpectatorOverride) {
+		byte[] playerRpcData = {
+			(byte)id,
+			(byte)assists,
+			isNonSpectatorOverride ? (byte)1 : (byte)0,
+		};
+		RPC.hdmCustomRPC.sendRpc(3, playerRpcData);
 	}
 }

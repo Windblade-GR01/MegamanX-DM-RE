@@ -40,6 +40,9 @@ public class ExplodeDieEffect : Effect
 
 	public static ExplodeDieEffect createFromActor(Player owner, Actor actor, int radius, float maxTime, bool isMaverick, Point? overrideCenterPos = null)
 	{
+		if (actor == null) {
+			return null;
+		}
 		return new ExplodeDieEffect(owner, overrideCenterPos ?? actor.getCenterPos(), actor.pos, actor.sprite.name, actor.xDir, actor.zIndex, isExploderVisible: true, radius, maxTime, isMaverick);
 	}
 

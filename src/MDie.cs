@@ -28,11 +28,11 @@ public class MDie : MaverickState
 		{
 			maverick.visible = false;
 			Anim.createGibEffect("fakezero_piece", maverick.getCenterPos(), base.player, GibPattern.SemiCircle, 100f, 200f, 0f, 25f, sendRpc: true);
-			maverick.playSound("explosion", forcePlay: false, sendRpc: true);
+			maverick.playSound("explosion", forcePlay: true, sendRpc: true);
 		}
 		if (isEnvDeath)
 		{
-			maverick.lastGroundedPos = null;
+			maverick.lastMaverickGroundedPos = null;
 		}
 	}
 
@@ -60,6 +60,9 @@ public class MDie : MaverickState
 		if (!(maverick is Velguarder) && !(maverick is FakeZero))
 		{
 			ExplodeDieEffect dieEffect = ExplodeDieEffect.createFromActor(maverick.player, maverick, 20, 5.5f, isMaverick: true, maverick.getCenterPos());
+			if (player.currentMaverick == maverick && maverick.commandMode == (int)MaverickModeId.TagTeam) {
+				dieEffect.isHunter = true;
+			}
 			Global.level.addEffect(dieEffect);
 		}
 		if ((player.maverick1v1.HasValue || maverick.commandMode == (int)MaverickModeId.TagTeam)
@@ -72,7 +75,7 @@ public class MDie : MaverickState
 			if (base.player.character != null && !(base.player.character.charState is Die))
 			{
 				Point closestSpawnPoint = Global.level.getClosestSpawnPoint(deathPos).pos;
-				Point spawnPos = (isEnvDeath ? (maverick.lastGroundedPos.HasValue ? ((deathPos.distanceTo(closestSpawnPoint) < deathPos.distanceTo(maverick.lastGroundedPos.Value)) ? closestSpawnPoint : maverick.lastGroundedPos.Value) : closestSpawnPoint) : ((!maverick.lastGroundedPos.HasValue) ? closestSpawnPoint : ((deathPos.distanceTo(closestSpawnPoint) < deathPos.distanceTo(maverick.lastGroundedPos.Value)) ? closestSpawnPoint : maverick.lastGroundedPos.Value)));
+				Point spawnPos = (isEnvDeath ? (maverick.lastMaverickGroundedPos.HasValue ? ((deathPos.distanceTo(closestSpawnPoint) < deathPos.distanceTo(maverick.lastMaverickGroundedPos.Value)) ? closestSpawnPoint : maverick.lastMaverickGroundedPos.Value) : closestSpawnPoint) : ((!maverick.lastMaverickGroundedPos.HasValue) ? closestSpawnPoint : ((deathPos.distanceTo(closestSpawnPoint) < deathPos.distanceTo(maverick.lastMaverickGroundedPos.Value)) ? closestSpawnPoint : maverick.lastMaverickGroundedPos.Value)));
 				base.player.character.becomeSigma(spawnPos, maverick.xDir);
 				base.player.removeWeaponSlot(base.player.weapons.FindIndex((Weapon w) => w is MaverickWeapon maverickWeapon2 && maverickWeapon2.maverick == maverick));
 				base.player.changeWeaponSlot(base.player.weapons.FindIndex((Weapon w) => w is SigmaMenuWeapon));

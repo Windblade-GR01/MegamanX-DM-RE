@@ -72,6 +72,14 @@ public class AddBotMenu : IMainMenu
 		{
 			if (Global.serverClient != null)
 			{
+				if (Global.level.isRaidBossMode()) {
+					int redCount = Global.level.players.Count((Player p) => p.alliance == 1 && !p.isSpectator);
+					if (botTeamNum != -1 && redCount >= 1) {
+						botTeamNum = 0;
+					} else {
+						botTeamNum = 1;
+					}
+				}
 				RPC.addBot.sendRpc(botCharNum, botTeamNum);
 			}
 			else
@@ -83,13 +91,20 @@ public class AddBotMenu : IMainMenu
 				{
 					charNum = Helpers.randomRange(0, 4);
 				}
-				if (alliance == -1 && Global.level.gameMode.isTeamMode)
-				{
-					GameMode.getAllianceCounts(Global.level.players, out var redCount, out var blueCount);
+
+				GameMode.getAllianceCounts(Global.level.players, out var redCount, out var blueCount);
+				if (alliance == -1 && Global.level.gameMode.isTeamMode) {
 					alliance = ((blueCount > redCount) ? 1 : 0);
 				}
-				int i;
-				for (i = 0; i < 12; i++)
+				if (Global.level.isRaidBossMode()) {
+					if (redCount >= 1) {
+						alliance = 0;
+					}
+				}
+				if (Global.level.gameMode is not RaidBoss) {
+					goto SkipSideAssing;
+				}
+				for (int i = 0; i < 12; i++)
 				{
 					if (!Global.level.players.Any((Player p) => p.id == i))
 					{
@@ -101,6 +116,8 @@ public class AddBotMenu : IMainMenu
 						break;
 					}
 				}
+				SkipSideAssing:
+
 				Player cpu = new Player("CPU" + id, id, charNum, null, isAI: true, ownedByLocalPlayer: true, alliance, new Input(isAI: true), null);
 				Global.level.players.Add(cpu);
 				Global.level.gameMode.chatMenu.addChatEntry(new ChatEntry("Added bot " + cpu.name + ".", null, null, alwaysShow: true));
@@ -178,7 +195,7 @@ public class AddBotMenu : IMainMenu
 		{
 			return true;
 		}
-		if (Global.level?.server != null && Global.level.server.hidden)
+		if (Global.level?.server != null && (Global.level.server.hidden || Global.level.server.isLAN))
 		{
 			return true;
 		}

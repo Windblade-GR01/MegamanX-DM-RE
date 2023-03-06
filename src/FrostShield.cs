@@ -29,16 +29,18 @@ public class FrostShield : Weapon
 	{
 		if (chargeLevel != 3f)
 		{
-			new FrostShieldProj(this, pos, xDir, player, netProjId);
+			new FrostShieldProj(this, pos, xDir, player, netProjId, true);
+			return;
+		} else if (!player.character.ownedByLocalPlayer) {
 			return;
 		}
 		Character character = player.character;
 		if (character != null && player.input.isHeld("up", player))
 		{
-			new FrostShieldProjPlatform(this, pos, xDir, player, netProjId);
+			new FrostShieldProjPlatform(this, pos, xDir, player, netProjId, true);
 			return;
 		}
-		FrostShieldProjCharged cfs = new FrostShieldProjCharged(this, pos, xDir, player, netProjId);
+		FrostShieldProjCharged cfs = new FrostShieldProjCharged(this, pos, xDir, player, netProjId, true);
 		if (player.character.ownedByLocalPlayer)
 		{
 			player.character.chargedFrostShield = cfs;

@@ -32,7 +32,7 @@ public class XUPParryStartState : CharState
 		else if (damagingActor is Projectile proj && !proj.canBeParried() && proj.shouldVortexSuck)
 		{
 			absorbedProj = proj;
-			absorbedProj.destroySelfNoEffect(rpc: false, doRpcEvenIfNotOwned: true);
+			absorbedProj.destroySelfNoEffect(disableRpc: false, doRpcEvenIfNotOwned: true);
 		}
 		if (absorbedProj != null)
 		{

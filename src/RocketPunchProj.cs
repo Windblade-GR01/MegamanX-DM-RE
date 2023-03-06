@@ -71,8 +71,7 @@ public class RocketPunchProj : Projectile
 		}
 
 		if (player?.character != null && player.isVile && player.isGrapplerVile()) {
-			maxTime /= 2f;
-			maxReverseTime /= 2f;
+			maxReverseTime *= 0.4f;
 		}
 	}
 
@@ -85,7 +84,7 @@ public class RocketPunchProj : Projectile
 		}
 		if (shooter == null || shooter.destroyed)
 		{
-			destroySelf("explosion", "explosion", rpc: true);
+			destroySelf("explosion", "explosion", disableRpc: true);
 			return;
 		}
 		smokeTime += Global.spf;
@@ -108,6 +107,9 @@ public class RocketPunchProj : Projectile
 				}
 			}
 			maxReverseTime = 0.4f;
+			if (player?.character != null && player.isVile && player.isGrapplerVile()) {
+				maxReverseTime *= 0.4f;
+			}
 		}
 		if (!reversed && target != null)
 		{

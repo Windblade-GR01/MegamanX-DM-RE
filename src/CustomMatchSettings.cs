@@ -39,7 +39,7 @@ public class CustomMatchSettings
 	public int maxHeartTanks = 4;
 
 	[ProtoMember(12)]
-	public int maxSubTanks = 4;
+	public int maxSubTanks = 2;
 
 	[ProtoMember(13)]
 	public int heartTankHp = 1;

@@ -82,6 +82,7 @@ public class MaverickWeapon : Weapon
 	public override void update()
 	{
 		base.update();
+		reloadAmmo();
 		Helpers.decrementTime(ref cooldown);
 		/*
 		if (player != null && !summonedOnce && !player.isStriker() && player.character != null && scrapGainCooldown < scrapGainMaxCooldown)
@@ -286,10 +287,11 @@ public class MaverickWeapon : Weapon
 	}
 
 	public void restoreData(Maverick maverick) {
-		if (maverick != null && maverickMode != (int)MaverickModeId.TagTeam) {
-			maverick.setHealth(lastHealth);
-			if (lastShieldHealth != null) { maverick.shieldHealth = lastShieldHealth.Value; }
-
+		if (maverick != null) {
+			if (maverickMode != (int)MaverickModeId.TagTeam) {
+				maverick.setHealth(lastHealth);
+				if (lastShieldHealth != null) { maverick.shieldHealth = lastShieldHealth.Value; }
+			}
 			smd?.applySavedMaverickData(maverick, player.isPuppeteer());
 			if (maverickMode == (int)MaverickModeId.Striker && !(maverick is MorphMothCocoon)) {
 				maverick.ammo = maverick.maxAmmo;
@@ -309,6 +311,43 @@ public class MaverickWeapon : Weapon
 			return true;
 		}
 		return false;
+	}
+
+	public void reloadAmmo() {
+		if (maverick != null || smd == null) {
+			return;
+		}
+		if (smd.ammo >= 32) {
+			return;
+		}
+		if (this is StormEagleWeapon ||
+			this is BlastHornetWeapon
+		) {
+			smd.ammo += Global.spf * 5f;
+		}
+		else if (this is BoomerKuwangerWeapon ||
+			this is MagnaCentipedeWeapon ||
+			this is CrystalSnailWeapon ||
+			this is StingChameleonWeapon ||
+			this is ToxicSeahorseWeapon
+		) {
+			smd.ammo += Global.spf * 2f;
+		}
+		else if (this is ArmoredArmadilloWeapon) {
+			smd.ammo += Global.spf * 4f;
+		}
+		else if (this is LaunchOctopusWeapon) {
+			smd.ammo += Global.spf * 2.25f;
+		}
+		else if (this is BubbleCrabWeapon ||
+			this is FakeZeroWeapon ||
+			this is DrDopplerWeapon
+		) {
+			smd.ammo += Global.spf * 0.5f;
+		}
+		if (smd.ammo >= 32) {
+			smd.ammo = 32;
+		}
 	}
 }
 

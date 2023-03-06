@@ -141,7 +141,9 @@ public class HtDeathState : HunterState {
 			once = true;
 
 			ExplodeDieEffect dieEffect = ExplodeDieEffect.createFromActor(player, hunter, 20, 5.5f, true);
-			dieEffect.isHunter = !isSuicide;
+			if (dieEffect != null) {
+				dieEffect.isHunter = !isSuicide;
+			}
 			Global.level.addEffect(dieEffect);
 			hunter.destroySelf();
 		}

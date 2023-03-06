@@ -74,7 +74,7 @@ public class MagnetMineProjCharged : Projectile
 		if (proj.shouldVortexSuck && (!(proj is MagnetMineProj magnetMine) || magnetMine.canBeSucked(damager.owner.alliance)))
 		{
 			size += proj.damager.damage;
-			proj.destroySelfNoEffect(rpc: false, doRpcEvenIfNotOwned: true);
+			proj.destroySelfNoEffect(disableRpc: false, doRpcEvenIfNotOwned: true);
 			if (size > 10f)
 			{
 				changeSprite("magnetmine_charged3", resetFrame: true);

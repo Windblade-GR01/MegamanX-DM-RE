@@ -3,7 +3,7 @@ namespace MMXOnline;
 public class FrostShieldProjPlatform : Projectile
 {
 	public FrostShieldProjPlatform(Weapon weapon, Point pos, int xDir, Player player, ushort netProjId, bool rpc = false)
-		: base(weapon, pos, xDir, 0f, 3f, player, "frostshield_charged_platform", 26, 1f, netProjId, player.ownedByLocalPlayer)
+		: base(weapon, pos, xDir, 0f, 0, player, "frostshield_charged_platform", 0, 1f, netProjId, player.ownedByLocalPlayer)
 	{
 		maxTime = 30;
 		projId = 72;
@@ -24,9 +24,6 @@ public class FrostShieldProjPlatform : Projectile
 	{
 		base.update();
 		if (ownedByLocalPlayer && isAnimOver()) {
-			if (damager.damage != 0f) {
-				updateDamager(0f);
-			}
 			if (isUnderwater()) {
 				useGravity = false;
 				move(new Point(0f, -100f));

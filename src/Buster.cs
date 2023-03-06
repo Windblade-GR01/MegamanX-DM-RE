@@ -10,6 +10,8 @@ public class Buster : Weapon
 
 	public bool isUnpoBuster;
 
+	public const float shootCooldown = 0.15f;
+
 	public void setUnpoBuster()
 	{
 		isUnpoBuster = true;
