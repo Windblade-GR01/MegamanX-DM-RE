@@ -1441,6 +1441,7 @@ public class Level
 	{
 		Global.level.mainPlayer.isNonSpectatorOverride = Global.level.mainPlayer.isSpectator;
 		Global.level.mainPlayer.setSpectate(!Global.level.mainPlayer.isSpectator);
+		Global.level.mainPlayer.isSpectator = !Global.level.mainPlayer.isNonSpectatorOverride;
 		Global.level.mainPlayer.forceKill();
 		Global.level.specPlayer = Global.level.getNextSpecPlayer(1);
 	}

@@ -4,6 +4,8 @@ namespace MMXOnline;
 
 public class BoundBlaster : AxlWeapon
 {
+	public List<BoundBlasterProj> lemons = new();
+
 	public BoundBlaster(int altFire)
 		: base(altFire)
 	{
@@ -61,7 +63,8 @@ public class BoundBlaster : AxlWeapon
 		}
 		if (chargeLevel < 3)
 		{
-			new BoundBlasterProj(weapon, bulletPos, xDir, player, bulletDir, netId, rpc: true);
+			var proj = new BoundBlasterProj(weapon, bulletPos, xDir, player, bulletDir, netId, rpc: true);
+			lemons.Add(proj);
 			RPC.playSound.sendRpc(shootSounds[0], player.character?.netId);
 		}
 		else if (altFire == 0)
@@ -74,5 +77,20 @@ public class BoundBlaster : AxlWeapon
 			new BoundBlasterAltProj(weapon, bulletPos, xDir, player, bulletDir, netId, rpc: true);
 			RPC.playSound.sendRpc(shootSounds[3], player.character?.netId);
 		}
+	}
+
+	public bool projNumCheck() {
+		if (lemons.Count == 0) {
+			return true;
+		}
+		for (int i = lemons.Count - 1; i >= 0; i--) {
+			if (lemons[i].destroyed || lemons[i].time > 0.8f || lemons[i].bounces >= 6) {
+				lemons.RemoveAt(i);
+			}
+		}
+		if (lemons.Count >= 3) {
+			return false;
+		}
+		return true;
 	}
 }

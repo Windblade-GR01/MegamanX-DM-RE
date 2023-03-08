@@ -210,7 +210,7 @@ public class Maverick : Actor, IDamagable
 		if (ownedByLocalPlayer) {
 			changeState(overrideState ?? new MEnter(destPos));
 		} else {
-			state = new MNull();
+			changeState(new MNull());
 		}
 		_input = new Input(isAI: true);
 		if (Global.level.gameMode.isTeamMode)

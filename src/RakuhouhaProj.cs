@@ -61,7 +61,7 @@ public class RakuhouhaProj : Projectile
 			rpcCreate(pos, player, netProjId, xDir);
 		}
 		netcodeOverride = NetcodeModel.FavorDefender;
-		destroyOnHit = false;
+		destroyOnHit = !isCFlasher;
 	}
 
 	public override void update()
@@ -76,8 +76,10 @@ public class RakuhouhaProj : Projectile
 	public override void onHitDamagable(IDamagable damagable) {
 		base.onHitDamagable(damagable);
 
-		if (ownedByLocalPlayer &&
+		if (isCFlasher &&
+			ownedByLocalPlayer &&
 			damagable.canBeDamaged(damager.owner.alliance, damager.owner.id, projId) && 
+			damagable.projectileCooldown.ContainsKey(projId + "_" + owner.id) &&
 			damagable.projectileCooldown[projId + "_" + owner.id] >= damager.hitCooldown
 		) {
 			destroySelf();

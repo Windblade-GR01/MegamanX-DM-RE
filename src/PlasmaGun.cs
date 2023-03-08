@@ -8,7 +8,7 @@ public class PlasmaGun : AxlWeapon
 		: base(altFire)
 	{
 		shootSounds = new List<string> { "plasmaGun", "plasmaGun", "plasmaGun", "plasmaGun" };
-		rateOfFire = 1f;
+		rateOfFire = 0.75f;
 		altFireCooldown = 2f;
 		index = 135;
 		weaponBarBaseIndex = 36;
@@ -28,16 +28,16 @@ public class PlasmaGun : AxlWeapon
 		{
 			if (altFire == 0)
 			{
-				return 8f;
+				return 6f;
 			}
 			return 0.5f;
 		}
-		return 8f;
+		return 4f;
 	}
 
 	public override float whiteAxlFireRateMod()
 	{
-		return 1.5f;
+		return 1.25f;
 	}
 	public override float whiteAxlAmmoMod()
 	{

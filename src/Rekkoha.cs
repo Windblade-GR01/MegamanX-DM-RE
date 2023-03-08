@@ -32,7 +32,7 @@ public class Rekkoha : CharState
 		character.subTankCooldown = Character.subTankCooldownMax;
 		base.update();
 		float topScreenY = Global.level.getTopScreenY(character.pos.y);
-				if (character.frameIndex == 13 && loop < 15)
+		if (character.frameIndex == 13 && loop < 15)
 		{
 			character.frameIndex = 10;
 			loop++;

@@ -10,10 +10,12 @@ public class BlackArrowProj : Projectile
 
 	public Actor target;
 
+	public Character ownerChar;
+
 	public List<Point> lastPoses = new List<Point>();
 
 	public BlackArrowProj(Weapon weapon, Point pos, Player player, Point bulletDir, int type, ushort netProjId, bool rpc = false)
-		: base(weapon, pos, 1, 450f, 1f, player, "blackarrow_proj", 0, 0f, netProjId, player.ownedByLocalPlayer)
+		: base(weapon, pos, 1, 450f, 2f, player, "blackarrow_proj", 0, 0f, netProjId, player.ownedByLocalPlayer)
 	{
 		maxTime = 0.5f;
 		vel.x = bulletDir.x * speed;
@@ -25,6 +27,9 @@ public class BlackArrowProj : Projectile
 		if (rpc)
 		{
 			rpcCreate(pos, player, netProjId, xDir);
+		}
+		if (ownedByLocalPlayer) {
+			ownerChar = player?.character;
 		}
 	}
 
@@ -40,45 +45,38 @@ public class BlackArrowProj : Projectile
 		{
 			lastPoses.RemoveAt(0);
 		}
-		if (ownedByLocalPlayer)
-		{
-			if (type == 0)
-			{
-				target = Global.level.getClosestTarget(pos, damager.owner.alliance, checkWalls: true);
-				if (!Global.level.gameObjects.Contains(target))
-				{
-					target = null;
-				}
-				if (target != null)
-				{
-					useGravity = false;
-					Point dTo = pos.directionTo(target.getCenterPos()).normalize();
-					float destAngle = MathF.Atan2(dTo.y, dTo.x) * 180f / (float)Math.PI;
-					destAngle = Helpers.to360(destAngle);
-					float distFactor = pos.distanceTo(target.getCenterPos()) / 100f;
-					base.angle = Helpers.moveAngle(base.angle.Value, destAngle, Global.spf * 200f * distFactor);
-					vel.x = Helpers.cosd(base.angle.Value) * speed;
-					vel.y = Helpers.sind(base.angle.Value) * speed;
-				}
-				else
-				{
-					useGravity = true;
-					updateAngle();
-				}
+		if (!ownedByLocalPlayer) {
+			return;
+		}
+		if ((type == 0 || type == 1) && ownerChar != null && ownerChar.isWhiteAxl()) {
+			target = Global.level.getClosestTarget(pos, damager.owner.alliance, checkWalls: true);
+			if (!Global.level.gameObjects.Contains(target)) {
+				target = null;
 			}
-			else if (type == 1)
-			{
+			if (target != null) {
+				useGravity = false;
+				Point dTo = pos.directionTo(target.getCenterPos()).normalize();
+				float destAngle = MathF.Atan2(dTo.y, dTo.x) * 180f / (float)Math.PI;
+				destAngle = Helpers.to360(destAngle);
+				float distFactor = pos.distanceTo(target.getCenterPos()) / 100f;
+				base.angle = Helpers.moveAngle(base.angle.Value, destAngle, Global.spf * 200f * distFactor);
+				vel.x = Helpers.cosd(base.angle.Value) * speed;
+				vel.y = Helpers.sind(base.angle.Value) * speed;
+			} else {
+				useGravity = true;
 				updateAngle();
 			}
-			if (getHeadshotVictim(base.owner, out var victim, out var _))
-			{
-				damager.applyDamage(victim, weakness: false, weapon, this, projId, damager.damage * 1.5f);
-				damager.damage = 0f;
-				playSound("hurt");
-				destroySelf();
-				return;
-			}
+		} else if (type == 0 || type == 1) {
+			updateAngle();
+			useGravity = true;
 		}
+		/*if (getHeadshotVictim(base.owner, out var victim, out var _)) {
+			damager.applyDamage(victim, weakness: false, weapon, this, projId, damager.damage * 2);
+			damager.damage = 0f;
+			playSound("hurt");
+			destroySelf();
+			return;
+		}*/
 		base.update();
 	}
 
@@ -98,6 +96,7 @@ public class BlackArrowProj : Projectile
 			type = 2;
 			changeSprite("blackarrow_stuck_proj", resetFrame: true);
 			vel = default(Point);
+			updateDamager(damage: 1);
 		}
 	}
 

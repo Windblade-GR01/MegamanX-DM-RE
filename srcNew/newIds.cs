@@ -48,6 +48,7 @@ public enum NewProjIds {
 	X3Saber,
 	ZSaberSpin,
 	AwakenedZeroSaber,
+	VoltTornadoMK2,
 	RideStomp,
 	GatorStomp,
 	SnowRiderProj,

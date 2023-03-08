@@ -31,7 +31,8 @@ public class AxlBullet : AxlWeapon {
 			flashSprite = "axl_pistol_flash";
 			chargedFlashSprite = "axl_pistol_flash_charged";
 			altFireCooldown = 0.3f;
-			displayName = "Mettaur Crash";
+			displayName = "Auto Bullets";
+			rateOfFire = 0.175f;
 			shootSounds = new List<string> { "mettaurCrash", "axlBullet", "axlBullet", "axlBulletCharged" };
 			break;
 		case AxlBulletWeaponType.BeastKiller:
@@ -43,9 +44,9 @@ public class AxlBullet : AxlWeapon {
 			sprite = "axl_arm_beastkiller";
 			flashSprite = "axl_pistol_flash";
 			chargedFlashSprite = "axl_pistol_flash_charged";
-			altFireCooldown = 0.3f;
+			altFireCooldown = 0.75f;
 			rateOfFire = 0.75f;
-			displayName = "Beast Killer";
+			displayName = "Triangle Gun";
 			shootSounds = new List<string> { "beastKiller", "axlBullet", "axlBullet", "axlBulletCharged" };
 			break;
 		case AxlBulletWeaponType.MachineBullets:
@@ -58,7 +59,7 @@ public class AxlBullet : AxlWeapon {
 			flashSprite = "axl_pistol_flash";
 			chargedFlashSprite = "axl_pistol_flash_charged";
 			altFireCooldown = 0.3f;
-			rateOfFire = 0.15f;
+			rateOfFire = 0.22f;
 			displayName = "Machine Bullets";
 			shootSounds = new List<string> { "machineBullets", "axlBullet", "axlBullet", "axlBulletCharged" };
 			break;
@@ -72,6 +73,7 @@ public class AxlBullet : AxlWeapon {
 			flashSprite = "axl_pistol_flash";
 			chargedFlashSprite = "axl_pistol_flash_charged";
 			altFireCooldown = 0.3f;
+			rateOfFire = 0.175f;
 			displayName = "Revolver Barrel";
 			shootSounds = new List<string> { "revolverBarrel", "axlBullet", "axlBullet", "axlBulletCharged" };
 			break;
@@ -85,7 +87,7 @@ public class AxlBullet : AxlWeapon {
 			flashSprite = "axl_pistol_flash";
 			chargedFlashSprite = "axl_pistol_flash_charged";
 			altFireCooldown = 0.225f;
-			rateOfFire = 0.1f;
+			rateOfFire = 0.12f;
 			displayName = "Ancient Gun";
 			shootSounds = new List<string> { "ancientGun3", "axlBullet", "axlBullet", "axlBulletCharged" };
 			break;

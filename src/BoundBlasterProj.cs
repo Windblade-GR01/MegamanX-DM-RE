@@ -17,6 +17,8 @@ public class BoundBlasterProj : Projectile
 
 	private float partTime;
 
+	public int bounces = 0;
+
 	public BoundBlasterProj(Weapon weapon, Point pos, int xDir, Player player, Point bulletDir, ushort netProjId, bool rpc = false)
 		: base(weapon, pos, xDir, 250f, 1, player, "boundblaster_proj", 0, 0.1f, netProjId, player.ownedByLocalPlayer)
 	{
@@ -108,6 +110,10 @@ public class BoundBlasterProj : Projectile
 				lenDelay = 0f;
 				updateAngle();
 				Player player = base.owner;
+				if (bounces <= 4) {
+					maxTime += 0.35f;
+				}
+				bounces++;
 				if (player != null && player.character?.isWhiteAxl() == true)
 				{
 					increasePower();
@@ -120,7 +126,7 @@ public class BoundBlasterProj : Projectile
 	public void increasePower()
 	{
 		speed += 50f;
-		updateDamager(damager.damage + 0.5f);
+		//updateDamager(damager.damage + 0.5f);
 	}
 
 	public override void render(float x, float y)

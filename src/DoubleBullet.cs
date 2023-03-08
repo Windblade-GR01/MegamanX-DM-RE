@@ -17,7 +17,7 @@ public class DoubleBullet : AxlWeapon
 		weaponSlotIndex = 35;
 		killFeedIndex = 34;
 		altFireCooldown = 0.2f;
-		rateOfFire = 0.11f;
+		rateOfFire = 0.1f;
 		displayName = "Double Bullets";
 		type = 4;
 	}
@@ -36,7 +36,7 @@ public class DoubleBullet : AxlWeapon
 		{
 			return 8f;
 		}
-		return 1f;
+		return 4f;
 	}
 
 	public override void axlGetProjectile(Weapon weapon, Point bulletPos, int xDir, Player player, float angle, IDamagable target, Character headshotTarget, Point cursorPos, int chargeLevel, ushort netId)
@@ -53,5 +53,21 @@ public class DoubleBullet : AxlWeapon
 	public override void axlShoot(Player player, AxlBulletType bulletType = 0, int? chargeLevel = null) {
 		base.axlShoot(player, bulletType, chargeLevel);
 		axlUseAmmo(player);
+	}
+
+	public override void rechargeAxlBulletAmmo(Player player, Character chr, bool shootHeld, float modifier) {
+		if (shootTime != 0f || chr.shootAnimTime != 0f || shootHeld || !(ammo < maxAmmo)) {
+			return;
+		}
+		float waMod = ((!chr.isWhiteAxl()) ? 1 : 0.8f);
+		axlRechargeTime += Global.spf * 2f;
+		if (axlRechargeTime <= 0.1f * modifier * waMod) {
+			return;
+		}
+		axlRechargeTime = 0f;
+		bool canAddAmmo = true;
+		if (canAddAmmo) {
+			addAmmo(1.2f, player);
+		}
 	}
 }

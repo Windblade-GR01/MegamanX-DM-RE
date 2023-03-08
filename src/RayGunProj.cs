@@ -13,7 +13,7 @@ public class RayGunProj : Projectile
 	private const float maxLen = 50f;
 
 	public RayGunProj(Weapon weapon, Point pos, int xDir, Player player, Point bulletDir, ushort netProjId)
-		: base(weapon, pos, xDir, 400f, 1f, player, "axl_raygun_laser", 0, 0.12f, netProjId, player.ownedByLocalPlayer)
+		: base(weapon, pos, xDir, 400f, 1f, player, "axl_raygun_laser", 0, 7f/60f, netProjId, player.ownedByLocalPlayer)
 	{
 		reflectable = true;
 		if (player != null && player.character?.isWhiteAxl() == true) {

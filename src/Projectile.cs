@@ -19,6 +19,8 @@ public class Projectile : Actor
 
 	public string fadeSprite;
 
+	public Point fadeSpriteOffset;
+
 	public string fadeSound;
 
 	public float time;
@@ -344,9 +346,9 @@ public class Projectile : Actor
 		return false;
 	}
 
-	public override void destroySelf(string spriteName = null, string fadeSound = null, bool disableRpc = false, bool doRpcEvenIfNotOwned = false, bool favorDefenderProjDestroy = false)
+	public override void destroySelf(string spriteName = null, string fadeSound = null, bool disableRpc = false, bool doRpcEvenIfNotOwned = false, bool favorDefenderProjDestroy = false, Point? spriteOffset = null)
 	{
-		base.destroySelf(fadeSprite, this.fadeSound, disableRpc, doRpcEvenIfNotOwned, favorDefenderProjDestroy);
+		base.destroySelf(fadeSprite, this.fadeSound, disableRpc, doRpcEvenIfNotOwned, favorDefenderProjDestroy, fadeSpriteOffset);
 	}
 
 	public void destroySelfNoEffect(bool disableRpc = false, bool doRpcEvenIfNotOwned = false)

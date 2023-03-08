@@ -560,9 +560,9 @@ public class Damager
 			case 338:
 				character.freeze(2);
 				break;
-			case 220:
-				character.barrierCooldown = 3f;
-				character.barrierTime = 0f;
+			case (int)ProjIds.PlasmaGun:
+				//character.barrierCooldown = 3f;
+				//character.barrierTime = 0f;
 				break;
 			case 26:
 				character.addIgFreezeProgress(4f, 5);
@@ -675,7 +675,7 @@ public class Damager
 					character.playSound("ding");
 				}
 			}
-			if (damage > 0f)
+			if (damage > 0f || projId == (int)NewProjIds.VoltTornadoMK2)
 			{
 				bool isShotgunIceAndFrozen = character.sprite.name.Contains("frozen") && weaponKillFeedIndex == 8;
 				if ((flinch > 0 || weakness) && !isShotgunIceAndFrozen)

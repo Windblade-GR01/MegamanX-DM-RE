@@ -11,7 +11,7 @@ public class GaeaShieldProj : Projectile
 		Character obj = player.character;
 		if (obj != null && obj.isWhiteAxl())
 		{
-			maxTime = 10f;
+			maxTime = 15f;
 		}
 		fadeSound = "explosion";
 		fadeSprite = "explosion";
@@ -20,8 +20,9 @@ public class GaeaShieldProj : Projectile
 		destroyOnHit = false;
 		shouldVortexSuck = false;
 		character = player.character;
+		isShield = true;
 		isReflectShield = true;
-		shouldShieldBlock = false;
+		shouldShieldBlock = true;
 		if (rpc)
 		{
 			rpcCreate(pos, player, netProjId, xDir);
@@ -47,10 +48,11 @@ public class GaeaShieldProj : Projectile
 	public override void postUpdate()
 	{
 		base.postUpdate();
-		if (ownedByLocalPlayer && !destroyed)
+		if (ownedByLocalPlayer && !destroyed && character != null)
 		{
 			Point bulletPos = character.getAxlBulletPos(1);
-			base.angle = character.getShootAngle(ignoreXDir: true);
+			base.angle = character.getShootAngle(ignoreXDir: false);
+			xDir = character.xDir;
 			changePos(bulletPos);
 		}
 	}

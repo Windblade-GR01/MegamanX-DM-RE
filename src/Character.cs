@@ -365,6 +365,10 @@ public partial class Character : Actor, IDamagable
 	
 	public bool wasUsing2Handed;
 
+	public int lastAimXDir;
+	
+	public int lastDirYDir;
+
 	public float angularAimCooldown = 0;
 
 	private float mcFrameTime;
@@ -818,7 +822,7 @@ public partial class Character : Actor, IDamagable
 
 	public int framesSinceLastAttack {get; private set;} = 1000;
 
-	public List<BusterProj> zeroLemonsOnField = new List<BusterProj>();
+	public List<Projectile> zeroLemonsOnField = new List<Projectile>();
 
 	private float awakenedScrapTime;
 
@@ -1746,10 +1750,10 @@ public partial class Character : Actor, IDamagable
 		{
 			return false;
 		}
-		if (gaeaShield != null)
+		/*if (gaeaShield != null)
 		{
 			return false;
-		}
+		}*/
 		if (sniperMissileProj != null)
 		{
 			return false;
@@ -4978,7 +4982,7 @@ public partial class Character : Actor, IDamagable
 		}
 	}
 
-	public override void destroySelf(string spriteName = null, string fadeSound = null, bool rpc = false, bool doRpcEvenIfNotOwned = false, bool favorDefenderProjDestroy = false)
+	public override void destroySelf(string spriteName = null, string fadeSound = null, bool rpc = false, bool doRpcEvenIfNotOwned = false, bool favorDefenderProjDestroy = false, Point? spriteOffset = null)
 	{
 		base.destroySelf(spriteName, fadeSound, rpc, doRpcEvenIfNotOwned);
 		player.removeOwnedMines();
@@ -5740,7 +5744,7 @@ public partial class Character : Actor, IDamagable
 			zoomCharge += Global.spf * 0.5f;
 			if (isWhiteAxl())
 			{
-				zoomCharge += Global.spf * 0.5f;;
+				zoomCharge += Global.spf * 0.6f;;
 			}
 			if (zoomCharge > 1f)
 			{
@@ -5860,9 +5864,11 @@ public partial class Character : Actor, IDamagable
 		{
 			foreach (Weapon weapon in player.weapons)
 			{
-				if (weapon is AxlBullet || weapon is DoubleBullet)
-				{
+				if (weapon is AxlBullet) {
 					(weapon as AxlWeapon)?.rechargeAxlBulletAmmo(player, this, shootHeld, 2f);
+				}
+				if (weapon is DoubleBullet) {
+					(weapon as AxlWeapon)?.rechargeAxlBulletAmmo(player, this, shootHeld, 1.5f);
 				}
 			}
 		}
@@ -6015,8 +6021,8 @@ public partial class Character : Actor, IDamagable
 					if (player.axlLoadout.rayGunAlt == 0)
 					{
 						Point bulletDir = getAxlBulletDir();
-						float whiteAxlMod = ((!isWhiteAxl()) ? 1 : 2);
-						player.character.move(bulletDir.times(-50f * whiteAxlMod));
+						float whiteAxlMod = ((!isWhiteAxl()) ? 1 : 1.25f);
+						player.character.move(bulletDir.times(-125f * whiteAxlMod));
 					}
 				}
 			}
@@ -6063,9 +6069,9 @@ public partial class Character : Actor, IDamagable
 					}
 				}
 			}
-			if (player.weapon is BoundBlaster && charState.canShoot() && !player.weapon.noAmmo())
+			if (player.weapon is BoundBlaster bblaster && charState.canShoot() && !player.weapon.noAmmo())
 			{
-				if (shootHeld && shootTime == 0f)
+				if (shootHeld && shootTime == 0f && bblaster.projNumCheck())
 				{
 					recoilTime = 0.2f;
 					player.axlWeapon.axlShoot(player);
@@ -6088,7 +6094,7 @@ public partial class Character : Actor, IDamagable
 				{
 					if (player.axlLoadout.plasmaGunAlt == 0)
 					{
-						if (player.axlWeapon.altShootTime == 0f && grounded)
+						if (player.axlWeapon.altShootTime == 0f)
 						{
 							recoilTime = 0.2f;
 							voltTornadoTime = 0.2f;
@@ -6112,12 +6118,14 @@ public partial class Character : Actor, IDamagable
 				{
 					recoilTime = 0.2f;
 					player.axlWeapon.axlShoot(player, AxlBulletType.AltFire);
+					player.axlWeapon.shootTime = 0;
+					player.axlWeapon.altShootTime = 0;
 				}
 				bool isAltRev = altShootHeld && player.axlLoadout.iceGattlingAlt == 1;
-				if (shootHeld || isAltRev)
+				if (gaeaShield == null && (shootHeld || isAltRev))
 				{
 					isRevving = true;
-					revTime += Global.spf * (!isAltRev ? 2 : 4);
+					revTime += Global.spf * (!isAltRev ? 2 : 3);
 					if (revTime > 1f)
 					{
 						revTime = 1f;
@@ -6274,12 +6282,13 @@ public partial class Character : Actor, IDamagable
 		{
 			updateAxlCursorPos();
 		}
-		else if (Options.main.axlAimMode == 2)
-		{
+		else if (Options.main.axlAimMode == 2) {
 			updateAxlCursorPos();
+			axlCursorTargetDirectional = getLockOnTarget();
 		}
 		else if (Options.main.axlAimMode == 1) {
 			updateAxlAngularAim();
+			axlCursorTargetDirectional = getLockOnTarget();
 		} else {
 			updateAxlDirectionalAim();
 		}
@@ -6331,10 +6340,10 @@ public partial class Character : Actor, IDamagable
 				aimAngle = 89.5f;
 			} else if (aimAngle < -89.5) {
 				aimAngle = -89.5f;
-			} else {
-				Point dir = new Point(Helpers.cosd(aimAngle), Helpers.sind(aimAngle));
-				aimDir = new Point(dir.x * (float)xDir * 100f, dir.y * 100f);
 			}
+
+			Point dir = new Point(Helpers.cosd(aimAngle), Helpers.sind(aimAngle));
+			aimDir = new Point(dir.x * (float)xDir * 100f, dir.y * 100f);
 		}
 		if (charState is WallSlide) {
 			if (xDir == -1 && aimDir.x < 0f) {
@@ -6393,6 +6402,7 @@ public partial class Character : Actor, IDamagable
 			Point worldCursorPos = pos.add(lastDirToCursor);
 			player.axlCursorPos = worldCursorPos.addxy(0f - Global.level.camX, 0f - Global.level.camY);
 			lockOn(out var _);
+			lastAimXDir = xDir;
 		}
 		else
 		{
@@ -6429,9 +6439,25 @@ public partial class Character : Actor, IDamagable
 					aimDir.y = 100f;
 				}
 			}
-			aimingBackwards = player.input.isAimingBackwards(player);
-			int aimBackwardsMod = 1;
-			if (aimingBackwards && !(charState is LadderClimb)) {
+			if (aimDir.magnitude < 10f) {
+				aimDir = new Point(xDir * 100, 0f);
+			}
+			//aimingBackwards = player.input.isAimingBackwards(player);
+			//int aimBackwardsMod = 1;
+			bool aimSnap = xDir != lastAimXDir && aimDir.y == 0 && lastDirYDir == 0;
+			lastDirYDir = (int)aimDir.y;
+			// ------------------
+			// Backwards Aim
+			if (charState is WallSlide) {
+				if (xDir == -1 && aimDir.x < 0f) {
+					aimDir.x *= -1f;
+				}
+				if (xDir == 1 && aimDir.x > 0f) {
+					aimDir.x *= -1f;
+				}
+				wasUsing2Handed = false;
+				aimingBackwardsLastFrame = false;
+			} else if (player.input.isAimingBackwards(player)) {
 				AxlWeapon axlWeapon = player.axlWeapon;
 				if (axlWeapon == null || !axlWeapon.isTwoHanded(includeDoubleBullet: false)) {
 					if (wasUsing2Handed) {
@@ -6444,6 +6470,7 @@ public partial class Character : Actor, IDamagable
 				} else {
 					if (!aimingBackwardsLastFrame || !wasUsing2Handed) {
 						xDir *= -1;
+						aimSnap = true;
 					}
 					int inputDir = (int)player.input.checkXDir(player);
 					if (inputDir != 0) {
@@ -6461,24 +6488,12 @@ public partial class Character : Actor, IDamagable
 					if (Math.Sign(aimDir.x) != Math.Sign(xDir)) {
 						aimDir.x *= -1;
 					}
+					aimSnap = true;
 				}
 				aimingBackwardsLastFrame = false;
 				wasUsing2Handed = false;
 			}
-			if (aimDir.magnitude < 10f) {
-				aimDir = new Point(xDir * 100 * aimBackwardsMod, 0f);
-			}
-			if (charState is WallSlide)
-			{
-				if (xDir == -1 && aimDir.x < 0f)
-				{
-					aimDir.x *= -1f;
-				}
-				if (xDir == 1 && aimDir.x > 0f)
-				{
-					aimDir.x *= -1f;
-				}
-			}
+			// ------------------
 			float xOff = 0f;
 			float yOff = -24f;
 			if (charState is Crouch)
@@ -6498,15 +6513,13 @@ public partial class Character : Actor, IDamagable
 				destCursorPos = lockOnPoint.Value;
 			}
 			player.axlCursorPos = oldCursorPos;
-			if (!Options.main.aimAnalog)
-			{
+			if (!Options.main.aimAnalog && !aimSnap) {
 				player.axlCursorPos = Point.lerp(player.axlCursorPos, destCursorPos, Global.spf * 15f);
-			}
-			else
-			{
+			} else {
 				player.axlCursorPos = destCursorPos;
 			}
 			lastDirToCursor = pos.directionTo(player.axlCursorWorldPos);
+			lastAimXDir = xDir;
 		}
 	}
 
@@ -6560,7 +6573,11 @@ public partial class Character : Actor, IDamagable
 		if (charState is InRideArmor) {
 			return;
 		}
-		if (!Options.main.lockOnSound || (player.isDisguisedAxl && !player.isAxl && !(player.axlWeapon is AssassinBullet)) || (player.isDisguisedAxl && player.axlWeapon is UndisguiseWeapon) || player.input.isCursorLocked(player))
+		if (!Options.main.lockOnSound ||
+			Options.main.axlAimMode != 0 ||
+			isZooming() ||
+			(player.isDisguisedAxl && !player.isAxl && !(player.axlWeapon is AssassinBullet)) ||
+			(player.isDisguisedAxl && player.axlWeapon is UndisguiseWeapon) || player.input.isCursorLocked(player))
 		{
 			return;
 		}
@@ -6611,14 +6628,26 @@ public partial class Character : Actor, IDamagable
 			player.axlScopeCursorWorldPos.y -= Global.spf * 298f * (MathF.Abs(Input.aimY) / 100f) * sensitivity;
 			axisYMoved = true;
 		}
+		string aimUpControl = "aimup";
+		string aimDownControl = "aimdown";
+		string aimLeftControl = "aimleft";
+		string aimRightControl = "aimright";
+
+		if (Options.main.axlAimMode == 1) {
+			aimUpControl = "up";
+			aimDownControl = "down";
+			aimLeftControl = "left";
+			aimRightControl = "right";
+
+		}
 		if (!axisXMoved)
 		{
-			if (player.input.isHeld("aimleft", player))
+			if (player.input.isHeld(aimLeftControl, player))
 			{
 				player.axlScopeCursorWorldPos.x -= Global.spf * 200f * sensitivity;
 				axisXMoved = true;
 			}
-			else if (player.input.isHeld("aimright", player))
+			else if (player.input.isHeld(aimRightControl, player))
 			{
 				player.axlScopeCursorWorldPos.x += Global.spf * 200f * sensitivity;
 				axisXMoved = true;
@@ -6626,12 +6655,12 @@ public partial class Character : Actor, IDamagable
 		}
 		if (!axisYMoved)
 		{
-			if (player.input.isHeld("aimup", player))
+			if (player.input.isHeld(aimUpControl, player))
 			{
 				player.axlScopeCursorWorldPos.y -= Global.spf * 200f * sensitivity;
 				axisYMoved = true;
 			}
-			else if (player.input.isHeld("aimdown", player))
+			else if (player.input.isHeld(aimDownControl, player))
 			{
 				player.axlScopeCursorWorldPos.y += Global.spf * 200f * sensitivity;
 				axisYMoved = true;
@@ -6885,8 +6914,9 @@ public partial class Character : Actor, IDamagable
 		{
 			return;
 		}
-		if (player.axlWeapon != null && (player.axlWeapon is AssassinBullet || player.input.isCursorLocked(player)))
-		{
+		if (player.axlWeapon != null &&
+			(player.axlWeapon is AssassinBullet || player.input.isCursorLocked(player))
+		) {
 			Point bulletPos = getAxlBulletPos();
 			float radius = 120f;
 			float shootAngle = getShootAngle();
@@ -6902,8 +6932,7 @@ public partial class Character : Actor, IDamagable
 				}
 			}
 		}
-		if (axlCursorTarget != null && !isAnyZoom())
-		{
+		if (Options.main.axlAimMode == 0 && axlCursorTarget != null && !isAnyZoom()) {
 			axlCursorAngle += Global.spf * 360f;
 			if (axlCursorAngle > 360f)
 			{
@@ -7046,9 +7075,15 @@ public partial class Character : Actor, IDamagable
 
 	public Point getAxlBulletDir()
 	{
+		/*
 		Point origin = player.character.getAxlBulletPos();
 		Point cursorPos = getCorrectedCursorPos();
 		return origin.directionTo(cursorPos).normalize();
+		*/
+		float angle = getShootAngle(true);
+		Point dir = new Point(Helpers.cosd(angle), Helpers.sind(angle));
+
+		return dir.normalize();
 	}
 
 	public string getAxlArmSpriteName()
@@ -7159,7 +7194,12 @@ public partial class Character : Actor, IDamagable
 		{
 			adjustedAngle += 180f;
 		}
-		decimal finalAngle = Math.Round((decimal)adjustedAngle / 22.5m) * 22.5m;
+		decimal finalAngle = 0;
+		if (player.weapon is SpiralMagnum && isZooming() && !isZoomOutPhase1Done) {
+			finalAngle = (decimal)adjustedAngle;
+		} else {
+			finalAngle = Math.Round((decimal)adjustedAngle / 22.5m) * 22.5m;
+		}
 
 		return (float)finalAngle;
 	}
@@ -8360,7 +8400,7 @@ public partial class Character : Actor, IDamagable
 		if (!ownedByLocalPlayer) {
 			// Do nothing
 		}
-		else if (isShootingVulcan) {
+		else if (isShootingVulcan || charState is HexaInvoluteState) {
 			vileAmmoRechargeCooldown = 0.05f;
 		}
 		else if (usedAmmoLastFrame || vileAmmoRechargeCooldown > 0f) {
@@ -10314,16 +10354,21 @@ public partial class Character : Actor, IDamagable
 					changeState(new ZSaberProjSwingState(grounded, shootProj: false), forceChange: true);
 				}
 			}
-			if (player.input.isWeaponLeftOrRightHeld(player) && player.scrap >= 10 && !isBlackZero2() && !(charState is HyperZeroStart) && invulnTime == 0f && rideChaser == null && rideArmor == null && !(charState is WarpIn))
-			{
+			if (player.input.isWeaponLeftOrRightHeld(player)
+				&& player.scrap >= hyperZeroCost && !isBlackZero2()
+				&& !(charState is HyperZeroStart) && invulnTime == 0f
+				&& rideChaser == null && rideArmor == null && !(charState is WarpIn)
+			) {
 				hyperProgress += Global.spf;
 			}
 			else
 			{
 				hyperProgress = 0f;
 			}
-			if (hyperProgress >= 1f && player.scrap >= 10 && !isBlackZero2())
-			{
+			if (hyperProgress >= 1f &&
+				player.scrap >= hyperZeroCost
+				&& !isBlackZero2()
+			) {
 				hyperProgress = 0f;
 				changeState(new HyperZeroStart(0), forceChange: true);
 			}
@@ -10837,11 +10882,13 @@ public partial class Character : Actor, IDamagable
 		}
 		Point shootPos = getShootPos();
 		int xDir = getShootXDir();
-		if (isAwakenedZero())
+		if (isAwakenedZero() && chargeLevel >= 1)
 		{
 			new ShingetsurinProj(new Shingetsurin(player), shootPos, xDir, 0f, player, player.getNextActorNetId(), rpc: true);
 			playSound("saber3", forcePlay: false, sendRpc: true);
-			player.scrap--;
+			if (!player.isZBusterZero()) {
+				player.scrap--;
+			}
 			if (player.scrap < 0)
 			{
 				player.scrap = 0;
@@ -10864,6 +10911,17 @@ public partial class Character : Actor, IDamagable
 			}
 		} else {
 			int type = (player.isZBusterZero() ? 1 : 0);
+			if (isAwakenedZero() && player.isZBusterZero() && chargeLevel == 0) {
+				playSound("buster2", forcePlay: false, sendRpc: true);
+				zeroLemonCooldown = 0.15f;
+				var lemon = new ZBuster2Proj(
+					player.zeroBusterWeapon, shootPos,
+					xDir, type, player,
+					player.getNextActorNetId(), rpc: true
+				);
+				zeroLemonsOnField.Add(lemon);
+				return;
+			}
 			if (stockedCharge >= 1) {
 				changeState(new ZeroDoubleBuster(isSecond: true, isPinkCharge: true), forceChange: true);
 			}
@@ -11195,10 +11253,9 @@ public partial class Character : Actor, IDamagable
 			return;
 		}
 		int startPoint = (stList.Length - 1);
-		int baseLength = stList.Length;
 
-		for (int i = startPoint; i >= 0; i++) {
-			if (stList[i] == null) {
+		for (int i = startPoint; i >= 0; i--) {
+			if (i >= stList.Length || stList[i] == null) {
 				continue;
 			}
 			if (stList[i].health > 0) {

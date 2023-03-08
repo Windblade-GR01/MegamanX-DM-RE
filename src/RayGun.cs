@@ -26,10 +26,10 @@ public class RayGun : AxlWeapon
 	}
 
 	// TODO: Check how unbalanced this is. gsu: is unbalanced as hell and i am balancing it
-	public override float whiteAxlFireRateMod()
+	/*public override float whiteAxlFireRateMod()
 	{
 		return 1.25f;
-	}
+	}*/
 
 	public override float whiteAxlAmmoMod()
 	{
@@ -40,19 +40,19 @@ public class RayGun : AxlWeapon
 	{
 		if (chargeLevel == 0)
 		{
-			return 1f;
+			return 0.8f;
 		}
 		if (altFire == 1)
 		{
 			if (laserChargeLevel == 0)
 			{
-				return 0.1f;
+				return 0.4f;
 			}
 			if (laserChargeLevel == 1)
 			{
-				return 0.25f;
+				return 0.6f;
 			}
-			return 0.3f;
+			return 1f;
 		}
 		return 0.2f;
 	}

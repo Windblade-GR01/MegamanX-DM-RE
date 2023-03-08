@@ -10,6 +10,9 @@ public class BlackArrow : AxlWeapon
 		shootSounds = new List<string> { "blackArrow", "blackArrow", "blackArrow", "blackArrow" };
 		rateOfFire = 0.4f;
 		altFireCooldown = 0.8f;
+		if (altFire == 0) {
+			altFireCooldown = 0.5f;
+		}
 		index = 132;
 		weaponBarBaseIndex = 33;
 		weaponSlotIndex = 53;
@@ -23,12 +26,13 @@ public class BlackArrow : AxlWeapon
 		{
 			if (altFire == 1)
 			{
-				return 6f;
+				return 7f;
 			}
-			return 4f;
+			return 2f;
 		}
-		return 3f;
+		return 2.5f;
 	}
+
 	public override void axlGetProjectile(Weapon weapon, Point bulletPos, int xDir, Player player, float angle, IDamagable target, Character headshotTarget, Point cursorPos, int chargeLevel, ushort netId)
 	{
 		if (player.ownedByLocalPlayer)

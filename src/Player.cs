@@ -4196,6 +4196,10 @@ public class Player
 		{
 			return;
 		}
+		if (isAxl && character != null && character.gaeaShield != null) {
+			character.gaeaShield.destroySelf();
+			character.gaeaShield = null;
+		}
 		if (weapons[newWeaponSlot].index == 94)
 		{
 			selectedRAIndex = 0;

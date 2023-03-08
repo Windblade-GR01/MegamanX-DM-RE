@@ -3,7 +3,7 @@ namespace MMXOnline;
 public class MachineBulletProj : Projectile
 {
 	public MachineBulletProj(Weapon weapon, Point pos, Player player, Point bulletDir, ushort netProjId, bool sendRpc = false)
-		: base(weapon, pos, 1, 600f, 1f, player, "machinebullet_proj", 0, 0f, netProjId, player.ownedByLocalPlayer)
+		: base(weapon, pos, 1, 600f, 1, player, "machinebullet_proj", 0, 0f, netProjId, player.ownedByLocalPlayer)
 	{
 		fadeSprite = "axl_bullet_fade";
 		projId = 197;

@@ -1402,7 +1402,7 @@ public class RideArmor : Actor, IDamagable
 		return "Black Bear";
 	}
 
-	public override void destroySelf(string spriteName = null, string fadeSound = null, bool disableRpc = false, bool doRpcEvenIfNotOwned = false, bool favorDefenderProjDestroy = false)
+	public override void destroySelf(string spriteName = null, string fadeSound = null, bool disableRpc = false, bool doRpcEvenIfNotOwned = false, bool favorDefenderProjDestroy = false, Point? spriteOffset = null)
 	{
 		if (rideArmorState is RAFall)
 		{

@@ -29,7 +29,7 @@ public class FrostShield : Weapon
 	{
 		if (chargeLevel != 3f)
 		{
-			new FrostShieldProj(this, pos, xDir, player, netProjId, true);
+			new FrostShieldProj(this, pos, xDir, player, netProjId);
 			return;
 		} else if (!player.character.ownedByLocalPlayer) {
 			return;

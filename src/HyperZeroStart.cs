@@ -71,7 +71,7 @@ public class HyperZeroStart : CharState
 		{
 			if (base.player.isZBusterZero())
 			{
-				character.player.scrap -= 10;
+				character.player.scrap -= character.hyperZeroCost;
 			}
 			else if (base.player.zeroHyperMode == 0)
 			{

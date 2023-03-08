@@ -187,7 +187,9 @@ public class SpiralMagnumProj : Projectile
 			return;
 		}
 		if (damagable.canBeDamaged(damager.owner.alliance, damager.owner.id, projId)) {
-			if (damagable.projectileCooldown[projId + "_" + owner.id] >= damager.hitCooldown) {
+			if (damagable.projectileCooldown.ContainsKey(projId + "_" + owner.id) &&
+				damagable.projectileCooldown[projId + "_" + owner.id] >= damager.hitCooldown
+			) {
 				addHit();
 			}
 		}

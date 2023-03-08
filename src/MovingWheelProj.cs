@@ -13,7 +13,7 @@ public class MovingWheelProj : Projectile
 	private float hitCooldown;
 
 	public MovingWheelProj(Weapon weapon, Point pos, int xDir, Player player, ushort netProjId, bool rpc = false)
-		: base(weapon, pos, xDir, 0f, 3f, player, "movingwheel_proj", 26, 1f, netProjId, player.ownedByLocalPlayer)
+		: base(weapon, pos, xDir, 0f, 3f, player, "movingwheel_proj", 26, 0.5f, netProjId, player.ownedByLocalPlayer)
 	{
 		projId = 219;
 		Character character = player.character;
@@ -25,8 +25,9 @@ public class MovingWheelProj : Projectile
 		useGravity = true;
 		base.collider.isTrigger = false;
 		base.collider.wallOnly = true;
+		damager.damage = 2f;
 		damager.flinch = 0;
-		destroyOnHit = true;
+		destroyOnHit = false;
 		base.angle = 0f;
 		if (rpc)
 		{
@@ -34,26 +35,26 @@ public class MovingWheelProj : Projectile
 		}
 	}
 
-	//public override void onHitDamagable(IDamagable damagable)
-	//{
-		//base.onHitDamagable(damagable);
-		//if (!(hitCooldown > 0f) && started != 0)
-		//{
+	public override void onHitDamagable(IDamagable damagable) {
+		base.onHitDamagable(damagable);
+		if (hitCooldown <= 0f && started != 0) {
+			if (!damagable.canBeDamaged(damager.owner.alliance, damager.owner.id, projId) ||
+				!damagable.projectileCooldown.ContainsKey(projId + "_" + owner.id) ||
+				damagable.projectileCooldown[projId + "_" + owner.id] < damager.hitCooldown
+			) {
+				return;
+			}
 			//hitCooldown = 0.75f;
-			//speed *= 0.66f;
-			//damager.damage -= 1f;
-		//	damager.flinch /= 2;
-		//	hitCount++;
-		//	if (damager.damage <= 1f)
-		//	{
-		//		damager.damage = 1f;
-		//		damager.flinch = 0;
-		//	}
-		//	updateDamager();
-		//	_ = hitCount;
-		//	_ = 3;
-		//}
-	//}
+			speed *= 0.66f;
+			damager.damage -= 1f;
+			damager.flinch /= 2;
+			hitCount++;
+			if (hitCount >= 2) {
+				destroySelf();
+			}
+			updateDamager();
+		}
+	}
 
 	public override void update()
 	{
@@ -68,16 +69,15 @@ public class MovingWheelProj : Projectile
 			if (grounded)
 			{
 				started = 1;
-				damager.damage = 1f;
-				damager.hitCooldown = 0.25f;
+				damager.damage = 3f;
 				if (isDefenderFavored())
 				{
 					damager.damage = 4f;
 				}
-				damager.flinch = 0;
+				damager.flinch = 26;
 				destroyOnHit = false;
 				maxTime = startMaxTime;
-				speed = 150f;
+				speed = 250f;
 				updateDamager();
 			}
 		}

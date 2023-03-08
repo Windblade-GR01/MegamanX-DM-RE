@@ -128,14 +128,18 @@ public class AxlWeapon : Weapon
 		bool isCharged = chargeLevel >= 3;
 		Point bulletPos = chr.getAxlBulletPos();
 		Point cursorPos = chr.getCorrectedCursorPos();
-		Point dirTo = bulletPos.directionTo(cursorPos);
-		float aimAngle = dirTo.angle;
-		aimAngle = (float)(Math.Round((decimal)aimAngle/ 22.5m) * 22.5m);
+		//Point dirTo = bulletPos.directionTo(cursorPos);
+		//float aimAngle = dirTo.angle;
+		float aimAngle = chr.getShootAngle(true);
 
-		if (isWhiteAxlCopyShot && isSecondShot)
+		/*if (isWhiteAxlCopyShot && isSecondShot)
 		{
 			bulletPos.inc(dirTo.normalize().times(-5f));
+		}*/
+		if (chr.player.weapon is SpiralMagnum && chr.isZooming()) {
+			aimAngle = bulletPos.directionTo(cursorPos).angle;
 		}
+
 		Weapon weapon = player.weapon;
 		if (axlBulletType == AxlBulletType.Assassin)
 		{
@@ -179,6 +183,10 @@ public class AxlWeapon : Weapon
 			chr.switchTime = slowSwitchCooldown;
 			chr.altSwitchTime = slowSwitchCooldown;
 		}
+		if (shootTime < chr.switchTime) {
+			chr.switchTime = shootTime * 0.75f;
+			chr.altSwitchTime = shootTime * 0.75f;
+		}
 		float aimBackwardsAmount = chr.getAimBackwardsAmount();
 		shootTime *= 1f + aimBackwardsAmount * 0.25f;
 		altShootTime *= 1f + aimBackwardsAmount * 0.25f;
@@ -206,7 +214,7 @@ public class AxlWeapon : Weapon
 		{
 			return;
 		}
-		float waMod = ((!chr.isWhiteAxl()) ? 1 : 0.9f);
+		float waMod = ((!chr.isWhiteAxl()) ? 1 : 0.8f);
 		axlRechargeTime += Global.spf;
 		if (!(axlRechargeTime > 0.1f * modifier * waMod))
 		{

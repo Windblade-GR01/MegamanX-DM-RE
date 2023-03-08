@@ -72,7 +72,7 @@ public class MEnter : MaverickState
 }
 
 public class MNull : MaverickState {
-	public MNull() : base("", "") {
-		
+	public MNull() : base("enter", "") {
+
 	}
 }

@@ -64,7 +64,9 @@ public class VulcanProj : Projectile
 			return;
 		}
 		if (damagable.canBeDamaged(damager.owner.alliance, damager.owner.id, projId)) {
-			if (damagable.projectileCooldown[projId + "_" + owner.id] >= damager.hitCooldown) {
+			if (damagable.projectileCooldown.ContainsKey(projId + "_" + owner.id) &&
+				damagable.projectileCooldown[projId + "_" + owner.id] >= damager.hitCooldown
+			) {
 				numHits++;
 				if (damager.damage > 1) {
 					updateDamager(1, 0);

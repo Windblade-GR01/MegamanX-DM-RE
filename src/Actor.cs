@@ -52,6 +52,8 @@ public class Actor : GameObject
 	
 	public bool isNonClimbablePlatform;
 
+	public bool platformAllianceOnly;
+
 	public Dictionary<int, SoundWrapper> netSounds = new Dictionary<int, SoundWrapper>();
 
 	public string startSound;
@@ -738,7 +740,7 @@ public class Actor : GameObject
 		{
 			renderEffects.Remove(renderEffect);
 		}
-		if (!ownedByLocalPlayer)
+		if (!ownedByLocalPlayer && sprite != null)
 		{
 			frameSpeed = 0f;
 			sprite.time += Global.spf;
@@ -938,20 +940,31 @@ public class Actor : GameObject
 				);
 				CollideData collideData = collideData = Global.level.checkCollisionActor(this, 0f, yDist);
 				bool isPlatform = false;
-				bool tooLowOnPlatform = false;
+				//bool tooLowOnPlatform = false;
+
+				Player currentOwner = getOwner();
 				foreach (CollideData collision in collideDataArray) {
 					Actor hitActor = collision?.gameObject as Actor;
-					if (hitActor != null && hitActor.isPlatform) {
-						if (hitActor is not WolfSigmaHand ||
-							chr == null || chr.grounded ||
-							!chr.player.input.isHeld("down", chr.player)
+					if (hitActor == null || !hitActor.isPlatform) {
+						continue;
+					}
+					if (hitActor.platformAllianceOnly) {
+						Player platformOwner = hitActor.getOwner();
+						if (currentOwner != null && platformOwner != null &&
+							platformOwner.alliance != currentOwner.alliance
 						) {
-							if (pos.y <= hitActor.getTopY() + 10) {
-								isPlatform = true;
-								tooLowOnPlatform = false;
-								collideData = collision;
-								break;
-							}
+							continue;
+						}
+					}
+					if (hitActor is not WolfSigmaHand ||
+						chr == null || chr.grounded ||
+						!chr.player.input.isHeld("down", chr.player)
+					) {
+						if (pos.y <= hitActor.getTopY() + 10) {
+							isPlatform = true;
+							//tooLowOnPlatform = false;
+							collideData = collision;
+							break;
 						}
 					}
 				}
@@ -1603,7 +1616,7 @@ public class Actor : GameObject
 		}
 	}
 
-	public virtual void destroySelf(string spriteName = null, string fadeSound = null, bool disableRpc = false, bool doRpcEvenIfNotOwned = false, bool favorDefenderProjDestroy = false)
+	public virtual void destroySelf(string spriteName = null, string fadeSound = null, bool disableRpc = false, bool doRpcEvenIfNotOwned = false, bool favorDefenderProjDestroy = false, Point? spriteOffset = null)
 	{
 		if (this is Flag || this is FlagPedestal || this is ControlPoint || this is VictoryPoint || destroyed)
 		{
@@ -1614,7 +1627,11 @@ public class Actor : GameObject
 		Global.level.removeGameObject(this);
 		if (spriteName != null)
 		{
-			Anim anim = new Anim(getCenterPos(), spriteName, xDir, null, destroyOnEnd: true);
+			Anim anim = new Anim(
+				spriteOffset != null ? spriteOffset.Value + pos : getCenterPos(),
+				spriteName, xDir,
+				null, destroyOnEnd: true
+			);
 			if (spriteName != "explosion")
 			{
 				anim.angle = angle;
@@ -2761,5 +2778,40 @@ public class Actor : GameObject
 		lastXDir = xDir;
 		lastYDir = yDir;
 		lastAngle = angle;
+	}
+
+	public Player getOwner() {
+		if (this is Character character) {
+			return character.player;
+		}
+		if (this is Projectile projectile) {
+			return projectile.damager.owner;
+		}
+		if (this is Maverick maverick) {
+			return maverick.player;
+		}
+		if (this is Hunter hunter) {
+			return hunter.player;
+		}
+		if (this is RideArmor rideArmor) {
+			if (rideArmor.player != null) {
+				return rideArmor.player;
+			}
+			if (!rideArmor.isNeutral) {
+				return rideArmor.netOwner;
+			}
+		}
+		if (this is RideChaser rideChaser) {
+			if (rideChaser.player != null) {
+				return rideChaser.player;
+			}
+		}
+		if (this is Mechaniloid mechaniloid) {
+			return mechaniloid.netOwner;
+		}
+		if (this is CrystalSnailShell crystalSnailShell) {
+			return crystalSnailShell.netOwner;
+		}
+		return null;
 	}
 }

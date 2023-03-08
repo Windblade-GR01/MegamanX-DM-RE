@@ -544,34 +544,35 @@ public class SelectAxlWeaponMenu : IMainMenu
 			if (selectedWeaponIndices[0] == 0)
 			{
 				Helpers.drawTextStd(TCat.Option, weapon.displayName, Global.halfScreenW, 144f, Alignment.Center, outline: true, 36u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected: true);
-				description = "Basic pistol with infinite ammo.";
+				description = "Basic pistol with infinite ammo.\n" +
+					"Is as simple as it's reliable.";
 				Helpers.drawTextStd(description, Global.halfScreenW, row1Y + 3f, Alignment.Center, outline: true, 24u, null, null, Text.Styles.Italic);
 			}
 			else
 			{
 				if (selectedWeaponIndices[0] == 1)
 				{
-					description = "Pierces enemies, walls and defenses.";
+					description = "Lacks on single target damage.\nBut pierces enemies, walls and defenses.";
 				}
 				if (selectedWeaponIndices[0] == 2)
 				{
-					description = "2x damage vs Mavericks and Ride Armors.";
+					description = "Burst damage at melee range.\n2x damage vs Mavericks and Ride Armors.";
 				}
 				if (selectedWeaponIndices[0] == 3)
 				{
-					description = "2 bullets per shot, but inaccurate.";
+					description = "2 bullets per shot, but inaccurate.\nBetter used at close range.";
 				}
 				if (selectedWeaponIndices[0] == 4)
 				{
-					description = "2x fire rate, but 2x ammo usage.";
+					description = "2x fire rate, but 3x ammo usage.\nRuns out ammo pretty fast.";
 				}
 				if (selectedWeaponIndices[0] == 5)
 				{
-					description = "Can headshot, but 1/2 damage on body.";
+					description = "Can headshot, but has lower fire rate.\nHigh damage if enemies are headshot.";
 				}
 				if (selectedWeaponIndices[0] == 6)
 				{
-					description = "Has all bonuses in one.";
+					description = "Has all bonuses in one.\nExpensive.";
 				}
 				if (mainPlayer.axlBulletTypeBought[selectedWeaponIndices[0]])
 				{
@@ -583,7 +584,7 @@ public class SelectAxlWeaponMenu : IMainMenu
 			}
 			if (selectedWeaponIndices[0] > 0)
 			{
-				string label = "[C]: Craft Weapon";
+				string label = "";//"[C]: Craft Weapon";
 				if (mainPlayer.axlBulletTypeBought[selectedWeaponIndices[0]])
 				{
 					label = "[C]: Craft More Ammo";

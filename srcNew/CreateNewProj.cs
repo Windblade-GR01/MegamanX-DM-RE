@@ -121,10 +121,10 @@ public class CreateNewProj {
 			);
 		}},
 		// ----------------------------------------
-		{(int)ProjIds.FrostShield,
+		{(int)NewProjIds.VoltTornadoMK2,
 		delegate(projParameters arg) {
-			return new FrostShieldProj(
-				new FrostShield(), arg.pos, arg.xDir,
+			return new VoltTornadoProj(
+				new PlasmaGun(0), arg.pos, arg.xDir,
 				arg.player, arg.netID
 			);
 		}}

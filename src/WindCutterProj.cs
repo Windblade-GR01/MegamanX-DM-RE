@@ -13,14 +13,14 @@ public class WindCutterProj : Projectile
 	public bool targetHit;
 
 	public WindCutterProj(Weapon weapon, Point pos, Player player, Point bulletDir, ushort netProjId, bool rpc = false)
-		: base(weapon, pos, 1, 450f, 2f, player, "windcutter_proj", 0, 0.5f, netProjId, player.ownedByLocalPlayer)
+		: base(weapon, pos, 1, 450f, 2f, player, "windcutter_proj", 0, 0.8f, netProjId, player.ownedByLocalPlayer)
 	{
 		maxTime = 1f;
 		vel.x = bulletDir.x * speed;
 		vel.y = bulletDir.y * speed;
 		projId = 212;
 		updateAngle();
-		destroyOnHit = true;
+		destroyOnHit = false;
 		int startXDir = MathF.Sign(bulletDir.x);
 		if (bulletDir.y > 0.2f)
 		{
@@ -43,12 +43,11 @@ public class WindCutterProj : Projectile
 
 	public override void update()
 	{
-		if (!ownedByLocalPlayer)
-		{
+		if (!ownedByLocalPlayer) {
 			base.update();
 			return;
 		}
-		if (!targetHit)
+		if (!targetHit && owner.character != null && owner.character.isWhiteAxl())
 		{
 			target = Global.level.getClosestTarget(pos, damager.owner.alliance, checkWalls: true);
 			if (!Global.level.gameObjects.Contains(target))
@@ -133,14 +132,18 @@ public class WindCutterProj : Projectile
 		}
 	}
 
-	public void onReturn()
-	{
-		if (!destroyed)
-		{
+	public void onReturn() {
+		if (!destroyed) {
 			destroySelf();
-			if (base.owner.weapon is BlackArrow)
-			{
-				base.owner.weapon.ammo += 2f;
+			if (owner.character != null &&
+				owner.weapon != null &&
+				owner.weapon is not AxlBullet &&
+				owner.weapon is not DoubleBullet &&
+				owner.weapon.ammo < owner.weapon.maxAmmo
+			) {
+				owner.weapon.ammo += 2f;
+			} else if (weapon != null) {
+				weapon.ammo += 2f;
 			}
 		}
 	}
