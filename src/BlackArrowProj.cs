@@ -17,19 +17,25 @@ public class BlackArrowProj : Projectile
 	public BlackArrowProj(Weapon weapon, Point pos, Player player, Point bulletDir, int type, ushort netProjId, bool rpc = false)
 		: base(weapon, pos, 1, 450f, 2f, player, "blackarrow_proj", 0, 0f, netProjId, player.ownedByLocalPlayer)
 	{
-		maxTime = 0.5f;
+		maxTime = 0.75f;
 		vel.x = bulletDir.x * speed;
 		vel.y = bulletDir.y * speed;
 		this.type = type;
-		projId = 211;
+		projId = (int)ProjIds.BlackArrow;
 		useGravity = true;
 		updateAngle();
+		if (type == 1) {
+			damager.damage = 1;
+		}
 		if (rpc)
 		{
-			rpcCreate(pos, player, netProjId, xDir);
+			rpcCreate(pos, player, netProjId, xDir, new byte[] { (byte)type });
 		}
 		if (ownedByLocalPlayer) {
 			ownerChar = player?.character;
+			if ((type == 0 || type == 1) && ownerChar != null && ownerChar.isWhiteAxl()) {
+				maxTime = 0.6f;
+			}
 		}
 	}
 

@@ -56,7 +56,7 @@ public class LaunchOWhirlpoolState : MaverickState
 		}
 	}
 
-	public override bool trySetGrabVictim(Character grabbed)
+	public override bool trySetGrabVictim(Actor grabbed)
 	{
 		maverick.changeState(new LaunchODrainState(grabbed), ignoreCooldown: true);
 		return true;

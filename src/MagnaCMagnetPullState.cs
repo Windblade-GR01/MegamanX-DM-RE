@@ -40,7 +40,7 @@ public class MagnaCMagnetPullState : MaverickState
 		}
 	}
 
-	public override bool trySetGrabVictim(Character grabbed)
+	public override bool trySetGrabVictim(Actor grabbed)
 	{
 		maverick.changeState(new MagnaCDrainState(grabbed), ignoreCooldown: true);
 		return true;

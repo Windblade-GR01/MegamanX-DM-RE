@@ -26,13 +26,19 @@ public class DeadLiftGrabbed : GenericGrabbedState
 			}
 			else if (character.stopCeiling())
 			{
-				new BoomerKDeadLiftWeapon((grabber as Maverick).player).applyDamage(character, weakness: false, character, 257);
+				new BoomerKDeadLiftWeapon((grabber as Maverick).player).applyDamage(
+					character, weakness: false,
+					character, (int)ProjIds.BoomerKDeadLift
+				);
 			}
 			return;
 		}
 		Sprite obj = grabber.sprite;
 		if (!once) {
-			new BoomerKDeadLiftWeapon2((grabber as Maverick)?.player).applyDamage(character, false, character, 238);
+			new BoomerKDeadLiftWeapon2((grabber as Maverick)?.player).applyDamage(
+				character, false,
+				character, (int)ProjIds.BoomerKDeadLift
+			);
 			once = true;
 		}
 		if (obj != null && obj.name.EndsWith("_deadlift"))

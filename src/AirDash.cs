@@ -79,6 +79,11 @@ public class AirDash : CharState
 		character.globalCollider = character.getDashingCollider();
 		character.lastAirDashWasSide = true;
 		new Anim(character.getDashSparkEffectPos(initialDashDir), "dash_sparks", initialDashDir, null, destroyOnEnd: true);
+
+		if (character.isVileMK2 && player.isGrapplerVile()) {
+			isGrabbing = true;
+			character.changeSpriteFromName("dash_grab", resetFrame: true);
+		}
 	}
 
 	public override void onExit(CharState newState)

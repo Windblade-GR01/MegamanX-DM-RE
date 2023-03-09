@@ -2,7 +2,7 @@ namespace MMXOnline;
 
 public class LaunchODrainState : MaverickState
 {
-	private Character victim;
+	private Actor victim;
 
 	private float soundTime = 1f;
 
@@ -12,7 +12,7 @@ public class LaunchODrainState : MaverickState
 
 	private float timeWaiting;
 
-	public LaunchODrainState(Character grabbedChar)
+	public LaunchODrainState(Actor grabbedChar)
 		: base("drain", "")
 	{
 		victim = grabbedChar;
@@ -26,13 +26,12 @@ public class LaunchODrainState : MaverickState
 			return;
 		}
 		leechTime += Global.spf;
-		if (victimWasGrabbedSpriteOnce && !victim.sprite.name.EndsWith("_grabbed"))
+		if (victimWasGrabbedSpriteOnce && getGrabVictim(victim) == null)
 		{
 			maverick.changeState(new MFall(), ignoreCooldown: true);
 			return;
 		}
-		if (victim.sprite.name.EndsWith("_grabbed") || victim.sprite.name.EndsWith("_die"))
-		{
+		if (getGrabVictim(victim) != null|| victim != null && victim.sprite.name.EndsWith("_die")) {
 			victimWasGrabbedSpriteOnce = true;
 		}
 		if (!victimWasGrabbedSpriteOnce)
@@ -56,7 +55,12 @@ public class LaunchODrainState : MaverickState
 		{
 			leechTime = 0f;
 			maverick.addHealth(2f, fillSubtank: true);
-			new Damager(base.player, 2f, 0, 0f).applyDamage(victim, weakness: false, new LaunchODrainWeapon(base.player), maverick, 255);
+			if (victim is IDamagable damagable) {
+				new Damager(base.player, 2f, 0, 0f).applyDamage(
+					damagable, weakness: false, new LaunchODrainWeapon(base.player),
+					maverick, (int)ProjIds.LaunchODrain
+				);
+			}
 		}
 		soundTime += Global.spf;
 		if (soundTime > 1f)

@@ -2967,11 +2967,13 @@ public partial class Character : Actor, IDamagable
 
 	public bool isToughGuyHyperMode()
 	{
-		if (!isBlackZero())
-		{
-			return isWhiteAxl();
+		return false;
+		/*
+		if (!isBlackZero() || isWhiteAxl()) {
+			return ;
 		}
 		return true;
+		*/
 	}
 
 	public bool isImmuneToKnockback()
@@ -4967,14 +4969,21 @@ public partial class Character : Actor, IDamagable
 
 	public void setHurt(int dir, int flinchFrames, float miniFlinchTime, bool spiked)
 	{
-		if (player.isSigma || isToughGuyHyperMode())
+		if ((player.isSigma && player.isPuppeteer()) || isToughGuyHyperMode())
 		{
-			if (miniFlinchTime > 0f)
-			{
+			if (miniFlinchTime > 0f) {
 				return;
 			}
 			flinchFrames = 0;
 			miniFlinchTime = 0.1f;
+		}
+		else if (player.isSigma) {
+			if (miniFlinchTime > 0f || flinchFrames <= 4) {
+				return;
+			}
+			miniFlinchTime = 0;
+			flinchFrames = Damager.reduceFlinch(flinchFrames);
+			if (flinchFrames == 0) { return; }
 		}
 		if (!(charState is Die) && !(charState is InRideArmor) && !(charState is InRideChaser))
 		{
@@ -5395,7 +5404,7 @@ public partial class Character : Actor, IDamagable
 		return null;
 	}
 
-	public void releaseGrab(Actor grabber)
+	public override void releaseGrab(Actor grabber)
 	{
 		charState?.releaseGrab();
 		if (!ownedByLocalPlayer)
@@ -6022,7 +6031,7 @@ public partial class Character : Actor, IDamagable
 					{
 						Point bulletDir = getAxlBulletDir();
 						float whiteAxlMod = ((!isWhiteAxl()) ? 1 : 1.25f);
-						player.character.move(bulletDir.times(-125f * whiteAxlMod));
+						player.character.move(bulletDir.times(-90f * whiteAxlMod));
 					}
 				}
 			}
@@ -6032,11 +6041,13 @@ public partial class Character : Actor, IDamagable
 				{
 					recoilTime = 0.2f;
 					player.axlWeapon.axlShoot(player);
+					player.weapon.altShootTime = player.axlWeapon.rateOfFire;
 				}
 				else if (altShootHeld && shootTime == 0f && player.weapon.altShootTime == 0f)
 				{
 					recoilTime = 0.2f;
 					player.axlWeapon.axlShoot(player, AxlBulletType.AltFire);
+					player.axlWeapon.shootTime = player.axlWeapon.rateOfFire;
 				}
 			}
 			if (player.weapon is SpiralMagnum && charState.canShoot())
@@ -6087,7 +6098,9 @@ public partial class Character : Actor, IDamagable
 				if (shootHeld && shootTime == 0f)
 				{
 					recoilTime = 0.2f;
-					player.axlWeapon.altShootTime = player.axlWeapon.altFireCooldown;
+					if (player.axlLoadout.plasmaGunAlt != 0) {
+						player.axlWeapon.altShootTime = player.axlWeapon.altFireCooldown;
+					}
 					player.axlWeapon.axlShoot(player);
 				}
 				else if (altShootHeld)
@@ -6120,6 +6133,7 @@ public partial class Character : Actor, IDamagable
 					player.axlWeapon.axlShoot(player, AxlBulletType.AltFire);
 					player.axlWeapon.shootTime = 0;
 					player.axlWeapon.altShootTime = 0;
+					shootHeld = false;
 				}
 				bool isAltRev = altShootHeld && player.axlLoadout.iceGattlingAlt == 1;
 				if (gaeaShield == null && (shootHeld || isAltRev))
@@ -6902,6 +6916,9 @@ public partial class Character : Actor, IDamagable
 		}
 		if (Options.main.useMouseAim || Global.showHitboxes)
 		{
+			if (Options.main.showAimLaser && shouldDrawArm()) {
+				drawAxlAimOutLine();
+			}
 			drawBloom();
 			Global.sprites["axl_cursor"].draw(0, player.axlCursorWorldPos.x, player.axlCursorWorldPos.y, 1, 1, null, 1f, 1f, 1f, 1L);
 			RaycastHitData assassinHitPos = player.assassinHitPos;
@@ -6954,6 +6971,29 @@ public partial class Character : Actor, IDamagable
 				axlCursorAngle
 			);
 		}
+	}
+
+	public void drawAxlAimOutLine() {
+		Point bulletPos = getAxlBulletPos();
+		Point aimPos = Point.createFromAngle(getShootAngle(true));
+		Point cursorPos = player.axlGenericCursorWorldPos;
+		aimPos = bulletPos + (aimPos * (MathF.Ceiling(bulletPos.distanceTo(cursorPos) - 15)));
+		aimPos.x = MathF.Ceiling(aimPos.x);
+		aimPos.y = MathF.Round(aimPos.y);
+
+		Color laserColor = new Color(byte.MaxValue, 0, 0, 135);
+		DrawWrappers.DrawLine(
+			bulletPos.x,
+			bulletPos.y,
+			aimPos.x,
+			aimPos.y,
+			laserColor, 1f, zIndex - 1
+		);
+		DrawWrappers.DrawCircle(
+			aimPos.x, aimPos.y,
+			1, true, laserColor,
+			1, zIndex - 1
+		);
 	}
 
 	public void drawBloom()
@@ -8643,11 +8683,16 @@ public partial class Character : Actor, IDamagable
 				)) {
 					weaponSystem.vileShoot(this);
 				}
-				if ((charState is Dash || charState is AirDash) && isVileMK2 && player.isGrapplerVile()) {
+				/*
+				if ((charState is Dash || charState is AirDash) &&
+					isVileMK2 && player.isGrapplerVile() &&
+					sprite.name.EndsWith("dash")
+				) {
 					charState.isGrabbing = true;
-					charState.superArmor = true;
 					changeSpriteFromName("dash_grab", resetFrame: true);
+					charState.superArmor = true;
 				}
+				*/
 			}
 		}
 	}

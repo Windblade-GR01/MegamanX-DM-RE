@@ -2469,6 +2469,10 @@ public class Actor : GameObject
 		}
 	}
 
+	public virtual void releaseGrab(Actor grabber) {
+
+	}
+
 	public CollideData checkCollision(float incX, float incY)
 	{
 		return Global.level.checkCollisionActor(this, incX, incY, null, autoVel: true);
@@ -2766,6 +2770,7 @@ public class Actor : GameObject
 		}
 		if (this is Maverick mboss) {
 			args.Add((byte)MathF.Ceiling(mboss.shieldHealth));
+			args.Add(mboss.isInGrabState ? (byte)1 : (byte)0);
 		}
 		if (this is RideArmor rarmor) {
 			args.Add((byte)MathF.Ceiling(rarmor.goliathHealth));

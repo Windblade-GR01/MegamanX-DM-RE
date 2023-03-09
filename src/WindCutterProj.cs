@@ -13,14 +13,14 @@ public class WindCutterProj : Projectile
 	public bool targetHit;
 
 	public WindCutterProj(Weapon weapon, Point pos, Player player, Point bulletDir, ushort netProjId, bool rpc = false)
-		: base(weapon, pos, 1, 450f, 2f, player, "windcutter_proj", 0, 0.8f, netProjId, player.ownedByLocalPlayer)
+		: base(weapon, pos, 1, 450f, 2f, player, "windcutter_proj", 0, 0, netProjId, player.ownedByLocalPlayer)
 	{
 		maxTime = 1f;
 		vel.x = bulletDir.x * speed;
 		vel.y = bulletDir.y * speed;
 		projId = 212;
 		updateAngle();
-		destroyOnHit = false;
+		destroyOnHit = true;
 		int startXDir = MathF.Sign(bulletDir.x);
 		if (bulletDir.y > 0.2f)
 		{
@@ -29,6 +29,9 @@ public class WindCutterProj : Projectile
 		else
 		{
 			turnDir = -startXDir;
+		}
+		if (angle == 180 || angle == 0) {
+			
 		}
 		if (rpc)
 		{

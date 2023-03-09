@@ -109,10 +109,12 @@ public class HdmCustomRPC : RPC {
 		}
 		else if (type == 1) {
 			RPC.creditKillOther.invoke(finalArguments);
-		} if (type == 2) {
+		} else if (type == 2) {
 			RPC.giveMaverickAmmo.invoke(finalArguments);
-		} if (type == 3) {
+		} else if (type == 3) {
 			RPC.updateHdmPlayer.invoke(finalArguments);
+		} else if (type == 4) {
+			RPC.maverickGrabMaverick.invoke(finalArguments);
 		}
 	}
 
@@ -153,5 +155,159 @@ public class RPC_UpdateHdmPlayer : RPC {
 			isNonSpectatorOverride ? (byte)1 : (byte)0,
 		};
 		RPC.hdmCustomRPC.sendRpc(3, playerRpcData);
+	}
+}
+
+public class RPC_maverickGrabMaverick : RPC {
+	public RPC_maverickGrabMaverick() {
+		netDeliveryMethod = NetDeliveryMethod.ReliableOrdered;
+	}
+
+	public void sendRpc(ushort? grabberNetId, ushort? victimCharNetId, CommandGrabScenario hookScenario, bool isDefenderFavored) {
+		if (victimCharNetId.HasValue) {
+			byte[] grabberNetIdBytes = BitConverter.GetBytes(grabberNetId.Value);
+			byte[] victimNetIdBytes = BitConverter.GetBytes(victimCharNetId.Value);
+			byte[] grabRpcData = {
+				grabberNetIdBytes[0],
+				grabberNetIdBytes[1],
+				victimNetIdBytes[0],
+				victimNetIdBytes[1],
+				(byte)hookScenario,
+				Helpers.boolToByte(isDefenderFavored)
+			};
+			RPC.hdmCustomRPC.sendRpc(4, grabRpcData);
+		}
+	}
+
+	public override void invoke(params byte[] arguments) {
+		ushort grabberNetId = BitConverter.ToUInt16(
+			new byte[2] {
+				arguments[0],
+				arguments[1]
+			}, 0
+		);
+		ushort victimNetId = BitConverter.ToUInt16(
+			new byte[2] {
+				arguments[2],
+				arguments[3]
+			}, 0
+		);
+		CommandGrabScenario hookScenario = (CommandGrabScenario)arguments[4];
+		bool isDefenderFavored = Helpers.byteToBool(arguments[5]);
+		Actor grabber = Global.level.getActorByNetId(grabberNetId);
+		if (grabber == null) {
+			return;
+		}
+		Actor victim = Global.level.getActorByNetId(victimNetId);
+		if (victim == null) {
+			return;
+		}
+		Character grabberChar = grabber as Character;
+		Maverick grabberMaverick = grabber as Maverick;
+		Maverick victimChar = victim as Maverick;
+		switch (hookScenario) {
+			case CommandGrabScenario.StrikeChain:
+				break;
+			case CommandGrabScenario.MK2Grab:
+				if (grabberChar == null || victimChar == null || !victimChar.canBeGrabbed()) {
+					break;
+				}
+				if (!isDefenderFavored) {
+					if (victim.ownedByLocalPlayer && !(victimChar.state is MvrkVileMK2Grabbed)) {
+						victimChar.changeState(new MvrkVileMK2Grabbed(grabberChar));
+					}
+				} else if (grabberChar.ownedByLocalPlayer) {
+					grabberChar.changeState(new VileMK2GrabState(victimChar));
+				}
+				break;
+			case CommandGrabScenario.UPGrab:
+				if (grabberChar == null || victimChar == null || !victimChar.canBeGrabbed()) {
+					break;
+				}
+				if (!isDefenderFavored) {
+					if (victimChar.ownedByLocalPlayer && !(victimChar.state is MvrkUPXGrabbed)) {
+						victimChar.changeState(new MvrkUPXGrabbed(grabberChar));
+					}
+				} else if (grabberChar.ownedByLocalPlayer) {
+					grabberChar.changeState(new XUPGrabState(victimChar));
+				}
+				break;
+			case CommandGrabScenario.WhirlpoolGrab:
+				maverickGrabCode(
+					grabberMaverick, victimChar,
+					new MvrkWhirlpoolGrabbed(grabber as LaunchOctopus),
+					isDefenderFavored
+				);
+				break;
+			case CommandGrabScenario.DeadLiftGrab:
+				maverickGrabCode(
+					grabberMaverick, victimChar,
+					new MvrkDeadLiftGrabbed(grabber as BoomerKuwanger),
+					isDefenderFavored
+				);
+				break;
+			case CommandGrabScenario.WheelGGrab:
+				maverickGrabCode(
+					grabberMaverick, victimChar,
+					new MvrkWheelGGrabbed(grabber as WheelGator),
+					isDefenderFavored
+				);
+				break;
+			case CommandGrabScenario.FStagGrab:
+				maverickGrabCode(
+					grabberMaverick, victimChar,
+					new MvrkFStagGrabbed(grabber as FlameStag),
+					isDefenderFavored,
+					new FStagUppercutState(victimChar)
+				);
+				break;
+			case CommandGrabScenario.MagnaCGrab:
+				maverickGrabCode(
+					grabberMaverick, victimChar,
+					new MvrkMagnaCDrainGrabbed(grabber as MagnaCentipede),
+					isDefenderFavored
+				);
+				break;
+			case CommandGrabScenario.BeetleLiftGrab:
+				maverickGrabCode(
+					grabberMaverick, victimChar,
+					new MvrkBeetleGrabbedState(grabber as GravityBeetle),
+					isDefenderFavored
+				);
+				break;
+			case CommandGrabScenario.CrushCGrab:
+				maverickGrabCode(
+					grabberMaverick, victimChar,
+					new MvrkCrushCGrabbed(grabber as CrushCrawfish),
+					isDefenderFavored, new CrushCGrabState(victimChar)
+				);
+				break;
+			case CommandGrabScenario.BBuffaloGrab:
+				maverickGrabCode(
+					grabberMaverick, victimChar,
+					new MvrkBBuffaloDragged(grabber as BlizzardBuffalo),
+					isDefenderFavored
+				);
+				break;
+			case CommandGrabScenario.Release:
+				victimChar?.releaseGrab(null);
+				break;
+		}
+	}
+
+	public void maverickGrabCode(Maverick grabber, Maverick victimChar, MaverickState grabbedState, bool isDefenderFavored, MaverickState optionalGrabberState = null) {
+		if (grabber == null || victimChar == null || !victimChar.canBeGrabbed()) {
+			return;
+		}
+		if (!isDefenderFavored) {
+			if (victimChar.ownedByLocalPlayer && !Helpers.isOfClass(victimChar.state, grabbedState.GetType())) {
+				victimChar.changeState(grabbedState);
+			}
+		} else if (grabber.ownedByLocalPlayer) {
+			if (optionalGrabberState != null) {
+				grabber.changeState(optionalGrabberState, ignoreCooldown: true);
+			}
+			grabber.state.trySetGrabVictim(victimChar);
+		}
 	}
 }

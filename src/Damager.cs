@@ -905,7 +905,7 @@ public class Damager
 	{
 		if (projId != 20 && projId != 56 && projId != 57 && projId != 55 && projId != 173 && projId != 207 && projId != 208 && projId != 221 && projId != 222 && projId != 223 && projId != 224 && projId != 275 && projId != 352 && projId != 380)
 		{
-			return projId == 200;
+			return projId == 200; 
 		}
 		return true;
 	}
@@ -1040,7 +1040,9 @@ public class Damager
 			projId == (int)ProjIds.RayGun2 ||
 			projId == (int)ProjIds.TriadThunder ||
 			projId == (int)ProjIds.TriadThunderBall ||
-			projId == (int)ProjIds.TriadThunderQuake
+			projId == (int)ProjIds.TriadThunderQuake ||
+			projId == (int)ProjIds.Rekkoha ||
+			projId == (int)NewProjIds.vileSharpnel
 		)) {
 			damagePos = projOwner.character.pos;
 		}

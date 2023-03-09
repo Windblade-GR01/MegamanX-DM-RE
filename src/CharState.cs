@@ -315,6 +315,8 @@ public class CharState
 				|| character.charState is NovaStrikeState
 				|| character.charState is Hadouken
 				|| character.charState is Shoryuken
+				|| (character.charState is KoryukenState koryuSt && !koryuSt.jumpedYet)
+				|| (character.charState is GadokenState gadoSt && !gadoSt.fired)
 				|| character.player.health <= 0
 			) {
 				return;

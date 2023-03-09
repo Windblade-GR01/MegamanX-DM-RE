@@ -4,7 +4,7 @@ public class BBuffaloDashState : MaverickState
 {
 	private float dustTime;
 
-	private Character victim;
+	private Actor victim;
 
 	public BBuffaloDashState()
 		: base("dash", "dash_start")
@@ -53,18 +53,20 @@ public class BBuffaloDashState : MaverickState
 		}
 	}
 
-	public Character getVictim()
-	{
-		if (victim == null)
-		{
+	/*
+	public Actor getVictim() {
+		if (victim == null) {
 			return null;
 		}
-		if (!victim.sprite.name.EndsWith("_grabbed"))
-		{
-			return null;
+		if (victim is Character && victim.sprite.name.EndsWith("_grabbed")) {
+			return victim;
 		}
-		return victim;
+		if (victim is Maverick mvrk && mvrk.isInGrabState) {
+			return victim;
+		}
+		return null;
 	}
+	*/
 
 	public void crashAndDamage()
 	{
@@ -73,7 +75,7 @@ public class BBuffaloDashState : MaverickState
 		maverick.shakeCamera(sendRpc: true);
 	}
 
-	public override bool trySetGrabVictim(Character grabbed)
+	public override bool trySetGrabVictim(Actor grabbed)
 	{
 		if (victim == null)
 		{

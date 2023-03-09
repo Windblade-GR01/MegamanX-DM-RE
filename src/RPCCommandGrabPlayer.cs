@@ -146,8 +146,7 @@ public class RPCCommandGrabPlayer : RPC
 
 	public void sendRpc(ushort? grabberNetId, ushort? victimCharNetId, CommandGrabScenario hookScenario, bool isDefenderFavored)
 	{
-		if (victimCharNetId.HasValue)
-		{
+		if (victimCharNetId.HasValue) {
 			byte[] grabberNetIdBytes = BitConverter.GetBytes(grabberNetId.Value);
 			byte[] victimNetIdBytes = BitConverter.GetBytes(victimCharNetId.Value);
 			Global.serverClient?.rpc(this, grabberNetIdBytes[0], grabberNetIdBytes[1], victimNetIdBytes[0], victimNetIdBytes[1], (byte)hookScenario, Helpers.boolToByte(isDefenderFavored));

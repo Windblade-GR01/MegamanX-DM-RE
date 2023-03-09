@@ -108,6 +108,8 @@ public class Maverick : Actor, IDamagable
 
 	private float ammoDrainTime;
 
+	public float grabInvulnTime;
+
 	public bool canUseAirRisingAttacks = false;
 
 	public int commandMode;
@@ -115,6 +117,8 @@ public class Maverick : Actor, IDamagable
 	public float tagSwitchTime = 0;
 
 	public float tagSwitchTimeLimit = Int16.MaxValue;
+
+	public bool isInGrabState = false;
 
 	public Input input
 	{
@@ -298,6 +302,7 @@ public class Maverick : Actor, IDamagable
 		base.update();
 		Helpers.decrementTime(ref invulnTime);
 		Helpers.decrementTime(ref subTankCooldown);
+		Helpers.decrementTime(ref grabInvulnTime);
 
 		if (commandMode == (int)MaverickModeId.TagTeam) {
 			tagUpdate();
@@ -789,6 +794,7 @@ public class Maverick : Actor, IDamagable
 	public override Dictionary<int, Func<Projectile>> getGlobalProjs()
 	{
 		Dictionary<int, Func<Projectile>> retProjs = new Dictionary<int, Func<Projectile>>();
+		/*
 		if (base.globalCollider != null && Global.level.is1v1() && player.maverick1v1.HasValue && (sprite.name.Contains("_jump") || sprite.name.Contains("_fall")))
 		{
 			retProjs[393] = delegate
@@ -802,6 +808,7 @@ public class Maverick : Actor, IDamagable
 				};
 			};
 		}
+		*/
 		return retProjs;
 	}
 
@@ -901,10 +908,10 @@ public class Maverick : Actor, IDamagable
 			if (ammo > 32f) {
 				ammo = 32f;
 			}
-			damage *= 0.75f;
+			damage *= 0.5f;
 
 			damage = MathF.Ceiling(damage - 1);
-			if (damage < 0) { damage = 0; }
+			if (damage < 0) { return; }
 		}
 		if (commandMode == (int)MaverickModeId.TagTeam && player.character != null) {
 			if (player.health <= 0) {
@@ -1248,6 +1255,16 @@ public class Maverick : Actor, IDamagable
 		}
 		if ((weaponId == WeaponIds.AcidBurst || projId == ProjIds.TSeahorseAcid1 || projId == ProjIds.TSeahorseAcid2) && this is DrDoppler)
 		{
+			return true;
+		}
+		return false;
+	}
+
+	public bool canBeGrabbed() {
+		if (commandMode != (int)MaverickModeId.Puppeteer &&
+			commandMode != (int)MaverickModeId.Summoner &&
+			grabInvulnTime == 0f
+		) {
 			return true;
 		}
 		return false;
@@ -1605,6 +1622,16 @@ public class Maverick : Actor, IDamagable
 
 		if (player.health == 0 && state is not MDie && state is not MExit) {
 			changeState(new MDie(false));
+		}
+	}
+
+	public override void releaseGrab(Actor grabber) {
+		if (ownedByLocalPlayer) {
+			if (state is MGrabbed grabState) {
+				grabState.grabTime = 0f;
+			}
+		} else if (ownedByLocalPlayer && grabber != null) {
+			RPC.commandGrabPlayer.sendRpc(grabber.netId, netId, CommandGrabScenario.Release, grabber.isDefenderFavored());
 		}
 	}
 }

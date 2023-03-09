@@ -84,9 +84,11 @@ public class MaverickWeapon : Weapon
 		base.update();
 		reloadAmmo();
 		Helpers.decrementTime(ref cooldown);
-		/*
-		if (player != null && !summonedOnce && !player.isStriker() && player.character != null && scrapGainCooldown < scrapGainMaxCooldown)
-		{
+
+		if ((maverickMode == (int)MaverickModeId.Puppeteer || maverickMode == (int)MaverickModeId.Puppeteer) &&
+			player != null && !summonedOnce && !player.isStriker() &&
+			player.character != null && scrapGainCooldown < scrapGainMaxCooldown
+		) {
 			scrapGainCooldown += Global.spf;
 			if (scrapGainCooldown >= scrapGainMaxCooldown)
 			{
@@ -95,7 +97,6 @@ public class MaverickWeapon : Weapon
 				player.scrap++;
 			}
 		}
-		*/
 		if (scrapHUDAnimTime > 0f)
 		{
 			scrapHUDAnimTime += Global.spf;

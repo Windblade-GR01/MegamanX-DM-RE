@@ -2,7 +2,7 @@ namespace MMXOnline;
 
 public class BoomerKDeadLiftState : MaverickState
 {
-	private Character grabbedChar;
+	private Actor grabbedChar;
 
 	private float timeWaiting;
 
@@ -22,7 +22,7 @@ public class BoomerKDeadLiftState : MaverickState
 	{
 		base.update();
 		if (!grabbedOnce && grabbedChar != null &&
-			!grabbedChar.sprite.name.EndsWith("_grabbed") &&
+			getGrabVictim(grabbedChar) == null &&
 			maverick.frameIndex > 1 && timeWaiting < 0.5f
 		) {
 			maverick.frameSpeed = 0f;
@@ -32,8 +32,7 @@ public class BoomerKDeadLiftState : MaverickState
 		{
 			maverick.frameSpeed = 1f;
 		}
-		if (grabbedChar != null && grabbedChar.sprite.name.EndsWith("_grabbed"))
-		{
+		if (getGrabVictim(grabbedChar) != null) {
 			grabbedOnce = true;
 
 		}
@@ -52,7 +51,7 @@ public class BoomerKDeadLiftState : MaverickState
 			}
 		}
 	}
-	public override bool trySetGrabVictim(Character grabbed)
+	public override bool trySetGrabVictim(Actor grabbed)
 	{
 		if (grabbedChar == null)
 		{

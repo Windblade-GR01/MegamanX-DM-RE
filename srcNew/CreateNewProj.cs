@@ -11,6 +11,7 @@ public class CreateNewProj {
 		public Player player;
 		public ushort netID;
 		public byte[] extraData;
+		public float angle;
 	}
 
 	public delegate Projectile projCreate(projParameters arg);
@@ -126,6 +127,29 @@ public class CreateNewProj {
 			return new VoltTornadoProj(
 				new PlasmaGun(0), arg.pos, arg.xDir,
 				arg.player, arg.netID
+			);
+		}},
+		// ----------------------------------------
+		{(int)ProjIds.FrostShield,
+		delegate(projParameters arg) {
+			if (arg.extraData[0] == 1) {
+				new FrostShieldProjCharged(
+					new FrostShield(), arg.pos, arg.xDir,
+					arg.player, arg.netID
+				);
+			} else {
+				// Uncharged ones are created locally.
+				return null;
+			}
+			return null;
+		}},
+		// ----------------------------------------
+		{(int)ProjIds.BlackArrow,
+		delegate(projParameters arg) {
+			return new BlackArrowProj(
+				new BlackArrow(0), arg.pos,
+				arg.player, Point.createFromAngle(arg.angle),
+				arg.extraData[0], arg.netID
 			);
 		}}
 	};

@@ -148,6 +148,7 @@ public class MaverickState
 			&& this is not MJump
 			&& this is not MRun
 			&& this is not MDie
+			&& this is not MHurt
 			&& this is not MEnter
 			&& this is not MJumpStart
 			&& this is not MLand)
@@ -667,8 +668,21 @@ public class MaverickState
 		}
 	}
 
-	public virtual bool trySetGrabVictim(Character grabbed)
+	public virtual bool trySetGrabVictim(Actor grabbed)
 	{
 		return false;
+	}
+
+	public Actor getGrabVictim(Actor victim) {
+		if (victim == null) {
+			return null;
+		}
+		if (victim is Character && victim.sprite.name.EndsWith("_grabbed")) {
+			return victim;
+		}
+		if (victim is Maverick mvrk && mvrk.isInGrabState) {
+			return victim;
+		}
+		return null;
 	}
 }

@@ -5,9 +5,10 @@ public class RekkohaProj : Projectile
 	private Player player;
 	private float len;
 	private float reverseLen;
-
+	private bool updatedDamager = false;
+ 
 	public RekkohaProj(Weapon weapon, Point pos, Player player, ushort netProjId, bool rpc = false)
-		: base(weapon, pos, 1, 0f, 3f, player, "rekkoha_proj", 26, 0.33f, netProjId, player.ownedByLocalPlayer)
+		: base(weapon, pos, 1, 0f, 4f, player, "rekkoha_proj", 26, 0.5f, netProjId, player.ownedByLocalPlayer)
 	{
 		projId = 117;
 		vel.y = 400f;
@@ -27,6 +28,10 @@ public class RekkohaProj : Projectile
 		len += Global.spf * 300;
 
 		if (len >= 200) {
+			if (!updatedDamager) {
+				updateDamager(0, 0);
+				updatedDamager = true;
+			}
 			len = 200;
 			reverseLen += Global.spf * 200 * 2;
 			if (reverseLen > 200) {

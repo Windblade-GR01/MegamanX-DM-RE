@@ -593,7 +593,9 @@ public class RPCUpdateActor : RPC
 		}
 		if (actor is Maverick mboss) {
 			byte shieldHP = arguments[i++];
+			 byte inGrabState = arguments[i++];
 			mboss.shieldHealth = shieldHP;
+			mboss.isInGrabState = (inGrabState == 1 ? true : false);
 		}
 		if (actor is RideArmor rarmor) {
 			byte shieldHP = arguments[i++];

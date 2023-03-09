@@ -1368,7 +1368,7 @@ public class Player
 			return 32f * getHealthModifier();
 		}
 		if (isPuppeteer()) {
-			return 20f * getHealthModifier();
+			return 24f * getHealthModifier();
 		}
 		else if (isSummoner()) {
 			return 24f * getHealthModifier();

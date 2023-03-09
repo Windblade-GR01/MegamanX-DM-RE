@@ -2,7 +2,7 @@ namespace MMXOnline;
 
 public class VileMK2GrabState : CharState
 {
-	public Character victim;
+	public Actor victim;
 
 	private float leechTime = 1f;
 
@@ -10,7 +10,7 @@ public class VileMK2GrabState : CharState
 
 	private float timeWaiting;
 
-	public VileMK2GrabState(Character victim)
+	public VileMK2GrabState(Actor victim)
 		: base("grab", "", "", "")
 	{
 		this.victim = victim;
@@ -22,13 +22,12 @@ public class VileMK2GrabState : CharState
 		base.update();
 		grabTime -= Global.spf;
 		leechTime += Global.spf;
-		if (victimWasGrabbedSpriteOnce && !victim.sprite.name.EndsWith("_grabbed"))
+		if (victimWasGrabbedSpriteOnce && getVictim() == null)
 		{
 			character.changeState(new Idle(), forceChange: true);
 			return;
 		}
-		if (victim.sprite.name.EndsWith("_grabbed") || victim.sprite.name.EndsWith("_die"))
-		{
+		if (getVictim() != null || victim != null && victim.sprite.name.EndsWith("_die")) {
 			victimWasGrabbedSpriteOnce = true;
 		}
 		if (!victimWasGrabbedSpriteOnce)
@@ -52,7 +51,11 @@ public class VileMK2GrabState : CharState
 		{
 			leechTime = 0f;
 			character.addHealth(1f);
-			new Damager(base.player, 1f, 0, 0f).applyDamage(victim, weakness: false, new VileMK2Grab(), character, 182);
+			if (victim is IDamagable damagable) {
+				new Damager(player, 1f, 0, 0f).applyDamage(
+					damagable, weakness: false, new VileMK2Grab(), character, (int)ProjIds.VileMK2Grab
+				);
+			}
 		}
 		if (base.player.input.isPressed("special1", base.player))
 		{
@@ -64,6 +67,19 @@ public class VileMK2GrabState : CharState
 		}
 	}
 
+	public Actor getVictim() {
+		if (victim == null) {
+			return null;
+		}
+		if (victim is Character && victim.sprite.name.EndsWith("_grabbed")) {
+			return victim;
+		}
+		if (victim is Maverick mvrk && mvrk.isInGrabState) {
+			return victim;
+		}
+		return null;
+	}
+
 	public override void onEnter(CharState oldState)
 	{
 		base.onEnter(oldState);
@@ -73,7 +89,11 @@ public class VileMK2GrabState : CharState
 	{
 		base.onExit(newState);
 		character.grabCooldown = 1f;
-		victim.grabInvulnTime = 2f;
+		if (victim is Character chara) {
+			chara.grabInvulnTime = 2f;
+		} else if (victim is Maverick maverick) {
+			maverick.grabInvulnTime = 2f;
+		}
 		victim?.releaseGrab(character);
 	}
 }

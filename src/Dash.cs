@@ -39,6 +39,11 @@ public class Dash : CharState
 		character.isDashing = true;
 		character.globalCollider = character.getDashingCollider();
 		new Anim(character.getDashSparkEffectPos(initialDashDir), "dash_sparks", initialDashDir, base.player.getNextActorNetId(), destroyOnEnd: true, sendRpc: true);
+
+		if (character.isVileMK2 && player.isGrapplerVile()) {
+			isGrabbing = true;
+			character.changeSpriteFromName("dash_grab", resetFrame: true);
+		}
 	}
 
 	public override void onExit(CharState newState)

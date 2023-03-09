@@ -2,7 +2,7 @@ namespace MMXOnline;
 
 public class XUPGrabState : CharState
 {
-	public Character victim;
+	public Actor victim;
 
 	private float leechTime = 1f;
 
@@ -10,7 +10,7 @@ public class XUPGrabState : CharState
 
 	private float timeWaiting;
 
-	public XUPGrabState(Character victim)
+	public XUPGrabState(Actor victim)
 		: base("unpo_grab", "", "", "")
 	{
 		this.victim = victim;
@@ -22,13 +22,12 @@ public class XUPGrabState : CharState
 		base.update();
 		grabTime -= Global.spf;
 		leechTime += Global.spf;
-		if (victimWasGrabbedSpriteOnce && !victim.sprite.name.EndsWith("_grabbed"))
+		if (victimWasGrabbedSpriteOnce && getVictim() == null)
 		{
 			character.changeState(new Idle(), forceChange: true);
 			return;
 		}
-		if (victim.sprite.name.EndsWith("_grabbed") || victim.sprite.name.EndsWith("_die"))
-		{
+		if (getVictim() != null || victim != null && victim.sprite.name.EndsWith("_die")) {
 			victimWasGrabbedSpriteOnce = true;
 		}
 		if (!victimWasGrabbedSpriteOnce)
@@ -50,7 +49,10 @@ public class XUPGrabState : CharState
 		}
 		if (character.sprite.name.Contains("unpo_grab"))
 		{
-			Point enemyHeadPos = victim.getHeadPos() ?? victim.getCenterPos().addxy(0f, -10f);
+			Point enemyHeadPos = victim.getCenterPos().addxy(0f, -10f);
+			if (victim is Character chara) {
+				enemyHeadPos = chara.getHeadPos() ?? enemyHeadPos;
+			}
 			Point poi = character.getFirstPOIOffsetOnly().GetValueOrDefault();
 			Point snapPos = enemyHeadPos.addxy((0f - poi.x) * (float)character.xDir, 0f - poi.y);
 			character.changePos(Point.lerp(character.pos, snapPos, 0.25f));
@@ -63,7 +65,12 @@ public class XUPGrabState : CharState
 		{
 			leechTime = 0f;
 			character.addHealth(1f);
-			new Damager(base.player, 1f, 0, 0f).applyDamage(victim, weakness: false, new XUPGrab(), character, 84);
+			if (victim is IDamagable damagable) {
+				new Damager(base.player, 1f, 0, 0f).applyDamage(
+					damagable, weakness: false, new XUPGrab(),
+					character, (int)ProjIds.UPGrab
+				);
+			}
 		}
 		if (base.player.input.isPressed("special1", base.player))
 		{
@@ -73,6 +80,19 @@ public class XUPGrabState : CharState
 		{
 			character.changeState(new Idle(), forceChange: true);
 		}
+	}
+
+	public Actor getVictim() {
+		if (victim == null) {
+			return null;
+		}
+		if (victim is Character && victim.sprite.name.EndsWith("_grabbed")) {
+			return victim;
+		}
+		if (victim is Maverick mvrk && mvrk.isInGrabState) {
+			return victim;
+		}
+		return null;
 	}
 
 	public override void onEnter(CharState oldState)
@@ -86,7 +106,11 @@ public class XUPGrabState : CharState
 		base.onExit(newState);
 		character.useGravity = true;
 		character.grabCooldown = 1f;
-		victim.grabInvulnTime = 2f;
+		if (victim is Character chara) {
+			chara.grabInvulnTime = 2f;
+		} else if (victim is Maverick maverick) {
+			maverick.grabInvulnTime = 2f;
+		}
 		victim?.releaseGrab(character);
 	}
 }

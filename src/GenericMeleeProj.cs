@@ -1,6 +1,6 @@
 namespace MMXOnline;
 
-public class GenericMeleeProj : Projectile
+public partial class GenericMeleeProj : Projectile
 {
 	public Actor owningActor;
 
@@ -84,8 +84,7 @@ public class GenericMeleeProj : Projectile
 
 	public void maverickGrabCode(CommandGrabScenario scenario, Maverick grabber, IDamagable damagable, CharState grabbedState)
 	{
-		if (!(damagable is Character chr) || !chr.canBeGrabbed())
-		{
+		if (!(damagable is Character chr) || !chr.canBeGrabbed()) {
 			return;
 		}
 		if (!base.owner.isDefenderFavored)
@@ -134,42 +133,72 @@ public class GenericMeleeProj : Projectile
 		Character grabbedChar = damagable as Character;
 		if (projId == 84)
 		{
+			if (damagable is Maverick) {
+				charGrabMaverick(CommandGrabScenario.UPGrab, grabberChar, damagable, new XUPGrabState(damagable as Maverick), new MvrkUPXGrabbed(grabberChar));
+			}
 			charGrabCode(CommandGrabScenario.UPGrab, grabberChar, damagable, new XUPGrabState(grabbedChar), new UPGrabbed(grabberChar));
 		}
 		else if (projId == 182)
 		{
+			if (damagable is Maverick) {
+				charGrabMaverick(CommandGrabScenario.MK2Grab, grabberChar, damagable, new VileMK2GrabState(damagable as Maverick), new MvrkVileMK2Grabbed(grabberChar));
+			}
 			charGrabCode(CommandGrabScenario.MK2Grab, grabberChar, damagable, new VileMK2GrabState(grabbedChar), new VileMK2Grabbed(grabberChar));
 		}
 		else if (projId == 255 && owningActor is LaunchOctopus lo)
 		{
+			if (damagable is Maverick) {
+				maverickGrabOther(CommandGrabScenario.WhirlpoolGrab, lo, damagable, new MvrkWhirlpoolGrabbed(lo));
+			}
 			maverickGrabCode(CommandGrabScenario.WhirlpoolGrab, lo, damagable, new WhirlpoolGrabbed(lo));
 		}
 		else if (projId == 312 && owningActor is FlameStag fs)
 		{
+			if (damagable is Maverick) {
+				maverickGrabOther(CommandGrabScenario.FStagGrab, fs, damagable, new MvrkFStagGrabbed(fs));
+			}
 			maverickGrabCode(CommandGrabScenario.FStagGrab, fs, damagable, new FStagGrabbed(fs));
 		}
 		else if (projId == 300 && owningActor is WheelGator wg)
 		{
+			if (damagable is Maverick) {
+				maverickGrabOther(CommandGrabScenario.WheelGGrab, wg, damagable, new MvrkWheelGGrabbed(wg));
+			}
 			maverickGrabCode(CommandGrabScenario.WheelGGrab, wg, damagable, new WheelGGrabbed(wg));
 		}
 		else if (projId == 324 && owningActor is MagnaCentipede ms)
 		{
+			if (damagable is Maverick) {
+				maverickGrabOther(CommandGrabScenario.MagnaCGrab, ms, damagable, new MvrkMagnaCDrainGrabbed(ms));
+			}
 			maverickGrabCode(CommandGrabScenario.MagnaCGrab, ms, damagable, new MagnaCDrainGrabbed(ms));
 		}
 		else if (projId == 257 && owningActor is BoomerKuwanger bk)
 		{
+			if (damagable is Maverick) {
+				maverickGrabOther(CommandGrabScenario.DeadLiftGrab, bk, damagable, new MvrkDeadLiftGrabbed(bk));
+			}
 			maverickGrabCode(CommandGrabScenario.DeadLiftGrab, bk, damagable, new DeadLiftGrabbed(bk));
 		}
 		else if (projId == 373 && owningActor is GravityBeetle gb)
 		{
+			if (damagable is Maverick) {
+				maverickGrabOther(CommandGrabScenario.BeetleLiftGrab, gb, damagable, new MvrkBeetleGrabbedState(gb));
+			}
 			maverickGrabCode(CommandGrabScenario.BeetleLiftGrab, gb, damagable, new BeetleGrabbedState(gb));
 		}
 		else if (projId == 362 && owningActor is CrushCrawfish cc)
 		{
+			if (damagable is Maverick) {
+				maverickGrabOther(CommandGrabScenario.CrushCGrab, cc, damagable, new MvrkCrushCGrabbed(cc));
+			}
 			maverickGrabCode(CommandGrabScenario.CrushCGrab, cc, damagable, new CrushCGrabbed(cc));
 		}
 		else if (projId == 339 && owningActor is BlizzardBuffalo bb)
 		{
+			if (damagable is Maverick) {
+				maverickGrabOther(CommandGrabScenario.BBuffaloGrab, bb, damagable, new MvrkBBuffaloDragged(bb));
+			}
 			maverickGrabCode(CommandGrabScenario.BBuffaloGrab, bb, damagable, new BBuffaloDragged(bb));
 		}
 	}

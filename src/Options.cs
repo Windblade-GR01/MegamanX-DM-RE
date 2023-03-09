@@ -108,6 +108,8 @@ public class Options
 
 	public int axlAimMode;
 
+	public bool showAimLaser;
+
 	public bool lockOnSound = true;
 
 	public bool backwardsAimInvert;

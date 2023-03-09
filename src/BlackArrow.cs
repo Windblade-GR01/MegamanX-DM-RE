@@ -9,7 +9,7 @@ public class BlackArrow : AxlWeapon
 	{
 		shootSounds = new List<string> { "blackArrow", "blackArrow", "blackArrow", "blackArrow" };
 		rateOfFire = 0.4f;
-		altFireCooldown = 0.8f;
+		altFireCooldown = 0.7f;
 		if (altFire == 0) {
 			altFireCooldown = 0.5f;
 		}
@@ -26,7 +26,7 @@ public class BlackArrow : AxlWeapon
 		{
 			if (altFire == 1)
 			{
-				return 7f;
+				return 6f;
 			}
 			return 2f;
 		}
@@ -48,10 +48,9 @@ public class BlackArrow : AxlWeapon
 			}
 			else
 			{
-				shootTime = altShootTime;
-				new BlackArrowProj(weapon, bulletPos, player, bulletDir, 1, netId, rpc: true);
-				new BlackArrowProj(weapon, bulletPos, player, Point.createFromAngle(angle - 30f), 1, player.getNextActorNetId(), rpc: true);
-				new BlackArrowProj(weapon, bulletPos, player, Point.createFromAngle(angle + 30f), 1, player.getNextActorNetId(), rpc: true);
+				new BlackArrowProj(weapon, bulletPos, player, bulletDir, 0, netId, rpc: true);
+				new BlackArrowProj(weapon, bulletPos, player, Point.createFromAngle(angle - 20f), 1, player.getNextActorNetId(), rpc: true);
+				new BlackArrowProj(weapon, bulletPos, player, Point.createFromAngle(angle + 20f), 1, player.getNextActorNetId(), rpc: true);
 			}
 			if (player.character != null)
 			{

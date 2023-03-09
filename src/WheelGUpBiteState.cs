@@ -2,7 +2,7 @@ namespace MMXOnline;
 
 public class WheelGUpBiteState : MaverickState
 {
-	public Character victim;
+	public Actor victim;
 
 	private int state;
 
@@ -49,27 +49,18 @@ public class WheelGUpBiteState : MaverickState
 		}
 	}
 
-	public Character getVictim()
-	{
-		if (victim == null)
-		{
-			return null;
-		}
-		if (victim.sprite.name.EndsWith("_grabbed"))
-		{
-			return null;
-		}
-		return victim;
-	}
-
-	public override bool trySetGrabVictim(Character grabbed)
+	public override bool trySetGrabVictim(Actor grabbed)
 	{
 		if (victim == null)
 		{
 			victim = grabbed;
-			if (maverick.ownedByLocalPlayer)
-			{
-				(maverick as WheelGator).upBiteWeapon.applyDamage(victim, weakness: false, maverick, 301);
+			if (maverick.ownedByLocalPlayer) {
+				if (victim is IDamagable damagable) {
+					(maverick as WheelGator).upBiteWeapon.applyDamage(
+						damagable, weakness: false,
+						maverick, (int)ProjIds.WheelGUpBite
+					);
+				}
 				maverick.playSound("wheelgBite", forcePlay: false, sendRpc: true);
 			}
 			return true;
@@ -80,7 +71,7 @@ public class WheelGUpBiteState : MaverickState
 	public override void onExit(MaverickState newState)
 	{
 		base.onExit(newState);
-		if (getVictim() != null)
+		if (getGrabVictim(victim) != null)
 		{
 			victim?.releaseGrab(maverick);
 		}

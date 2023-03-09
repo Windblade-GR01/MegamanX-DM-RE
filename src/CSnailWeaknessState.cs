@@ -6,9 +6,12 @@ public class CSnailWeaknessState : MaverickState
 
 	private float soundTime;
 
+	public bool wasMagnetMine;
+
 	public CSnailWeaknessState(bool wasMagnetMine)
 		: base(wasMagnetMine ? "weakness" : "hurt", "")
 	{
+		this.wasMagnetMine = wasMagnetMine;
 		if (!wasMagnetMine)
 		{
 			once = true;
@@ -49,11 +52,9 @@ public class CSnailWeaknessState : MaverickState
 		else
 		{
 			CrystalSnail cs = maverick as CrystalSnail;
-			/*
-			if (!cs.noShell) {
+			if (!cs.noShell && wasMagnetMine) {
 				cs.removeShell();
 			}
-			*/
 			hurtSpeed = Helpers.toZero(hurtSpeed, 600f * Global.spf, 1);
 			maverick.move(new Point(hurtSpeed * (float)maverick.xDir, 0f));
 			if (stateTime > 1.5f)

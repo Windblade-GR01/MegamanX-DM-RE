@@ -245,6 +245,8 @@ public class RPC
 
 	public static RPC_UpdateHdmPlayer updateHdmPlayer = new RPC_UpdateHdmPlayer();
 
+	public static RPC_maverickGrabMaverick maverickGrabMaverick = new RPC_maverickGrabMaverick();
+
 	public virtual void invoke(params byte[] arguments)
 	{
 	}

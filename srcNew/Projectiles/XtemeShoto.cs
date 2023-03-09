@@ -17,8 +17,8 @@ public class Gadoken : Weapon {
 
 
 public class GadokenState : CharState {
-	private bool fired;
-	private bool isOverclock;
+	public bool fired;
+	public bool isOverclock;
 
 	public GadokenState()
 		: base("gadoken", "", "", "") {
@@ -39,7 +39,7 @@ public class GadokenState : CharState {
 			fired = true;
 		}
 		if (character.isAnimOver()) {
-			character.changeState(new Idle());
+			character.changeToIdleOrFall();
 		}
 	}
 
@@ -49,11 +49,13 @@ public class GadokenState : CharState {
 		if (character.hasFullOverclock()) {
 			isOverclock = true;
 		}
+		character.useGravity = true;
 	}
 
 	public override void onExit(CharState newState) {
 		base.onExit(newState);
 		character.hadoukenCooldownTime = character.maxGadoukenCooldownTime;
+		character.useGravity = true;
 	}
 }
 
@@ -125,7 +127,7 @@ public class KoryukennFlame : Weapon {
 }
 
 public class KoryukenState : CharState {
-	private bool jumpedYet;
+	public bool jumpedYet;
 	private float timeInWall;
 	private bool isFire;
 	private Anim fireAnim;
@@ -151,7 +153,7 @@ public class KoryukenState : CharState {
 				if (character.vel.y < 1) {
 					character.vel.y = 1;
 				}
-				character.changeState(new Fall());
+				character.changeToIdleOrFall();
 				return;
 			}
 		}
@@ -207,7 +209,7 @@ public class KoryukenState : CharState {
 		}
 
 		if (character.isAnimOver()) {
-			character.changeState(new Fall());
+			character.changeToIdleOrFall();
 		}
 	}
 

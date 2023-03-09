@@ -27,7 +27,7 @@ public class VoltTornadoProj : Projectile
 		shouldShieldBlock = false;
 		shouldVortexSuck = false;
 		destroyOnHit = false;
-		maxTime = 1.5f;
+		maxTime = 1.7f;
 		this.player = player;
 		xScale = 0.5f;
 		yScale = 0.4f;
@@ -56,10 +56,16 @@ public class VoltTornadoProj : Projectile
 		if (Global.level.checkCollisionPoint(pos, new List<GameObject>()) != null) {
 			useGravity = false;
 			vel.y = 0;
+
+			if (Global.level.checkCollisionPoint(pos.addxy(xDir, -3), new List<GameObject>()) != null)  {
+				move(new Point(0, -3), false);
+			} else if (Global.level.checkCollisionPoint(pos.addxy(xDir, -1), new List<GameObject>()) != null) {
+				move(new Point(0, -1), false);
+			}
 		} else {
 			useGravity = true;
 		}
-		if (sprite.frameIndex >= 4) {
+		if (time >= 0.3f) {
 			vel.x = xDir * speedCounter;
 			if (speedCounter < 200) {
 				speedCounter += Global.spf * 200;
@@ -86,7 +92,7 @@ public class VoltTornadoProj : Projectile
 				float dist = (chr.pos.x - pos.x) * xDir;
 				float frontPosDist = 15 * xDir + pos.x - chr.pos.x;
 				if (dist <= 15 && dist >= -15) {
-					if (frontPosDist < 8) {
+					if (frontPosDist * xDir < 8) {
 						chr.move(new Point(frontPosDist, 0), false);
 					} else {
 						chr.move(new Point(xDir * 480f, 0));

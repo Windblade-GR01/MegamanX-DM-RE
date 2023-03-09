@@ -18,7 +18,7 @@ public class Hurt : CharState
 		: base("hurt")
 	{
 		this.miniFlinchTime = miniFlinchTime;
-		if (miniFlinchTime == 0f)
+		if (miniFlinchTime == 0f && flinchFrames >= 4)
 		{
 			hurtDir = dir;
 			hurtSpeed = dir * 100;
@@ -28,6 +28,7 @@ public class Hurt : CharState
 		else
 		{
 			flinchTime = miniFlinchTime;
+			baseFlinchFrames = (int)(miniFlinchTime * 60);
 		}
 		this.spiked = spiked;
 	}
@@ -63,7 +64,7 @@ public class Hurt : CharState
 			character.gravityModifier = 1f;
 			character.yDir = 1;
 			character.yScale = 1;
-			if (character.grounded) {
+			if (character.grounded && baseFlinchFrames > 4) {
 				character.pos.y += 2;
 			}
 		}
@@ -83,7 +84,7 @@ public class Hurt : CharState
 		// Release Blue Sharpnel on LastStand flinch.
 		if (player.isVile && (player.character.isLastStand || player.isRaidBoss) && character.ownedByLocalPlayer) {
 			byte hitTime = 0;
-			if (!isMiniFlinch() && baseFlinchFrames > 2) {
+			if (!isMiniFlinch() || baseFlinchFrames > 4) {
 				hitTime = (byte)System.Math.Floor(baseFlinchFrames / 2.0);
 			}
 			if (hitTime > 0) {

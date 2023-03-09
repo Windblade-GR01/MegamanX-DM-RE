@@ -96,7 +96,7 @@ public class MagnaCentipede : Maverick
 				{
 					changeState(new MagnaCMagnetPullState());
 				}
-				else if (base.input.isPressed("dash", player) && ammo >= 8f && teleportCooldown == 0f)
+				else if (base.input.isPressed("dash", player) && ammo >= 8f && teleportCooldown == 0f && !isJumping)
 				{
 					deductAmmo(8);
 					changeState(new MagnaCTeleportState());

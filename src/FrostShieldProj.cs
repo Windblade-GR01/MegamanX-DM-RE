@@ -20,7 +20,7 @@ public class FrostShieldProj : Projectile
 		isShield = true;
 		if (rpc)
 		{
-			rpcCreate(pos, player, netProjId, xDir);
+			rpcCreate(pos, player, netProjId, xDir, new byte[] { 0 });
 		}
 	}
 

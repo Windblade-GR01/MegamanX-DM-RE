@@ -4,7 +4,7 @@ public class FStagGrabState : MaverickState
 {
 	private float xVel = 400f;
 
-	public Character victim;
+	public Actor victim;
 
 	private float endLagTime;
 
@@ -52,7 +52,7 @@ public class FStagGrabState : MaverickState
 		}
 	}
 
-	public override bool trySetGrabVictim(Character grabbed)
+	public override bool trySetGrabVictim(Actor grabbed)
 	{
 		if (victim == null)
 		{

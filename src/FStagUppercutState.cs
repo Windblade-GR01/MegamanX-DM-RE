@@ -8,7 +8,7 @@ public class FStagUppercutState : MaverickState
 
 	private int state;
 
-	public Character victim;
+	public Actor victim;
 
 	private float topDelay;
 
@@ -16,7 +16,7 @@ public class FStagUppercutState : MaverickState
 
 	private int downHitCount;
 
-	public FStagUppercutState(Character victim)
+	public FStagUppercutState(Actor victim)
 		: base("updash", "")
 	{
 		this.victim = victim;
@@ -103,24 +103,16 @@ public class FStagUppercutState : MaverickState
 		}
 	}
 
-	public Character getVictim()
-	{
-		if (victim == null)
-		{
-			return null;
-		}
-		if (!victim.sprite.name.EndsWith("_grabbed"))
-		{
-			return null;
-		}
-		return victim;
-	}
-
 	public void crashAndDamage(bool isCeiling)
 	{
-		if (getVictim() != null)
+		if (getGrabVictim(victim) != null)
 		{
-			(maverick as FlameStag).uppercutWeapon.applyDamage(victim, weakness: false, maverick, 312, isCeiling ? 3 : 5, (!isCeiling) ? 26 : 0);
+			if (victim is IDamagable damagable) {
+				(maverick as FlameStag).uppercutWeapon.applyDamage(
+					damagable, weakness: false, maverick,
+					(int)ProjIds.FStagUppercut, isCeiling ? 3 : 2, (!isCeiling) ? 26 : 0
+				);
+			}
 		}
 		maverick.playSound("crash", forcePlay: false, sendRpc: true);
 		maverick.shakeCamera(sendRpc: true);
@@ -133,6 +125,10 @@ public class FStagUppercutState : MaverickState
 			state = 1;
 			proj.changeSprite("fstag_fire_downdash", resetFrame: true);
 			maverick.changeSpriteFromName("downdash", resetFrame: true);
+			if (getGrabVictim(victim) != null && getGrabVictim(victim) is Maverick maverickVictim && maverickVictim.isHeavy) {
+				maverickVictim.releaseGrab(maverick);
+				victim = null;
+			}
 		}
 	}
 
@@ -148,7 +144,7 @@ public class FStagUppercutState : MaverickState
 		base.onExit(newState);
 		maverick.useGravity = true;
 		proj?.destroySelf();
-		if (getVictim() != null)
+		if (getGrabVictim(victim) != null)
 		{
 			victim.releaseGrab(maverick);
 		}

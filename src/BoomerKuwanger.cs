@@ -80,7 +80,7 @@ public class BoomerKuwanger : Maverick
 				{
 					changeState(new BoomerKDeadLiftState());
 				}
-				else if (player.dashPressed(out dashControl) && teleportCooldown == 0f && !bald && ammo >= 8f)
+				else if (player.dashPressed(out dashControl) && teleportCooldown == 0f && !bald && ammo >= 8f && !isJumping)
 				{
 					deductAmmo(8);
 					changeState(new BoomerKTeleportState());

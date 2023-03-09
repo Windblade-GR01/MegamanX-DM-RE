@@ -58,7 +58,7 @@ public class CrushCDashState : MaverickState
 		maverick.changeToIdleOrFall();
 	}
 
-	public override bool trySetGrabVictim(Character grabbed)
+	public override bool trySetGrabVictim(Actor grabbed)
 	{
 		maverick.changeState(new CrushCGrabState(grabbed));
 		return true;

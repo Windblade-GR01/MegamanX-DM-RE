@@ -2,7 +2,7 @@ namespace MMXOnline;
 
 public class CrushCGrabState : MaverickState
 {
-	private Character victim;
+	private Actor victim;
 
 	private float hurtTime;
 
@@ -10,7 +10,7 @@ public class CrushCGrabState : MaverickState
 
 	private float timeWaiting;
 
-	public CrushCGrabState(Character grabbedChar)
+	public CrushCGrabState(Actor grabbedChar)
 		: base("grab_attack", "")
 	{
 		victim = grabbedChar;
@@ -32,17 +32,23 @@ public class CrushCGrabState : MaverickState
 				if (hurtTime == 0f)
 				{
 					hurtTime = 0.16666f;
-					(maverick as CrushCrawfish).meleeWeapon.applyDamage(victim, weakness: false, maverick, 363);
+					if (victim is IDamagable damagable) {
+						(maverick as CrushCrawfish).meleeWeapon.applyDamage(
+							damagable, weakness: false,
+							maverick, (int)ProjIds.CrushCGrabAttack
+						);
+					}
 				}
 			}
 		}
-		if (victimWasGrabbedSpriteOnce && !victim.sprite.name.EndsWith("_grabbed"))
+		if (victimWasGrabbedSpriteOnce && getGrabVictim(victim) == null)
 		{
 			maverick.changeToIdleOrFall();
 			return;
 		}
-		if (victim.sprite.name.EndsWith("_grabbed") || victim.sprite.name.EndsWith("_die"))
-		{
+		if (getGrabVictim(victim) != null ||
+			victim != null && victim.sprite.name.EndsWith("_die")
+		) {
 			victimWasGrabbedSpriteOnce = true;
 		}
 		if (!victimWasGrabbedSpriteOnce)

@@ -91,7 +91,7 @@ public class GBeetleDashState : MaverickState
 		}
 	}
 
-	public override bool trySetGrabVictim(Character grabbed)
+	public override bool trySetGrabVictim(Actor grabbed)
 	{
 		maverick.changeState(new GBeetleLiftState(grabbed), ignoreCooldown: true);
 		return true;

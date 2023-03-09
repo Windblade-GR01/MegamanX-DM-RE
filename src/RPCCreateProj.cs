@@ -272,9 +272,11 @@ public class RPCCreateProj : RPC
 			case 209:
 				proj = new SplashLaserProj(new RayGun(0), pos, player, bulletDir, netProjByte);
 				break;
+			/*
 			case 211:
 				proj = new BlackArrowProj(new BlackArrow(0), pos, player, bulletDir, 0, netProjByte);
 				break;
+			*/
 			case 212:
 				proj = new WindCutterProj(new BlackArrow(0), pos, player, bulletDir, netProjByte);
 				break;
@@ -748,7 +750,10 @@ public class RPCCreateProj : RPC
 			}
 
 			if (proj == null) {
-				proj = extraProj(projId, new Point(xPos, yPos), xDir, player, netProjByte, arguments[extraDataIndex..]);
+				proj = extraProj(
+					projId, new Point(xPos, yPos), xDir, angle,
+					player, netProjByte, arguments[extraDataIndex..]
+				);
 			}
 
 			if (proj != null)
@@ -759,7 +764,10 @@ public class RPCCreateProj : RPC
 		}
 	}
 
-	public Projectile extraProj(int projId, Point pos, int xDir, Player player, ushort netID, byte[] extraData) {
+	public Projectile extraProj(
+		int projId, Point pos, int xDir, float angle,
+		Player player, ushort netID, byte[] extraData
+	) {
 		if (CreateNewProj.functs[projId] == null) {
 			return null;
 		}
@@ -770,6 +778,7 @@ public class RPCCreateProj : RPC
 		args.xDir = xDir;
 		args.player = player;
 		args.netID = netID;
+		args.angle = angle;
 		args.extraData = extraData;
 
 		return CreateNewProj.functs[projId](args);

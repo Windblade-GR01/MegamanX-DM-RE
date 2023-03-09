@@ -899,6 +899,25 @@ public class OptionsMenu : IMainMenu
 				"If enabled, shows a cooldown circle above Axl's head\nafter Dodge Roll is used, indicating time until next available roll."
 				),
 				// ----------------------------------------
+				// ----------------------------------------
+				new MenuOption(
+					30, startY,
+					delegate {
+						Helpers.menuLeftRightBool(ref Options.main.showAimLaser);
+					},
+					delegate(Point pos, int index) {
+						Helpers.drawTextStd(
+							TCat.Option, "SHOW CURSOR AIM LINE: " + Helpers.boolYesNo(Options.main.showAimLaser),
+							pos.x, pos.y, Alignment.Left,
+							outline: true, 20u, null, null,
+							Text.Styles.Regular, null, 1f, 2f,
+							VAlignment.Top, optionsMenu.selectedArrowPosY == index,
+							isWorldPos: false, 26
+						);
+					},
+					"Shows a line that displays the angle that Axl gun is aiming."
+				),
+				// ----------------------------------------
 				new MenuOption(
 					30, startY,
 					delegate {
