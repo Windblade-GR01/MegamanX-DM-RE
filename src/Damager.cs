@@ -69,6 +69,7 @@ public class Damager
 		{ (int)ProjIds.HexaInvolute, 1f },
 		//{ (int)ProjIds.ZSaber3, 1f },
 		// New HDM stuff.
+		{ (int)ProjIds.BusterUnpo, 0.5f },
 		{ (int)ProjIds.ZSabercrouch, 0.75f },
 		{ (int)NewProjIds.RideStomp, 1f }
 	};

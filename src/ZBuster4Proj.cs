@@ -20,6 +20,11 @@ public class ZBuster4Proj : Projectile
 			damager.damage = 3f;
 			damager.flinch = 13;
 		}
+		Character character = player.character;
+		if (character.isBlackZero2())
+				{
+					damager.damage = 4f;
+				}
 		ZBuster2Proj.hyorogaCode(this, player);
 		if (rpc)
 		{

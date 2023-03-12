@@ -36,8 +36,8 @@ public class FlameStag : Maverick
 		antler = Global.sprites["fstag_antler"].clone();
 		antlerDown = Global.sprites["fstag_antler_down"].clone();
 		antlerSide = Global.sprites["fstag_antler_side"].clone();
-		stateCooldowns.Add(typeof(FStagDashChargeState), new MaverickStateCooldown(isGlobal: true, startOnEnter: false, 0.75f));
-		stateCooldowns.Add(typeof(FStagDashState), new MaverickStateCooldown(isGlobal: true, startOnEnter: false, 0.75f));
+		stateCooldowns.Add(typeof(FStagDashChargeState), new MaverickStateCooldown(isGlobal: true, startOnEnter: false, 1.25f));
+		stateCooldowns.Add(typeof(FStagDashState), new MaverickStateCooldown(isGlobal: true, startOnEnter: false, 1.25f));
 		awardWeaponId = WeaponIds.SpeedBurner;
 		weakWeaponId = WeaponIds.BubbleSplash;
 		weakMaverickWeaponId = WeaponIds.BubbleCrab;

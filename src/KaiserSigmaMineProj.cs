@@ -13,7 +13,7 @@ public class KaiserSigmaMineProj : Projectile, IDamagable
 	private bool startWall;
 
 	public KaiserSigmaMineProj(Weapon weapon, Point pos, int xDir, int type, Player player, ushort netProjId, bool rpc = false)
-		: base(weapon, pos, xDir, 100f, 4f, player, "sigma3_kaiser_mine", 26, 0.15f, netProjId, player.ownedByLocalPlayer)
+		: base(weapon, pos, xDir, 150f, 4f, player, "sigma3_kaiser_mine", 26, 0.15f, netProjId, player.ownedByLocalPlayer)
 	{
 		projId = 389;
 		maxTime = 4f;
@@ -23,7 +23,7 @@ public class KaiserSigmaMineProj : Projectile, IDamagable
 		netcodeOverride = NetcodeModel.FavorDefender;
 		if (type == 1)
 		{
-			vel.y = 100f;
+			vel.y = 150f;
 			vel = vel.normalize().times(speed);
 		}
 		if (rpc)

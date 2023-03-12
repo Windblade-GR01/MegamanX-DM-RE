@@ -8,7 +8,7 @@ public class SpeedBurnerCharState : CharState
 		: base("speedburner", "", "", "")
 	{
 		superArmor = true;
-		immuneToWind = true;
+		immuneToWind = false;
 	}
 
 	public override void update()

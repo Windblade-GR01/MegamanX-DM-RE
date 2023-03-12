@@ -13,6 +13,7 @@ public class DodgeRoll : CharState
 
 	public override void onEnter(CharState oldState)
 	{
+		character.subTankCooldown = Character.subTankCooldownMax;
 		base.onEnter(oldState);
 		character.isDashing = true;
 		character.burnTime -= 2f;

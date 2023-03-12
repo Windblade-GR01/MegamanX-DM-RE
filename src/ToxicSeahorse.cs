@@ -38,6 +38,9 @@ public class ToxicSeahorse : Maverick
 	{
 		base.update();
 		Helpers.decrementTime(ref teleportCooldown);
+		if ((state is TSeahorseTeleportState)) {
+			subTankCooldown = subTankCooldownMax;
+		}
 		if (!(state is TSeahorseTeleportState))
 		{
 			rechargeAmmo(4f);
