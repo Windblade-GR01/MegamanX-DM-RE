@@ -20,7 +20,7 @@ public class FrostShield : Weapon
 	{
 		if (chargeLevel != 3)
 		{
-			return 2f;
+			return 3f;
 		}
 		return 8f;
 	}

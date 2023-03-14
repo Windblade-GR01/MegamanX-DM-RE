@@ -7,7 +7,7 @@ public class AcidBurst : Weapon
 	public AcidBurst()
 	{
 		shootSounds = new List<string> { "acidBurst", "acidBurst", "acidBurst", "acidBurst" };
-		rateOfFire = 0.35f;
+		rateOfFire = 0.5f;
 		index = 17;
 		weaponBarBaseIndex = 17;
 		weaponBarIndex = 17;

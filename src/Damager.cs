@@ -925,7 +925,7 @@ public class Damager
 		if (!projId.HasValue) {
 			return false;
 		}
-		if (projId != 213 && projId != 201 && projId != 202 && projId != 182 && projId != 84 && projId != 255 && projId != 150 && projId != 107 && projId != 108 && projId != 118 && projId != 51)
+		if (projId != 37 && projId != 213 && projId != 201 && projId != 202 && projId != 182 && projId != 84 && projId != 255 && projId != 150 && projId != 107 && projId != 108 && projId != 118 && projId != 51)
 		{
 			return projId == 195;
 		}

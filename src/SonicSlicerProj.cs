@@ -7,9 +7,9 @@ public class SonicSlicerProj : Projectile
 	private int type;
 
 	public SonicSlicerProj(Weapon weapon, Point pos, int xDir, int type, Player player, ushort netProjId, bool rpc = false)
-		: base(weapon, pos, xDir, 200f, 2f, player, "sonicslicer_proj", 0, 0.35f, netProjId, player.ownedByLocalPlayer)
+		: base(weapon, pos, xDir, 200f, 1f, player, "sonicslicer_proj", 0, 0.25f, netProjId, player.ownedByLocalPlayer)
 	{
-		maxTime = 1.25f;
+		maxTime = 0.85f;
 		this.type = type;
 		destroyOnHit = false;
 		base.collider.wallOnly = true;
