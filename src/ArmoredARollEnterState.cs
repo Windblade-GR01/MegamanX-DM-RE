@@ -5,6 +5,7 @@ public class ArmoredARollEnterState : MaverickState
 	public ArmoredARollEnterState()
 		: base("roll_enter", "")
 	{
+		superArmor = true;
 	}
 
 	public override void onEnter(MaverickState oldState)
