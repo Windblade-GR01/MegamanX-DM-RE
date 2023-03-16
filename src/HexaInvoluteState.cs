@@ -12,13 +12,14 @@ public class HexaInvoluteState : CharState
 		: base("super", "", "", "")
 	{
 		superArmor = true;
-		immuneToWind = true;
+		immuneToWind = false;
 		invincible = true;
 		isVileAttack = true;
 	}
 
 	public override void update()
 	{
+		character.subTankCooldown = Character.subTankCooldownMax;
 		base.update();
 		if (startGrounded)
 		{

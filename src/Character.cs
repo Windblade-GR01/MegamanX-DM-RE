@@ -2178,7 +2178,7 @@ public partial class Character : Actor, IDamagable
 		Character character = other.gameObject as Character;
 		if ((charState is Dash || charState is AirDash) && character != null && character.isCrystalized && character.player.alliance != player.alliance)
 		{
-			Damager.applyDamage(player, 3f, 1f, 26, character, weakness: false, 9, 20, player.character, 28);
+			Damager.applyDamage(player, 3f, 1f, 13, character, weakness: false, 9, 20, player.character, 28);
 		}
 		if (other.gameObject is MoveZone moveZone)
 		{

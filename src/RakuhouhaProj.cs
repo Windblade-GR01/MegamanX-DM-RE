@@ -60,7 +60,6 @@ public class RakuhouhaProj : Projectile
 		{
 			rpcCreate(pos, player, netProjId, xDir);
 		}
-		//netcodeOverride = NetcodeModel.FavorDefender;
 		destroyOnHit = !isCFlasher;
 	}
 

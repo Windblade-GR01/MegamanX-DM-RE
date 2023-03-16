@@ -14,14 +14,14 @@ public class GravityWellProj : Projectile, IDamagable
 
 	public Anim wellAnim;
 
-	private float health = 2f;
+	private float health = 3f;
 
 	private float velX;
 
 	public GravityWellProj(Weapon weapon, Point pos, int xDir, Player player, ushort netProjId, bool rpc = false)
 		: base(weapon, pos, xDir, 0f, 2f, player, "gravitywell_start", 0, 0.5f, netProjId, player.ownedByLocalPlayer)
 	{
-		maxActiveTime = 1f; // 2
+		maxActiveTime = 2f; // 2
 		maxTime = maxActiveTime + 5f;
 		projId = 66;
 		shouldShieldBlock = false;
@@ -140,6 +140,7 @@ public class GravityWellProj : Projectile, IDamagable
 		}
 		else if (state == 3)
 		{
+			damager.damage = 0f;
 			wellFrameTime += Global.spf;
 			if (wellFrameTime > 0.06f)
 			{

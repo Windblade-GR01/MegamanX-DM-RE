@@ -66,10 +66,15 @@ public class StingChameleon : Maverick
 	{
 		base.update();
 		Helpers.decrementTime(ref invisibleCooldown);
+		if (isCloakTransition())
+		{
+		subTankCooldown = subTankCooldownMax;
+		}
 		if (!isCloakTransition())
 		{
 			if (isInvisible)
 			{
+				subTankCooldown = subTankCooldownMax;
 				drainAmmo(4f);
 				if (ammo <= 0f)
 				{

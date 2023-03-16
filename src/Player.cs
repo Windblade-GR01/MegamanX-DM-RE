@@ -2599,6 +2599,9 @@ public class Player
 		if (isZero) {
 			fillSubtank(3f);
 		}
+		if (isZBusterZero()){
+			fillSubtank(1f);
+		}
 		if (isSigma) {
 			fillSubtank(4f);
 		}
@@ -3977,8 +3980,6 @@ public class Player
 			return false;
 		}
 		if (character.isLastStand)
-			return false;
-		if (character.isHyperX)
 			return false;
 		if (character.subTankCooldown > 0)
 			return false;

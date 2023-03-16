@@ -70,6 +70,7 @@ public class Damager
 		{ (int)ProjIds.HexaInvolute, 1f },
 		//{ (int)ProjIds.ZSaber3, 1f },
 		// New HDM stuff.
+		{ (int)ProjIds.BusterUnpo, 0.5f },
 		{ (int)ProjIds.ZSabercrouch, 0.75f },
 		{ (int)NewProjIds.RideStomp, 1f }
 	};
@@ -938,7 +939,7 @@ public class Damager
 		if (!projId.HasValue) {
 			return false;
 		}
-		if (projId != 213 && projId != 201 && projId != 202 && projId != 182 && projId != 84 && projId != 255 && projId != 150 && projId != 107 && projId != 108 && projId != 118 && projId != 51)
+		if (projId != 37 && projId != 213 && projId != 201 && projId != 202 && projId != 182 && projId != 84 && projId != 255 && projId != 150 && projId != 107 && projId != 108 && projId != 118 && projId != 51)
 		{
 			return projId == 195;
 		}

@@ -61,6 +61,7 @@ public class CrystalSnail : Maverick
 		Helpers.decrementTime(ref ammoTime);
 		if (state is CSnailShellState)
 		{
+			subTankCooldown = subTankCooldownMax;
 			if (ammoTime == 0f)
 			{
 				ammoTime = 0.5f;

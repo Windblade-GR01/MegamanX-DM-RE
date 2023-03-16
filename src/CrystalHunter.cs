@@ -8,7 +8,7 @@ public class CrystalHunter : Weapon
 	public CrystalHunter()
 	{
 		shootSounds = new List<string> { "crystalHunter", "crystalHunter", "crystalHunter", "crystalHunterCharged" };
-		rateOfFire = 1.25f;
+		rateOfFire = 1.5f;
 		index = 9;
 		weaponBarBaseIndex = 9;
 		weaponBarIndex = weaponBarBaseIndex;
@@ -22,7 +22,7 @@ public class CrystalHunter : Weapon
 	{
 		if (chargeLevel != 3)
 		{
-			return 2f;
+			return 3f;
 		}
 		return 8f;
 	}

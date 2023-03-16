@@ -21,10 +21,12 @@ public class Rakuhouha : CharState
 	{
 		this.weapon = weapon;
 		invincible = true;
+		immuneToWind = false;
 	}
 
 	public override void update()
 	{
+		character.subTankCooldown = Character.subTankCooldownMax;
 		base.update();
 		bool isCFlasher = type == RakuhouhaType.CFlasher;
 		_ = type;
