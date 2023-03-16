@@ -730,7 +730,29 @@ public class OptionsMenu : IMainMenu
 					float y15 = pos.y;
 					bool selected15 = optionsMenu.selectedArrowPosY == index;
 					Helpers.drawTextStd(TCat.Option, textStr15, x15, y15, Alignment.Left, outline: true, 20u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected15, isWorldPos: false, 26);
-				}, "If No, Front Runner and Fat Boy cannons will not\nroot Vile in the air when shot.")
+				}, "If No, Front Runner and Fat Boy cannons will not\nroot Vile in the air when shot."),
+
+				//-------------------
+				new MenuOption(
+					30, startY,
+					delegate {
+						Helpers.menuLeftRightBool(ref Options.main.mkvRideEnter);
+					},
+					delegate(Point pos, int index) {
+						string textStr =
+							"ALLOW MKV ENTER ACTIVE RIDES: " +
+							(Options.main.mkvRideEnter ? "Yes" : "No");
+						Helpers.drawTextStd(
+							TCat.Option, textStr, pos.x, pos.y,
+							Alignment.Left, outline: true, 20u,
+							null, null, Text.Styles.Regular, null,
+							1f, 2f, VAlignment.Top,
+							optionsMenu.selectedArrowPosY == index,
+							isWorldPos: false, 26
+						);
+					},
+					"If disabled vile will only be able to enter deactivated rides."
+				)
 			};
 		}
 		else if (charNum == 3)

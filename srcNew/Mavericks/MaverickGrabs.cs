@@ -56,7 +56,7 @@ public abstract class MGrabbed : MaverickState {
 				return;
 			}
 		}
-		if (!trySnapToGrabPoint(lerp) && freeOnHitWall) {
+		if (!trySnapToGrabPoint(lerp) && lerp && freeOnHitWall) {
 			exitGrab();
 			return;
 		}
@@ -181,7 +181,7 @@ public class MvrkCrushCGrabbed : MGrabbed {
 		CrushCrawfish grabber
 	) : base(
 		grabber, maxGrabTime, "grab_attack", reverseZIndex: false,
-		freeOnHitWall: true, lerp: true, null, 1f
+		freeOnHitWall: false, lerp: true, null, 1f
 	) {
 		heavyDecayMultiplier = 1.4f;
 	}
@@ -307,9 +307,10 @@ public class MvrkVileMK2Grabbed : MGrabbed {
 	public MvrkVileMK2Grabbed(
 		Character grabber
 	) : base(
-		grabber, maxGrabTime, "vilemk2_grab"
+		grabber, maxGrabTime, "_grab"
 	) {
 		extraYOffset -= 5;
+		heavyDecayMultiplier = 1.5f;
 	}
 }
 
@@ -323,7 +324,7 @@ public class MvrkUPXGrabbed : MGrabbed {
 		grabber, maxGrabTime, "unpo_grab", additionalGrabSprite: "unpo_grab2"
 	) {
 		extraYOffset -= 5;
-		heavyDecayMultiplier = 0.75f;
+		heavyDecayMultiplier = 1.5f;
 	}
 
 	public override void exitGrab() {
@@ -424,13 +425,19 @@ public partial class GenericMeleeProj : Projectile {
 				if (Global.isOffline) {
 					maverick.changeState(grabbedState);
 				} else {
-					RPC.commandGrabPlayer.sendRpc(grabber.netId, maverick.netId, scenario, isDefenderFavored: false);
+					RPC.grabMaverick.sendRpc(
+						grabber.netId, maverick.netId,
+						scenario, isDefenderFavored: false
+					);
 				}
 			}
 		} else if (maverick.ownedByLocalPlayer && !Helpers.isOfClass(maverick.state, grabbedState.GetType())) {
 			maverick.changeState(grabbedState);
 			if (Helpers.isOfClass(maverick.state, grabbedState.GetType())) {
-				RPC.commandGrabPlayer.sendRpc(grabber.netId, maverick.netId, scenario, isDefenderFavored: true);
+				RPC.grabMaverick.sendRpc(
+						grabber.netId, maverick.netId,
+						scenario, isDefenderFavored: true
+				);
 			}
 		}
 	}
@@ -447,7 +454,7 @@ public partial class GenericMeleeProj : Projectile {
 				if (Global.isOffline) {
 					maverick.changeState(grabbedState);
 				} else {
-					RPC.maverickGrabMaverick.sendRpc(
+					RPC.grabMaverick.sendRpc(
 						grabber.netId, maverick.netId,
 						scenario, isDefenderFavored: false
 					);
@@ -458,7 +465,7 @@ public partial class GenericMeleeProj : Projectile {
 		) {
 			maverick.changeState(grabbedState);
 			if (Helpers.isOfClass(maverick.state, grabbedState.GetType())) {
-				RPC.maverickGrabMaverick.sendRpc(
+				RPC.grabMaverick.sendRpc(
 					grabber.netId, maverick.netId,
 					scenario, isDefenderFavored: true
 				);

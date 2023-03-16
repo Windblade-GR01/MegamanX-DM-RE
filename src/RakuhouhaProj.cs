@@ -41,7 +41,7 @@ public class RakuhouhaProj : Projectile
 		{
 			damager.damage = 2f;
 			damager.hitCooldown = 0.5f;
-			damager.flinch = 4;
+			damager.flinch = 0;
 		}
 		if (player?.character?.reversedGravity == true) {
 			yDir = -1;
@@ -60,7 +60,7 @@ public class RakuhouhaProj : Projectile
 		{
 			rpcCreate(pos, player, netProjId, xDir);
 		}
-		netcodeOverride = NetcodeModel.FavorDefender;
+		//netcodeOverride = NetcodeModel.FavorDefender;
 		destroyOnHit = !isCFlasher;
 	}
 
@@ -70,19 +70,6 @@ public class RakuhouhaProj : Projectile
 		if ((double)time > 0.5)
 		{
 			destroySelf(fadeSprite);
-		}
-	}
-
-	public override void onHitDamagable(IDamagable damagable) {
-		base.onHitDamagable(damagable);
-
-		if (isCFlasher &&
-			ownedByLocalPlayer &&
-			damagable.canBeDamaged(damager.owner.alliance, damager.owner.id, projId) && 
-			damagable.projectileCooldown.ContainsKey(projId + "_" + owner.id) &&
-			damagable.projectileCooldown[projId + "_" + owner.id] >= damager.hitCooldown
-		) {
-			destroySelf();
 		}
 	}
 }

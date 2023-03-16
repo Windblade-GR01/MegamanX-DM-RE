@@ -15,9 +15,18 @@ public class Run : CharState
 
 	public override void update()
 	{
-		if (player.isVile && character.isVileMK2 && player.isPilotVile()) {
+		float baseFrameSpeed = 1;
+		if (player.isVile && character.isVileMK2) {
 			character.frameSpeed = 0.9f;
+			baseFrameSpeed = 0.9f;
 		}
+		if (player.isVile && character.shiningSparkStacks > 1) {
+			character.frameSpeed = baseFrameSpeed + (character.shiningSparkStacks - 1) / 20f;
+			if (character.frameSpeed > 3) {
+				character.frameSpeed = 3;
+			}
+		}
+
 		base.update();
 		Point move = new Point(0f, 0f);
 		if (base.player.input.isHeld("left", base.player))

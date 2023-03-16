@@ -16,7 +16,7 @@ public class Maverick : Actor, IDamagable
 
 	public float shieldHealth = 0;
 
-	public float subTankCooldown = 0;
+	public float subTankCooldown;
 
 	public const float subTankCooldownMax = 2f;
 
@@ -119,6 +119,8 @@ public class Maverick : Actor, IDamagable
 	public float tagSwitchTimeLimit = Int16.MaxValue;
 
 	public bool isInGrabState = false;
+
+	public float cancelCooldown = 0;
 
 	public Input input
 	{
@@ -303,6 +305,7 @@ public class Maverick : Actor, IDamagable
 		Helpers.decrementTime(ref invulnTime);
 		Helpers.decrementTime(ref subTankCooldown);
 		Helpers.decrementTime(ref grabInvulnTime);
+		Helpers.decrementTime(ref cancelCooldown);
 
 		if (commandMode == (int)MaverickModeId.TagTeam) {
 			tagUpdate();
@@ -842,7 +845,7 @@ public class Maverick : Actor, IDamagable
 		if (oldState != null)
 		{
 			oldState.onExit(newState);
-			if (oldStateCooldown != null && !oldStateCooldown.startOnEnter)
+			if (oldStateCooldown != null && oldStateCooldown.maxCooldown >= 0 && !oldStateCooldown.startOnEnter)
 			{
 				oldStateCooldown.cooldown = oldStateCooldown.maxCooldown;
 				if (oldStateCooldown.isGlobal)
@@ -853,7 +856,7 @@ public class Maverick : Actor, IDamagable
 		}
 		state = newState;
 		newState.onEnter(oldState);
-		if (newStateCooldown != null && newStateCooldown.startOnEnter)
+		if (newStateCooldown != null && newStateCooldown.maxCooldown >= 0 && newStateCooldown.startOnEnter)
 		{
 			newStateCooldown.cooldown = newStateCooldown.maxCooldown;
 			if (newStateCooldown.isGlobal)
@@ -986,6 +989,7 @@ public class Maverick : Actor, IDamagable
 				killer.awardScrap();
 			}
 			awardXWeapon(killer);
+			killer.onKillEffects();
 		}
 		if (assister != null && assister != player)
 		{
@@ -995,6 +999,7 @@ public class Maverick : Actor, IDamagable
 				//assister.addAssist();
 			}
 			awardXWeapon(killer);
+			assister.onKillEffects();
 		}
 		int maverickKillFeedIndex = getMaverickKillFeedIndex();
 		Global.level.gameMode.addKillFeedEntry(new KillFeedEntry(killer, assister, player, weaponIndex, maverickKillFeedIndex));
@@ -1288,8 +1293,9 @@ public class Maverick : Actor, IDamagable
 		{
 			return false;
 		}
-		if (sprite.name.EndsWith("enter") || sprite.name.EndsWith("exit"))
-		{
+		if (sprite.name.EndsWith("enter") &&
+			commandMode != (int)MaverickModeId.TagTeam && sprite.name.EndsWith("exit")
+		) {
 			return false;
 		}
 		if (this is MagnaCentipede ms && ms.sprite.name.Contains("teleport"))

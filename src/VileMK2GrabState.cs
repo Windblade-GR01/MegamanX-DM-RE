@@ -42,7 +42,11 @@ public class VileMK2GrabState : CharState
 				if (leechTime > 0.5f)
 				{
 					leechTime = 0f;
-					character.addHealth(1f);
+					if (character.isVileMK2) {
+						character.addShield(1f);
+					} else {
+						character.addHealth(1f);
+					}
 				}
 				return;
 			}
@@ -50,7 +54,11 @@ public class VileMK2GrabState : CharState
 		if (leechTime > 0.5f)
 		{
 			leechTime = 0f;
-			character.addHealth(1f);
+			if (character.isVileMK2) {
+				character.addShield(1f);
+			} else {
+				character.addHealth(1f);
+			}
 			if (victim is IDamagable damagable) {
 				new Damager(player, 1f, 0, 0f).applyDamage(
 					damagable, weakness: false, new VileMK2Grab(), character, (int)ProjIds.VileMK2Grab

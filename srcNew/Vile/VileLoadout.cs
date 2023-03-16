@@ -318,9 +318,41 @@ public class VileLoadoutEx {
 			if (!isLoadout) { return null; }
 			return new FrozenCastle();
 		}
+		else if (arg == (int)VileModuleIds.InfernalCapacity) {
+			if (!isLoadout) { return null; }
+			return new InfernalCapacity();
+		}
+		else if (arg == (int)VileModuleIds.ThundergodRage) {
+			if (!isLoadout) { return null; }
+			return new ThundergodRage();
+		}
+		else if (arg == (int)VileModuleIds.PhoenixFlame) {
+			if (!isLoadout) { return null; }
+			return new PhoenixFlame();
+		}
+		// --------------------
+		// Legs
 		else if (arg == (int)VileModuleIds.SpeedDevil) {
 			if (!isLoadout) { return null; }
 			return new SpeedDevil();
+		}
+		else if (arg == (int)VileModuleIds.ShiningSpark) {
+			if (!isLoadout) { return null; }
+			return new ShiningSpark();
+		}
+		else if (arg == (int)VileModuleIds.DemonImpulse) {
+			if (!isLoadout) { return null; }
+			return new DemonImpulse();
+		}
+		else if (arg == (int)VileModuleIds.GlacialBeast) {
+			if (!isLoadout) { return null; }
+			return new GlacialBeast();
+		}
+		// --------------------
+		// Etc
+		else if (arg == (int)VileModuleIds.NightOwl) {
+			if (!isLoadout) { return null; }
+			return new NightOwl();
 		}
 		return null;
 	}
@@ -372,13 +404,25 @@ public enum VileModuleIds {
 	RisingSpecter,
 	StraightNightmare,
 	HexaInvolute,
+
+	// Boots
+	SpeedDevil = 9,
+	ShiningSpark,
+	DemonImpulse,
+	GlacialBeast,
+
 	// Armor
-	SpeedDevil = 13,
-	FrozenCastle,
+	FrozenCastle = 17,
+	ThundergodRage,
+	InfernalCapacity,
+	PhoenixFlame,
+
 	// Other
-	NightOwl = 19,
+	NightOwl = 25,
 	AirBooster,
-	MaxValue = 31
+
+	// Max Value
+	MaxValue = 33
 }
 
 public delegate Weapon generateVileWeaponFunct();

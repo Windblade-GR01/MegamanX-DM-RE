@@ -41,8 +41,8 @@ public class DNACore : AxlWeapon
 			name = character.player.name;
 			alliance = character.player.alliance;
 			armorFlag = character.player.armorFlag;
-			frozenCastle = character.isFrozenCastleActiveBS.getValue();
-			speedDevil = character.isSpeedDevilActiveBS.getValue();
+			//frozenCastle = character.isFrozenCastleActiveBS.getValue();
+			//speedDevil = character.isSpeedDevilActiveBS.getValue();
 			ultimateArmor = character.hasUltimateArmorBS.getValue();
 			if (charNum == 0)
 			{

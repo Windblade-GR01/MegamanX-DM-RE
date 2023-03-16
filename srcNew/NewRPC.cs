@@ -114,7 +114,7 @@ public class HdmCustomRPC : RPC {
 		} else if (type == 3) {
 			RPC.updateHdmPlayer.invoke(finalArguments);
 		} else if (type == 4) {
-			RPC.maverickGrabMaverick.invoke(finalArguments);
+			RPC.grabMaverick.invoke(finalArguments);
 		}
 	}
 

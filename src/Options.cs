@@ -96,7 +96,9 @@ public class Options
 
 	public bool mk5PuppeteerHoldOrToggle;
 
-	public bool lockInAirCannon = true;
+	public bool lockInAirCannon = false;
+	
+	public bool mkvRideEnter = false;
 
 	public VileLoadoutEx vileLoadout = new VileLoadoutEx();
 

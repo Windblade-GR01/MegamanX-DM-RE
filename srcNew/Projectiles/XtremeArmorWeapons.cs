@@ -373,7 +373,7 @@ public class EnemyTracerProj : Projectile {
 		if (rpc) {
 			rpcCreate(pos, player, netProjId, xDir);
 		}
-		xtremeSpeedBuff = false;
+		xtremeSpeedBuffNum = 0;
 	}
 
 	public override void update() {

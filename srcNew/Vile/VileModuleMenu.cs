@@ -9,7 +9,7 @@ public class VileModuleMenu : IMainMenu {
 
 	public GirdMenuManager girdMenu;
 	public int targetSlot;
-	public Weapon[] vileModules = new Weapon[30];
+	public Weapon[] vileModules = new Weapon[(int)VileModuleIds.MaxValue];
 	(Texture texture, int height, int size) moduleMenuSprite;
 	public short[] currentGird;
 	(int x, int y) lastSubMenuPos = (0, 0);
@@ -20,7 +20,7 @@ public class VileModuleMenu : IMainMenu {
 		this.prevMenu = prevMenu;
 		girdMenu = new GirdMenuManager();
 		// Initialize sprites.
-		moduleMenuSprite = (Global.textures["loadout_vile_modules"], 3, 12);
+		moduleMenuSprite = (Global.textures["loadout_vile_modules"], 4, 12);
 
 		for (int i = 0; i < (int)VileModuleIds.MaxValue - 1; i++) {
 			vileModules[i] = VileLoadoutEx.getModuleById(i + 1, true);
@@ -43,18 +43,23 @@ public class VileModuleMenu : IMainMenu {
 			);
 		} else if (girdMenu.currentMenu == 1) {
 			girdMenu.menuUpdate(
-				armorModuleSub, 2, new (int, int)?[] { (3, 2), (2, 0) },
+				bootsModuleSub, 2, new (int, int)?[] { (4, 2), (2, 0) },
 				selectSub1, backSub, allowNull2: true
 			);
 		} else if (girdMenu.currentMenu == 2) {
 			girdMenu.menuUpdate(
-				weaponModuleSub, 2, new (int, int)?[] { (1, 2), (3, 0) },
+				armorModuleSub, 2, new (int, int)?[] { (1, 2), (3, 0) },
 				selectSub2, backSub, allowNull2: true
 			);
 		} else if (girdMenu.currentMenu == 3) {
 			girdMenu.menuUpdate(
-				etcModuleSub, 2, new (int, int)?[] { (2, 2), (1, 0) },
+				weaponModuleSub, 2, new (int, int)?[] { (2, 2), (4, 0) },
 				selectSub3, backSub, allowNull2: true
+			);
+		} else if (girdMenu.currentMenu == 4) {
+			girdMenu.menuUpdate(
+				etcModuleSub, 2, new (int, int)?[] { (3, 2), (1, 0) },
+				selectSub4, backSub, allowNull2: true
 			);
 		}
 
@@ -83,25 +88,40 @@ public class VileModuleMenu : IMainMenu {
 			1, 1000000L, isWorldPos: false,
 			Helpers.LoadoutBorderColor
 		);
-		drawWeaponDescription();
+
+		// Draw the menu.
+		renderGird();
 
 		// Vile big sprite.
-		Global.sprites["menu_viledefault"].drawToHUD(0, 230f, 115f);
+		Global.sprites["menu_viledefault"].drawToHUD(0, 232f, 115f);
 		if (Global.frameCount % 60 < 30) {
 			Helpers.drawTextStd(TCat.Option, "<", 14, Global.halfScreenH, Alignment.Center, outline: true, 32);
 			Helpers.drawTextStd(TCat.Option, "Itm", 14, Global.halfScreenH + 15, Alignment.Center, outline: true, 18);
 		}
-		if (mainPlayer.speedDevil) {
-			Global.sprites["menu_vilespeeddevil"].drawToHUD(0, 230f, 115f);
+
+		bool hasBoots = false;
+		bool hasArmor = false;
+		for (int i = 0; i < moduleMain.Length; i++) {
+			if (moduleMain[i] == null && moduleMain[i] < 0) {
+				continue;
+			}
+			if (isBootsId(moduleMain[i].Value + 1)) {
+				hasBoots = true;
+			} else if (isArmorId(moduleMain[i].Value + 1)) {
+				hasArmor = true;
+			}
 		}
-		if (mainPlayer.frozenCastle) {
-			Global.sprites["menu_vilefrozencastle"].drawToHUD(0, 230f, 115f);
+		if (hasBoots) {
+			Global.sprites["menu_vilespeeddevil"].drawToHUD(0, 232f, 115f);
+		}
+		if (hasArmor) {
+			Global.sprites["menu_vilefrozencastle"].drawToHUD(0, 232f, 115f);
 		}
 		Helpers.drawTextStd(TCat.Title, "Vile Modules", 149, 8, Alignment.Center, outline: true, 32);
 		Helpers.drawTextStd("Scrap: " + mainPlayer.scrap, 149, 19, Alignment.Center, outline: true, 32);
 
 		// Draw the rest.
-		renderGird();
+		drawWeaponDescription();
 
 		Helpers.drawTextStd(
 			TCat.BotHelp, "Arrow Keys: Move",
@@ -125,23 +145,23 @@ public class VileModuleMenu : IMainMenu {
 		);
 
 		girdMenu.renderGirdMenu(
-			new Point(35, 76), armorModuleSub, 2,
+			new Point(35, 76), bootsModuleSub, 2,
 			moduleMenuSprite, menuId: 1, menuCellBg: loadoutBg[0]
 		);
 
 		girdMenu.renderGirdMenu(
-			new Point(80, 76), weaponModuleSub, 2,
+			new Point(72, 76), armorModuleSub, 2,
 			moduleMenuSprite, menuId: 2, menuCellBg: loadoutBg[1]
 		);
 
 		girdMenu.renderGirdMenu(
-			new Point(125, 76), etcModuleSub, 2,
+			new Point(116, 76), weaponModuleSub, 2,
 			moduleMenuSprite, menuId: 3, menuCellBg: loadoutBg[2]
 		);
 
-		Helpers.drawTextStd(
-			TCat.Option, lastSubMenuPos.ToString(), 10, 10,
-			Alignment.Left, outline: true, 18u, null, null, Text.Styles.Italic
+		girdMenu.renderGirdMenu(
+			new Point(160, 76), etcModuleSub, 2,
+			moduleMenuSprite, menuId: 4, menuCellBg: loadoutBg[3]
 		);
 	}
 
@@ -151,11 +171,12 @@ public class VileModuleMenu : IMainMenu {
 		if (girdMenu.currentMenu == 0) {
 			currentArray = moduleMain;
 		} else if (girdMenu.currentMenu == 1) {
-			currentArray = armorModuleSub;
+			currentArray = bootsModuleSub;
 		} else if (girdMenu.currentMenu == 2) {
+			currentArray = armorModuleSub;
+		} else if (girdMenu.currentMenu == 3) {
 			currentArray = weaponModuleSub;
-		}
-		if (girdMenu.currentMenu == 4) {
+		} else if (girdMenu.currentMenu == 4) {
 			currentArray = etcModuleSub;
 		}
 
@@ -227,12 +248,15 @@ public class VileModuleMenu : IMainMenu {
 		Global.playSound("menu2");
 	}
 	public void selectSub1(int pos) {
-		moduleSubSelect(armorModuleSub, pos);
+		moduleSubSelect(bootsModuleSub, pos);
 	}
 	public void selectSub2(int pos) {
-		moduleSubSelect(weaponModuleSub, pos);
+		moduleSubSelect(armorModuleSub, pos);
 	}
 	public void selectSub3(int pos) {
+		moduleSubSelect(weaponModuleSub, pos);
+	}
+	public void selectSub4(int pos) {
 		moduleSubSelect(etcModuleSub, pos);
 	}
 	public void moduleSubSelect(short?[] data, int pos) {
@@ -247,8 +271,17 @@ public class VileModuleMenu : IMainMenu {
 			Global.level.mainPlayer.scrap -= 3;
 			updateBg();
 		}
+		bool isBoots = isBootsId(data[pos].Value + 1);
+		bool isArmor = isArmorId(data[pos].Value + 1);
+
 		for (int i = 0; i < moduleMain.Length; i++) {
-			if (moduleMain[i] == data[pos]) {
+			if (moduleMain[i] == null && moduleMain[i] < 0) {
+				continue;
+			}
+			if (moduleMain[i] == data[pos]
+				|| isBoots && isBootsId(moduleMain[i].Value + 1)
+				|| isArmor && isArmorId(moduleMain[i].Value + 1)
+			) {
 				moduleMain[i] = -1;
 			}
 		}
@@ -263,11 +296,12 @@ public class VileModuleMenu : IMainMenu {
 
 	public void updateBg() {
 		short?[][] weaponArrays = {
+			bootsModuleSub,
 			armorModuleSub,
 			weaponModuleSub,
 			etcModuleSub
 		};
-		for (int j = 0; j < 3; j++) {
+		for (int j = 0; j < weaponArrays.Length; j++) {
 			for (int i = 0; i < loadoutBg[0].Length; i++) {
 				if (weaponArrays[j][i] != null &&
 					weaponArrays[j][i] >= 0 &&
@@ -281,6 +315,20 @@ public class VileModuleMenu : IMainMenu {
 		}
 	}
 
+	public bool isBootsId(int id) {
+		if (id >= (int)VileModuleIds.SpeedDevil && id < (int)VileModuleIds.FrozenCastle) {
+			return true;
+		}
+		return false;
+	}
+
+	public bool isArmorId(int id) {
+		if (id >= (int)VileModuleIds.FrozenCastle && id < (int)VileModuleIds.NightOwl) {
+			return true;
+		}
+		return false;
+	}
+
 	// ------------------------------------------
 	// Menu arrays
 	public short?[] moduleMain = new short?[]{
@@ -291,9 +339,16 @@ public class VileModuleMenu : IMainMenu {
 		0, 0, 0
 	};
 
-	public short?[] armorModuleSub = new short?[]{
-		12, 13,
+	public short?[] bootsModuleSub = new short?[]{
+		10, 9,
+		8, 11,
 		null, null,
+		null, null,
+	};
+
+	public short?[] armorModuleSub = new short?[]{
+		16, 17,
+		18, 19,
 		null, null,
 		null, null,
 	};
@@ -306,13 +361,19 @@ public class VileModuleMenu : IMainMenu {
 	};
 
 	public short?[] etcModuleSub = new short?[]{
-		null, null,
+		24, null,
 		null, null,
 		null, null,
 		null, null,
 	};
 
 	public short?[][] loadoutBg = new short?[][]{
+		new short?[] {
+			null, null,
+			null, null,
+			null, null,
+			null, null
+		},
 		new short?[] {
 			null, null,
 			null, null,

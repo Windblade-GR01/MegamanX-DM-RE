@@ -35,7 +35,7 @@ public enum NewWeaponIds {
 }
 
 public enum NewProjIds {
-	vileSharpnel = 1000,
+	VileSharpnel = 1000,
 	SelfDmg = 1100,
 	MegaCrush,
 	MegaCrushOverclock,

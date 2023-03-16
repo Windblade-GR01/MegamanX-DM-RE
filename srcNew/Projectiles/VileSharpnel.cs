@@ -9,20 +9,20 @@ public class VileSharpnel : Projectile {
 			damager.flinch = 0;
 		} else if (type == 2) {
 			damager.flinch = hitTime;
-			damager.damage = 0.125f;
+			damager.damage = 0;
 		}
 		reflectable = false;
 		maxTime = 18f / 60f;
-		projId = (int)NewProjIds.vileSharpnel;
+		projId = (int)NewProjIds.VileSharpnel;
 		destroyOnHit = false;
 		shouldShieldBlock = false;
 		shouldVortexSuck = false;
 
 		if (sendRpc) {	
-			byte[] extraData = new byte[] { (byte)projId, type, hitTime };
+			byte[] extraData = new byte[] { (byte)idOffset, type, hitTime };
 			rpcCreate(pos, player, netProjId, xDir, extraData);
 		}
-		projId += (int)NewProjIds.vileSharpnel + idOffset;
+		projId = (int)NewProjIds.VileSharpnel + idOffset;
 	}
 
 	private static string getSpr(byte type) {

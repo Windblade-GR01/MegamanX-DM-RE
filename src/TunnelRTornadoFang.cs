@@ -10,19 +10,22 @@ public class TunnelRTornadoFang : Projectile
 
 	private float sparksCooldown;
 
+	private float offsetFrames;
+	
+	public bool offsetMainDrill;
+
 	public TunnelRTornadoFang(Weapon weapon, Point pos, int xDir, int type, Player player, ushort netProjId, bool sendRpc = false)
-		: base(weapon, pos, xDir, 100f, 1f, player, "tunnelr_proj_drillbig", 0, 0.25f, netProjId, player.ownedByLocalPlayer)
+		: base(weapon, pos, xDir, 100f, 1f, player, "tunnelr_proj_drillbig", 0, 0.5f, netProjId, player.ownedByLocalPlayer)
 	{
 		maxTime = 1.5f;
 		projId = 346;
 		destroyOnHit = false;
 		this.type = type;
-		if (type != 0)
-		{
+		if (type == 1 || type == 2) {
 			vel.x = 0f;
-			vel.y = ((type == 1) ? (-100) : 100);
+			vel.y = ((type == 1) ? (-70) : 130);
 			projId = 347;
-		}
+		} 
 		if (sendRpc)
 		{
 			rpcCreate(pos, player, netProjId, xDir);
@@ -33,37 +36,37 @@ public class TunnelRTornadoFang : Projectile
 	{
 		base.update();
 		Helpers.decrementTime(ref sparksCooldown);
-		if (!ownedByLocalPlayer)
-		{
+		if (!ownedByLocalPlayer) {
 			return;
 		}
-		if (state == 0)
-		{
-			if (type == 0)
-			{
-				if (stateTime > 0.15f)
-				{
+		if (type == 3 && offsetMainDrill) {
+			vel.y = 30;
+			if (offsetFrames >= 10) {
+				offsetMainDrill = false;
+				offsetFrames = 0;
+				vel.y = 0;
+			} else {
+				offsetFrames += Global.spf * 60f;
+			}
+		}
+		if (state == 0) {
+			if (type == 0 || type == 3) {
+				if (stateTime >= 9) {
 					vel.x = 0f;
 				}
 			}
-			else if (type == 1 || type == 2)
-			{
-				if (stateTime > 0.15f)
-				{
+			else if (type == 1 || type == 2) {
+				if (stateTime >= 10) {
 					vel.y = 0f;
 				}
-				if (stateTime > 0.15f && stateTime < 0.3f)
-				{
+				if (stateTime >= 9 && stateTime < 18) {
 					vel.x = 100 * xDir;
-				}
-				else
-				{
+				} else {
 					vel.x = 0f;
 				}
 			}
-			stateTime += Global.spf;
-			if (stateTime >= 0.75f)
-			{
+			stateTime += Global.spf * 60f;
+			if (stateTime >= 45) {
 				state = 1;
 			}
 		}

@@ -109,7 +109,7 @@ public class Projectile : Actor
 		this.weapon = weapon;
 		if (player?.character != null && player.isX
 		&& player.character.hasOverclock(ArmorP.Arm) && player.hasArmArmor(ArmorId.Xtreme)) {
-			xtremeSpeedBuff = true;
+			xtremeSpeedBuffNum = 1;
 		}
 		this.speed = speed;
 		vel = new Point(speed * (float)xDir, 0f);
@@ -443,7 +443,22 @@ public class Projectile : Actor
 				return;
 			}
 		}
-
+		if (ownedByLocalPlayer &&
+			other.gameObject is Character chara &&
+			chara.isInXtremeDash &&
+			chara.player.alliance != damager.owner.alliance &&
+			this is not RollingShieldProjCharged &&
+			this is not GaeaShieldProj &&
+			this is not GigaCrushProj &&
+			this is not MegaCrushProj &&
+			this is not TunnelFangProjCharged &&
+			this is not RekkohaProj
+		) {
+			xtremeSpeedBuffNum = 2;
+			reflect(chara.player, playDingSound: false);
+			playSound("ding", forcePlay: false, sendRpc: true);
+			return;
+		}
 		if (otherProj != null && ((Damager.isSonicSlicer(projId) && otherProj.projId == 291) || (Damager.isSonicSlicer(otherProj.projId) && projId == 291)))
 		{
 			return;

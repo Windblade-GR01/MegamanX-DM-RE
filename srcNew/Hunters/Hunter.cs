@@ -536,10 +536,12 @@ public class Hunter : Actor, IDamagable {
 				Global.level.gameMode.syncTeamScores();
 			}
 			killer.awardScrap();
+			killer.onKillEffects();
 		}
 		if (assister != null && assister != player) {
 			assister.addAssist();
 			assister.awardScrap();
+			assister.onKillEffects();
 		}
 		Global.level.gameMode.addKillFeedEntry(
 			new KillFeedEntry(killer, assister, player, weaponIndex),

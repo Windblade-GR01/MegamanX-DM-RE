@@ -586,16 +586,20 @@ public class RPCUpdateActor : RPC
 			}
 			else if (chara.player.isVile) {
 				byte lastStandByte = arguments[i++];
+				byte sparkStacks = arguments[i++];
 				chara.isLastStand = lastStandByte == 1 ? true : false;
+				chara.shiningSparkStacks = sparkStacks / 4f;
 			}
 			byte shieldHP = arguments[i++];
 			chara.player.shieldHealth = shieldHP;
 		}
 		if (actor is Maverick mboss) {
 			byte shieldHP = arguments[i++];
-			 byte inGrabState = arguments[i++];
+			byte inGrabState = arguments[i++];
+			byte grounded = arguments[i++];
 			mboss.shieldHealth = shieldHP;
 			mboss.isInGrabState = (inGrabState == 1 ? true : false);
+			mboss.grounded = (grounded == 1 ? true : false);;
 		}
 		if (actor is RideArmor rarmor) {
 			byte shieldHP = arguments[i++];

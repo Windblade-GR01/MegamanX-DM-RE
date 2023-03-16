@@ -38,6 +38,8 @@ public class MaverickWeapon : Weapon
 
 	public float scrapGainCooldown;
 
+	public float subTankCooldown;
+
 	public bool isMoth;
 
 	public Maverick maverick
@@ -84,6 +86,11 @@ public class MaverickWeapon : Weapon
 		base.update();
 		reloadAmmo();
 		Helpers.decrementTime(ref cooldown);
+		if (maverick == null) {
+			Helpers.decrementTime(ref subTankCooldown);
+		} else {
+			subTankCooldown = maverick.subTankCooldown;
+		}
 
 		if ((maverickMode == (int)MaverickModeId.Puppeteer || maverickMode == (int)MaverickModeId.Puppeteer) &&
 			player != null && !summonedOnce && !player.isStriker() &&
@@ -304,11 +311,17 @@ public class MaverickWeapon : Weapon
 				maverick.health = player.health;
 				maverick.shieldHealth = player.shieldHealth;
 			}
+			maverick.subTankCooldown = subTankCooldown;
 		}
 	}
 
 	public bool canUseSubtank(SubTank subtank) {
-		if (maverick != null && maverick.health < maverick.maxHealth && maverick.subTankCooldown <= 0) {
+		if (maverick != null && maverick.health < maverick.maxHealth && maverick.subTankCooldown <= 0 &&
+			maverick.canBeDamaged(-100, null, null)
+		) {
+			if (maverick.commandMode == (int)MaverickModeId.TagTeam && player.character != null) {
+				return player.character.subTankCooldown <= 0;
+			}
 			return true;
 		}
 		return false;

@@ -393,6 +393,9 @@ public class CharState
 		}
 		character.quakeBlazerBounces = 0;
 		character.dashedInAir = 0;
+		if (player.isVile && character.shiningSparkStacks >= 1) {
+			ts = "";
+		}
 		changeToIdle(ts);
 		if (character.ai != null)
 		{
@@ -450,8 +453,10 @@ public class CharState
 		{
 			lastJumpPressedTime = Global.time;
 		}
-		if (player.isZero && Global.time - lastJumpPressedTime < 0.1f && !character.isDashing && character.canAirJump() && character.wallKickCooldown == 0f && character.flag == null && !character.sprite.name.Contains("kick_air"))
-		{
+		if (character.canAirJump() && Global.time - lastJumpPressedTime < 0.1f &&
+			!character.isDashing && character.wallKickCooldown == 0f &&
+			character.flag == null && !character.sprite.name.Contains("kick_air")
+		) {
 			character.dashedInAir++;
 			character.vel.y = 0f - character.getJumpPower();
 			character.changeState(new Jump());

@@ -80,9 +80,9 @@ public class AirDash : CharState
 		character.lastAirDashWasSide = true;
 		new Anim(character.getDashSparkEffectPos(initialDashDir), "dash_sparks", initialDashDir, null, destroyOnEnd: true);
 
-		if (character.isVileMK2 && player.isGrapplerVile()) {
+		if (player.isGrapplerVile()) {
 			isGrabbing = true;
-			character.changeSpriteFromName("dash_grab", resetFrame: true);
+			character.changeSpriteFromName("dash_grab_st", resetFrame: true);
 		}
 	}
 

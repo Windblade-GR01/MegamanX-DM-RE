@@ -4,10 +4,12 @@ public class TunnelRShootState : MaverickState
 {
 	private bool shotOnce;
 
+	private TunnelRTornadoFang mainDrill;
+
 	private bool isSecond;
 
 	public TunnelRShootState(bool isSecond)
-		: base("shoot1", "")
+		: base("new_shoot1", "")
 	{
 		this.isSecond = isSecond;
 		exitOnAnimEnd = true;
@@ -25,7 +27,10 @@ public class TunnelRShootState : MaverickState
 			maverick.playSound("tunnelrShoot", forcePlay: false, sendRpc: true);
 			if (!isSecond)
 			{
-				new TunnelRTornadoFang(maverick.weapon, shootPos.Value, maverick.xDir, 0, base.player, base.player.getNextActorNetId(), sendRpc: true);
+				mainDrill = new TunnelRTornadoFang(
+					maverick.weapon, shootPos.Value, maverick.xDir, 3,
+					base.player, base.player.getNextActorNetId(), sendRpc: true
+				);
 			}
 			else
 			{
@@ -35,8 +40,18 @@ public class TunnelRShootState : MaverickState
 		}
 		if (!isSecond && (base.input.isPressed("shoot", base.player) || base.isAI) && maverick.frameIndex > 6)
 		{
+			mainDrill.offsetMainDrill = true;
 			maverick.sprite.restart();
 			maverick.changeState(new TunnelRShootState(isSecond: true), ignoreCooldown: true);
+		}
+	}
+
+	public override void onExit(MaverickState newState) {
+		base.onExit(newState);
+		if (isSecond) {
+			maverick.stateCooldowns[typeof(TunnelRShootState)].cooldown = 0.75f;
+		} else {
+			maverick.stateCooldowns[typeof(TunnelRShootState)].cooldown = 0.3f;
 		}
 	}
 }

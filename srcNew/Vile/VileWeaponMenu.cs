@@ -529,15 +529,12 @@ public class NewVileWeaponMenu : IMainMenu {
 			coreSelected = pos;
 			maxWeigth = -1;
 			Global.playSound("menu2");
-			if (coreSelected == 2) {
-				bodySelected = 1;
-			}
 			//clearIllegalWeapons();
 		}
 	}
 
 	public void selectBodyMenu(int pos) {
-		if (bodySelected != pos && coreSelected != 2) {
+		if (bodySelected != pos) {
 			bodySelected = pos;
 			maxWeigth = -1;
 			Global.playSound("menu2");

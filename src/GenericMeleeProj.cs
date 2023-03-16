@@ -135,6 +135,7 @@ public partial class GenericMeleeProj : Projectile
 		{
 			if (damagable is Maverick) {
 				charGrabMaverick(CommandGrabScenario.UPGrab, grabberChar, damagable, new XUPGrabState(damagable as Maverick), new MvrkUPXGrabbed(grabberChar));
+				return;
 			}
 			charGrabCode(CommandGrabScenario.UPGrab, grabberChar, damagable, new XUPGrabState(grabbedChar), new UPGrabbed(grabberChar));
 		}
@@ -142,6 +143,7 @@ public partial class GenericMeleeProj : Projectile
 		{
 			if (damagable is Maverick) {
 				charGrabMaverick(CommandGrabScenario.MK2Grab, grabberChar, damagable, new VileMK2GrabState(damagable as Maverick), new MvrkVileMK2Grabbed(grabberChar));
+				return;
 			}
 			charGrabCode(CommandGrabScenario.MK2Grab, grabberChar, damagable, new VileMK2GrabState(grabbedChar), new VileMK2Grabbed(grabberChar));
 		}
@@ -149,6 +151,7 @@ public partial class GenericMeleeProj : Projectile
 		{
 			if (damagable is Maverick) {
 				maverickGrabOther(CommandGrabScenario.WhirlpoolGrab, lo, damagable, new MvrkWhirlpoolGrabbed(lo));
+				return;
 			}
 			maverickGrabCode(CommandGrabScenario.WhirlpoolGrab, lo, damagable, new WhirlpoolGrabbed(lo));
 		}
@@ -156,6 +159,7 @@ public partial class GenericMeleeProj : Projectile
 		{
 			if (damagable is Maverick) {
 				maverickGrabOther(CommandGrabScenario.FStagGrab, fs, damagable, new MvrkFStagGrabbed(fs));
+				return;
 			}
 			maverickGrabCode(CommandGrabScenario.FStagGrab, fs, damagable, new FStagGrabbed(fs));
 		}
@@ -163,6 +167,7 @@ public partial class GenericMeleeProj : Projectile
 		{
 			if (damagable is Maverick) {
 				maverickGrabOther(CommandGrabScenario.WheelGGrab, wg, damagable, new MvrkWheelGGrabbed(wg));
+				return;
 			}
 			maverickGrabCode(CommandGrabScenario.WheelGGrab, wg, damagable, new WheelGGrabbed(wg));
 		}
@@ -170,6 +175,7 @@ public partial class GenericMeleeProj : Projectile
 		{
 			if (damagable is Maverick) {
 				maverickGrabOther(CommandGrabScenario.MagnaCGrab, ms, damagable, new MvrkMagnaCDrainGrabbed(ms));
+				return;
 			}
 			maverickGrabCode(CommandGrabScenario.MagnaCGrab, ms, damagable, new MagnaCDrainGrabbed(ms));
 		}
@@ -177,6 +183,7 @@ public partial class GenericMeleeProj : Projectile
 		{
 			if (damagable is Maverick) {
 				maverickGrabOther(CommandGrabScenario.DeadLiftGrab, bk, damagable, new MvrkDeadLiftGrabbed(bk));
+				return;
 			}
 			maverickGrabCode(CommandGrabScenario.DeadLiftGrab, bk, damagable, new DeadLiftGrabbed(bk));
 		}
@@ -184,6 +191,7 @@ public partial class GenericMeleeProj : Projectile
 		{
 			if (damagable is Maverick) {
 				maverickGrabOther(CommandGrabScenario.BeetleLiftGrab, gb, damagable, new MvrkBeetleGrabbedState(gb));
+				return;
 			}
 			maverickGrabCode(CommandGrabScenario.BeetleLiftGrab, gb, damagable, new BeetleGrabbedState(gb));
 		}
@@ -191,6 +199,7 @@ public partial class GenericMeleeProj : Projectile
 		{
 			if (damagable is Maverick) {
 				maverickGrabOther(CommandGrabScenario.CrushCGrab, cc, damagable, new MvrkCrushCGrabbed(cc));
+				return;
 			}
 			maverickGrabCode(CommandGrabScenario.CrushCGrab, cc, damagable, new CrushCGrabbed(cc));
 		}
@@ -198,6 +207,7 @@ public partial class GenericMeleeProj : Projectile
 		{
 			if (damagable is Maverick) {
 				maverickGrabOther(CommandGrabScenario.BBuffaloGrab, bb, damagable, new MvrkBBuffaloDragged(bb));
+				return;
 			}
 			maverickGrabCode(CommandGrabScenario.BBuffaloGrab, bb, damagable, new BBuffaloDragged(bb));
 		}

@@ -278,11 +278,16 @@ public class Global
 		{ "sigma3_kaiser_idle_body", "sigma3_kaiser_taunt_body" },
 		{ "sigma3_kaiser_empty", "sigma3_kaiser_empty_fadeout" },
 		{ "vilemk5_fall_shoot", "vilemk5_jump_shoot" },
+
+		{ "vile_dash_grab", "vile_dash_grab_st" },
+		{ "vilemk2_dash_grab", "vilemk2_dash_grab_st" },
+		{ "vilemk5_dash_grab", "vilemk5_dash_grab_st" },
+		
 	};
 
 	private static MatchmakingQuerier _matchmakingQuerier;
 
-	public static string exeModDisplayName = "hyperDm v0.19b";
+	public static string exeModDisplayName = "hyperDm v0.19e";
 	public static string exeModName {
 		get { return "[" + exeModDisplayName + "] ";}
 	}
@@ -301,7 +306,7 @@ public class Global
 		set { prChecksum = value.Replace(exeModName, ""); }
 	}
 
-	public static string prProdChecksum  = "4137D757C5D18FBC04C4BE7C5BADA0F3";
+	public static string prProdChecksum  = "883D9DF69A22E50132C38D65A8B750DD";
 
 	public static string prodChecksum {
 		get { return  exeModName + prProdChecksum;}

@@ -144,7 +144,8 @@ public class Buster : Weapon
 					new Buster3Proj(
 						this, character.getShootPos(),
 						character.getShootXDir(), 10,
-						player, player.getNextActorNetId()
+						player, player.getNextActorNetId(),
+						rpc: true
 					);
 				}
 			} else if (player.hasArmArmor(1)) {

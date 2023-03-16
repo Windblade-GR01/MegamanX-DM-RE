@@ -23,7 +23,7 @@ public class TunnelRhino : Maverick
 		player, pos, destPos, xDir,
 		netId, ownedByLocalPlayer, commandModeArg
 	) {
-		stateCooldowns.Add(typeof(TunnelRShootState), new MaverickStateCooldown(isGlobal: true, startOnEnter: false, 0.75f));
+		stateCooldowns.Add(typeof(TunnelRShootState), new MaverickStateCooldown(isGlobal: true, startOnEnter: false, -1));
 		stateCooldowns.Add(typeof(TunnelRShoot2State), new MaverickStateCooldown(isGlobal: true, startOnEnter: false, 0.75f));
 		stateCooldowns.Add(typeof(TunnelRDashState), new MaverickStateCooldown(isGlobal: false, startOnEnter: false, 1f));
 		weapon = getWeapon();
@@ -50,7 +50,7 @@ public class TunnelRhino : Maverick
 
 		if (aiBehavior == MaverickAIBehavior.Control && (state is MIdle || state is MRun || isJumping))
 		{
-			if (base.input.isPressed("shoot", player))
+			if (base.input.isPressed("shoot", player) || base.input.isHeld("shoot", player))
 			{
 				changeState(new TunnelRShootState(isSecond: false));
 			}

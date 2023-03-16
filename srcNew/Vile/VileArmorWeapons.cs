@@ -15,13 +15,92 @@ public class FrozenCastle : Weapon {
 	}
 }
 
+public class InfernalCapacity : Weapon {
+	public InfernalCapacity() {
+		displayName = "Infernal Capacity";
+		description = new string[] {
+			"Reduces cooldowns by 0.2s when",
+			"Vile takes damage."
+		};
+		moduleId = (int)VileModuleIds.InfernalCapacity;
+	}
+}
+
+// The beta name for this was Flame Haze.
+public class PhoenixFlame : Weapon {
+	public PhoenixFlame() {
+		displayName = "Phoenix Flame";
+		description = new string[] {
+			"Resets cooldowns of all weapons when",
+			"Vile kills an enemy."
+		};
+		moduleId = (int)VileModuleIds.PhoenixFlame;
+	}
+}
+
+public class ThundergodRage : Weapon {
+	public ThundergodRage() {
+		displayName = "Thundergod Rage";
+		description = new string[] {
+			"Releases a sharpnel that mini-flinches",
+			"enemies when Vile is full-flinched."
+		};
+		moduleId = (int)VileModuleIds.ThundergodRage;
+	}
+}
+
 public class SpeedDevil : Weapon {
 	public SpeedDevil() {
 		displayName = "Speed Devil";
 		description = new string[] {
-			"With a layer of atmospheric pressure,",
-			"increases movement speed by 10%."
+			//"A layer of atmospheric pressure adds speed by reducing resistance",
+			"Increases Vile speed by 60% on kills.",
+			"Last 2.25 seconds after a kill."
 		};
 		moduleId = (int)VileModuleIds.SpeedDevil;
+	}
+}
+
+public class ShiningSpark : Weapon {
+	public ShiningSpark() {
+		displayName = "Shining Spark";
+		description = new string[] {
+			"Allow Vile to build up speed over time.",
+			"Max speed is 25% faster."
+		};
+		moduleId = (int)VileModuleIds.ShiningSpark;
+	}
+}
+
+public class DemonImpulse : Weapon {
+	public DemonImpulse() {
+		displayName = "Demon Impulse";
+		description = new string[] {
+			"An upgrade to the dash module",
+			"Duplicates dash max length."
+		};
+		moduleId = (int)VileModuleIds.DemonImpulse;
+	}
+}
+
+public class GlacialBeast : Weapon {
+	public GlacialBeast() {
+		displayName = "Glacial Beast";
+		description = new string[] {
+			"Reduces friction on Vile, making him act",
+			"like he was on ice while on the ground."
+		};
+		moduleId = (int)VileModuleIds.GlacialBeast;
+	}
+}
+
+public class NightOwl : Weapon {
+	public NightOwl() {
+		displayName = "Night Owl";
+		description = new string[] {
+			"Grants Vile a radar to detect enemies.",
+			"Also displays the allies positions."
+		};
+		moduleId = (int)VileModuleIds.NightOwl;
 	}
 }

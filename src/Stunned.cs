@@ -71,6 +71,9 @@ public class Stunned : CharState
 			if (!character.grounded && character.ownedByLocalPlayer) {
 				character.changeSpriteFromName("hurt", true);
 				character.sprite.frameSpeed = 0;
+				if (player.isZero || player.isAxl) {
+					character.sprite.frameIndex = 1;
+				}
 			}
 		}
 	}

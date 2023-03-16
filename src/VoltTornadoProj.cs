@@ -9,7 +9,7 @@ public class VoltTornadoProj : Projectile
 	public float speedCounter = 10;
 
 	public VoltTornadoProj(Weapon weapon, Point pos, int xDir, Player player, ushort netProjId, bool sendRpc = false)
-		: base(weapon, pos, xDir, 0f, 0, player, "volt_tornado_proj", 26, 0.5f, netProjId, player.ownedByLocalPlayer)
+		: base(weapon, pos, xDir, 0f, 0, player, "volt_tornado_proj", 4, 0.5f, netProjId, player.ownedByLocalPlayer)
 	{
 		fadeSprite = "volt_tornado_fade";
 		fadeOnAutoDestroy = true;

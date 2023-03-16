@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace MMXOnline;
 
@@ -675,8 +676,10 @@ public class Damager
 					character.playSound("ding");
 				}
 			}
-			if (damage > 0f || projId == (int)NewProjIds.VoltTornadoMK2)
-			{
+			if (damage > 0f ||
+				projId == (int)NewProjIds.VoltTornadoMK2 ||
+				projId >= (int)NewProjIds.VileSharpnel && projId < (int)NewProjIds.SelfDmg
+			) {
 				bool isShotgunIceAndFrozen = character.sprite.name.Contains("frozen") && weaponKillFeedIndex == 8;
 				if ((flinch > 0 || weakness) && !isShotgunIceAndFrozen)
 				{
@@ -715,6 +718,17 @@ public class Damager
 				else
 				{
 					victim?.playSound("hit");
+				}
+
+				if (character.ownedByLocalPlayer && character.player.isVile &&
+					character.player.hasModule(VileModuleIds.InfernalCapacity)
+				) {
+					VileWeaponSystem vws = character.player.weapons.First(
+						(Weapon wp) => wp is VileWeaponSystem
+					) as VileWeaponSystem;
+					if (vws != null) {
+						vws.reduceAllWeaponsCooldown(0.2f);
+					}
 				}
 			}
 		}
@@ -1021,7 +1035,7 @@ public class Damager
 			damager is not Projectile ||
 			projId == (int)ProjIds.Burn ||
 			projId == (int)NewProjIds.SelfDmg ||
-			projId == (int)NewProjIds.vileSharpnel
+			projId == (int)NewProjIds.VileSharpnel
 		)) {
 			return false;
 		}
@@ -1042,7 +1056,7 @@ public class Damager
 			projId == (int)ProjIds.TriadThunderBall ||
 			projId == (int)ProjIds.TriadThunderQuake ||
 			projId == (int)ProjIds.Rekkoha ||
-			projId == (int)NewProjIds.vileSharpnel
+			projId == (int)NewProjIds.VileSharpnel
 		)) {
 			damagePos = projOwner.character.pos;
 		}

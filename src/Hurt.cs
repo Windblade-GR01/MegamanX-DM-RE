@@ -91,6 +91,12 @@ public class Hurt : CharState
 				player.character.releaseSharpnel(2, hitTime);
 			}
 		}
+		else if (player.isVile && character.ownedByLocalPlayer && player.hasModule(VileModuleIds.ThundergodRage)) {
+			if (baseFlinchFrames > 13 && character.thundergodSharpnelCooldown <= 0) {
+				player.character.releaseSharpnel(2, 4);
+				character.thundergodSharpnelCooldown = 2f;
+			}
+		}
 	}
 
 	public override void update()

@@ -150,6 +150,7 @@ public class MaverickState
 			&& this is not MDie
 			&& this is not MHurt
 			&& this is not MEnter
+			&& this is not MNull
 			&& this is not MJumpStart
 			&& this is not MLand)
 			|| maverick is WheelGator

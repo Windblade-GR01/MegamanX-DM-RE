@@ -69,6 +69,10 @@ public class MusicWrapper
 		music?.Play();
 	}
 
+	public void pause(){
+		music?.Pause();
+	}
+
 	public void stop()
 	{
 		music?.Stop();

@@ -8,6 +8,19 @@ public class VileHover : CharState
 
 	private float flyVelMaxSpeed = 200f;
 
+	private float flyVelAccFinal {
+		get {
+			return flyVelAcc + 5 * character.shiningSparkStacks;
+		}
+	}
+
+	private float flyVelMaxSpeedFinal {
+		get {
+			return flyVelMaxSpeed + 10 * character.shiningSparkStacks;
+		}
+	}
+	 
+
 	public float fallY;
 
 	public VileHover(string transitionSprite = "")
@@ -115,10 +128,10 @@ public class VileHover : CharState
 		else
 		{
 			float modifier = MathF.Clamp(flyVel.angleWith(inputDir) / 90f, 1f, 2f);
-			flyVel.inc(inputDir.times(Global.spf * flyVelAcc * modifier));
-			if (flyVel.magnitude > flyVelMaxSpeed)
+			flyVel.inc(inputDir.times(Global.spf * flyVelAccFinal * modifier));
+			if (flyVel.magnitude > flyVelMaxSpeedFinal)
 			{
-				flyVel = flyVel.normalize().times(flyVelMaxSpeed);
+				flyVel = flyVel.normalize().times(flyVelMaxSpeedFinal);
 			}
 		}
 		CollideData hit = character.checkCollision(flyVel.x * Global.spf, flyVel.y * Global.spf);
@@ -133,10 +146,9 @@ public class VileHover : CharState
 	{
 		base.onEnter(oldState);
 		character.useGravity = false;
-		if (base.player.speedDevil)
-		{
-			flyVelMaxSpeed *= 1.1f;
-			flyVelAcc *= 1.1f;
+		if (character.speedDevilTimer > 0) {
+			flyVelMaxSpeed *= 1.15f;
+			flyVelAcc *= 1.15f;
 		}
 		float flyVelX = 0f;
 		if (character.isDashing && character.deltaPos.x != 0f)

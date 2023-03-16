@@ -18,7 +18,7 @@ public class CreateNewProj {
 
 	public static Dictionary<int, projCreate> functs = new Dictionary<int, projCreate>
 	{
-		{(int)NewProjIds.vileSharpnel,
+		{(int)NewProjIds.VileSharpnel,
 		delegate(projParameters arg) {
 			return new VileSharpnel(arg.pos, arg.extraData[1], arg.extraData[2], arg.player, arg.extraData[0], arg.netID);
 		}},

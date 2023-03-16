@@ -82,7 +82,11 @@ public class VileMissile : Weapon
 				}
 				else if (!character.charState.isGrabbing)
 				{
-					character.setVileShootTime(this);
+					if (type == 0) {
+						character.setVileShootTime(this, 0.9f);
+					} else {
+						character.setVileShootTime(this);
+					}
 					character.changeState(new MissileAttack(this, character.grounded), forceChange: true);
 				}
 			}

@@ -36,6 +36,12 @@ public class Player
 	public List<ShaderWrapper> omegaAuraShader;
 	public List<ShaderWrapper> lastStandShader;
 
+	public Dictionary<string, MusicWrapper> musicWrappers = new Dictionary<string, MusicWrapper> {
+		{"blackzero_loop", Global.musics["blackzero"].clone()},
+		{"x_vs_zero_x5", Global.musics["x_vs_zero_x5"].clone()},
+		{"wild_fang", Global.musics["wild_fang"].clone()},
+	};
+
 	public void intitalizeShaders() {
 		xPaletteShader = Helpers.cloneShaderSafe("palette");
 		// For Chips and Xtreme Armor
@@ -326,22 +332,36 @@ public class Player
 
 	//public bool oldFrozenCastle;
 
+	/*
 	public bool speedDevil {
-		get{
+		get {
 			if (!isVile) {
 				return false;
 			}
 			if (loadout.vileLoadout.ex1 == (byte)VileModuleIds.SpeedDevil) {
 				return true;
-			}
-			else if (loadout.vileLoadout.ex2 == (byte)VileModuleIds.SpeedDevil) {
+			} else if (loadout.vileLoadout.ex2 == (byte)VileModuleIds.SpeedDevil) {
 				return true;
-			}
-			else if (loadout.vileLoadout.ex3 == (byte)VileModuleIds.SpeedDevil) {
+			} else if (loadout.vileLoadout.ex3 == (byte)VileModuleIds.SpeedDevil) {
 				return true;
 			}
 			return false;
 		}
+	}
+	*/
+
+	public bool hasModule(VileModuleIds module) {
+		if (!isVile) {
+			return false;
+		}
+		if (loadout.vileLoadout.ex1 == (byte)module) {
+			return true;
+		} else if (loadout.vileLoadout.ex2 == (byte)module) {
+			return true;
+		} else if (loadout.vileLoadout.ex3 == (byte)module) {
+			return true;
+		}
+		return false;
 	}
 
 	//public bool oldSpeedDevil;
@@ -546,7 +566,7 @@ public class Player
 
 	public int[] vileModulesIds = { 0, 0, 0 };
 
-	public bool[] vileModulesPucrashed = new bool[30];
+	public bool[] vileModulesPucrashed = new bool[(int)VileModuleIds.MaxValue];
 
 	public Weapon[] vileRideWeapon = { null, null };
 
@@ -1080,6 +1100,13 @@ public class Player
 		}
 		if (core == 2) {
 			maxWeight += 2;
+			if (body == 2) {
+				maxWeight -= 4;
+			}
+			if (body == 3) {
+				maxWeight -= 2;
+			}
+
 		}
 		return maxWeight;
 	}
@@ -1450,7 +1477,13 @@ public class Player
 				}
 			}
 			else if (isGrapplerVile()) {
-				vileHP -= 4;
+				if (isVileMK2) {
+					vileHP -= 8;
+				} else if (isVileMK5) {
+					vileHP -= 5;
+				} else {
+					vileHP -= 4;
+				}
 			}
 			else {
 				if (isVileMK5) { vileHP -= 2; }
@@ -1478,7 +1511,17 @@ public class Player
 		if (isRaidBoss) {
 			return getMaxHealth() * 5f;
 		}
-		return heartTanks * getHeartTankModifier() * getHealthModifier();
+		float shieldHP = heartTanks * getHeartTankModifier() * getHealthModifier();
+
+		if (isVile && isGrapplerVile()) {
+			if (loadout?.vileLoadout?.body == 2) {
+				shieldHP += 2;
+			}
+			else if (loadout?.vileLoadout?.body == 1) {
+				shieldHP += 3;
+			}
+		}
+		return shieldHP;
 	}
 
 	public float getShieldlHealth() {
@@ -2441,6 +2484,9 @@ public class Player
 		character?.destroySelf();
 		character = null;
 		removeOwnedActors();
+		foreach (MusicWrapper musicWrapper in musicWrappers.Values) {
+			musicWrapper.destroy();
+		}
 	}
 
 	public void removeOwnedActors()
@@ -2571,6 +2617,38 @@ public class Player
 			shieldHealth += 6;
 		}
 		scrap++;
+	}
+
+	// For On-Kill mechanics.
+	public void onKillEffects() {
+		if (!ownedByLocalPlayer) {
+			return;
+		}
+		if (isVile && character != null) {
+			if (hasModule(VileModuleIds.SpeedDevil)) {
+				character.speedDevilTimer = 2.25f;
+			}
+			if (hasModule(VileModuleIds.PhoenixFlame)) {
+				VileWeaponSystem vws = weapons.First((Weapon wp) => wp is VileWeaponSystem) as VileWeaponSystem;
+				if (vws != null) {
+					vws.reduceAllWeaponsCooldown(100);
+					character.isShootingLongshotGizmo = false;
+				}
+				Anim tempAnim = new Anim(
+					character.getCenterPos().addxy(0, -8),
+					"circleblaze_fade",
+					character.xDir,
+					null, true, sendRpc: true,
+					zIndex: character.zIndex - 1L,
+					host: character
+				);
+				tempAnim.sprite.frameIndex = 5;
+				tempAnim.sprite.frameSpeed = 1f;
+				tempAnim.xScale = 0.8f;
+				tempAnim.yScale = 0.8f;
+				tempAnim.zIndex = character.zIndex + 1L;
+			}
+		}
 	}
 
 	public int getStartScrap()
@@ -3597,7 +3675,7 @@ public class Player
 	public float mashValue()
 	{
 		int mashCount = input.mashCount;
-		if (isAI && character.ai != null)
+		if (isAI && character?.ai != null)
 		{
 			if (character.ai.mashType == 1)
 			{

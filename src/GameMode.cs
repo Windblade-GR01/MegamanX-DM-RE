@@ -1016,8 +1016,7 @@ public class GameMode
 				return level.mainPlayer.mavericks.Count > 1;
 			}
 		}
-		if (level.mainPlayer.isVile && level.mainPlayer.character?.isVileMK5 == true)
-		{
+		if (level.mainPlayer.isVile && level.mainPlayer.hasModule(VileModuleIds.NightOwl)) {
 			return true;
 		}
 		return false;
@@ -1050,7 +1049,8 @@ public class GameMode
 				revealedSpots.Add(bbAltProj.pos);
 			}
 			revealedRadius = Global.viewScreenW;
-		} else if (level.mainPlayer.isVile && level.mainPlayer.character?.isVileMK5 == true) {
+		}
+		else if (level.mainPlayer.isVile && level.mainPlayer.hasModule(VileModuleIds.NightOwl)) {
 			if (level.mainPlayer.character != null) {
 				revealedSpots.Add(level.mainPlayer.character.pos);
 				if (level.mainPlayer.character?.vileStartRideArmor != null
@@ -1060,7 +1060,7 @@ public class GameMode
 					revealedSpots.Add(level.mainPlayer.character.vileStartRideArmor.pos);
 				}
 			}
-			revealedRadius = (float)Global.viewScreenW * 0.5f;
+			revealedRadius = (float)Global.viewScreenW * 1.5f;
 		}
 		if (Global.level.isRace() || Global.level.mainPlayer.isRaidBoss) {
 			revealedRadius = (float)Global.viewScreenW;

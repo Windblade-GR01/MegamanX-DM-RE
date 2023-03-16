@@ -40,9 +40,9 @@ public class Dash : CharState
 		character.globalCollider = character.getDashingCollider();
 		new Anim(character.getDashSparkEffectPos(initialDashDir), "dash_sparks", initialDashDir, base.player.getNextActorNetId(), destroyOnEnd: true, sendRpc: true);
 
-		if (character.isVileMK2 && player.isGrapplerVile()) {
+		if (player.isGrapplerVile()) {
 			isGrabbing = true;
-			character.changeSpriteFromName("dash_grab", resetFrame: true);
+			character.changeSpriteFromName("dash_grab_st", resetFrame: true);
 		}
 	}
 
@@ -99,8 +99,9 @@ public class Dash : CharState
 		}
 		dashTime += Global.spf;
 		float modifier = 1f;
-		if ((double)dashTime > 0.6 * (double)modifier)
-		{
+		bool unlimitedDash = player.isVile && player.hasModule(VileModuleIds.DemonImpulse);
+		
+		if ((double)dashTime > 0.6 * (double)modifier * (unlimitedDash ? 2 : 1)) {
 			changeToIdle();
 			return;
 		}

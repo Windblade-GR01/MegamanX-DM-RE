@@ -31,6 +31,8 @@ public class AfterImageRenderer {
 
 	public double maxImages;
 
+	public float alpha;
+
 	public List<ShaderWrapper> shaderList;
 
 	// Creation code.
@@ -64,7 +66,7 @@ public class AfterImageRenderer {
 				afterImageList[i].frameNum,
 				afterImageList[i].x, afterImageList[i].y,
 				afterImageList[i].xDir, afterImageList[i].yDir,
-				null, 0.9f,
+				null, alpha,
 				actor.xScale,
 				actor.yScale,
 				actor.zIndex - 1,

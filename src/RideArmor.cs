@@ -352,23 +352,46 @@ public class RideArmor : Actor, IDamagable
 		{
 			destroyMusicSource();
 		}
-		if (!ownedByLocalPlayer || !ownedByMK5 || raNum != 5)
+		if (!ownedByLocalPlayer || !ownedByMK5 || !Options.main.mkvRideEnter)
 		{
 			return;
 		}
+		if (raNum != 5 && (
+			rideArmorState is RADeactive
+			isExploding ||
+			enterCooldown > 0f ||
+			isMkvPiloting()
+		)) {
+			return;
+		}
 		Point mk5Pos = getMK5Pos();
+		if (raNum != 5) {
+			mk5Pos = mk5Pos.addxy(0, 20);
+		} 
 		foreach (CollideData trigger in Global.level.getTriggerList(this, 0f, -2f, null))
 		{
-			if (trigger.gameObject is Character chr && chr.isVileMK5 && chr.player == netOwner && chr.pos.y <= mk5Pos.y + 10f && chr.canLandOnRideArmor())
-			{
-				mk5Rider = chr;
-				chr.mk5RideArmorPlatform = this;
-				if (rideArmorState is RADeactive)
-				{
-					changeState(new RAIdle("ridearmor_activating"), forceChange: true);
+			if (trigger.gameObject is Character chr &&
+				chr.isVileMK5 &&
+				chr.player == netOwner &&
+				(raNum == 5 || MathF.Abs(mk5Pos.x - chr.pos.x) <= 18) &&
+				chr.pos.y <= mk5Pos.y + 10f &&
+				chr.canLandOnRideArmor()
+			) {
+				if (raNum == 5) {
+					mk5Rider = chr;
+					chr.mk5RideArmorPlatform = this;
+					if (rideArmorState is RADeactive) {
+						changeState(new RAIdle("ridearmor_activating"), forceChange: true);
+					}
+					break;
+				} else {
+					putCharInRideArmor(chr);
+					break;
 				}
-				break;
 			}
+		}
+		if (raNum != 5) {
+			return;
 		}
 		if (mk5Rider != null)
 		{
@@ -909,7 +932,9 @@ public class RideArmor : Actor, IDamagable
 		addCharacter(chr);
 		chr.rideArmor = this;
 		chr.changeState(new InRideArmor(), forceChange: true);
-		changeState(new RAIdle("ridearmor_activating"), forceChange: true);
+		if (!chr.isVileMK5 || isNeutral || rideArmorState is RADeactive) {
+			changeState(new RAIdle("ridearmor_activating"), forceChange: true);
+		}
 		if (!healedOnEnter && raNum == 4 && character.ownedByLocalPlayer && character.vileStartRideArmor == this)
 		{
 			healedOnEnter = true;

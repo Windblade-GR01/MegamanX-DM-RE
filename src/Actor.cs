@@ -22,7 +22,9 @@ public class Actor : GameObject
 
 	public int yDir;
 
-	public bool xtremeSpeedBuff = false;
+	public int xtremeSpeedBuffNum = 0;
+
+	public static readonly float xtremeSpeedBuffSpeed = 0.345f;
 
 	public Point pos;
 
@@ -881,17 +883,15 @@ public class Actor : GameObject
 			if (xIceVel != 0f)
 			{
 				xIceVel = Helpers.lerp(xIceVel, 0f, Global.spf);
-				if (MathF.Abs(xIceVel) < 1f)
-				{
+				if (MathF.Abs(xIceVel) < 1f) {
 					xIceVel = 0f;
-				}
-				else
-				{
-					CollideData wall = Global.level.checkCollisionActor(this, xIceVel * Global.spf, 0f);
-					if (wall != null && wall.gameObject is Wall)
-					{
+				} else {
+					Point oldPos = pos;
+					move(new Point(xIceVel, 0), useDeltaTime: true, useIce: false);
+					if (oldPos.x == pos.x && oldPos.y == pos.y) {
 						xIceVel = 0f;
 					}
+					pos = oldPos;
 				}
 			}
 			if (this is RideChaser && isWading())
@@ -905,18 +905,47 @@ public class Actor : GameObject
 			}
 			if (this is Character)
 			{
-				move(vel.addxy(xIceVel + xFlinchPushVel + xPushVel + xSwingVel, yPushVel), useDeltaTime: true, pushIncline: false, useIce: false);
+				if (xIceVel != 0) {
+					move(new Point(xIceVel, 0), useDeltaTime: true, useIce: false);
+				}
+				move(
+					vel.addxy(xFlinchPushVel + xPushVel + xSwingVel, yPushVel),
+					useDeltaTime: true, pushIncline: false, useIce: false
+				);
 			}
-			else if (this is RideArmor rideArmor) {
+			else if (this is Maverick maverick) {
+				if (xIceVel != 0) {
+					move(new Point(xIceVel, 0), useDeltaTime: true, useIce: false);
+				}
+				move(
+					vel.addxy(xFlinchPushVel + xPushVel + xSwingVel, yPushVel),
+					useDeltaTime: true, pushIncline: false, useIce: false
+				);
+			} else if (this is RideArmor rideArmor) {
 				float pushVal = xFlinchPushVel;
 				if (rideArmor.raNum == 4) {
 					pushVal *= 0.625f;
 				}
-				move(vel.addxy(xIceVel + pushVal + xPushVel + xSwingVel, yPushVel), useDeltaTime: true, pushIncline: true, useIce: false);
+				if (xIceVel != 0) {
+					move(new Point(xIceVel, 0), useDeltaTime: true, useIce: false);
+				}
+				move(
+					vel.addxy(pushVal + xPushVel + xSwingVel, yPushVel),
+					useDeltaTime: true, pushIncline: true, useIce: false
+				);
 			} else if (!isStatic)
 			{
-				if (xtremeSpeedBuff) {
-					move(vel.addxy((vel.x*0.345f) + xIceVel + xFlinchPushVel + xPushVel + xSwingVel, yPushVel), useDeltaTime: true, pushIncline: true, useIce: false);
+				if (xtremeSpeedBuffNum >= 1) {
+					move(
+						vel.addxy(
+							(vel.x * (0.4f * (float)xtremeSpeedBuffNum))
+							+ xIceVel + xFlinchPushVel + xPushVel +
+							xSwingVel, yPushVel
+						),
+						useDeltaTime: true,
+						pushIncline: true,
+						useIce: false
+					);
 				} else {
 					move(vel.addxy(xIceVel + xFlinchPushVel + xPushVel + xSwingVel, yPushVel), useDeltaTime: true, pushIncline: true, useIce: false);
 				}
@@ -1008,6 +1037,11 @@ public class Actor : GameObject
 					{
 						groundedIce = true;
 					}
+					if (hitWall != null && this is Character chara && 
+						chara.player.isVile && chara.player.hasModule(VileModuleIds.GlacialBeast)
+					) {
+						groundedIce = true;
+					}	
 					if (Global.level.checkCollisionActor(this, 0f, 0.05f * yMod) == null)
 					{
 						Point yVel = new Point(0f, yDist);
@@ -2379,7 +2413,9 @@ public class Actor : GameObject
 	public void move(Point amount, bool useDeltaTime = true, bool pushIncline = true, bool useIce = true, MoveClampMode clampMode = MoveClampMode.None)
 	{
 		float times = (useDeltaTime ? Global.spf : 1f);
-		if (grounded && groundedIce && useIce && this is Character)
+		Character chara = this as Character;
+
+		if (chara != null && grounded && groundedIce && useIce)
 		{
 			if (amount.x > 0f)
 			{
@@ -2765,12 +2801,16 @@ public class Actor : GameObject
 			}
 			else if (chara.player.isVile) {
 				args.Add(chara.isLastStand ? (byte)1 : (byte)0);
+				float sparkStacks = MathF.Round(chara.shiningSparkStacks * 4);
+				if (sparkStacks > 250) { sparkStacks = 250; }
+				args.Add((byte)sparkStacks);
 			}
 			args.Add((byte)Math.Ceiling(chara.player.shieldHealth));
 		}
 		if (this is Maverick mboss) {
 			args.Add((byte)MathF.Ceiling(mboss.shieldHealth));
 			args.Add(mboss.isInGrabState ? (byte)1 : (byte)0);
+			args.Add(mboss.grounded ? (byte)1 : (byte)0);
 		}
 		if (this is RideArmor rarmor) {
 			args.Add((byte)MathF.Ceiling(rarmor.goliathHealth));
