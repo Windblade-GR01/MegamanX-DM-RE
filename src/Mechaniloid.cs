@@ -62,6 +62,7 @@ public class Mechaniloid : Actor, IDamagable
 		if (type == MechaniloidType.Tank)
 		{
 			speed = 100f;
+			maxHealth = 6f;
 			attackRange = 125f;
 			useGravity = true;
 			netActorCreateId = NetActorCreateId.MechaniloidTank;

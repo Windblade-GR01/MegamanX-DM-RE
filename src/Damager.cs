@@ -27,9 +27,9 @@ public class Damager
 	public static readonly Dictionary<int, float> projectileFlinchCooldowns = new Dictionary<int, float>
 	{
 		{ (int)ProjIds.ElectricSpark, 1f },
-		{ (int)ProjIds.TriadThunder, 2.25f },
-		{ (int)ProjIds.TriadThunderBall, 2.25f },
-		{ (int)ProjIds.TriadThunderBeam, 2.25f },
+		{ (int)ProjIds.TriadThunder, 1f },
+		{ (int)ProjIds.TriadThunderBall, 1f },
+		{ (int)ProjIds.TriadThunderBeam, 1f },
 		{ (int)ProjIds.PlasmaGun2, 1f },
 		{ (int)ProjIds.VoltTornado, 1f },
 		{ (int)ProjIds.TornadoCharged, 1f },
@@ -71,8 +71,11 @@ public class Damager
 		//{ (int)ProjIds.ZSaber3, 1f },
 		// New HDM stuff.
 		{ (int)ProjIds.BusterUnpo, 0.5f },
-		{ (int)ProjIds.ZSabercrouch, 0.75f },
-		{ (int)NewProjIds.RideStomp, 1f }
+		{ (int)ProjIds.Rising, 1.25f },
+		{ (int)ProjIds.Rakukojin, 1.75f },
+		{ (int)ProjIds.Hyouretsuzan2, 1.75f },
+		{ (int)ProjIds.ZSabercrouch, 1f },
+		{ (int)NewProjIds.RideStomp, 1f }		
 	};
 
 	public Damager(Player owner, float damage, int flinch, float hitCooldown, float knockback = 0f)
