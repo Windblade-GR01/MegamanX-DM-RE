@@ -165,7 +165,11 @@ public class CrystalSnail : Maverick
 		Projectile proj = null;
 		if (sprite.name.EndsWith("shell_dash"))
 		{
-			proj = new GenericMeleeProj(weapon, centerPoint, ProjIds.CSnailMelee, player, 3f, 26, 0.5f);
+			proj = new GenericMeleeProj(
+				weapon, centerPoint, ProjIds.CSnailMelee,
+				player, 3f, 26, 0.5f,
+				owningActor: this
+			);
 		}
 		return proj;
 	}

@@ -42,10 +42,6 @@ public class BoomerKuwanger : Maverick
 		base.update();
 		Helpers.decrementTime(ref dashSoundCooldown);
 		Helpers.decrementTime(ref teleportCooldown);
-		if ((state is BoomerKTeleportState))
-		{
-			subTankCooldown = 0.5f;
-		}
 		if (!(state is BoomerKTeleportState))
 		{
 			rechargeAmmo(4f);

@@ -182,7 +182,11 @@ public class WheelGator : Maverick
 			}
 			if (damagePercent > 0f)
 			{
-				return new GenericMeleeProj(weapon, centerPoint, ProjIds.WheelGStomp, player, 4f * damagePercent, 26, 1f);
+				return new GenericMeleeProj(
+					weapon, centerPoint, ProjIds.WheelGStomp,
+					player, 4f * damagePercent, 26, 1f,
+					owningActor: this
+				);
 			}
 		}
 		*/

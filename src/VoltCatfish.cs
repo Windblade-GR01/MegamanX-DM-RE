@@ -188,7 +188,11 @@ public class VoltCatfish : Maverick
 	{
 		if (sprite.name.Contains("fall") && getStompDamage() > 0f)
 		{
-			return new GenericMeleeProj(weapon, centerPoint, ProjIds.VoltCStomp, player, getStompDamage(), 26, 0.5f);
+			return new GenericMeleeProj(
+				weapon, centerPoint, ProjIds.VoltCStomp, player,
+				getStompDamage(), 26, 0.5f,
+				owningActor: this
+			);
 		}
 		return null;
 	}

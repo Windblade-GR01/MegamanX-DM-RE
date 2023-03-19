@@ -125,7 +125,10 @@ public class StormEagle : Maverick
 	{
 		if (sprite.name.Contains("dive"))
 		{
-			return new GenericMeleeProj(diveWeapon, centerPoint, ProjIds.StormEDive, player);
+			return new GenericMeleeProj(
+				diveWeapon, centerPoint, ProjIds.StormEDive,
+				player, owningActor: this
+			);
 		}
 		return null;
 	}

@@ -295,7 +295,10 @@ public class Mechaniloid : Actor, IDamagable
 		retProjs[(int)weapon.projId] = delegate
 		{
 			Point point = base.collider.shape.getRect().center();
-			return new GenericMeleeProj(weapon, point, weapon.projId, netOwner)
+			return new GenericMeleeProj(
+				weapon, point, weapon.projId, netOwner,
+				owningActor: this
+			)
 			{
 				globalCollider = base.collider.clone(),
 				netcodeOverride = NetcodeModel.FavorDefender
@@ -309,7 +312,11 @@ public class Mechaniloid : Actor, IDamagable
 		Projectile proj = null;
 		if (sprite.name == "sigma2_hopper_attack")
 		{
-			proj = new GenericMeleeProj(weapon, centerPoint, ProjIds.Sigma2HopperDrill, netOwner, 1f, 26, 0.15f);
+			proj = new GenericMeleeProj(
+				weapon, centerPoint, ProjIds.Sigma2HopperDrill,
+				netOwner, 1f, 26, 0.15f,
+				owningActor: this
+			);
 			proj.netcodeOverride = NetcodeModel.FavorDefender;
 		}
 		return proj;

@@ -114,7 +114,11 @@ public class FlameMammoth : Maverick
 			}
 			if (damage > 0f)
 			{
-				return new GenericMeleeProj(stompWeapon, centerPoint, ProjIds.FlameMStomp, player, damage);
+				return new GenericMeleeProj(
+					stompWeapon, centerPoint, ProjIds.FlameMStomp,
+					player, damage,
+					owningActor: this
+				);
 			}
 		}
 		return null;

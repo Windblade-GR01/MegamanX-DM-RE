@@ -185,11 +185,15 @@ public class MaverickState
 		{
 			nt.isDashing = false;
 		}
-		if (!(this is MLand) && !(this is DrDopplerUncoatState) && !(this is MEnter) && (newState is MIdle || newState is MFall))
-		{
+		if (this is not MLand &&
+			this is not DrDopplerUncoatState && 
+			this is not MEnter &&
+			this is not MRun &&
+			this is not MFly &&
+			(newState is MIdle || newState is MFall)
+		) {
 			maverick.aiCooldown = maverick.maxAICooldown;
-			if (player.isStriker())
-			{
+			if (player.isStriker()) {
 				maverick.autoExit = true;
 			}
 		}

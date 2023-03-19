@@ -285,7 +285,11 @@ public class WolfSigmaHand : Actor, IDamagable
 	{
 		if (hitbox.flag == 0)
 		{
-			return new GenericMeleeProj(weapon ?? new WolfSigmaHandWeapon(owner, this), centerPoint, ProjIds.SigmaHand, owner);
+			return new GenericMeleeProj(
+				weapon ?? new WolfSigmaHandWeapon(owner, this),
+				centerPoint, ProjIds.SigmaHand, owner,
+				owningActor: this
+			);
 		}
 		return null;
 	}

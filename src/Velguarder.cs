@@ -106,7 +106,10 @@ public class Velguarder : Maverick
 	{
 		if (sprite.name.Contains("pounce"))
 		{
-			return new GenericMeleeProj(meleeWeapon, centerPoint, ProjIds.VelGMelee, player);
+			return new GenericMeleeProj(
+				meleeWeapon, centerPoint, ProjIds.VelGMelee,
+				player, owningActor: this
+			);
 		}
 		return null;
 	}

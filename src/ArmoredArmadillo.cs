@@ -176,7 +176,11 @@ public class ArmoredArmadillo : Maverick
 	{
 		if (sprite.name.Contains("roll"))
 		{
-			return new GenericMeleeProj(rollWeapon, centerPoint, ProjIds.ArmoredARoll, player, hasNoArmor() ? 2 : 3);
+			return new GenericMeleeProj(
+				rollWeapon, centerPoint, ProjIds.ArmoredARoll, player,
+				hasNoArmor() ? 2 : 3,
+				owningActor: this
+			);
 		}
 		return null;
 	}

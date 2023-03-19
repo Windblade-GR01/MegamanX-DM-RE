@@ -146,7 +146,10 @@ public class ChillPenguin : Maverick
 		Projectile proj = null;
 		if (isSlidingAndCanDamage())
 		{
-			proj = new GenericMeleeProj(slideWeapon, centerPoint, ProjIds.ChillPSlide, player);
+			proj = new GenericMeleeProj(
+				slideWeapon, centerPoint, ProjIds.ChillPSlide, player,
+				owningActor: this	
+			);
 		}
 		return proj;
 	}

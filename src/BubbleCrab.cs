@@ -161,7 +161,11 @@ public class BubbleCrab : Maverick
 	{
 		if (sprite.name.Contains("jump_attack"))
 		{
-			return new GenericMeleeProj(weapon, centerPoint, ProjIds.BCrabClaw, player, 1f, 26, 0.15f);
+			return new GenericMeleeProj(
+				weapon, centerPoint, ProjIds.BCrabClaw, player,
+				1f, 26, 0.15f,
+				owningActor: this
+			);
 		}
 		return null;
 	}

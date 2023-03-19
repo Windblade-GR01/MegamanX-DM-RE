@@ -101,7 +101,11 @@ public class ToxicSeahorse : Maverick
 	{
 		if (sprite.name.Contains("teleport2"))
 		{
-			return new GenericMeleeProj(weapon, centerPoint, ProjIds.TSeahorseEmerge, player, 4f, 26, 0.5f);
+			return new GenericMeleeProj(
+				weapon, centerPoint, ProjIds.TSeahorseEmerge,
+				player, 4f, 26, 0.5f,
+				owningActor: this
+			);
 		}
 		sprite.name.Contains("teleport");
 		return null;

@@ -195,11 +195,19 @@ public class MorphMothCocoon : Maverick
 	{
 		if (sprite.name.Contains("spin"))
 		{
-			return new GenericMeleeProj(weapon, centerPoint, ProjIds.MorphMCSpin, player, 1f, 0, 0.5f);
+			return new GenericMeleeProj(
+				weapon, centerPoint, ProjIds.MorphMCSpin,
+				player, 1f, 0, 0.5f,
+				owningActor: this
+			);
 		}
 		if (sprite.name.Contains("hang"))
 		{
-			return new GenericMeleeProj(weapon, centerPoint, ProjIds.MorphMCSwing, player, 0f, 26, 0.5f);
+			return new GenericMeleeProj(
+				weapon, centerPoint, ProjIds.MorphMCSwing,
+				player, 0f, 26, 0.5f,
+				owningActor: this
+			);
 		}
 		return null;
 	}

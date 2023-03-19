@@ -150,7 +150,11 @@ public class BlizzardBuffalo : Maverick
 			float damagePercent = getStompDamage();
 			if (damagePercent > 0f)
 			{
-				return new GenericMeleeProj(weapon, centerPoint, ProjIds.BBuffaloStomp, player, 4f * damagePercent, 26, 0.5f);
+				return new GenericMeleeProj(
+					weapon, centerPoint, ProjIds.BBuffaloStomp, player,
+					4f * damagePercent, 26, 0.5f,
+					owningActor: this
+				);
 			}
 		}
 		return null;

@@ -103,7 +103,10 @@ public class CrushCrawfish : Maverick
 	{
 		if (sprite.name.EndsWith("_dash") && grounded)
 		{
-			return new GenericMeleeProj(weapon, centerPoint, ProjIds.CrushCGrab, player, 0f, 0, 0f, this);
+			return new GenericMeleeProj(
+				weapon, centerPoint, ProjIds.CrushCGrab,
+				player, 0f, 0, 0f, this
+			);
 		}
 		return null;
 	}
