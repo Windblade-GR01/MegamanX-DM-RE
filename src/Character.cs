@@ -1899,11 +1899,7 @@ public partial class Character : Actor, IDamagable
 		}
 		if (player.isVile) {
 			if (isVileMK5 && !player.isPilotVile()) {
-				if (player.isGrapplerVile()) {
-					runSpeed = 120f;
-				} else {
-					runSpeed = 110f;
-				}
+				runSpeed = 110f;
 			} else if (isVileMK2) {
 				if (player.isGrapplerVile()) {
 					runSpeed = 90f;
@@ -1912,7 +1908,7 @@ public partial class Character : Actor, IDamagable
 				}
 			}
 			if (speedDevilTimer > 0) {
-				runSpeed += 60;
+				runSpeed += 50;
 			}
 			if (shiningSparkStacks > 0) {
 				if (!isDashing) {
@@ -3901,7 +3897,9 @@ public partial class Character : Actor, IDamagable
 				afterImageRenderer = new(4, 1, null);
 				afterImageRenderer.alpha = 0.4f;
 			}
-			afterImageRenderer.maxImages = 1 + MathF.Floor(shiningSparkStacks - 0.25f);
+			if (Global.level.mainPlayer.character == this) {
+				afterImageRenderer.maxImages = 1 + MathF.Floor(shiningSparkStacks - 0.25f);
+			}
 			if (afterImageRenderer.maxImages > 3) {
 				afterImageRenderer.maxImages = 3;
 			}
@@ -3924,8 +3922,6 @@ public partial class Character : Actor, IDamagable
 		} else {
 			afterImageRenderer = null;
 		}
-
-
 
 		if (player.isX && isHyperChargeActiveBS.getValue() && visible)
 		{

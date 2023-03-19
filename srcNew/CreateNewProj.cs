@@ -144,6 +144,15 @@ public class CreateNewProj {
 			return null;
 		}},
 		// ----------------------------------------
+		{(int)ProjIds.BlackArrow,
+		delegate(projParameters arg) {
+			return new BlackArrowProj(
+				new BlackArrow(0), arg.pos,
+				arg.player, Point.createFromAngle(arg.angle),
+				arg.extraData[0], arg.netID
+			);
+		}},
+		// ----------------------------------------
 		{(int)NewProjIds.ZBuster1k,
 		delegate(projParameters arg) {
 			return new ZBuster1KProj(

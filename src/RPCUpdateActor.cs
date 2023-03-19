@@ -570,9 +570,15 @@ public class RPCUpdateActor : RPC
 				actor.lastNetUpdate = Global.time;
 			}
 		}
-		catch (IndexOutOfRangeException)
+		catch (IndexOutOfRangeException exception)
 		{
-			throw new Exception($"Index out of bounds. Actor type: {actor.GetType().ToString()}, args len: {arguments.Length.ToString()}, i: {i.ToString()}, netId: {netId.ToString()}");
+			string msg = $"Index out of bounds. " +
+				$"Actor type: {actor.GetType().ToString()}, " +
+				$"args len: {arguments.Length.ToString()}, " +
+				$"i: {i.ToString()}, netId: {netId.ToString()}";
+
+			exception.Data["UserMessage"] += msg;
+			throw;
 		}
 
 		// HyperDM flags.

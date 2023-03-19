@@ -53,7 +53,7 @@ public class RocketPunch : Weapon
 
 	public override void vileShoot(Character character)
 	{
-		if ((!(character.charState is RocketPunchAttack) || type == 1) && shootTime == 0f && !(character.charState is Dash) && !(character.charState is AirDash) && character.tryUseVileAmmo(vileAmmoUsage))
+		if ((!(character.charState is RocketPunchAttack) || type == 1) && shootTime == 0f && character.tryUseVileAmmo(vileAmmoUsage))
 		{
 			character.setVileShootTime(this);
 			if (character.charState is RocketPunchAttack rpa)

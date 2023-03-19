@@ -100,8 +100,8 @@ public class Dash : CharState
 		dashTime += Global.spf;
 		float modifier = 1f;
 		bool unlimitedDash = player.isVile && player.hasModule(VileModuleIds.DemonImpulse);
-		
-		if ((double)dashTime > 0.6 * (double)modifier * (unlimitedDash ? 2 : 1)) {
+
+		if ((double)dashTime > 0.6 * (double)modifier * (unlimitedDash ? 2.5f : 1)) {
 			changeToIdle();
 			return;
 		}

@@ -1095,16 +1095,20 @@ public class Player
 				maxWeight -= 2;
 			}
 		}
-		if (core == 0 && body != 0) {
-			maxWeight -= 2;
+		if (core == 0) {
+			if (body == 1) {
+				maxWeight -= 2;
+			} else if (body == 2) {
+				maxWeight -= 4;
+			}
 		}
 		if (core == 2) {
 			maxWeight += 2;
 			if (body == 2) {
-				maxWeight -= 4;
+				maxWeight -= 2;
 			}
 			if (body == 3) {
-				maxWeight -= 2;
+				maxWeight -= 6;
 			}
 
 		}

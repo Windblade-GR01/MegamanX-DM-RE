@@ -38,8 +38,9 @@ public class AirDash : CharState
 		{
 			modifier = 1.25f;
 		}
+		bool unlimitedDash = player.isVile && player.hasModule(VileModuleIds.DemonImpulse);
 		dashTime += Global.spf;
-		if ((double)dashTime > 0.6 * (double)modifier)
+		if ((double)dashTime > 0.6 * (double)modifier *  (unlimitedDash ? 1.5f : 1))
 		{
 			character.changeState(new Fall());
 			return;
