@@ -103,7 +103,7 @@ public class Buster : Weapon
 		{
 			new BusterUnpoProj(this, pos, xDir, player, netProjId);
 			new Anim(pos, "buster_unpo_muzzle", xDir, null, destroyOnEnd: true);
-			shootSound = "buster3";
+			shootSound = "buster2";
 		}
 		else if (player.character.stockedCharge > 0 && !player.hasArmArmor((int)ArmorId.Xtreme)) {
 			player.character.changeState(new X2ChargeShot(1), forceChange: true);

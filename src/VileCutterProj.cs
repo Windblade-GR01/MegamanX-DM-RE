@@ -69,7 +69,7 @@ public class VileCutterProj : Projectile
 	public override void onCollision(CollideData other)
 	{
 		base.onCollision(other);
-		if (!ownedByLocalPlayer || vileCutterType == VileCutterType.MaroonedTomahawk)
+		if (!ownedByLocalPlayer || vileCutterType != VileCutterType.QuickHomesick)
 		{
 			return;
 		}

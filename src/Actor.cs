@@ -1247,10 +1247,10 @@ public class Actor : GameObject
 		}
 		if (this is Character character)
 		{
-			if (character.isStealthModeSynced() && character.isInvisibleEnemy())
+			/*if (character.isStealthModeSynced() && character.isInvisibleEnemy())
 			{
 				return false;
-			}
+			}*/
 			if (character.isCStingInvisible() && character.cStingPaletteTime % 3f == 0f)
 			{
 				return false;

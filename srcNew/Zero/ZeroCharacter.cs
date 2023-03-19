@@ -29,8 +29,14 @@ public partial class Character : Actor, IDamagable {
 				return;
 			}
 			if (player.hasKnuckle()) {
-				if (charState is Dash && dashAttackCooldown <= 0f) {
+				if (attackDir == 1 &&
+					(charState is Crouch || charState is Dash || charState is Run) &&
+					dashAttackCooldown <= 0f
+				) {
 					changeState(new ZeroSpinKickState(), true); return;
+				}
+				if (charState is Dash) {
+					slideVel = (float)xDir * getDashSpeed() * getRunSpeed() / 1.5f;
 				}
 				changeState(new ZeroPunch1(), true); return;
 			} else {

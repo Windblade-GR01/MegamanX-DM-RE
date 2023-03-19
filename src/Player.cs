@@ -37,7 +37,7 @@ public class Player
 	public List<ShaderWrapper> lastStandShader;
 
 	public Dictionary<string, MusicWrapper> musicWrappers = new Dictionary<string, MusicWrapper> {
-		{"blackzero_loop", Global.musics["blackzero"].clone()},
+		{"theme_of_zero", Global.musics["theme_of_zero"].clone()},
 		{"x_vs_zero_x5", Global.musics["x_vs_zero_x5"].clone()},
 		{"wild_fang", Global.musics["wild_fang"].clone()},
 	};
@@ -2635,13 +2635,18 @@ public class Player
 				VileWeaponSystem vws = weapons.First((Weapon wp) => wp is VileWeaponSystem) as VileWeaponSystem;
 				if (vws != null) {
 					vws.reduceAllWeaponsCooldown(100);
+					vileAmmo += 12;
+					if (vileAmmo > vileMaxAmmo) {
+						vileAmmo = vileMaxAmmo;
+					}
+					character.longshotGizmoCount = 0;
 					character.isShootingLongshotGizmo = false;
 				}
 				Anim tempAnim = new Anim(
 					character.getCenterPos().addxy(0, -8),
 					"circleblaze_fade",
 					character.xDir,
-					null, true, sendRpc: true,
+					null, true, sendRpc: false,
 					zIndex: character.zIndex - 1L,
 					host: character
 				);
@@ -3568,12 +3573,15 @@ public class Player
 
 	public bool chargeButtonHeld()
 	{
-		if (isX || isZero)
+		if (isX)
 		{
 			if (isX && isSpecialBuster() && input.isHeld("special1", this))
 			{
 				return true;
 			}
+			return input.isHeld("shoot", this);
+		}
+		if (isZero) {
 			return input.isHeld("shoot", this);
 		}
 		if (isAxl)
@@ -3714,6 +3722,16 @@ public class Player
 			return hb.canShootIncludeCooldown(this);
 		}
 		return false;
+	}
+
+	public bool isSaberZero()
+	{
+		LoadoutData loadoutData = loadout;
+		if (loadoutData == null)
+		{
+			return false;
+		}
+		return loadoutData.zeroLoadout?.melee == 0;
 	}
 
 	public bool hasKnuckle()

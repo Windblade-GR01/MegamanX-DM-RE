@@ -144,13 +144,28 @@ public class CreateNewProj {
 			return null;
 		}},
 		// ----------------------------------------
-		{(int)ProjIds.BlackArrow,
+		{(int)NewProjIds.ZBuster1k,
 		delegate(projParameters arg) {
-			return new BlackArrowProj(
-				new BlackArrow(0), arg.pos,
-				arg.player, Point.createFromAngle(arg.angle),
-				arg.extraData[0], arg.netID
+			return new ZBuster1KProj(
+				new ZeroBuster(), arg.pos,
+				arg.xDir, arg.player, arg.netID
 			);
-		}}
+		}},
+		// ----------------------------------------
+		{(int)NewProjIds.ZBuster2k,
+		delegate(projParameters arg) {
+			return new ZBuster2Proj(
+				new ZeroBuster(), arg.pos,
+				arg.xDir, 3, arg.player, arg.netID
+			);
+		}},
+		// ----------------------------------------
+		{(int)NewProjIds.ZBuster3k,
+		delegate(projParameters arg) {
+			return new ZBuster3Proj(
+				new ZeroBuster(), arg.pos,
+				arg.xDir, 3, arg.player, arg.netID
+			);
+		}},
 	};
 }

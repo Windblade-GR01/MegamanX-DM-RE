@@ -8,9 +8,9 @@ public class RekkohaProj : Projectile
 	private bool updatedDamager = false;
  
 	public RekkohaProj(Weapon weapon, Point pos, Player player, ushort netProjId, bool rpc = false)
-		: base(weapon, pos, 1, 0f, 4f, player, "rekkoha_proj", 26, 0.5f, netProjId, player.ownedByLocalPlayer)
+		: base(weapon, pos, 1, 0f, 3f, player, "rekkoha_proj", 26, 0.5f, netProjId, player.ownedByLocalPlayer)
 	{
-		projId = 117;
+		projId = (int)ProjIds.Rekkoha;
 		vel.y = 400f;
 		maxTime = 1.6f;
 		destroyOnHit = false;
@@ -44,7 +44,6 @@ public class RekkohaProj : Projectile
 
 	public override void render(float x, float y)
 	{
-		base.render(x, y);
 		float finalLen = len - reverseLen;
 
 		float newAlpha = 1;
@@ -69,5 +68,7 @@ public class RekkohaProj : Projectile
 			1, 1, null, alpha,
 			1f, 1f, zIndex
 		);
+		
+		base.render(x, y);
 	}
 }

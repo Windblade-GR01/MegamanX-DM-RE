@@ -68,7 +68,7 @@ public class RollingShieldProjCharged : Projectile
 		}
 	}
 
-	public void decAmmo(float amount = 3f)
+	public void decAmmo(float amount = 2.5f)
 	{
 		if (ammoDecCooldown == 0f)
 		{

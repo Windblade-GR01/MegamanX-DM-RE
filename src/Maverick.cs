@@ -90,7 +90,7 @@ public class Maverick : Actor, IDamagable
 
 	public float aiCooldown;
 
-	public float maxAICooldown = 1.25f;
+	public float maxAICooldown = 0.5f;
 
 	public string startMoveControl;
 
@@ -805,7 +805,7 @@ public class Maverick : Actor, IDamagable
 				Point point = base.globalCollider.shape.getRect().center();
 				float value = 3f;
 				int value2 = 0;
-				return new GenericMeleeProj(weapon, point, ProjIds.MaverickContactDamage, player, value, value2, 0.5f)
+				return new GenericMeleeProj(weapon, point, ProjIds.MaverickContactDamage, player, value, value2, 0.5f, owningActor: this)
 				{
 					globalCollider = base.globalCollider.clone()
 				};

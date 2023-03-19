@@ -729,11 +729,19 @@ public class RideChaser : Actor, IDamagable
 	{
 		if (player != null && canRunEnemyOver())
 		{
-			return new GenericMeleeProj(hitWeapon, centerPoint, ProjIds.RideChaserHit, player, 4f, 26, 1f);
+			return new GenericMeleeProj(
+				hitWeapon, centerPoint, ProjIds.RideChaserHit,
+				player, 4f, 26, 1f,
+				owningActor: this
+			);
 		}
 		if (player != null && canHurtEnemy())
 		{
-			return new GenericMeleeProj(hitWeapon, centerPoint, ProjIds.RideChaserHit, player, 2f, 0, 1f);
+			return new GenericMeleeProj(
+				hitWeapon, centerPoint, ProjIds.RideChaserHit,
+				player, 2f, 0, 1f,
+				owningActor: this
+			);
 		}
 		return null;
 	}

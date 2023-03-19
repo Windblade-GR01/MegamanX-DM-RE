@@ -26,8 +26,10 @@ public class KaiserSigmaBaseState : CharState
 		Helpers.decrementTime(ref character.kaiserLeftMineShootTime);
 		Helpers.decrementTime(ref character.kaiserRightMineShootTime);
 		Helpers.decrementTime(ref character.kaiserHoverCooldown);
-		if (!isKaiserSigmaTouchingGround() && (character.charState is KaiserSigmaIdleState || character.charState is KaiserSigmaBeamState))
-		{
+		if (!isKaiserSigmaTouchingGround() && (
+			character.charState is KaiserSigmaIdleState ||
+			character.charState is KaiserSigmaBeamState
+		)) {
 			character.changeState(new KaiserSigmaHoverState(), forceChange: true);
 		}
 		if (Global.level.gameMode.isOver && Global.level.gameMode.playerWon(base.player) && !character.kaiserWinTauntOnce && character.charState is KaiserSigmaIdleState)
@@ -87,7 +89,7 @@ public class KaiserSigmaBaseState : CharState
 	{
 		bool weaponL = base.player.input.isPressed("weaponleft", base.player);
 		bool weaponR = base.player.input.isPressed("weaponright", base.player);
-		if (base.player.input.isPressed("special1", base.player) && character.isKaiserSigmaGrounded())
+		if (base.player.input.isPressed("special1", base.player))
 		{
 			if (character.kaiserMissileShootTime == 0f)
 			{

@@ -5,26 +5,26 @@ public class ZBuster4Proj : Projectile
 	private float partTime;
 
 	public ZBuster4Proj(Weapon weapon, Point pos, int xDir, int type, Player player, ushort netProjId, bool rpc = false)
-		: base(weapon, pos, xDir, 350f, 6f, player, "zbuster4", 26, 0f, netProjId, player.ownedByLocalPlayer)
+		: base(weapon, pos, xDir, 350f, 4f, player, "zbuster4", 26, 0f, netProjId, player.ownedByLocalPlayer)
 	{
 		fadeSprite = "buster4_fade";
 		reflectable = true;
 		maxTime = 0.5f;
-		if (type == 0)
+		if (type == 0 || type == 2)
 		{
-			projId = 122;
+			type = 0;
+			projId = (int)ProjIds.ZBuster4;
 		}
 		else
 		{
-			projId = 125;
+			projId = (int)ProjIds.ZBuster4b;
 			damager.damage = 3f;
 			damager.flinch = 13;
+
+			if (player?.character != null && player.character.isNightshadeZero()) {
+				damager.flinch = 26;
+			}
 		}
-		Character character = player.character;
-		if (character.isBlackZero2())
-				{
-					damager.damage = 4f;
-				}
 		ZBuster2Proj.hyorogaCode(this, player);
 		if (rpc)
 		{

@@ -2553,7 +2553,7 @@ public partial class Character : Actor, IDamagable
 		) {
 			if (isBlackZero()) {
 				if (charMusicSource == null) {
-					addCharMusicSource("blackzero", getCenterPos(), moveWithActor: true);
+					addCharMusicSource("theme_of_zero", getCenterPos(), moveWithActor: true);
 				}
 			}
 			else if (isAwakenedZeroBS.getValue()) {
@@ -4969,6 +4969,9 @@ public partial class Character : Actor, IDamagable
 		if (player.isX && isHyperX) {
 			factor = 2f;
 		}
+		if (player.hasKnuckle()) {
+			factor = 1.5f;
+		}
 		if (isBlackZero2()) {
 			factor = 1.5f;
 		}
@@ -6248,7 +6251,7 @@ public partial class Character : Actor, IDamagable
 				{
 					Global.level.gameMode.setHUDErrorMessage(player, "Transformation requires 1 scrap");
 				}
-				else if ((isWhiteAxl() || isStealthMode()) && !Global.level.isHyperDM())
+				else if (isStealthMode() && !Global.level.isHyperDM())
 				{
 					Global.level.gameMode.setHUDErrorMessage(player, "Cannot transform as Hyper Axl");
 				}
@@ -10431,27 +10434,40 @@ public partial class Character : Actor, IDamagable
 				framesSinceLastAttack++;
 			}
 		}
-		if (player.chargeButtonHeld() && (player.scrap > 0 || player.isZBusterZero() || player.weapon is AssassinBullet) && flag == null && rideChaser == null && rideArmor == null)
+		if (player.chargeButtonHeld() && (player.scrap > 0 || !player.isSaberZero() || player.weapon is AssassinBullet) && flag == null && rideChaser == null && rideArmor == null)
 		{
 			if (stockedXSaber <= 0 && !isInvulnerableAttack())
 			{
 				increaseCharge();
 			}
-		}
-		else
-		{
-			int chargeLevel = getChargeLevel();
-			if (isCharging())
-			{
-				if (player.weapon is AssassinBullet)
-				{
+		} else {
+			// ToDo: Add a bool to CharState to check this.
+			if (isCharging() &&
+				charState is not DropKickState &&
+				charState is not Ryuenjin &&
+				charState is not Rekkoha &&
+				charState is not Rakuhouha &&
+				charState is not Hyouretsuzan &&
+				charState is not HyorogaState &&
+				charState is not Raijingeki &&
+				charState is not TBreakerState &&
+				charState is not SuiretsusanState &&
+				charState is not KKnuckleParryMeleeState &&
+				charState is not ZSaberProjSwingState &&
+				charState is not Hurt
+			) {
+				int chargeLevel = getChargeLevel();
+				if (player.weapon is AssassinBullet) {
 					shootAssassinShot();
-				}
-				else {
+				} else {
 					zeroShoot(chargeLevel);
 				}
+				stopCharge();
+			} else if (isCharging() && stockedXSaber <= 0 && !isInvulnerableAttack()) {
+				increaseCharge();
+			} else {
+				stopCharge();
 			}
-			stopCharge();
 		}
 		chargeLogic();
 		Helpers.decrementTime(ref zeroLemonCooldown);
@@ -10992,7 +11008,7 @@ public partial class Character : Actor, IDamagable
 
 	private void zeroShoot(int chargeLevel)
 	{
-		if (!player.isZBusterZero() && player.scrap <= 0)
+		if (player.isSaberZero() && player.scrap <= 0)
 		{
 			return;
 		}
@@ -11010,20 +11026,26 @@ public partial class Character : Actor, IDamagable
 				return;
 			}
 		}
+		if (shootAnimTime == 0f && (
+			charState is ZeroGroundAttackState ||
+			charState is ZeroGroundPunches ||
+			charState is ZeroSpinKickState ||
+			charState is MegaPunchState ||
+			charState is KKnuckleParryStartState
+		)) {
+			changeToIdleOrFall();
+		}
 		string zeroShootSprite = getSprite(charState.shootSprite);
 		if (!Global.sprites.ContainsKey(zeroShootSprite))
 		{
 			zeroShootSprite = ((!grounded) ? "zero_fall_shoot" : "zero_shoot");
 		}
 		bool hasShootSprite = !string.IsNullOrEmpty(charState.shootSprite);
-		if (shootAnimTime == 0f)
-		{
-			if (hasShootSprite)
-			{
+		if (shootAnimTime == 0f) {
+			if (hasShootSprite) {
 				changeSprite(zeroShootSprite, resetFrame: false);
 			}
-			else if (!(charState is Crouch))
-			{
+			else if (!(charState is Crouch)) {
 				return;
 			}
 		}
@@ -11081,8 +11103,14 @@ public partial class Character : Actor, IDamagable
 				}, 0.3f));
 			}
 		} else {
-			int type = (player.isZBusterZero() ? 1 : 0);
-			if (isAwakenedZero() && player.isZBusterZero() && chargeLevel == 0) {
+			int type = 0;
+			if (player.isZBusterZero()) {
+				type = 1;
+			} else if (player.hasKnuckle()) {
+				type = 2;
+			}
+		
+			if (player.isRaidBoss && player.isZBusterZero() && chargeLevel == 0) {
 				playSound("buster2", forcePlay: false, sendRpc: true);
 				zeroLemonCooldown = 0.15f;
 				var lemon = new ZBuster2Proj(
@@ -11108,38 +11136,58 @@ public partial class Character : Actor, IDamagable
 					break;
 				}
 				case 1:
-					if (type == 0)
-					{
+					if (type == 0) {
 						player.scrap--;
+					}
+					zeroLemonCooldown = 0.375f;
+					if (type == 2) {
+						playSound("zbusterweak", forcePlay: false, sendRpc: true);
+						new ZBuster1KProj(
+							player.zeroBusterWeapon, shootPos, xDir,
+							player, player.getNextActorNetId(), rpc: true
+						);
+						break;
 					}
 					playSound("zbuster2", forcePlay: false, sendRpc: true);
-					zeroLemonCooldown = 0.375f;
-					new ZBuster2Proj(player.zeroBusterWeapon, shootPos, xDir, type, player, player.getNextActorNetId(), rpc: true);
+					new ZBuster2Proj(
+						player.zeroBusterWeapon, shootPos, xDir,
+						type, player, player.getNextActorNetId(), rpc: true
+					);
 					break;
 				case 2:
-					if (type == 0)
-					{
+					if (type == 0) {
 						player.scrap--;
 					}
 					zeroLemonCooldown = 0.375f;
-					if (!player.isZBusterZero())
-					{
+					if (type == 2) {
+						playSound("zbuster2", forcePlay: false, sendRpc: true);
+						new ZBuster2Proj(
+							player.zeroBusterWeapon,
+							shootPos, xDir, type, player,
+							player.getNextActorNetId(), rpc: true
+						);
+					} else if (type == 0) { 
 						playSound("zbuster3", forcePlay: false, sendRpc: true);
-						new ZBuster3Proj(player.zeroBusterWeapon, shootPos, xDir, type, player, player.getNextActorNetId(), rpc: true);
-					}
-					else
-					{
+						new ZBuster3Proj(
+							player.zeroBusterWeapon,
+							shootPos, xDir, type, player,
+							player.getNextActorNetId(), rpc: true
+						);
+					} else {
 						playSound("zbuster3", forcePlay: false, sendRpc: true);
-						new ZBuster4Proj(player.zeroBusterWeapon, shootPos, xDir, type, player, player.getNextActorNetId(), rpc: true);
+						new ZBuster4Proj(
+							player.zeroBusterWeapon,
+							shootPos, xDir, type, player,
+							player.getNextActorNetId(), rpc: true
+						);
 					}
 					break;
 				case 3:
 				case 4:
-					if (type == 0)
-					{
+					if (type == 0) {
 						player.scrap--;
 					}
-					if (chargeLevel == 3 && player.isZBusterZero())
+					if (chargeLevel == 3 && type == 1)
 					{
 						changeState(new ZeroDoubleBuster(isSecond: false, isPinkCharge: true), forceChange: true);
 						break;
@@ -11149,8 +11197,17 @@ public partial class Character : Actor, IDamagable
 						changeState(new ZeroDoubleBuster(isSecond: false, isPinkCharge: false), forceChange: true);
 						break;
 					}
-					playSound("zbuster4", forcePlay: false, sendRpc: true);
 					zeroLemonCooldown = 0.375f;
+					if (chargeLevel == 3 && type == 2) {
+						playSound("zbuster3", forcePlay: false, sendRpc: true);
+						new ZBuster3Proj(
+							player.zeroBusterWeapon,
+							shootPos, xDir, type, player,
+							player.getNextActorNetId(), rpc: true
+						);
+						break;
+					}
+					playSound("zbuster4", forcePlay: false, sendRpc: true);
 					new ZBuster4Proj(player.zeroBusterWeapon, shootPos, xDir, type, player, player.getNextActorNetId(), rpc: true);
 					break;
 				}

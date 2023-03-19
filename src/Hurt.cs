@@ -18,24 +18,24 @@ public class Hurt : CharState
 		: base("hurt")
 	{
 		this.miniFlinchTime = miniFlinchTime;
-		if (miniFlinchTime == 0f && flinchFrames >= 4)
-		{
+		if (miniFlinchTime != 0f) {
+			flinchTime = miniFlinchTime;
+			baseFlinchFrames = (int)(miniFlinchTime * 60);
+		} else {
+			if (flinchFrames < 6) {
+				flinchFrames = 6;
+			}
 			hurtDir = dir;
 			hurtSpeed = dir * 100;
 			flinchTime = (float)flinchFrames * (1f / 60f);
 			baseFlinchFrames = flinchFrames;
-		}
-		else
-		{
-			flinchTime = miniFlinchTime;
-			baseFlinchFrames = (int)(miniFlinchTime * 60);
 		}
 		this.spiked = spiked;
 	}
 
 	public bool isMiniFlinch()
 	{
-		return miniFlinchTime > 0f;
+		return miniFlinchTime > 0f || baseFlinchFrames <= 6;
 	}
 
 	public override bool canEnter(Character character)
@@ -68,8 +68,7 @@ public class Hurt : CharState
 				character.pos.y += 2;
 			}
 		}
-		if (miniFlinchTime == 0f && !spiked)
-		{
+		if (!isMiniFlinch() && !spiked) {
 			character.vel.y = -100f;
 		}
 		if (base.player.isX && base.player.hasBodyArmor(1))
@@ -84,7 +83,7 @@ public class Hurt : CharState
 		// Release Blue Sharpnel on LastStand flinch.
 		if (player.isVile && (player.character.isLastStand || player.isRaidBoss) && character.ownedByLocalPlayer) {
 			byte hitTime = 0;
-			if (!isMiniFlinch() || baseFlinchFrames > 4) {
+			if (!isMiniFlinch()) {
 				hitTime = (byte)System.Math.Floor(baseFlinchFrames / 2.0);
 			}
 			if (hitTime > 0) {
@@ -107,46 +106,23 @@ public class Hurt : CharState
 			hurtSpeed = Helpers.toZero(hurtSpeed, 400f * Global.spf, hurtDir);
 			character.move(new Point(hurtSpeed, 0f));
 		}
-		if (miniFlinchTime > 0f)
+		if (isMiniFlinch())
 		{
 			character.frameSpeed = 0f;
-			if (Global.frameCount % 2 == 0)
-			{
-				if (base.player.charNum == 0)
-				{
-					character.frameIndex = 3;
-				}
-				if (base.player.charNum == 1)
-				{
-					character.frameIndex = 3;
-				}
-				if (base.player.charNum == 2)
-				{
-					character.frameIndex = 0;
-				}
-				if (base.player.charNum == 3)
-				{
-					character.frameIndex = 3;
-				}
+			if (player.isX) {
+				character.frameIndex = 0;
 			}
-			else
-			{
-				if (base.player.charNum == 0)
-				{
-					character.frameIndex = 2;
-				}
-				if (base.player.charNum == 1)
-				{
-					character.frameIndex = 2;
-				}
-				if (base.player.charNum == 2)
-				{
-					character.frameIndex = 1;
-				}
-				if (base.player.charNum == 3)
-				{
-					character.frameIndex = 2;
-				}
+			if (player.isZero) {
+				character.frameIndex = 1;
+			}
+			if (player.isAxl) {
+				character.frameIndex = 0;
+			}
+			if (player.isVile) {
+				character.frameIndex = 3;
+			}
+			if (player.isSigma) {
+				character.frameIndex = 0;
 			}
 		}
 		if (base.player.character.canCharge() && base.player.input.isHeld("shoot", base.player))

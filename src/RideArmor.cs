@@ -867,24 +867,39 @@ public class RideArmor : Actor, IDamagable
 		{
 			if (raNum == 0)
 			{
-				proj = new GenericMeleeProj(new MechPunchWeapon(player), centerPoint, ProjIds.MechPunch, player);
+				proj = new GenericMeleeProj(
+					new MechPunchWeapon(player), centerPoint,
+					ProjIds.MechPunch, player, owningActor: this
+				);
 			}
 			else if (raNum == 1)
 			{
-				proj = new GenericMeleeProj(new MechKangarooPunchWeapon(player), centerPoint, ProjIds.MechKangarooPunch, player);
+				proj = new GenericMeleeProj(
+					new MechKangarooPunchWeapon(player), centerPoint,
+					ProjIds.MechKangarooPunch, player, owningActor: this
+				);
 			}
 			else if (raNum == 4)
 			{
-				proj = new GenericMeleeProj(new MechGoliathPunchWeapon(player), centerPoint, ProjIds.MechGoliathPunch, player);
+				proj = new GenericMeleeProj(
+					new MechGoliathPunchWeapon(player), centerPoint,
+					ProjIds.MechGoliathPunch, player, owningActor: this
+				);
 			}
 			else if (raNum == 5)
 			{
-				proj = new GenericMeleeProj(new MechDevilBearPunchWeapon(player), centerPoint, ProjIds.MechDevilBearPunch, player);
+				proj = new GenericMeleeProj(
+					new MechDevilBearPunchWeapon(player), centerPoint,
+					ProjIds.MechDevilBearPunch, player, owningActor: this
+				);
 			}
 		}
 		else if (sprite.name.Contains("charge"))
 		{
-			proj = new GenericMeleeProj(new MechChainChargeWeapon(player), centerPoint, ProjIds.MechChain, player);
+			proj = new GenericMeleeProj(
+				new MechChainChargeWeapon(player), centerPoint,
+				ProjIds.MechChain, player, owningActor: this
+			);
 		}
 		else if (hitbox.name == "stomp" && deltaPos.y > 150f * Global.spf && character != null && !character.isInvulnBS.getValue())
 		{
@@ -911,7 +926,11 @@ public class RideArmor : Actor, IDamagable
 			*/
 			if (raNum == 3)
 			{
-				proj = new GenericMeleeProj(new MechFrogStompWeapon(player), centerPoint, overrideProjId, player, overrideDamage);
+				proj = new GenericMeleeProj(
+					new MechFrogStompWeapon(player), centerPoint,
+					overrideProjId, player, overrideDamage,
+					owningActor: this
+				);
 			}
 			/*
 			if (raNum == 4)

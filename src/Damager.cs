@@ -66,7 +66,7 @@ public class Damager
 		{ (int)ProjIds.NeonTClawAir, 1f },
 		{ (int)ProjIds.NeonTClawDash, 1f },
 		{ (int)ProjIds.VoltCTriadThunder, 1f },
-		{ (int)ProjIds.Rekkoha, 1f },
+		//{ (int)ProjIds.Rekkoha, 1f },
 		{ (int)ProjIds.HexaInvolute, 1f },
 		//{ (int)ProjIds.ZSaber3, 1f },
 		// New HDM stuff.
@@ -939,11 +939,22 @@ public class Damager
 		if (!projId.HasValue) {
 			return false;
 		}
-		if (projId != 37 && projId != 213 && projId != 201 && projId != 202 && projId != 182 && projId != 84 && projId != 255 && projId != 150 && projId != 107 && projId != 108 && projId != 118 && projId != 51)
-		{
-			return projId == 195;
+		if (projId == 213 ||
+			projId == 201 ||
+			projId == 202 ||
+			projId == 182 ||
+			projId == 84 ||
+			projId == 255 ||
+			projId == 150 ||
+			projId == 107 ||
+			projId == 108 ||
+			projId == 118 ||
+			projId == 51 ||
+			projId == 195 
+		) {
+			return true;
 		}
-		return true;
+		return false;
 	}
 
 	public static bool isDot(int? projId)
@@ -1036,17 +1047,32 @@ public class Damager
 			damager is not Projectile ||
 			projId == (int)ProjIds.Burn ||
 			projId == (int)NewProjIds.SelfDmg ||
-			projId == (int)NewProjIds.VileSharpnel
+			projId == (int)NewProjIds.VileSharpnel ||
+			//projId == (int)ProjIds.NapalmSplashHit ||
+			projId == (int)ProjIds.Napalm2Flame ||
+			projId == (int)ProjIds.MaroonedTomahawk ||
+			projId == (int)ProjIds.AcidBurstPoison
 		)) {
 			return false;
 		}
-		if (damager is Projectile && checkDelta(actor, damager.deltaPos)) {
-			return true;
+		if (damager is Projectile &&
+			damager is not GenericMeleeProj &&
+			projId != (int)ProjIds.SigmaSlash &&
+			damager.deltaPos.x != 0
+		) {
+			if (checkDelta(actor, damager.deltaPos)) {
+				return true;
+			} else {
+				return false;
+			}
 		}
 		// Calculate based on other values if speed is 0.
 		Point? damagePos = null;
 
-		if (projOwner.character != null && (
+		if (damager is GenericMeleeProj gmp && gmp.owningActor != null) {
+			damagePos = gmp.owningActor.pos;
+		}
+		else if (projOwner.character != null && (
 			projId == (int)ProjIds.PlasmaGun ||
 			projId == (int)ProjIds.PlasmaGun2 ||
 			projId == (int)ProjIds.PlasmaGun2Hyper ||
@@ -1057,12 +1083,12 @@ public class Damager
 			projId == (int)ProjIds.TriadThunderBall ||
 			projId == (int)ProjIds.TriadThunderQuake ||
 			projId == (int)ProjIds.Rekkoha ||
-			projId == (int)NewProjIds.VileSharpnel
+			projId == (int)NewProjIds.VileSharpnel ||
+			projId == (int)ProjIds.ShotgunIceCharged ||
+			projId == (int)ProjIds.BubbleSplashCharged ||
+			projId == (int)ProjIds.SigmaSlash
 		)) {
 			damagePos = projOwner.character.pos;
-		}
-		else if (damager is GenericMeleeProj gmp && gmp.owningActor != null) {
-			damagePos = gmp.owningActor.pos;
 		}
 		else if (damager is Projectile prj && prj.hitboxActor != null && !prj.hitboxActor.destroyed) {
 			damagePos = prj.hitboxActor.pos;
@@ -1271,6 +1297,8 @@ public class Damager
 		} else if (projId == (int)ProjIds.Raijingeki) {
 			return (3, 0.1f);
 		} else if (projId == (int)ProjIds.Raijingeki2) {
+			return (2, 0.1f);
+		} else if (projId == (int)ProjIds.Rekkoha) {
 			return (2, 0.1f);
 		}
 		return (1, 10);

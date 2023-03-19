@@ -235,7 +235,10 @@ public class StingChameleon : Maverick
 	{
 		if (sprite.name.Contains("tongue"))
 		{
-			return new GenericMeleeProj(tongueWeapon, centerPoint, ProjIds.StingCTongue, player);
+			return new GenericMeleeProj(
+				tongueWeapon, centerPoint, ProjIds.StingCTongue,
+				player, owningActor: this
+			);
 		}
 		return null;
 	}

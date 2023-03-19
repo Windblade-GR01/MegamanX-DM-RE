@@ -30,7 +30,7 @@ public class AwakenedSaberProj : Projectile {
 	}
 }
 
-public class ZeroGroundAttackState : CharState {
+public abstract class ZeroGroundAttackState : CharState {
 	private bool fired;
 
 	private string sound;
@@ -173,7 +173,7 @@ public class ZeroSlashDash: ZeroGroundAttackState {
 	}
 }
 
-public class ZeroGroundPunches : CharState {
+public abstract class ZeroGroundPunches : CharState {
 	private bool fired;
 
 	private string sound;

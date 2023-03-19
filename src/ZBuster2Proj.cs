@@ -5,25 +5,32 @@ namespace MMXOnline;
 public class ZBuster2Proj : Projectile
 {
 	public ZBuster2Proj(Weapon weapon, Point pos, int xDir, int type, Player player, ushort netProjId, bool rpc = false)
-		: base(weapon, pos, xDir, 350f, 2f, player, "zbuster2", 26, 0f, netProjId, player.ownedByLocalPlayer)
+		: base(weapon, pos, xDir, 350f, 2f, player, "zbuster2", 0, 0f, netProjId, player.ownedByLocalPlayer)
 	{
 		fadeSprite = "buster2_fade";
 		reflectable = true;
 		maxTime = 0.5f;
 		if (type == 0)
 		{
-			projId = 120;
+			projId = (int)ProjIds.ZBuster2;
+			changeSprite("buster2", resetFrame: true);
+			damager.damage = 2;
+			damager.flinch = 13;
 		}
-		else
-		{
-			projId = 123;
-			damager.flinch = 0;
+		else if (type == 2) {
+			maxTime = 0.25f;
+			projId = (int)NewProjIds.ZBuster2k;
+			changeSprite("buster2", resetFrame: true);
+			damager.damage = 2;
+			damager.flinch = 13;
+			fadeOnAutoDestroy = true;
+		} else {
+			projId = (int)ProjIds.ZBuster2b;
 		}
 		Character character = player.character;
-		if (character.isBlackZero2())
-				{
-					damager.flinch = 13;
-				}
+		if (character != null && character.isBlackZero2()) {
+			damager.flinch = 13;
+		}
 		hyorogaCode(this, player);
 		if (rpc)
 		{
@@ -41,6 +48,22 @@ public class ZBuster2Proj : Projectile
 			proj.incPos(new Point(0f, 10f));
 			proj.vel.y = Math.Abs(proj.vel.x);
 			proj.vel.x = 0f;
+		}
+	}
+}
+
+public class ZBuster1KProj : Projectile {
+	public ZBuster1KProj(Weapon weapon, Point pos, int xDir, Player player, ushort netProjId, bool rpc = false)
+		: base(weapon, pos, xDir, 350f, 1f, player, "zbuster2_alt", 6, 0f, netProjId, player.ownedByLocalPlayer)
+	{
+		fadeSprite = "zbuster2_alt_fade";
+		reflectable = true;
+		maxTime = 0.25f;
+		projId = (int)NewProjIds.ZBuster1k;
+		fadeOnAutoDestroy = true;
+		Character character = player.character;
+		if (rpc) {
+			rpcCreate(pos, player, netProjId, xDir);
 		}
 	}
 }

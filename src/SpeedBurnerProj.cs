@@ -12,10 +12,10 @@ public class SpeedBurnerProj : Projectile
 	private int groundSpawns;
 
 	public SpeedBurnerProj(Weapon weapon, Point pos, int xDir, Player player, ushort netProjId, bool rpc = false)
-		: base(weapon, pos, xDir, 275f, 2f, player, "speedburner_start", 0, 0f, netProjId, player.ownedByLocalPlayer)
+		: base(weapon, pos, xDir, 275f, 2f, player, "speedburner_start", 0, 0.5f, netProjId, player.ownedByLocalPlayer)
 	{
 		maxTime = 0.6f;
-		projId = 43;
+		projId = (int)ProjIds.SpeedBurner;
 		if (rpc)
 		{
 			rpcCreate(pos, player, netProjId, xDir);
@@ -42,11 +42,11 @@ public class SpeedBurnerProj : Projectile
 		CollideData hit = Global.level.raycast(pos, pos.addxy(0f, 20f), new List<Type> { typeof(Wall) });
 		if (hit?.gameObject is Wall && groundSpawnTime == 0f)
 		{
-			Point spawnPos = pos.addxy(-(groundSpawns * 15) * xDir, 0f);
+			Point spawnPos = pos.addxy(-15 * xDir, 0f);
 			spawnPos.y = hit.hitData.hitPoint.Value.y;
 			new SpeedBurnerProjGround(weapon, spawnPos, xDir, damager.owner, damager.owner.getNextActorNetId(), rpc: true);
 			groundSpawns++;
-			groundSpawnTime = 0.075f;
+			groundSpawnTime = 0.05f;
 		}
 		if (airSpawnTime == 0f)
 		{
