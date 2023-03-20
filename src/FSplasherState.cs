@@ -59,7 +59,7 @@ public class FSplasherState : CharState
 			character.changeState(new Fall(), forceChange: true);
 			return;
 		}
-		float modifier = 1f;
+		float modifier = 1.3f;
 		dashTime += Global.spf;
 		if ((double)dashTime > 0.6)
 		{

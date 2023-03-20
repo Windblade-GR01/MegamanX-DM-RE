@@ -799,7 +799,7 @@ public partial class Character : Actor, IDamagable
 	public int hyperZeroCost {
 		get {
 			if (player.isZBusterZero()) {
-				return 5;
+				return 6;
 			}
 			if (player.zeroHyperMode == 1) {
 				return 6;
@@ -1621,6 +1621,14 @@ public partial class Character : Actor, IDamagable
 			if (dashedInAir == 1 && player.isX)
 			{
 				return player.hasChip(0);
+			}
+		    if (dashedInAir == 1 && player.isZero)
+			{
+				return isBlackZero2();
+			}
+		    if (dashedInAir == 2 && player.isZero)
+			{
+				return isBlackZero2();
 			}
 			return false;
 		}
@@ -8174,7 +8182,7 @@ public partial class Character : Actor, IDamagable
 		}
 		else if (sprite.name == "sigma2_attack2")
 		{
-			proj = new GenericMeleeProj(player.sigmaClawWeapon, centerPoint, ProjIds.Sigma2Claw2, player, 2f, 13, 0.5f);
+			proj = new GenericMeleeProj(player.sigmaClawWeapon, centerPoint, ProjIds.Sigma2Claw2, player, 2f, 12, 0.5f);
 		}
 		else if (sprite.name == "sigma2_attack_air")
 		{
@@ -10346,7 +10354,7 @@ public partial class Character : Actor, IDamagable
 		}
 		else if (sprite.name.Contains("unpo_air_punch"))
 		{
-			proj = new GenericMeleeProj(new XUPPunch(player), centerPoint, ProjIds.UPPunch, player, 3f, 13);
+			proj = new GenericMeleeProj(new XUPPunch(player), centerPoint, ProjIds.UPPunch, player, 3f, 12);
 		}
 		else if (sprite.name.Contains("unpo_parry_start"))
 		{
@@ -10936,7 +10944,7 @@ public partial class Character : Actor, IDamagable
 		}
 		else if (sprite.name == "zero_attack_dash2")
 		{
-			proj = new GenericMeleeProj(player.zSaberWeapon, centerPoint, ProjIds.Shippuuga, player, 2f, 13, 0.25f);
+			proj = new GenericMeleeProj(player.zSaberWeapon, centerPoint, ProjIds.Shippuuga, player, 2f, 12, 0.25f);
 		}
 		else if (sprite.name == "zero_attack_air")
 		{
@@ -10989,11 +10997,11 @@ public partial class Character : Actor, IDamagable
 		else if (sprite.name.Contains("rakukojin"))
 		{
 			float damage = 2 + Helpers.clamp(MathF.Floor(deltaPos.y), 0, 11);
-			proj = new GenericMeleeProj(new RakukojinWeapon(player), centerPoint, ProjIds.Rakukojin, player, damage, 13, 1.25f);
+			proj = new GenericMeleeProj(new RakukojinWeapon(player), centerPoint, ProjIds.Rakukojin, player, damage, 12, 1.25f);
 		}
 		else if (sprite.name.Contains("quakeblazer"))
 		{
-			proj = new GenericMeleeProj(new QuakeBlazerWeapon(player), centerPoint, ProjIds.QuakeBlazer, player, 2f, 0, 0.6f);
+			proj = new GenericMeleeProj(new QuakeBlazerWeapon(player), centerPoint, ProjIds.QuakeBlazer, player, 1f, 0, 0.6f);
 		}
 		else if (sprite.name.Contains("zero_projswing"))
 		{
