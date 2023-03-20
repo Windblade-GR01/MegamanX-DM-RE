@@ -71,6 +71,7 @@ public class Damager
 		//{ (int)ProjIds.ZSaber3, 1f },
 		// New HDM stuff.
 		{ (int)ProjIds.BusterUnpo, 0.5f },
+		{ (int)ProjIds.Sigma3KaiserMissile, 1f },
 		{ (int)ProjIds.Rising, 1.25f },
 		{ (int)ProjIds.Rakukojin, 1.75f },
 		{ (int)ProjIds.Hyouretsuzan2, 1.75f },
