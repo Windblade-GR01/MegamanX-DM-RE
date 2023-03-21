@@ -934,9 +934,9 @@ public partial class Character : Actor, IDamagable
 		{
 			if (!barrierFlinch)
 			{
-				return 0.75f;
+				return 1f;
 			}
-			return 1.5f;
+			return 2f;
 		}
 	}
 
