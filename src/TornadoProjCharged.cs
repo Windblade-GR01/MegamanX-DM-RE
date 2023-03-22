@@ -23,8 +23,10 @@ public class TornadoProjCharged : Projectile
 
 	public float maxLengthTime;
 
+	private Player player;
+
 	public TornadoProjCharged(Weapon weapon, Point pos, int xDir, Player player, ushort netProjId)
-		: base(weapon, pos, xDir, 0f, 3f, player, "tornado_charge", 26, 0.6f, netProjId, player.ownedByLocalPlayer)
+		: base(weapon, pos, xDir, 0f, 1f, player, "tornado_charge", 0, 0.5f, netProjId, player.ownedByLocalPlayer)
 	{
 		projId = 19;
 		sprite.visible = false;
@@ -37,6 +39,7 @@ public class TornadoProjCharged : Projectile
 		}
 		destroyOnHit = false;
 		shouldShieldBlock = false;
+		this.player = player;
 	}
 
 	public override void render(float x, float y)
@@ -87,7 +90,26 @@ public class TornadoProjCharged : Projectile
 		}
 	}
 
-	public override void onHitDamagable(IDamagable damagable)
+		public override void onHitDamagable(IDamagable damagable)
 	{
+		base.onHitDamagable(damagable);
+		if (damagable is Character chr)
+		{
+			float modifier = 0.8f;
+			if (chr.isUnderwater())
+			{
+				modifier = 1.6f;
+			}
+			if (!chr.isImmuneToKnockback())
+			{
+				float xMoveVel = MathF.Sign(pos.x - chr.pos.x);
+				chr.move(new Point(xMoveVel * 100f * modifier, 0));
+				if (MathF.Abs(pos.x - chr.pos.x) <= 35f) {
+					chr.move(new Point(xMoveVel * 50f * modifier, -150f));
+					chr.vel.y = 0;
+				}
+			}
+		}
 	}
 }
+

@@ -13,7 +13,7 @@ public class KaiserSigmaMissileProj : Projectile
 	public float health = 2f;
 
 	public KaiserSigmaMissileProj(Weapon weapon, Point pos, Player player, ushort netProjId, bool rpc = false)
-		: base(weapon, pos, 1, 0f, 2f, player, "sigma3_kaiser_missile", 26, 0f, netProjId, player.ownedByLocalPlayer)
+		: base(weapon, pos, 1, 0f, 2f, player, "sigma3_kaiser_missile", 13, 0f, netProjId, player.ownedByLocalPlayer)
 	{
 		projId = 388;
 		maxTime = 2f;
@@ -22,7 +22,7 @@ public class KaiserSigmaMissileProj : Projectile
 		netcodeOverride = NetcodeModel.FavorDefender;
 		fadeSprite = "explosion";
 		fadeSound = "explosion";
-		base.angle = 270f;
+		base.angle = 90f;
 		if (rpc)
 		{
 			rpcCreate(pos, player, netProjId, xDir);

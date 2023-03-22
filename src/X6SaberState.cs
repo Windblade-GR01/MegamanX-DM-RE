@@ -15,9 +15,9 @@ public class X6SaberState : CharState
 	private static string getStartSprite(bool grounded, bool hasUltimate) {
 		if (!hasUltimate)
 			if (grounded)
-				return "beam_saber2";
+				return "beam_saber";
 			else
-				return "beam_saber_air2";
+				return "beam_saber_air";
 		else
 			if (grounded)
 				return "beam_saber";

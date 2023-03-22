@@ -12,7 +12,11 @@ public class ZSaberProj : Projectile
 		{
 			damager.damage = 4f;
 			genericShader = player.zeroPaletteShader;
+			damager.flinch = 13;
 		}
+		if (player?.character != null && player.character.isNightshadeZero()) {
+				damager.flinch = 26;
+			}
 		if (rpc)
 		{
 			rpcCreate(pos, player, netProjId, xDir);

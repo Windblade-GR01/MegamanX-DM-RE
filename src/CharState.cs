@@ -454,6 +454,10 @@ public class CharState
 				character.changeState(dashState);
 				return;
 			}
+			if (character.isBlackZero2()){
+			character.changeState(dashState);
+			return;
+			}
 		}
 		if (player.input.isPressed("jump", player) && character.canJump())
 		{
