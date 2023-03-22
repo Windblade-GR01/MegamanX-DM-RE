@@ -23,4 +23,10 @@ public class PeriodicHostSyncModel
 
 	[ProtoMember(6)]
 	public byte safeZoneSpawnIndex;
+
+	[ProtoMember(7)]
+	public int team3Points;
+	
+	[ProtoMember(8)]
+	public int team4Points;
 }

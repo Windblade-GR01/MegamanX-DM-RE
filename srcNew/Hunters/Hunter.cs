@@ -526,12 +526,19 @@ public class Hunter : Actor, IDamagable {
 	public void creditHunterKill(Player killer, Player assister, int? weaponIndex) {
 		if (killer != null && killer != player) {
 			killer.addKill();
-			if ((Global.level.gameMode is TeamDeathMatch || Global.level.isRaidBossMode()) && Global.isHost) {
-				if (player.alliance == 1) {
+			if (Global.isHost && (
+				Global.level.gameMode is TeamDeathMatch ||
+				Global.level.isRaidBossMode() ||
+				Global.level.isTripleTeamMode()
+			)) {
+				if (killer.alliance == 0) {
 					Global.level.gameMode.bluePoints++;
-				}
-				if (player.alliance == 0) {
+				} else if (killer.alliance == 1) {
 					Global.level.gameMode.redPoints++;
+				} else if (killer.alliance == 2) {
+					Global.level.gameMode.team3Points++;
+				} else if (killer.alliance == 3) {
+					Global.level.gameMode.team4Points++;
 				}
 				Global.level.gameMode.syncTeamScores();
 			}

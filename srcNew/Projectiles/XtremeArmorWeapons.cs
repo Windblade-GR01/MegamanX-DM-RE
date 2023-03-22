@@ -6,7 +6,7 @@ namespace MMXOnline;
 
 public class MegaCrush : Weapon {
 	public static float stunTime = 1f;
-	public static float stunTimeOverclock = 1.5f;
+	public static float overclockVirusTime = 1.5f;
 
 	public MegaCrush() {
 		shootSounds = new List<string> { "gigaCrush", "gigaCrush", "gigaCrush", "gigaCrush" };
@@ -104,7 +104,7 @@ public class MegaCrushProj : Projectile {
 	bool isOverclock;
 
 	public MegaCrushProj(bool isOverclock, Weapon weapon, Point pos, int xDir, Player player, ushort netProjId, bool rpc = false)
-		: base(weapon, pos, xDir, 0f, 1f, player, "empty", 26, 0.5f, netProjId, player.ownedByLocalPlayer) {
+		: base(weapon, pos, xDir, 0f, 1f, player, "empty", 13, 0.5f, netProjId, player.ownedByLocalPlayer) {
 		maxActiveTime = 0.4f;
 		destroyOnHit = false;
 		shouldShieldBlock = false;
@@ -115,6 +115,7 @@ public class MegaCrushProj : Projectile {
 		if (isOverclock) {
 			projId = (int)NewProjIds.MegaCrushOverclock;
 			damager.damage = 2;
+			damager.flinch = 26;
 		}
 		if (rpc) {
 			rpcCreate(pos, player, netProjId, xDir);
@@ -135,7 +136,7 @@ public class MegaCrushProj : Projectile {
 		}
 		radius += Global.spf * 400f;
 
-		if (time > 0.4f) {
+		if (time > maxActiveTime) {
 			destroySelf(disableRpc: true);
 		}
 	}

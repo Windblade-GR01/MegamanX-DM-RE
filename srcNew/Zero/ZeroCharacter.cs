@@ -24,7 +24,7 @@ public partial class Character : Actor, IDamagable {
 			else if (stockedXSaber >= 1 && xSaberCooldown == 0f) {
 				xSaberCooldown = 1f;
 				turnToInput(player.input, player);
-				stockSaber(stockOrUnstock: false);
+				stockSaber(addCharge: false);
 				changeState(new ZSaberProjSwingState(grounded, true), forceChange: true);
 				return;
 			}
@@ -176,7 +176,7 @@ public partial class Character : Actor, IDamagable {
 		if ((attackPressed || spcPressed) && charState.attackSprite != "" && !isAttacking()) {
 			if (stockedXSaber >= 1 && xSaberCooldown == 0f) {
 				xSaberCooldown = 1f;
-				stockSaber(stockOrUnstock: false);
+				stockSaber(addCharge: false);
 				changeState(new ZSaberProjSwingState(grounded, true), forceChange: true);
 				return;
 			}

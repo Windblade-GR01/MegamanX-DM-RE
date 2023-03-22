@@ -2196,6 +2196,7 @@ public partial class Character : Actor, IDamagable
 	{
 		if (grounded) {
 			lastGroundedPos = prevPos;
+			dashedInAir = 0;
 		}
 		if (!(charState is InRideChaser))
 		{
@@ -2268,19 +2269,18 @@ public partial class Character : Actor, IDamagable
 		if (Global.level.gameMode.isTeamMode && !Global.level.isRaidBossMode())
 		{
 			int alliance = player.alliance;
-			if (player.alliance != Global.level.mainPlayer.alliance && player.isDisguisedAxl)
-			{
+			if (player.alliance != Global.level.mainPlayer.alliance && player.isDisguisedAxl) {
 				alliance = Global.level.mainPlayer.alliance;
 			}
 			removeRenderEffect(RenderEffectType.BlueShadow);
 			removeRenderEffect(RenderEffectType.RedShadow);
-			if (alliance == 0)
-			{
+			removeRenderEffect(RenderEffectType.GreenShadow);
+			if (alliance == 0) {
 				addRenderEffect(RenderEffectType.BlueShadow);
-			}
-			else
-			{
+			} else if (alliance == 1) {
 				addRenderEffect(RenderEffectType.RedShadow);
+			} else if (alliance == 2) {
+				addRenderEffect(RenderEffectType.GreenShadow);
 			}
 		}
 		if (isInvisibleBS.getValue())
@@ -4834,15 +4834,19 @@ public partial class Character : Actor, IDamagable
 		if (killer != null && killer != player)
 		{
 			killer.addKill();
-			if ((Global.level.gameMode is TeamDeathMatch || Global.level.isRaidBossMode()) && Global.isHost)
-			{
-				if (player.alliance == 1)
-				{
+			if (Global.isHost && (
+				Global.level.gameMode is TeamDeathMatch ||
+				Global.level.isRaidBossMode() ||
+				Global.level.isTripleTeamMode()
+			)) {
+				if (killer.alliance == 0) {
 					Global.level.gameMode.bluePoints++;
-				}
-				if (player.alliance == 0)
-				{
+				} else if (killer.alliance == 1) {
 					Global.level.gameMode.redPoints++;
+				} else if (killer.alliance == 2) {
+					Global.level.gameMode.team3Points++;
+				} else if (killer.alliance == 3) {
+					Global.level.gameMode.team4Points++;
 				}
 				Global.level.gameMode.syncTeamScores();
 			}
@@ -9137,24 +9141,24 @@ public partial class Character : Actor, IDamagable
 		}
 	}
 
-	public void stockSaber(bool stockOrUnstock)
+	public void stockSaber(bool addCharge)
 	{
-		if (stockOrUnstock && stockedXSaber < 2) {
+		if (addCharge && stockedXSaber < 2) {
 			stockedXSaber++;
-		} else if (!stockOrUnstock && stockedXSaber > 0){
+		} else if (!addCharge && stockedXSaber > 0){
 			stockedXSaber--;
 		} else {
 			return;
 		}
 		if (ownedByLocalPlayer) {
-			RPC.playerToggle.sendRpc(player.id, stockOrUnstock ? RPCToggleType.StockSaber : RPCToggleType.UnstockSaber);
+			RPC.playerToggle.sendRpc(player.id, addCharge ? RPCToggleType.StockSaber : RPCToggleType.UnstockSaber);
 		}
 	}
 
 	public void stockSaberNonStack(bool addCharge) {
 		if (addCharge && stockedXSaber < 1) {
 			stockedXSaber++;
-		} else if (addCharge && stockedXSaber > 0) {
+		} else if (!addCharge && stockedXSaber > 0) {
 			stockedXSaber--;
 		} else {
 			return;
@@ -9267,17 +9271,14 @@ public partial class Character : Actor, IDamagable
 				}
 			}
 		}
-		if (player.hasChip(2) && !isInvisible() && totalChipHealAmount < 32)
-		{
+		if (player.hasChip(2) && !isInvisible() && player.health < 10) { // && totalChipHealAmount < 32
 			noDamageTime += Global.spf;
-			if ((player.health < player.maxHealth || player.hasSubtankCapacity()) && noDamageTime > 4f)
-			{
+			if ((player.health < player.maxHealth) && noDamageTime >= 4) {
 				rechargeHealthTime -= Global.spf;
-				if (rechargeHealthTime <= 0f)
-				{
+				if (rechargeHealthTime <= 0f) {
 					rechargeHealthTime = 1f;
-					addHealth(1f);
-					totalChipHealAmount++;
+					addHealth(1f, false);
+					//totalChipHealAmount++;
 				}
 			}
 		}
@@ -9416,7 +9417,7 @@ public partial class Character : Actor, IDamagable
 			player.input.isPressed("special1", player) &&
 			canShoot() && charState is not XSaberState && !isInvisible()
 		) {
-			stockSaber(stockOrUnstock: false);
+			stockSaber(addCharge: false);
 			changeState(new XSaberState(grounded), forceChange: true);
 			return;
 		}
@@ -10859,7 +10860,7 @@ public partial class Character : Actor, IDamagable
 	{
 		xSaberCooldown = 1f;
 		doubleBusterDone = false;
-		stockSaber(stockOrUnstock: false);
+		stockSaber(addCharge: false);
 		changeState(new ZSaberProjSwingState(grounded, shootProj: true), forceChange: true);
 	}
 

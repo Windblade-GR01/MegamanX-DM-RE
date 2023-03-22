@@ -238,6 +238,7 @@ public class LevelData
 			maxPlayers = 12;
 			supportedGameModesSet.Add("deathmatch");
 			supportedGameModesSet.Add("team deathmatch");
+			supportedGameModesSet.Add(GameMode.TripleTeamsStr);
 			supportedGameModesSet.Add(GameMode.RaidBossStr);
 		}
 		if (levelJson.supportsCTF == true)

@@ -1099,16 +1099,16 @@ public class Player
 			if (body == 1) {
 				maxWeight -= 2;
 			} else if (body == 2) {
-				maxWeight -= 4;
+				maxWeight -= 2;
 			}
 		}
 		if (core == 2) {
 			maxWeight += 2;
-			if (body == 2) {
+			if (body == 1) {
 				maxWeight -= 2;
 			}
-			if (body == 3) {
-				maxWeight -= 6;
+			if (body == 2) {
+				maxWeight -= 4;
 			}
 
 		}
@@ -1482,7 +1482,7 @@ public class Player
 			}
 			else if (isGrapplerVile()) {
 				if (isVileMK2) {
-					vileHP -= 8;
+					vileHP -= 6;
 				} else if (isVileMK5) {
 					vileHP -= 5;
 				} else {
@@ -1522,7 +1522,7 @@ public class Player
 				shieldHP += 2;
 			}
 			else if (loadout?.vileLoadout?.body == 1) {
-				shieldHP += 3;
+				shieldHP += 4;
 			}
 		}
 		return shieldHP;

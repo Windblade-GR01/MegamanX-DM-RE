@@ -20,6 +20,8 @@ public class RPCPeriodicHostSync : RPC
 			}
 			Global.level.gameMode.bluePoints = syncModel.bluePoints;
 			Global.level.gameMode.redPoints = syncModel.redPoints;
+			Global.level.gameMode.team3Points = syncModel.team3Points;
+			Global.level.gameMode.team4Points = syncModel.team4Points;
 			Global.level.syncCrackedWalls(syncModel.crackedWallBytes);
 			Global.level.gameMode.virusStarted = syncModel.virusStarted;
 			Global.level.gameMode.safeZoneSpawnIndex = syncModel.safeZoneSpawnIndex;
@@ -35,7 +37,9 @@ public class RPCPeriodicHostSync : RPC
 			redPoints = Global.level.gameMode.redPoints,
 			crackedWallBytes = Global.level.getCrackedWallBytes(),
 			virusStarted = Global.level.gameMode.virusStarted,
-			safeZoneSpawnIndex = Global.level.gameMode.safeZoneSpawnIndex
+			safeZoneSpawnIndex = Global.level.gameMode.safeZoneSpawnIndex,
+			team3Points = Global.level.gameMode.team3Points,
+			team4Points = Global.level.gameMode.team4Points
 		});
 		Global.serverClient?.rpc(this, bytes);
 	}

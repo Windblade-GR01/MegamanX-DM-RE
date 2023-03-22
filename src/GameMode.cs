@@ -26,6 +26,8 @@ public class GameMode
 	public const string Race = "race";
 
 	public const string RaidBossStr = "raid boss";
+	
+	public const string TripleTeamsStr = "triple teams";
 
 	public static List<string> allGameModes = new List<string> {
 		"deathmatch",
@@ -35,7 +37,8 @@ public class GameMode
 		"control point",
 		"elimination",
 		"team elimination",
-		GameMode.RaidBossStr
+		RaidBossStr,
+		TripleTeamsStr
 	};
 
 	public const int blueAlliance = 0;
@@ -65,6 +68,10 @@ public class GameMode
 	public int redPoints;
 
 	public int bluePoints;
+
+	public int team3Points;
+
+	public int team4Points;
 
 	public VoteKick currentVoteKick;
 
@@ -176,9 +183,9 @@ public class GameMode
 
 	public static bool isStringTeamMode(string selectedGameMode, bool isServer = false) {
 		// This exists to simulate the server not detecting the new modes.
-		if (/*!isServer &&*/ selectedGameMode == RaidBossStr) {
-			return true;
-		}
+		//if (isServer && selectedGameMode == RaidBossStr) {
+		//	return true;
+		//}
 		switch (selectedGameMode)
 		{
 		case "ctf":
@@ -186,6 +193,8 @@ public class GameMode
 		case "control point":
 		case "team elimination":
 		case "king of the hill":
+		case RaidBossStr:
+		case TripleTeamsStr:
 			return true;
 		default:
 			return false;
@@ -204,6 +213,7 @@ public class GameMode
 			"king of the hill" => "koth", 
 			"race" => "race", 
 			GameMode.RaidBossStr => "rboss",
+			GameMode.TripleTeamsStr => "3teams",
 			_ => "dm", 
 		};
 	}
@@ -2985,6 +2995,10 @@ public class GameMode
 		{
 			Helpers.drawTextStd(TCat.HUD, $"Mode: Raid Boss(to {playingTo.ToString()})", padding + 5, top, Alignment.Left, outline: true, fontSize);
 		}
+		else if (this is TripleTeams)
+		{
+			Helpers.drawTextStd(TCat.HUD, $"Mode: TripleTeams(to {playingTo.ToString()})", padding + 5, top, Alignment.Left, outline: true, fontSize);
+		}
 		else
 		{
 			Helpers.drawTextStd(TCat.HUD, $"Mode: {Global.level.server.gameMode}", padding + 5, top, Alignment.Left, outline: true, fontSize);
@@ -3640,6 +3654,26 @@ public class GameMode
 		}
 		Helpers.drawTextStd(TCat.HUDColored, livesText, 5f, 2f, Alignment.Left, outline: true, 32u, null, outlineColor);
 		drawTimeIfSet(12);
+	}
+
+	public void drawTripleTeamTopHUD() {
+		string team1text = "Team1: " + redPoints;
+		string team2text = "Team2: " + bluePoints;
+		string team3text = "Team3: " + team3Points;
+
+		Helpers.drawTextStd(
+			TCat.HUDColored, team1text, 5f, 2f, Alignment.Left,
+			outline: true, 32u, null, Helpers.DarkBlue
+		);
+		Helpers.drawTextStd(
+			TCat.HUDColored, team2text, 5f, 12f, Alignment.Left,
+			outline: true, 32u, null, Helpers.DarkRed
+		);
+		Helpers.drawTextStd(
+			TCat.HUDColored, team3text, 5f, 22f, Alignment.Left,
+			outline: true, 32u, null, Helpers.DarkGreen
+		);
+		drawTimeIfSet(32);
 	}
 
 	public void drawObjectiveNavpoint(string label, Point objPos)

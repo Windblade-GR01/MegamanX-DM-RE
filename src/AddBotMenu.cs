@@ -51,6 +51,10 @@ public class AddBotMenu : IMainMenu
 		}
 		if (selectArrowPosY == 1 && teamOptionEnabled())
 		{
+			int maxTeam = 2;
+			if (Global.level.isTripleTeamMode()) {
+				maxTeam = 3;
+			}
 			if (Global.input.isPressedMenu("menuleft"))
 			{
 				botTeamNum--;
@@ -62,9 +66,9 @@ public class AddBotMenu : IMainMenu
 			else if (Global.input.isPressedMenu("menuright"))
 			{
 				botTeamNum++;
-				if (botTeamNum > 1)
+				if (botTeamNum > maxTeam)
 				{
-					botTeamNum = 1;
+					botTeamNum = maxTeam;
 				}
 			}
 		}
@@ -138,13 +142,14 @@ public class AddBotMenu : IMainMenu
 		Helpers.drawTextStd(TCat.Title, "Add Bot", Global.halfScreenW, 15f, Alignment.Center, outline: true, 48u);
 		uint fontSize = 24u;
 		string botTeamStr = "(Auto)";
-		if (botTeamNum == 0)
-		{
+		if (botTeamNum == 0) {
 			botTeamStr = "Blue";
-		}
-		else if (botTeamNum == 1)
-		{
+		} else if (botTeamNum == 1) {
 			botTeamStr = "Red";
+		} else if (botTeamNum == 2) {
+			botTeamStr = "Team 3";
+		} else if (botTeamNum == 4) {
+			botTeamStr = "Team 3";
 		}
 		string botCharStr = "(Random)";
 		if (botCharNum == 0)

@@ -59,13 +59,13 @@ public class GadokenState : CharState {
 	}
 }
 
-
 public class GadokenProj : Projectile {
 	private float flameCreateTime = 0;
 	private bool isFire = false;
+	public static readonly float stunTime = 0.75f;
 
 	public GadokenProj(bool overclock, Weapon weapon, Point pos, int xDir, Player player, ushort netProjId, bool rpc = false)
-		: base(weapon, pos, xDir, 200f, 2, player, "proj_gadoken", 26, 0.5f, netProjId, player.ownedByLocalPlayer) {
+		: base(weapon, pos, xDir, 200f, 2, player, "proj_gadoken", 0, 0.5f, netProjId, player.ownedByLocalPlayer) {
 		fadeSprite = "proj_gadoken_fade";
 		reflectable = true;
 		destroyOnHit = false;

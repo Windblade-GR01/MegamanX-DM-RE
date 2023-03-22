@@ -1082,12 +1082,18 @@ public class RideArmor : Actor, IDamagable
 			if (killer.rideKills >= 3) {
 				killer.addKill();
 				killer.rideKills = 0;
-				if (Global.level.gameMode is TeamDeathMatch && Global.isHost) {
-					if (killer.alliance == 1) {
-						Global.level.gameMode.bluePoints++;
-					}
+				if (Global.isHost && (
+					Global.level.gameMode is TeamDeathMatch ||
+					Global.level.isTripleTeamMode()
+				)) {
 					if (killer.alliance == 0) {
+						Global.level.gameMode.bluePoints++;
+					} else if (killer.alliance == 1) {
 						Global.level.gameMode.redPoints++;
+					} else if (killer.alliance == 2) {
+						Global.level.gameMode.team3Points++;
+					} else if (killer.alliance == 3) {
+						Global.level.gameMode.team4Points++;
 					}
 					Global.level.gameMode.syncTeamScores();
 				}

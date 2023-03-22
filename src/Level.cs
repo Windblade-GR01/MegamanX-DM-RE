@@ -429,6 +429,9 @@ public class Level
 		else if (isRaidBossMode()) {
 			gameMode = new RaidBoss(this, server.playTo, server.timeLimit);
 		}
+		else if (isTripleTeamMode()) {
+			gameMode = new TripleTeams(this, server.playTo, server.timeLimit);
+		}
 		float maxDim = 50f;
 		if (levelData.width > levelData.height * 3)
 		{
@@ -3442,6 +3445,13 @@ public class Level
 
 	public bool isRaidBossMode() {
 		if (server?.gameMode == GameMode.RaidBossStr || gameMode is RaidBoss) {
+			return true;
+		}
+		return false;
+	}
+
+	public bool isTripleTeamMode() {
+		if (server?.gameMode == GameMode.TripleTeamsStr || gameMode is TripleTeams) {
 			return true;
 		}
 		return false;

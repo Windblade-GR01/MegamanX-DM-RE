@@ -80,7 +80,7 @@ public class ZeroDoubleBuster : CharState
 		base.onEnter(oldState);
 		if (!isSecond && !isPinkCharge)
 		{
-			character.stockSaber(stockOrUnstock: true);
+			character.stockSaber(addCharge: true);
 		}
 		if (!isSecond) {
 			character.stockCharge(true);

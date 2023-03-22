@@ -36,7 +36,7 @@ public class HexaInvoluteState : CharState
 			Helpers.decrementTime(ref ammoTime);
 			if (ammoTime == 0f)
 			{
-				ammoTime = 0.125f;
+				ammoTime = 0.1f;
 				base.player.vileAmmo -= 1f;
 			}
 		}

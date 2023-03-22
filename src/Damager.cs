@@ -67,7 +67,7 @@ public class Damager
 		{ (int)ProjIds.NeonTClawDash, 1f },
 		{ (int)ProjIds.VoltCTriadThunder, 1f },
 		//{ (int)ProjIds.Rekkoha, 1f },
-		{ (int)ProjIds.HexaInvolute, 1f },
+		//{ (int)ProjIds.HexaInvolute, 1f },
 		//{ (int)ProjIds.ZSaber3, 1f },
 		// New HDM stuff.
 		{ (int)ProjIds.BusterUnpo, 0.5f },
@@ -308,7 +308,7 @@ public class Damager
 				damagerMessage = onStunShotDamage(MegaCrush.stunTime, false, damagable, owner);
 				break;
 			case (int)NewProjIds.MegaCrushOverclock:
-				damagerMessage = onStunShotDamage(MegaCrush.stunTimeOverclock, false, damagable, owner);
+				damagerMessage = onStunShotDamage(MegaCrush.stunTime, false, damagable, owner);
 				break;
 			case (int)NewProjIds.EnemyTracer:
 				damagerMessage = onTracerDamage(false, damagable, owner);
@@ -463,8 +463,10 @@ public class Damager
 				damage *= 1.5f;
 				playHurtSound = true;
 			}
-			if (character.ownedByLocalPlayer && character.charState.superArmor && projId != 220)
-			{
+			if (character.ownedByLocalPlayer && (
+				character.charState.superArmor ||
+				character.isInvincible(owner, projId)
+			)) {
 				flinch = 0;
 			}
 			switch (projId)
@@ -636,6 +638,9 @@ public class Damager
 			{
 				character.addInfectedTime(owner, damage);
 			}
+			if (projId == (int)NewProjIds.MegaCrushOverclock) {
+				character.addInfectedTime(owner, 5);
+			}
 			if (character.player.isX && character.checkMaverickWeakness((ProjIds)projId))
 			{
 				weakness = true;
@@ -680,25 +685,20 @@ public class Damager
 					character.playSound("ding");
 				}
 			}
-			if (damage > 0f ||
-				projId == (int)NewProjIds.VoltTornadoMK2 ||
-				projId >= (int)NewProjIds.VileSharpnel && projId < (int)NewProjIds.SelfDmg
-			) {
+			if (damage > 0f || flinch > 0 && alwaysFlinch(projId)) {
 				bool isShotgunIceAndFrozen = character.sprite.name.Contains("frozen") && weaponKillFeedIndex == 8;
 				if ((flinch > 0 || weakness) && !isShotgunIceAndFrozen)
 				{
 					float miniFlinchTime = 0f;
-					if (getIsMiniFlinch(projId))
-					{
+					if (getIsMiniFlinch(projId)) {
 						miniFlinchTime = 0.1f;
 						victim?.playSound("hit");
-					}
-					else
-					{
+					} else if (flinch <= 4) {
+						victim?.playSound("hit");
+					} else {
 						victim?.playSound("hurt");
 					}
-					if (flinch == 0)
-					{
+					if (flinch == 0) {
 						flinch = 26;
 					}
 					int hurtDir2 = -character.xDir;
@@ -719,12 +719,11 @@ public class Damager
 				{
 					victim?.playSound("hurt");
 				}
-				else
-				{
+				else if (damage > 0) {
 					victim?.playSound("hit");
 				}
 
-				if (character.ownedByLocalPlayer && character.player.isVile &&
+				if (damage > 0 && character.ownedByLocalPlayer && character.player.isVile &&
 					character.player.hasModule(VileModuleIds.InfernalCapacity)
 				) {
 					VileWeaponSystem vws = character.player.weapons.First(
@@ -754,11 +753,13 @@ public class Damager
 					if (victim.pos.x < owner.character.pos.x) pushDirection = -1;
 				}
 				rideArmor.xFlinchPushVel = pushDirection * tempPush;
-				rideArmor.playHurtAnim();
 			}
 			if (damage > 0f)
 			{
 				victim.playSound("hurt");
+			}
+			if (damage > 0 || flinch > 0) {
+				rideArmor.playHurtAnim();
 			}
 		}
 		else if (maverick != null)
@@ -770,7 +771,7 @@ public class Damager
 			if (maverick.isTough) {
 				flinch = reduceFlinch(flinch);
 			}
-			if (maverick.state.superArmor) {
+			if (maverick.state.superArmor || maverick.isInvincible(owner, projId)) {
 				flinch = 0;
 			}
 			bool isOnFlinchCooldown = false;
@@ -805,14 +806,13 @@ public class Damager
 			{
 				maverick.changeState(newState, ignoreCooldown: true);
 			}
-			if (weakness && !maverick.state.superArmor)
+			if (weakness && !maverick.state.superArmor && !maverick.isInvincible(owner, projId))
 			{
 				if (flinch < 4) { flinch = 4; }
 				else if (flinch < 12) { flinch = 12; }
 				else if (flinch < 26) { flinch = 26; }
 				else { flinch = 36; }
-			}
-			else {
+			} else {
 				if (maverick is GravityBeetle gb &&
 					!isArmorPiercing(projId) &&
 					hitFromBehind(maverick, damagingActor, owner, projId)
@@ -860,7 +860,12 @@ public class Damager
 					}
 				}
 			}
-			if (damage > 0f)
+			if (maverick.commandMode == (int)MaverickModeId.Puppeteer && flinch >= 8) {
+				if (flinch <= 14) { flinch = 8; }
+				else if (flinch <= 28) { flinch = 16; }
+				else { flinch = 24; }
+			}
+			if (damage > 0f || flinch > 0 && alwaysFlinch(projId))
 			{
 				if (flinch > 0 && !isOnFlinchCooldown)
 				{
@@ -890,8 +895,7 @@ public class Damager
 						}
 					}
 				}
-				else
-				{
+				else if (damage > 0) {
 					victim.playSound("hit");
 				}
 			}
@@ -1314,5 +1318,14 @@ public class Damager
 		else { flinch = 26; }
 
 		return flinch;
+	}
+
+	public static bool alwaysFlinch(int projId) {
+		if (projId == (int)NewProjIds.VoltTornadoMK2 ||
+			projId >= (int)NewProjIds.VileSharpnel && projId < (int)NewProjIds.SelfDmg
+		) {
+			return true;
+		}
+		return false;
 	}
 }

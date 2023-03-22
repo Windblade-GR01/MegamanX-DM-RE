@@ -24,7 +24,7 @@ public class HexaInvoluteProj : Projectile
 	private float partCooldown;
 
 	public HexaInvoluteProj(Weapon weapon, Point pos, int xDir, Player player, ushort netProjId, bool rpc = false)
-		: base(weapon, pos, xDir, 0f, 1f, player, "empty", 26, 0.15f, netProjId, player.ownedByLocalPlayer)
+		: base(weapon, pos, xDir, 0f, 1f, player, "empty", 26, 0.6f, netProjId, player.ownedByLocalPlayer)
 	{
 		projId = 187;
 		setIndestructableProperties();
