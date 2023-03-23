@@ -28,7 +28,7 @@ public class ZBuster2Proj : Projectile
 			projId = (int)ProjIds.ZBuster2b;
 		}
 		Character character = player.character;
-		if (character != null && character.isBlackZero2()) {
+		if (character != null && character.player.isZBusterZero() && character.isNightshadeZero()) {
 			damager.flinch = 13;
 		}
 		hyorogaCode(this, player);

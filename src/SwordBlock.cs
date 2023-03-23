@@ -55,4 +55,11 @@ public class SwordBlock : CharState
 			}
 		}
 	}
+
+	public override void onEnter(CharState oldState) {
+		base.onEnter(oldState);
+		if (player.isZero) {
+			superArmor = false;
+		}
+	}
 }

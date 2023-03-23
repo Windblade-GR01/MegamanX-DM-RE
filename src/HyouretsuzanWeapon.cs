@@ -6,7 +6,7 @@ public class HyouretsuzanWeapon : Weapon
 {
 	public HyouretsuzanWeapon(Player player)
 	{
-		damager = new Damager(player, 4f, 12, 0.5f);
+		damager = new Damager(player, 4f, 13, 0.5f);
 		index = 70;
 		rateOfFire = 0f;
 		weaponBarBaseIndex = 24;

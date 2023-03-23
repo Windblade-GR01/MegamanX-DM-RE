@@ -6,19 +6,15 @@ public class ZSaberProj : Projectile
 		: base(weapon, pos, xDir, 300f, 3f, player, "zsaber_shot", 0, 0.5f, netProjId, player.ownedByLocalPlayer)
 	{
 		reflectable = true;
-		projId = 96;
-		Character character = player.character;
-		if (character != null && character.isBlackZero2())
-		{
-			damager.damage = 4f;
+		projId = (int)ProjIds.ZSaberProj;
+		if (player?.character != null && player.character.isBlackZero2()) {
 			genericShader = player.zeroPaletteShader;
-			damager.flinch = 13;
-		}
-		if (player?.character != null && player.character.isNightshadeZero()) {
-				damager.flinch = 26;
+			damager.flinch = 4;
+			if (player.character.isNightshadeZero()) {
+				destroyOnHit = false;
 			}
-		if (rpc)
-		{
+		}
+		if (rpc) {
 			rpcCreate(pos, player, netProjId, xDir);
 		}
 	}

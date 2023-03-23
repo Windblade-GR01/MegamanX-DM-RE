@@ -17,8 +17,13 @@ public class Run : CharState
 	{
 		float baseFrameSpeed = 1;
 		if (player.isVile && character.isVileMK2) {
-			character.frameSpeed = 0.9f;
-			baseFrameSpeed = 0.9f;
+			if (character.player.isGrapplerVile()) {
+				character.frameSpeed = 0.95f;
+				baseFrameSpeed = 0.95f;
+			} else {
+				character.frameSpeed = 0.9f;
+				baseFrameSpeed = 0.9f;
+			}
 		}
 		if (player.isVile && character.shiningSparkStacks > 1) {
 			character.frameSpeed = baseFrameSpeed + (character.shiningSparkStacks - 1) / 20f;

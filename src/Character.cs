@@ -1616,18 +1616,11 @@ public partial class Character : Actor, IDamagable
 		if (isVileMK5) {
 			return vileHoverTime < vileMaxHoverTime;
 		}
-		else if (dashedInAir != 0)
-		{
-			if (dashedInAir == 1 && player.isX)
-			{
-				return player.hasChip(0);
+		else if (dashedInAir != 0) {
+			if (dashedInAir == 1 && player.isX && player.hasChip(0)) {
+				return true;
 			}
-		    if (dashedInAir == 1 && player.isZero)
-			{
-				return isBlackZero2();
-			}
-		    if (dashedInAir == 2 && player.isZero)
-			{
+		    if (player.isZero && dashedInAir <= 1 && isBlackZero2() && isNightshadeZero()) {
 				return isBlackZero2();
 			}
 			return false;
@@ -2109,8 +2102,7 @@ public partial class Character : Actor, IDamagable
 	public Collider getBlockCollider()
 	{
 		Rect rect = new Rect(0f, 0f, 18f, 34f);
-		if (player.isZero)
-		{
+		if (player.isZero) {
 			rect = Rect.createFromWH(0f, 0f, 16f, 16f);
 		}
 		if (player.isSigma)
@@ -4685,17 +4677,13 @@ public partial class Character : Actor, IDamagable
 		{
 			if (charState is SwordBlock)
 			{
-				if (player.isSigma)
-				{
+				if (player.isSigma) {
 					damageSavings += damage * 0.5f;
-				}
-				else
-				{
+				} /*else {
 					damageSavings += damage * 0.25f;
-				}
+				}*/
 			}
-			if (acidTime > 0f)
-			{
+			if (acidTime > 0f) {
 				float extraDamage = 0.25f + 0.25f * (acidTime / 8f);
 				damageDebt += damage * extraDamage;
 			}
@@ -5862,6 +5850,24 @@ public partial class Character : Actor, IDamagable
 		Helpers.decrementTime(ref voltTornadoTime);
 		Helpers.decrementTime(ref stealthRevealTime);
 
+		// Hyper Mode Music
+		if (!Global.level.is1v1() &&
+			!Global.level.isHyperDM() &&
+			Global.level.gameMode is not RaidBoss
+		) {
+			if (isWhiteAxl()) {
+				if (charMusicSource == null) {
+					addCharMusicSource("wild_fang", getCenterPos(), moveWithActor: true);
+				}
+			}
+			else {
+				if (charMusicSource != null) {
+					destroyMusicSource();
+					removeCharMusicSource();
+				}
+			}
+		}
+
 		if (stingChargeTime > 0f && (player.isUsingSubTank() || flag != null)) {
 			stealthRevealTime = stealthRevealTimeMax;
 		}
@@ -6303,24 +6309,6 @@ public partial class Character : Actor, IDamagable
 		{
 			plasmaGunAltProj?.destroySelf();
 			plasmaGunAltProj = null;
-		}
-
-		// Hyper Mode Music
-		if (!Global.level.is1v1() &&
-			!Global.level.isHyperDM() &&
-			Global.level.gameMode is not RaidBoss
-		) {
-			if (isWhiteAxl()) {
-				if (charMusicSource == null) {
-					addCharMusicSource("wild_fang", getCenterPos(), moveWithActor: true);
-				}
-			}
-			else {
-				if (charMusicSource != null) {
-					destroyMusicSource();
-					removeCharMusicSource();
-				}
-			}
 		}
 	}
 
@@ -8182,7 +8170,7 @@ public partial class Character : Actor, IDamagable
 		}
 		else if (sprite.name == "sigma2_attack2")
 		{
-			proj = new GenericMeleeProj(player.sigmaClawWeapon, centerPoint, ProjIds.Sigma2Claw2, player, 2f, 12, 0.5f);
+			proj = new GenericMeleeProj(player.sigmaClawWeapon, centerPoint, ProjIds.Sigma2Claw2, player, 2f, 13, 0.5f);
 		}
 		else if (sprite.name == "sigma2_attack_air")
 		{
@@ -10877,23 +10865,24 @@ public partial class Character : Actor, IDamagable
 		Projectile proj = null;
 		if (sprite.name == "zero_attack")
 		{
-			proj = new GenericMeleeProj(player.zSaberWeapon, centerPoint, ProjIds.ZSaber1, player, 2f, 0, 0.25f, null, isShield: false, isDeflectShield: false, isReflectShield: true);
+			proj = new GenericMeleeProj(
+				player.zSaberWeapon, centerPoint, ProjIds.ZSaber1, player, 2f, 0, 0.25f, null,
+				isShield: false, isDeflectShield: false, isReflectShield: false
+			);
 		}
 		else if (sprite.name == "zero_attack2")
 		{
-			proj = new GenericMeleeProj(player.zSaberWeapon, centerPoint, ProjIds.ZSaber2, player, 2f, 12, 0.25f, null, isShield: false, isDeflectShield: false, isReflectShield: true);
+			proj = new GenericMeleeProj(
+				player.zSaberWeapon, centerPoint, ProjIds.ZSaber2, player, 2f, 13, 0.25f, null,
+				isShield: false, isDeflectShield: false, isReflectShield: false
+			);
 		}
 		else if (sprite.name == "zero_attack3")
 		{
-			float timeSinceStart = zero3SwingComboEndTime - zero3SwingComboStartTime;
-			float overrideDamage = 3f;
-			int overrideFlinch = 26;
-			if (timeSinceStart < 0.5f)
-			{
-				overrideDamage = 3f;
-				overrideFlinch = 26;
-			}
-			proj = new GenericMeleeProj(player.zSaberWeapon, centerPoint, ProjIds.ZSaber3, player, overrideDamage, overrideFlinch, 0.25f, null, isShield: false, isDeflectShield: false, isReflectShield: true);
+			proj = new GenericMeleeProj(
+				player.zSaberWeapon, centerPoint, ProjIds.ZSaber3, player, 3, 26, 0.25f, null,
+				isShield: false, isDeflectShield: false, isReflectShield: false
+			);
 		}
 		else if (sprite.name == "zero_punch")
 		{
@@ -10921,7 +10910,7 @@ public partial class Character : Actor, IDamagable
 		}
 		else if (sprite.name == "zero_shoryuken")
 		{
-			proj = new GenericMeleeProj(player.zeroUppercutWeaponA, centerPoint, ProjIds.KKnuckleShoryuken, player, 3f, 12, 0.25f);
+			proj = new GenericMeleeProj(player.zeroUppercutWeaponA, centerPoint, ProjIds.KKnuckleShoryuken, player, 3f, 13, 0.25f);
 		}
 		else if (sprite.name == "zero_megapunch")
 		{
@@ -10929,39 +10918,57 @@ public partial class Character : Actor, IDamagable
 		}
 		else if (sprite.name == "zero_dropkick")
 		{
-			proj = new GenericMeleeProj(player.zeroDownThrustWeaponA, centerPoint, ProjIds.KKnuckleDropKick, player, 3f, 12, 0.25f);
+			proj = new GenericMeleeProj(player.zeroDownThrustWeaponA, centerPoint, ProjIds.KKnuckleDropKick, player, 3f, 13, 0.25f);
 		}
 		else if (sprite.name == "zero_hyoroga_attack")
 		{
-			proj = new GenericMeleeProj(player.zeroAirSpecialWeapon, centerPoint, ProjIds.HyorogaSwing, player, 4f, 4, 0.25f);
+			proj = new GenericMeleeProj(player.zeroAirSpecialWeapon, centerPoint, ProjIds.HyorogaSwing, player, 3f, 4, 0.25f);
 		}
 		else if (sprite.name == "zero_attack_dash")
 		{
-			proj = new GenericMeleeProj(player.zSaberWeapon, centerPoint, ProjIds.ZSaberdash, player, 2f, 0, 0.25f, null, isShield: false, isDeflectShield: false, isReflectShield: true);
+			proj = new GenericMeleeProj(
+				player.zSaberWeapon, centerPoint, ProjIds.ZSaberdash, player, 2f, 0, 0.25f, null,
+				isShield: false, isDeflectShield: false, isReflectShield: false
+			);
 		}
 		else if (sprite.name == "zero_attack_dash2")
 		{
-			proj = new GenericMeleeProj(player.zSaberWeapon, centerPoint, ProjIds.Shippuuga, player, 2f, 12, 0.25f);
+			proj = new GenericMeleeProj(player.zSaberWeapon, centerPoint, ProjIds.Shippuuga, player, 2f, 13, 0.25f);
 		}
 		else if (sprite.name == "zero_attack_air")
 		{
-			proj = new GenericMeleeProj(player.zSaberWeapon, centerPoint, ProjIds.ZSaberair, player, 2f, 0, 0.25f, null, isShield: false, isDeflectShield: false, isReflectShield: true);
+			proj = new GenericMeleeProj(
+				player.zSaberWeapon, centerPoint, ProjIds.ZSaberair, player, 2f, 0, 0.25f, null,
+				isShield: false, isDeflectShield: false, isReflectShield: false
+			);
 		}
 		else if (sprite.name == "zero_attack_air2")
 		{
-			proj = new GenericMeleeProj(player.zSaberWeapon, centerPoint, NewProjIds.ZSaberSpin, player, 1f, 0, 1, null, isShield: false, isDeflectShield: true);
+			proj = new GenericMeleeProj(
+				player.zSaberWeapon, centerPoint, NewProjIds.ZSaberSpin, player, 1f, 0, 1, null,
+				isShield: false, isDeflectShield: false
+			);
 		}
 		else if (sprite.name == "zero_ladder_attack")
 		{
-			proj = new GenericMeleeProj(player.zSaberWeapon, centerPoint, ProjIds.ZSaberladder, player, 3f, 0, 0.25f, null, isShield: false, isDeflectShield: false, isReflectShield: true);
+			proj = new GenericMeleeProj(
+				player.zSaberWeapon, centerPoint, ProjIds.ZSaberladder, player, 3f, 0, 0.25f, null,
+				isShield: false, isDeflectShield: false, isReflectShield: false
+			);
 		}
 		else if (sprite.name == "zero_wall_slide_attack")
 		{
-			proj = new GenericMeleeProj(player.zSaberWeapon, centerPoint, ProjIds.ZSaberslide, player, 3f, 0, 0.25f, null, isShield: false, isDeflectShield: false, isReflectShield: true);
+			proj = new GenericMeleeProj(
+				player.zSaberWeapon, centerPoint, ProjIds.ZSaberslide, player, 2f, 4, 0.25f, null,
+				isShield: false, isDeflectShield: false, isReflectShield: false
+			);
 		}
 		else if (sprite.name == "zero_attack_crouch")
 		{
-			proj = new GenericMeleeProj(player.zSaberWeapon, centerPoint, ProjIds.ZSabercrouch, player, 3f, 4, 0.25f, null, isShield: false, isDeflectShield: false, isReflectShield: true);
+			proj = new GenericMeleeProj(
+				player.zSaberWeapon, centerPoint, ProjIds.ZSabercrouch, player, 3f, 4, 0.25f, null,
+				isShield: false, isDeflectShield: false, isReflectShield: false
+			);
 		}
 		else if (sprite.name == "zero_raijingeki")
 		{
@@ -10977,7 +10984,7 @@ public partial class Character : Actor, IDamagable
 		}
 		else if (sprite.name == "zero_ryuenjin")
 		{
-			proj = new GenericMeleeProj(new RyuenjinWeapon(player), centerPoint, ProjIds.Ryuenjin, player, 2f, 0, 0.75f);
+			proj = new GenericMeleeProj(new RyuenjinWeapon(player), centerPoint, ProjIds.Ryuenjin, player, 2f, 0, 1.25f);
 		}
 		else if (sprite.name == "zero_eblade")
 		{
@@ -10985,28 +10992,34 @@ public partial class Character : Actor, IDamagable
 		}
 		else if (sprite.name == "zero_rising")
 		{
-			proj = new GenericMeleeProj(new RisingWeapon(player), centerPoint, ProjIds.Rising, player, 2f, 4, 0.5f);
+			proj = new GenericMeleeProj(new RisingWeapon(player), centerPoint, ProjIds.Rising, player, 2f, 4, 1.5f);
 		}
 		else if (sprite.name.Contains("hyouretsuzan"))
 		{
-			proj = new GenericMeleeProj(new HyouretsuzanWeapon(player), centerPoint, ProjIds.Hyouretsuzan2, player, 2f, 26, 1.25f);
+			proj = new GenericMeleeProj(new HyouretsuzanWeapon(player), centerPoint, ProjIds.Hyouretsuzan2, player, 2f, 26, 1.3f);
 		}
 		else if (sprite.name.Contains("rakukojin"))
 		{
-			float damage = 2 + Helpers.clamp(MathF.Floor(deltaPos.y), 0, 11);
-			proj = new GenericMeleeProj(new RakukojinWeapon(player), centerPoint, ProjIds.Rakukojin, player, damage, 12, 1.25f);
+			float damage = 2 + Helpers.clamp(MathF.Floor(deltaPos.y), 0, 8);
+			proj = new GenericMeleeProj(new RakukojinWeapon(player), centerPoint, ProjIds.Rakukojin, player, damage, 13, 1.4f);
 		}
 		else if (sprite.name.Contains("quakeblazer"))
 		{
-			proj = new GenericMeleeProj(new QuakeBlazerWeapon(player), centerPoint, ProjIds.QuakeBlazer, player, 1f, 0, 0.6f);
+			proj = new GenericMeleeProj(new QuakeBlazerWeapon(player), centerPoint, ProjIds.QuakeBlazer, player, 2f, 0, 1.3f);
 		}
 		else if (sprite.name.Contains("zero_projswing"))
 		{
-			proj = new GenericMeleeProj(player.zSaberProjSwingWeapon, centerPoint, ProjIds.ZSaberProjSwing, player, 3, 12, 0.5f, null, isShield: false, isDeflectShield: false, isReflectShield: true);
+			proj = new GenericMeleeProj(
+				player.zSaberProjSwingWeapon, centerPoint, ProjIds.ZSaberProjSwing, player, 3, 13, 0.5f, null,
+				isShield: false, isDeflectShield: false, isReflectShield: true
+			);
 		}
 		else if (sprite.name.Contains("zero_block") && !collider.isHurtBox())
 		{
-			proj = new GenericMeleeProj(player.zSaberWeapon, centerPoint, ProjIds.SwordBlock, player, 0f, 0, 0f, null, isShield: false, isDeflectShield: true);
+			proj = new GenericMeleeProj(
+				player.zSaberWeapon, centerPoint, ProjIds.SwordBlock, player, 0f, 0, 0f, null,
+				isShield: false, isDeflectShield: false, isReflectShield: false
+			);
 		}
 		return proj;
 	}

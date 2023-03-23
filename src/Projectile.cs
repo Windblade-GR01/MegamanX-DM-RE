@@ -391,11 +391,10 @@ public class Projectile : Actor
 
 	public bool canClangChar()
 	{
-		if (!isShield && !isDeflectShield)
-		{
-			return isReflectShield;
+		if (projId == (int)ProjIds.SwordBlock || isShield || isDeflectShield || isReflectShield) {
+			return true;
 		}
-		return true;
+		return false;
 	}
 
 	public bool canBeParried()
@@ -443,22 +442,31 @@ public class Projectile : Actor
 				return;
 			}
 		}
-		if (ownedByLocalPlayer &&
-			other.gameObject is Character chara &&
-			chara.isInXtremeDash &&
-			chara.player.alliance != damager.owner.alliance &&
-			this is not RollingShieldProjCharged &&
-			this is not GaeaShieldProj &&
-			this is not GigaCrushProj &&
-			this is not MegaCrushProj &&
-			this is not TunnelFangProjCharged &&
-			this is not RekkohaProj
-		) {
-			xtremeSpeedBuffNum = 2;
-			reflect(chara.player, playDingSound: false);
-			playSound("ding", forcePlay: false, sendRpc: true);
-			return;
+		if (ownedByLocalPlayer && other.gameObject is Character chara && chara.player.alliance != damager.owner.alliance) {
+			if (chara.isInXtremeDash &&
+				this is not RollingShieldProjCharged &&
+				this is not GaeaShieldProj &&
+				this is not GigaCrushProj &&
+				this is not MegaCrushProj &&
+				this is not TunnelFangProjCharged &&
+				this is not RekkohaProj
+			) {
+				xtremeSpeedBuffNum = 2;
+				reflect(chara.player, playDingSound: false);
+				playSound("ding", forcePlay: false, sendRpc: true);
+				return;
+			}
+			if (chara.player.isZero &&
+				reflectable &&
+				chara.sprite.name == "zero_block" &&
+				Damager.hitFromFront(chara, this, owner, projId)
+			) {
+				reflect(chara.player, playDingSound: false);
+				playSound("ding", forcePlay: false, sendRpc: true);
+				return;
+			}
 		}
+
 		if (otherProj != null && ((Damager.isSonicSlicer(projId) && otherProj.projId == 291) || (Damager.isSonicSlicer(otherProj.projId) && projId == 291)))
 		{
 			return;

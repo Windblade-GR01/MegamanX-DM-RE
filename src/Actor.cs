@@ -479,7 +479,7 @@ public class Actor : GameObject
 			} else if (this is RideArmor ride) {
 				bytes.Add(ride.isPilotRide ? (byte)1 : (byte)0);
 			} else {
-				bytes.Add(0);
+				bytes.Add(255);
 			}
 			Global.serverClient?.rpc(RPC.createActor, bytes.ToArray());
 		}
@@ -508,7 +508,11 @@ public class Actor : GameObject
 		float oldFrameTime = sprite?.frameTime ?? 0f;
 		float oldAnimTime = sprite?.animTime ?? 0f;
 		sprite = Global.sprites[spriteName].clone();
-		changeGlobalColliderOnSpriteChange(spriteName);
+		if (this is Character chara && chara.player.isZero && reversedGravity) {
+			changeGlobalColliderOnSpriteChange("zero_idle");
+		} else {
+			changeGlobalColliderOnSpriteChange(spriteName);
+		}
 		foreach (Collider hitbox in sprite.hitboxes)
 		{
 			hitbox.actor = this;

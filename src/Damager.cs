@@ -35,7 +35,7 @@ public class Damager
 		{ (int)ProjIds.TornadoCharged, 1f },
 		{ (int)ProjIds.KKnuckle2, 1f },
 		//{ (int)ProjIds.KKnuckleSpinKick, 0.75f }, // Modified
-		{ (int)ProjIds.KKnuckleAirKick, 1f }, // Modified
+		//{ (int)ProjIds.KKnuckleAirKick, 1f }, // Modified
 		{ (int)ProjIds.MechPunch, 1f },
 		{ (int)ProjIds.MechKangarooPunch, 1f },
 		{ (int)ProjIds.MechGoliathPunch, 1f },
@@ -72,11 +72,8 @@ public class Damager
 		// New HDM stuff.
 		{ (int)ProjIds.BusterUnpo, 0.5f },
 		{ (int)ProjIds.Sigma3KaiserMissile, 1f },
-		{ (int)ProjIds.Rising, 1.25f },
-		{ (int)ProjIds.Rakukojin, 1.75f },
-		{ (int)ProjIds.Hyouretsuzan2, 1.75f },
-		{ (int)ProjIds.ZSabercrouch, 1f },
-		{ (int)NewProjIds.RideStomp, 1f }		
+		{ (int)ProjIds.ZSabercrouch, 0.75f },
+		{ (int)NewProjIds.RideStomp, 1f }
 	};
 
 	public Damager(Player owner, float damage, int flinch, float hitCooldown, float knockback = 0f)
@@ -117,10 +114,16 @@ public class Damager
 		}
 		if (victim is Character chr) {
 			if (chr.player.isAxl && newFlinch > 0) {
-				if (newFlinch < 4) { newFlinch = 4; }
-				else if (newFlinch < 12) { newFlinch = 12; }
-				else if (newFlinch < 26) { newFlinch = 26; }
-				else if (newFlinch < 36) { newFlinch = 40; }
+				bool allowFrail = true;
+				if (actor is GenericMeleeProj gmp && gmp.owningActor is RideArmor || actor is RideStompProj) {
+					allowFrail = false;
+				}
+				if (allowFrail) {
+					if (newFlinch < 4) { newFlinch = 4; }
+					else if (newFlinch < 12) { newFlinch = 8; }
+					else if (newFlinch < 26) { newFlinch = 18; }
+					else if (newFlinch < 36) { newFlinch = 30; }
+				}
 			}
 			if (chr.isCCImmune()) {
 				newFlinch = 0;
@@ -245,8 +248,7 @@ public class Damager
 		{
 			return true;
 		}
-		if (damagable != null && !(damagable is CrackedWall) && owner != null && owner.isMainPlayer && !isDot(projId))
-		{
+		if (damagable != null && !(damagable is CrackedWall) && owner != null && owner.isMainPlayer && !isDot(projId)) {
 			owner.delaySubtank();
 		}
 		if (damagable is CrackedWall cw)
@@ -396,7 +398,7 @@ public class Damager
 					character.scannerDamageStacks -= 1;
 					damage += 1;
 				}
-				if (!character.sprite.name.StartsWith("sigma_head") && projId != (int)ProjIds.Burn) {
+				if (projId != (int)ProjIds.Burn && !character.player.isKaiserSigma()) {
 					character.subTankCooldown = Character.subTankCooldownMax;
 				}
 			}
@@ -440,7 +442,24 @@ public class Damager
 			if ((damagingActor as Projectile)?.flinchOnGuard == false && character.sprite.name.Contains("block")) {
 				flinch = 0;
 			}
-
+			if (character.player.isZero &&
+				character.sprite.name == "zero_block" &&
+				!isArmorPiercing(projId) &&
+				hitFromFront(character, damagingActor, owner, projId)
+			) {
+				damage = MathF.Ceiling(damage / 2f);
+				damage--;
+				if (damage < 0) {
+					damage = 0;
+				}
+				flinch = 0;
+			}
+			if (character.player.isSigma && projId == (int)ProjIds.BeastKiller && character.player.isTagTeam()) {
+				damage *= 2f;
+				if (maverick.commandMode == (int)MaverickModeId.TagTeam) {
+					flinch = 13;
+				}
+			}
 			bool isStompWeapon = (weaponKillFeedIndex == 19 || weaponKillFeedIndex == 58 || weaponKillFeedIndex == 51 || weaponKillFeedIndex == 59 || weaponKillFeedIndex == 60) && projId != 161;
 			if (projId == 267 || projId == 133 || projId == 247 || projId == 302 || projId == 375 || projId == 350 || projId == 391 || projId == 341)
 			{
@@ -735,6 +754,9 @@ public class Damager
 					}
 				}
 			}
+			if (damage > 0 && projId != (int)ProjIds.Burn && character.player.isKaiserSigma()) {
+				character.subTankCooldown = Character.subTankCooldownMax;
+			}
 		}
 		else if (rideArmor != null)
 		{
@@ -765,9 +787,11 @@ public class Damager
 		}
 		else if (maverick != null)
 		{
-			if (projId == (int)ProjIds.BeastKiller)
-			{
+			if (projId == (int)ProjIds.BeastKiller) {
 				damage *= 2f;
+				if (maverick.commandMode == (int)MaverickModeId.TagTeam) {
+					flinch = 13;
+				}
 			}
 			if (maverick.isTough) {
 				flinch = reduceFlinch(flinch);
@@ -901,9 +925,25 @@ public class Damager
 				}
 			}
 		}
-		else if (damage > 0f)
-		{
+		else if (damage > 0f) {
 			victim?.playSound("hit");
+		}
+		if (damage > 0 && !isDot(projId) && (character != null || rideArmor != null || maverick != null)) {
+			owner.activateAltStCooldown();
+		}
+		if ((character != null || rideArmor != null || maverick != null) && (
+			projId == (int)ProjIds.CrystalHunter ||
+			projId == (int)ProjIds.StunShot ||
+			projId == (int)ProjIds.ParasiticBomb ||
+			projId == (int)NewProjIds.VoltTornadoMK2 ||
+			projId == (int)ProjIds.MorphMPowder ||
+			projId == (int)ProjIds.AcidBurst ||
+			projId == (int)ProjIds.AcidBurstSmall ||
+			projId == (int)ProjIds.AcidBurstCharged ||
+			projId == (int)ProjIds.TSeahorseAcid1 ||
+			projId == (int)ProjIds.TSeahorseAcid2
+		)) {
+			owner.activateAltStCooldown();
 		}
 		if (damage > 0f && (character == null || !character.isDarkHoldBS.getValue()))
 		{
@@ -967,13 +1007,11 @@ public class Damager
 
 	public static bool isDot(int? projId)
 	{
-		if (!projId.HasValue)
-		{
+		if (!projId.HasValue) {
 			return false;
 		}
-		if (projId != 51)
-		{
-			return projId == 394;
+		if (projId == (int)ProjIds.AcidBurstPoison || projId == (int)ProjIds.Burn) {
+			return true;
 		}
 		return false;
 	}

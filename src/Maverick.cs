@@ -170,6 +170,9 @@ public class Maverick : Actor, IDamagable
 		dontAddToLevel: true
 	) {
 		this.commandMode = commandModeArg;
+		if (commandMode >= 255) {
+			throw new Exception("Error, invalid maverick command mode");
+		}
 		this.player = player;
 		base.xDir = xDir;
 		spriteToCollider.Add("enter", null);
@@ -975,18 +978,18 @@ public class Maverick : Actor, IDamagable
 	{
 		if (killer != null && killer != player) {
 			killer.maverickKills++;
+			killer.awardScrap();
 			if (killer.maverickKills >= 2) {
-				/*killer.addKill();
+				killer.addKill();
 				if ((Global.level.gameMode is TeamDeathMatch || Global.level.isRaidBossMode()) && Global.isHost) {
-					if (player.alliance == 1) {
+					if (killer.alliance == 0) {
 						Global.level.gameMode.bluePoints++;
 					}
-					if (player.alliance == 0) {
+					if (killer.alliance == 1) {
 						Global.level.gameMode.redPoints++;
 					}
 					Global.level.gameMode.syncTeamScores();
-				}*/
-				killer.awardScrap();
+				}
 			}
 			awardXWeapon(killer);
 			killer.onKillEffects();
@@ -994,9 +997,9 @@ public class Maverick : Actor, IDamagable
 		if (assister != null && assister != player)
 		{
 			assister.maverickKills++;
+			assister.awardScrap();
 			if (assister.maverickKills >= 2) {
-				assister.awardScrap();
-				//assister.addAssist();
+				assister.addAssist();
 			}
 			awardXWeapon(killer);
 			assister.onKillEffects();
@@ -1293,7 +1296,7 @@ public class Maverick : Actor, IDamagable
 		{
 			return false;
 		}
-		if (sprite.name.EndsWith("enter") &&
+		if (sprite.name.EndsWith("enter") ||
 			commandMode != (int)MaverickModeId.TagTeam && sprite.name.EndsWith("exit")
 		) {
 			return false;

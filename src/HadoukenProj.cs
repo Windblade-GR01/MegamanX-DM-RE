@@ -3,7 +3,7 @@ namespace MMXOnline;
 public class HadoukenProj : Projectile
 {
 	public HadoukenProj(Weapon weapon, Point pos, int xDir, Player player, ushort netProjId, bool rpc = false)
-		: base(weapon, pos, xDir, 250f, 12, player, "hadouken", 26, 1, netProjId, player.ownedByLocalPlayer)
+		: base(weapon, pos, xDir, 250f, 13, player, "hadouken", 26, 1, netProjId, player.ownedByLocalPlayer)
 	{
 		fadeSprite = "hadouken_fade";
 		reflectable = true;

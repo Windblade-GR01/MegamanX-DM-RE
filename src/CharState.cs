@@ -454,10 +454,6 @@ public class CharState
 				character.changeState(dashState);
 				return;
 			}
-			if (character.isBlackZero2()){
-			character.changeState(dashState);
-			return;
-			}
 		}
 		if (player.input.isPressed("jump", player) && character.canJump())
 		{
@@ -736,7 +732,7 @@ public class CharState
 				}
 				character.checkLadderDown = false;
 			}
-			else if (player.isCrouchHeld() && !character.isDashing && !character.reversedGravity)
+			else if (player.isCrouchHeld() && !character.isDashing)
 			{
 				if (!player.isSigma)
 				{

@@ -4873,4 +4873,23 @@ public class Player
 			weapon.update();
 		}
 	}
+
+	public void activateAltStCooldown() {
+		if (!ownedByLocalPlayer) {
+			return;
+		}
+		if (character != null) {
+			character.subTankCooldown = 1.75f;
+		}
+		if (character.player.isSigma) {
+			foreach (Weapon wps in weapons) {
+				if (wps is MaverickWeapon mkwp) {
+					mkwp.subTankCooldown = 1.75f;
+					if (mkwp.maverick != null) {
+						mkwp.maverick.subTankCooldown = 1.75f;
+					}
+				}
+			}
+		}
+	}
 }

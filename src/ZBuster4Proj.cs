@@ -23,7 +23,7 @@ public class ZBuster4Proj : Projectile
 			if (player?.character != null && player.character.isNightshadeZero()) {
 				damager.flinch = 26;
 			}
-		}		
+		}
 		ZBuster2Proj.hyorogaCode(this, player);
 		if (rpc)
 		{
