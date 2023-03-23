@@ -449,8 +449,16 @@ public class CharState
 				character.changeState(dashState);
 				return;
 			}
-			if (character.player.isX && (character.player.hasChip(0) || !(dashState is AirDash) || !character.lastAirDashWasSide) && (character.player.hasChip(0) || !(dashState is AirDash) || !character.isDashing) && (character.player.hasChip(0) || !(dashState is UpDash) || character.lastAirDashWasSide) && character.player.hasChip(0))
-			{
+			if (character.player.isX &&
+				(character.player.hasChip(0) || !(dashState is AirDash) || !character.lastAirDashWasSide) &&
+				(character.player.hasChip(0) || !(dashState is AirDash) || !character.isDashing) &&
+				(character.player.hasChip(0) || !(dashState is UpDash) || character.lastAirDashWasSide) &&
+				character.player.hasChip(0)
+			) {
+				character.changeState(dashState);
+				return;
+			}
+			if (player.isZero && character.isBlackZero2() && this is not AirDash && this is not Dash) {
 				character.changeState(dashState);
 				return;
 			}

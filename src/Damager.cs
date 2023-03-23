@@ -885,7 +885,10 @@ public class Damager
 					}
 				}
 			}
-			if (maverick.commandMode == (int)MaverickModeId.Puppeteer && flinch >= 8) {
+			if (flinch >= 8 && (
+				maverick.commandMode == (int)MaverickModeId.Puppeteer ||
+				maverick.commandMode == (int)MaverickModeId.Summoner
+			)) {
 				if (flinch <= 14) { flinch = 8; }
 				else if (flinch <= 28) { flinch = 16; }
 				else { flinch = 24; }

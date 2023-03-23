@@ -961,7 +961,7 @@ public class Maverick : Actor, IDamagable
 			}
 			else if (!(state is MDie)) {
 				changeState(new MDie(damage == 2000f));
-				if (commandMode == (int)MaverickModeId.TagTeam) {
+				if (commandMode != (int)MaverickModeId.Puppeteer && commandMode != (int)MaverickModeId.TagTeam) {
 					return;
 				}
 				int? assisterProjId = null;
@@ -974,40 +974,33 @@ public class Maverick : Actor, IDamagable
 		}
 	}
 
-	public void creditMaverickKill(Player killer, Player assister, int? weaponIndex)
-	{
+	public void creditMaverickKill(Player killer, Player assister, int? weaponIndex) {
 		if (killer != null && killer != player) {
-			killer.maverickKills++;
+			//killer.maverickKills++;
 			killer.awardScrap();
-			if (killer.maverickKills >= 2) {
-				killer.addKill();
-				if ((Global.level.gameMode is TeamDeathMatch || Global.level.isRaidBossMode()) && Global.isHost) {
-					if (killer.alliance == 0) {
-						Global.level.gameMode.bluePoints++;
-					}
-					if (killer.alliance == 1) {
-						Global.level.gameMode.redPoints++;
-					}
-					Global.level.gameMode.syncTeamScores();
+			killer.addKill();
+			if ((Global.level.gameMode is TeamDeathMatch || Global.level.isRaidBossMode()) && Global.isHost) {
+				if (killer.alliance == 0) {
+					Global.level.gameMode.bluePoints++;
 				}
+				if (killer.alliance == 1) {
+					Global.level.gameMode.redPoints++;
+				}
+				Global.level.gameMode.syncTeamScores();
 			}
 			awardXWeapon(killer);
 			killer.onKillEffects();
 		}
-		if (assister != null && assister != player)
-		{
-			assister.maverickKills++;
+		if (assister != null && assister != player) {
+			//assister.maverickKills++;
 			assister.awardScrap();
-			if (assister.maverickKills >= 2) {
-				assister.addAssist();
-			}
-			awardXWeapon(killer);
+			assister.addAssist();
+			awardXWeapon(assister);
 			assister.onKillEffects();
 		}
 		int maverickKillFeedIndex = getMaverickKillFeedIndex();
 		Global.level.gameMode.addKillFeedEntry(new KillFeedEntry(killer, assister, player, weaponIndex, maverickKillFeedIndex));
-		if (ownedByLocalPlayer)
-		{
+		if (ownedByLocalPlayer) {
 			RPC.creditPlayerKillMaverick.sendRpc(killer, assister, this, weaponIndex);
 		}
 	}

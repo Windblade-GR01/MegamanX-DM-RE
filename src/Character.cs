@@ -799,7 +799,7 @@ public partial class Character : Actor, IDamagable
 	public int hyperZeroCost {
 		get {
 			if (player.isZBusterZero()) {
-				return 6;
+				return 5;
 			}
 			if (player.zeroHyperMode == 1) {
 				return 6;
@@ -1620,8 +1620,12 @@ public partial class Character : Actor, IDamagable
 			if (dashedInAir == 1 && player.isX && player.hasChip(0)) {
 				return true;
 			}
-		    if (player.isZero && dashedInAir <= 1 && isBlackZero2() && isNightshadeZero()) {
-				return isBlackZero2();
+		    if (player.isZero && isBlackZero2()) {
+				if (dashedInAir <= 1) {
+					return true;
+				} else if (isNightshadeZero() && dashedInAir <= 3) {
+					return true;
+				}
 			}
 			return false;
 		}
@@ -1634,8 +1638,12 @@ public partial class Character : Actor, IDamagable
 			return false;
 		}
 		if (dashedInAir != 0) {
-			if (dashedInAir == 1 && player.isZero) {
-				return isBlackZero2();
+			if (player.isZero && isBlackZero2()) {
+				if (dashedInAir <= 1) {
+					return true;
+				} else if (isNightshadeZero() && dashedInAir <= 2) {
+					return true;
+				}
 			}
 			return false;
 		}
@@ -8296,7 +8304,7 @@ public partial class Character : Actor, IDamagable
 			return 0;
 		if (player.isSummoner())
 		{
-			return 3;
+			return 2;
 		}
 		if (player.isPuppeteer())
 		{

@@ -1402,7 +1402,7 @@ public class Player
 			return 24f * getHealthModifier();
 		}
 		else if (isSummoner()) {
-			return 24f * getHealthModifier();
+			return 32f * getHealthModifier();
 		}
 		 else if (isStriker()) {
 			return 4f * getHealthModifier();
@@ -4878,9 +4878,10 @@ public class Player
 		if (!ownedByLocalPlayer) {
 			return;
 		}
-		if (character != null) {
-			character.subTankCooldown = 1.75f;
+		if (character == null) {
+			return;
 		}
+		character.subTankCooldown = 1.75f;
 		if (character.player.isSigma) {
 			foreach (Weapon wps in weapons) {
 				if (wps is MaverickWeapon mkwp) {

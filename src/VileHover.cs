@@ -51,8 +51,9 @@ public class VileHover : CharState
 		{
 			return;
 		}
-		if (Global.level.checkCollisionActor(character, 0f, 0f - character.getYMod()) != null && character.vel.y * character.getYMod() < 0f)
-		{
+		if (Global.level.checkCollisionActor(character, 0f, 0f - character.getYMod()) != null &&
+			character.vel.y * character.getYMod() < 0f
+		) {
 			character.vel.y = 0f;
 		}
 		Point move = getHoverMove();

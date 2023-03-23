@@ -26,7 +26,7 @@ public class GameMode
 	public const string Race = "race";
 
 	public const string RaidBossStr = "raid boss";
-	
+
 	public const string TripleTeamsStr = "triple teams";
 
 	public static List<string> allGameModes = new List<string> {
@@ -38,7 +38,7 @@ public class GameMode
 		"elimination",
 		"team elimination",
 		RaidBossStr,
-		TripleTeamsStr
+		//TripleTeamsStr
 	};
 
 	public const int blueAlliance = 0;

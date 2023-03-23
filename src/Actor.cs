@@ -1271,15 +1271,11 @@ public class Actor : GameObject
 		return true;
 	}
 
-	public void getKillerAndAssister(Player ownPlayer, ref Player killer, ref Player assister, ref int? weaponIndex, ref int? assisterProjId, ref int? assisterWeaponId)
-	{
-		if (damageHistory.Count > 0)
-		{
-			for (int j = damageHistory.Count - 1; j >= 0; j--)
-			{
+	public void getKillerAndAssister(Player ownPlayer, ref Player killer, ref Player assister, ref int? weaponIndex, ref int? assisterProjId, ref int? assisterWeaponId) {
+		if (damageHistory.Count > 0) {
+			for (int j = damageHistory.Count - 1; j >= 0; j--) {
 				DamageEvent lastAttacker = damageHistory[j];
-				if ((!lastAttacker.envKillOnly || !weaponIndex.HasValue) && !(Global.time - lastAttacker.time > 10f))
-				{
+				if (!lastAttacker.envKillOnly || !weaponIndex.HasValue) { // && Global.time - lastAttacker.time <= 10f
 					killer = lastAttacker.attacker;
 					if (!weaponIndex.HasValue) {
 						weaponIndex = lastAttacker.weapon;
@@ -1288,26 +1284,19 @@ public class Actor : GameObject
 				}
 			}
 		}
-		if (damageHistory.Count <= 0)
-		{
+		if (damageHistory.Count <= 0) {
 			return;
 		}
-		for (int i = damageHistory.Count - 1; i >= 0; i--)
-		{
+		for (int i = damageHistory.Count - 1; i >= 0; i--) {
 			DamageEvent secondLastAttacker = damageHistory[i];
-			if (secondLastAttacker.attacker == killer)
-			{
+			if (secondLastAttacker.attacker == killer) {
 				continue;
 			}
-			if (killer != ownPlayer)
-			{
-				if ((secondLastAttacker.envKillOnly && weaponIndex.HasValue) || Damager.unassistable(secondLastAttacker.projId) || Global.time - secondLastAttacker.time > 2f)
-				{
+			if (killer != ownPlayer) {
+				if ((secondLastAttacker.envKillOnly && weaponIndex.HasValue) || Damager.unassistable(secondLastAttacker.projId) || Global.time - secondLastAttacker.time > 2f) {
 					continue;
 				}
-			}
-			else if (Global.time - secondLastAttacker.time > 10f)
-			{
+			} else if (Global.time - secondLastAttacker.time > 10f) {
 				continue;
 			}
 			assister = secondLastAttacker.attacker;
