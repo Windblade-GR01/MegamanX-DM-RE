@@ -1625,6 +1625,8 @@ public partial class Character : Actor, IDamagable
 					return true;
 				} else if (isNightshadeZero() && dashedInAir <= 3) {
 					return true;
+				} else if (player.isRaidBoss) {
+					return true;
 				}
 			}
 			return false;
@@ -1642,6 +1644,8 @@ public partial class Character : Actor, IDamagable
 				if (dashedInAir <= 1) {
 					return true;
 				} else if (isNightshadeZero() && dashedInAir <= 2) {
+					return true;
+				} else if (player.isRaidBoss) {
 					return true;
 				}
 			}
@@ -10313,10 +10317,14 @@ public partial class Character : Actor, IDamagable
 		else if (sprite.name.Contains("beam_saber"))
 		{
 			proj = new GenericMeleeProj(new XSaber(player), centerPoint, ProjIds.XSaber, player);
-			if (player.hasGoldenArmor()) {
+			if (!player.hasAllArmor(ArmorId.Max)) {
 				proj.damager.damage = 2;
+				proj.damager.flinch = 4;
 			}
-			if (hasUltimateArmorBS.getValue()) {
+			else if (player.hasGoldenArmor()) {
+				proj.damager.damage = 2; 
+			}
+			else if (hasUltimateArmorBS.getValue()) {
 				proj.damager.damage = 2;
 				proj.damager.flinch = 12;
 			}

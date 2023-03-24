@@ -306,7 +306,7 @@ public class Global
 		set { prChecksum = value.Replace(exeModName, ""); }
 	}
 
-	public static string prProdChecksum  = "501F114F6F5EF451AEE71ED34E9CFCBD";
+	public static string prProdChecksum  = "A7439963289CE23C4C20E7AF732D346B";
 
 	public static string prodChecksum {
 		get { return  exeModName + prProdChecksum;}

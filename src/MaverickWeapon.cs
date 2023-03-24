@@ -300,7 +300,7 @@ public class MaverickWeapon : Weapon
 				maverick.setHealth(lastHealth);
 				if (lastShieldHealth != null) { maverick.shieldHealth = lastShieldHealth.Value; }
 			}
-			smd?.applySavedMaverickData(maverick, player.isPuppeteer());
+			smd?.applySavedMaverickData(maverick, maverickMode);
 			if (maverickMode == (int)MaverickModeId.Striker && !(maverick is MorphMothCocoon)) {
 				maverick.ammo = maverick.maxAmmo;
 				maverick.health = maverick.maxHealth;

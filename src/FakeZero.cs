@@ -34,6 +34,7 @@ public class FakeZero : Maverick
 		stateCooldowns.Add(typeof(FakeZeroGroundPunchState), new MaverickStateCooldown(isGlobal: false, startOnEnter: false, 1.5f));
 		stateCooldowns.Add(typeof(FakeZeroShootAirState), new MaverickStateCooldown(isGlobal: false, startOnEnter: true, 0.5f));
 		stateCooldowns.Add(typeof(FakeZeroShootAir2State), new MaverickStateCooldown(isGlobal: false, startOnEnter: true, 0.5f));
+		stateCooldowns.Add(typeof(FakeZeroShoot2State), new  MaverickStateCooldown(isGlobal: false, startOnEnter: true, 1f));
 		weapon = getWeapon();
 		weakWeaponId = WeaponIds.SpeedBurner;
 		weakMaverickWeaponId = WeaponIds.FlameStag;

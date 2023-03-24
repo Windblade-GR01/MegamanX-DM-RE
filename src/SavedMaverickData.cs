@@ -13,21 +13,23 @@ public class SavedMaverickData
 
 	public float ammo;
 
+	public List<DamageEvent> damageHistory;
+
 	public SavedMaverickData(Maverick maverick)
 	{
 		ammo = maverick.ammo;
 		stateCooldowns = maverick.stateCooldowns;
+		damageHistory = maverick.damageHistory;
 	}
 
-	public void applySavedMaverickData(Maverick maverick, bool isPuppeteer)
+	public void applySavedMaverickData(Maverick maverick, int commandMode)
 	{
-		if (maverick != null)
-		{
-			if (isPuppeteer)
-			{
+		if (maverick != null) {
+			if (commandMode != (int)MaverickModeId.Summoner) {
 				maverick.stateCooldowns = stateCooldowns;
 			}
 			maverick.ammo = ammo;
+			maverick.damageHistory = damageHistory;
 		}
 	}
 }

@@ -1203,7 +1203,7 @@ public class Damager
 			//projId == (int)ProjIds.Napalm2Wall ||
 			projId == (int)ProjIds.TunnelFang ||
 			projId == (int)ProjIds.TunnelFang2 ||
-			projId == (int)ProjIds.GravityWell ||
+			//projId == (int)ProjIds.GravityWell ||
 			projId == (int)ProjIds.SpinWheel ||
 			//projId == (int)ProjIds.DistanceNeedler ||
 			projId == (int)ProjIds.TriadThunder ||

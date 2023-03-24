@@ -106,6 +106,18 @@ public class Weapon
 		return list;
 	}
 
+	public static List<Weapon> getAllSwitchableXWeapons() {
+		List<Weapon> list = new List<Weapon>();
+		list.Add(new GigaCrush());
+		list.Add(new MegaCrush());
+		list.Add(new HyperBuster());
+		list.Add(new NovaStrike(null));
+		list.Add(new DoubleBullet());
+		list.Add(new DNACore(null));
+		list.AddRange(getAllXWeapons());
+		return list;
+	}
+
 	public static List<Weapon> getAllSigmaWeapons(Player player, int? sigmaForm = null)
 	{
 		List<Weapon> weapons = new List<Weapon>

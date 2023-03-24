@@ -2386,15 +2386,26 @@ public class GameMode
 			Color color = new Color(0, byte.MaxValue, 0, (byte)(int)(alpha * 255f));
 			Helpers.drawTextStd(outlineColor: new Color(0, 0, 0, (byte)(int)(alpha * 255f)), textStr: "+1", x: x - 4f, y: y - yOff - 15f, alignment: Alignment.Left, outline: true, fontSize: 18u, color: color);
 		}
-		if (weapon is AbsorbWeapon aw)
-		{
-			Sprite sprite = Global.sprites[aw.absorbedProj.sprite.name];
-			float w = sprite.getCurrentFrame().rect.w();
-			float h = sprite.getCurrentFrame().rect.h();
-			float scaleX = Helpers.clampMax(10f / w, 1f);
-			float scaleY = Helpers.clampMax(10f / h, 1f);
-			Global.sprites["hud_weapon_icon"].draw(weapon.weaponSlotIndex, Global.level.camX + x, Global.level.camY + y, 1, 1, null, 1f, 1f, 1f, 1000000L);
-			Global.sprites[aw.absorbedProj.sprite.name].draw(0, Global.level.camX + x, Global.level.camY + y, 1, 1, null, 1f, scaleX, scaleY, 1000000L);
+		if (weapon is AbsorbWeapon aw) {
+			Global.sprites["hud_weapon_icon"].draw(
+				weapon.weaponSlotIndex, Global.level.camX + x, Global.level.camY + y,
+				1, 1, null, 1f, 1f, 1f, 1000000L
+			);
+			if (Global.level.mainPlayer?.character?.unpoAbsorbedProj != null) {
+				Projectile absorbedProj = Global.level.mainPlayer.character.unpoAbsorbedProj;
+				Sprite sprite = Global.sprites[absorbedProj.sprite.name];
+
+				float w = sprite.getCurrentFrame().rect.w();
+				float h = sprite.getCurrentFrame().rect.h();
+				float scaleX = Helpers.clampMax(10f / w, 1f);
+				float scaleY = Helpers.clampMax(10f / h, 1f);
+				Global.sprites[sprite.name].draw(
+					0, Global.level.camX + x,
+					Global.level.camY + y,
+					1, 1, null, 1f,
+					scaleX, scaleY, 1000000L
+				);
+			}
 		}
 	}
 

@@ -56,24 +56,31 @@ public class XLoadout
 		indices.Add((byte)weapon1);
 		indices.Add((byte)weapon2);
 		indices.Add((byte)weapon3);
-		/*
-		if (player.hasArmArmor(3)) {
+
+		/*if (player.hasArmArmor(3)) {
 			indices.Add((int)WeaponIds.HyperBuster);
+		}*/
+		if (player.hasBodyArmor(2)) {
+			indices.Add((byte)WeaponIds.GigaCrush);
 		}
-		*/
-		if (player.hasBodyArmor(2))
-		{
-			indices.Add((int)WeaponIds.GigaCrush);   
+		if (player.hasBodyArmor((byte)ArmorId.Xtreme)) {
+			indices.Add((byte)NewWeaponIds.MegaCrush);
 		}
-		if (player.hasBodyArmor((int)ArmorId.Xtreme))
-		{
-			indices.Add((int)NewWeaponIds.MegaCrush);
+		if (player.hasUltimateArmor()) {
+			indices.Add((byte)WeaponIds.NovaStrike);
 		}
-		if (player.hasUltimateArmor())
-		{
-			indices.Add((int)WeaponIds.NovaStrike);
+		List<Weapon> switchableWeapons = Weapon.getAllSwitchableXWeapons();
+		List<Weapon> finalWeapons = new();
+
+		foreach (byte index in indices) {
+			foreach (Weapon weapon in switchableWeapons) {
+				if (weapon.index == index) {
+					finalWeapons.Add(weapon);
+					break;
+				}
+			}
 		}
-		return indices.Select((byte index) => Weapon.getAllSwitchableWeapons(new AxlLoadout()).Find((Weapon w) => w.index == index).clone()).ToList();
+		return finalWeapons;
 	}
 
 	public static XLoadout createRandom()

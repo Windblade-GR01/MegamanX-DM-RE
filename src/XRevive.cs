@@ -43,6 +43,7 @@ public class XRevive : CharState
 				novaWP.ammo = novaWP.maxAmmo;
 				player.weapons.Add(novaWP);
 			}
+			player.weapons.Add(new AbsorbWeapon(null));
 			once = true;
 			new Anim(character.pos.addxy(0f, -33f), "up_flash", character.xDir, base.player.getNextActorNetId(), destroyOnEnd: true, sendRpc: true).grow = true;
 		}

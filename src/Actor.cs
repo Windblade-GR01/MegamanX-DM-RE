@@ -1176,7 +1176,7 @@ public class Actor : GameObject
 		}
 
 		for (int i = 0; i < damageHistory.Count - 1; i++) {
-			if (Global.time - damageHistory[i].time > 15f && damageHistory.Count > 1) {
+			if (Global.time - damageHistory[i].time > 15f && (damageHistory.Count > 1 || Global.level.isTraining())) {
 				damageHistory.RemoveAt(i);
 				i--;
 			}

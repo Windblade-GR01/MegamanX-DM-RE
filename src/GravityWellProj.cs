@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+
 namespace MMXOnline;
 
 public class GravityWellProj : Projectile, IDamagable
@@ -14,14 +16,16 @@ public class GravityWellProj : Projectile, IDamagable
 
 	public Anim wellAnim;
 
-	private float health = 3f;
+	private float health = 3;
 
 	private float velX;
 
+	public Dictionary<int, float> gravityWellActiveTime = new();
+	
 	public GravityWellProj(Weapon weapon, Point pos, int xDir, Player player, ushort netProjId, bool rpc = false)
 		: base(weapon, pos, xDir, 0f, 2f, player, "gravitywell_start", 0, 0.5f, netProjId, player.ownedByLocalPlayer)
 	{
-		maxActiveTime = 2f; // 2
+		maxActiveTime = 2f;
 		maxTime = maxActiveTime + 5f;
 		projId = 66;
 		shouldShieldBlock = false;
@@ -122,7 +126,7 @@ public class GravityWellProj : Projectile, IDamagable
 			int yDir = ((Helpers.randomRange(0, 1) == 0) ? 1 : (-1));
 			wellAnim.xDir = xDir;
 			wellAnim.yDir = yDir;
-			if (activeTime > maxActiveTime || (activeTime > 0.01f && commandShoot()))
+			if (activeTime > maxActiveTime)// || (activeTime > 0.01f && commandShoot()))
 			{
 				state = 3;
 				wellAnim.changeSprite("gravitywell_well_end", resetFrame: true);
@@ -201,15 +205,39 @@ public class GravityWellProj : Projectile, IDamagable
 	{
 		base.onHitDamagable(damagable);
 		Actor actor = damagable.actor();
-		if ((!(actor is Character chr) || !chr.isCCImmune()) && (actor is Character || actor is RideArmor || actor is Maverick))
-		{
-			float mag = 100f;
-			if (!actor.grounded)
-			{
-				actor.vel.y = 0f;
+		if (actor == null || !actor.ownedByLocalPlayer || actor.netId == null) {
+			return;
+		}
+		int actorId = actor.netId.Value;
+
+		if (actor is Character chr && !chr.isCCImmune() ||
+			actor is RideArmor ||
+			actor is Maverick ||
+			actor is Hunter
+		) {
+			if (!gravityWellActiveTime.ContainsKey(actorId)) {
+				gravityWellActiveTime[actorId] = 0;
 			}
-			Point velVector = actor.getCenterPos().directionToNorm(pos).times(mag);
+			float mag = 80;
+			if (gravityWellActiveTime[actorId] >= 1.5) {
+				mag = 35;
+			}
+
+			if (!actor.grounded) {
+				actor.vel.y = 0;
+			}
+			Point normalDirection = actor.getCenterPos().directionToNorm(pos);
+			Point velVector = new(
+				normalDirection.x * mag,
+				normalDirection.y * mag
+			);
 			actor.move(velVector);
+
+			gravityWellActiveTime[actorId] += Global.spf;
+
+			if (MathF.Abs(actor.getCenterPos().distanceTo(pos)) <= 30) {
+				gravityWellActiveTime[actor.netId.Value] += Global.spf;
+			}
 		}
 	}
 
