@@ -12,20 +12,22 @@ public class TornadoProj : Projectile
 
 	public float length = 1f;
 
-	public float maxSpeed = 400f;
+	public float maxSpeed = 300f;
 
 	public float tornadoTime;
 
 	public float blowModifier = 0.25f;
 
 	public TornadoProj(Weapon weapon, Point pos, int xDir, bool isStormE, Player player, ushort netProjId, bool sendRpc = false)
-		: base(weapon, pos, xDir, 400f, 1f, player, "tornado_mid", 0, 0.25f, netProjId, player.ownedByLocalPlayer)
+		: base(weapon, pos, xDir, 200f, 1f, player, "tornado_mid", 0, 0.25f, netProjId, player.ownedByLocalPlayer)
 	{
 		projId = (isStormE ? 263 : 18);
 		if (isStormE)
 		{
 			blowModifier = 1f;
 			damager.hitCooldown = 0.5f;
+			speed = 400f;
+			maxSpeed = 400f;
 		}
 		maxTime = 2f;
 		sprite.visible = false;
