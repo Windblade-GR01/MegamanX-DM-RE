@@ -4439,7 +4439,7 @@ public partial class Character : Actor, IDamagable
 		else if (parasiteTime > 0f)
 		{
 			statusIndex = 4;
-			totalMashTime = 2f;
+			totalMashTime = 3f;
 			statusProgress = 1f - parasiteMashTime / 5f;
 		}
 		else if (charState is UPGrabbed upGrabbed)
@@ -5181,7 +5181,6 @@ public partial class Character : Actor, IDamagable
 		{
 			return;
 		}
-		slowdownTime = Math.Max(slowdownTime, 0.05f);
 		if (!(charState is ParasiteCarry) && parasiteTime > 1.5f)
 		{
 			foreach (Player otherPlayer in Global.level.players)
@@ -5236,10 +5235,11 @@ public partial class Character : Actor, IDamagable
 		else
 		{
 			new Anim(getCenterPos(), "explosion", 1, player.getNextActorNetId(), destroyOnEnd: true, sendRpc: true, ownedByLocalPlayer);
+			playSound("detonate", forcePlay: false, sendRpc: true);
 			playSound("explosion", forcePlay: false, sendRpc: true);
 			if (!carried)
 			{
-				parasiteDamager.applyDamage(this, player.weapon is FrostShield, new ParasiticBomb(), this, 53, 3f, 13);
+				parasiteDamager.applyDamage(this, player.weapon is FrostShield, new ParasiticBomb(), this, 53, 3f, 0);
 			}
 		}
 		parasiteTime = 0f;
