@@ -5,7 +5,7 @@ public class OverdriveOCrystalizedState : MaverickState
 	public OverdriveOCrystalizedState()
 		: base("hurt_weakness")
 	{
-		enterSound = "crystalize";
+		enterSound = "crystalizeX2";
 	}
 
 	public override bool canEnter(Maverick maverick)

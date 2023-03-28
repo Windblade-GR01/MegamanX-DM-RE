@@ -6,7 +6,7 @@ public class TunnelFang : Weapon
 {
 	public TunnelFang()
 	{
-		shootSounds = new List<string> { "buster", "buster", "buster", "tunnelFang" };
+		shootSounds = new List<string> { "tfangsound", "tfangsound", "tfangsound", "tunnelFang" };
 		rateOfFire = 1f;
 		index = 24;
 		weaponBarBaseIndex = 24;

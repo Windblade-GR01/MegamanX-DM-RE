@@ -9,7 +9,7 @@ public class AcidBurstProj : Projectile
 		maxTime = 1.5f;
 		projId = 48;
 		vel = new Point(xDir * 100, -200f);
-		fadeSound = "acidBurst";
+		fadeSound = "acidBurstX3";
 		//checkUnderwater();
 		if (rpc)
 		{

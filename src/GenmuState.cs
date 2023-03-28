@@ -15,7 +15,7 @@ public class GenmuState : CharState
 		if (character.frameIndex >= 8 && !fired)
 		{
 			fired = true;
-			character.playSound("saberShot", forcePlay: false, sendRpc: true);
+			character.playSound("GenmureiX5", forcePlay: false, sendRpc: true);
 			new GenmuProj(
 				new Genmu(),
 				character.pos.addxy(20 * character.xDir, -20f * character.getYMod()),

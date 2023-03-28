@@ -6,7 +6,7 @@ public class FrostShield : Weapon
 {
 	public FrostShield()
 	{
-		shootSounds = new List<string> { "frostShield", "frostShield", "frostShield", "frostShieldCharged" };
+		shootSounds = new List<string> { "frostShieldX3", "frostShieldX3", "frostShieldX3", "frostShieldCharged" };
 		rateOfFire = 1f;
 		index = 23;
 		weaponBarBaseIndex = 23;
