@@ -34,9 +34,13 @@ public class MagnetMineProjCharged : Projectile
 				damager.damage = 4f;
 			}
 		}
-		if (ownedByLocalPlayer && base.owner != null)
+		if (!ownedByLocalPlayer || base.owner == null)
 		{
-			int maxY = 150;
+			return;
+		}
+		int maxY = 150;
+		if (!base.owner.isDead)
+		{
 			if (base.owner.input.isHeld("up", base.owner))
 			{
 				vel.y = Helpers.clampMin(vel.y - Global.spf * 2000f, -300f);
@@ -45,16 +49,16 @@ public class MagnetMineProjCharged : Projectile
 			{
 				vel.y = Helpers.clampMax(vel.y + Global.spf * 2000f, 300f);
 			}
-			if (pos.y > startY + (float)maxY)
-			{
-				pos.y = startY + (float)maxY;
-				vel.y = 0f;
-			}
-			if (pos.y < startY - (float)maxY)
-			{
-				pos.y = startY - (float)maxY;
-				vel.y = 0f;
-			}
+		}
+		if (pos.y > startY + (float)maxY)
+		{
+			pos.y = startY + (float)maxY;
+			vel.y = 0f;
+		}
+		if (pos.y < startY - (float)maxY)
+		{
+			pos.y = startY - (float)maxY;
+			vel.y = 0f;
 		}
 	}
 

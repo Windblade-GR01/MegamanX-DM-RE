@@ -12,6 +12,7 @@ public class IceGattlingProj : Projectile
 		vel.x = bulletDir.x * speed;
 		vel.y = bulletDir.y * speed;
 		projId = (int)ProjIds.IceGattling;
+		fadeSprite = "icegattling_proj_fade";
 		updateAngle();
 		Character character = player.character;
 		if (character != null && character.isWhiteAxl())

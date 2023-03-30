@@ -3,7 +3,7 @@ namespace MMXOnline;
 public class BusterUnpoProj : Projectile
 {
 	public BusterUnpoProj(Weapon weapon, Point pos, int xDir, Player player, ushort netProjId)
-		: base(weapon, pos, xDir, 350f, 2f, player, "buster_unpo", 13, 0.01f, netProjId, player.ownedByLocalPlayer)
+		: base(weapon, pos, xDir, 350f, 3f, player, "buster_unpo", 26, 0.01f, netProjId, player.ownedByLocalPlayer)
 	{
 		fadeSprite = "buster3_fade";
 		reflectable = true;

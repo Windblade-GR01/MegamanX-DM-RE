@@ -22,7 +22,7 @@ public class GaeaShieldProj : Projectile
 		character = player.character;
 		isShield = true;
 		isReflectShield = true;
-		shouldShieldBlock = true;
+		shouldShieldBlock = false;
 		if (rpc)
 		{
 			rpcCreate(pos, player, netProjId, xDir);

@@ -437,7 +437,7 @@ public class OptionsMenu : IMainMenu
 					string textStr36 = "MULTIPLAYER REGION: " + Options.main.getRegion().name + " (" + Options.main.getRegion().getDisplayPing() + " ping)";
 					float x36 = pos.x;
 					float y36 = pos.y;
-					Color? color = optionsMenu.getColor();
+					Color? color = (optionsMenu.isRegionDisabled() ? Helpers.Gray : Color.White);
 					bool selected36 = optionsMenu.selectedArrowPosY == index;
 					Helpers.drawTextStd(TCat.Option, textStr36, x36, y36, Alignment.Left, outline: true, 20u, color, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected36, isWorldPos: false, 26);
 				}, "Preferred server region for hosting matches.\nChoose the one with lowest ping."),
@@ -1181,6 +1181,19 @@ public class OptionsMenu : IMainMenu
 		};
 	}
 
+	public bool isRegionDisabled()
+	{
+		if (inGame)
+		{
+			return true;
+		}
+		if (Global.regions != null)
+		{
+			return Global.regions.Count < 2;
+		}
+		return true;
+	}
+
 	public Color getColor()
 	{
 		if (!inGame)
@@ -1221,7 +1234,7 @@ public class OptionsMenu : IMainMenu
 			{
 				blinkTime = 0f;
 			}
-			playerName = Helpers.getTypedString(playerName, 9);
+			playerName = Helpers.getTypedString(playerName, 10);
 			if (Global.input.isPressed(Keyboard.Key.Enter) && !string.IsNullOrWhiteSpace(playerName.Trim()))
 			{
 				isChangingName = false;

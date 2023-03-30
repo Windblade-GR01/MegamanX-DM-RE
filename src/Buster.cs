@@ -15,7 +15,7 @@ public class Buster : Weapon
 	public void setUnpoBuster()
 	{
 		isUnpoBuster = true;
-		rateOfFire = 0.15f;
+		rateOfFire = 0.75f;
 		weaponBarBaseIndex = 70;
 		weaponBarIndex = 59;
 		weaponSlotIndex = 121;

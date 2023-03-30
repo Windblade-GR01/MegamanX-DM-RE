@@ -21,6 +21,10 @@ public class FrostShieldProjGround : Projectile, IDamagable
 	{
 		base.update();
 		updateProjectileCooldown();
+		if (ownedByLocalPlayer)
+		{
+			moveWithMovingPlatform();
+		}
 	}
 
 	public void applyDamage(Player owner, int? weaponIndex, float damage, int? projId)

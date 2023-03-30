@@ -164,11 +164,6 @@ public class PreJoinOrHostMenu : IMainMenu
 			Menu.change(new ErrorMenu(getOutdatedClientMessage2(Global.version, Global.serverVersion), new MainMenu()));
 			return false;
 		}
-		if (Options.main.startAllowFullSpriteMods)
-		{
-			Menu.change(new ErrorMenu(new string[2] { "Full sprite modes must be disabled.", "for online play." }, new MainMenu()));
-			return false;
-		}
 		string deviceId = Global.deviceId;
 		if (string.IsNullOrEmpty(deviceId))
 		{
@@ -254,6 +249,13 @@ public class PreJoinOrHostMenu : IMainMenu
 			selected = selectY == 0;
 			Helpers.drawTextStd(TCat.Option, "LOADING...", 120f, y2, Alignment.Left, outline: true, 24u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected);
 		}
+		int msgPos = 140;
+		DrawWrappers.DrawLine(10f, msgPos - 20, 288f, msgPos - 20, Color.White, 0.5f, 1000000L, isWorldPos: false);
+		Helpers.drawTextStd(TCat.Default, "NOTICE", Global.halfScreenW, msgPos - 14, Alignment.Center, outline: true, 24u);
+		Helpers.drawTextStd(TCat.Default, "Official servers will be taken down May 28th, 2023.", Global.halfScreenW, msgPos, Alignment.Center, outline: true, 18u);
+		Helpers.drawTextStd(TCat.Default, "See link below for ways to keep playing online:", Global.halfScreenW, msgPos + 10, Alignment.Center, outline: true, 18u);
+		Helpers.drawTextStd(TCat.Default, "https://gamemaker19.github.io/MMXOnlineDesktop/decom.html", Global.halfScreenW, msgPos + 20, Alignment.Center, outline: true, 18u);
+		DrawWrappers.DrawLine(10f, msgPos + 32, 288f, msgPos + 32, Color.White, 0.5f, 1000000L, isWorldPos: false);
 		float y3 = optionPos2.y;
 		selected = selectY == 1;
 		Helpers.drawTextStd(TCat.Option, "LAN", 120f, y3, Alignment.Left, outline: true, 24u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected);

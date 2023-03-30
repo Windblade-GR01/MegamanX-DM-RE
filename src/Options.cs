@@ -144,8 +144,6 @@ public class Options
 
 	public bool puppeteerCancel;
 
-	public bool startAllowFullSpriteMods;
-
 	public bool smallBars;
 
 	public bool smallBarsEx;

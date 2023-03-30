@@ -42,7 +42,7 @@ public class PreControlMenu : IMainMenu
 			cursorToCharNum[selArrowPosY]--;
 			if (cursorToCharNum[selArrowPosY] < -1)
 			{
-				cursorToCharNum[selArrowPosY] = -1;
+				cursorToCharNum[selArrowPosY] = 5;
 			}
 		}
 		else if (Global.input.isPressedMenu("menuright"))
@@ -50,7 +50,7 @@ public class PreControlMenu : IMainMenu
 			cursorToCharNum[selArrowPosY]++;
 			if (cursorToCharNum[selArrowPosY] > 6)
 			{
-				cursorToCharNum[selArrowPosY] = 6;
+				cursorToCharNum[selArrowPosY] = 0;
 			}
 		}
 		Helpers.menuUpDown(ref selArrowPosY, 0, 1);
@@ -90,6 +90,15 @@ public class PreControlMenu : IMainMenu
 		}
 	}
 
+	public string getLeftRightStr(string str)
+	{
+		if (Global.frameCount % 60 < 30)
+		{
+			return "< " + str + " >";
+		}
+		return "  " + str + "  ";
+	}
+
 	public void render()
 	{
 		if (!inGame)
@@ -104,18 +113,18 @@ public class PreControlMenu : IMainMenu
 			Global.sprites["cursor"].drawToHUD(0, optionPos1.x - 10f, 73 + selArrowPosY * 20);
 		}
 		Helpers.drawTextStd(TCat.Title, "SELECT INPUT TO CONFIGURE", 149f, 20f, Alignment.Center, outline: true, 32u);
-		string textStr = "KEYBOARD " + getCharStr(0);
+		string leftRightStr = getLeftRightStr("KEYBOARD " + getCharStr(0));
 		float x = optionPos1.x;
 		float y = optionPos1.y;
 		bool selected = selArrowPosY == 0;
-		Helpers.drawTextStd(TCat.Option, textStr, x, y, Alignment.Left, outline: true, 24u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected);
+		Helpers.drawTextStd(TCat.Option, leftRightStr, x, y, Alignment.Left, outline: true, 24u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected);
 		if (Control.isJoystick())
 		{
-			string textStr2 = "CONTROLLER " + getCharStr(1);
+			string leftRightStr2 = getLeftRightStr("CONTROLLER " + getCharStr(1));
 			float x2 = optionPos2.x;
 			float y2 = optionPos2.y;
 			selected = selArrowPosY == 1;
-			Helpers.drawTextStd(TCat.Option, textStr2, x2, y2, Alignment.Left, outline: true, 24u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected);
+			Helpers.drawTextStd(TCat.Option, leftRightStr2, x2, y2, Alignment.Left, outline: true, 24u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected);
 		}
 		else
 		{

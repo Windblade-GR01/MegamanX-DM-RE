@@ -18,9 +18,13 @@ public class FlameMOilSpillProj : Projectile
 	public override void update()
 	{
 		base.update();
-		if (ownedByLocalPlayer && isUnderwater())
+		if (ownedByLocalPlayer)
 		{
-			destroySelf();
+			moveWithMovingPlatform();
+			if (isUnderwater())
+			{
+				destroySelf();
+			}
 		}
 	}
 }

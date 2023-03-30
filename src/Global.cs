@@ -21,9 +21,9 @@ public class Global
 {
 	public static int maxScrap = 999;
 	
-	public static int quickStartCharNum = 0;
+	public static int quickStartCharNum = 4;
 
-	public static int quickStartBotCharNum = 2;
+	public static int quickStartBotCharNum = 0;
 
 	public static bool _quickStart = false;
 
@@ -73,15 +73,15 @@ public class Global
 
 	public static string quickStartOnlineMap = "training";
 
-	public static string quickStartOnlineGameMode = "deathmatch";
+	public static string quickStartOnlineGameMode = "ctf";
 
 	public static NetcodeModel quickStartNetcodeModel = NetcodeModel.FavorAttacker;
 
 	public static int quickStartNetcodePing = 500;
 
-	public static int quickStartOnlineHostCharNum = 4;
+	public static int quickStartOnlineHostCharNum = 2;
 
-	public static int quickStartOnlineClientCharNum = 1;
+	public static int quickStartOnlineClientCharNum = 0;
 
 	public static int quickStartOnlineHostSound = 0;
 
@@ -91,7 +91,7 @@ public class Global
 
 	public static int quickStartOnlineClientMusic = 1;
 
-	public static int quickStartOnlineBotCount = 0;
+	public static int quickStartOnlineBotCount = 1;
 
 	public static float simulatedLatency = 0f;
 
@@ -159,7 +159,7 @@ public class Global
 
 	public static bool overrideDrawHealth = false;
 
-	public static decimal version = 19.10m;
+	public static decimal version = 19.11m;
 
 	public static bool hideMouse = false;
 
@@ -352,7 +352,7 @@ public class Global
 
 	public static bool paused = false;
 
-	public const int maxPlayerNameLength = 9;
+	public const int maxPlayerNameLength = 10;
 
 	public static Point startPos;
 

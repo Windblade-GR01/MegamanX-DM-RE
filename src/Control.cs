@@ -75,6 +75,8 @@ public class Control
 
 	public const string Taunt = "taunt";
 
+	public const string SigmaCommand = "sigmacommand";
+
 	public static JoystickInfo joystick;
 
 	private static Dictionary<string, Dictionary<string, int?>> _controllerNameToMapping;
@@ -118,6 +120,10 @@ public class Control
 								{ "taunt", 6 },
 								{ "special2", (int)Keyboard.Key.M }
 							}
+						},
+						{
+							getCharSpecificName("keyboard", 4, 0),
+							new Dictionary<string, int?> { { "sigmacommand", 37 } }
 						},
 						{
 							getCharSpecificName("keyboard", 3, 0),

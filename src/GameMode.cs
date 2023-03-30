@@ -2982,13 +2982,14 @@ public class GameMode
 		uint fontSize = 32u;
 		int col1x = padding + 5;
 		int playerNameX = padding + 15;
-		float col3x = 77.479996f;
-		float col4x = 99.83f;
-		float col5x = 122.18f;
+		float col3x = 83.44f;
+		float col4x = 104.299995f;
+		float col5x = 125.90501f;
 		int teamLabelY = padding + 35;
 		int labelY = teamLabelY + 10 + 5;
 		int line2Y = labelY + 10;
 		int topPlayerY = line2Y + 5;
+		uint halfwayX = Global.halfScreenW - 2;
 		DrawWrappers.DrawRect(padding, padding, 298L - (long)padding, 224L - (long)padding, filled: true, Helpers.MenuBgColor, 0f, 1000000L, isWorldPos: false);
 		if (this is CTF)
 		{
@@ -3082,27 +3083,27 @@ public class GameMode
 			redText = "Alive: " + redPlayersStillAlive;
 		}
 		string textStr3 = redText;
-		float x3 = Global.halfScreenW + col1x;
+		float x3 = halfwayX + col1x;
 		float y6 = teamLabelY;
 		outlineColor = Helpers.DarkRed;
 		Helpers.drawTextStd(TCat.HUDColored, textStr3, x3, y6, Alignment.Left, outline: true, 40u, null, outlineColor, Text.Styles.Bold);
-		float x4 = Global.halfScreenW + col1x;
+		float x4 = halfwayX + col1x;
 		float y7 = labelY;
 		outlineColor = Helpers.DarkRed;
 		Helpers.drawTextStd(TCat.HUDColored, "Player", x4, y7, Alignment.Left, outline: true, fontSize, null, outlineColor);
-		float x5 = (float)Global.halfScreenW + col3x;
+		float x5 = (float)halfwayX + col3x;
 		float y8 = labelY;
 		outlineColor = Helpers.DarkRed;
 		// KDA team text.
 		Helpers.drawTextStd(TCat.HUDColored, kdaTeamText, x5, y8, Alignment.Left, outline: true, fontSize, null, outlineColor);
 		//string textStr4 = (isTE ? "L" : "D");
-		float x6 = (float)Global.halfScreenW + col4x;
+		float x6 = (float)halfwayX + col4x;
 		float y9 = labelY;
 		outlineColor = Helpers.DarkRed;
 		//Helpers.drawTextStd(TCat.HUDColored, textStr4, x6, y9, Alignment.Left, outline: true, fontSize, null, outlineColor);
 		if (Global.serverClient != null)
 		{
-			float x7 = (float)Global.halfScreenW + col5x;
+			float x7 = (float)halfwayX + col5x;
 			float y10 = labelY;
 			outlineColor = Helpers.DarkRed;
 			Helpers.drawTextStd(TCat.HUDColored, "P", x7, y10, Alignment.Left, outline: true, fontSize, null, outlineColor);
@@ -3167,14 +3168,14 @@ public class GameMode
 				float alpha = getCharAlpha(player);
 				if (Global.serverClient != null && player.serverPlayer.isHost)
 				{
-					Helpers.drawTextStd(TCat.HUDColored, "H", Global.halfScreenW + playerNameX - 19, 1 + topPlayerY + i * 10, Alignment.Left, outline: true, 20u, Color.Yellow, null, Text.Styles.Italic);
+					Helpers.drawTextStd(TCat.HUDColored, "H", halfwayX + playerNameX - 19, 1 + topPlayerY + i * 10, Alignment.Left, outline: true, 20u, Color.Yellow, null, Text.Styles.Italic);
 				}
 				else if (Global.serverClient != null && player.serverPlayer.isBot)
 				{
-					Helpers.drawTextStd(TCat.HUDColored, "B", Global.halfScreenW + playerNameX - 19, 1 + topPlayerY + i * 10, Alignment.Left, outline: true, 20u, Helpers.Gray, null, Text.Styles.Italic);
+					Helpers.drawTextStd(TCat.HUDColored, "B", halfwayX + playerNameX - 19, 1 + topPlayerY + i * 10, Alignment.Left, outline: true, 20u, Helpers.Gray, null, Text.Styles.Italic);
 				}
 				string name2 = player.name;
-				float x9 = Global.halfScreenW + playerNameX;
+				float x9 = halfwayX + playerNameX;
 				float y15 = topPlayerY + i * 10;
 				Color? color7 = color;
 				Color? outlineColor6 = Helpers.DarkRed;
@@ -3186,14 +3187,14 @@ public class GameMode
 					String.Format("{0,-2}", player.getDeathScore()) + " " +
 					String.Format("{0,-2}", player.assists)
 				);
-				float x10 = (float)Global.halfScreenW + col3x;
+				float x10 = (float)halfwayX + col3x;
 				float y16 = topPlayerY + i * 10;
 				Color? color8 = color;
 				Color? outlineColor7 = Helpers.DarkRed;
 				alpha3 = alpha;
 				Helpers.drawTextStd(TCat.HUDColored, textStr6, x10, y16+1, Alignment.Left, outline: true, 20u, color8, outlineColor7, Text.Styles.Regular, null, alpha3);
 				string deathScore2 = " ";//player.getDeathScore();
-				float x11 = (float)Global.halfScreenW + col4x;
+				float x11 = (float)halfwayX + col3x;
 				float y17 = topPlayerY + i * 10;
 				Color? color9 = color;
 				Color? outlineColor8 = Helpers.DarkRed;
@@ -3202,14 +3203,14 @@ public class GameMode
 				if (Global.serverClient != null)
 				{
 					string displayPing2 = player.getDisplayPing();
-					float x12 = (float)Global.halfScreenW + col5x;
+					float x12 = (float)halfwayX + col5x;
 					float y18 = topPlayerY + i * 10;
 					Color? color10 = getPingColor(player);
 					Color? outlineColor9 = Helpers.DarkRed;
 					alpha3 = alpha;
 					Helpers.drawTextStd(TCat.HUDColored, displayPing2, x12, y18, Alignment.Left, outline: true, 24u, color10, outlineColor9, Text.Styles.Regular, null, alpha3);
 				}
-				Global.sprites[getCharIcon(player)].drawToHUD(player.realCharNum, Global.halfScreenW + playerNameX - 8, -1 + topPlayerY + i * 10, alpha);
+				Global.sprites[getCharIcon(player)].drawToHUD(player.realCharNum, halfwayX + playerNameX - 8, -1 + topPlayerY + i * 10, alpha);
 			}
 		}
 		drawSpectators();

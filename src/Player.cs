@@ -1305,8 +1305,16 @@ public class Player
 		}
 		if (charNum > 4 && charNum < 100)
 		{
-			maverick1v1 = charNum - 5;
-			charNum = 4;
+			if (Global.level.is1v1())
+			{
+				maverick1v1 = charNum - 5;
+				charNum = 4;
+			}
+			else
+			{
+				charNum = 4;
+				playerData.charNum = 4;
+			}
 		}
 		this.charNum = charNum;
 		newCharNum = charNum;
@@ -1396,7 +1404,7 @@ public class Player
 	public float getMaverickMaxHp()
 	{
 		if (Global.level.is1v1()) {
-			return 32f * getHealthModifier();
+			return 24f * getHealthModifier();
 		}
 		if (isPuppeteer()) {
 			return 24f * getHealthModifier();

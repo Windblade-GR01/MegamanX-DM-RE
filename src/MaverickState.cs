@@ -566,6 +566,21 @@ public class MaverickState
 		{
 			maverick.changeState(new MTaunt());
 		}
+		else if (player.input.isPressed("down", player) && !maverick.canClimb)
+		{
+			maverick.checkLadderDown = true;
+			List<CollideData> ladders2 = Global.level.getTriggerList(maverick, 0f, 1f, null, typeof(Ladder));
+			if (ladders2.Count > 0)
+			{
+				Rect rect2 = ladders2[0].otherCollider.shape.getRect();
+				float xDist2 = (rect2.x1 + rect2.x2) / 2f - maverick.pos.x;
+				if (MathF.Abs(xDist2) < 10f && Global.level.checkCollisionActor(maverick, xDist2, 30f) == null)
+				{
+					maverick.move(new Point(xDist2, 1f), useDeltaTime: false);
+				}
+			}
+			maverick.checkLadderDown = false;
+		}
 		else if (player.input.isPressed("down", player) && maverick.canClimb)
 		{
 			maverick.checkLadderDown = true;

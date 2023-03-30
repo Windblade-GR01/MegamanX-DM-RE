@@ -50,7 +50,7 @@ public class ControlPoints : GameMode
 			{
 				Global.sprites["hud_cp_bar"].drawToHUD(1, 22 + i * 2, 8 + hudcpY);
 			}
-			Helpers.drawTextStd(TCat.HUD, redText, 38f, 9 + hudcpY, Alignment.Center, outline: true, 17u, textColor, Color.Black);
+			Helpers.drawTextStd(TCat.HUD, redText, 38f, 10 + hudcpY, Alignment.Center, outline: true, 17u, textColor, Color.Black);
 			hudcpY += 16;
 		}
 		drawTimeIfSet(4 + hudcpY);
