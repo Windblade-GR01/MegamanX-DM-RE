@@ -572,12 +572,25 @@ public class RPCUpdateActor : RPC
 		}
 		catch (IndexOutOfRangeException exception)
 		{
-			string msg = $"Index out of bounds. " +
-				$"Actor type: {actor.GetType().ToString()}, " +
-				$"args len: {arguments.Length.ToString()}, " +
-				$"i: {i.ToString()}, netId: {netId.ToString()}";
+			string actorType = "ERROR";
+			if (actor != null) {
+				actor.GetType().ToString();
+			}
 
+			string msg = "Actor type: " + actorType + "\n" +
+				"args len: " + arguments.Length.ToString() + "\n" +
+				"itr pos: " + i.ToString() + "\n" +
+				"netId: " + netId.ToString();
 			exception.Data["UserMessage"] += msg;
+
+			try {
+				string netIdDump = Global.level.getNetIdDump();
+				Helpers.WriteToFile("netIdDump.txt", netIdDump);
+				exception.Data["UserMessage"] += "\n\nNetIds written to file.";
+			} catch {
+				exception.Data["UserMessage"] += "\n\nNetIds could not be recovered.";
+			}
+
 			throw;
 		}
 

@@ -71,7 +71,11 @@ public class RocketPunchProj : Projectile
 		}
 
 		if (player?.character != null && player.isVile && player.isGrapplerVile()) {
-			maxReverseTime *= 0.4f;
+			if (weapon.type == 2) {
+				maxReverseTime *= 0.7f;
+			} else {
+				maxReverseTime *= 0.4f;
+			}
 		}
 	}
 

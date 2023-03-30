@@ -768,9 +768,16 @@ public class Actor : GameObject
 		bool underwater = isUnderwater();
 		float terminalVelUp = 1000f;
 		float terminalVelDown = 1000f;
-		if (underwater)
-		{
+		if (underwater) {
 			terminalVelDown = 200f;
+		}
+		if (ownedByLocalPlayer &&
+			this is Character chara1 &&
+			chara1.isNightshadeZero() &&
+			chara1.isBlackZero2() &&
+			chara1.player.input.isHeld("up", chara1.player)
+		) {
+			terminalVelDown = 100f;
 		}
 		Character chr = this as Character;
 		RideArmor ra = this as RideArmor;

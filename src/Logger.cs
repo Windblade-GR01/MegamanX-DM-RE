@@ -109,7 +109,18 @@ public class Logger
 
 	public static void LogFatalException(Exception e)
 	{
-		string crashDump = e.Message + "\n\n" + e.StackTrace + "\n\nInner exception: " + e.InnerException?.Message + "\n\n" + e.InnerException?.StackTrace;
+		string crashDump = e.Message + "\n\nStack Trace\n" + e.StackTrace;
+		
+		if (e.Data.Contains("UserMessage")) {
+			crashDump += "\n\nExtra Info:" +
+				e.Data["UserMessage"];
+		}
+		if (e.InnerException != null) {
+			crashDump += "\n\nInner exception: "
+				+ e.InnerException?.Message +
+				"\n\nInner Stack Trace\n" +
+				e.InnerException?.StackTrace;
+		}
 		Helpers.showMessageBox(crashDump.Truncate(1000), "Fatal Error!");
 		try
 		{

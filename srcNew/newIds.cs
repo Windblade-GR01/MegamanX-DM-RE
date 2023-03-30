@@ -28,6 +28,7 @@ public enum NewWeaponIds {
 	MegaCrush = 200,
 	EnemyTracer,
 	Gadoken,
+	GangarunLauncher,
 	VileCore,
 	VileRideCore,
 	VileWeaponSystem,

@@ -282,7 +282,16 @@ public class Global
 		{ "vile_dash_grab", "vile_dash_grab_st" },
 		{ "vilemk2_dash_grab", "vilemk2_dash_grab_st" },
 		{ "vilemk5_dash_grab", "vilemk5_dash_grab_st" },
-		
+
+		{ "mmx_die", "mmx_air_stunned" },
+		{ "zero_die", "mmx_air_stunned" },
+		{ "axl_die", "mmx_air_stunned" },
+		{ "vile_die", "vile_air_stunned" },
+		{ "vilemk2_die", "vilemk2_air_stunned" },
+		{ "vilemk5_die", "vilemk5_air_stunned" },		
+		{ "sigma_die", "sigma_air_stunned" },
+		{ "sigma2_die", "sigma2_air_stunned" },
+		{ "sigma3_die", "sigma3_air_stunned" },
 	};
 
 	private static MatchmakingQuerier _matchmakingQuerier;

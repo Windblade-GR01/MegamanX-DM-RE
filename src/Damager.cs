@@ -1193,8 +1193,8 @@ public class Damager
 	{
 		if (projId == (int)ProjIds.Burn ||
 			projId == (int)ProjIds.Tornado ||
-			projId == (int)ProjIds.VoltTornado ||
-			projId == (int)ProjIds.VoltTornadoHyper ||
+			//projId == (int)ProjIds.VoltTornado ||
+			//projId == (int)ProjIds.VoltTornadoHyper ||
 			projId == (int)ProjIds.FlameBurner ||
 			projId == (int)ProjIds.FlameBurner2 || 
 			projId == (int)ProjIds.FlameBurnerHyper ||
@@ -1206,15 +1206,15 @@ public class Damager
 			//projId == (int)ProjIds.GravityWell ||
 			projId == (int)ProjIds.SpinWheel ||
 			//projId == (int)ProjIds.DistanceNeedler ||
-			projId == (int)ProjIds.TriadThunder ||
-			projId == (int)ProjIds.TriadThunderBeam ||
-			projId == (int)ProjIds.RayGun2 ||
+			//projId == (int)ProjIds.TriadThunder ||
+			//projId == (int)ProjIds.TriadThunderBeam ||
+			//projId == (int)ProjIds.RayGun2 ||
 			//projId == (int)ProjIds.Napalm ||
 			projId == (int)ProjIds.CircleBlaze ||
 			projId == (int)ProjIds.CircleBlazeExplosion ||
 			projId == (int)ProjIds.GLauncher ||
-			projId == (int)ProjIds.GLauncherSplash ||
-			projId == (int)ProjIds.BoundBlaster2
+			projId == (int)ProjIds.GLauncherSplash
+			// projId == (int)ProjIds.BoundBlaster2
 			// projId == (int)ProjIds.NapalmSplashHit
 		) {
 			return true;

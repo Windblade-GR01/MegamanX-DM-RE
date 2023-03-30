@@ -67,14 +67,6 @@ public class Stunned : CharState
 			}
 			character.stopMovingWeak();
 			character.useGravity = false;
-
-			if (!character.grounded && character.ownedByLocalPlayer) {
-				character.changeSpriteFromName("hurt", true);
-				character.sprite.frameSpeed = 0;
-				if (player.isZero || player.isAxl) {
-					character.sprite.frameIndex = 1;
-				}
-			}
 		}
 	}
 
@@ -92,30 +84,29 @@ public class Stunned : CharState
 	public override void update()
 	{
 		base.update();
-		if (base.player.isX && (character.player.hasArmor(2) || character.player.hasArmor((int)ArmorId.Xtreme)))
-		{
-			character.changeSprite("mmx_lose_x2", resetFrame: true);
+		if (!character.ownedByLocalPlayer) {
+			return;
 		}
-		if (base.player.isX && character.player.hasArmor(3))
-		{
-			character.changeSprite("mmx_lose_x3", resetFrame: true);
+		if (character.grounded) {
+			if (player.isX && (character.player.hasArmor(2) || character.player.hasArmor((int)ArmorId.Xtreme))) {
+				character.changeSprite("mmx_lose_x2", resetFrame: true);
+			} else if (player.isX && character.player.hasArmor(3)) {
+				character.changeSprite("mmx_lose_x3", resetFrame: true);
+			}
+		} else if (!character.sprite.name.EndsWith("air_stunned")) {
+			character.changeSpriteFromName("air_stunned", true);
 		}
-		if (character.ownedByLocalPlayer)
-		{
-			if (stunAnim != null)
-			{
-				stunAnim.pos = character.getCenterPos();
-			}
-			if (mashEnabled) {
-				stunTime -= base.player.mashValue();
-			} else {
-				stunTime -= Global.spf;
-			}
-			if (stunTime <= 0f)
-			{
-				stunTime = 0f;
-				character.changeState(new Idle(), forceChange: true);
-			}
+		if (stunAnim != null) {
+			stunAnim.pos = character.getCenterPos();
+		}
+		if (mashEnabled) {
+			stunTime -= base.player.mashValue();
+		} else {
+			stunTime -= Global.spf;
+		}
+		if (stunTime <= 0f) {
+			stunTime = 0f;
+			character.changeState(new Idle(), forceChange: true);
 		}
 	}
 }

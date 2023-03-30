@@ -29,11 +29,17 @@ public class AxlWeapon : Weapon
 		{
 			return true;
 		}
-		if (!(this is GLauncher) && !(this is IceGattling))
-		{
-			return this is FlameBurner;
+		if (this is GLauncher ||
+			this is GangarunLauncher ||
+			this is IceGattling ||
+			this is PlasmaGun ||
+			this is BlackArrow ||
+			this is FlameBurner ||
+			this is AxlBullet axlBlt && axlBlt.type == (int)AxlBulletWeaponType.BeastKiller
+		) {
+			return true;
 		}
-		return true;
+		return false;
 	}
 
 	public override void update()

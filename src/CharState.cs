@@ -468,9 +468,11 @@ public class CharState
 			lastJumpPressedTime = Global.time;
 		}
 		if (character.canAirJump() && Global.time - lastJumpPressedTime < 0.1f &&
-			!character.isDashing && character.wallKickCooldown == 0f &&
-			character.flag == null && !character.sprite.name.Contains("kick_air")
+			character.wallKickCooldown == 0f &&
+			character.flag == null &&
+			!character.sprite.name.Contains("kick_air")
 		) {
+			character.isDashing = false;
 			character.dashedInAir++;
 			character.vel.y = 0f - character.getJumpPower();
 			character.changeState(new Jump());

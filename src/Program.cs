@@ -809,13 +809,13 @@ internal class Program
 		foreach (string spriteName in Global.sprites.Keys.ToList())
 		{
 			string alias = Global.spriteAliases.GetValueOrDefault(spriteName);
-			if (!string.IsNullOrEmpty(alias))
-			{
+			if (!string.IsNullOrEmpty(alias)) {
 				string[] array = alias.Split(',');
-				foreach (string piece in array)
-				{
-					Global.sprites[piece] = Global.sprites[spriteName].clone();
-					Global.sprites[piece].name = piece;
+				foreach (string piece in array) {
+					if (!Global.sprites.ContainsKey(piece)) {
+						Global.sprites[piece] = Global.sprites[spriteName].clone();
+						Global.sprites[piece].name = piece;
+					}
 				}
 			}
 		}
