@@ -105,7 +105,7 @@ public class TornadoProjCharged : Projectile
 				float xMoveVel = MathF.Sign(pos.x - chr.pos.x);
 				chr.move(new Point(xMoveVel * 100f * modifier, 0));
 				if (MathF.Abs(pos.x - chr.pos.x) <= 35f) {
-					chr.move(new Point(xMoveVel * 50f * modifier, -150f));
+					chr.move(new Point(xMoveVel * 50f * modifier, -225f));
 					chr.vel.y = 0;
 				}
 			}

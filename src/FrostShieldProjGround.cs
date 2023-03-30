@@ -11,7 +11,7 @@ public class FrostShieldProjGround : Projectile, IDamagable
 		projId = 70;
 		destroyOnHit = true;
 		isShield = true;
-		playSound("frostShield");
+		playSound("frostShieldX3");
 		if (rpc) {
 			rpcCreate(pos, player, netProjId, xDir);
 		}

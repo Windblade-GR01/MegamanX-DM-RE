@@ -1210,9 +1210,9 @@ public class Damager
 			//projId == (int)ProjIds.TriadThunderBeam ||
 			//projId == (int)ProjIds.RayGun2 ||
 			//projId == (int)ProjIds.Napalm ||
-			projId == (int)ProjIds.CircleBlaze ||
-			projId == (int)ProjIds.CircleBlazeExplosion ||
-			projId == (int)ProjIds.GLauncher ||
+			//projId == (int)ProjIds.CircleBlaze ||
+			//projId == (int)ProjIds.CircleBlazeExplosion ||
+			//projId == (int)ProjIds.GLauncher ||
 			projId == (int)ProjIds.GLauncherSplash
 			// projId == (int)ProjIds.BoundBlaster2
 			// projId == (int)ProjIds.NapalmSplashHit

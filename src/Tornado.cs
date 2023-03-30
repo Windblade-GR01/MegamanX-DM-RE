@@ -13,7 +13,7 @@ public class Tornado : Weapon
 		weaponSlotIndex = 5;
 		weaknessIndex = 2;
 		shootSounds = new List<string> { "tornado", "tornado", "tornado", "buster3" };
-		rateOfFire = 2f;
+		rateOfFire = 1.15f;
 	}
 
 	public override float getAmmoUsage(int chargeLevel)

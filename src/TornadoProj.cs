@@ -12,20 +12,22 @@ public class TornadoProj : Projectile
 
 	public float length = 1f;
 
-	public float maxSpeed = 400f;
+	public float maxSpeed = 300f;
 
 	public float tornadoTime;
 
-	public float blowModifier = 0.25f;
+	public float blowModifier = 0.15f;
 
 	public TornadoProj(Weapon weapon, Point pos, int xDir, bool isStormE, Player player, ushort netProjId, bool sendRpc = false)
-		: base(weapon, pos, xDir, 400f, 1f, player, "tornado_mid", 0, 0.25f, netProjId, player.ownedByLocalPlayer)
+		: base(weapon, pos, xDir, 200f, 1f, player, "tornado_mid", 0, 0.5f, netProjId, player.ownedByLocalPlayer)
 	{
 		projId = (isStormE ? 263 : 18);
 		if (isStormE)
 		{
 			blowModifier = 1f;
 			damager.hitCooldown = 0.5f;
+			speed = 400f;
+			maxSpeed = 400f;
 		}
 		maxTime = 2f;
 		sprite.visible = false;
@@ -90,7 +92,7 @@ public class TornadoProj : Projectile
 
 	public override void onHitDamagable(IDamagable damagable)
 	{
-		if (!(damagable is Character character) || character.charState.invincible || character.isImmuneToKnockback())
+		if (!(damagable is Character character) || character.isImmuneToKnockback())
 		{
 			return;
 		}
@@ -108,6 +110,10 @@ public class TornadoProj : Projectile
 			if (character.charState is Crouch)
 			{
 				modifier = 0.25f;
+			}
+			if (character.charState.invincible)
+			{
+				modifier = 1f;
 			}
 			character.move(new Point(maxSpeed * 0.9f * (float)xDir * modifier * blowModifier, 0f));
 			character.pushedByTornadoInFrame = true;

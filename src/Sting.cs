@@ -12,7 +12,7 @@ public class Sting : Weapon
 		weaponBarIndex = weaponBarBaseIndex;
 		weaponSlotIndex = 2;
 		weaknessIndex = 7;
-		shootSounds = new List<string> { "csting", "csting", "csting", "stingCharge" };
+		shootSounds = new List<string> { "cstingX1", "cstingX1", "cstingX1", "stingCharge" };
 		rateOfFire = 0.75f;
 	}
 
