@@ -255,7 +255,10 @@ public class UpgradeMenu : IMainMenu
 					if (canUseSubtank)
 					{
 						GameMode.drawWeaponSlotCooldown(optionPos.x + 7f, optionPos.y + 4f, subtankDelay / 2f);
-						buyOrUseStr = "Cannot Use Sub Tank In Battle";
+						if (subtankTargets.Count == 0)
+						{
+							buyOrUseStr = "Cannot Use Sub Tank In Battle";
+						}
 					}
 					else
 					{
@@ -292,7 +295,7 @@ public class UpgradeMenu : IMainMenu
 			Point size2 = Helpers.measureTextStd(TCat.Default, buyOrUseStr, outline: true, 24u);
 			if (!num)
 			{
-				if (!canUseSubtank)
+				if (!canUseSubtank && subtankTargets.Count == 0)
 				{
 					buyOrUseStr = "Cannot use Sub Tank Now";
 				}

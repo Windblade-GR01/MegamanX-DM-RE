@@ -138,9 +138,20 @@ public class SelectCharacterMenu : IMainMenu
 				Menu.change(prevMenu);
 			}
 		}
-		else if (Global.input.isPressedMenu("menuback") && Global.isHost)
+		else if (Global.input.isPressedMenu("menuback"))
 		{
-			Menu.change(prevMenu);
+			if (Global.isHost)
+			{
+				Menu.change(prevMenu);
+			}
+		}
+		else if (Global.input.isPressedMenu("menuenter") && !Global.isHost)
+		{
+			Menu.change(new ConfirmLeaveMenu(this, "Are you sure you want to leave?", delegate
+			{
+				Global._quickStart = false;
+				Global.leaveMatchSignal = new LeaveMatchSignal(LeaveMatchScenario.LeftManually, null, null);
+			}));
 		}
 	}
 

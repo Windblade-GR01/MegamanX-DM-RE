@@ -21,6 +21,7 @@ public class GaeaShieldProj : Projectile
 		shouldVortexSuck = false;
 		character = player.character;
 		isReflectShield = true;
+		isShield = true;
 		shouldShieldBlock = false;
 		if (rpc)
 		{

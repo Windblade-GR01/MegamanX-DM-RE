@@ -221,7 +221,7 @@ public class CrackedWall : Actor, IDamagable
 		if (!string.IsNullOrEmpty(gibSprite))
 		{
 			Point centerPos = pos.add(Point.average(sprite.frames[0].POIs));
-			Anim.createGibEffect(gibSprite, centerPos, Global.level.mainPlayer, GibPattern.SemiCircle, 200f, 300f, 0f, 25f, sendRpc: true);
+			Anim.createGibEffect(gibSprite, centerPos, Global.level.mainPlayer, GibPattern.SemiCircle, 200f, 300f);
 		}
 	}
 

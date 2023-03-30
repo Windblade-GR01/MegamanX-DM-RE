@@ -15,6 +15,8 @@ public class RideArmor : Actor, IDamagable
 
 	public float healTime;
 
+	public bool playHealSound;
+
 	public RideArmorState rideArmorState;
 
 	public Character mk5Rider;
@@ -497,9 +499,9 @@ public class RideArmor : Actor, IDamagable
 					healTime = 0f;
 					healAmount -= 1f;
 					health = Helpers.clampMax(health + 1f, maxHealth);
-					if (player == Global.level.mainPlayer)
+					if (player == Global.level.mainPlayer || playHealSound)
 					{
-						playSound("heal");
+						playSound("heal", forcePlay: true, sendRpc: true);
 					}
 				}
 			}
@@ -1023,6 +1025,10 @@ public class RideArmor : Actor, IDamagable
 	{
 		if (allowStacking || !(this.healAmount > 0f))
 		{
+			if (health < maxHealth)
+			{
+				playHealSound = true;
+			}
 			commonHealLogic(healer, healAmount, health, maxHealth, drawHealText);
 			this.healAmount = healAmount;
 		}

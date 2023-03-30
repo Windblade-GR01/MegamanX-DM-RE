@@ -24,6 +24,8 @@ public class Maverick : Actor, IDamagable
 
 	public float weaponHealTime;
 
+	public bool playHealSound;
+
 	public float width;
 
 	public float height;
@@ -304,9 +306,9 @@ public class Maverick : Actor, IDamagable
 					usedSubtank.health -= 1f;
 				}
 				health = Helpers.clampMax(health + 1f, maxHealth);
-				if (player == Global.level.mainPlayer)
+				if (player == Global.level.mainPlayer || playHealSound)
 				{
-					playSound("heal");
+					playSound("heal", forcePlay: true, sendRpc: true);
 				}
 			}
 		}
@@ -1206,13 +1208,21 @@ public class Maverick : Actor, IDamagable
 
 	public bool canBeHealed(int healerAlliance)
 	{
-		return healerAlliance == player.alliance;
+		if (healerAlliance == player.alliance && health > 0f)
+		{
+			return health < maxHealth;
+		}
+		return false;
 	}
 
 	public void heal(Player healer, float healAmount, bool allowStacking = true, bool drawHealText = false)
 	{
 		if (allowStacking || !(this.healAmount > 0f))
 		{
+			if (health < maxHealth)
+			{
+				playHealSound = true;
+			}
 			commonHealLogic(healer, healAmount, health, maxHealth, drawHealText);
 			this.healAmount = healAmount;
 		}

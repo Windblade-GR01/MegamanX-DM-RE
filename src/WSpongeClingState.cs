@@ -16,6 +16,12 @@ public class WSpongeClingState : MaverickState
 	public override void update()
 	{
 		base.update();
+		Point inputDir = base.input.getInputDir(base.player);
+		if (MathF.Sign(inputDir.x) == maverick.xDir && maverick.getHitWall(maverick.xDir * 5, 0f) == null)
+		{
+			maverick.changeToIdleOrFall();
+			return;
+		}
 		if (maverick.isAnimOver())
 		{
 			bool jumpHeld = base.input.isHeld("jump", base.player);
@@ -40,7 +46,7 @@ public class WSpongeClingState : MaverickState
 				return;
 			}
 		}
-		if (MathF.Sign(base.input.getInputDir(base.player).x) != maverick.xDir)
+		if (MathF.Sign(inputDir.x) != maverick.xDir)
 		{
 			maverick.changeToIdleOrFall();
 		}

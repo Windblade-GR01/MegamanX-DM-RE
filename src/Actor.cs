@@ -1145,7 +1145,7 @@ public class Actor : GameObject
 			{
 				return false;
 			}
-			if (character.isCStingInvisible() && character.cStingPaletteTime % 3f == 0f)
+			if (character.isCStingInvisibleGraphics() && character.cStingPaletteTime % 3f == 0f)
 			{
 				return false;
 			}
@@ -1386,14 +1386,29 @@ public class Actor : GameObject
 
 	public void commonHealLogic(Player healer, float healAmount, float currentHealth, float maxHealth, bool drawHealText)
 	{
-		if (drawHealText && ownedByLocalPlayer)
+		if (!drawHealText || !ownedByLocalPlayer)
 		{
-			float reportAmount = Helpers.clampMax(healAmount, maxHealth - currentHealth);
-			if (reportAmount == 0f)
+			return;
+		}
+		float reportAmount = Helpers.clampMax(healAmount, maxHealth - currentHealth);
+		if (reportAmount == 0f)
+		{
+			bool hasSubtankCapacity = false;
+			if (this is Character chr && chr.player.hasSubtankCapacity())
+			{
+				hasSubtankCapacity = true;
+			}
+			if (this is Maverick maverick && maverick.player.hasSubtankCapacity())
+			{
+				hasSubtankCapacity = true;
+			}
+			if (hasSubtankCapacity)
 			{
 				RPC.playSound.sendRpc("subtankFill", netId);
-				return;
 			}
+		}
+		else
+		{
 			healer.creditHealing(reportAmount);
 			addDamageTextHelper(healer, 0f - reportAmount, 16f, sendRpc: true);
 		}
@@ -1930,7 +1945,11 @@ public class Actor : GameObject
 
 	public void moveWithMovingPlatform()
 	{
-		foreach (CollideData trigger in Global.level.getTriggerList(this, 0f, 1f, null, typeof(Wall)))
+		if (!Global.level.hasMovingPlatforms)
+		{
+			isStatic = true;
+		}
+		foreach (CollideData trigger in Global.level.getTriggerList(this, 0f, 1f, null, typeof(Wall), typeof(MovingPlatform)))
 		{
 			if (trigger?.gameObject is Wall hitWall && hitWall.isMoving)
 			{

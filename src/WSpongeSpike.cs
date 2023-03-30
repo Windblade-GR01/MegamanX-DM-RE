@@ -33,10 +33,6 @@ public class WSpongeSpike : Projectile, IDamagable
 		updateProjectileCooldown();
 		if (ownedByLocalPlayer)
 		{
-			if (!Global.level.hasMovingPlatforms)
-			{
-				isStatic = true;
-			}
 			moveWithMovingPlatform();
 		}
 	}
