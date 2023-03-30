@@ -89,6 +89,15 @@ public class CollideData
 		return false;
 	}
 
+	public bool isMovingPlatformHit()
+	{
+		if (gameObject is Wall wall)
+		{
+			return wall.isMoving;
+		}
+		return false;
+	}
+
 	public void drawNormal()
 	{
 		Point origin = getHitPointSafe();

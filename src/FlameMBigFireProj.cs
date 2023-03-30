@@ -22,6 +22,7 @@ public class FlameMBigFireProj : Projectile
 		if (ownedByLocalPlayer)
 		{
 			base.update();
+			moveWithMovingPlatform();
 			if (isUnderwater())
 			{
 				destroySelf();

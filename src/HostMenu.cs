@@ -1020,7 +1020,10 @@ public class HostMenu : IMainMenu
 		{
 			botCount = Helpers.clamp(botCount, 0, 10 - Global.level.players.Count((Player p) => !p.isBot));
 		}
-		Helpers.menuUpDown(ref selectArrowPosY, 0, menuOptions.Count - 1);
+		if (string.IsNullOrEmpty(errorMessage))
+		{
+			Helpers.menuUpDown(ref selectArrowPosY, 0, menuOptions.Count - 1);
+		}
 		if (Global.input.isPressedMenu("menuselectprimary"))
 		{
 			if (!string.IsNullOrEmpty(errorMessage))
@@ -1061,7 +1064,7 @@ public class HostMenu : IMainMenu
 				Menu.change(new SelectCharacterMenu(this, is1v1, isOffline, inGame, inGame, GameMode.isStringTeamMode(selectedGameMode), isHost: true, completeAction));
 			}
 		}
-		else
+		else if (string.IsNullOrEmpty(errorMessage))
 		{
 			menuOptions[selectArrowPosY].update();
 			if (Global.input.isPressedMenu("menuback") && !inGame)
@@ -1485,15 +1488,8 @@ public class HostMenu : IMainMenu
 			Global.sprites["cursor"].drawToHUD(0, menuOptions[selectArrowPosY].pos.x - 8f, menuOptions[selectArrowPosY].pos.y + 5f);
 		}
 		string titleText = "";
-		if (!inGame)
-		{
-			DrawWrappers.DrawTextureHUD(selectedLevel.getMapThumbnail(), mapPos.x, mapPos.y);
-			titleText = (isOffline ? "VS. CPU" : ((!isLAN) ? "CREATE MATCH" : "HOST LAN"));
-		}
-		else
-		{
-			titleText = "Create Mext Match";
-		}
+		DrawWrappers.DrawTextureHUD(selectedLevel.getMapThumbnail(), mapPos.x, mapPos.y);
+		titleText = (inGame ? "Create Mext Match" : (isOffline ? "VS. CPU" : ((!isLAN) ? "CREATE MATCH" : "HOST LAN")));
 		Helpers.drawTextStd(TCat.Title, titleText, Global.halfScreenW, 20f, Alignment.Center, outline: true, 48u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Center);
 		int i = 0;
 		foreach (MenuOption menuOption in menuOptions)

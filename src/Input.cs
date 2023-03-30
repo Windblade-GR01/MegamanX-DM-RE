@@ -1232,6 +1232,11 @@ public class Input
 		return true;
 	}
 
+	public bool isCommandButtonPressed(Player player)
+	{
+		return isPressed("sigmacommand", player);
+	}
+
 	public Point getInputDir(Player player)
 	{
 		Point dir = default(Point);

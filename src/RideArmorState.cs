@@ -115,7 +115,20 @@ public class RideArmorState
 				rideArmor.shakeCamera(sendRpc: true);
 			}
 			string ts = "ridearmor_land".Replace("ridearmor", rideArmor.getRaTypeName());
-			rideArmor.changeState(new RAIdle(ts));
+			if (!rideArmor.isAttacking() || rideArmor.raNum == 2 || rideArmor.raNum == 3)
+			{
+				rideArmor.changeState(new RAIdle(ts));
+			}
+			else
+			{
+				int oldFrameIndex = rideArmor.sprite.frameIndex;
+				float oldFrameTime = rideArmor.sprite.frameTime;
+				rideArmor.changeState(new RAIdle(ts));
+				string attackSprite = rideArmor.rideArmorState.attackSprite;
+				rideArmor.changeSprite(attackSprite, resetFrame: false);
+				rideArmor.frameIndex = oldFrameIndex;
+				rideArmor.frameTime = oldFrameTime;
+			}
 			if (rideArmor.consecutiveJump < 2)
 			{
 				rideArmor.consecutiveJumpTimeout = 0.25f;

@@ -80,6 +80,10 @@ public class ControlMenu : IMainMenu
 			bindableControls.Add(new string[2] { "menuteamchat", "Team Chat" });
 			bindableControls.Add(new string[2] { "taunt", "Taunt" });
 		}
+		if (charNum == 4)
+		{
+			bindableControls.Add(new string[2] { "sigmacommand", "Command Button" });
+		}
 		if (charNum == 3)
 		{
 			switch (axlAimMode)
@@ -178,7 +182,7 @@ public class ControlMenu : IMainMenu
 			List<string> keysToClear = new List<string>();
 			foreach (KeyValuePair<string, int?> kvp in mappingClone)
 			{
-				if (!kvp.Key.StartsWith("menu", StringComparison.OrdinalIgnoreCase) && !inputName.StartsWith("menu", StringComparison.OrdinalIgnoreCase) && !kvp.Key.StartsWith("aim", StringComparison.OrdinalIgnoreCase) && !inputName.StartsWith("aim", StringComparison.OrdinalIgnoreCase) && (!(kvp.Key == "jump") || !(inputName == "up")) && (!(kvp.Key == "up") || !(inputName == "jump")) && kvp.Value == key)
+				if (!kvp.Key.StartsWith("menu", StringComparison.OrdinalIgnoreCase) && !inputName.StartsWith("menu", StringComparison.OrdinalIgnoreCase) && !kvp.Key.StartsWith("aim", StringComparison.OrdinalIgnoreCase) && !inputName.StartsWith("aim", StringComparison.OrdinalIgnoreCase) && !kvp.Key.StartsWith("sigmacommand", StringComparison.OrdinalIgnoreCase) && !inputName.StartsWith("sigmacommand", StringComparison.OrdinalIgnoreCase) && (!(kvp.Key == "jump") || !(inputName == "up")) && (!(kvp.Key == "up") || !(inputName == "jump")) && kvp.Value == key)
 				{
 					keysToClear.Add(kvp.Key);
 				}

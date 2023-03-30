@@ -37,23 +37,23 @@ public class MagnetMineProj : Projectile, IDamagable
 		updateProjectileCooldown();
 		if (landed && ownedByLocalPlayer)
 		{
-			if (!Global.level.hasMovingPlatforms)
-			{
-				isStatic = true;
-			}
 			moveWithMovingPlatform();
 		}
-		if (ownedByLocalPlayer && base.owner != null && !landed)
+		if (!ownedByLocalPlayer || base.owner == null || landed)
 		{
-			vel.x += (float)(xDir * 600) * Global.spf;
-			if (vel.x > maxSpeed)
-			{
-				vel.x = maxSpeed;
-			}
-			if (vel.x < 0f - maxSpeed)
-			{
-				vel.x = 0f - maxSpeed;
-			}
+			return;
+		}
+		vel.x += (float)(xDir * 600) * Global.spf;
+		if (vel.x > maxSpeed)
+		{
+			vel.x = maxSpeed;
+		}
+		if (vel.x < 0f - maxSpeed)
+		{
+			vel.x = 0f - maxSpeed;
+		}
+		if (!base.owner.isDead)
+		{
 			if (base.owner.input.isHeld("up", base.owner))
 			{
 				vel.y = Helpers.clampMin(vel.y - Global.spf * 2000f, -300f);

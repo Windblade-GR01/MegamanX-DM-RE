@@ -17,12 +17,13 @@ public class WSpongeUpChainStartState : MaverickState
 			proj = new WSpongeUpChainProj((maverick as WireSponge).chainWeapon, maverick.getFirstPOIOrDefault(), maverick.xDir, maverick, 1f, base.player, base.player.getNextActorNetId(), rpc: true);
 			maverick.playSound("wspongeChain", forcePlay: false, sendRpc: true);
 		}
-		if (proj == null)
+		if (proj != null)
 		{
-			return;
-		}
-		if (!proj.latched)
-		{
+			if (proj.latched)
+			{
+				maverick.changeState(new WSpongeUpChainLatchState(proj));
+				return;
+			}
 			proj.incPos(maverick.deltaPos);
 			if (!proj.reversed && base.input.isPressed("shoot", base.player))
 			{
@@ -31,11 +32,12 @@ public class WSpongeUpChainStartState : MaverickState
 			if (proj.destroyed)
 			{
 				maverick.changeToIdleOrFall();
+				return;
 			}
 		}
-		else
+		if (stateTime > 1.5f)
 		{
-			maverick.changeState(new WSpongeUpChainLatchState(proj));
+			maverick.changeToIdleOrFall();
 		}
 	}
 

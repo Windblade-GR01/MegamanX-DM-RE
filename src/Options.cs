@@ -134,8 +134,6 @@ public class Options
 
 	public bool puppeteerCancel;
 
-	public bool startAllowFullSpriteMods;
-
 	public bool smallBars;
 
 	private static Options _main;
@@ -204,9 +202,9 @@ public class Options
 
 	public void validate()
 	{
-		if (playerName != null && playerName.Length > 9)
+		if (playerName != null && playerName.Length > 10)
 		{
-			playerName = playerName.Substring(0, 9);
+			playerName = playerName.Substring(0, 10);
 		}
 		playerName = Helpers.censor(playerName);
 		playerName = Regex.Replace(playerName, "[^\\u0000-\\u007F]+", "?");
@@ -241,6 +239,11 @@ public class Options
 
 	public string getAirAttack()
 	{
+		Level level = Global.level;
+		if (level != null && level.mainPlayer?.isSigma == true)
+		{
+			return "attack_air";
+		}
 		if (!swapAirAttacks)
 		{
 			return "attack_air";

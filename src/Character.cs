@@ -785,7 +785,7 @@ public class Character : Actor, IDamagable
 		CharState charState = ((!ownedByLocalPlayer) ? new Idle() : (player.maverick1v1.HasValue ? new WarpOut(is1v1MaverickStart: true) : ((!isWarpIn) ? ((CharState)new Idle()) : ((CharState)new WarpIn()))));
 		spriteToCollider["roll"] = getDashingCollider();
 		spriteToCollider["dash*"] = getDashingCollider();
-		spriteToCollider["crouch"] = getCrouchingCollider();
+		spriteToCollider["crouch*"] = getCrouchingCollider();
 		spriteToCollider["ra_*"] = getRaCollider();
 		spriteToCollider["rc_*"] = getRcCollider();
 		spriteToCollider["head*"] = getSigmaHeadCollider();
@@ -994,6 +994,19 @@ public class Character : Actor, IDamagable
 		{
 			return false;
 		}
+		if (!isInvisibleBS.getValue())
+		{
+			return false;
+		}
+		return true;
+	}
+
+	public bool isCStingInvisibleGraphics()
+	{
+		if (!player.isX)
+		{
+			return false;
+		}
 		if (hasUltimateArmorBS.getValue())
 		{
 			return false;
@@ -1052,8 +1065,7 @@ public class Character : Actor, IDamagable
 			{
 				index = 0;
 			}
-
-			if (!isCStingInvisible())
+			if (!isCStingInvisibleGraphics())
 			{
 				palette?.SetUniform("palette", index);
 				palette?.SetUniform("paletteTexture", Global.textures["paletteTexture"]);
@@ -1173,7 +1185,7 @@ public class Character : Actor, IDamagable
 		{
 			shaders.Add(player.frozenCastleShader);
 		}
-		if (!isCStingInvisible())
+		if (!isCStingInvisibleGraphics())
 		{
 			if (renderEffects.ContainsKey(RenderEffectType.Invisible) && alpha == 1f)
 			{
@@ -4309,10 +4321,6 @@ public class Character : Actor, IDamagable
 		{
 			factor = 1.5f;
 		}
-		if (player.isX && isHyperX)
-		{
-			factor = 1.5f;
-		}
 		if (isBlackZero2())
 		{
 			factor = 1.5f;
@@ -6588,7 +6596,7 @@ public class Character : Actor, IDamagable
 		}
 		if (player.weapon is SigmaMenuWeapon && player.currentMaverick == null && player.mavericks.Count > 0 && grounded && player.input.isHeld("down", player) && (isPuppeteer || isSummoner) && !(charState is IssueGlobalCommand))
 		{
-			if (player.input.isPressed("special1", player))
+			if (player.input.isCommandButtonPressed(player))
 			{
 				Global.level.gameMode.hudErrorMsgTime = 0f;
 				if (player.currentMaverickCommand == MaverickAIBehavior.Defend)
@@ -6608,7 +6616,7 @@ public class Character : Actor, IDamagable
 				changeState(new IssueGlobalCommand(), forceChange: true);
 			}
 		}
-		else if (player.weapon is SigmaMenuWeapon && player.currentMaverick == null && player.mavericks.Count > 0 && grounded && player.input.isHeld("up", player) && (isPuppeteer || isSummoner) && !(charState is IssueGlobalCommand) && player.input.isPressed("special1", player))
+		else if (player.weapon is SigmaMenuWeapon && player.currentMaverick == null && player.mavericks.Count > 0 && grounded && player.input.isHeld("up", player) && (isPuppeteer || isSummoner) && !(charState is IssueGlobalCommand) && player.input.isCommandButtonPressed(player))
 		{
 			foreach (Maverick maverick3 in player.mavericks)
 			{
@@ -6616,7 +6624,7 @@ public class Character : Actor, IDamagable
 			}
 			changeState(new IssueGlobalCommand(), forceChange: true);
 		}
-		if (player.weapon is SigmaMenuWeapon && player.currentMaverick == null && player.mavericks.Count > 0 && grounded && (player.input.isHeld("right", player) || player.input.isHeld("left", player)) && isSummoner && !(charState is IssueGlobalCommand) && !(charState is Dash) && player.input.isPressed("special1", player))
+		if (player.weapon is SigmaMenuWeapon && player.currentMaverick == null && player.mavericks.Count > 0 && grounded && (player.input.isHeld("right", player) || player.input.isHeld("left", player)) && isSummoner && !(charState is IssueGlobalCommand) && !(charState is Dash) && player.input.isCommandButtonPressed(player))
 		{
 			Global.level.gameMode.hudErrorMsgTime = 0f;
 			player.currentMaverickCommand = MaverickAIBehavior.Attack;
@@ -8096,18 +8104,27 @@ public class Character : Actor, IDamagable
 				charState.isGrabbing = true;
 				changeSpriteFromName("unpo_grab_dash", resetFrame: true);
 			}
-			else if (player.input.isWeaponLeftOrRightPressed(player) && parryCooldown == 0f && (charState is Idle || charState is Run || charState is Fall || charState is Jump || charState is XUPPunchState || charState is XUPGrabState))
+			else
 			{
-				if (unpoAbsorbedProj != null)
+				if (player.input.isPressed("special1", player) && (charState is Idle || charState is Run || charState is Fall || charState is Jump))
 				{
-					changeState(new XUPParryProjState(unpoAbsorbedProj, shootProj: true, absorbThenShoot: false), forceChange: true);
-					unpoAbsorbedProj = null;
+					upPunchCooldown = 0.5f;
+					changeState(new XUPPunchState(grounded), forceChange: true);
 					return;
 				}
-				changeState(new XUPParryStartState(), forceChange: true);
+				if (player.input.isWeaponLeftOrRightPressed(player) && parryCooldown == 0f && (charState is Idle || charState is Run || charState is Fall || charState is Jump || charState is XUPPunchState || charState is XUPGrabState))
+				{
+					if (unpoAbsorbedProj != null)
+					{
+						changeState(new XUPParryProjState(unpoAbsorbedProj, shootProj: true, absorbThenShoot: false), forceChange: true);
+						unpoAbsorbedProj = null;
+						return;
+					}
+					changeState(new XUPParryStartState(), forceChange: true);
+				}
 			}
 		}
-		if (player.isSpecialSaber() && canShoot() && canChangeWeapons() && player.armorFlag == 0 && player.input.isPressed("special1", player) && !isAttacking() && !isInvisible() && !charState.isGrabbing && (charState is Idle || charState is Run || charState is Fall || charState is Jump || charState is Dash) && xSaberCooldown == 0f)
+		if (player.isSpecialSaber() && canShoot() && canChangeWeapons() && player.armorFlag == 0 && player.input.isPressed("special1", player) && !isAttacking() && !isInvisible() && !charState.isGrabbing && !isHyperX && (charState is Idle || charState is Run || charState is Fall || charState is Jump || charState is Dash) && xSaberCooldown == 0f)
 		{
 			xSaberCooldown = 1f;
 			changeState(new X6SaberState(grounded), forceChange: true);
@@ -8115,7 +8132,6 @@ public class Character : Actor, IDamagable
 		}
 		if (isHyperX)
 		{
-			unpoTime += Global.spf;
 			if (unpoTime > 12f)
 			{
 				unpoDamageMaxCooldown = 1f;
@@ -8132,8 +8148,9 @@ public class Character : Actor, IDamagable
 			{
 				unpoDamageMaxCooldown = 0.25f;
 			}
-			if (!(charState is XUPGrabState))
+			if (!(charState is XUPGrabState) && !(charState is XUPParryMeleeState) && !(charState is XUPParryProjState))
 			{
+				unpoTime += Global.spf;
 				UPDamageCooldown += Global.spf;
 				if (UPDamageCooldown > unpoDamageMaxCooldown)
 				{

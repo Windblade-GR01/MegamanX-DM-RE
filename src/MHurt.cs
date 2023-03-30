@@ -43,9 +43,9 @@ public class MHurt : MaverickState
 
 	public bool noMove()
 	{
-		if (!(maverick is LaunchOctopus) && !(maverick is StormEagle))
+		if (!(maverick is LaunchOctopus) && !(maverick is StormEagle) && !(maverick is FlameMammoth) && !(maverick is BlizzardBuffalo) && !(maverick is GravityBeetle) && !(maverick is TunnelRhino))
 		{
-			return maverick is FlameMammoth;
+			return maverick is WheelGator;
 		}
 		return true;
 	}

@@ -49,7 +49,7 @@ public class KingOfTheHill : GameMode
 				hudCpBarIndex = ((hill.alliance == 1 || (hill.alliance != 0 && hill.blueCaptureTime > 0f)) ? 1 : 0);
 				Global.sprites["hud_cp_bar"].drawToHUD(hudCpBarIndex, 22 + i * 2, 8 + hudcpY);
 			}
-			Helpers.drawTextStd(TCat.HUD, hillText, 38f, 9 + hudcpY, Alignment.Center, outline: true, 17u, textColor, Color.Black);
+			Helpers.drawTextStd(TCat.HUD, hillText, 38f, 10 + hudcpY, Alignment.Center, outline: true, 17u, textColor, Color.Black);
 			hudcpY += 16;
 			drawTimeIfSet(4 + hudcpY);
 		}

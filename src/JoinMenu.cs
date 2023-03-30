@@ -331,17 +331,10 @@ public class JoinMenu : IMainMenu
 			if (myLevelChecksum != serverToJoin.customMapChecksum)
 			{
 				string customMapUrl = serverToJoin.customMapUrl;
-				List<string> errorLines = new List<string>
-				{
-					"Client and server custom map",
-					"checksums do not match.",
-					"Yours: " + myLevelChecksum,
-					"Theirs: " + serverToJoin.customMapChecksum
-				};
+				List<string> errorLines = new List<string> { "Client and server custom map", "checksums do not match." };
 				if (!string.IsNullOrEmpty(customMapUrl))
 				{
 					errorLines.Add("Re-download the map below:");
-					errorLines.Add(customMapUrl);
 					Menu.change(new TextExportMenu(errorLines.ToArray(), "customMapUrl", customMapUrl, new MainMenu(), inGame: false, 18u));
 				}
 				else

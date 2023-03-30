@@ -25,6 +25,10 @@ public class BBuffaloIceProjGround : Projectile, IDamagable
 	{
 		base.update();
 		updateProjectileCooldown();
+		if (ownedByLocalPlayer)
+		{
+			moveWithMovingPlatform();
+		}
 		updateHitboxes();
 	}
 

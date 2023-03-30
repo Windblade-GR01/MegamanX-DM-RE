@@ -66,7 +66,7 @@ public class MainMenu : IMainMenu
 			{
 				blinkTime = 0f;
 			}
-			playerName = Helpers.getTypedString(playerName, 9);
+			playerName = Helpers.getTypedString(playerName, 10);
 			if (Global.input.isPressed(Keyboard.Key.Enter) && !string.IsNullOrWhiteSpace(playerName.Trim()))
 			{
 				Options.main.playerName = Helpers.censor(playerName).Trim();
