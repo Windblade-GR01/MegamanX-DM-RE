@@ -41,12 +41,6 @@ public class NapalmAttack : CharState
 			}
 			else if (weapon.type == 1)
 			{
-				if(character.isVileMK2){
-				character.playSound("FireNappalmMK2", forcePlay: false, sendRpc: true);
-				}
-				if(character.isVileMK5){
-				character.playSound("91_buster_shot", forcePlay: false, sendRpc: true);
-				}
 				var proj = new MK2NapalmGrenadeProj(
 					weapon, character.pos.add(poi), character.xDir,
 					character.player, character.player.getNextActorNetId(), null, rpc: true

@@ -40,7 +40,7 @@ public class Rekkoha : CharState
 		if (stateTime >= 0.15f && !sound)
 		{
 			sound = true;
-			character.playSound("Rekkoha_Beam", forcePlay: false, sendRpc: true);
+			character.playSound("rekkoha", forcePlay: false, sendRpc: true);
 		}
 		if (stateTime > 0.4f && !fired1)
 		{

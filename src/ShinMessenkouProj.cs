@@ -29,7 +29,6 @@ public class ShinMessenkouProj : Projectile
 		{
 			state = 1;
 			changeSprite("shinmessenkou_proj", resetFrame: true);
-			character.playSound("ZeroShinMassenkouBullet", forcePlay: false, sendRpc: true);
 			vel.y = -300f;
 			if (character?.reversedGravity == true) {
 				yDir = -1;

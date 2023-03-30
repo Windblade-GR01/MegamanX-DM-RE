@@ -97,7 +97,7 @@ public class SigmaWallDashState : CharState
 			//character.sigmaAmmoRechargeCooldown = character.sigma1AmmoMaxCooldown;
 			fired = true;
 			character.saberCooldown = character.sigmaSaberMaxCooldown;
-			character.playSound("SigmaSaber", forcePlay: false, sendRpc: true);
+			character.playSound("saberShot", forcePlay: false, sendRpc: true);
 			character.changeSpriteFromName("wall_dash_attack", resetFrame: true);
 			Point off = new Point(30f, -20f);
 			new SigmaSlashProj(base.player.sigmaSlashWeapon, character.pos.addxy(off.x * (float)character.xDir, off.y), character.xDir, base.player, base.player.getNextActorNetId(), 4f, 26, rpc: true);

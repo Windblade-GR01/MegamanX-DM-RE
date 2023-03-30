@@ -7,7 +7,7 @@ public class CrystalHunter : Weapon
 {
 	public CrystalHunter()
 	{
-		shootSounds = new List<string> { "crystalHunter", "crystalHunter", "crystalHunter", "crystalHunterChargedX2" };
+		shootSounds = new List<string> { "crystalHunter", "crystalHunter", "crystalHunter", "crystalHunterCharged" };
 		rateOfFire = 1.25f; // Changes to this are pointless as it has a per-character cooldown.
 		index = 9;
 		weaponBarBaseIndex = 9;

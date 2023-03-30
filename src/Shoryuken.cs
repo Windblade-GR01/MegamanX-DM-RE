@@ -35,7 +35,7 @@ public class Shoryuken : CharState
 			character.vel.y = (0f - character.getJumpPower()) * 1.5f;
 			if (!isUnderwater)
 			{
-				character.playSound("shoryukenV", forcePlay: false, sendRpc: true);
+				character.playSound("shoryuken", forcePlay: false, sendRpc: true);
 			}
 		}
 		if (character.sprite.frameIndex == 2 && character.currentFrame.POIs.Count > 0)

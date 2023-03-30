@@ -70,7 +70,7 @@ public class Rakuhouha : CharState
 				new RekkohaProj(weapon, new Point(character.pos.x + 70f, topScreenY-40), base.player, base.player.getNextActorNetId(), rpc: true);
 			}
 
-			if ((!isCFlasher && !isDarkHold && !isShinMessenkou) || player.isRaidBoss)
+			if ((!isCFlasher && !isDarkHold) || player.isRaidBoss)
 			{
 				character.shakeCamera(sendRpc: true);
 				character.playSound("rakuhouha", forcePlay: false, sendRpc: true);
@@ -79,17 +79,9 @@ public class Rakuhouha : CharState
 					character.playSound("rekkoha", forcePlay: false, sendRpc: true);
 				}
 			}
-			else if (isCFlasher && !isDarkHold)
+			else
 			{
 				character.playSound("cflasher", forcePlay: false, sendRpc: true);
-			}
-			else if (!isCFlasher && isDarkHold)
-			{
-				character.playSound("dark_hold", forcePlay: false, sendRpc: true);
-			}
-			else if (!isCFlasher && !isDarkHold && isShinMessenkou)
-			{
-				character.shakeCamera(sendRpc: true);
 			}
 		}
 		if (!fired2 && isShinMessenkou && character.frameIndex > 11)

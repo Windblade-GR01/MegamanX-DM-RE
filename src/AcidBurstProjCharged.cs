@@ -12,7 +12,7 @@ public class AcidBurstProjCharged : Projectile
 		maxTime = 4f;
 		projId = 50;
 		useGravity = true;
-		fadeSound = "acidBurstX3";
+		fadeSound = "acidBurst";
 		switch (type)
 		{
 		case 0:
@@ -70,7 +70,7 @@ public class AcidBurstProjCharged : Projectile
 			}
 			incPos(new Point(0f, 5 * MathF.Sign(vel.y)));
 		}
-		playSound("acidBurstX3", forcePlay: false, sendRpc: true);
+		playSound("acidBurst", forcePlay: false, sendRpc: true);
 	}
 
 	public override void onHitDamagable(IDamagable damagable)

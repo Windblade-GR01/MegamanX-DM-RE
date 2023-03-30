@@ -38,7 +38,6 @@ public class Player
 
 	public Dictionary<string, MusicWrapper> musicWrappers = new Dictionary<string, MusicWrapper> {
 		{"theme_of_zero", Global.musics["theme_of_zero"].clone()},
-		{"xvszerobeta", Global.musics["xvszerobeta"].clone()},
 		{"x_vs_zero_x5", Global.musics["x_vs_zero_x5"].clone()},
 		{"wild_fang", Global.musics["wild_fang"].clone()},
 	};

@@ -45,12 +45,12 @@ public class ZeroDoubleBuster : CharState
 			fired1 = true;
 			if (!isPinkCharge)
 			{
-				character.playSound("ZbusterYellow", forcePlay: false, sendRpc: true);
+				character.playSound("buster3", forcePlay: false, sendRpc: true);
 				new ZBuster4Proj(base.player.zeroBusterWeapon, character.getShootPos(), character.getShootXDir(), type, base.player, base.player.getNextActorNetId(), rpc: true);
 			}
 			else
 			{
-				character.playSound("Zbustergreen", forcePlay: false, sendRpc: true);
+				character.playSound("buster2", forcePlay: false, sendRpc: true);
 				new ZBuster2Proj(base.player.zeroBusterWeapon, character.getShootPos(), character.getShootXDir(), type, base.player, base.player.getNextActorNetId(), rpc: true);
 			}
 		}
@@ -62,7 +62,7 @@ public class ZeroDoubleBuster : CharState
 				character.doubleBusterDone = true;
 			}
 			character.stockCharge(stockOrUnstock: false);
-			character.playSound("ZbusterYellow", forcePlay: false, sendRpc: true);
+			character.playSound("buster3", forcePlay: false, sendRpc: true);
 			new ZBuster4Proj(base.player.zeroBusterWeapon, character.getShootPos(), character.getShootXDir(), type, base.player, base.player.getNextActorNetId(), rpc: true);
 		}
 		if (character.isAnimOver())

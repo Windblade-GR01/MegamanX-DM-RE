@@ -63,7 +63,7 @@ public class MissileAttack : CharState
 		Point? headPosNullable = character.getVileMK2StunShotPos();
 		bool isStunShot = weapon.type == 0;
 		if (headPosNullable.HasValue) {
-			character.playSound("MK2Stunshot", forcePlay: false, sendRpc: true);
+			character.playSound("mk2rocket", forcePlay: false, sendRpc: true);
 			new Anim(headPosNullable.Value, "dust", 1, character.player.getNextActorNetId(), destroyOnEnd: true, sendRpc: true);
 			if (isStunShot) {
 				new VileMK2StunShotProj(new VileMK2StunShot(), headPosNullable.Value, character.getShootXDir(), character.player, character.player.getNextActorNetId(), character.getVileShootVel(aimable: false), rpc: true);

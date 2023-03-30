@@ -33,7 +33,7 @@ public class SigmaSlashState : CharState
 		if (character.frameIndex >= attackFrame && !fired)
 		{
 			fired = true;
-			character.playSound("SigmaSaber", forcePlay: false, sendRpc: true);
+			character.playSound("saberShot", forcePlay: false, sendRpc: true);
 			Point off = new Point(30f, -20f);
 			if (character.sprite.name == "sigma_attack_air")
 			{

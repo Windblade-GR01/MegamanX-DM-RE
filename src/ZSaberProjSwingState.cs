@@ -34,7 +34,7 @@ public class ZSaberProjSwingState : CharState
 		if (character.frameIndex >= 4 && !fired)
 		{
 			fired = true;
-			character.playSound("ZeroSaberX3", forcePlay: false, sendRpc: true);
+			character.playSound("saberShot", forcePlay: false, sendRpc: true);
 			if (shootProj)
 			{
 				new ZSaberProj(new ZSaber(base.player), character.pos.addxy(30 * character.xDir, -20f), character.xDir, base.player, base.player.getNextActorNetId(), rpc: true);
