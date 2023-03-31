@@ -39,7 +39,7 @@ public class AxlWeapon : Weapon
 		) {
 			return true;
 		}
-		return false;
+		return true;
 	}
 
 	public override void update()
