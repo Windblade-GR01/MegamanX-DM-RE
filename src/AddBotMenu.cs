@@ -105,7 +105,7 @@ public class AddBotMenu : IMainMenu
 						alliance = 0;
 					}
 				}
-				if (Global.level.gameMode is not RaidBoss) {
+				if (Global.level.gameMode is RaidBoss) {
 					goto SkipSideAssing;
 				}
 				for (int i = 0; i < 12; i++)

@@ -2,11 +2,11 @@ using System.Collections.Generic;
 
 namespace MMXOnline;
 
-public class TriadThunder : Weapon
-{
-	public TriadThunder()
-	{
-		shootSounds = new List<string> { "triadThunder", "triadThunder", "triadThunder", "" };
+public class TriadThunder : Weapon {
+	public bool triadLock = false;
+
+	public TriadThunder() {
+		//shootSounds = new List<string> { "triadThunder", "triadThunder", "triadThunder", "" };
 		rateOfFire = 1.9f;
 		index = 19;
 		weaponBarBaseIndex = 19;
@@ -16,32 +16,74 @@ public class TriadThunder : Weapon
 		weaknessIndex = 24;
 	}
 
-	public override float getAmmoUsage(int chargeLevel)
-	{
-		if (chargeLevel != 3)
-		{
-			return 3f;
+	public override void update() {
+		base.update();
+		if (shootTime <= 0.75f) {
+			triadLock = false;
 		}
-		return 8f;
 	}
 
-	public override void getProjectile(Point pos, int xDir, Player player, float chargeLevel, ushort netProjId)
+	public override float getAmmoUsage(int chargeLevel)
 	{
-		if (chargeLevel != 3f)
+		if (chargeLevel < 2)
 		{
+			return 2f;
+		}
+		return 3f;
+	}
+
+	public override void getProjectile(Point pos, int xDir, Player player, float chargeLevel, ushort netProjId) {
+		if (player.character == null) {
+			return;
+		}
+		if (chargeLevel < 2) {
 			player.setNextActorNetId(netProjId);
-			TriadThunderProj triadThunderProj = new TriadThunderProj(this, pos, xDir, (!player.input.isHeld("down", player)) ? 1 : (-1), player, player.getNextActorNetId(allowNonMainPlayer: true));
-			List<TriadThunderBall> balls = new List<TriadThunderBall>
-			{
-				new TriadThunderBall(this, pos, xDir, player, player.getNextActorNetId(allowNonMainPlayer: true)),
-				new TriadThunderBall(this, pos, xDir, player, player.getNextActorNetId(allowNonMainPlayer: true)),
-				new TriadThunderBall(this, pos, xDir, player, player.getNextActorNetId(allowNonMainPlayer: true))
-			};
-			triadThunderProj.balls = balls;
+			new XTriadMK2(this, 0, pos, xDir, player, player.getNextActorNetId(allowNonMainPlayer: true));
+			new XTriadMK2(this, 1, pos, xDir, player, player.getNextActorNetId(allowNonMainPlayer: true));
+			new XTriadMK2(this, 2, pos, xDir, player, player.getNextActorNetId(allowNonMainPlayer: true));
+			player.character.playSound("voltcTriadThunder");
 		}
-		else if (player.character != null && player.character.ownedByLocalPlayer)
-		{
-			player.character.changeState(new TriadThunderChargedState(player.character.grounded), forceChange: true);
+		else if (player.character.ownedByLocalPlayer) {
+			if (chargeLevel >= 3 && player.input.isHeld("down", player)) {
+				addAmmo(-5, player);
+				player.character.changeState(new TriadThunderChargedState(player.character.grounded), forceChange: true);
+			} else {
+				int type;
+				if (player.character.reverseTriad) {
+					type = 0;
+					player.character.reverseTriad = false;
+				} else {
+					type = 1;
+					player.character.reverseTriad = true;
+				}
+				shootMeleeTriad(player, type, netProjId);
+				RPC.shootTriad.sendRpc(player.id, type, netProjId);
+			}
 		}
+	}
+
+	public void shootMeleeTriad(Player player, int type, ushort netProjId) {
+		if (type == 0) {
+			type = -1;
+		}
+		if (player.character == null) {
+			return;
+		}
+		player.setNextActorNetId(netProjId);
+		Point pos = player.character.pos;
+		int xDir = player.character.xDir;
+
+		TriadThunderProj triadThunderProj = new TriadThunderProj(
+			this, pos, xDir, type,
+			player, player.getNextActorNetId(true)
+		);
+		triadThunderProj.balls = new List<TriadThunderBall> {
+			new TriadThunderBall(this, pos, xDir, player, player.getNextActorNetId(true)),
+			new TriadThunderBall(this, pos, xDir, player, player.getNextActorNetId(true)),
+			new TriadThunderBall(this, pos, xDir, player, player.getNextActorNetId(true)),
+		};
+
+		player.character.playSound("triadThunder");
+		triadLock = true;
 	}
 }

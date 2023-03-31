@@ -247,6 +247,8 @@ public class RPC
 
 	public static RPC_maverickGrabMaverick grabMaverick = new RPC_maverickGrabMaverick();
 
+	public static RPC_ShootTriad shootTriad = new RPC_ShootTriad();
+
 	public virtual void invoke(params byte[] arguments)
 	{
 	}

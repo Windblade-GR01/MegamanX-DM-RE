@@ -111,6 +111,8 @@ public partial class Character : Actor, IDamagable
 
 	public LoopingSound chargeSound;
 
+	public bool reverseTriad;
+
 	//public ShaderWrapper possessedShader;
 
 	//public ShaderWrapper acidShader;
@@ -1805,8 +1807,7 @@ public partial class Character : Actor, IDamagable
 		{
 			return false;
 		}
-		if (player.weapon is TriadThunder triadThunder && triadThunder.shootTime > 0.75f)
-		{
+		if (player.weapon is TriadThunder triadThunder && triadThunder.triadLock) {
 			return false;
 		}
 		if (player.weapon is AssassinBullet && chargeTime > 0f)
@@ -3690,7 +3691,7 @@ public partial class Character : Actor, IDamagable
 
 	public void changeToCrouchOrFall() {
 		if (grounded) {
-			changeState(new Crouch(), forceChange: true);
+			changeState(new Crouch(null), forceChange: true);
 		} else if (charState.wasVileHovering && canVileHover()) {
 			changeState(new VileHover(), forceChange: true);
 		} else {
@@ -6524,7 +6525,7 @@ public partial class Character : Actor, IDamagable
 		if (player.input.isCursorLocked(player)) {
 			Point worldCursorPos = pos.add(lastDirToCursor);
 			player.axlCursorPos = worldCursorPos.addxy(0f - Global.level.camX, 0f - Global.level.camY);
-			lockOn(out var _);
+			lockOn();
 			lastAimXDir = xDir;
 		} else {
 			if (charState is Assassinate) {
@@ -6614,12 +6615,9 @@ public partial class Character : Actor, IDamagable
 			if (charState is Dash || charState is AirDash) {
 				//xOff = 15 * xDir;
 			}
-			if (lockOn(out var lockOnPoint)) {
-				aimDir = (lockOnPoint - pos).Value;
-			}
 			// Normalize cursor pos.
 			Point dir = new Point(Helpers.cosd(aimDir.angle), Helpers.sind(aimDir.angle));
-			aimDir = new Point(aimDir.x * 100f, aimDir.y * 100f);
+			aimDir = new Point(dir.x * 100f, dir.y * 100f);
 
 			// Aim smoothing.
 			if (!Options.main.aimAnalog && !aimSnap) {
@@ -6634,6 +6632,14 @@ public partial class Character : Actor, IDamagable
 			oldDirectionalPos = aimDir;
 			lastDirToCursor = pos.directionTo(player.axlCursorWorldPos);
 			lastAimXDir = xDir;
+
+			if (lockOn()) {
+				Point tempAimDir = (player.axlLockOnCursorPos - pos);
+				player.axlCursorPos = new Point(
+					pos.x + aimDir.x - Global.level.camX,
+					pos.y + aimDir.y - Global.level.camY
+				);
+			}
 		}
 	}
 
@@ -6675,9 +6681,9 @@ public partial class Character : Actor, IDamagable
 		return newTarget;
 	}
 
-	public bool lockOn(out Point? lockOnPoint)
+	public bool lockOn()
 	{
-		lockOnPoint = null;
+		Point? lockOnPoint = null;
 		IDamagable prevTarget = axlCursorTarget;
 		axlCursorTarget = null;
 		axlHeadshotTarget = null;
@@ -8690,9 +8696,7 @@ public partial class Character : Actor, IDamagable
 					} else if (!cannotAct) {
 						float chargeRequired = charge3Time;
 
-						if (player.vileModules[i] is HexaInvoluteWeapon ||
-							(player.vileModules[i] as VileLaser)?.moduleId == (int)VileModuleIds.NecroBurst
-						) {
+						if ((player.vileModules[i] as VileLaser)?.moduleId == (int)VileModuleIds.NecroBurst) {
 							chargeRequired = charge4Time;
 						}
 						if (chargeTimeEx[i] >= chargeRequired) {

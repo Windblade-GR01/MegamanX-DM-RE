@@ -144,14 +144,7 @@ public class HostMenu : IMainMenu
 		}
 	}
 
-	public bool hidden {
-		get {
-			return !isLAN;
-		}
-		set {
-
-		}
-	}
+	public bool hidden;
 
 	public int netcodeModel
 	{
@@ -501,15 +494,15 @@ public class HostMenu : IMainMenu
 			{
 				if (Global.input.isPressedMenu("menuselectsecondary"))
 				{
-					Menu.change(new EnterTextMenu("Enter a custom server name", 10, delegate(string text)
+					Menu.change(new EnterTextMenu("Enter a custom server name", 8, delegate(string text)
 					{
-						serverName = text;
+						serverName = "[H]" + text;
 						Menu.change(this);
 					}));
 				}
 			}, delegate(Point pos, int index)
 			{
-				string textStr18 = "MATCH NAME: " + serverName;
+				string textStr18 = "MATCH NAME: " + serverName.RemovePrefix("[H]");
 				float x18 = pos.x;
 				float y18 = pos.y;
 				bool selected18 = index == selectArrowPosY;
@@ -857,12 +850,12 @@ public class HostMenu : IMainMenu
 				{
 					if (Global.input.isPressedMenu("menuleft"))
 					{
-						//hidden = false;
+						hidden = false;
 						setMenuOptions();
 					}
 					else if (Global.input.isPressedMenu("menuright"))
 					{
-						//hidden = true;
+						hidden = true;
 						setMenuOptions();
 					}
 				}
@@ -1004,7 +997,7 @@ public class HostMenu : IMainMenu
 
 	public string getRandomServerName()
 	{
-		return "match" + Helpers.randomRange(1, 999);
+		return "[H]match" + Helpers.randomRange(0, 99);
 	}
 
 	public void update()

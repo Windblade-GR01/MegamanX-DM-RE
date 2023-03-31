@@ -32,10 +32,10 @@ public class AxlWeapon : Weapon
 		if (this is GLauncher ||
 			this is GangarunLauncher ||
 			this is IceGattling ||
-			this is PlasmaGun ||
-			this is BlackArrow ||
-			this is FlameBurner ||
-			this is AxlBullet axlBlt && axlBlt.type == (int)AxlBulletWeaponType.BeastKiller
+			//this is PlasmaGun ||
+			//this is BlackArrow ||
+			this is FlameBurner
+			//this is AxlBullet axlBlt && axlBlt.type == (int)AxlBulletWeaponType.BeastKiller
 		) {
 			return true;
 		}

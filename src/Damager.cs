@@ -990,18 +990,19 @@ public class Damager
 		if (!projId.HasValue) {
 			return false;
 		}
-		if (projId == 213 ||
-			projId == 201 ||
-			projId == 202 ||
-			projId == 182 ||
-			projId == 84 ||
-			projId == 255 ||
-			projId == 150 ||
-			projId == 107 ||
-			projId == 108 ||
-			projId == 118 ||
-			projId == 51 ||
-			projId == 195 
+		if (projId == (int)NewProjIds.SelfDmg ||
+			projId == (int)ProjIds.SpiralMagnum ||
+			projId == (int)ProjIds.AssassinBullet ||
+			projId == (int)ProjIds.AssassinBulletQuick ||
+			projId == (int)ProjIds.VileMK2Grab ||
+			projId == (int)ProjIds.UPGrab ||
+			projId == (int)ProjIds.LaunchODrain ||
+			projId == (int)ProjIds.DistanceNeedler ||
+			//projId == (int)ProjIds.Raijingeki ||
+			//projId == (int)ProjIds.Raijingeki2 ||
+			projId == (int)ProjIds.CFlasher ||
+			projId == (int)ProjIds.AcidBurstPoison ||
+			projId == (int)ProjIds.MetteurCrash 
 		) {
 			return true;
 		}
@@ -1041,10 +1042,10 @@ public class Damager
 		return hitFromSub(
 			actor, damager,
 			projOwner, projId,
-			delegate(Actor actor, Point deltaPos) {
-				if (deltaPos.x != 0f && (
-					actor.xDir == -1 && deltaPos.x < 0f ||
-					actor.xDir == 1 && deltaPos.x > 0f
+			delegate(Actor actor, float deltaX) {
+				if (deltaX != 0 && (
+					actor.xDir == -1 && deltaX < 0 ||
+					actor.xDir == 1 && deltaX > 0
 				)) {
 					return true;
 				}
@@ -1066,10 +1067,10 @@ public class Damager
 		return hitFromSub(
 			actor, damager,
 			projOwner, projId,
-			delegate(Actor actor, Point deltaPos) {
-				if (deltaPos.x != 0f && (
-					actor.xDir == -1 && deltaPos.x > 0f ||
-					actor.xDir == 1 && deltaPos.x < 0f
+			delegate(Actor actor, float deltaX) {
+				if (deltaX != 0f && (
+					actor.xDir == -1 && deltaX > 0f ||
+					actor.xDir == 1 && deltaX < 0f
 				)) {
 					return true;
 				}
@@ -1089,7 +1090,7 @@ public class Damager
 
 	private static bool hitFromSub(
 		Actor actor, Actor damager, Player projOwner, int projId,
-		Func<Actor, Point, bool>checkDelta,
+		Func<Actor, float, bool>checkDelta,
 		Func<Actor, Point, bool>checkPos
 	) {
 		if (projId >= 0 && (
@@ -1097,7 +1098,7 @@ public class Damager
 			projId == (int)ProjIds.Burn ||
 			projId == (int)NewProjIds.SelfDmg ||
 			projId == (int)NewProjIds.VileSharpnel ||
-			//projId == (int)ProjIds.NapalmSplashHit ||
+			projId == (int)ProjIds.Napalm ||
 			projId == (int)ProjIds.Napalm2Flame ||
 			projId == (int)ProjIds.MaroonedTomahawk ||
 			projId == (int)ProjIds.AcidBurstPoison
@@ -1106,13 +1107,14 @@ public class Damager
 		}
 		if (damager is Projectile &&
 			damager is not GenericMeleeProj &&
-			projId != (int)ProjIds.SigmaSlash &&
-			damager.deltaPos.x != 0
+			projId != (int)ProjIds.SigmaSlash
 		) {
-			if (checkDelta(actor, damager.deltaPos)) {
-				return true;
-			} else {
-				return false;
+			if (damager.deltaPos.x != 0) {
+				if (checkDelta(actor, damager.deltaPos.x)) {
+					return true;
+				} else {
+					return false;
+				}
 			}
 		}
 		// Calculate based on other values if speed is 0.

@@ -14,7 +14,7 @@ public class VoltCTriadThunderProj : Projectile
 		shouldShieldBlock = false;
 		vel = velDir.normalize().times(150f);
 		base.collider.wallOnly = true;
-		maxTime = 1.75f;
+		maxTime = 2.6f;
 		this.vc = vc;
 		if (rpc)
 		{
@@ -55,8 +55,13 @@ public class VoltCTriadThunderProj : Projectile
 		base.onCollision(other);
 		if (ownedByLocalPlayer)
 		{
-			if (vel.isZero() && other.gameObject is VoltCTriadThunderProj ttp && ttp.ownedByLocalPlayer && ttp.owner == base.owner && ttp.sprite.name == "voltc_proj_ball")
-			{
+			if (vel.isZero() &&
+				sprite.name == "voltc_proj_triadt_deactivated" &&
+				other.gameObject is VoltCTriadThunderProj ttp &&
+				ttp.ownedByLocalPlayer &&
+				ttp.owner == base.owner &&
+				ttp.sprite.name == "voltc_proj_ball"
+			) {
 				electrify();
 				ttp.destroySelf();
 			}

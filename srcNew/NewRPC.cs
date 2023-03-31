@@ -104,17 +104,25 @@ public class HdmCustomRPC : RPC {
 		byte type = arguments[0];
 		byte[] finalArguments = arguments[1..];
 
-		if (type == 0) {
-			RPC.feedWheelGator.invoke(finalArguments);
-		}
-		else if (type == 1) {
-			RPC.creditKillOther.invoke(finalArguments);
-		} else if (type == 2) {
-			RPC.giveMaverickAmmo.invoke(finalArguments);
-		} else if (type == 3) {
-			RPC.updateHdmPlayer.invoke(finalArguments);
-		} else if (type == 4) {
-			RPC.grabMaverick.invoke(finalArguments);
+		switch (type) {
+			case 0:
+				RPC.feedWheelGator.invoke(finalArguments);
+				break;
+			case 1:
+				RPC.creditKillOther.invoke(finalArguments);
+				break;
+			case 2:
+				RPC.giveMaverickAmmo.invoke(finalArguments);
+				break;
+			case 3:
+				RPC.updateHdmPlayer.invoke(finalArguments);
+				break;
+			case 4:
+				RPC.grabMaverick.invoke(finalArguments);
+				break;
+			case 5:
+				RPC.shootTriad.invoke(finalArguments);
+				break;
 		}
 	}
 
@@ -309,5 +317,36 @@ public class RPC_maverickGrabMaverick : RPC {
 			}
 			grabber.state.trySetGrabVictim(victimChar);
 		}
+	}
+}
+
+public class RPC_ShootTriad : RPC {
+	public RPC_ShootTriad() {
+		netDeliveryMethod = NetDeliveryMethod.ReliableOrdered;
+	}
+
+	public override void invoke(params byte[] arguments) {
+		byte id = arguments[0];
+		byte type = arguments[1];
+		ushort netProjId = BitConverter.ToUInt16(
+			new byte[2] {
+				arguments[2],
+				arguments[3]
+			}, 0
+		);
+		Player player = Global.level.getPlayerById(id);
+
+		(new TriadThunder()).shootMeleeTriad(player, type, netProjId);
+	}
+
+	public void sendRpc(int playerId, int type, ushort netProjId) {
+		byte[] projIdBytes = BitConverter.GetBytes(netProjId);
+		byte[] shootData = {
+			(byte)playerId,
+			(byte)type,
+			projIdBytes[0],
+			projIdBytes[1]
+		};
+		RPC.hdmCustomRPC.sendRpc(5, shootData);
 	}
 }

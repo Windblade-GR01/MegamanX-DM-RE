@@ -26,8 +26,7 @@ public class Crouch : CharState
 			character.turnToInput(player.input, player);
 		}
 
-		if (!base.player.isCrouchHeld() && (!base.player.isZero || !character.isAttacking()))
-		{
+		if (!player.isCrouchHeld() && (!player.isZero || !character.isAttacking())) {
 			character.changeState(new Idle("crouch_start"));
 			return;
 		}

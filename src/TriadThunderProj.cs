@@ -11,7 +11,7 @@ public class TriadThunderProj : Projectile
 	public List<TriadThunderBall> balls;
 
 	public TriadThunderProj(Weapon weapon, Point pos, int xDir, int yDir, Player player, ushort netProjId, bool rpc = false)
-		: base(weapon, pos, xDir, 0f, 1f, player, "triadthunder_proj", 4, 0.5f, netProjId, player.ownedByLocalPlayer)
+		: base(weapon, pos, xDir, 0f, 2f, player, "triadthunder_proj", 4, 0.5f, netProjId, player.ownedByLocalPlayer)
 	{
 		projId = 55;
 		character = player.character;

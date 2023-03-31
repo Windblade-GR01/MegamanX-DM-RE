@@ -6,7 +6,7 @@ public class NecroBurstProj : Projectile
 {
 	public float radius = 10f;
 
-	public float attackRadius => radius + 15f;
+	public float attackRadius => radius + 5f;
 
 	public NecroBurstProj(Weapon weapon, Point pos, int xDir, Player player, ushort netProjId, bool rpc = false)
 		: base(weapon, pos, xDir, 0f, 6f, player, "empty", 26, 0.5f, netProjId, player.ownedByLocalPlayer)
@@ -26,44 +26,32 @@ public class NecroBurstProj : Projectile
 	public override void update()
 	{
 		base.update();
-		if (isRunByLocalPlayer())
-		{
-			foreach (GameObject item in Global.level.getGameObjectArray())
-			{
-				Actor actor = item as Actor;
-				IDamagable damagable = item as IDamagable;
 
-				bool isHurtSelf = (item as Character)?.player == damager.owner;
-				if (actor == null || damagable == null || isHurtSelf || !damagable.canBeDamaged(damager.owner.alliance, damager.owner.id, null))
-				{
-					continue;
+		foreach (GameObject item in Global.level.getGameObjectArray()) {
+			Actor actor = item as Actor;
+			IDamagable damagable = item as IDamagable;
+			if (actor != null && damagable != null && actor.ownedByLocalPlayer &&
+				damagable.canBeDamaged(damager.owner.alliance, damager.owner.id, null) &&
+				actor.pos.distanceTo(pos) <= radius + 15f
+			) {
+				float dist = actor.getCenterPos().distanceTo(pos) - 10f;
+				if (dist < 0) {
+					dist = 0;
+				} else if (dist > 125) {
+					dist = 125;
 				}
-				float dist = actor.getCenterPos().distanceTo(pos);
-				if (!(dist > attackRadius))
-				{
-					float overrideDamage = 4 + MathF.Round(4f * (1f - Helpers.clampMin0(dist / 200f)));
-					int overrideFlinch = 26;
-					if (overrideDamage == 6f)
-					{
-						overrideFlinch = 19;
-					}
-					if (overrideDamage <= 5f)
-					{
-						overrideFlinch = 13;
-					}
-					if (overrideDamage == 4f)
-					{
-						overrideFlinch = 0;
-					}
-					if (isHurtSelf)
-					{
-						overrideFlinch = 0;
-					}
-					damager.applyDamage(damagable, weakness: false, weapon, this, projId, overrideDamage, overrideFlinch);
-				}
+				float overrideDamage = MathF.Round(1f + 8f * (1f - dist / 125f));
+				if (overrideDamage > 8) { overrideDamage = 8; }
+
+				int overrideFlinch = 26;
+				if (overrideDamage <= 2f) { overrideFlinch = 0; }
+				else if (overrideDamage <= 3f) { overrideFlinch = 4; }
+				else if (overrideDamage <= 4f) { overrideFlinch = 13; }
+				else if (overrideDamage <= 5f) { overrideFlinch = 19; }
+				damager.applyDamage(damagable, weakness: false, weapon, this, projId, overrideDamage, overrideFlinch);
 			}
 		}
-		radius += Global.spf * 400f;
+		radius += Global.spf * 250f;
 	}
 
 	public override void render(float x, float y)

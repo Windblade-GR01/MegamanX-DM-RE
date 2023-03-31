@@ -12,6 +12,8 @@ public class VoltCatfish : Maverick
 	public ShaderWrapper chargeShader;
 
 	public bool bouncedOnce;
+	
+	public float shootCooldown = 0;
 
 	public static Weapon getWeapon()
 	{
@@ -53,6 +55,8 @@ public class VoltCatfish : Maverick
 	public override void update()
 	{
 		base.update();
+		Helpers.decrementTime(ref shootCooldown);
+		
 		if (aiBehavior != MaverickAIBehavior.Control)
 		{
 			return;
@@ -67,17 +71,17 @@ public class VoltCatfish : Maverick
 			}
 			else if (base.input.isPressed("special1", player))
 			{
-				if (!mines.Any((VoltCTriadThunderProj m) => m.electrified))
-				{
-					changeState(new VoltCTriadThunderState());
-					if (state is VoltCTriadThunderState)
-					{
-						return;
+				if (!input.isHeld("down", player)) {
+					if (shootCooldown <= 0 || mines.Count == 0) {
+						changeState(new VoltCTriadThunderState());
 					}
-					{
-						foreach (VoltCTriadThunderProj mine in mines)
-						{
-							mine.stopMoving();
+					if (state is VoltCTriadThunderState) {
+						return;
+					} {
+						foreach (VoltCTriadThunderProj mine in mines) {
+							if (!mine.electrified || mine.time <= 0.75f) {
+								mine.stopMoving();
+							}
 						}
 						return;
 					}

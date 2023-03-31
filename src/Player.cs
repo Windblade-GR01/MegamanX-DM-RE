@@ -2872,7 +2872,7 @@ public class Player
 		character = limboChar;
 		character.alreadySummonedNewMech = true;
 		character.visible = true;
-		maxHealth = (16f * getHealthModifier()) + getShieldlMaxHealth();
+		maxHealth = (getMaxHealth() + 2 + getShieldlMaxHealth()) * getHealthModifier();
 		if (explodeDieEffect != null)
 		{
 			explodeDieEffect.destroySelf();
@@ -2882,7 +2882,7 @@ public class Player
 			character.vileStartRideArmor.isPilotRide = false;
 			character.vileStartRideArmor.setMaxHealth();
 			character.vileStartRideArmor.health = character.vileStartRideArmor.maxHealth; 
-			character.vileStartRideArmor.goliathHealth += 4 + getHealthModifier();
+			character.vileStartRideArmor.goliathHealth += 4 * getHealthModifier();
 		}
 		limboChar = null;
 		character.changeState(new ResistDeathVile(), forceChange: true);
@@ -2894,7 +2894,7 @@ public class Player
 		respawnTime = 0f;
 		character.alreadySummonedNewMech = true;
 		character.visible = true;
-		maxHealth = (16f * getHealthModifier()) + getShieldlMaxHealth();
+		maxHealth = (getMaxHealth() + 2 + getShieldlMaxHealth()) * getHealthModifier();
 		if (explodeDieEffect != null)
 		{
 			explodeDieEffect.destroySelf();

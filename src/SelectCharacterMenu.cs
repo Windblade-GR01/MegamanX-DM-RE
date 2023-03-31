@@ -145,13 +145,16 @@ public class SelectCharacterMenu : IMainMenu
 				Menu.change(prevMenu);
 			}
 		}
-		else if (Global.input.isPressedMenu("menuenter") && !Global.isHost)
-		{
-			Menu.change(new ConfirmLeaveMenu(this, "Are you sure you want to leave?", delegate
-			{
-				Global._quickStart = false;
-				Global.leaveMatchSignal = new LeaveMatchSignal(LeaveMatchScenario.LeftManually, null, null);
-			}));
+		else if (Global.input.isPressedMenu("menuenter") && !Global.isHost) {
+			Menu.change(new ConfirmLeaveMenu(
+				this, "Are you sure you want to leave?",
+				delegate {
+					Global._quickStart = false;
+					Global.leaveMatchSignal = new LeaveMatchSignal(LeaveMatchScenario.LeftManually, null, null);
+				},
+				inGame: false
+				)
+			);
 		}
 	}
 

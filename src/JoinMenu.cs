@@ -225,6 +225,8 @@ public class JoinMenu : IMainMenu
 			{
 				Menu.change(new EnterTextMenu("Enter private server name", 10, delegate(string text)
 				{
+					text = "[H]" + text;
+
 					Server server2 = allServers.Where((Server s) => s.hidden && s.name == text).FirstOrDefault();
 					if (server2 != null)
 					{

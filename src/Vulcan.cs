@@ -191,9 +191,16 @@ public class VulcanShootState : CharState {
 			character.changeSpriteFromName(sprite, resetFrame: true);
 			character.playSound("land", forcePlay: false, sendRpc: true);
 		}
-		if (character.grounded && player.input.isHeld("down", player)) {
-			sprite = "crouch_shoot";
-			character.changeSpriteFromName(sprite, resetFrame: true);
+		if (character.grounded) {
+			if (player.input.isHeld("down", player)) {
+				if (sprite != "crouch_shoot") {
+					sprite = "crouch_shoot";
+					character.changeSpriteFromName(sprite, resetFrame: true);
+				}
+			} else if (sprite != "shoot") {
+				sprite = "shoot";
+				character.changeSpriteFromName(sprite, resetFrame: true);
+			}
 		}
 		if (weapon.shootTime <= 0) {
 			character.tryUseVileAmmo(weapon.vileAmmoUsage);

@@ -284,8 +284,8 @@ public class Global
 		{ "vilemk5_dash_grab", "vilemk5_dash_grab_st" },
 
 		{ "mmx_die", "mmx_air_stunned" },
-		{ "zero_die", "mmx_air_stunned" },
-		{ "axl_die", "mmx_air_stunned" },
+		{ "zero_die", "zero_air_stunned" },
+		{ "axl_die", "axl_air_stunned" },
 		{ "vile_die", "vile_air_stunned" },
 		{ "vilemk2_die", "vilemk2_air_stunned" },
 		{ "vilemk5_die", "vilemk5_air_stunned" },		
@@ -296,7 +296,7 @@ public class Global
 
 	private static MatchmakingQuerier _matchmakingQuerier;
 
-	public static string exeModDisplayName = "hyperDm v0.19i";
+	public static string exeModDisplayName = "hyperDm v0.19.1b";
 	public static string exeModName {
 		get { return "[" + exeModDisplayName + "] ";}
 	}
@@ -315,7 +315,7 @@ public class Global
 		set { prChecksum = value.Replace(exeModName, ""); }
 	}
 
-	public static string prProdChecksum  = "A7439963289CE23C4C20E7AF732D346B";
+	public static string prProdChecksum  = "8CFE01D7D9C2C29E8D8E2881188C8AE1";
 
 	public static string prodChecksum {
 		get { return  exeModName + prProdChecksum;}
