@@ -5,7 +5,7 @@ public class SwordBlock : CharState
 	public SwordBlock()
 		: base("block")
 	{
-		immuneToWind = true;
+		immuneToWind = false;
 		superArmor = true;
 	}
 
