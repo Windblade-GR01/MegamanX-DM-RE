@@ -1205,13 +1205,13 @@ public partial class Character : Actor, IDamagable
 			if (oilTime > 0f)
 			{
 				playSound("flamemOilBurn", forcePlay: false, sendRpc: true);
-				damager.applyDamage(this, weakness: false, weapon, this, 394, 2f, 26);
+				damager.applyDamage(this, weakness: false, weapon, this, 394, 1f, 26);
 				burnTime += oilTime;
 				oilTime = 0f;
 			}
 			if (burnTime > 8f)
 			{
-				burnTime = 8f;
+				burnTime = 3f;
 			}
 		}
 	}
