@@ -24,7 +24,7 @@ public class TornadoProj : Projectile
 		projId = (isStormE ? 263 : 18);
 		if (isStormE)
 		{
-			blowModifier = 1f;
+			blowModifier = 0.6f;
 			damager.hitCooldown = 0.5f;
 			speed = 400f;
 			maxSpeed = 400f;
@@ -105,7 +105,7 @@ public class TornadoProj : Projectile
 			float modifier = 1f;
 			if (character.grounded)
 			{
-				modifier = 0.5f;
+				modifier = 1f;
 			}
 			if (character.charState is Crouch)
 			{
@@ -115,7 +115,7 @@ public class TornadoProj : Projectile
 			{
 				modifier = 1f;
 			}
-			character.move(new Point(maxSpeed * 0.9f * (float)xDir * modifier * blowModifier, 0f));
+			character.move(new Point(maxSpeed * 1.2f * (float)xDir * modifier * blowModifier, 0f));
 			character.pushedByTornadoInFrame = true;
 		}
 	}

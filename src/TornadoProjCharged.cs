@@ -26,7 +26,7 @@ public class TornadoProjCharged : Projectile
 	private Player player;
 
 	public TornadoProjCharged(Weapon weapon, Point pos, int xDir, Player player, ushort netProjId)
-		: base(weapon, pos, xDir, 0f, 1f, player, "tornado_charge", 0, 0.5f, netProjId, player.ownedByLocalPlayer)
+		: base(weapon, pos, xDir, 0f, 1f, player, "tornado_charge", 0, 0.3f, netProjId, player.ownedByLocalPlayer)
 	{
 		projId = 19;
 		sprite.visible = false;
