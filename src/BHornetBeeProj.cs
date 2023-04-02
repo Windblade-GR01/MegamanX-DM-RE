@@ -8,12 +8,13 @@ public class BHornetBeeProj : Projectile, IDamagable
 
 	private const float maxSpeed = 150f;
 
-	public Actor latchTarget;
+	private float health = 2;
 
+	public Actor latchTarget;
 	private float latchLerpTime;
 
 	public BHornetBeeProj(Weapon weapon, Point pos, int xDir, Point unitDir, Player player, ushort netProjId, bool rpc = false)
-		: base(weapon, pos, xDir, 0f, 2f, player, "bhornet_proj_wasp_small", 0, 1f, netProjId, player.ownedByLocalPlayer)
+		: base(weapon, pos, xDir, 0f, 2f, player, "bhornet_proj_wasp_small", 13, 1f, netProjId, player.ownedByLocalPlayer)
 	{
 		base.weapon = weapon;
 		fadeSprite = "explosion";
@@ -93,8 +94,11 @@ public class BHornetBeeProj : Projectile, IDamagable
 
 	public void applyDamage(Player owner, int? weaponIndex, float damage, int? projId)
 	{
-		if (damage > 0f)
+		health -= damage;
+		if (health <= 0f)
 		{
+			fadeSound = "explosion";
+			fadeSprite = "explosion";
 			destroySelf();
 		}
 	}
