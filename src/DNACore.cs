@@ -88,10 +88,22 @@ public class DNACore : AxlWeapon
 			{
 				hyperMode = DNACoreHyperMode.BlackZero;
 			}
+			/*else if (character.isBlackZero2())
+			{
+				hyperMode = DNACoreHyperMode.BlackZero2;
+			}
 			else if (character.isWhiteAxl())
 			{
 				hyperMode = DNACoreHyperMode.WhiteAxl;
 			}
+			else if (character.isVile())
+			{
+				hyperMode = DNACoreHyperMode.LastStand;
+			}
+			else if (character.isSigma2AndSigma())
+			{
+				hyperMode = DNACoreHyperMode.ViralSigma;
+			} Why its not working?*/
 			else if (character.isAwakenedZeroBS.getValue())
 			{
 				hyperMode = DNACoreHyperMode.AwakenedZero;

@@ -48,6 +48,7 @@ public class TorpedoProj : Projectile, IDamagable
 		case 3:
 			damager.damage = ((type == 1) ? 1 : 2);
 			damager.flinch = 13;
+			maxTime = 1.5f;
 			break;
 		case 2:
 			vel.x = 1f;
