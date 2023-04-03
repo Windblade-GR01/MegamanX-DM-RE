@@ -21,6 +21,23 @@ public class AcidBurstProj : Projectile
 	public override void update()
 	{
 		base.update();
+		if (!base.owner.isDead)
+		{
+			if (base.owner.input.isHeld("up", base.owner))
+			{
+				vel.y = Helpers.clampMin(vel.y - Global.spf * 10000f, -200f);
+				vel.x = 0f;
+				/*useGravity = false;
+				maxTime = 1f;*/
+			}
+			if (base.owner.input.isHeld("down", base.owner))
+			{
+				vel.y = Helpers.clampMax(vel.y + Global.spf * 10000f, 200f);
+				vel.x = 0f;
+				/*useGravity = false;
+				maxTime = 1f;*/
+			}
+		}
 	}
 
 	public void checkUnderwater()
