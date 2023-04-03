@@ -7,6 +7,7 @@ public class SigmaBallProj : Projectile
 	{
 		projId = 236;
 		maxTime = 0.5f;
+		reflectableByFlameBurner = true;
 		destroyOnHit = true;
 		if (vel.HasValue)
 		{

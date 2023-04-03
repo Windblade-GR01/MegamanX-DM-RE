@@ -9,6 +9,7 @@ public class SuiretsusenProj : Projectile
 		destroyOnHit = false;
 		shouldVortexSuck = false;
 		shouldShieldBlock = false;
+		//reflectableByFlameBurner = true;
 		if (sendRpc)
 		{
 			rpcCreate(pos, player, netProjId, xDir);

@@ -7,6 +7,7 @@ public class BusterUnpoProj : Projectile
 	{
 		fadeSprite = "buster3_fade";
 		reflectable = true;
+		reflectableByFlameBurner = true;
 		maxTime = 0.5f;
 		projId = 4;
 	}

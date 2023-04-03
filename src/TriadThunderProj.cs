@@ -18,6 +18,7 @@ public class TriadThunderProj : Projectile
 		destroyOnHit = false;
 		shouldShieldBlock = false;
 		shouldVortexSuck = false;
+		reflectableByFlameBurner = true;
 		base.yDir = yDir;
 		visible = false;
 		if (rpc)

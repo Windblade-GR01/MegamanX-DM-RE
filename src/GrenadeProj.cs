@@ -24,6 +24,7 @@ public class GrenadeProj : Projectile, IDamagable
 		{
 			type = 1;
 			speed = 250f;
+			
 		}
 		if (type == 1)
 		{

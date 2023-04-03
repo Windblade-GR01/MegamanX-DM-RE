@@ -11,6 +11,7 @@ public class VulcanProj : Projectile
 		maxTime = 0.25f;
 		destroyOnHit = true;
 		reflectable = true;
+		reflectableByFlameBurner = true;
 		if (weapon.type == 1)
 		{
 			maxTime = 0.3f;

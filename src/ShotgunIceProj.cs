@@ -15,6 +15,7 @@ public class ShotgunIceProj : Projectile
 	{
 		projId = 24;
 		maxTime = 0.4f;
+		reflectableByFlameBurner = true;
 		this.hitChar = hitChar;
 		if (type == 1)
 		{

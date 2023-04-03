@@ -17,6 +17,7 @@ public class BoomerangProj : Projectile
 	{
 		projId = 22;
 		customAngleRendering = true;
+		reflectableByFlameBurner = true;
 		base.angle = 0f;
 		if (xDir == -1)
 		{

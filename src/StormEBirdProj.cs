@@ -11,6 +11,7 @@ public class StormEBirdProj : Projectile, IDamagable
 	{
 		projId = 265;
 		maxTime = 1.5f;
+		reflectableByFlameBurner = true;
 		fadeSound = "explosion";
 		fadeSprite = "explosion";
 		vel = startUnitVel.times(50f);

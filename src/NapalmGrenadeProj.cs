@@ -15,6 +15,7 @@ public class NapalmGrenadeProj : Projectile
 		vel = new Point(speed * (float)xDir, -200f);
 		useGravity = true;
 		base.collider.wallOnly = true;
+		reflectableByFlameBurner = true;
 		fadeSound = "explosion";
 		fadeSprite = "explosion";
 		shouldShieldBlock = false;

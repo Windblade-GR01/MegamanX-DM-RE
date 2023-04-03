@@ -11,6 +11,7 @@ public class ElectricSparkProj : Projectile
 	{
 		projId = 20;
 		maxTime = 1.2f;
+		reflectableByFlameBurner = true;
 		if (vel.HasValue)
 		{
 			maxTime = 0.4f;

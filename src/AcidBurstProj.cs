@@ -6,6 +6,7 @@ public class AcidBurstProj : Projectile
 		: base(weapon, pos, xDir, 300f, 0f, player, "acidburst_proj", 0, 0f, netProjId, player.ownedByLocalPlayer)
 	{
 		useGravity = true;
+		reflectableByFlameBurner = true;
 		maxTime = 1.5f;
 		projId = 48;
 		vel = new Point(xDir * 100, -200f);

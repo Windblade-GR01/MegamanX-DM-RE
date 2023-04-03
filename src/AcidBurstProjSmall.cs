@@ -6,6 +6,7 @@ public class AcidBurstProjSmall : Projectile
 		: base(weapon, pos, xDir, 300f, 0f, player, "acidburst_proj_small", 0, 0f, netProjId, player.ownedByLocalPlayer)
 	{
 		useGravity = true;
+		reflectableByFlameBurner = true;
 		maxTime = 1.5f;
 		base.projId = (int)projId;
 		fadeSprite = "acidburst_fade";

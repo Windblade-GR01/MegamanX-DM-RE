@@ -35,6 +35,7 @@ public class SigmaShieldProj : Projectile
 		setIndestructableProperties();
 		isDeflectShield = true;
 		isShield = true;
+		reflectableByFlameBurner = true;
 		if (sendRpc)
 		{
 			rpcCreate(pos, player, netProjId, xDir);

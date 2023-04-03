@@ -16,6 +16,7 @@ public class KaiserSigmaMineProj : Projectile, IDamagable
 		: base(weapon, pos, xDir, 150f, 4f, player, "sigma3_kaiser_mine", 26, 0.15f, netProjId, player.ownedByLocalPlayer)
 	{
 		projId = 389;
+		reflectableByFlameBurner = true;
 		maxTime = 4f;
 		this.type = type;
 		fadeSprite = "explosion";

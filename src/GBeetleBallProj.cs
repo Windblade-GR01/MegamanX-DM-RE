@@ -18,6 +18,7 @@ public class GBeetleBallProj : Projectile
 		projId = 371;
 		maxTime = 3f;
 		destroyOnHit = false;
+		reflectableByFlameBurner = true;
 		this.isSecond = isSecond;
 		if (isSecond)
 		{

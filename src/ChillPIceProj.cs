@@ -16,6 +16,7 @@ public class ChillPIceProj : Projectile
 	{
 		projId = 241;
 		maxTime = 0.75f;
+		reflectableByFlameBurner = true;
 		this.hitChar = hitChar;
 		this.type = type;
 		base.collider.wallOnly = true;

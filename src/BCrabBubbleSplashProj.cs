@@ -16,6 +16,7 @@ public class BCrabBubbleSplashProj : Projectile
 		this.type = type;
 		fadeSprite = "bcrab_bubble_ring_poof";
 		destroyOnHit = false;
+		reflectableByFlameBurner = true;
 		if (rpc)
 		{
 			rpcCreate(pos, player, netProjId, xDir);
