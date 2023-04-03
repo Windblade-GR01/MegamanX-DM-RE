@@ -116,13 +116,13 @@ public class RideArmorState
 			string ts = "ridearmor_land".Replace("ridearmor", rideArmor.getRaTypeName());
 			if (!rideArmor.isAttacking() || rideArmor.raNum == 2 || rideArmor.raNum == 3)
 			{
-				rideArmor.changeState(new RAIdle(ts));
+				rideArmor.changeState(new RAIdle(ts, true));
 			}
 			else
 			{
 				int oldFrameIndex = rideArmor.sprite.frameIndex;
 				float oldFrameTime = rideArmor.sprite.frameTime;
-				rideArmor.changeState(new RAIdle(ts));
+				rideArmor.changeState(new RAIdle(ts, true));
 				string attackSprite = rideArmor.rideArmorState.attackSprite;
 				rideArmor.changeSprite(attackSprite, resetFrame: false);
 				rideArmor.frameIndex = oldFrameIndex;

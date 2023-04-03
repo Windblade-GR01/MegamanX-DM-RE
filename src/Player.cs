@@ -1091,7 +1091,7 @@ public class Player
 		int maxWeight = 20;
 		if (core == 1) {
 			maxWeight -= 2;
-			if (body == 1) {
+			if (body != 0) {
 				maxWeight -= 2;
 			}
 		}
@@ -1108,9 +1108,8 @@ public class Player
 				maxWeight -= 2;
 			}
 			if (body == 2) {
-				maxWeight -= 4;
+				maxWeight -= 2;
 			}
-
 		}
 		return maxWeight;
 	}
@@ -2585,17 +2584,12 @@ public class Player
 
 	public void awardScrap()
 	{
-		if (axlBulletType == 6 && isAxl)
-		{
+		/*if (axlBulletType == 6 && isAxl) {
 			return;
-		}
+		}*/
 		Character obj = character;
 		if (!Global.level.isHyperDM() && !isRaidBoss) {
-			if (character?.isCCImmuneHyperMode() == true ||
-				(character?.rideArmor != null &&
-				character.charState is InRideArmor &&
-				character.rideArmor.raNum == 4
-			)) {
+			if (character?.isCCImmuneHyperMode() == true) {
 				return;
 			}
 		}
@@ -2609,10 +2603,11 @@ public class Player
 			fillSubtank(2f);
 		}
 		if (isZero) {
-			fillSubtank(3f);
-		}
-		if (isZBusterZero()){
-			fillSubtank(1f);
+			if (isZBusterZero()){
+				fillSubtank(4f);
+			} else {
+				fillSubtank(3f);
+			}
 		}
 		if (isSigma) {
 			fillSubtank(4f);
@@ -2872,7 +2867,7 @@ public class Player
 		character = limboChar;
 		character.alreadySummonedNewMech = true;
 		character.visible = true;
-		maxHealth = (getMaxHealth() + 2 + getShieldlMaxHealth()) * getHealthModifier();
+		maxHealth = (getMaxHealth() + getShieldlMaxHealth()) * getHealthModifier();
 		if (explodeDieEffect != null)
 		{
 			explodeDieEffect.destroySelf();

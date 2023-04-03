@@ -3171,8 +3171,13 @@ public partial class Character : Actor, IDamagable
 		{
 			return false;
 		}
-		if ((projId == 204 || projId == 206 || projId == 183 || projId == 216 || projId == 47) && damagerPlayerId == player.id)
-		{
+		if (damagerPlayerId == player.id && (
+			//projId == (int)ProjIds.GLauncherSplash ||
+			projId == (int)ProjIds.ExplosionSplash ||
+			//projId == (int)ProjIds.NecroBurst ||
+			//projId == (int)ProjIds.SniperMissileBlast ||
+			projId == (int)ProjIds.SpeedBurnerRecoil
+		)) {
 			return true;
 		}
 		if (player.alliance == damagerAlliance)
@@ -5891,8 +5896,7 @@ public partial class Character : Actor, IDamagable
 				if (charMusicSource == null) {
 					addCharMusicSource("wild_fang", getCenterPos(), moveWithActor: true);
 				}
-			}
-			else {
+			} else {
 				if (charMusicSource != null) {
 					destroyMusicSource();
 					removeCharMusicSource();
@@ -8572,9 +8576,13 @@ public partial class Character : Actor, IDamagable
 			!isShootingVulcan &&
 			(!player.isPilotVile() || !charState.isVileAttack)
 		) {
-			player.vileAmmo += Global.spf * 15f;
+			if (player.isPilotVile() && !isLastStand) {
+				player.vileAmmo += Global.spf * 10f;
+			} else {
+				player.vileAmmo += Global.spf * 15f;
+			}
 			if (isLastStand) {
-				player.vileAmmo += Global.spf;
+				player.vileAmmo += Global.spf * 2;
 			}
 			if (player.vileAmmo > player.vileMaxAmmo) {
 				player.vileAmmo = player.vileMaxAmmo;
@@ -8634,14 +8642,14 @@ public partial class Character : Actor, IDamagable
 			} else if (
 				shiningSparkStacks > 0 &&
 				!charState.inTransition() &&
-				!sprite.name.EndsWith("land") &&
-				charState is not LadderClimb && (
+				!sprite.name.EndsWith("land") && (
 					charState is Idle ||
 					charState is Jump ||
 					charState is Crouch ||
 					charState is Fall ||
 					charState is VileHover ||
-					charState is WallSlide ||
+					//charState is LadderClimb ||
+					//charState is WallSlide ||
 					charState is Hurt
 				)
 			) {
@@ -8778,7 +8786,7 @@ public partial class Character : Actor, IDamagable
 					return;
 				}
 			}
-			else if (player.input.isPressed("special2", player) && player.input.isHeld("up", player))
+			else if (player.input.isPressed("special2", player) && !player.input.isHeld("down", player))
 			{
 				onMechSlotSelect(mmw);
 				return;
@@ -8799,20 +8807,19 @@ public partial class Character : Actor, IDamagable
 			}
 			if (isVileMK5 && vileStartRideArmor != null
 				&& player.input.isPressed("special2", player)
-				&& !player.input.isHeld("up", player)
-				&& vileStartRideArmor.rideArmorState is RADeactive
+				&& player.input.isHeld("down", player)
 			) {
-				vileStartRideArmor.changeState(new RAIdle("ridearmor_activating"), forceChange: true);
-			}
-			else if (isVileMK5 && vileStartRideArmor != null
-				&& vileStartRideArmor.grounded
-				&& player.input.isPressed("special2", player)
-				&& !player.input.isHeld("up", player)
-				&& !(vileStartRideArmor.rideArmorState is RADeactive)
-			) {
-				vileStartRideArmor.manualDisabled = true;
-				vileStartRideArmor.changeState(new RADeactive(), forceChange: true);
-				Global.level.gameMode.setHUDErrorMessage(player, "Deactivated Ride Armor.", playSound: false, resetCooldown: true);
+				if (vileStartRideArmor.rideArmorState is RADeactive) {
+					vileStartRideArmor.manualDisabled = false;
+					vileStartRideArmor.changeState(new RAIdle("ridearmor_activating"), forceChange: true);
+				} else {
+					vileStartRideArmor.manualDisabled = true;
+					vileStartRideArmor.changeState(new RADeactive(), forceChange: true);
+					Global.level.gameMode.setHUDErrorMessage(
+						player, "Deactivated Ride Armor.",
+						playSound: false, resetCooldown: true
+					);
+				}
 			}
 
 			VileWeaponSystem weaponSystem = null;
@@ -8920,89 +8927,70 @@ public partial class Character : Actor, IDamagable
 		return false;
 	}
 
-	public void onMechSlotSelect(MechMenuWeapon mmw)
-	{
-		if (vileStartRideArmor == null && !mmw.isMenuOpened)
-		{
+	public void onMechSlotSelect(MechMenuWeapon mmw) {
+		if (vileStartRideArmor == null && !mmw.isMenuOpened) {
 			mmw.isMenuOpened = true;
 			return;
 		}
-		if (player.isAI)
-		{
+		if (player.isAI) {
 			calldownMechCooldown = 2f;
 		}
-		if (vileStartRideArmor == null)
-		{
-			if (alreadySummonedNewMech)
-			{
+		if (vileStartRideArmor == null) {
+			if (alreadySummonedNewMech) {
 				Global.level.gameMode.setHUDErrorMessage(player, "Can only summon a mech once per life");
 			}
-			else if (canAffordRideArmor())
-			{
-				if (!(charState is Idle) && !(charState is Run) && !(charState is Crouch))
-				{
+			else if (canAffordRideArmor()) {
+				if (!(charState is Idle) && !(charState is Run) && !(charState is Crouch)) {
 					return;
 				}
-				if (player.selectedRAIndex == 4 && player.scrap < 10)
-				{
-					if (isVileMK2 || !isVileMK5)
-					{
+				if (player.selectedRAIndex == 4 && player.scrap < 10) {
+					if (isVileMK2 || !isVileMK5) {
 						Global.level.gameMode.setHUDErrorMessage(player, "Goliath armor requires 10 scrap");
-					}
-					else
-					{
+					} else {
 						Global.level.gameMode.setHUDErrorMessage(player, "Devil Bear armor requires 10 scrap");
 					}
 					return;
 				}
 				alreadySummonedNewMech = true;
-				if (vileStartRideArmor != null)
-				{
+				if (vileStartRideArmor != null) {
 					vileStartRideArmor.selfDestructTime = 1000f;
 				}
 				buyRideArmor();
 				mmw.isMenuOpened = false;
 				int raIndex = player.selectedRAIndex;
-				if (isVileMK5 && raIndex == 4)
-				{
+				if (isVileMK5 && raIndex == 4) {
 					raIndex++;
 				}
-				vileStartRideArmor = new RideArmor(player, pos, raIndex, 0, player.getNextActorNetId(), ownedByLocalPlayer: true, sendRpc: true);
-				if (vileStartRideArmor.raNum == 4)
-				{
+				vileStartRideArmor = new RideArmor(
+					player, pos, raIndex, 0, player.getNextActorNetId(),
+					ownedByLocalPlayer: true, sendRpc: true
+				);
+				if (vileStartRideArmor.raNum == 4) {
 					summonedGoliath = true;
 				}
-				if (isVileMK5)
-				{
+				if (isVileMK5) {
 					vileStartRideArmor.ownedByMK5 = true;
 					vileStartRideArmor.zIndex = zIndex - 1;
 					player.weaponSlot = 0;
-					if (player.weapon is MechMenuWeapon)
-					{
+					if (player.weapon is MechMenuWeapon) {
 						player.weaponSlot = 1;
 					}
 				}
 				changeState(new CallDownMech(vileStartRideArmor, isNew: true, player.isVile), forceChange: true);
-			}
-			else if (player.selectedRAIndex == 4 && player.scrap < 10)
-			{
-				if (isVileMK2 || !isVileMK5)
-				{
+			} else if (player.selectedRAIndex == 4 && player.scrap < 10) {
+				if (isVileMK2 || !isVileMK5) {
 					Global.level.gameMode.setHUDErrorMessage(player, "Goliath armor requires 10 scrap");
-				}
-				else
-				{
+				} else {
 					Global.level.gameMode.setHUDErrorMessage(player, "Devil Bear armor requires 10 scrap");
 				}
-			}
-			else
-			{
+			} else {
 				cantAffordRideArmorMessage();
 			}
-		}
-		else if (isVileMK5 || charState is Idle || charState is Run || charState is Crouch)
-		{
+		} else if (charState is Idle || charState is Run || charState is Crouch) {
 			changeState(new CallDownMech(vileStartRideArmor, isNew: false, player.isVile), forceChange: true);
+		} else {
+			vileStartRideArmor.changeState(new RACalldown(pos, false), true);
+			vileStartRideArmor.xDir = xDir;
 		}
 	}
 

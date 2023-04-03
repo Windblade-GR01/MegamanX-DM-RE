@@ -52,7 +52,7 @@ public class XTriadMK2 : Projectile {
 			)
 		) {
 			stopMoving();
-			updateDamager(2, 4);
+			updateDamager(2, 13);
 			changeSprite("voltc_proj_triadt_electricity", resetFrame: true);
 			electrified = true;
 		}

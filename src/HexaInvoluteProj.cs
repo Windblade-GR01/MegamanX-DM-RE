@@ -58,7 +58,7 @@ public class HexaInvoluteProj : Projectile
 		}
 		if (ownedByLocalPlayer)
 		{
-			ang += Global.spf * 45f;
+			ang += Global.spf * 67.5f;
 			ang = Helpers.to360(ang);
 		}
 	}

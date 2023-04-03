@@ -21,7 +21,7 @@ public class GrenadeExplosionProj : Projectile
 		this.directHitXDir = directHitXDir;
 		this.type = type;
 		destroyOnHit = false;
-		projId = 204;
+		projId = (int)ProjIds.GLauncherSplash;
 		playSound("grenadeExplode");
 		shouldShieldBlock = false;
 		rands = new List<int>();
@@ -31,7 +31,8 @@ public class GrenadeExplosionProj : Projectile
 		}
 		if (type == 1)
 		{
-			damager.damage = 4f;
+			damager.damage = 2f;
+			damager.flinch = 4;
 		}
 		if (ownedByLocalPlayer)
 		{
@@ -72,39 +73,30 @@ public class GrenadeExplosionProj : Projectile
 		}
 	}
 
-	public override DamagerMessage onDamage(IDamagable damagable, Player attacker)
-	{
-		if (damagable is Character character)
-		{
+	/*public override DamagerMessage onDamage(IDamagable damagable, Player attacker) {
+		if (damagable is Character character) {
 			bool num = directHit == character;
 			int directHitXDir = this.directHitXDir;
 			bool isSelf = character == attacker.character;
 			Point victimCenter = character.getCenterPos();
 			Point bombCenter = pos;
-			if (num)
-			{
+			if (num) {
 				bombCenter.x = victimCenter.x - (float)(directHitXDir * 5);
 			}
 			Point dirTo = bombCenter.directionTo(victimCenter);
 			float distFactor = Helpers.clamp01(1f - bombCenter.distanceTo(victimCenter) / 60f);
-			if (isSelf)
-			{
+			if (isSelf) {
 				character.vel.y += dirTo.y * 10f * distFactor;
-			}
-			else
-			{
+			} else {
 				character.vel.y = dirTo.y * 10f * distFactor;
 			}
-			if (character == attacker.character)
-			{
+			if (character == attacker.character) {
 				character.xSwingVel += dirTo.x * 10f * distFactor;
 				float damage = damager.damage;
-				/*if (character.isWhiteAxl())
-				{
+				if (character.isWhiteAxl()) {
 					damage = 0f;
-				}*/
-				return new DamagerMessage
-				{
+				}
+				return new DamagerMessage {
 					damage = damage,
 					flinch = 0
 				};
@@ -112,5 +104,5 @@ public class GrenadeExplosionProj : Projectile
 			character.xPushVel = dirTo.x * 10f * distFactor;
 		}
 		return null;
-	}
+	}*/
 }

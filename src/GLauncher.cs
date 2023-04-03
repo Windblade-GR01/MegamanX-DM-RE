@@ -13,7 +13,7 @@ public class GLauncher : AxlWeapon
 		weaponBarIndex = weaponBarBaseIndex;
 		weaponSlotIndex = 29;
 		killFeedIndex = 29;
-		rateOfFire = 0.75f;
+		rateOfFire = 0.6f;
 		sprite = "axl_arm_glauncher";
 		flashSprite = "axl_pistol_flash_charged";
 		chargedFlashSprite = "axl_pistol_flash_charged";
@@ -41,7 +41,7 @@ public class GLauncher : AxlWeapon
 		{
 			grenade = new GrenadeProj(weapon, bulletPos, xDir, player, bulletDir, target, cursorPos, chargeLevel, netId);
 			player.grenades.Add(grenade as GrenadeProj);
-			if (player.grenades.Count > 8)
+			if (player.grenades.Count > 4)
 			{
 				player.grenades[0].destroySelf();
 				player.grenades.RemoveAt(0);

@@ -86,7 +86,7 @@ public class RADashMkvFail : RideArmorState {
 	public float dashTime;
 
 	public RADashMkvFail()
-		: base("ridearmor_dash", "ridearmor_attack_dash", "ridearmor_carry_dash") {
+		: base("ridearmor_dash", "ridearmor_dash", "ridearmor_dash") {
 		enterSound = "dash";
 	}
 

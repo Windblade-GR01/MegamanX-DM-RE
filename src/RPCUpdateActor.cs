@@ -591,7 +591,7 @@ public class RPCUpdateActor : RPC
 				exception.Data["UserMessage"] += "\n\nNetIds could not be recovered.";
 			}
 
-			throw;
+			throw exception;
 		}
 
 		// HyperDM flags.

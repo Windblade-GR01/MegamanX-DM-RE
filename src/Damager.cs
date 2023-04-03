@@ -73,7 +73,8 @@ public class Damager
 		{ (int)ProjIds.BusterUnpo, 0.5f },
 		{ (int)ProjIds.Sigma3KaiserMissile, 1f },
 		{ (int)ProjIds.ZSabercrouch, 0.75f },
-		{ (int)NewProjIds.RideStomp, 1f }
+		{ (int)NewProjIds.RideStomp, 1f },
+		{ (int)ProjIds.MechFrogGroundPound, 1f }
 	};
 
 	public Damager(Player owner, float damage, int flinch, float hitCooldown, float knockback = 0f)
@@ -120,9 +121,9 @@ public class Damager
 				}
 				if (allowFrail) {
 					if (newFlinch < 4) { newFlinch = 4; }
-					else if (newFlinch < 12) { newFlinch = 8; }
-					else if (newFlinch < 26) { newFlinch = 18; }
-					else if (newFlinch < 36) { newFlinch = 30; }
+					else if (newFlinch < 12) { newFlinch = 10; }
+					else if (newFlinch < 26) { newFlinch = 24; }
+					else if (newFlinch < 36) { newFlinch = 34; }
 				}
 			}
 			if (chr.isCCImmune()) {
@@ -1206,7 +1207,7 @@ public class Damager
 			projId == (int)ProjIds.TunnelFang ||
 			projId == (int)ProjIds.TunnelFang2 ||
 			//projId == (int)ProjIds.GravityWell ||
-			projId == (int)ProjIds.SpinWheel ||
+			projId == (int)ProjIds.SpinWheel
 			//projId == (int)ProjIds.DistanceNeedler ||
 			//projId == (int)ProjIds.TriadThunder ||
 			//projId == (int)ProjIds.TriadThunderBeam ||
@@ -1215,7 +1216,7 @@ public class Damager
 			//projId == (int)ProjIds.CircleBlaze ||
 			//projId == (int)ProjIds.CircleBlazeExplosion ||
 			//projId == (int)ProjIds.GLauncher ||
-			projId == (int)ProjIds.GLauncherSplash
+			//projId == (int)ProjIds.GLauncherSplash
 			// projId == (int)ProjIds.BoundBlaster2
 			// projId == (int)ProjIds.NapalmSplashHit
 		) {

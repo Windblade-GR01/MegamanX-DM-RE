@@ -647,22 +647,18 @@ public class RideArmor : Actor, IDamagable
 		}
 		if (attackConditionMet)
 		{
-			if (rideArmorState is RARun)
-			{
+			if (rideArmorState is RARun) {
 				changeState(new RAIdle(), forceChange: true);
 			}
-			if (rideArmorState is RAJump)
-			{
+			if (rideArmorState is RAJump) {
 				changeState(new RAFall(), forceChange: true);
 			}
-			if (raNum == 1)
-			{
+			if (raNum == 1) {
 				punchCooldown = 0.8f;
 			}
-			else if (raNum == 2) 
+			else if (raNum == 2) {
 				punchCooldown = maxPunchCooldownHawk;
-			else
-			{
+			} else {
 				punchCooldown = 0.56f;
 			}
 			string attackSprite = rideArmorState.attackSprite;
@@ -671,7 +667,7 @@ public class RideArmor : Actor, IDamagable
 			) {
 				attackSprite = "hawk_attack_air_down";
 			}*/
-			changeSprite(attackSprite, resetFrame: false);
+			changeSprite(attackSprite, resetFrame: true);
 			if (isHiding()) {
 				punchCooldown *= 2;
 			}

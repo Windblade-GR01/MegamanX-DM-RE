@@ -37,11 +37,11 @@ public class VoltCTriadThunderProj : Projectile
 		base.update();
 		if (sprite.name == "voltc_proj_ball")
 		{
-			damager.flinch = 1;
+			damager.flinch = 4;
 		}
 		else if (sprite.name == "voltc_proj_triadt_electricity")
 		{
-			damager.flinch = 1;
+			damager.flinch = 4;
 			damager.hitCooldown = 0.25f;
 		}
 		if (time > 0.75f)
