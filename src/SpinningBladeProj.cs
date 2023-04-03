@@ -12,6 +12,7 @@ public class SpinningBladeProj : Projectile
 		: base(weapon, pos, xDir, 250f, 2f, player, "spinningblade_proj", 0, 0f, netProjId, player.ownedByLocalPlayer)
 	{
 		maxTime = 2f;
+		reflectableByFlameBurner = true;
 		projId = 60;
 		fadeSprite = "explosion";
 		fadeSound = "crush";

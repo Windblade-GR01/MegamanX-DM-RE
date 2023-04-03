@@ -7,6 +7,7 @@ public class ZBuster3Proj : Projectile
 	{
 		fadeSprite = "buster3_fade";
 		reflectable = true;
+		reflectableByFlameBurner = true;
 		maxTime = 0.5f;
 		if (type == 0) {
 			projId = (int)ProjIds.ZBuster3;

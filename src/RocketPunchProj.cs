@@ -50,6 +50,7 @@ public class RocketPunchProj : Projectile
 		}
 		minTime = 0.2f;
 		maxReverseTime = 0.4f;
+		reflectableByFlameBurner = true;
 		if (weapon.type == 0)
 		{
 			maxReverseTime = 0.3f;

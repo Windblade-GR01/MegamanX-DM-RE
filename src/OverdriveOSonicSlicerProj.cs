@@ -10,6 +10,7 @@ public class OverdriveOSonicSlicerProj : Projectile
 		projId = 329;
 		maxTime = 0.5f;
 		destroyOnHit = false;
+		reflectableByFlameBurner = true;
 		if (rpc)
 		{
 			rpcCreate(pos, player, netProjId, xDir);

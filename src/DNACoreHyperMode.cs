@@ -8,7 +8,10 @@ public enum DNACoreHyperMode
 	BlackZero,
 	WhiteAxl,
 	AwakenedZero,
-	NightmareZero
+	NightmareZero,
+	BlackZero2
+	//LastStand
+	//ViraSigma
 
 	// Awakened Black Zero when :thefaceofmercy:
 }

@@ -10,7 +10,7 @@ public class MorphMBeamProj : Projectile
 	public Point endPos;
 
 	public MorphMBeamProj(Weapon weapon, Point pos, Point endPos, int xDir, Player player, ushort netProjId, bool rpc = false)
-		: base(weapon, pos, xDir, 0f, 5f, player, "morphm_beam", 26, 0.5f, netProjId, player.ownedByLocalPlayer)
+		: base(weapon, pos, xDir, 0f, 4f, player, "morphm_beam", 26, 0.5f, netProjId, player.ownedByLocalPlayer)
 	{
 		projId = 314;
 		maxTime = 0.33f;

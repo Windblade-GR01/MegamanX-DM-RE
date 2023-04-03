@@ -7,6 +7,7 @@ public class SilkShotProjShrapnel : Projectile
 	{
 		maxTime = 0.6f;
 		reflectable = true;
+		reflectableByFlameBurner = true;
 		base.vel.x *= MathF.Sign(vel.x);
 		base.vel.y = speed * (float)MathF.Sign(vel.y);
 		if (type == 1)

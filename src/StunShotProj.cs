@@ -9,6 +9,7 @@ public class StunShotProj : Projectile
 		projId = 144;
 		maxTime = 0.75f;
 		destroyOnHit = true;
+		reflectableByFlameBurner = true;
 		if (vel.HasValue)
 		{
 			if (type == 0)

@@ -7,6 +7,7 @@ public class Buster2Proj : Projectile
 	{
 		fadeSprite = "buster2_fade";
 		reflectable = true;
+		reflectableByFlameBurner = true;
 		maxTime = 0.5f;
 		projId = 1;
 		if (weapon is Buster busterWeapon)

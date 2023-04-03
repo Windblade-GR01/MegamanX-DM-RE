@@ -6,6 +6,8 @@ public class ZSaberProj : Projectile
 		: base(weapon, pos, xDir, 300f, 3f, player, "zsaber_shot", 0, 0.5f, netProjId, player.ownedByLocalPlayer)
 	{
 		reflectable = true;
+		reflectableByFlameBurner = true;
+
 		projId = (int)ProjIds.ZSaberProj;
 		if (player?.character != null && player.character.isBlackZero2()) {
 			genericShader = player.zeroPaletteShader;

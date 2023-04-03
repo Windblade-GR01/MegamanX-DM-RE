@@ -18,6 +18,7 @@ public class BlackArrowProj : Projectile
 		: base(weapon, pos, 1, 450f, 2f, player, "blackarrow_proj", 0, 0f, netProjId, player.ownedByLocalPlayer)
 	{
 		maxTime = 0.75f;
+		reflectableByFlameBurner = true;
 		vel.x = bulletDir.x * speed;
 		vel.y = bulletDir.y * speed;
 		this.type = type;

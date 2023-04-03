@@ -20,7 +20,7 @@ public class Torpedo : Weapon
 	{
 		if (chargeLevel < 3)
 		{
-			return 2f;
+			return 1.5f;
 		}
 		return base.getAmmoUsage(chargeLevel);
 	}

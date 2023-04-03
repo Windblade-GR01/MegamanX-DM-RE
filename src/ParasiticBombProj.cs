@@ -12,6 +12,7 @@ public class ParasiticBombProj : Projectile
 		projId = 52;
 		destroyOnHit = true;
 		shouldShieldBlock = true;
+		reflectableByFlameBurner = true;
 		if (rpc)
 		{
 			rpcCreate(pos, player, netProjId, xDir);

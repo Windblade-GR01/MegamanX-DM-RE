@@ -16,6 +16,7 @@ public class RayGunProj : Projectile
 		: base(weapon, pos, xDir, 400f, 1f, player, "axl_raygun_laser", 0, 7f/60f, netProjId, player.ownedByLocalPlayer)
 	{
 		reflectable = true;
+		reflectableByFlameBurner = true;
 		if (player != null && player.character?.isWhiteAxl() == true) {
 			speed = 525f;
 			//	damager.hitCooldown = 0f;

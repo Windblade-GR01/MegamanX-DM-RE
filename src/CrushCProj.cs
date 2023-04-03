@@ -9,6 +9,7 @@ public class CrushCProj : Projectile
 	{
 		projId = 360;
 		maxDistance = 150f;
+		reflectableByFlameBurner = true;
 		if (sendRpc)
 		{
 			rpcCreate(pos, player, netProjId, xDir);

@@ -16,6 +16,7 @@ public class DrDopplerBallProj : Projectile
 			destroyOnHit = false;
 		}
 		maxTime = 0.75f;
+		reflectableByFlameBurner = true;
 		if (sendRpc)
 		{
 			rpcCreate(pos, player, netProjId, xDir);

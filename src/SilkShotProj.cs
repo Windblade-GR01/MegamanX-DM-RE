@@ -10,6 +10,7 @@ public class SilkShotProj : Projectile
 		fadeSprite = "explosion";
 		fadeSound = "explosion";
 		useGravity = true;
+		reflectableByFlameBurner = true;
 		vel.y = -100f;
 		projId = 31;
 		healAmount = 2;

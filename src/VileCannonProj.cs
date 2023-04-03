@@ -9,6 +9,7 @@ public class VileCannonProj : Projectile
 		projId = 162;
 		maxTime = 0.5f;
 		destroyOnHit = true;
+		reflectableByFlameBurner = true;
 		if (weapon.type == (int)VileCannonType.FrontRunner) {
 			xScale = 0.75f * (float)xDir;
 			yScale = 0.75f;

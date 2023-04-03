@@ -17,6 +17,7 @@ public class Sigma3FireProj : Projectile
 	{
 		projId = 387;
 		maxTime = 0.75f;
+		reflectableByFlameBurner = true;
 		base.angle = angle;
 		vel = Point.createFromAngle(angle).times(250f);
 		this.upDownDir = upDownDir;

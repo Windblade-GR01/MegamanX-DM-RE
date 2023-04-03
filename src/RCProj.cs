@@ -6,6 +6,7 @@ public class RCProj : Projectile
 		: base(weapon, pos, xDir, 350f + additionalXSpeed, 1f, player, "ridechaser_proj", 0, 0f, netProjId, player.ownedByLocalPlayer)
 	{
 		reflectable = true;
+		reflectableByFlameBurner = true;
 		maxTime = 0.5f;
 		projId = 396;
 		if (sendRpc)

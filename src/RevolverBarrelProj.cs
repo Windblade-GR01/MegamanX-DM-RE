@@ -12,6 +12,7 @@ public class RevolverBarrelProj : Projectile
 		vel.y = bulletDir.y * speed;
 		maxTime = 0.22f;
 		reflectable = true;
+		reflectableByFlameBurner = true;
 		if (sendRpc)
 		{
 			rpcCreate(pos, player, netProjId, xDir);

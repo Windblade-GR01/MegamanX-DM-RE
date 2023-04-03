@@ -9,6 +9,7 @@ public class TankMechaniloidProj : Projectile
 		destroyOnHit = true;
 		maxTime = 0.5f;
 		destroyOnHitWall = true;
+		reflectableByFlameBurner = true;
 		if (rpc)
 		{
 			rpcCreate(pos, player, netProjId, xDir);

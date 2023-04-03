@@ -9,6 +9,7 @@ public class CrystalHunterProj : Projectile
 		useGravity = true;
 		destroyOnHit = true;
 		reflectable = true;
+		reflectableByFlameBurner = true;
 		gravityModifier = 0.4f;
 		projId = 27;
 		if (rpc)

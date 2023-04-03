@@ -28,6 +28,7 @@ public class TornadoProj : Projectile
 			damager.hitCooldown = 0.5f;
 			speed = 400f;
 			maxSpeed = 400f;
+			reflectableByFlameBurner = true;
 		}
 		maxTime = 2f;
 		sprite.visible = false;

@@ -9,6 +9,7 @@ public class CSnailCrystalHunterProj : Projectile
 		maxTime = 1.25f;
 		vel = velDir.normalize().times(200f);
 		destroyOnHit = true;
+		reflectableByFlameBurner = true;
 		if (rpc)
 		{
 			rpcCreate(pos, player, netProjId, xDir);

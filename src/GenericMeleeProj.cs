@@ -8,6 +8,7 @@ public partial class GenericMeleeProj : Projectile
 		: base(weapon, pos, 1, 0f, 2f, player, "empty", 0, 0.25f, null, player.ownedByLocalPlayer)
 	{
 		destroyOnHit = false;
+		reflectableByFlameBurner = true;
 		shouldVortexSuck = false;
 		shouldShieldBlock = false;
 		base.projId = (int)projId;

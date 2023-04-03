@@ -7,6 +7,7 @@ public class ArmoredAProj : Projectile
 	{
 		projId = 249;
 		maxTime = 0.7f;
+		reflectableByFlameBurner = true;
 		fadeSprite = "armoreda_proj_fade";
 		if (rpc)
 		{

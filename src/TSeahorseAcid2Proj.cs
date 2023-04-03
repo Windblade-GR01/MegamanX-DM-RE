@@ -17,6 +17,7 @@ public class TSeahorseAcid2Proj : Projectile
 		projId = 343;
 		useGravity = true;
 		fadeSound = "acidBurst";
+		reflectableByFlameBurner = true;
 		vel = new Point(xDir * 112, -235f);
 		this.type = type;
 		if (type == 2)
