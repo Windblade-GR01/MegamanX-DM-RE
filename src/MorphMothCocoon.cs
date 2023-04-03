@@ -95,7 +95,7 @@ public class MorphMothCocoon : Maverick
 		{
 			base.angle = 0f;
 		}
-		if (((health < maxHealth * 0.5f && health > 0f) || scrapAbsorbed >= 32) && selfDestructTime == 0f)
+		if ((/*(health < maxHealth * 0.5f && health > 0f) ||*/ scrapAbsorbed >= 32) && selfDestructTime == 0f)
 		{
 			selfDestructTime = 0.1f;
 			playSound("morphmMorph", forcePlay: false, sendRpc: true);
