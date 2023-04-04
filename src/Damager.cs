@@ -74,6 +74,7 @@ public class Damager
 		{ (int)ProjIds.Sigma3KaiserMissile, 1f },
 		{ (int)ProjIds.ZSabercrouch, 0.75f },
 		{ (int)ProjIds.AcidBurstCharged, 1f },
+		{ (int)ProjIds.TSeahorseAcid2, 1f },
 		{ (int)NewProjIds.RideStomp, 1f }
 	};
 
@@ -286,7 +287,7 @@ public class Damager
 				damagerMessage = onCrystalDamage(damagable, owner, 2);
 				break;
 			case (int)ProjIds.AcidBurst:
-				damagerMessage = onAcidDamage(damagable, owner, 1);
+				damagerMessage = onAcidDamage(damagable, owner, 0.5f);
 				break;
 			case (int)ProjIds.AcidBurstSmall:
 				damagerMessage = onAcidDamage(damagable, owner, 0.5f);
@@ -295,10 +296,10 @@ public class Damager
 				damagerMessage = onAcidDamage(damagable, owner, 1f);
 				break;
 			case (int)ProjIds.TSeahorseAcid1:
-				damagerMessage = onAcidDamage(damagable, owner, 2f);
+				damagerMessage = onAcidDamage(damagable, owner, 0.5f);
 				break;
 			case (int)ProjIds.TSeahorseAcid2:
-				damagerMessage = onAcidDamage(damagable, owner, 2f);
+				damagerMessage = onAcidDamage(damagable, owner, 1f);
 				break;
 			case 52:
 				damagerMessage = onParasiticBombDamage(damagable, owner);
