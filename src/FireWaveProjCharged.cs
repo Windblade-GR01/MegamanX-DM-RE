@@ -27,7 +27,7 @@ public class FireWaveProjCharged : Projectile
 		spriteTop = Global.sprites["fire_wave_charge"].clone();
 		spriteTop.visible = false;
 		useGravity = true;
-		base.collider.wallOnly = true;
+		base.collider.wallOnly = false;
 		base.frameSpeed = 0f;
 		this.parentTime = parentTime;
 		destroyOnHit = false;

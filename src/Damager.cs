@@ -492,10 +492,10 @@ public class Damager
 			switch (projId)
 			{
 			case 15:
-				character.addBurnTime(owner, new FireWave(), 0.5f);
+				character.addBurnTime(owner, new FireWave(), 2f);
 				break;
 			case 17:
-				character.addBurnTime(owner, new FireWave(), 2f);
+				character.addBurnTime(owner, new FireWave(), 4f);
 				break;
 			case 43:
 				character.addBurnTime(owner, new SpeedBurner(null), 1f);
