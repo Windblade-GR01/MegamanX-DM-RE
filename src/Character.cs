@@ -1148,7 +1148,7 @@ public partial class Character : Actor, IDamagable
 			acidTime += time;
 			//oilTime = 0f;
 			if (acidTime > 4f) {
-				acidTime = 4f;
+				acidTime = 2f;
 			}
 		}
 	}
@@ -2206,7 +2206,7 @@ public partial class Character : Actor, IDamagable
 		Character character = other.gameObject as Character;
 		if ((charState is Dash || charState is AirDash) && character != null && character.isCrystalized && character.player.alliance != player.alliance)
 		{
-			Damager.applyDamage(player, 3f, 1f, 13, character, weakness: false, 9, 20, player.character, 28);
+			Damager.applyDamage(player, 1f, 1f, 13, character, weakness: false, 9, 20, player.character, 28);
 		}
 		if (other.gameObject is MoveZone moveZone)
 		{
@@ -2395,7 +2395,7 @@ public partial class Character : Actor, IDamagable
 				acidHurtCooldown = 0f;
 				acidDamager?.applyDamage(
 					this, player.weapon is TunnelFang, new AcidBurst(),
-					this, (int)ProjIds.AcidBurstPoison, 1f
+					this, (int)ProjIds.AcidBurstPoison, 0f
 				);
 				new Anim(getCenterPos().addxy(0f, -20f), "torpedo_smoke", 1, null, destroyOnEnd: true).vel = new Point(0f, -50f);
 			}

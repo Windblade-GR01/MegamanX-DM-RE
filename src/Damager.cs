@@ -73,6 +73,7 @@ public class Damager
 		{ (int)ProjIds.BusterUnpo, 0.5f },
 		{ (int)ProjIds.Sigma3KaiserMissile, 1f },
 		{ (int)ProjIds.ZSabercrouch, 0.75f },
+		{ (int)ProjIds.AcidBurstCharged, 1f },
 		{ (int)NewProjIds.RideStomp, 1f }
 	};
 
@@ -291,7 +292,7 @@ public class Damager
 				damagerMessage = onAcidDamage(damagable, owner, 0.5f);
 				break;
 			case (int)ProjIds.AcidBurstCharged:
-				damagerMessage = onAcidDamage(damagable, owner, 2.5f);
+				damagerMessage = onAcidDamage(damagable, owner, 1f);
 				break;
 			case (int)ProjIds.TSeahorseAcid1:
 				damagerMessage = onAcidDamage(damagable, owner, 2f);
@@ -991,6 +992,7 @@ public class Damager
 			return false;
 		}
 		if (projId == (int)NewProjIds.SelfDmg ||
+			projId == (int)ProjIds.AcidBurst ||
 			projId == (int)ProjIds.SpiralMagnum ||
 			projId == (int)ProjIds.AssassinBullet ||
 			projId == (int)ProjIds.AssassinBulletQuick ||
