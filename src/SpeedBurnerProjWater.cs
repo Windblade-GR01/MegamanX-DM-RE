@@ -15,7 +15,6 @@ public class SpeedBurnerProjWater : Projectile
 	{
 		maxTime = 0.6f;
 		projId = 44;
-		reflectableByFlameBurner = true;
 		initY = pos.y;
 		if (type == 1)
 		{

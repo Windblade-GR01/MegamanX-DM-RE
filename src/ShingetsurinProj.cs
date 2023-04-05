@@ -9,7 +9,6 @@ public class ShingetsurinProj : Projectile
 	{
 		maxTime = 3.5f;
 		destroyOnHit = false;
-		reflectableByFlameBurner = true;
 		time = startTime;
 		projId = 126;
 		ZBuster2Proj.hyorogaCode(this, player);

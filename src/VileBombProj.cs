@@ -13,7 +13,6 @@ public class VileBombProj : Projectile
 		if (type == 0)
 		{
 			maxTime = 0.55f;
-			reflectableByFlameBurner = true;
 		}
 		if (type == 1)
 		{

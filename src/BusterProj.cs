@@ -7,7 +7,6 @@ public class BusterProj : Projectile
 	{
 		fadeSprite = "buster1_fade";
 		reflectable = true;
-		reflectableByFlameBurner = true;
 		maxTime = 0.5f;
 		switch (type)
 		{

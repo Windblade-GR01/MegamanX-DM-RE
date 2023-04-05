@@ -17,7 +17,6 @@ public class SplashHitGrenadeProj : Projectile
 		}
 		vel = new Point(speed * (float)xDir, -200f);
 		useGravity = true;
-		reflectableByFlameBurner = true;
 		base.collider.wallOnly = true;
 		fadeSound = "explosion";
 		fadeSprite = "explosion";

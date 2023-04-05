@@ -9,7 +9,6 @@ public class VileMK2StunShotProj : Projectile
 		projId = 145;
 		maxTime = 0.75f;
 		destroyOnHit = true;
-		reflectableByFlameBurner = true;
 		if (vel.HasValue)
 		{
 			Point norm = vel.Value.normalize();

@@ -15,7 +15,6 @@ public class MagnaCShurikenProj : Projectile
 	{
 		projId = 321;
 		maxTime = 1f;
-		reflectableByFlameBurner = true;
 		vel = velDir.times(maxSpeed);
 		base.angle = velDir.angle;
 		if (sendRpc)

@@ -19,7 +19,6 @@ public class BoundBlasterAltProj : Projectile
 		: base(weapon, pos, xDir, 350f, 2f, player, "boundblaster_alt_proj", 0, 0.15f, netProjId, player.ownedByLocalPlayer)
 	{
 		reflectable = true;
-		reflectableByFlameBurner = true;
 		vel.x = bulletDir.x * speed;
 		vel.y = bulletDir.y * speed;
 		maxTime = 2f;

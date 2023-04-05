@@ -15,7 +15,6 @@ public class SpeedBurnerProj : Projectile
 		: base(weapon, pos, xDir, 275f, 2f, player, "speedburner_start", 0, 0.5f, netProjId, player.ownedByLocalPlayer)
 	{
 		maxTime = 0.6f;
-		reflectableByFlameBurner = true;
 		projId = (int)ProjIds.SpeedBurner;
 		if (rpc)
 		{

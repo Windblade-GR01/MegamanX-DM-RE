@@ -19,7 +19,6 @@ public class MagnetMineProj : Projectile, IDamagable
 		fadeSprite = "explosion";
 		fadeSound = "explosion";
 		reflectable = false;
-		reflectableByFlameBurner = true;
 		projId = 41;
 		this.player = player;
 		if (rpc)

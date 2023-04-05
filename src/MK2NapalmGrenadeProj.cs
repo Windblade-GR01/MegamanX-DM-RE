@@ -9,7 +9,6 @@ public class MK2NapalmGrenadeProj : Projectile
 		base.vel = new Point(speed * (float)xDir, -200f);
 		useGravity = true;
 		base.collider.wallOnly = true;
-		reflectableByFlameBurner = true;
 		fadeSound = "explosion";
 		fadeSprite = "explosion";
 		if (rpc)

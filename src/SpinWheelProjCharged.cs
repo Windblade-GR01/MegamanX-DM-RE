@@ -7,7 +7,6 @@ public class SpinWheelProjCharged : Projectile
 	{
 		projId = 36;
 		maxTime = 0.75f;
-		reflectableByFlameBurner = true;
 		base.xDir = ((xDir == 0) ? 1 : xDir);
 		base.yDir = ((yDir == 0) ? 1 : yDir);
 		if (xDir == 0)

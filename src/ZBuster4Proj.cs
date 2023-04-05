@@ -9,7 +9,6 @@ public class ZBuster4Proj : Projectile
 	{
 		fadeSprite = "buster4_fade";
 		reflectable = true;
-		reflectableByFlameBurner = true;
 		maxTime = 0.5f;
 		if (type == 0 || type == 2)
 		{

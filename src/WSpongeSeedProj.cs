@@ -14,7 +14,6 @@ public class WSpongeSeedProj : Projectile
 		maxTime = 2f;
 		destroyOnHit = true;
 		useGravity = true;
-		reflectableByFlameBurner = true;
 		startSound = "wspongeSeed";
 		base.collider.wallOnly = true;
 		base.vel = vel;

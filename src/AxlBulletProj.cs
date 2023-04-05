@@ -12,7 +12,6 @@ public class AxlBulletProj : Projectile
 		vel.y = bulletDir.y * speed;
 		maxTime = 0.22f;
 		reflectable = true;
-		reflectableByFlameBurner = true;
 	}
 
 	public override void onHitWall(CollideData other)

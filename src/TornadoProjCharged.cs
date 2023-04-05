@@ -40,7 +40,6 @@ public class TornadoProjCharged : Projectile
 		destroyOnHit = false;
 		shouldShieldBlock = false;
 		this.player = player;
-		//reflectableByFlameBurner = true;
 	}
 
 	public override void render(float x, float y)

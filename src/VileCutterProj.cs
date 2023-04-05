@@ -31,7 +31,6 @@ public class VileCutterProj : Projectile
 		fadeSprite = weapon.fadeSprite;
 		projId = (int)weapon.projId;
 		destroyOnHit = false;
-		reflectableByFlameBurner = true;
 		vileCutterType = (VileCutterType)weapon.type;
 		if (vileCutterType == VileCutterType.ParasiteSword)
 		{

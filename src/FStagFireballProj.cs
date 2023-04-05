@@ -11,7 +11,6 @@ public class FStagFireballProj : Projectile
 	{
 		projId = 311;
 		maxTime = 0.75f;
-		reflectableByFlameBurner = true;
 		if (rpc)
 		{
 			rpcCreate(pos, player, netProjId, xDir);

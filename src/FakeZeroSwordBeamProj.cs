@@ -7,7 +7,6 @@ public class FakeZeroSwordBeamProj : Projectile
 	{
 		projId = 334;
 		maxTime = 0.75f;
-		reflectableByFlameBurner = true;
 		if (rpc)
 		{
 			rpcCreate(pos, player, netProjId, xDir);

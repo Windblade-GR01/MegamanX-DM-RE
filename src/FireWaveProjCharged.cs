@@ -32,7 +32,6 @@ public class FireWaveProjCharged : Projectile
 		this.parentTime = parentTime;
 		destroyOnHit = false;
 		shouldShieldBlock = false;
-		reflectableByFlameBurner = true;
 		this.timesReversed = timesReversed;
 		new Anim(base.pos.clone(), "fire_wave_charge_flash", 1, null, destroyOnEnd: true);
 		if (rpc)

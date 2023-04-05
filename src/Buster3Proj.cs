@@ -19,7 +19,6 @@ public class Buster3Proj : Projectile
 	{
 		this.type = type;
 		maxTime = 0.5f;
-		reflectableByFlameBurner = true;
 		fadeSprite = "buster3_fade";
 		if (type == 0)
 		{

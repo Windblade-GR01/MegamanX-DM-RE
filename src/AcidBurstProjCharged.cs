@@ -12,7 +12,6 @@ public class AcidBurstProjCharged : Projectile
 		maxTime = 4f;
 		projId = 50;
 		useGravity = true;
-		reflectableByFlameBurner = true;
 		fadeSound = "acidBurst";
 		switch (type)
 		{

@@ -96,7 +96,7 @@ public class Tips
 
 	public static List<string[]> axlTipsPool = new List<string[]>
 	{
-		/*new string[2] { "As Axl, switch to DNA Core transformations", "in your inventory and press SHOOT to transform." },
+		new string[2] { "As Axl, switch to DNA Core transformations", "in your inventory and press SHOOT to transform." },
 		new string[2] { "As Axl, try to act like the enemy team when", "disguised as one of them." },
 		new string[2] { "When transformed as Axl, switch to the rightmost", "weapon slot and fire it to undisguise." },
 		new string[2] { "As Axl, the Blast Launcher damages yourself.", "Be careful!" },
@@ -110,14 +110,13 @@ public class Tips
 		new string[3] { "As Axl, press the AIM KEY binding (default", "LSHIFT) to aim backwards. You can change the", "behavior of this key in Settings." },
 		new string[3] { "As Axl, you have a separate crouch binding", "that you can set in Controls to prevent", "conflict with AIMDOWN." },
 		new string[2] { "As Axl, use Dodge Roll when on fire to", "put it out faster." },
-		new string[2] { "As Axl, activate the White Armor with 8 scrap", "by pressing COMMAND." },
+		new string[2] { "As Axl, activate the White Armor with 10 scrap", "by charging up the Copy Shot." },
 		new string[3] { "As Axl, press MENU SECONDARY (default C on ", "keyboard) when in the weapon menu to change", "a weapon's alt fire (SPECIAL btn) behavior." },
 		new string[3] { "As Axl, when disguised press SPECIAL button", "on the Assassination weapon slot to fire a very", "effective quick assassination shot for 2 scrap." },
 		new string[3] { "As Axl, when disguised press SPECIAL button", "on the Undisguise slot to be able to keep", "the transformation, at a cost of 2 scrap." },
 		new string[3] { "As Axl, change the alt fire of special weapons", "with WeaponL/WeaponR keys in the Axl weapon menu.", "Different alt fires have different effects." },
 		new string[3] { "As Axl, you can aim backwards in Directional aim", "mode (the default aim mode) by pressing the", "\"aim\" key (default SHIFT on keyboard)." },
-		new string[2] { "As Axl, when disguised as Zero press DOWN", "and WEAPON L / WEAPON R to guard." }*/
-		new string[2] { "Bozo also known as Bruh! used to be the", "best axl main in diretional aim mode"}
+		new string[2] { "As Axl, when disguised as Zero press DOWN", "and WEAPON L / WEAPON R to guard." }
 	};
 
 	public static List<string[]> sigmaTipsPool = new List<string[]>

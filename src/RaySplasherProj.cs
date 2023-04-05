@@ -6,7 +6,6 @@ public class RaySplasherProj : Projectile
 		: base(weapon, pos, xDir, 600f, 1f, player, "raysplasher_proj", 0, 0.145f, netProjId, player.ownedByLocalPlayer)
 	{
 		maxTime = 0.25f;
-		reflectableByFlameBurner = true;
 		projId = 62;
 		if (isTurret)
 		{

@@ -8,7 +8,6 @@ public class FakeZeroBusterProj : Projectile
 		projId = 332;
 		reflectable = true;
 		maxTime = 0.75f;
-		reflectableByFlameBurner = true;
 		if (rpc)
 		{
 			rpcCreate(pos, player, netProjId, xDir);

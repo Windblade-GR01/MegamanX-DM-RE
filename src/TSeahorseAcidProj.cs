@@ -14,7 +14,6 @@ public class TSeahorseAcidProj : Projectile, IDamagable
 		projId = 342;
 		maxTime = 2f;
 		useGravity = false;
-		reflectableByFlameBurner = true;
 		if (sendRpc)
 		{
 			rpcCreate(pos, player, netProjId, xDir);

@@ -72,7 +72,6 @@ public class TorpedoProj : Projectile, IDamagable
 			maxSpeed = 300;
 			speed = 300;
 			}
-			reflectableByFlameBurner = true;
 			/*damager.damage = ((type == 1) ? 1 : 2);
 			damager.flinch = 13;
 			maxTime = 1.5f;*/
@@ -104,13 +103,11 @@ public class TorpedoProj : Projectile, IDamagable
 				useGravity = true;
 				maxTime = 1f;
 				homing = false;
-				reflectableByFlameBurner = false;
 			}
 			else
 			{
 				useGravity = true;
 				homing = true;
-				reflectableByFlameBurner = true;
 			}
 		}
 	}

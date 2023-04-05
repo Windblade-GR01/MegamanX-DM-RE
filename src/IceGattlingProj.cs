@@ -9,7 +9,6 @@ public class IceGattlingProj : Projectile
 	{
 		maxTime = 0.28f;
 		reflectable = true;
-		reflectableByFlameBurner = true;
 		vel.x = bulletDir.x * speed;
 		vel.y = bulletDir.y * speed;
 		projId = (int)ProjIds.IceGattling;

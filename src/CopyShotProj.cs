@@ -9,7 +9,6 @@ public class CopyShotProj : Projectile
 		xScale = 0.75f;
 		yScale = 0.75f;
 		reflectable = true;
-		reflectableByFlameBurner = true;
 		maxTime = 0.5f;
 
 		if (chargeLevel == 0) {
