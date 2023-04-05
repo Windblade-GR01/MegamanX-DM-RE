@@ -151,15 +151,17 @@ public class Damager
 		}
 		string[] key = new string[1];
 		key[0] = projId + "_" + owner.id;
-		if (projId == 110)
-		{
-			key[0] = 109 + "_" + owner.id;
+		if (projId == (int)ProjIds.Hyouretsuzan2) {
+			key[0] = (int)ProjIds.Hyouretsuzan2 + "_" + owner.id;
 		}
-		if (projId == 204)
-		{
-			key[0] = key + "_" + damagingActor?.netId;
+		if (projId == (int)ProjIds.GLauncher && damagingActor != null) {
+			key[0] = (int)ProjIds.GLauncher + "_" + damagingActor.netId;
 		}
-
+		if (projId == (int)ProjIds.GLauncherSplash && damagingActor != null) {
+			if (damagingActor is GrenadeExplosionProj gexplo) {
+				key[0] = (int)ProjIds.GLauncher + "_" + gexplo.cooldownId;
+			}
+		}
 		(int multiHitNum, float multiHiCooldown) = getMultiHitNum(projId);
 		if (multiHitNum > 1) {
 			key = new string[multiHitNum];
@@ -344,49 +346,37 @@ public class Damager
 			{
 				damage = damagerMessage.damage.Value;
 			}
-			if (projId == 27 && weakness)
-			{
-				damage = 4f;
+			/*
+			if (projId == (int)ProjIds.CrystalHunter && weakness) {
+				damage = 1;
 				weakness = false;
 				flinch = 0;
 				victim?.playSound("hurt");
 			}
-			if (projId == 40 && weakness)
-			{
-				damage *= 2f;
+			if (projId == (int)ProjIds.StrikeChain && weakness) {
+				damage += 1f;
 				weakness = false;
 				flinch = 0;
 				victim?.playSound("hurt");
 			}
-			if (projId == 18 && weakness)
-			{
-				damage = 1.5f;
+			if (projId == (int)ProjIds.AcidBurst && weakness) {
+				damage = 1f;
+				weakness = true;
+				//flinch = 26;
+			}
+			if (projId == (int)ProjIds.Tornado && weakness) {
+				damage = 1f;
 				weakness = true;
 				flinch = 26;
 			}
-			if (projId == 48 && weakness)
-			{
-				damage = 4f;
-				weakness = false;
-				flinch = 26;
-			}
-			if (projId == 65 && weakness) //gravity W
-			{
-				damage = 3f;
-				weakness = true;
-				flinch = 26;
-			}
-			if (projId == 66 && weakness)
-			{
+			if (projId == (int)ProjIds.GravityWell && weakness) {
 				damage = 2f;
-				weakness = false;
+				weakness = true;
 				flinch = 26;
 			}
-			if (projId == 325 && character != null && character.isCrystalized)
-			{
+			if (projId == 325 && character != null && character.isCrystalized) {
 				damage *= 2f;
-			}
-
+			}*/
 			if (character != null && damage > 0 && character.player != owner) {
 				if (projId == (int)ProjIds.Shoryuken) {
 					damage = (float)Math.Floor((decimal)character.player.maxHealth * 0.5625m);
@@ -668,13 +658,15 @@ public class Damager
 			if (projId == (int)NewProjIds.MegaCrushOverclock) {
 				character.addInfectedTime(owner, 5);
 			}
-			if (character.player.isX && character.checkMaverickWeakness((ProjIds)projId))
-			{
+			// Weakness system for X.
+			if (character.player.isX && (weakness || character.checkMaverickWeakness((ProjIds)projId))) {
 				weakness = true;
-				flinch = 26;
-				if (damage == 0f)
-				{
-					damage = 4f;
+				// Weakness flinch scaling.
+				if (weakness && !character.charState.superArmor && !character.isInvincible(owner, projId)) {
+					if (flinch < 4) { flinch = 4; }
+					else if (flinch < 12) { flinch = 12; }
+					else if (flinch < 26) { flinch = 26; }
+					else { flinch = 36; }
 				}
 			}
 			float flinchCooldown = 0f;
@@ -714,19 +706,17 @@ public class Damager
 			}
 			if (damage > 0f || flinch > 0 && alwaysFlinch(projId)) {
 				bool isShotgunIceAndFrozen = character.sprite.name.Contains("frozen") && weaponKillFeedIndex == 8;
-				if ((flinch > 0 || weakness) && !isShotgunIceAndFrozen)
-				{
+				if (flinch > 0 && !isShotgunIceAndFrozen) {
 					float miniFlinchTime = 0f;
-					if (getIsMiniFlinch(projId)) {
+					if (weakness) {
+						victim?.playSound("weakness"); 
+					} else if (getIsMiniFlinch(projId)) {
 						miniFlinchTime = 0.1f;
 						victim?.playSound("hit");
 					} else if (flinch <= 4) {
 						victim?.playSound("hit");
 					} else {
 						victim?.playSound("hurt");
-					}
-					if (flinch == 0) {
-						flinch = 26;
 					}
 					int hurtDir2 = -character.xDir;
 					if (damagingActor != null)
@@ -741,6 +731,9 @@ public class Damager
 					if (weaponKillFeedIndex != 18)
 					{
 					}
+				}
+				else if (weakness){
+					victim?.playSound("weakness"); 
 				}
 				else if (playHurtSound || weaponKillFeedIndex == 18 || (projId == 211 && damage > 1f) || ((projId == 213 || projId == 214) && damage > 2f) || ((projId == 201 || projId == 202) && damage > 8f))
 				{
@@ -821,30 +814,44 @@ public class Damager
 			{
 				maverick.flinchCooldown[flinchKey] = flinchCooldownTime;
 			}
-			weakness = maverick.checkWeakness((WeaponIds)weaponIndex, (ProjIds)projId, out var newState, owner?.isSigma ?? true);
-			if (weakness && (projId == 27 || projId == 326))
-			{
-				damage = 2f;
+			weakness = maverick.checkWeakness(
+				damagingActor,
+				(WeaponIds)weaponIndex,
+				(ProjIds)projId,
+				out var newState,
+				owner
+			);
+			// Weakness damage for 0 dmg weapons.
+			if (weakness && (
+				projId == (int)ProjIds.CrystalHunter ||
+				projId == (int)ProjIds.CSnailCrystalHunter
+			)) {
+				if (damage <= 0) { damage = 1f; }
 			}
-			if (weakness && (projId == 48 || projId == 342 || projId == 343))
-			{
-				damage = 1f;
+			if (weakness && (
+				projId == (int)ProjIds.AcidBurst ||
+				projId == (int)ProjIds.TSeahorseAcid1 ||
+				projId == (int)ProjIds.TSeahorseAcid2
+			)) {
+				if (damage <= 0) { damage = 1f; }
 			}
-			if (weakness && projId == 52)
-			{
-				damage = 2f;
+			if (weakness && projId == (int)ProjIds.ParasiticBomb) {
+				if (damage <= 0) { damage = 1f; }
 			}
-			if (newState != null && !isOnFlinchCooldown && maverick.ownedByLocalPlayer)
-			{
+			if (newState != null && !isOnFlinchCooldown && maverick.ownedByLocalPlayer) {
 				maverick.changeState(newState, ignoreCooldown: true);
+				flinch = 0;
 			}
-			if (weakness && !maverick.state.superArmor && !maverick.isInvincible(owner, projId))
+			// Weakness flinch scaling.
+			if (newState == null && weakness && !maverick.state.superArmor && !maverick.isInvincible(owner, projId))
 			{
 				if (flinch < 4) { flinch = 4; }
 				else if (flinch < 12) { flinch = 12; }
 				else if (flinch < 26) { flinch = 26; }
 				else { flinch = 36; }
-			} else {
+			}
+			// Backshield if not weakness if applied.
+			else {
 				if (maverick is GravityBeetle gb &&
 					!isArmorPiercing(projId) &&
 					hitFromBehind(maverick, damagingActor, owner, projId)
@@ -879,20 +886,19 @@ public class Damager
 					damage > 0f && !isArmorPiercingOrElectric(projId) &&
 					hitFromFront(maverick, damagingActor, owner, projId)
 				) {
-					if (maverick.ownedByLocalPlayer && damage > 2f && damagingActor is Projectile proj && proj.shouldVortexSuck && proj.destroyOnHit)
-					{
+					if (maverick.ownedByLocalPlayer && damage > 2f && damagingActor is Projectile proj && proj.shouldVortexSuck && proj.destroyOnHit) {
 						maverick.changeState(new ArmoredAGuardChargeState(damage * 2f));
 					}
 					flinch = 0;
 					damage = 0f;
 					maverick.playSound("ding");
-					if (owner.isZero && owner.character != null && owner.ownedByLocalPlayer && !owner.character.isHyperZeroClangImmue() && (projId == 92 || projId == 93 || projId == 94 || projId == 95))
-					{
+					if (owner.isZero && owner.character != null && owner.ownedByLocalPlayer && !owner.character.isHyperZeroClangImmue() && (projId == 92 || projId == 93 || projId == 94 || projId == 95)) {
 						owner.character.changeState(new ZeroClang(-owner.character.xDir));
 					}
 				}
 			}
-			if (flinch >= 8 && (
+			// Apply flinch reduction if no weakness is used.
+			if (!weakness && flinch > 4 && (
 				maverick.commandMode == (int)MaverickModeId.Puppeteer ||
 				maverick.commandMode == (int)MaverickModeId.Summoner
 			)) {
@@ -900,6 +906,7 @@ public class Damager
 				else if (flinch <= 28) { flinch = 16; }
 				else { flinch = 24; }
 			}
+			// Flinch state.
 			if (damage > 0f || flinch > 0 && alwaysFlinch(projId))
 			{
 				if (flinch > 0 && !isOnFlinchCooldown)
@@ -918,14 +925,13 @@ public class Damager
 						int hurtDir = -maverick.xDir;
 						if (damagingActor != null)
 						{
-							if (hitFromFront(maverick, damagingActor, owner, -1)) {
+							if (hitFromFront(maverick, damagingActor, owner, projId)) {
 								hurtDir = -maverick.xDir;
 							} else {
 								hurtDir = maverick.xDir;
 							}
 						}
-						if (maverick.ownedByLocalPlayer)
-						{
+						if (maverick.ownedByLocalPlayer) {
 							maverick.changeState(new MHurt(hurtDir, flinch), ignoreCooldown: true);
 						}
 					}
@@ -955,18 +961,15 @@ public class Damager
 		)) {
 			owner.activateAltStCooldown();
 		}
-		if (damage > 0f && (character == null || !character.isDarkHoldBS.getValue()))
-		{
+		if (damage > 0f && (character == null || !character.isDarkHoldBS.getValue())) {
 			victim.addRenderEffect(RenderEffectType.Hit, 0.05f, 0.1f);
 		}
-		float finalDamage = damage * (float)((!weakness) ? 1 : 2) * owner.getDamageModifier();
-		if (finalDamage > 0f && character != null && character.ownedByLocalPlayer && character.charState is XUPParryStartState parryState && parryState.canParry() && !isDot(projId))
-		{
+		float finalDamage = damage * owner.getDamageModifier();
+		if (finalDamage > 0f && character != null && character.ownedByLocalPlayer && character.charState is XUPParryStartState parryState && parryState.canParry() && !isDot(projId)) {
 			parryState.counterAttack(owner, damagingActor, Math.Max(finalDamage * 2f, 4f));
 			return true;
 		}
-		if (finalDamage > 0f && character != null && character.ownedByLocalPlayer && character.charState is KKnuckleParryStartState parryState2 && parryState2.canParry(damagingActor) && !isDot(projId))
-		{
+		if (finalDamage > 0f && character != null && character.ownedByLocalPlayer && character.charState is KKnuckleParryStartState parryState2 && parryState2.canParry(damagingActor) && !isDot(projId)) {
 			parryState2.counterAttack(owner, damagingActor, 4f);
 			return true;
 		}

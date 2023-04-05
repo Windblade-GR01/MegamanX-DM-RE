@@ -14,9 +14,7 @@ public class Hurt : CharState
 
 	public bool spiked;
 
-	public Hurt(int dir, int flinchFrames, float miniFlinchTime, bool spiked = false)
-		: base("hurt")
-	{
+	public Hurt(int dir, int flinchFrames, float miniFlinchTime, bool spiked = false) : base("hurt") {
 		this.miniFlinchTime = miniFlinchTime;
 		if (miniFlinchTime != 0f) {
 			flinchTime = miniFlinchTime;

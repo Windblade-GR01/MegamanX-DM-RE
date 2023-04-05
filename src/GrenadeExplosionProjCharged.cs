@@ -15,7 +15,7 @@ public class GrenadeExplosionProjCharged : Projectile
 		this.directHitXDir = directHitXDir;
 		destroyOnHit = false;
 		playSound("rocketExplode");
-		projId = 206;
+		projId = (int)ProjIds.ExplosionSplash;
 		shouldShieldBlock = false;
 
 		if (player.character != null && player.character.isWhiteAxl())
@@ -44,14 +44,12 @@ public class GrenadeExplosionProjCharged : Projectile
 			bool num = directHit == character;
 			int directHitXDir = this.directHitXDir;
 			float ownAxlFactor = 1f;
-			if (character == attacker.character && !character.grounded)
-			{
+			if (character == attacker.character && !character.grounded) {
 				ownAxlFactor = 1.5f;
 			}
 			Point victimCenter = character.getCenterPos();
 			Point bombCenter = pos;
-			if (num)
-			{
+			if (num) {
 				bombCenter.x = victimCenter.x - (float)(directHitXDir * 5);
 			}
 			Point dirTo = bombCenter.directionTo(victimCenter);
@@ -60,11 +58,7 @@ public class GrenadeExplosionProjCharged : Projectile
 			if (character == attacker.character)
 			{
 				character.xSwingVel = dirTo.x * 12f * distFactor * ownAxlFactor;
-				float damage = damager.damage;
-				/*if (character.isWhiteAxl())
-				{
-					damage = 0f;
-				}*/
+				float damage = damager.damage - 1;
 				return new DamagerMessage
 				{
 					damage = damage,

@@ -52,7 +52,7 @@ public class CSnailWeaknessState : MaverickState
 		else
 		{
 			CrystalSnail cs = maverick as CrystalSnail;
-			if (!cs.noShell && wasMagnetMine) {
+			if (!cs.noShell && !wasMagnetMine) {
 				cs.removeShell();
 			}
 			hurtSpeed = Helpers.toZero(hurtSpeed, 600f * Global.spf, 1);

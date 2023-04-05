@@ -165,8 +165,13 @@ public class RPCCreateProj : RPC
 			case 168:
 				proj = new MechBusterProj2(new MechBusterWeapon(player), pos, xDir, 0, player, netProjByte);
 				break;
-			case 204:
-				proj = new GrenadeExplosionProj(new Weapon(), pos, xDir, player, 0, null, 0, netProjByte);
+			case (int)ProjIds.GLauncherSplash:
+				ushort altIdBytes = BitConverter.ToUInt16(arguments[(extraDataIndex+1)..], 0);
+				proj = new GrenadeExplosionProj(
+					new Weapon(), pos, xDir, player,
+					arguments[extraDataIndex], null, 0,
+					netProjByte, altIdBytes
+				);
 				break;
 			case 206:
 				proj = new GrenadeExplosionProjCharged(new Weapon(), pos, xDir, player, 0f, null, 1, netProjByte);

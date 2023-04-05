@@ -16,7 +16,7 @@ public class GrenadeProjCharged : Projectile
 		destroyOnHit = false;
 		base.xDir = xDir;
 		base.angle = MathF.Atan2(vel.y, vel.x) * 180f / (float)Math.PI;
-		projId = 205;
+		projId = (int)ProjIds.Explosion;
 		maxTime = 0.35f;
 		shouldShieldBlock = false;
 	}

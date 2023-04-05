@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using SFML.Graphics;
 
@@ -13,9 +14,14 @@ public class GrenadeExplosionProj : Projectile
 
 	public List<int> rands;
 
-	public GrenadeExplosionProj(Weapon weapon, Point pos, int xDir, Player player, int type, IDamagable directHit, int directHitXDir, ushort netProjId)
-		: base(weapon, pos, xDir, 0f, 2f, player, "axl_grenade_explosion2", 0, 0.25f, netProjId, player.ownedByLocalPlayer)
-	{
+	public ushort cooldownId;
+
+	public GrenadeExplosionProj(
+		Weapon weapon, Point pos, int xDir, Player player, int type,
+		IDamagable directHit, int directHitXDir, ushort netProjId, ushort altId
+	) : base(
+		weapon, pos, xDir, 0f, 1f, player, "axl_grenade_explosion2", 0, 0.5f, netProjId, player.ownedByLocalPlayer
+	) {
 		base.xDir = xDir;
 		this.directHit = directHit;
 		this.directHitXDir = directHitXDir;
@@ -29,14 +35,18 @@ public class GrenadeExplosionProj : Projectile
 		{
 			rands.Add(Helpers.randomRange(-22, 22));
 		}
-		if (type == 1)
-		{
+		if (type == 1 && ownedByLocalPlayer) {
+			cooldownId = netId.Value;
+		} else {
+			cooldownId = altId;
+		}
+		if (ownedByLocalPlayer) {
+			byte[] altIdBytes = BitConverter.GetBytes(cooldownId);
+			rpcCreate(pos, base.owner, netProjId, xDir, new byte[] {(byte)type, altIdBytes[0], altIdBytes[1]} );
+		}
+		if (type == 1) {
 			damager.damage = 2f;
 			damager.flinch = 4;
-		}
-		if (ownedByLocalPlayer)
-		{
-			rpcCreate(pos, base.owner, netProjId, xDir);
 		}
 	}
 
@@ -73,36 +83,17 @@ public class GrenadeExplosionProj : Projectile
 		}
 	}
 
-	/*public override DamagerMessage onDamage(IDamagable damagable, Player attacker) {
+	public override DamagerMessage onDamage(IDamagable damagable, Player attacker) {
 		if (damagable is Character character) {
-			bool num = directHit == character;
-			int directHitXDir = this.directHitXDir;
-			bool isSelf = character == attacker.character;
 			Point victimCenter = character.getCenterPos();
 			Point bombCenter = pos;
-			if (num) {
-				bombCenter.x = victimCenter.x - (float)(directHitXDir * 5);
-			}
+
 			Point dirTo = bombCenter.directionTo(victimCenter);
 			float distFactor = Helpers.clamp01(1f - bombCenter.distanceTo(victimCenter) / 60f);
-			if (isSelf) {
-				character.vel.y += dirTo.y * 10f * distFactor;
-			} else {
-				character.vel.y = dirTo.y * 10f * distFactor;
-			}
-			if (character == attacker.character) {
-				character.xSwingVel += dirTo.x * 10f * distFactor;
-				float damage = damager.damage;
-				if (character.isWhiteAxl()) {
-					damage = 0f;
-				}
-				return new DamagerMessage {
-					damage = damage,
-					flinch = 0
-				};
-			}
-			character.xPushVel = dirTo.x * 10f * distFactor;
+			character.vel.y = dirTo.y * 10f * distFactor;
+
+			character.xFlinchPushVel = dirTo.x * 10f * distFactor;
 		}
 		return null;
-	}*/
+	}
 }

@@ -2,12 +2,16 @@ namespace MMXOnline;
 
 public class ArmoredAZappedState : MaverickState
 {
-	private Point pushDir;
+	private int pushDir;
 
-	public ArmoredAZappedState()
-		: base("zapped", "")
-	{
+	private float hurtSpeed;
+
+	private SoundWrapper hurtSound;
+
+	public ArmoredAZappedState(int dir) : base("zapped", "") {
 		canEnterSelf = false;
+		pushDir = dir;
+		hurtSpeed = dir * 100;
 	}
 
 	public override void update()
@@ -15,12 +19,11 @@ public class ArmoredAZappedState : MaverickState
 		base.update();
 		if (base.player != null)
 		{
-			if (stateTime < 0.33f)
-			{
-				maverick.move(pushDir);
+			if (hurtSpeed != 0f) {
+				hurtSpeed = Helpers.toZero(hurtSpeed, 400f * Global.spf, pushDir);
+				maverick.move(new Point(hurtSpeed, 0f));
 			}
-			if (stateTime > 1f)
-			{
+			if (stateTime > 0.43f) {
 				//(maverick as ArmoredArmadillo).removeArmor(playAnim: true);
 				maverick.changeState(new MIdle());
 			}
@@ -30,14 +33,17 @@ public class ArmoredAZappedState : MaverickState
 	public override void onEnter(MaverickState oldState)
 	{
 		base.onEnter(oldState);
-		maverick.playSound("armoredaZap", forcePlay: false, sendRpc: true);
-		pushDir = new Point(-maverick.xDir * 75, 0f);
+		hurtSound = maverick.playSound("armoredaZap", forcePlay: false, sendRpc: true);
 		maverick.vel.y = -100f;
 	}
 
 	public override void onExit(MaverickState newState)
 	{
 		base.onExit(newState);
+		if (!hurtSound.deleted) {
+			hurtSound.sound.Stop();
+			RPC.stopSound.sendRpc("armoredaZap", maverick.netId);
+		}
 		/*
 		if (maverick is ArmoredArmadillo aa && !aa.noArmor)
 		{

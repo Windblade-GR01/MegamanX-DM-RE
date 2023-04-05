@@ -10,9 +10,9 @@ public class RaySplasherTurret : Actor, IDamagable
 
 	private Actor target;
 
-	private float health = 4f;
+	private float health = 6f;
 
-	private float maxHealth = 4f;
+	private float maxHealth = 6f;
 
 	private const float range = 130f;
 
@@ -26,11 +26,16 @@ public class RaySplasherTurret : Actor, IDamagable
 
 	private ShaderWrapper replaceColorShader;
 
+	private Player playerOwner;
+
 	public RaySplasherTurret(Point pos, Player player, int xDir, ushort netId, bool ownedByLocalPlayer, bool rpc = false)
 		: base("raysplasher_turret_start", pos, netId, ownedByLocalPlayer, dontAddToLevel: false)
 	{
+		if (player != null && ownedByLocalPlayer) {
+			playerOwner = player;
+		}
 		useGravity = false;
-		velY = -50f;
+		velY = -10f;
 		base.xDir = xDir;
 		removeRenderEffect(RenderEffectType.BlueShadow);
 		removeRenderEffect(RenderEffectType.RedShadow);
@@ -79,13 +84,36 @@ public class RaySplasherTurret : Actor, IDamagable
 		{
 			return;
 		}
-		if (state == 1 || state == 2)
-		{
+		if (state == 1 || state == 2) {
 			drainTime += Global.spf;
-			if (drainTime >= 4f)
+			if (drainTime >= 6f)
 			{
 				destroySelf();
 				return;
+			}
+			// Follow player code.
+			if (playerOwner?.character != null) {
+				Character character = playerOwner.character;
+				float targetPosX = (30 * -character.xDir + character.pos.x);
+				float targetPosY = (-40 + character.pos.y);
+				float moveSpeed = 1.5f * 60;
+
+				// X axis follow.
+				if (pos.x < targetPosX) {
+					move(new Point(moveSpeed, 0));
+					if (pos.x > targetPosX) { pos.x = targetPosX; }
+				} else if (pos.x > targetPosX) {
+					move(new Point(-moveSpeed, 0));
+					if (pos.x < targetPosX) { pos.x = targetPosX; }
+				}
+				// Y axis follow.
+				if (pos.y < targetPosY) {
+					move(new Point(0, moveSpeed));
+					if (pos.y > targetPosY) { pos.y = targetPosY; }
+				} else if (pos.y > targetPosY) {
+					move(new Point(0, -moveSpeed));
+					if (pos.y < targetPosY) { pos.y = targetPosY; }
+				}
 			}
 		}
 		if (state == 0)
@@ -104,7 +132,7 @@ public class RaySplasherTurret : Actor, IDamagable
 		}
 		else if (state == 1)
 		{
-			isStatic = true;
+			//isStatic = true;
 			Actor closestTarget = Global.level.getClosestTarget(pos, netOwner.alliance, checkWalls: true, 130f);
 			if (closestTarget != null)
 			{
@@ -130,11 +158,11 @@ public class RaySplasherTurret : Actor, IDamagable
 				return;
 			}
 			raySplasherShootTime += Global.spf;
-			if (raySplasherShootTime > 0.1f)
+			if (raySplasherShootTime > 0.4f)
 			{
 				RaySplasherProj raySplasherProj = new RaySplasherProj(new RaySplasher(), pos, (!(pos.x > target.getCenterPos().x)) ? 1 : (-1), raySplasherMod % 3, 0, isTurret: true, netOwner, netOwner.getNextActorNetId(), rpc: true);
 				float ang = pos.directionToNorm(target.getCenterPos()).angle;
-				ang += Helpers.randomRange(-22.5f, 22.5f);
+				ang += Helpers.randomRange(-22.5f/2, 22.5f/2);
 				raySplasherProj.vel = Point.createFromAngle(ang).times(600f);
 				raySplasherShootTime = 0f;
 				raySplasherMod++;

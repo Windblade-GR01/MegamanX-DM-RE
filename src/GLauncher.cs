@@ -24,15 +24,18 @@ public class GLauncher : AxlWeapon
 	{
 		if (chargeLevel < 3)
 		{
-			return 4f;
+			return 3f;
 		}
 		return 8f;
 	}
 
-	public override float whiteAxlFireRateMod()
-	{
-		return 2.5f;
+	public override float whiteAxlFireRateMod() {
+		return 1.25f;
 	}
+	public override float whiteAxlAmmoMod() {
+		return 0.75f;
+	}
+
 	public override void axlGetProjectile(Weapon weapon, Point bulletPos, int xDir, Player player, float angle, IDamagable target, Character headshotTarget, Point cursorPos, int chargeLevel, ushort netId)
 	{
 		Point bulletDir = Point.createFromAngle(angle);

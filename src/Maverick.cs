@@ -963,7 +963,7 @@ public class Maverick : Actor, IDamagable
 			}
 			else if (!(state is MDie)) {
 				changeState(new MDie(damage == 2000f));
-				if (commandMode != (int)MaverickModeId.Puppeteer && commandMode != (int)MaverickModeId.TagTeam) {
+				if (commandMode != (int)MaverickModeId.Puppeteer && commandMode != (int)MaverickModeId.Summoner) {
 					return;
 				}
 				int? assisterProjId = null;
@@ -1124,9 +1124,11 @@ public class Maverick : Actor, IDamagable
 		}
 	}
 
-	public bool checkWeakness(WeaponIds weaponId, ProjIds projId, out MaverickState newState, bool isAttackerMaverick)
-	{
+	public bool checkWeakness(
+		Actor damagingActor, WeaponIds weaponId, ProjIds projId, out MaverickState newState, Player damageOwner
+	) {
 		newState = null;
+		bool isAttackerMaverick = damageOwner?.isSigma == true;
 		if (player.maverick1v1.HasValue && isAttackerMaverick)
 		{
 			return false;
@@ -1142,9 +1144,16 @@ public class Maverick : Actor, IDamagable
 			return true;
 		}
 		if ((weaponId == WeaponIds.ElectricSpark || projId == ProjIds.SparkMSpark) && this is ArmoredArmadillo aa) {
-			if (!aa.noArmor) {
-				newState = new ArmoredAZappedState();
+			int hurtDir = -xDir;
+			if (damagingActor != null) {
+				if (Damager.hitFromFront(this, damagingActor, damageOwner, (int)projId)) {
+					hurtDir = -xDir;
+				} else {
+					hurtDir = xDir;
+				}
 			}
+			newState = new ArmoredAZappedState(hurtDir);
+
 			return true;
 		}
 		if ((weaponId == WeaponIds.RollingShield || projId == ProjIds.ArmoredARoll || projId == ProjIds.ArmoredAProj || projId == ProjIds.ArmoredAChargeRelease ) && this is LaunchOctopus)

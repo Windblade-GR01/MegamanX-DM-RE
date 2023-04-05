@@ -15,23 +15,31 @@ public class GrenadeProj : Projectile, IDamagable {
 
 	private float health = 2f;
 
-	public GrenadeProj(Weapon weapon, Point pos, int xDir, Player player, Point bulletDir, IDamagable target, Point cursorPos, int chargeLevel, ushort netProjId)
-		: base(weapon, pos, xDir, 300f, 0f, player, "axl_grenade", 0, 0f, netProjId, player.ownedByLocalPlayer) {
+	public GrenadeProj(
+		Weapon weapon, Point pos, int xDir, Player player,
+		Point bulletDir, IDamagable target, Point cursorPos, int chargeLevel, ushort netProjId
+	) : base(
+		weapon, pos, xDir, 300f, 2f,
+		player, "axl_grenade", 0, 0.5f,
+		netProjId, player.ownedByLocalPlayer
+	) {
 		this.target = target;
 		if (player != null && player.axlLoadout?.blastLauncherAlt == 1) {
 			type = 1;
 			speed = 300f;
 		}
+		destroyOnHit = true;
+		fadeSound = "explosion";
+		fadeSprite = "explosion";
+
 		if (type == 1) {
-			fadeSound = "explosion";
-			fadeSprite = "explosion";
+			damager.damage = 0;
+			destroyOnHit = false;
 		}
 		vel.x = speed * bulletDir.x;
 		vel.y = speed * bulletDir.y;
 		projId = (int)ProjIds.GLauncher;
 		useGravity = true;
-		base.collider.wallOnly = true;
-		destroyOnHit = false;
 		shouldShieldBlock = false;
 		reflectableByFlameBurner = true;
 		this.player = player;
@@ -68,9 +76,11 @@ public class GrenadeProj : Projectile, IDamagable {
 			moveWithMovingPlatform();
 		}
 		if (time > 2f && type == 0) {
+			health = 0;
 			destroySelf();
 		}
 		if (time > 4f && type == 1) {
+			health = 0;
 			destroySelf();
 		}
 	}
@@ -87,42 +97,38 @@ public class GrenadeProj : Projectile, IDamagable {
 			return;
 		}
 		base.onCollision(other);
-		if (type == 0 &&
-			other.gameObject is IDamagable damagable &&
-			damagable.canBeDamaged(base.owner.alliance, base.owner.id, projId) &&
-			!vel.isZero()
-		) {
-			destroySelf();
-		} else {
-			if (other.gameObject is not Wall) {
-				return;
+		if (other.gameObject is not Wall) {
+			return;
+		}
+		Point? normal = other.hitData.normal;
+		if (normal.HasValue) {
+			if (normal.Value.x != 0f) {
+				vel.x *= -0.5f;
 			}
-			Point? normal = other.hitData.normal;
-			if (normal.HasValue) {
-				if (normal.Value.x != 0f) {
-					vel.x *= -0.5f;
-				}
-				if (normal.Value.y != 0f) {
-					vel.y *= -0.5f;
-				}
-				if (type == 1) {
-					vel.x = 0f;
-					vel.y = MathF.Sign(vel.y);
-				}
+			if (normal.Value.y != 0f) {
+				vel.y *= -0.5f;
+			}
+			if (type == 1) {
+				vel.x = 0f;
+				vel.y = MathF.Sign(vel.y);
 			}
 		}
 	}
 
 	public override void onDestroy() {
-		if (ownedByLocalPlayer && type == 0) {
-			new GrenadeExplosionProj(weapon, pos, xDir, player, type, target, Math.Sign(vel.x), player.getNextActorNetId());
+		if (ownedByLocalPlayer && type == 0 && health > 0) {
+			new GrenadeExplosionProj(
+				weapon, pos, xDir, player,
+				type, target, Math.Sign(vel.x),
+				player.getNextActorNetId(), netId.Value
+			);
 		}
 	}
 
 	public void applyDamage(Player owner, int? weaponIndex, float damage, int? projId) {
-		if (type == 1) {
+		if (ownedByLocalPlayer) {
 			health -= damage;
-			if (health < 0f) {
+			if (health < 0f && !destroyed) {
 				health = 0f;
 				destroySelf();
 			}
@@ -130,8 +136,8 @@ public class GrenadeProj : Projectile, IDamagable {
 	}
 
 	public bool canBeDamaged(int damagerAlliance, int? damagerPlayerId, int? projId) {
-		if (sprite.name == "axl_grenade_mine") {
-			return base.owner.alliance != damagerAlliance;
+		if (owner.alliance != damagerAlliance) {
+			return true;
 		}
 		return false;
 	}
@@ -149,7 +155,19 @@ public class GrenadeProj : Projectile, IDamagable {
 
 	public void detonate() {
 		playSound("detonate", forcePlay: false, sendRpc: true);
-		new GrenadeExplosionProj(weapon, pos, xDir, player, type, target, Math.Sign(vel.x), player.getNextActorNetId());
+		new GrenadeExplosionProj(
+			weapon, pos, xDir, player,
+			type, target, Math.Sign(vel.x),
+			player.getNextActorNetId(), netId.Value
+		);
 		destroySelfNoEffect();
+	}
+
+	public override void onHitDamagable(IDamagable damagable) {
+		if (type == 0) {
+			fadeSound = null;
+			fadeSprite = null;
+		}
+		base.onHitDamagable(damagable);
 	}
 }

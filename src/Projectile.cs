@@ -626,8 +626,7 @@ public class Projectile : Actor
 					changePos(hitPos.Value);
 				}
 				bool weakness = false;
-				if (character != null && character.player.isX)
-				{
+				if (character != null && character.player.isX) {
 					int wi = character.player.weapon.weaknessIndex;
 					if (wi > 0 && wi == weapon.index)
 					{
