@@ -9,17 +9,22 @@ public class CrystalHunterProj : Projectile
 		useGravity = true;
 		destroyOnHit = true;
 		reflectable = true;
+		reflectableByFlameBurner = true;
 		gravityModifier = 0.3f;
 		projId = 27;
 		if (rpc)
 		{
 			rpcCreate(pos, player, netProjId, xDir);
 		}
+		if (player.input.isHeld("up", player)) {
+			{
+			 gravityModifier = 0.15f;
+			}
+		}
 	}
 
 	public override void update()
 	{
 		base.update();
-		_ = ownedByLocalPlayer;
+		}
 	}
-}

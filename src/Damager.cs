@@ -1203,7 +1203,7 @@ public class Damager
 			projId == (int)ProjIds.FlameBurner ||
 			projId == (int)ProjIds.FlameBurner2 || 
 			projId == (int)ProjIds.FlameBurnerHyper ||
-			projId == (int)ProjIds.BoomerangCharged ||
+			//projId == (int)ProjIds.BoomerangCharged ||
 			projId == (int)ProjIds.Napalm2Flame ||
 			//projId == (int)ProjIds.Napalm2Wall ||
 			projId == (int)ProjIds.TunnelFang ||

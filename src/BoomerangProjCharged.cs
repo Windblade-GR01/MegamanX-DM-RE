@@ -21,16 +21,16 @@ public class BoomerangProjCharged : Projectile
 	public float lerpTime;
 
 	public BoomerangProjCharged(Weapon weapon, Point pos, Point? lerpToPos, int xDir, Player player, float angle, int type, ushort netProjId, BoomerangProjCharged twin)
-		: base(weapon, pos, xDir, 0f, 2f, player, (type == 0) ? "boomerang_charge" : "boomerang_charge2", 26, 0.5f, netProjId, player.ownedByLocalPlayer)
+		: base(weapon, pos, xDir, 0f, 2f, player, (type == 0) ? "boomerang_charge" : "boomerang_charge2", 26, 0.65f, netProjId, player.ownedByLocalPlayer)
 	{
 		projId = 23;
-		maxTime = 1.2f;
+		maxTime = 1f;
 		customAngleRendering = true;
 		base.angle = angle;
 		this.type = type;
 		shouldShieldBlock = false;
 		this.twin = twin;
-		destroyOnHit = false;
+		destroyOnHit = true;
 		if (lerpToPos.HasValue)
 		{
 			lerpOffset = lerpToPos.Value.subtract(pos);
@@ -47,8 +47,8 @@ public class BoomerangProjCharged : Projectile
 		base.update();
 		if (lerpTime < 1f)
 		{
-			incPos(lerpOffset.times(Global.spf * 15f));
-			lerpTime += Global.spf * 15f;
+			incPos(lerpOffset.times(Global.spf * 1f));
+			lerpTime += Global.spf * 1f;
 		}
 		vel.x = Helpers.cosd(base.angle.Value) * maxSpeed;
 		vel.y = Helpers.sind(base.angle.Value) * maxSpeed;
@@ -56,12 +56,12 @@ public class BoomerangProjCharged : Projectile
 		{
 			if ((double)time > 0.1 && (double)time < 0.72)
 			{
-				base.angle += Global.spf * 500f;
+				base.angle += Global.spf * 900f;
 			}
 		}
 		else if ((double)time > 0.15 && (double)time < 0.77)
 		{
-			base.angle += Global.spf * 500f;
+			base.angle += Global.spf * 900f;
 		}
 	}
 
