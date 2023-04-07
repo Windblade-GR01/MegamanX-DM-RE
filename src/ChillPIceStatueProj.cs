@@ -34,7 +34,7 @@ public class ChillPIceStatueProj : Projectile, IDamagable
 		{
 			useGravity = true;
 			base.collider.wallOnly = true;
-			damager.flinch = 26;
+			//damager.flinch = 26;
 			damager.damage = 4f;
 		}
 	}

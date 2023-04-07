@@ -27,6 +27,17 @@ public class FrostShieldProj : Projectile
 	public override void update()
 	{
 		base.update();
+		if (!base.owner.isDead)
+		{
+			if (base.owner.input.isHeld("up", base.owner))
+			{
+				vel.y = Helpers.clampMin(vel.y - Global.spf * 4f, -5f);
+			}
+			if (base.owner.input.isHeld("down", base.owner))
+			{
+				vel.y = Helpers.clampMax(vel.y + Global.spf * 4f, 5f);
+			}
+		}
 		exhaust.pos = pos;
 		exhaust.xDir = xDir;
 		if (!ownedByLocalPlayer)

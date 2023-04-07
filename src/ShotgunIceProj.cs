@@ -11,7 +11,7 @@ public class ShotgunIceProj : Projectile
 	public float maxSpeed = 400f;
 
 	public ShotgunIceProj(Weapon weapon, Point pos, int xDir, Player player, int type, ushort netProjId, Point? vel = null, Character hitChar = null, bool rpc = false)
-		: base(weapon, pos, xDir, 400f, 1f, player, "shotgun_ice", 0, 0.01f, netProjId, player.ownedByLocalPlayer)
+		: base(weapon, pos, xDir, 400f, 1f, player, "shotgun_ice", 0, 0.1f, netProjId, player.ownedByLocalPlayer)
 	{
 		projId = 24;
 		maxTime = 0.4f;
@@ -51,11 +51,11 @@ public class ShotgunIceProj : Projectile
 		{
 			destroySelf();
 			Character chr = null;
-			new ShotgunIceProj(weapon, pos.clone(), xDir, damager.owner, 1, Global.level.mainPlayer.getNextActorNetId(), new Point(0f - vel.x, 0f - maxSpeed), chr, rpc: true);
+			//new ShotgunIceProj(weapon, pos.clone(), xDir, damager.owner, 1, Global.level.mainPlayer.getNextActorNetId(), new Point(0f - vel.x, 0f - maxSpeed), chr, rpc: true);
 			new ShotgunIceProj(weapon, pos.clone(), xDir, damager.owner, 1, Global.level.mainPlayer.getNextActorNetId(), new Point(0f - vel.x, (0f - maxSpeed) * 0.5f), chr, rpc: true);
 			new ShotgunIceProj(weapon, pos.clone(), xDir, damager.owner, 1, Global.level.mainPlayer.getNextActorNetId(), new Point(0f - vel.x, 0f), chr, rpc: true);
 			new ShotgunIceProj(weapon, pos.clone(), xDir, damager.owner, 1, Global.level.mainPlayer.getNextActorNetId(), new Point(0f - vel.x, maxSpeed * 0.5f), chr, rpc: true);
-			new ShotgunIceProj(weapon, pos.clone(), xDir, damager.owner, 1, Global.level.mainPlayer.getNextActorNetId(), new Point(0f - vel.x, maxSpeed), chr, rpc: true);
+			//new ShotgunIceProj(weapon, pos.clone(), xDir, damager.owner, 1, Global.level.mainPlayer.getNextActorNetId(), new Point(0f - vel.x, maxSpeed), chr, rpc: true);
 		}
 	}
 
