@@ -186,19 +186,5 @@ public class AxlBullet : AxlWeapon {
 	public override void axlShoot(Player player, AxlBulletType bulletType = 0, int? chargeLevel = null) {
 		base.axlShoot(player, bulletType, chargeLevel);
 		axlUseAmmo(player);
-
-		// Refer to AxlWeapon.cs for cooldowns
-
-		Character chr = player.character;
-		
-		float switchCooldown = 0.3f;
-		float slowSwitchCooldown = 0.6f;
-		chr.switchTime = switchCooldown;
-		chr.altSwitchTime = switchCooldown;
-		if (rateOfFire > 0.25f)
-		{
-			chr.switchTime = slowSwitchCooldown;
-			chr.altSwitchTime = slowSwitchCooldown;
-		}
 	}
 }
