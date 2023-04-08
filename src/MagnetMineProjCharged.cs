@@ -7,7 +7,7 @@ public class MagnetMineProjCharged : Projectile
 	private float startY;
 
 	public MagnetMineProjCharged(Weapon weapon, Point pos, int xDir, Player player, ushort netProjId, bool rpc = false)
-		: base(weapon, pos, xDir, 50f, 1f, player, "magnetmine_charged", 26, 0.2f, netProjId, player.ownedByLocalPlayer)
+		: base(weapon, pos, xDir, 30f, 1f, player, "magnetmine_charged", 13, 0.2f, netProjId, player.ownedByLocalPlayer)
 	{
 		maxTime = 4f;
 		destroyOnHit = false;
@@ -83,6 +83,7 @@ public class MagnetMineProjCharged : Projectile
 			{
 				changeSprite("magnetmine_charged3", resetFrame: true);
 				damager.damage = 4f;
+				damager.flinch = 26;
 			}
 			else if (size > 5f)
 			{
