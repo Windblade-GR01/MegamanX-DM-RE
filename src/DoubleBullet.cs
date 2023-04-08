@@ -53,6 +53,14 @@ public class DoubleBullet : AxlWeapon
 	public override void axlShoot(Player player, AxlBulletType bulletType = 0, int? chargeLevel = null) {
 		base.axlShoot(player, bulletType, chargeLevel);
 		axlUseAmmo(player);
+
+		// Refer to AxlWeapon.cs for cooldowns
+
+		Character chr = player.character;
+		
+		float switchCooldown = 0.3f;
+		chr.switchTime = switchCooldown;
+		chr.altSwitchTime = switchCooldown;
 	}
 
 	public override void rechargeAxlBulletAmmo(Player player, Character chr, bool shootHeld, float modifier) {
