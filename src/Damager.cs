@@ -497,7 +497,7 @@ public class Damager
 				character.addBurnTime(owner, new FireWave(), 0.5f);
 				break;
 			case 17:
-				character.addBurnTime(owner, new FireWave(), 2f);
+				character.addBurnTime(owner, new FireWave(), 1f);
 				break;
 			case 43:
 				character.addBurnTime(owner, new SpeedBurner(null), 1f);

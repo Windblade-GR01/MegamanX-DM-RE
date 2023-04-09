@@ -19,7 +19,7 @@ public class FireWaveProjCharged : Projectile
 	private float soundCooldown;
 
 	public FireWaveProjCharged(Weapon weapon, Point pos, int xDir, Player player, float parentTime, ushort netProjId, int timesReversed, bool rpc = false)
-		: base(weapon, pos, xDir, 0f, 1f, player, "fire_wave_charge", 0, 0.33f, netProjId, player.ownedByLocalPlayer)
+		: base(weapon, pos, xDir, 0f, 1f, player, "fire_wave_charge", 0, 0.4f, netProjId, player.ownedByLocalPlayer)
 	{
 		projId = 17;
 		spriteMid = Global.sprites["fire_wave_charge"].clone();
