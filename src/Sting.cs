@@ -13,7 +13,16 @@ public class Sting : Weapon
 		weaponSlotIndex = 2;
 		weaknessIndex = 7;
 		shootSounds = new List<string> { "csting", "csting", "csting", "stingCharge" };
-		rateOfFire = 0.75f;
+		rateOfFire = 0.85f;
+	}
+
+	public override float getAmmoUsage(int chargeLevel)
+	{
+		if (chargeLevel != 3)
+		{
+			return 2f;
+		}
+		return 8f;
 	}
 
 	public override void getProjectile(Point pos, int xDir, Player player, float chargeLevel, ushort netProjId)
