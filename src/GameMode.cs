@@ -3475,7 +3475,7 @@ public class GameMode
 	{
 		if (level.mainPlayer != null && playerWon(level.mainPlayer))
 		{
-			Global.changeMusic(Global.level.levelData.getWinTheme());
+			Global.changeMusic(Global.level.levelData.getWinTheme(isTeamMode, level.mainPlayer));
 		}
 		else if (level.mainPlayer != null && !playerWon(level.mainPlayer))
 		{
