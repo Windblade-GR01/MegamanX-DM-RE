@@ -36,12 +36,4 @@ public class Sting : Weapon
 			player.character.stingChargeTime = 8f;
 		}
 	}
-
-    public override bool canShoot(int chargeLevel, Player player)
-    {
-        if (player.character.isCStingInvisible()) {
-			return false;
-		}
-		return true;
-    }
 }
