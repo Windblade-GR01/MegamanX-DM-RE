@@ -105,8 +105,6 @@ public class LevelData
 		GameMode.RaidBossStr
 	};
 
-	public GameMode gameMode;
-
 	public LevelData()
 	{
 	}
@@ -673,49 +671,17 @@ public class LevelData
 		return Helpers.removeMapSuffix(name);
 	}
 
-	public string getWinTheme(bool isTeamMode, Player player)
+	public string getWinTheme()
 	{
-		String winTheme = "win";
-
-		// General win themes being used only for teammodes
-		
-		if (isTeamMode) 
+		if (name.Contains("xhunter1") || name.Contains("deepseabase") || name.Contains("maverickfactory") || name.Contains("robotjunkyard") || name.Contains("volcaniczone") || name.Contains("dinosaurtank") || name.Contains("centralcomputer") || name.Contains("crystalmine") || name.Contains("desertbase") || name.Contains("weathercontrol"))
 		{
-			if (name.Contains("xhunter1") || name.Contains("deepseabase") || name.Contains("maverickfactory") || name.Contains("robotjunkyard") || name.Contains("volcaniczone") || name.Contains("dinosaurtank") || name.Contains("centralcomputer") || name.Contains("crystalmine") || name.Contains("desertbase") || name.Contains("weathercontrol"))
-			{
-				winTheme = "win_x2";
-			}
-			if (name.Contains("hunterbase") || name.Contains("giantdam") || name.Contains("weaponsfactory") || name.Contains("frozentown") || name.Contains("aircraftcarrier") || name.Contains("powercenter") || name.Contains("shipyard") || name.Contains("quarry") || name.Contains("safaripark") || name.Contains("dopplerlab"))
-			{
-				winTheme = "win_x3";
-			}	
+			return "win_x2";
 		}
-		else 
+		if (name.Contains("hunterbase") || name.Contains("giantdam") || name.Contains("weaponsfactory") || name.Contains("frozentown") || name.Contains("aircraftcarrier") || name.Contains("powercenter") || name.Contains("shipyard") || name.Contains("quarry") || name.Contains("safaripark") || name.Contains("dopplerlab"))
 		{
-			// TODO: Get actual win themes instead of these placeholders
-
-			if (player.isX) 
-			{
-				winTheme = "drlight";
-			}
-			else if (player.isZero) 
-			{
-				winTheme = "theme_of_zero";
-			}
-			else if (player.isVile) 
-			{
-				winTheme = "goliath";
-			}
-			else if (player.isAxl) 
-			{
-				winTheme = "wild_fang";
-			}
-			else if (player.isSigma) 
-			{
-				winTheme = "viralsigma";
-			}
+			return "win_x3";
 		}
-		return winTheme;
+		return "win";
 	}
 
 	public Texture getMapThumbnail()
