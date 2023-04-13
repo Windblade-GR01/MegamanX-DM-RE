@@ -615,6 +615,12 @@ public class Damager
 					character.splashLaserKnockback(damagingActor.deltaPos);
 				}
 				break;
+			case 199:
+				if (damagingActor != null)
+				{
+					character.splashLaserKnockback(damagingActor.deltaPos);
+				}
+				break;
 			case 134:
 			case 161:
 			case 268:
