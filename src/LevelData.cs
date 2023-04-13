@@ -696,23 +696,23 @@ public class LevelData
 
 			if (player.isX) 
 			{
-				winTheme = "drlight";
+				winTheme = "win_x";
 			}
 			else if (player.isZero) 
 			{
-				winTheme = "theme_of_zero";
+				winTheme = "win_zero";
 			}
 			else if (player.isVile) 
 			{
-				winTheme = "goliath";
+				winTheme = "win_vile";
 			}
 			else if (player.isAxl) 
 			{
-				winTheme = "wild_fang";
+				winTheme = "win_axl";
 			}
 			else if (player.isSigma) 
 			{
-				winTheme = "viralsigma";
+				winTheme = "win_sigma";
 			}
 		}
 		return winTheme;
