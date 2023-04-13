@@ -124,6 +124,7 @@ public class Damager
 					else if (newFlinch < 12) { newFlinch = 10; }
 					else if (newFlinch < 26) { newFlinch = 24; }
 					else if (newFlinch < 36) { newFlinch = 34; }
+					else { newFlinch = 40; }
 				}
 			}
 			if (chr.isCCImmune()) {
@@ -446,10 +447,7 @@ public class Damager
 				flinch = 0;
 			}
 			if (character.player.isSigma && projId == (int)ProjIds.BeastKiller && character.player.isTagTeam()) {
-				damage *= 2f;
-				if (maverick.commandMode == (int)MaverickModeId.TagTeam) {
-					flinch = 13;
-				}
+				flinch = 13;
 			}
 			bool isStompWeapon = (weaponKillFeedIndex == 19 || weaponKillFeedIndex == 58 || weaponKillFeedIndex == 51 || weaponKillFeedIndex == 59 || weaponKillFeedIndex == 60) && projId != 161;
 			if (projId == 267 || projId == 133 || projId == 247 || projId == 302 || projId == 375 || projId == 350 || projId == 391 || projId == 341)
@@ -670,14 +668,20 @@ public class Damager
 				}
 			}
 			float flinchCooldown = 0f;
-			if (projectileFlinchCooldowns.ContainsKey(projId))
+			int flinchCooldownId = projId;
+			if (projId == (int)ProjIds.SpoiledBrat || projId == (int)ProjIds.InfinityGig) {
+				flinchCooldownId = (int)ProjIds.RocketPunch;
+			}
+
+
+			if (projectileFlinchCooldowns.ContainsKey(flinchCooldownId))
 			{
-				flinchCooldown = projectileFlinchCooldowns[projId];
+				flinchCooldown = projectileFlinchCooldowns[flinchCooldownId];
 			}
 			// BZ Flinch used to be calculated here.
 			if (flinchCooldown > 0f)
 			{
-				int flinchKey2 = getFlinchKeyFromProjId(projId);
+				int flinchKey2 = getFlinchKeyFromProjId(flinchCooldownId);
 				if (!character.flinchCooldown.ContainsKey(flinchKey2))
 				{
 					character.flinchCooldown[flinchKey2] = 0f;
@@ -1012,7 +1016,8 @@ public class Damager
 			//projId == (int)ProjIds.Raijingeki2 ||
 			projId == (int)ProjIds.CFlasher ||
 			projId == (int)ProjIds.AcidBurstPoison ||
-			projId == (int)ProjIds.MetteurCrash 
+			projId == (int)ProjIds.MetteurCrash ||
+			projId == (int)NewProjIds.VileMK2GrabDrain
 		) {
 			return true;
 		}

@@ -100,7 +100,12 @@ public class UpgradeMenu : IMainMenu
 			}
 			else if (!mainPlayer.isStriker())
 			{
-				subtankTargets = mainPlayer.weapons.FindAll((Weapon w) => (w is MaverickWeapon maverickWeapon && maverickWeapon.maverick != null) || w is SigmaMenuWeapon).ToList();
+				subtankTargets = mainPlayer.weapons.FindAll(
+					(Weapon w) => (
+						(w is MaverickWeapon maverickWeapon && maverickWeapon.maverick != null) ||
+						w is SigmaMenuWeapon
+					)
+				).ToList();
 			}
 		}
 		if (subtankTargets.Count > 0 && selectArrowPosY >= 1)
@@ -147,35 +152,10 @@ public class UpgradeMenu : IMainMenu
 					mainPlayer.scrap -= getHeartTankCost();
 					mainPlayer.heartTanks++;
 					Global.playSound("upgrade");
-					if (mainPlayer.health > 0) {
-						mainPlayer.shieldHealth += mainPlayer.getShieldlHealth();
-					}
-					if (mainPlayer.isVile
-						&& mainPlayer.isPilotVile() && mainPlayer.character?.vileStartRideArmor != null
-						&& mainPlayer.character.vileStartRideArmor.health > 0)
-					{
-						mainPlayer.character.vileStartRideArmor.goliathHealth += mainPlayer.getShieldlHealth();
-					}
-					else if (mainPlayer.isSigma) {
-						foreach (Weapon weapon in mainPlayer.weapons) {
-							if (weapon is MaverickWeapon maverickWeapon) {
-								if (maverickWeapon.maverick != null && maverickWeapon.maverick.health > 0) {
-									maverickWeapon.maverick.shieldHealth += mainPlayer.getShieldlHealth();
-									maverickWeapon.lastShieldHealth = maverickWeapon.maverick.shieldHealth;
-								} else  if (maverickWeapon.lastHealth > 0 && maverickWeapon.lastShieldHealth != null) {
-									maverickWeapon.lastShieldHealth += mainPlayer.getShieldlHealth();
-								}
-							}
-						}
-					} else if (mainPlayer.isHunters
-						&& mainPlayer.character?.maverickHunters != null
-					) {
-						for(int i = 0; i < mainPlayer.character.maverickHunters.Length; i++) {
-							if (mainPlayer.character.maverickHunters[i] != null
-							&& mainPlayer.character.maverickHunters[i].health > 0) {
-								mainPlayer.character.maverickHunters[i].shieldHealth++;
-							}
-						}
+					if (mainPlayer.isSigma && mainPlayer.isTagTeam()) {
+						addMaxHp();
+					} else {
+						addBlueHp();
 					}
 				}
 			}
@@ -194,14 +174,15 @@ public class UpgradeMenu : IMainMenu
 				else if (mainPlayer.subtanks.InRange(selectArrowPosY - 1))
 				{
 					bool maverickUsed = false;
-					if (subtankTargets.Count > 0 && subtankTargets[subtankTargetIndex] is MaverickWeapon mw && canUseSubtankInMenu(mw.canUseSubtank(mainPlayer.subtanks[selectArrowPosY - 1])))
-					{
+					if (subtankTargets.Count > 0 && subtankTargets[subtankTargetIndex] is MaverickWeapon mw
+						&& canUseSubtankInMenu(mw.canUseSubtank(mainPlayer.subtanks[selectArrowPosY - 1]))
+					) {
 						mainPlayer.subtanks[selectArrowPosY - 1].use(mw.maverick);
 						maverickUsed = true;
 					}
 					if (!maverickUsed && canUseSubtankInMenu(mainPlayer.canUseSubtank(mainPlayer.subtanks[selectArrowPosY - 1])))
 					{
-						mainPlayer.subtanks[selectArrowPosY - 1].use(mainPlayer.character);
+						mainPlayer.subtanks[selectArrowPosY - 1].use(mainPlayer.character, true);
 					}
 				}
 			}
@@ -311,7 +292,7 @@ public class UpgradeMenu : IMainMenu
 						if (mw.maverick != null) {
 							localSubtankCooldown = mw.maverick.subTankCooldown / Maverick.subTankCooldownMax;
 						} else {
-							localSubtankCooldown = 0;
+							localSubtankCooldown = mw.subTankCooldown;
 						}
 					}
 					float targetXPos = 113f;
@@ -367,10 +348,50 @@ public class UpgradeMenu : IMainMenu
 		}
 		if (subtankTargets.Count > 1 && selectArrowPosY > 0)
 		{
-			Helpers.drawTextStd(TCat.BotHelp, "Left/Right: Change Heal Target", Global.halfScreenW, 202f, Alignment.Center, outline: true, 16u);
+			Helpers.drawTextStd(
+				TCat.BotHelp, "Left/Right: Change Heal Target",
+				Global.halfScreenW, 202f, Alignment.Center, outline: true, 16u
+			);
 		}
 		UpgradeArmorMenu.drawHyperArmorUpgrades(mainPlayer, 20);
 		Helpers.drawTextStd(TCat.BotHelp, "Up/Down: Select Item", Global.halfScreenW, 208f, Alignment.Center, outline: true, 16u);
 		Helpers.drawTextStd(TCat.BotHelp, "[X]: Buy/Use, [Z]: Back", Global.halfScreenW, 214f, Alignment.Center, outline: true, 16u);
+	}
+
+	public void addBlueHp() {
+		if (mainPlayer.health > 0) {
+			mainPlayer.shieldHealth += mainPlayer.getShieldlHealth();
+		}
+		if (mainPlayer.isVile
+			&& mainPlayer.isPilotVile() && mainPlayer.character?.vileStartRideArmor != null
+			&& mainPlayer.character.vileStartRideArmor.health > 0
+		) {
+			mainPlayer.character.vileStartRideArmor.goliathHealth += mainPlayer.getShieldlHealth();
+		}
+		if (mainPlayer.isSigma) {
+			foreach (Weapon weapon in mainPlayer.weapons) {
+				if (weapon is MaverickWeapon maverickWeapon) {
+					if (maverickWeapon.maverick != null && maverickWeapon.maverick.health > 0) {
+						maverickWeapon.maverick.shieldHealth += mainPlayer.getShieldlHealth();
+						maverickWeapon.lastShieldHealth = maverickWeapon.maverick.shieldHealth;
+					} else if (maverickWeapon.lastHealth > 0 && maverickWeapon.lastShieldHealth != null) {
+						maverickWeapon.lastShieldHealth += mainPlayer.getShieldlHealth();
+					}
+				}
+			}
+		}
+		if (mainPlayer.isHunters && mainPlayer.character?.maverickHunters != null) {
+			for (int i = 0; i < mainPlayer.character.maverickHunters.Length; i++) {
+				if (mainPlayer.character.maverickHunters[i] != null
+				&& mainPlayer.character.maverickHunters[i].health > 0) {
+					mainPlayer.character.maverickHunters[i].shieldHealth++;
+				}
+			}
+		}
+	}
+
+	public void addMaxHp() {
+		mainPlayer.maxHealth += 1;
+		mainPlayer.health += 1;
 	}
 }

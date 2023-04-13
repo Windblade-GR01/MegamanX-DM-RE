@@ -16,6 +16,8 @@ public class FakeZero : Maverick
 
 	public float jumpXMomentum = 1f;
 
+	public int shootNum = 0;
+
 	public static Weapon getWeapon()
 	{
 		return new Weapon(WeaponIds.FakeZeroGeneric, 150);
@@ -30,11 +32,11 @@ public class FakeZero : Maverick
 		player, pos, destPos, xDir,
 		netId, ownedByLocalPlayer, commandModeArg
 	) {
-		stateCooldowns.Add(typeof(MShoot), new MaverickStateCooldown(isGlobal: false, startOnEnter: true, 0.5f));
-		stateCooldowns.Add(typeof(FakeZeroGroundPunchState), new MaverickStateCooldown(isGlobal: false, startOnEnter: false, 1.5f));
+		stateCooldowns.Add(typeof(FakeZeroShoot1State), new MaverickStateCooldown(isGlobal: false, startOnEnter: true, 0.5f));
+		stateCooldowns.Add(typeof(FakeZeroGroundPunchState), new MaverickStateCooldown(isGlobal: false, startOnEnter: false, 0.5f));
 		stateCooldowns.Add(typeof(FakeZeroShootAirState), new MaverickStateCooldown(isGlobal: false, startOnEnter: true, 0.5f));
 		stateCooldowns.Add(typeof(FakeZeroShootAir2State), new MaverickStateCooldown(isGlobal: false, startOnEnter: true, 0.5f));
-		stateCooldowns.Add(typeof(FakeZeroShoot2State), new  MaverickStateCooldown(isGlobal: false, startOnEnter: true, 1f));
+		stateCooldowns.Add(typeof(FakeZeroShoot2State), new  MaverickStateCooldown(isGlobal: false, startOnEnter: false, 0.25f));
 		weapon = getWeapon();
 		weakWeaponId = WeaponIds.SpeedBurner;
 		weakMaverickWeaponId = WeaponIds.FlameStag;
@@ -43,6 +45,7 @@ public class FakeZero : Maverick
 		exhaust = new Anim(pos, "fakezero_exhaust", xDir, null, destroyOnEnd: false, sendRpc: false, ownedByLocalPlayer);
 		netActorCreateId = NetActorCreateId.FakeZero;
 		netOwner = player;
+		maxAmmo = 24;
 		if (sendRpc)
 		{
 			createActorRpc(player.id);
@@ -77,7 +80,16 @@ public class FakeZero : Maverick
 		{
 			return;
 		}
-		rechargeAmmo(1f);
+		if (state is FakeZeroShoot1State shootState && shootState.busterType == 2 ||
+			state is FakeZeroShoot2State ||
+			state is FakeZeroShootAirState ||
+			state is FakeZeroShootAir2State ||
+			state is FakeZeroGroundPunchState
+		) {
+			rechargeAmmo(2);
+		} else {
+			rechargeAmmo(4);
+		}
 		if (lastDirX != xDir)
 		{
 			accSpeed = 0f;
@@ -119,15 +131,15 @@ public class FakeZero : Maverick
 			{
 				changeState(new FakeZeroMeleeState());
 			}
-			else if (base.input.isHeld("shoot", player) && ammo >= 2f)
+			else if (base.input.isPressed("shoot", player))
 			{
-				changeState(getShootState(isAI: false));
+				changeState(new FakeZeroShoot1State());
 			}
 			else if (base.input.isPressed("special1", player) && ammo >= 8f)
 			{
 				changeState(new FakeZeroShoot2State());
 			}
-			else if (base.input.isPressed("dash", player))
+			else if (base.input.isPressed("dash", player) && ammo >= 4f)
 			{
 				changeState(new FakeZeroGroundPunchState());
 			}
@@ -141,13 +153,17 @@ public class FakeZero : Maverick
 			if (base.input.isHeld("shoot", player) && isWalking) {
 				changeState(new FakeZeroMeleeState());
 			}
-			else if (base.input.isHeld("shoot", player) && ammo >= 2f)
+			else if (base.input.isHeld("shoot", player) && ammo >= 4f)
 			{
 				changeState(new FakeZeroShootAirState());
 			}
 			else if (base.input.isPressed("special1", player) && ammo >= 8f)
 			{
-				changeState(new FakeZeroShootAir2State());
+				if (shootNum != 2) {
+					changeState(new FakeZeroShootAir2State());
+				} else {
+					changeState(new FakeZeroShoot2State());
+				}
 			}
 		}
 	}
@@ -186,13 +202,9 @@ public class FakeZero : Maverick
 		MShoot mshoot = new MShoot(delegate(Point pos, int xDir)
 		{
 			playSound("zbuster2", forcePlay: false, sendRpc: true);
-			deductAmmo(2);
+			deductAmmo(4);
 			new FakeZeroBusterProj(weapon, pos, xDir, player, player.getNextActorNetId(), rpc: true);
 		}, null);
-		if (isAI)
-		{
-			mshoot.consecutiveData = new MaverickStateConsecutiveData(0, 4, 0.75f);
-		}
 		return mshoot;
 	}
 

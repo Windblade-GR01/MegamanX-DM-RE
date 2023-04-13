@@ -22,6 +22,7 @@ public class ElectricSparkProj : Projectile
 			base.vel = vel.Value;
 		}
 		reflectable = true;
+		nonReflectableByFlameBurner = true;
 		shouldShieldBlock = false;
 		if (rpc)
 		{

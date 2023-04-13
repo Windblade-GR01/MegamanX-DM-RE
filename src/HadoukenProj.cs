@@ -7,6 +7,7 @@ public class HadoukenProj : Projectile
 	{
 		fadeSprite = "hadouken_fade";
 		reflectable = true;
+		nonReflectableByFlameBurner = true;
 		destroyOnHit = false;
 		projId = 79;
 		if (rpc)

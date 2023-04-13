@@ -12,6 +12,8 @@ public class SavedMaverickData
 	public Dictionary<Type, MaverickStateCooldown> stateCooldowns;
 
 	public float ammo;
+	
+	public int fakeZeroShootNum;
 
 	public List<DamageEvent> damageHistory;
 
@@ -20,6 +22,9 @@ public class SavedMaverickData
 		ammo = maverick.ammo;
 		stateCooldowns = maverick.stateCooldowns;
 		damageHistory = maverick.damageHistory;
+		if (maverick is FakeZero fakeZero) {
+			fakeZeroShootNum = fakeZero.shootNum;
+		}
 	}
 
 	public void applySavedMaverickData(Maverick maverick, int commandMode)
@@ -30,6 +35,9 @@ public class SavedMaverickData
 			}
 			maverick.ammo = ammo;
 			maverick.damageHistory = damageHistory;
+			if (maverick is FakeZero fakeZero) {
+				fakeZero.shootNum = fakeZeroShootNum;
+			}
 		}
 	}
 }

@@ -17,7 +17,7 @@ public class MorphMCThreadState : MaverickState
 			maverick.changeToIdleOrFall();
 			return;
 		}
-		if (base.input.isPressed("special1", base.player))
+		if (base.input.isPressed("dash", base.player))
 		{
 			proj.reverse();
 		}

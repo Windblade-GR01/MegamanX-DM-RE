@@ -28,8 +28,12 @@ public class MorphMShootAir : MaverickState
 			}
 			if (maverick.isAnimOver())
 			{
-				maverick.changeState(new MFly());
+				maverick.changeToIdleFallOrFly();
 			}
+		}
+		if (!wasFlying) {
+			airMove();
+			maverick.stopOnCeilingHit();
 		}
 	}
 
@@ -37,14 +41,13 @@ public class MorphMShootAir : MaverickState
 	{
 		base.onEnter(oldState);
 		maverick.stopMoving();
-		maverick.useGravity = false;
+		if (wasFlying) {
+			maverick.useGravity = false;
+		}
 	}
-	
+
 	public override void onExit(MaverickState oldState)
 	{
 		base.onExit(oldState);
-		if (!maverick.isFlying) {
-			maverick.useGravity = true;
-		}
 	}
 }

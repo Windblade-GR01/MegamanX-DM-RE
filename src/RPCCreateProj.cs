@@ -444,8 +444,11 @@ public class RPCCreateProj : RPC
 			case 273:
 				proj = new VelGIceProj(new VelGIceWeapon(), pos, xDir, default(Point), player, netProjByte);
 				break;
-			case 234:
-				proj = new SigmaSlashProj(new SigmaSlashWeapon(), pos, xDir, player, netProjByte);
+			case (int)ProjIds.SigmaSlash:
+				proj = new SigmaSlashProj(
+					new SigmaSlashWeapon(), pos, xDir, player, netProjByte,
+					arguments[extraDataIndex], arguments[extraDataIndex + 1]
+				);
 				break;
 			case 236:
 				proj = new SigmaBallProj(new SigmaBallWeapon(), pos, xDir, player, netProjByte);
@@ -564,8 +567,8 @@ public class RPCCreateProj : RPC
 			case 318:
 				proj = new MorphMCThreadProj(MorphMothCocoon.getWeapon(), pos, xDir, player, netProjByte);
 				break;
-			case 314:
-				proj = new MorphMBeamProj(MorphMoth.getWeapon(), pos, pos, xDir, player, netProjByte);
+			case (int)ProjIds.MorphMBeam:
+				proj = new MorphMBeamProj(MorphMoth.getWeapon(), null, pos, pos, xDir, player, netProjByte);
 				break;
 			case 315:
 				proj = new MorphMPowderProj(MorphMoth.getWeapon(), pos, xDir, player, netProjByte);

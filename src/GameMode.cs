@@ -1648,7 +1648,7 @@ public class GameMode
 			}
 			else if (player.isMainPlayer && player.currentMaverick is FakeZero)
 			{
-				renderAmmo(player, baseX, ref baseY, 60, 49, player.currentMaverick.ammo, 2f);
+				renderAmmo(player, baseX, ref baseY, 60, 49, player.currentMaverick.ammo, 2f, player.currentMaverick.maxAmmo);
 			}
 			if (player.isSigma2() && player.character.isHyperSigmaBS.getValue() && player.currentMaverick == null)
 			{
@@ -1779,7 +1779,7 @@ public class GameMode
 					|| (weapon is DarkHoldWeapon && weapon.ammo < 16f)
 					|| (weapon is GigaCrush && !weapon.canShoot(0, player))
 					|| (weapon is NovaStrike && !weapon.canShoot(0, player))
-					|| (weapon is HyperBuster hb && !hb.canShootIncludeCooldown(level.mainPlayer))
+					|| (weapon is HyperBuster hb && !hb.canShootIncludeCooldown(level.mainPlayer, 0))
 					|| (weapon is MegaCrush && weapon.ammo < 16f)
 				) {
 					spriteIndex = 30;
@@ -2144,7 +2144,7 @@ public class GameMode
 			uint y3 = startY;
 			if (weapon3 is HyperBuster hb)
 			{
-				Color lineColor = (hb.canShootIncludeCooldown(level.mainPlayer) ? Color.White : Helpers.Gray);
+				Color lineColor = (hb.canShootIncludeCooldown(level.mainPlayer, 0) ? Color.White : Helpers.Gray);
 				float slotPosX = startX + (float)(level.mainPlayer.hyperChargeSlot * width);
 				int yOff = -1;
 				DrawWrappers.DrawRect(slotPosX, y3 - 9 + yOff, x3, y3 - 12 + yOff, filled: true, Color.Black, 1f, 1000000L, isWorldPos: false);

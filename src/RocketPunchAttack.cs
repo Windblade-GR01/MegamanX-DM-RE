@@ -46,10 +46,17 @@ public class RocketPunchAttack : CharState
 		{
 			shoot();
 		}
-		if (stateTime >= 0.53) {
+		if (stateTime > VileWeaponData.maxPunchTime) {
 			character.changeToIdleOrFall();
 		}
 		if (proj == null) {
+			return;
+		}
+		if (proj.returned) {
+			character.sprite.frameIndex = 0;
+			character.sprite.frameTime = 0;
+		}
+		if (stateTime <= VileWeaponData.minPunchTime) {
 			return;
 		}
 		if (proj.returned || proj.destroyed || weapon.type == (int)RocketPunchType.SpoiledBrat && proj.reversed) {

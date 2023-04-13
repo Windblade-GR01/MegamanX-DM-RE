@@ -41,7 +41,8 @@ public class GaeaShieldProj : Projectile
 			else if (character.player.input.isPressed("special1", character.player))
 			{
 				destroySelf();
-				character.revTime = 0.5f;
+				character.revTime = 1f;
+				character.gaeaDestroyedThisFrame = true;
 			}
 		}
 	}

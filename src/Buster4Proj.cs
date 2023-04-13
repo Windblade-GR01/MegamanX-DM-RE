@@ -22,6 +22,7 @@ public class Buster4Proj : Projectile
 		this.offsetTime = offsetTime;
 		this.smoothStart = smoothStart;
 		reflectable = true;
+		nonReflectableByFlameBurner = true;
 		maxTime = 0.6f;
 		projId = 3;
 		if (weapon is Buster busterWeapon)
