@@ -27,13 +27,19 @@ public class CrystalHunter : Weapon
 		return 8f;
 	}
 
+	
 	public override void getProjectile(Point pos, int xDir, Player player, float chargeLevel, ushort netProjId)
 	{
 		if (chargeLevel != 3f)
 		{
+			if (player.input.isHeld("up", player))
+			{
+				pos = pos.addxy(5,-10);
+			}
 			new CrystalHunterProj(this, pos, xDir, player, 0, netProjId);
-			return;
 		}
+		else
+		{
 		int amount = Global.level.chargedCrystalHunters.Count((CrystalHunterCharged c) => c.owner == player);
 		if (amount >= 1)
 		{
@@ -52,5 +58,6 @@ public class CrystalHunter : Weapon
 			}
 		}
 		new CrystalHunterCharged(pos, player, netProjId, player.ownedByLocalPlayer);
+		}
 	}
 }

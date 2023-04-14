@@ -11,7 +11,7 @@ public class TSeahorseAcid2Proj : Projectile
 	private bool acidSplashOnce;
 
 	public TSeahorseAcid2Proj(Weapon weapon, Point pos, int xDir, int type, Player player, ushort netProjId, bool rpc = false)
-		: base(weapon, pos, xDir, 300f, 0f, player, "tseahorse_proj_acid", 0, 0.5f, netProjId, player.ownedByLocalPlayer)
+		: base(weapon, pos, xDir, 300f, 2f, player, "tseahorse_proj_acid", 13, 0.5f, netProjId, player.ownedByLocalPlayer)
 	{
 		maxTime = 4f;
 		projId = 343;

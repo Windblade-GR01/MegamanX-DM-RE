@@ -75,6 +75,9 @@ public class Damager
 		{ (int)ProjIds.ZSabercrouch, 0.75f },
 		{ (int)NewProjIds.RideStomp, 1f },
 		{ (int)ProjIds.MechFrogGroundPound, 1f }
+		{ (int)ProjIds.AcidBurstCharged, 1f },
+		{ (int)ProjIds.TSeahorseAcid2, 1f },
+		{ (int)NewProjIds.RideStomp, 1f }
 	};
 
 	public Damager(Player owner, float damage, int flinch, float hitCooldown, float knockback = 0f)
@@ -289,19 +292,19 @@ public class Damager
 				damagerMessage = onCrystalDamage(damagable, owner, 2);
 				break;
 			case (int)ProjIds.AcidBurst:
-				damagerMessage = onAcidDamage(damagable, owner, 1);
+				damagerMessage = onAcidDamage(damagable, owner, 0.5f);
 				break;
 			case (int)ProjIds.AcidBurstSmall:
 				damagerMessage = onAcidDamage(damagable, owner, 0.5f);
 				break;
 			case (int)ProjIds.AcidBurstCharged:
-				damagerMessage = onAcidDamage(damagable, owner, 2.5f);
+				damagerMessage = onAcidDamage(damagable, owner, 1f);
 				break;
 			case (int)ProjIds.TSeahorseAcid1:
-				damagerMessage = onAcidDamage(damagable, owner, 2f);
+				damagerMessage = onAcidDamage(damagable, owner, 0.5f);
 				break;
 			case (int)ProjIds.TSeahorseAcid2:
-				damagerMessage = onAcidDamage(damagable, owner, 2f);
+				damagerMessage = onAcidDamage(damagable, owner, 1f);
 				break;
 			case 52:
 				damagerMessage = onParasiticBombDamage(damagable, owner);
@@ -484,7 +487,7 @@ public class Damager
 				character.addBurnTime(owner, new FireWave(), 2f);
 				break;
 			case 17:
-				character.addBurnTime(owner, new FireWave(), 4f);
+				character.addBurnTime(owner, new FireWave(), 1f);
 				break;
 			case 43:
 				character.addBurnTime(owner, new SpeedBurner(null), 1f);
@@ -1029,6 +1032,7 @@ public class Damager
 			return false;
 		}
 		if (projId == (int)NewProjIds.SelfDmg ||
+			projId == (int)ProjIds.AcidBurst ||
 			projId == (int)ProjIds.SpiralMagnum ||
 			projId == (int)ProjIds.AssassinBullet ||
 			projId == (int)ProjIds.AssassinBulletQuick ||
@@ -1239,7 +1243,7 @@ public class Damager
 			projId == (int)ProjIds.FlameBurner ||
 			projId == (int)ProjIds.FlameBurner2 || 
 			projId == (int)ProjIds.FlameBurnerHyper ||
-			projId == (int)ProjIds.BoomerangCharged ||
+			//projId == (int)ProjIds.BoomerangCharged ||
 			projId == (int)ProjIds.Napalm2Flame ||
 			//projId == (int)ProjIds.Napalm2Wall ||
 			projId == (int)ProjIds.TunnelFang ||

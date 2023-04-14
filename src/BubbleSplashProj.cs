@@ -9,14 +9,14 @@ public class BubbleSplashProj : Projectile
 		useGravity = false;
 		vel.y = -20f * Helpers.randomRange(0.75f, 1.25f);
 		vel.x *= Helpers.randomRange(0.75f, 1.25f);
-		if (!player.input.isHeld("up", player))
+		if (!player.input.isHeld("dash", player))
 		{
-			vel.y *= 0.5f;
-			vel.x *= 1.75f;
+			vel.y *= 0.55f;
+			vel.x *= 1.45f;
 		}
 		else
 		{
-			vel.y *= 3f;
+			vel.x *= 2.5f;
 		}
 		fadeSprite = "bubblesplash_pop";
 		fadeSound = "bubbleSplashPop";
