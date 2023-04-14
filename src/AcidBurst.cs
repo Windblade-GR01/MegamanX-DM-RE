@@ -28,10 +28,28 @@ public class AcidBurst : Weapon
 		if (chargeLevel != 3f)
 		{
 			new AcidBurstProj(this, pos, xDir, player, netProjId);
-			return;
+			int yDir = 0;
+			if (player.input.isHeld("down", player))
+			{
+				yDir = 1;
+				xDir = 0;
+			}
+			else if (player.input.isHeld("up", player))
+			{
+				yDir = -1;
+				yDir = 0;
+			}
 		}
+		/*if (chargeLevel != 3f)
+		{
+			new AcidBurstProj(this, pos, xDir, player, netProjId);
+			return;
+		}*/
+		else
+		{
 		player.setNextActorNetId(netProjId);
 		new AcidBurstProjCharged(this, pos, xDir, 0, player, player.getNextActorNetId(allowNonMainPlayer: true));
 		new AcidBurstProjCharged(this, pos, xDir, 1, player, player.getNextActorNetId(allowNonMainPlayer: true));
+		}
 	}
 }

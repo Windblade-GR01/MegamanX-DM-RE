@@ -3,7 +3,7 @@ namespace MMXOnline;
 public class AcidBurstProj : Projectile
 {
 	public AcidBurstProj(Weapon weapon, Point pos, int xDir, Player player, ushort netProjId, bool rpc = false)
-		: base(weapon, pos, xDir, 300f, 0f, player, "acidburst_proj", 0, 0f, netProjId, player.ownedByLocalPlayer)
+		: base(weapon, pos, xDir, 300f, 1f, player, "acidburst_proj", 0, 0f, netProjId, player.ownedByLocalPlayer)
 	{
 		useGravity = true;
 		maxTime = 1.5f;
@@ -20,6 +20,23 @@ public class AcidBurstProj : Projectile
 	public override void update()
 	{
 		base.update();
+		if (!base.owner.isDead)
+		{
+			if (base.owner.input.isHeld("up", base.owner))
+			{
+				vel.y = Helpers.clampMin(vel.y - Global.spf * 10000f, -200f);
+				vel.x = 0f;
+				/*useGravity = false;
+				maxTime = 1f;*/
+			}
+			if (base.owner.input.isHeld("down", base.owner))
+			{
+				vel.y = Helpers.clampMax(vel.y + Global.spf * 10000f, 200f);
+				vel.x = 0f;
+				/*useGravity = false;
+				maxTime = 1f;*/
+			}
+		}
 	}
 
 	public void checkUnderwater()

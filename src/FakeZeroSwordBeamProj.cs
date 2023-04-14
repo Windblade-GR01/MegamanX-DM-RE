@@ -3,10 +3,10 @@ namespace MMXOnline;
 public class FakeZeroSwordBeamProj : Projectile
 {
 	public FakeZeroSwordBeamProj(Weapon weapon, Point pos, int xDir, Player player, ushort netProjId, bool rpc = false)
-		: base(weapon, pos, xDir, 350f, 2f, player, "fakezero_sword_proj", 0, 0.01f, netProjId, player.ownedByLocalPlayer)
+		: base(weapon, pos, xDir, 350f, 3f, player, "fakezero_sword_proj", 26, 0.01f, netProjId, player.ownedByLocalPlayer)
 	{
 		projId = 334;
-		maxTime = 0.75f;
+		maxTime = 0.6f;
 		if (rpc)
 		{
 			rpcCreate(pos, player, netProjId, xDir);

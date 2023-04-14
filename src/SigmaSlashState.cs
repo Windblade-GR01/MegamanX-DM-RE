@@ -39,9 +39,12 @@ public class SigmaSlashState : CharState
 			{
 				off = new Point(20f, -30f);
 			}
-			float damage = (character.grounded ? 4 : 3);
+			float damage = 3;
 			int flinch = (character.grounded ? 26 : 13);
-			new SigmaSlashProj(base.player.sigmaSlashWeapon, character.pos.addxy(off.x * (float)character.xDir, off.y), character.xDir, base.player, base.player.getNextActorNetId(), damage, flinch, rpc: true);
+			new SigmaSlashProj(
+				player.sigmaSlashWeapon, character.pos.addxy(off.x * (float)character.xDir, off.y),
+				character.xDir, base.player, base.player.getNextActorNetId(), damage, flinch, rpc: true
+			);
 		}
 		if (character.isAnimOver())
 		{

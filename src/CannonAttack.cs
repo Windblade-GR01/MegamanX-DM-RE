@@ -59,7 +59,7 @@ public class CannonAttack : CharState
 					airMove();
 				}
 			}
-			if (character.sprite.isAnimOver()) {
+			if (stateTime > VileWeaponData.shootTime) {
 				character.changeToIdleOrFall();
 			}
 		} else {
@@ -68,8 +68,7 @@ public class CannonAttack : CharState
 		}
 	}
 
-	public static void shootLogic(Character character, VileCannon weapon)
-	{
+	public static void shootLogic(Character character, VileCannon weapon) {
 		if (!character.sprite.getCurrentFrame().POIs.IsNullOrEmpty())
 		{
 			Point shootVel = character.getVileShootVel(aimable: true);

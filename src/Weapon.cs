@@ -469,7 +469,29 @@ public class Weapon
 		}
 		if (player.character.ownedByLocalPlayer)
 		{
-			float ammoUsage = ((player.character.isInvisibleBS.getValue() && chargeLevel != 3) ? 4f : ((this is FireWave) ? ((chargeLevel == 3) ? 8f : ((!(player.character.chargeTime < 1f)) ? (Global.spf * 20f) : (Global.spf * 10f))) : ((!(this is Buster)) ? getAmmoUsage(chargeLevel) : 0f)));
+			float ammoUsage;
+			if (this is Sting && player.character.isInvisibleBS.getValue() && chargeLevel != 3) {
+				ammoUsage = 4;
+			} else if (this is FireWave) {
+				if (chargeLevel == 3) {
+					ammoUsage = 8;
+				} else {
+					if (player.character.chargeTime >= 1f) {
+						ammoUsage = Global.spf * 20f;
+					} else {
+						ammoUsage = Global.spf * 10f;
+					}
+				}
+			} else if (this is Buster) {
+				ammoUsage = 0;
+				return;
+			} else if (this is HyperBuster hb) {
+				ammo -= hb.getChipFactoredAmmoUsage(player, chargeLevel);
+				if (ammo < 0) { ammo = 0; }
+				return;
+			} else {
+				ammoUsage = getAmmoUsage(chargeLevel);;
+			}
 			addAmmo(0f - ammoUsage, player);
 		}
 	}
@@ -478,7 +500,7 @@ public class Weapon
 	{
 		if (player.isX && player.armArmorNum == 3 && amount < 0f)
 		{
-			amount *= 0.5f;
+			amount *= 0.75f;
 		}
 		ammo += amount;
 		ammo = Helpers.clamp(ammo, 0f, maxAmmo);

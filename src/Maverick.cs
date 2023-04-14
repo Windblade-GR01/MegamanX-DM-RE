@@ -242,14 +242,14 @@ public class Maverick : Actor, IDamagable
 	public void rechargeAmmo(float amountPerSecond)
 	{
 		float ammoRechargeCooldown = 1f / amountPerSecond;
-		ammoRechargeTime -= Global.spf;
-		if (ammoRechargeTime <= 0f)
+		ammoRechargeTime += Global.spf;
+		if (ammoRechargeTime >= ammoRechargeCooldown)
 		{
-			ammoRechargeTime = ammoRechargeCooldown;
+			ammoRechargeTime = 0;
 			ammo += 1f;
-			if (ammo > 32f)
+			if (ammo > maxAmmo)
 			{
-				ammo = 32f;
+				ammo = maxAmmo;
 			}
 		}
 	}
@@ -919,7 +919,10 @@ public class Maverick : Actor, IDamagable
 			damage *= 0.5f;
 
 			damage = MathF.Ceiling(damage - 1);
-			if (damage < 0) { return; }
+			if (damage < 0) {
+				ammo += 1;
+				return;
+			}
 		}
 		if (commandMode == (int)MaverickModeId.TagTeam && player.character != null) {
 			if (player.health <= 0) {
@@ -1635,6 +1638,7 @@ public class Maverick : Actor, IDamagable
 
 		if (player.character != null) {
 			health = player.health;
+			maxHealth = player.maxHealth;
 			shieldHealth = player.shieldHealth;
 			usedSubtank = player.character.usedSubtank;
 		} else {

@@ -10,6 +10,8 @@ public class VileMK2GrabState : CharState
 
 	private float timeWaiting;
 
+	public int appliedDamage = 0;
+
 	public VileMK2GrabState(Actor victim)
 		: base("grab", "", "", "")
 	{
@@ -24,7 +26,7 @@ public class VileMK2GrabState : CharState
 		leechTime += Global.spf;
 		if (victimWasGrabbedSpriteOnce && getVictim() == null)
 		{
-			character.changeState(new Idle(), forceChange: true);
+			character.changeToIdleOrFall();
 			return;
 		}
 		if (getVictim() != null || victim != null && victim.sprite.name.EndsWith("_die")) {
@@ -37,8 +39,7 @@ public class VileMK2GrabState : CharState
 			{
 				victimWasGrabbedSpriteOnce = true;
 			}
-			if (character.isDefenderFavored())
-			{
+			if (character.isDefenderFavored()) {
 				if (leechTime > 0.5f)
 				{
 					leechTime = 0f;
@@ -61,18 +62,16 @@ public class VileMK2GrabState : CharState
 			}
 			if (victim is IDamagable damagable) {
 				new Damager(player, 1f, 0, 0f).applyDamage(
-					damagable, weakness: false, new VileMK2Grab(), character, (int)ProjIds.VileMK2Grab
+					damagable, weakness: false, new VileMK2Grab(), character, (int)NewProjIds.VileMK2GrabDrain
 				);
 			}
+			if (appliedDamage <= 2) { appliedDamage += 1; }
 		}
-		if (base.player.input.isPressed("special1", base.player))
-		{
-			character.changeState(new Idle(), forceChange: true);
+		if (grabTime <= 0f) {
+			character.changeToIdleOrFall();
+			return;
 		}
-		else if (grabTime <= 0f)
-		{
-			character.changeState(new Idle(), forceChange: true);
-		}
+		if (appliedDamage == 2) { appliedDamage = 3; }
 	}
 
 	public Actor getVictim() {
@@ -91,12 +90,16 @@ public class VileMK2GrabState : CharState
 	public override void onEnter(CharState oldState)
 	{
 		base.onEnter(oldState);
+		if (character.isVileMK5) {
+			character.useGravity = false;
+		}
 	}
 
 	public override void onExit(CharState newState)
 	{
 		base.onExit(newState);
 		character.grabCooldown = 1f;
+		character.useGravity = true;
 		if (victim is Character chara) {
 			chara.grabInvulnTime = 2f;
 		} else if (victim is Maverick maverick) {

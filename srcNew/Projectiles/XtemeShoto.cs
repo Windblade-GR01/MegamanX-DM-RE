@@ -68,6 +68,7 @@ public class GadokenProj : Projectile {
 		: base(weapon, pos, xDir, 200f, 2, player, "proj_gadoken", 0, 0.5f, netProjId, player.ownedByLocalPlayer) {
 		fadeSprite = "proj_gadoken_fade";
 		reflectable = true;
+		nonReflectableByFlameBurner = true;
 		destroyOnHit = false;
 		projId = (int)NewProjIds.Gadoken;
 		if (overclock) {

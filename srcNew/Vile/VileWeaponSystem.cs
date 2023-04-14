@@ -39,19 +39,25 @@ public class VileWeaponSystem : Weapon {
 
 	public override void vileShoot(Character character) {
 		character.vulcanShootThisFrame = false;
+		character.vileShootThisFrame = false;
 
-		if (character.player.input.isHeld("shoot", character.player)
-			&& character.chargeTimeEx[1] < 0.75f  &&
+		if (!character.vileShootThisFrame &&
+			character.player.input.isHeld("shoot", character.player) &&
+			character.chargeTimeEx[1] < 0.75f &&
 			(character.isVileMK5 || character.player.weapon is VileWeaponSystem)
 		) {
 			slots.shoot.weaponSystemShoot(character, "shoot");
 		}
-		if (character.player.input.isHeld("special1", character.player) &&
+		if (!character.vileShootThisFrame &&
+			character.player.input.isHeld("special1", character.player) &&
 			character.chargeTimeEx[2] < 0.75f
 		) {
 			slots.special.weaponSystemShoot(character, "special1");
 		}
-		if (character.player.input.isHeld("dash", character.player) && character.chargeTimeEx[0] < 0.75f) {
+		if (!character.vileShootThisFrame &&
+			character.player.input.isHeld("dash", character.player) &&
+			character.chargeTimeEx[0] < 0.75f
+		) {
 			slots.dash.weaponSystemShoot(character, "dash");
 		}
 	}
@@ -182,4 +188,12 @@ class VileDash : Weapon {
 			}
 		}
 	}
+}
+
+public class VileWeaponData {
+	public static readonly float shootTime = 12f/60f;
+	
+	public static readonly float minPunchTime = 16f/60f;
+	
+	public static readonly float maxPunchTime = 32f/60f;
 }

@@ -619,7 +619,10 @@ public class MaverickState
 		{
 			shootDir.x = maverick.xDir;
 		}
-		return new MorphMBeamProj(maverick.weapon, shootPos, shootPos.add(shootDir.normalize().times(150f)), maverick.xDir, player, player.getNextActorNetId(), rpc: true);
+		return new MorphMBeamProj(
+			maverick.weapon, maverick, shootPos, shootPos.add(shootDir.normalize().times(150f)),
+			maverick.xDir, player, player.getNextActorNetId(), rpc: true
+		);
 	}
 
 	public CollideData checkCollision(float x, float y, bool autoVel = false)

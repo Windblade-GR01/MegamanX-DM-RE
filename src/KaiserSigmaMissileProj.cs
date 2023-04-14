@@ -18,7 +18,6 @@ public class KaiserSigmaMissileProj : Projectile
 		projId = 388;
 		maxTime = 2f;
 		fadeOnAutoDestroy = true;
-		reflectableByFlameBurner= true;
 		netcodeOverride = NetcodeModel.FavorDefender;
 		fadeSprite = "explosion";
 		fadeSound = "explosion";

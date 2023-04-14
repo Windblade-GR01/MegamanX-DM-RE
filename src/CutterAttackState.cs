@@ -34,7 +34,7 @@ public class CutterAttackState : CharState
 		{
 			proj.maroon();
 		}
-		if (character.sprite.isAnimOver())
+		if (stateTime > VileWeaponData.shootTime)
 		{
 			character.changeToIdleOrFall();
 		}

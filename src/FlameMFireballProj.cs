@@ -9,7 +9,7 @@ public class FlameMFireballProj : Projectile
 		fadeSprite = "flamem_anim_fireball_fade";
 		maxTime = 0.75f;
 		useGravity = true;
-		gravityModifier = 0.5f;
+		gravityModifier = 0.8f;
 		base.collider.wallOnly = true;
 		if (isShort)
 		{

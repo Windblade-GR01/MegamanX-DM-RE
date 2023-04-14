@@ -75,6 +75,9 @@ public class Damager
 		{ (int)ProjIds.ZSabercrouch, 0.75f },
 		{ (int)NewProjIds.RideStomp, 1f },
 		{ (int)ProjIds.MechFrogGroundPound, 1f }
+		{ (int)ProjIds.AcidBurstCharged, 1f },
+		{ (int)ProjIds.TSeahorseAcid2, 1f },
+		{ (int)NewProjIds.RideStomp, 1f }
 	};
 
 	public Damager(Player owner, float damage, int flinch, float hitCooldown, float knockback = 0f)
@@ -124,6 +127,7 @@ public class Damager
 					else if (newFlinch < 12) { newFlinch = 10; }
 					else if (newFlinch < 26) { newFlinch = 24; }
 					else if (newFlinch < 36) { newFlinch = 34; }
+					else { newFlinch = 40; }
 				}
 			}
 			if (chr.isCCImmune()) {
@@ -288,19 +292,19 @@ public class Damager
 				damagerMessage = onCrystalDamage(damagable, owner, 2);
 				break;
 			case (int)ProjIds.AcidBurst:
-				damagerMessage = onAcidDamage(damagable, owner, 1);
+				damagerMessage = onAcidDamage(damagable, owner, 0.5f);
 				break;
 			case (int)ProjIds.AcidBurstSmall:
 				damagerMessage = onAcidDamage(damagable, owner, 0.5f);
 				break;
 			case (int)ProjIds.AcidBurstCharged:
-				damagerMessage = onAcidDamage(damagable, owner, 2.5f);
+				damagerMessage = onAcidDamage(damagable, owner, 1f);
 				break;
 			case (int)ProjIds.TSeahorseAcid1:
-				damagerMessage = onAcidDamage(damagable, owner, 2f);
+				damagerMessage = onAcidDamage(damagable, owner, 0.5f);
 				break;
 			case (int)ProjIds.TSeahorseAcid2:
-				damagerMessage = onAcidDamage(damagable, owner, 2f);
+				damagerMessage = onAcidDamage(damagable, owner, 1f);
 				break;
 			case 52:
 				damagerMessage = onParasiticBombDamage(damagable, owner);
@@ -446,10 +450,7 @@ public class Damager
 				flinch = 0;
 			}
 			if (character.player.isSigma && projId == (int)ProjIds.BeastKiller && character.player.isTagTeam()) {
-				damage *= 2f;
-				if (maverick.commandMode == (int)MaverickModeId.TagTeam) {
-					flinch = 13;
-				}
+				flinch = 13;
 			}
 			bool isStompWeapon = (weaponKillFeedIndex == 19 || weaponKillFeedIndex == 58 || weaponKillFeedIndex == 51 || weaponKillFeedIndex == 59 || weaponKillFeedIndex == 60) && projId != 161;
 			if (projId == 267 || projId == 133 || projId == 247 || projId == 302 || projId == 375 || projId == 350 || projId == 391 || projId == 341)
@@ -483,10 +484,10 @@ public class Damager
 			switch (projId)
 			{
 			case 15:
-				character.addBurnTime(owner, new FireWave(), 0.5f);
+				character.addBurnTime(owner, new FireWave(), 2f);
 				break;
 			case 17:
-				character.addBurnTime(owner, new FireWave(), 2f);
+				character.addBurnTime(owner, new FireWave(), 1f);
 				break;
 			case 43:
 				character.addBurnTime(owner, new SpeedBurner(null), 1f);
@@ -575,21 +576,21 @@ public class Damager
 			case 273:
 				character.addIgFreezeProgress(2f, 2, 0.5f);
 				break;
-			case 338:
+			/*case 338:
 				character.freeze(2);
-				break;
+				break;*/
 			case (int)ProjIds.PlasmaGun:
 				//character.barrierCooldown = 3f;
 				//character.barrierTime = 0f;
 				break;
 			case 24:
-				character.addIgFreezeProgress(1.5f, 2);
+				character.addIgFreezeProgress(2f, 1, 1.75f);
 				break;
 			case 26:
-				character.addIgFreezeProgress(3, 2, 0.75f);
+				character.addIgFreezeProgress(2.75f, 2, 1.75f);
 				break;
 			case 242:
-				character.addIgFreezeProgress(3, 2, 0.75f);
+				character.addIgFreezeProgress(2.75f, 2, 1.75f);
 				break;
 			case 129:
 				character.addIgFreezeProgress(1.5f, 2);
@@ -601,6 +602,12 @@ public class Damager
 				character.addIgFreezeProgress(1f, 2);
 				break;
 			case 209:
+				if (damagingActor != null)
+				{
+					character.splashLaserKnockback(damagingActor.deltaPos);
+				}
+				break;
+			case 199:
 				if (damagingActor != null)
 				{
 					character.splashLaserKnockback(damagingActor.deltaPos);
@@ -625,7 +632,25 @@ public class Damager
 				character.addIgFreezeProgress(1.75f, 4);
 				break;
 			case (int)ProjIds.ChillPIceShot:
-				character.addIgFreezeProgress(3f, 2);
+				character.addIgFreezeProgress(2f, 1, 1.75f);
+				break;	
+			case (int)ProjIds.ChillPIcePenguin:
+				character.addIgFreezeProgress(1.75f, 2);
+				break;	
+			case (int)ProjIds.ChillPBlizzard:
+				character.addIgFreezeProgress(0.01f, 1, 0.05f);
+				break;	
+			case (int)ProjIds.FrostShieldChargedGrounded:
+				character.addIgFreezeProgress(3f, 1);
+				break;
+			case (int)ProjIds.BBuffaloIceProj:
+				character.addIgFreezeProgress(2f, 2);
+				break;
+			case (int)ProjIds.BBuffaloIceProjGround:
+				character.addIgFreezeProgress(2f, 2);
+				break;
+			case (int)ProjIds.BBuffaloBeam:
+				character.addIgFreezeProgress(2.75f, 2, 1.75f);
 				break;
 			default:
 				if (weaponIndex == 7 || weaponIndex == 164)
@@ -670,14 +695,20 @@ public class Damager
 				}
 			}
 			float flinchCooldown = 0f;
-			if (projectileFlinchCooldowns.ContainsKey(projId))
+			int flinchCooldownId = projId;
+			if (projId == (int)ProjIds.SpoiledBrat || projId == (int)ProjIds.InfinityGig) {
+				flinchCooldownId = (int)ProjIds.RocketPunch;
+			}
+
+
+			if (projectileFlinchCooldowns.ContainsKey(flinchCooldownId))
 			{
-				flinchCooldown = projectileFlinchCooldowns[projId];
+				flinchCooldown = projectileFlinchCooldowns[flinchCooldownId];
 			}
 			// BZ Flinch used to be calculated here.
 			if (flinchCooldown > 0f)
 			{
-				int flinchKey2 = getFlinchKeyFromProjId(projId);
+				int flinchKey2 = getFlinchKeyFromProjId(flinchCooldownId);
 				if (!character.flinchCooldown.ContainsKey(flinchKey2))
 				{
 					character.flinchCooldown[flinchKey2] = 0f;
@@ -1001,6 +1032,7 @@ public class Damager
 			return false;
 		}
 		if (projId == (int)NewProjIds.SelfDmg ||
+			projId == (int)ProjIds.AcidBurst ||
 			projId == (int)ProjIds.SpiralMagnum ||
 			projId == (int)ProjIds.AssassinBullet ||
 			projId == (int)ProjIds.AssassinBulletQuick ||
@@ -1012,7 +1044,8 @@ public class Damager
 			//projId == (int)ProjIds.Raijingeki2 ||
 			projId == (int)ProjIds.CFlasher ||
 			projId == (int)ProjIds.AcidBurstPoison ||
-			projId == (int)ProjIds.MetteurCrash 
+			projId == (int)ProjIds.MetteurCrash ||
+			projId == (int)NewProjIds.VileMK2GrabDrain
 		) {
 			return true;
 		}
@@ -1210,7 +1243,7 @@ public class Damager
 			projId == (int)ProjIds.FlameBurner ||
 			projId == (int)ProjIds.FlameBurner2 || 
 			projId == (int)ProjIds.FlameBurnerHyper ||
-			projId == (int)ProjIds.BoomerangCharged ||
+			//projId == (int)ProjIds.BoomerangCharged ||
 			projId == (int)ProjIds.Napalm2Flame ||
 			//projId == (int)ProjIds.Napalm2Wall ||
 			projId == (int)ProjIds.TunnelFang ||

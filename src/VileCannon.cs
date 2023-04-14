@@ -61,42 +61,27 @@ public class VileCannon : Weapon
 		vileShootStyle = 1;
 	}
 
-	public override void vileShoot(Character character)
-	{
-		if (character.charState is VileMK2GrabState) {
-			return;
-		}
+	public override void vileShoot(Character character) {
 		bool isLongshotGizmo = type == 2;
-		if (isLongshotGizmo && character.gizmoCooldown > 0f)
-		{
+		if (isLongshotGizmo && character.gizmoCooldown > 0f) {
 			return;
 		}
 		Player player = character.player;
-		if (shootTime > 0f || character.charState is MissileAttack || character.charState is RocketPunchAttack)
-		{
+		if (shootTime > 0f) {
 			return;
 		}
-		float overrideAmmoUsage = vileAmmoUsage;
-		//((isLongshotGizmo && character.isVileMK2) ? vileAmmoUsage-1 : vileAmmoUsage);
-
-		if (isLongshotGizmo && character.longshotGizmoCount > 0)
-		{
+		if (isLongshotGizmo && character.longshotGizmoCount > 0) {
 			character.usedAmmoLastFrame = true;
-			if (character.weaponHealAmount == 0f)
-			{
+			if (character.weaponHealAmount == 0f) {
 				player.vileAmmo -= vileAmmoUsage;
-				if (player.vileAmmo < 0f)
-				{
+				if (player.vileAmmo < 0f) {
 					player.vileAmmo = 0f;
 				}
 			}
-		}
-		else if (!character.tryUseVileAmmo(overrideAmmoUsage))
-		{
+		} else if (!character.tryUseVileAmmo(vileAmmoUsage)) {
 			return;
 		}
-		if (isLongshotGizmo)
-		{
+		if (isLongshotGizmo) {
 			character.isShootingLongshotGizmo = true;
 		}
 		if (character.charState is VileHover
@@ -107,20 +92,17 @@ public class VileCannon : Weapon
 			|| character.charState is Fall
 			|| character.charState is AirDash
 			|| (character.charState is Crouch && isLongshotGizmo)
+			|| character.charState is VileMK2GrabState
 		) {
 			character.setVileShootTime(this);
+			character.vileShootThisFrame = true;
 			character.changeState(new CannonAttack(this, isLongshotGizmo, character.grounded), forceChange: true);
-		}
-		else
-		{
-			if (character.charState is LadderClimb)
-			{
-				if (player.input.isHeld("left", player))
-				{
+		} else {
+			if (character.charState is LadderClimb) {
+				if (player.input.isHeld("left", player)) {
 					character.xDir = -1;
 				}
-				if (player.input.isHeld("right", player))
-				{
+				if (player.input.isHeld("right", player)) {
 					character.xDir = 1;
 				}
 				character.changeSpriteFromName("ladder_shoot2", resetFrame: true);
@@ -129,11 +111,9 @@ public class VileCannon : Weapon
 			character.setVileShootTime(this);
 			CannonAttack.shootLogic(character, this);
 		}
-		if (isLongshotGizmo)
-		{
+		if (isLongshotGizmo) {
 			character.longshotGizmoCount++;
-			if (character.longshotGizmoCount >= 5 || player.vileAmmo <= overrideAmmoUsage)
-			{
+			if (character.longshotGizmoCount >= 5 || player.vileAmmo <= vileAmmoUsage) {
 				character.longshotGizmoCount = 0;
 				character.isShootingLongshotGizmo = false;
 			} else {
@@ -143,7 +123,7 @@ public class VileCannon : Weapon
 				character.isShootingLongshotGizmo = false;
 				if (character.longshotGizmoCount > 0) {
 					character.longshotGizmoCount = 0;
-					shootTime = gizmoFireRate*2;
+					shootTime = gizmoFireRate * 2;
 				}
 			}
 		}

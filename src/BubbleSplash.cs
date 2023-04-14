@@ -13,7 +13,7 @@ public class BubbleSplash : Weapon
 	public BubbleSplash()
 	{
 		shootSounds = new List<string> { "bubbleSplash", "bubbleSplash", "bubbleSplash", "bubbleSplashCharged" };
-		rateOfFire = 0.1f;
+		rateOfFire = 0.075f;
 		isStream = true;
 		index = 10;
 		weaponBarBaseIndex = 10;
@@ -58,7 +58,7 @@ public class BubbleSplash : Weapon
 			{
 				_ = bubblesOnField[i].maxTime;
 				_ = bubblesOnField[i].time;
-				bubbleAfterlifeTimes.Add(0.4f);
+				bubbleAfterlifeTimes.Add(1.2f);
 				bubblesOnField.RemoveAt(i);
 			}
 		}

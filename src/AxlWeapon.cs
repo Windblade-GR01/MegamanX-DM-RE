@@ -34,9 +34,8 @@ public class AxlWeapon : Weapon
 			this is IceGattling ||
 			this is PlasmaGun ||
 			this is BlackArrow ||
-			this is FlameBurner
-			/*this is AxlBullet axlBlt && axlBlt.type == (int)AxlBulletWeaponType.BeastKiller
-			I'll make sprite for it so for now it stays as 1 handed*/
+			this is FlameBurner ||
+			this is AxlBullet axlBlt && axlBlt.type == (int)AxlBulletWeaponType.BeastKiller
 		) {
 			return true;
 		}

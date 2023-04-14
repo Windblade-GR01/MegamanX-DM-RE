@@ -110,7 +110,7 @@ public class FlameMammoth : Maverick
 			}
 			if (deltaPos.y > 300f * Global.spf)
 			{
-				damage = 6f;
+				damage = 5f;
 			}
 			if (damage > 0f)
 			{

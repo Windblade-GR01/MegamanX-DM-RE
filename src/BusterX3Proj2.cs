@@ -14,6 +14,7 @@ public class BusterX3Proj2 : Projectile
 		fadeSprite = "buster4_fade";
 		this.type = type;
 		reflectable = true;
+		nonReflectableByFlameBurner = true;
 		maxTime = 0.675f;
 		projId = 5;
 		if (type == 0)

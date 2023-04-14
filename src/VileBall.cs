@@ -66,6 +66,7 @@ public class VileBall : Weapon
 			return;
 		}
 		character.setVileShootTime(this);
+		character.vileShootThisFrame = true;
 		character.changeState(new AirBombAttack(this, attackButton), forceChange: true);
 	}
 

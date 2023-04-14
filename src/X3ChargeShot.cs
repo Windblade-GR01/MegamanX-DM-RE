@@ -45,7 +45,10 @@ public class X3ChargeShot : CharState
 			{
 				if (hyperBusterWeapon != null)
 				{
-					hyperBusterWeapon.ammo -= hyperBusterWeapon.getChipFactoredAmmoUsage(base.player);
+					hyperBusterWeapon.ammo -= hyperBusterWeapon.getChipFactoredAmmoUsage(base.player, 0);
+					if (hyperBusterWeapon.ammo < 0) {
+						hyperBusterWeapon.ammo = 0;
+					}
 				}
 				character.playSound("buster4", forcePlay: false, sendRpc: true);
 				new BusterX3Proj2(base.player.weapon, character.getShootPos(), character.getShootXDir(), 0, base.player, base.player.getNextActorNetId(), rpc: true);
@@ -60,7 +63,7 @@ public class X3ChargeShot : CharState
 		}
 		if (state == 0)
 		{
-			if (hyperBusterWeapon != null && hyperBusterWeapon.ammo < hyperBusterWeapon.getChipFactoredAmmoUsage(base.player))
+			if (hyperBusterWeapon != null && hyperBusterWeapon.ammo < hyperBusterWeapon.getChipFactoredAmmoUsage(player, 0))
 			{
 				if (character.grounded)
 				{

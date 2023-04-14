@@ -1513,16 +1513,22 @@ public class Player
 					mavericksSummoned += 2;
 				}
 			}
-			return (18f + mavericksSummoned) * getHealthModifier();
+			return MathF.Ceiling((18f + mavericksSummoned) * getHealthModifier());
 		}
-		return 16f * getHealthModifier();
+		if (isSigma && isTagTeam()) {
+			return MathF.Ceiling((16 + heartTanks * getHeartTankModifier()) * getHealthModifier());
+		}
+		return MathF.Ceiling(16f * getHealthModifier());
 	}
 
 	public float getShieldlMaxHealth() {
 		if (isRaidBoss) {
-			return getMaxHealth() * 5f;
+			return MathF.Ceiling(getMaxHealth() * 5  * getHealthModifier());
 		}
-		float shieldHP = heartTanks * getHeartTankModifier() * getHealthModifier();
+		if (isSigma && isTagTeam()) {
+			return 0;
+		}
+		float shieldHP = heartTanks;
 
 		if (isVile && isGrapplerVile()) {
 			if (loadout?.vileLoadout?.body == 2) {
@@ -1532,7 +1538,7 @@ public class Player
 				shieldHP += 4;
 			}
 		}
-		return shieldHP;
+		return MathF.Ceiling(shieldHP * getHeartTankModifier() * getHealthModifier());
 	}
 
 	public float getShieldlHealth() {
@@ -1542,7 +1548,7 @@ public class Player
 	public void creditHealing(float healAmount)
 	{
 		teamHealAmount += healAmount;
-		if (teamHealAmount >= 16f)
+		if (teamHealAmount >= 20f)
 		{
 			teamHealAmount = 0f;
 			scrap++;
@@ -3726,7 +3732,7 @@ public class Player
 		}
 		if (weapon is HyperBuster hb)
 		{
-			return hb.canShootIncludeCooldown(this);
+			return hb.canShootIncludeCooldown(this, 0);
 		}
 		return false;
 	}

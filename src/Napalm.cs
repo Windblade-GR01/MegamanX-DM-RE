@@ -65,6 +65,7 @@ public class Napalm : Weapon
 			return;
 		}
 		character.setVileShootTime(this);
+		character.vileShootThisFrame = true;
 		character.changeState(new NapalmAttack(this), forceChange: true);
 	}
 

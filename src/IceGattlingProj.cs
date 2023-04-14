@@ -45,7 +45,7 @@ public class IceGattlingProj : Projectile
 		if ((double)sparkleTime > 0.05)
 		{
 			sparkleTime = 0f;
-			new Anim(pos, "shotgun_ice_sparkles", 1, null, destroyOnEnd: true);
+			new Anim(pos, "icegatling_sparkles", 1, null, destroyOnEnd: true);
 		}
 	}
 }

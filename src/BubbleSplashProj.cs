@@ -3,20 +3,20 @@ namespace MMXOnline;
 public class BubbleSplashProj : Projectile
 {
 	public BubbleSplashProj(Weapon weapon, Point pos, int xDir, Player player, ushort netProjId, bool rpc = false)
-		: base(weapon, pos, xDir, 75f, 1f, player, "bubblesplash_proj_start", 0, 0f, netProjId, player.ownedByLocalPlayer)
+		: base(weapon, pos, xDir, 75f, 0.75f, player, "bubblesplash_proj_start", 0, 0f, netProjId, player.ownedByLocalPlayer)
 	{
 		maxTime = 0.75f;
 		useGravity = false;
 		vel.y = -20f * Helpers.randomRange(0.75f, 1.25f);
 		vel.x *= Helpers.randomRange(0.75f, 1.25f);
-		if (!player.input.isHeld("up", player))
+		if (!player.input.isHeld("dash", player))
 		{
-			vel.y *= 0.5f;
-			vel.x *= 1.75f;
+			vel.y *= 0.55f;
+			vel.x *= 1.45f;
 		}
 		else
 		{
-			vel.y *= 3f;
+			vel.x *= 2.5f;
 		}
 		fadeSprite = "bubblesplash_pop";
 		fadeSound = "bubbleSplashPop";

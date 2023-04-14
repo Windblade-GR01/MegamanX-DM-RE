@@ -142,23 +142,6 @@ public partial class Character : Actor, IDamagable {
 			sprite.name == "zero_attack_air2" && sprite.frameIndex > 0
 		);
 		// ----------------------------------------------------------------------
-		if (yDirPressed == -1 && ryuenjinCooldown <= 0f && canAirDash()
-			&& (lenientAttackPressed || spcPressed)
-			&& (!isAttacking() || canCancel)
-		) {
-			int attackPicked = 0;
-			if (player.zeroUppercutWeaponA.type == (int)RyuenjinType.Rising && attackPressed && !isAttacking()) {
-				attackPicked = 1;
-			} else if (player.zeroUppercutWeaponS.type == (int)RyuenjinType.Rising && spcPressed && !isAttacking()) {
-				attackPicked = 2;
-			}
-			if (attackPicked != 0 && !isAttacking()) {
-				Weapon attackWeapon = attackPicked == 1 ? player.zeroUppercutWeaponA : player.zeroUppercutWeaponS;
-				changeState(new Ryuenjin(attackWeapon, isUnderwater()), true);
-				return;
-			}
-		}
-		// ----------------------------------------------------------------------
 		if (yDirPressed == 1 && hyouretsuzanCooldown <= 0f
 			&& (lenientAttackPressed || spcPressed)
 			&& (!isAttacking() || canCancel)
@@ -196,7 +179,6 @@ public partial class Character : Actor, IDamagable {
 		}
 	}
 
-	
 	// ----------------------------------------------------------------------
 	// Generic attack code
 	// ----------------------------------------------------------------------

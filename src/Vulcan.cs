@@ -79,6 +79,7 @@ public class Vulcan : Weapon
 		Player player = character.player;
 		if (type != 0) {
 			if (player.vileAmmo >= vileAmmoUsage && shootTime <= 0) {
+				character.vileShootThisFrame = true;
 				character.changeState(new VulcanShootState(this, shootButton, lockTime), true);
 			}
 			return;
@@ -120,6 +121,7 @@ public class Vulcan : Weapon
 			character.playSound("vulcan", forcePlay: false, sendRpc: true);
 			character.vileLadderShootCooldown = rateOfFire;
 			shootTime = rateOfFire;
+			character.vileShootThisFrame = true;
 		}
 	}
 

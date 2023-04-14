@@ -76,6 +76,7 @@ public class VileFlamethrower : Weapon
 		if (shootTime == 0f && character.player.vileAmmo > 0f)
 		{
 			character.setVileShootTime(this);
+			character.vileShootThisFrame = true;
 			character.changeState(new FlamethrowerState(this, attackButton), forceChange: true);
 		}
 	}

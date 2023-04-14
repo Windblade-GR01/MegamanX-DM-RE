@@ -19,7 +19,7 @@ public class FireWaveProjCharged : Projectile
 	private float soundCooldown;
 
 	public FireWaveProjCharged(Weapon weapon, Point pos, int xDir, Player player, float parentTime, ushort netProjId, int timesReversed, bool rpc = false)
-		: base(weapon, pos, xDir, 0f, 1f, player, "fire_wave_charge", 0, 0.33f, netProjId, player.ownedByLocalPlayer)
+		: base(weapon, pos, xDir, 0f, 1f, player, "fire_wave_charge", 0, 0.4f, netProjId, player.ownedByLocalPlayer)
 	{
 		projId = 17;
 		spriteMid = Global.sprites["fire_wave_charge"].clone();
@@ -27,7 +27,7 @@ public class FireWaveProjCharged : Projectile
 		spriteTop = Global.sprites["fire_wave_charge"].clone();
 		spriteTop.visible = false;
 		useGravity = true;
-		base.collider.wallOnly = true;
+		base.collider.wallOnly = false;
 		base.frameSpeed = 0f;
 		this.parentTime = parentTime;
 		destroyOnHit = false;

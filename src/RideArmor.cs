@@ -354,7 +354,7 @@ public class RideArmor : Actor, IDamagable
 		{
 			destroyMusicSource();
 		}
-		if (!ownedByLocalPlayer || !ownedByMK5 || !Options.main.mkvRideEnter)
+		if (!ownedByLocalPlayer || !ownedByMK5 || (!Options.main.mkvRideEnter && raNum != 5))
 		{
 			return;
 		}

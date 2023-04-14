@@ -309,6 +309,7 @@ public class MaverickWeapon : Weapon
 
 			if (player != null && maverickMode == (int)MaverickModeId.TagTeam) {
 				maverick.health = player.health;
+				maverick.maxHealth = player.maxHealth;
 				maverick.shieldHealth = player.shieldHealth;
 			}
 			maverick.subTankCooldown = subTankCooldown;
@@ -354,10 +355,12 @@ public class MaverickWeapon : Weapon
 			smd.ammo += Global.spf * 2.25f;
 		}
 		else if (this is BubbleCrabWeapon ||
-			this is FakeZeroWeapon ||
 			this is DrDopplerWeapon
 		) {
 			smd.ammo += Global.spf * 0.5f;
+		}
+		else if (this is FakeZeroWeapon) {
+			smd.ammo += Global.spf * 1.5f;
 		}
 		if (smd.ammo >= 32) {
 			smd.ammo = 32;

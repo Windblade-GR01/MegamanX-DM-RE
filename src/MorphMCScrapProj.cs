@@ -40,7 +40,7 @@ public class MorphMCScrapProj : Projectile
 		base.onCollision(other);
 		if (ownedByLocalPlayer && isSuck && mmCocoon != null && ownedByLocalPlayer && mmCocoon.ownedByLocalPlayer && other.gameObject == mmCocoon)
 		{
-			mmCocoon.absorbScrap();
+			//mmCocoon.absorbScrap();
 			mmCocoon.addAmmo(1f);
 			destroySelf();
 		}

@@ -9,11 +9,21 @@ public class MorphMBeamProj : Projectile
 {
 	public Point endPos;
 
-	public MorphMBeamProj(Weapon weapon, Point pos, Point endPos, int xDir, Player player, ushort netProjId, bool rpc = false)
-		: base(weapon, pos, xDir, 0f, 4f, player, "morphm_beam", 26, 0.5f, netProjId, player.ownedByLocalPlayer)
-	{
-		projId = 314;
+	public Point defaultEndPos;
+	public Point lastPos;
+
+	public Maverick ownerMaverick;
+
+	public MorphMBeamProj(
+		Weapon weapon, Maverick ownerMaverick, Point pos, Point endPos, int xDir,
+		Player player, ushort netProjId, bool rpc = false
+	) : base(
+		weapon, pos, xDir, 0f, 4f, player, "morphm_beam",
+		26, 0.5f, netProjId, player.ownedByLocalPlayer
+	) {
+		projId = (int)ProjIds.MorphMBeam;
 		maxTime = 0.33f;
+		defaultEndPos = endPos - pos;
 		setIndestructableProperties();
 		CollideData hit = Global.level.raycastAllSorted(pos, endPos, new List<Type> { typeof(Wall) }).FirstOrDefault();
 		if (hit != null)
@@ -24,6 +34,26 @@ public class MorphMBeamProj : Projectile
 		if (rpc)
 		{
 			rpcCreate(pos, player, netProjId, xDir);
+		}
+		if (ownedByLocalPlayer) {
+			this.ownerMaverick = ownerMaverick;
+		}
+	}
+
+	public override void update() {
+		base.update();
+		if (lastPos.x != pos.x || lastPos.y != pos.y) {
+			endPos = defaultEndPos + pos;
+			CollideData hit = Global.level.raycastAllSorted(pos, endPos, new List<Type> { typeof(Wall) }).FirstOrDefault();
+			if (hit != null) {
+				endPos = hit.getHitPointSafe();
+			}
+			setEndPos(endPos);
+		}
+		lastPos = pos;
+
+		if (ownedByLocalPlayer && ownerMaverick != null) {
+			pos = ownerMaverick.pos.addxy(8 * ownerMaverick.xDir, -27);
 		}
 	}
 

@@ -28,7 +28,7 @@ public class MissileAttack : CharState
 				airMove();
 			}
 		}
-		if (character.sprite.isAnimOver())
+		if (stateTime > VileWeaponData.shootTime)
 		{
 			character.changeToIdleOrFall();
 		}

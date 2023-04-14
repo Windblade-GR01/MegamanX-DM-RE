@@ -14,7 +14,7 @@ public class IceGattling : AxlWeapon
 		weaponSlotIndex = 57; 
 		killFeedIndex = 72;
 		sprite = "axl_arm_icegattling";
-		flashSprite = "axl_pistol_flash";
+		flashSprite = "axl_pistol_flash"/*"icegattling_flash"*/;
 		chargedFlashSprite = "axl_pistol_flash";
 
 	}

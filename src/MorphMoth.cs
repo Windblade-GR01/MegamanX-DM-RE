@@ -1,9 +1,12 @@
 using System.Collections.Generic;
+using System.Linq;
 
 namespace MMXOnline;
 
 public class MorphMoth : Maverick
 {
+	public float cocoonAmmo;
+
 	public static Weapon getWeapon()
 	{
 		return new Weapon(WeaponIds.MorphMGeneric, 146);
@@ -61,17 +64,39 @@ public class MorphMoth : Maverick
 			if (base.input.isPressed("shoot", player))
 			{
 				changeState(new MorphMShoot());
+				return;
 			}
 		}
-		else if (state is MFly)
+		else if (state is MFly || state is MJump || state is MFall)
 		{
 			if (base.input.isPressed("dash", player))
 			{
 				changeState(new MorphMSweepState());
+				return;
 			}
 			else if (base.input.isPressed("shoot", player))
 			{
 				changeState(new MorphMShootAir());
+				return;
+			}
+		}
+		if (state is MIdle || state is MRun || state is MJump || state is MFall || state is MFly) {
+			if (input.isPressed("special1", player) &&
+				player.weapons.FirstOrDefault((Weapon w) => w is MorphMothWeapon) is MorphMothWeapon mmw
+			) {
+				bool num = player.currentMaverick == this;
+				mmw.isMoth = false;
+				Point spawnPos = getCenterPos().addxy(0f, 0f);
+				mmw.summon(player, spawnPos, spawnPos, xDir, isMothHatch: true);
+				mmw.maverick.invulnTime = 0.2f;
+				mmw.maverick.health = health;
+				(mmw.maverick as MorphMothCocoon).flyingAmmo = ammo;
+				mmw.maverick.ammo = cocoonAmmo;
+				if (num) {
+					player.character?.becomeMaverick(mmw.maverick);
+				}
+				playSound("morphmHatch", forcePlay: false, sendRpc: true);
+				destroySelf();
 			}
 		}
 	}

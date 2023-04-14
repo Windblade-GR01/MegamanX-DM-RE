@@ -6,7 +6,7 @@ public class FakeZeroBuster2Proj : Projectile
 		: base(weapon, pos, xDir, 350f, 3f, player, "fakezero_buster2_proj", 26, 0.01f, netProjId, player.ownedByLocalPlayer)
 	{
 		projId = 333;
-		maxTime = 0.75f;
+		maxTime = 0.5f;
 		reflectable = true;
 		if (rpc)
 		{

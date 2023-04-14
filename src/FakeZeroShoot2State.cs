@@ -6,25 +6,54 @@ public class FakeZeroShoot2State : MaverickState
 
 	private int lastShootFrame;
 
-	public FakeZeroShoot2State()
-		: base("shoot2", "")
-	{
+	private bool frames;
+	
+	private bool shootPressed;
+
+	private FakeZero fakeZero;
+
+	public FakeZeroShoot2State() : base("shoot2", "") {
+
 	}
 
-	public override void update()
-	{
+	public override void update() {
 		base.update();
 		maverick.stopOnCeilingHit();
 
 		Point? shootPos = maverick.getFirstPOI();
-		if (maverick.frameIndex == 4 || maverick.frameIndex == 9)
-		{
+		if (maverick.frameIndex == 0 || maverick.frameIndex == 4 || maverick.frameIndex == 10) {
 			maverick.turnToInput(base.input, base.player);
+		} else {
+			if (input.isPressed("special1", player) &&
+				maverick.aiBehavior == MaverickAIBehavior.Control
+			) {
+				shootPressed = true;
+			}
 		}
-		if (maverick.ammo < 8f && maverick.frameIndex == 4)
-		{
-			maverick.changeState(new MIdle());
-			return;
+		if (maverick.frameIndex == 4 && shootNum == 0) {
+			if (maverick.ammo < 8 || !shootPressed) {
+				maverick.changeToIdleOrFall();
+				return;
+			}
+			shootPressed = false;
+			shootNum = 1;
+		}
+		if (maverick.frameIndex == 10 && shootNum == 1) {
+			if (maverick.ammo < 8 || !shootPressed) {
+				maverick.changeToIdleOrFall();
+				return;
+			}
+			shootPressed = false;
+			shootNum = 2;
+		}
+		if (maverick.frameIndex == 16 && shootNum == 2 && maverick.grounded) {
+			if (maverick.ammo < 8 || !shootPressed) {
+				maverick.changeToIdleOrFall();
+			}
+			shootPressed = false;
+			shootNum = 0;
+			maverick.sprite.frameIndex = 0;
+			maverick.sprite.frameTime = 0;
 		}
 		if (shootPos.HasValue && maverick.frameIndex != lastShootFrame)
 		{
@@ -42,23 +71,117 @@ public class FakeZeroShoot2State : MaverickState
 			}
 			else if (shootNum == 2)
 			{
-				maverick.playSound("beamsaber", forcePlay: false, sendRpc: true);
+				maverick.deductAmmo(8);
+				maverick.playSound("saberShot", forcePlay: false, sendRpc: true);
 				new FakeZeroSwordBeamProj(maverick.weapon, shootPos.Value, maverick.xDir, base.player, base.player.getNextActorNetId(), rpc: true);
 			}
-			shootNum++;
 			lastShootFrame = maverick.frameIndex;
+			fakeZero.shootNum++;
+			if (fakeZero.shootNum > 2) {
+				fakeZero.shootNum = 0;
+			}
 		}
-		if (maverick.isAnimOver())
-		{
-			maverick.changeState(new MIdle());
+		if (maverick.isAnimOver()) {
+			maverick.changeToIdleOrFall();
 		}
 	}
 
 	public override void onEnter(MaverickState oldState) {
 		base.onEnter(oldState);
 
-		if (!maverick.grounded && maverick.vel.y < 0) {
-			maverick.vel.y = 0;
+		fakeZero = maverick as FakeZero;
+		shootNum = fakeZero.shootNum;
+
+		if (shootNum == 1) {
+			maverick.sprite.frameIndex = 4;
+			maverick.sprite.frameTime = 0;
+		}
+		else if (shootNum == 2) {
+			maverick.sprite.frameIndex = 10;
+			maverick.sprite.frameTime = 0;
+		}
+	}
+}
+
+
+public class FakeZeroShoot1State : MaverickState {
+	private bool shotOnce;
+
+	public int shootFramesHeld;
+
+	private bool shootReleased;
+	
+	public int busterType = 1;
+
+	public FakeZeroShoot1State() : base("shoot", "") {
+
+	}
+
+	public override void update() {
+		base.update();
+		if (base.player == null) {
+			return;
+		}
+		if (!maverick.grounded && !maverick.isFlying) {
+			airMove();
+			maverick.stopOnCeilingHit();
+		}
+		if (base.input.isHeld("shoot", base.player)) {
+			if (!shootReleased) {
+				shootFramesHeld++;
+			}
+		} else {
+			shootReleased = true;
+			maverick.sprite.frameSpeed = 1;
+		}
+		Point? shootPos = maverick.getFirstPOI();
+		if (!shotOnce && shootPos.HasValue) {
+			shotOnce = true;
+			if (busterType == 1 && input.isHeld("shoot", player) && !shootReleased && maverick.ammo >= 4) {
+				maverick.playSound("zbuster2", forcePlay: false, sendRpc: true);
+				maverick.deductAmmo(4);
+				new FakeZeroBusterProj(
+					maverick.weapon, shootPos.Value, maverick.xDir,
+					player, player.getNextActorNetId(), rpc: true
+				);
+				busterType = 2;
+			} else {
+				maverick.playSound("buster", forcePlay: false, sendRpc: true);
+				new BusterProj(
+					maverick.weapon, shootPos.Value.addxy(maverick.xDir * -4, 0), maverick.xDir, 1,
+					player, player.getNextActorNetId(), rpc: true
+				);
+				busterType = 0;
+			}
+			maverick.sprite.frameSpeed = 1;
+		}
+		if (busterType == 0 && maverick.frameIndex >= 2 && input.isPressed("shoot", player)) {
+			maverick.sprite.frameIndex = 0;
+			maverick.sprite.frameTime = 0;
+			shotOnce = false;
+		}
+		if (maverick.isAnimOver()) {
+			if (maverick.grounded) {
+				maverick.changeState(new MIdle());
+			} else {
+				if (maverick.vel.y < 0) {
+					maverick.changeState(new MJump());
+				} else {
+					maverick.changeState(new MFall());
+				}
+			}
+		}
+	}
+
+	public override void onEnter(MaverickState oldState) {
+		base.onEnter(oldState);
+		maverick.sprite.frameSpeed = 0.5f;
+	}
+
+	public override void onExit(MaverickState newState) {
+		base.onExit(newState);
+		if (busterType == 0) {
+			maverick.stateCooldowns[typeof(FakeZeroShoot1State)].cooldown = 0;
 		}
 	}
 }

@@ -5,6 +5,8 @@ namespace MMXOnline;
 
 public class MorphMothCocoon : Maverick
 {
+	public float flyingAmmo;
+
 	public float scrapRegenTime;
 
 	public Point latchPos;
@@ -95,12 +97,6 @@ public class MorphMothCocoon : Maverick
 		{
 			base.angle = 0f;
 		}
-		if ((/*(health < maxHealth * 0.5f && health > 0f) ||*/ scrapAbsorbed >= 32) && selfDestructTime == 0f)
-		{
-			selfDestructTime = 0.1f;
-			playSound("morphmMorph", forcePlay: false, sendRpc: true);
-			RPC.actorToggle.sendRpc(netId, RPCActorToggleType.MorphMothCocoonSelfDestruct);
-		}
 		if (selfDestructTime > 0f)
 		{
 			selfDestructTime += Global.spf;
@@ -109,22 +105,23 @@ public class MorphMothCocoon : Maverick
 				bool num = player.currentMaverick == this;
 				mmw.isMoth = true;
 				Point spawnPos = getCenterPos().addxy(0f, 0f);
-				mmw.summon(player, spawnPos, spawnPos, xDir, isMothHatch: true);
-				mmw.maverick.invulnTime = 0.5f;
+				mmw.summon(player, pos, pos, xDir, isMothHatch: false);
+				mmw.maverick.invulnTime = 0.2f;
 				mmw.maverick.health = health;
-				if (num)
-				{
+				(mmw.maverick as MorphMoth).cocoonAmmo = ammo;
+				mmw.maverick.ammo = flyingAmmo;
+				if (num) {
 					player.character?.becomeMaverick(mmw.maverick);
 				}
 				playSound("morphmHatch", forcePlay: false, sendRpc: true);
-				new Anim(getCenterPos().addxy(0f, 0f), "morphmc_part_left", 1, player.getNextActorNetId(), destroyOnEnd: false, sendRpc: true)
+				new Anim(mmw.maverick.getCenterPos().addxy(0f, -10f), "morphmc_part_left", 1, player.getNextActorNetId(), destroyOnEnd: false, sendRpc: true)
 				{
 					vel = new Point(-100f, 100f),
 					ttl = 1f,
 					xScale = xScale,
 					yScale = yScale
 				};
-				new Anim(getCenterPos().addxy(0f, 0f), "morphmc_part_right", 1, player.getNextActorNetId(), destroyOnEnd: false, sendRpc: true)
+				new Anim(mmw.maverick.getCenterPos().addxy(0f, -10f), "morphmc_part_right", 1, player.getNextActorNetId(), destroyOnEnd: false, sendRpc: true)
 				{
 					vel = new Point(100f, 100f),
 					ttl = 1f,
@@ -142,7 +139,7 @@ public class MorphMothCocoon : Maverick
 			}
 			if (state is MIdle || state is MRun)
 			{
-				if (base.input.isPressed("special1", player))
+				if (input.isPressed("dash", player) && input.isHeld("up", player))
 				{
 					changeState(new MorphMCThreadState());
 				}
@@ -154,6 +151,16 @@ public class MorphMothCocoon : Maverick
 			else if ((state is MJump || state is MFall) && (base.input.isPressed("dash", player) || base.input.isPressed("shoot", player)))
 			{
 				changeState(new MorphMCSpinState());
+			}
+			if (selfDestructTime == 0f &&
+				input.isPressed("special1", player) && (
+					state is MIdle || state is MRun ||
+					state is MJump || state is MFall
+				)
+			) {
+				selfDestructTime = 1.1f;
+				playSound("morphmMorph", forcePlay: false, sendRpc: true);
+				//RPC.actorToggle.sendRpc(netId, RPCActorToggleType.MorphMothCocoonSelfDestruct);
 			}
 		}
 	}

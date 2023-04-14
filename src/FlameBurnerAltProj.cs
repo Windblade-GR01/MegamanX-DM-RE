@@ -64,8 +64,12 @@ public class FlameBurnerAltProj : Projectile
 	public override void onCollision(CollideData other)
 	{
 		base.onCollision(other);
-		if (other.gameObject is Projectile proj && proj.owner.alliance != base.owner.alliance && proj.reflectCount == 0 && proj.reflectableByFlameBurner)
-		{
+		if (other.gameObject is Projectile proj &&
+			proj.owner.alliance != base.owner.alliance &&
+			proj.reflectCount == 0 &&
+			(proj.reflectableByFlameBurner || proj.reflectable) &&
+			!proj.nonReflectableByFlameBurner
+		) {
 			proj.reflect2(base.owner, deltaPos.angle, sendRpc: true);
 		}
 	}

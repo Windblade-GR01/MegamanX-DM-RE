@@ -20,7 +20,7 @@ public class FrostShield : Weapon
 	{
 		if (chargeLevel != 3)
 		{
-			return 3f;
+			return 4f;
 		}
 		return 8f;
 	}
@@ -30,6 +30,15 @@ public class FrostShield : Weapon
 		if (chargeLevel != 3f)
 		{
 			new FrostShieldProj(this, pos, xDir, player, netProjId);
+			int yDir = 0;
+			if (player.input.isHeld("down", player))
+			{
+				yDir = 1;
+			}
+			else if (player.input.isHeld("up", player))
+			{
+				yDir = -1;
+			}
 			return;
 		} else if (!player.character.ownedByLocalPlayer) {
 			return;

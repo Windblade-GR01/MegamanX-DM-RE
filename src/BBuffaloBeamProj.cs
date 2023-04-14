@@ -70,14 +70,14 @@ public class BBuffaloBeamProj : Projectile
 		}
 	}
 
-	public override void onHitWall(CollideData other)
+	/*public override void onHitWall(CollideData other)
 	{
 		base.onHitWall(other);
 		if (ownedByLocalPlayer)
 		{
 			release();
 		}
-	}
+	}*/
 
 	public void setStartPos(Point startPos)
 	{

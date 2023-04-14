@@ -19,6 +19,7 @@ public class HyperBuster : Weapon
 		rateOfFire = 2f;
 		switchCooldown = 0.25f;
 		ammo = 0f;
+		maxAmmo = 16f;
 	}
 
 	public override void update()
@@ -33,15 +34,19 @@ public class HyperBuster : Weapon
 		return 8f;
 	}
 
-	public float getChipFactoredAmmoUsage(Player player)
-	{
-		return 4f;
+	public float getChipFactoredAmmoUsage(Player player, int chargeLevel) {
+		if (chargeLevel >= 3) {
+			return 0f;
+		}
+		if (player.weapons[player.hyperChargeSlot] is Buster && !player.hasUltimateArmor()) {
+			return 4f;
+		}
+		return 8f;
 	}
 
 	public static float getRateofFireMod(Player player)
 	{
-		if (player.weapons[player.hyperChargeSlot] is Buster && !player.hasUltimateArmor())
-		{
+		if (player.weapons[player.hyperChargeSlot] is Buster && !player.hasUltimateArmor()) {
 			return 0.75f;
 		}
 		return 1f;
@@ -57,15 +62,17 @@ public class HyperBuster : Weapon
 		if (chargeLevel >= 3 && player.weapons[player.hyperChargeSlot].ammo > 0f && shootTime == 0f) {
 			return true;
 		}
-		if (ammo >= getChipFactoredAmmoUsage(player) && player.weapons[player.hyperChargeSlot].ammo > 0f && shootTime == 0f) {
+		if (ammo >= getChipFactoredAmmoUsage(player, chargeLevel) &&
+			player.weapons[player.hyperChargeSlot].ammo > 0f && shootTime == 0f
+		) {
 			return player.character?.flag == null;
 		}
 		return false;
 	}
 
-	public bool canShootIncludeCooldown(Player player)
+	public bool canShootIncludeCooldown(Player player, int chargeLevel)
 	{
-		if (ammo >= getChipFactoredAmmoUsage(player) && player.weapons.InRange(player.hyperChargeSlot))
+		if (ammo >= getChipFactoredAmmoUsage(player, chargeLevel) && player.weapons.InRange(player.hyperChargeSlot))
 		{
 			return player.weapons[player.hyperChargeSlot].ammo > 0f;
 		}
