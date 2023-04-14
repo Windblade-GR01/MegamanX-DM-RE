@@ -918,7 +918,7 @@ public class HostMenu : IMainMenu
 				{
 					if (Global.input.isPressedOrHeldMenu("menuleft"))
 					{
-						netcodeModelUnderPing -= 200;
+						netcodeModelUnderPing -= 10;
 						if (netcodeModelUnderPing < 200)
 						{
 							netcodeModelUnderPing = 200;
@@ -926,7 +926,7 @@ public class HostMenu : IMainMenu
 					}
 					else if (Global.input.isPressedOrHeldMenu("menuright"))
 					{
-						netcodeModelUnderPing += 200;
+						netcodeModelUnderPing += 10;
 						if (netcodeModelUnderPing > 500)
 						{
 							netcodeModelUnderPing = 500;
