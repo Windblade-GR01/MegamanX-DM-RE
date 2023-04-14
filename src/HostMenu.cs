@@ -61,11 +61,11 @@ public class HostMenu : IMainMenu
 
 	public int playerCount;
 
-	public string[] mapSortOrder = new string[55]
+	public string[] mapSortOrder = new string[56]
 	{
 		"factory_md", "airport_md", "maverickfactory_md", "desertbase_md", "weathercontrol_md", "centralcomputer_1v1", "zerovirus_1v1", "sigma4_1v1", "dopplerlab_1v1", "sigma1_1v1",
 		"airport_1v1", "factory_1v1", "hunterbase_1v1", "forest_1v1", "highway", "highway2", "bossroom", "powerplant", "factory", "gallery",
-		"tower", "mountain", "ocean", "forest", "forest2", "airport", "sigma", "sigma2", "japetribute_1v1", "training",
+		"tower", "mountain", "ocean", "forest", "forest2", "forest3", "airport", "sigma", "sigma2", "japetribute_1v1", "training",
 		"maverickfactory", "weathercontrol", "dinosaurtank", "deepseabase", "volcaniczone", "robotjunkyard", "desertbase", "desertbase2", "crystalmine", "centralcomputer",
 		"xhunter1", "xhunter2", "hunterbase", "highway2", "giantdam", "giantdam2", "weaponsfactory", "frozentown", "aircraftcarrier", "powercenter",
 		"shipyard", "quarry", "safaripark", "dopplerlab", "hunterbase2"
@@ -918,15 +918,15 @@ public class HostMenu : IMainMenu
 				{
 					if (Global.input.isPressedOrHeldMenu("menuleft"))
 					{
-						netcodeModelUnderPing -= 10;
-						if (netcodeModelUnderPing < 10)
+						netcodeModelUnderPing -= 200;
+						if (netcodeModelUnderPing < 200)
 						{
-							netcodeModelUnderPing = 10;
+							netcodeModelUnderPing = 200;
 						}
 					}
 					else if (Global.input.isPressedOrHeldMenu("menuright"))
 					{
-						netcodeModelUnderPing += 10;
+						netcodeModelUnderPing += 200;
 						if (netcodeModelUnderPing > 500)
 						{
 							netcodeModelUnderPing = 500;

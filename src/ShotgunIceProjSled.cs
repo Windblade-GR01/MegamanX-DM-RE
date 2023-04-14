@@ -74,7 +74,7 @@ public class ShotgunIceProjSled : Projectile
 		}
 		if (sprite.frameIndex == sprite.frames.Count - 1)
 		{
-			damager.flinch = 26;
+			//damager.flinch = 26;
 			useGravity = true;
 		}
 		if (time > 3f)

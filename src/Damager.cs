@@ -481,10 +481,10 @@ public class Damager
 			switch (projId)
 			{
 			case 15:
-				character.addBurnTime(owner, new FireWave(), 0.5f);
+				character.addBurnTime(owner, new FireWave(), 2f);
 				break;
 			case 17:
-				character.addBurnTime(owner, new FireWave(), 2f);
+				character.addBurnTime(owner, new FireWave(), 4f);
 				break;
 			case 43:
 				character.addBurnTime(owner, new SpeedBurner(null), 1f);
@@ -573,21 +573,21 @@ public class Damager
 			case 273:
 				character.addIgFreezeProgress(2f, 2, 0.5f);
 				break;
-			case 338:
+			/*case 338:
 				character.freeze(2);
-				break;
+				break;*/
 			case (int)ProjIds.PlasmaGun:
 				//character.barrierCooldown = 3f;
 				//character.barrierTime = 0f;
 				break;
 			case 24:
-				character.addIgFreezeProgress(1.5f, 2);
+				character.addIgFreezeProgress(2f, 1, 1.75f);
 				break;
 			case 26:
-				character.addIgFreezeProgress(3, 2, 0.75f);
+				character.addIgFreezeProgress(2.75f, 2, 1.75f);
 				break;
 			case 242:
-				character.addIgFreezeProgress(3, 2, 0.75f);
+				character.addIgFreezeProgress(2.75f, 2, 1.75f);
 				break;
 			case 129:
 				character.addIgFreezeProgress(1.5f, 2);
@@ -599,6 +599,12 @@ public class Damager
 				character.addIgFreezeProgress(1f, 2);
 				break;
 			case 209:
+				if (damagingActor != null)
+				{
+					character.splashLaserKnockback(damagingActor.deltaPos);
+				}
+				break;
+			case 199:
 				if (damagingActor != null)
 				{
 					character.splashLaserKnockback(damagingActor.deltaPos);
@@ -623,7 +629,25 @@ public class Damager
 				character.addIgFreezeProgress(1.75f, 4);
 				break;
 			case (int)ProjIds.ChillPIceShot:
-				character.addIgFreezeProgress(3f, 2);
+				character.addIgFreezeProgress(2f, 1, 1.75f);
+				break;	
+			case (int)ProjIds.ChillPIcePenguin:
+				character.addIgFreezeProgress(1.75f, 2);
+				break;	
+			case (int)ProjIds.ChillPBlizzard:
+				character.addIgFreezeProgress(0.01f, 1, 0.05f);
+				break;	
+			case (int)ProjIds.FrostShieldChargedGrounded:
+				character.addIgFreezeProgress(3f, 1);
+				break;
+			case (int)ProjIds.BBuffaloIceProj:
+				character.addIgFreezeProgress(2f, 2);
+				break;
+			case (int)ProjIds.BBuffaloIceProjGround:
+				character.addIgFreezeProgress(2f, 2);
+				break;
+			case (int)ProjIds.BBuffaloBeam:
+				character.addIgFreezeProgress(2.75f, 2, 1.75f);
 				break;
 			default:
 				if (weaponIndex == 7 || weaponIndex == 164)
