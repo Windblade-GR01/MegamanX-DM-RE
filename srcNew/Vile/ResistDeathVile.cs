@@ -33,31 +33,22 @@ public class ResistDeathVile : CharState {
 				hpTimer += Global.spf;
 			}
 		}*/
-		/*
-		if (false && !rideChecked && character.ownedByLocalPlayer && stateTime > 2.5) {
-			if (player.isPilotVile() && character.vileStartRideArmor == null) {
-				character.vileStartRideArmor = new RideArmor(
-					player, character.pos, player.loadout.vileLoadout.ride, 0,
-					player.getNextActorNetId(), ownedByLocalPlayer: true,
-					sendRpc: true, isPilotRide: true
-				);
+		if (!rideChecked && character.ownedByLocalPlayer && stateTime > 2.5) {
+			if (character.vileStartRideArmor != null) {
 				character.vileStartRideArmor.goliathHealth = 0;
 				character.vileStartRideArmor.xDir = character.xDir;
 				enterRide = true;
-			}
-			if (!character.isVileMK5 && character.vileStartRideArmor != null) {
-				character.vileStartRideArmor.changeState(new RACalldownMK2(character.pos.clone()), true);
+				character.vileStartRideArmor.pos.x = character.pos.x;
+				character.vileStartRideArmor.changeState(new RACalldownMK2(character.pos), true);
 			}
 			rideChecked = true;
 		}
-		*/
 		if (stateTime > 3) {
 			character.isLastStand = true;
 
 			if (character.ownedByLocalPlayer && !character.isVileMK5 && character.vileStartRideArmor != null) {
 				character.vileStartRideArmor.character = character;
 				character.rideArmor = character.vileStartRideArmor;
-				character.vileStartRideArmor.changeState(new RACalldownMK2(character.pos), true);
 				character.changeState(new InRideArmor(), true);
 			} else {
 				character.changeState(new Fall(), forceChange: true);

@@ -74,10 +74,9 @@ public class Damager
 		{ (int)ProjIds.Sigma3KaiserMissile, 1f },
 		{ (int)ProjIds.ZSabercrouch, 0.75f },
 		{ (int)NewProjIds.RideStomp, 1f },
-		{ (int)ProjIds.MechFrogGroundPound, 1f }
+		{ (int)ProjIds.MechFrogGroundPound, 1f },
 		{ (int)ProjIds.AcidBurstCharged, 1f },
 		{ (int)ProjIds.TSeahorseAcid2, 1f },
-		{ (int)NewProjIds.RideStomp, 1f }
 	};
 
 	public Damager(Player owner, float damage, int flinch, float hitCooldown, float knockback = 0f)
@@ -699,7 +698,6 @@ public class Damager
 			if (projId == (int)ProjIds.SpoiledBrat || projId == (int)ProjIds.InfinityGig) {
 				flinchCooldownId = (int)ProjIds.RocketPunch;
 			}
-
 
 			if (projectileFlinchCooldowns.ContainsKey(flinchCooldownId))
 			{

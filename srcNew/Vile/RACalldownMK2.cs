@@ -32,6 +32,11 @@ public class RACalldownMK2 : RideArmorState {
 			rideArmor.changeSprite("ridearmor_fall", true);
 			phase = 3;
 		}
+		else if (phase == 3) {
+			if (rideArmor.character == null || rideArmor.character.charState is not ResistDeathVile) {
+				rideArmor.changeState(new RAFall(), true);
+			}
+		}
 	}
 
 	public override void onEnter(RideArmorState oldState) {
