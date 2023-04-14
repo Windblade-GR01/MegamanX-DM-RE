@@ -656,7 +656,7 @@ public partial class Character : Actor, IDamagable
 		overclockTime[arg] = overclockActiveTime + overclockCooldownTime;
 	}
 
-	public float Cooldown = 0f;
+	public float xtremeDashCooldown = 0f;
 
 	public float xtremeDashMaxCooldown = 2f;
 
