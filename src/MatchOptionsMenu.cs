@@ -639,7 +639,7 @@ public class MatchOptionsMenu : IMainMenu
 		{
 			return false;
 		}
-		if (Global.level.isElimination())
+		if (Global.level.isElimination() && Global.level.time > 60)
 		{
 			return false;
 		}
@@ -647,9 +647,21 @@ public class MatchOptionsMenu : IMainMenu
 		{
 			return true;
 		}
-		if (Global.level.server != null && (Global.level.server.hidden || Global.level.server.isLAN))
-		{
-			return true;
+		// Online switch cases.
+		if (Global.level.server != null) {
+			// Allow switch on Raid Boss, Triple Teams and Private Matches.
+			if (Global.level.server.hidden ||
+				Global.level.server.isLAN ||
+				Global.level.isTripleTeamMode() ||
+				Global.level.isRaidBossMode()
+			) {
+				return true;
+			}
+			// Always allow to switch teams if they are unblanaced.
+			GameMode.getAllianceCounts(Global.level.nonSpecPlayers(), out var redCount, out var blueCount);
+			if (redCount <= blueCount || blueCount <= redCount) {
+				return true;
+			}
 		}
 		return false;
 	}
