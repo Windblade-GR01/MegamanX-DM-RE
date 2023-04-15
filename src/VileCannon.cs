@@ -109,6 +109,7 @@ public class VileCannon : Weapon
 				character.vileLadderShootCooldown = 0.35f;
 			}
 			character.setVileShootTime(this);
+			character.vileShootThisFrame = true;
 			CannonAttack.shootLogic(character, this);
 		}
 		if (isLongshotGizmo) {

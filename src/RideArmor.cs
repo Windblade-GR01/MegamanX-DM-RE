@@ -485,6 +485,8 @@ public class RideArmor : Actor, IDamagable
 		{
 			hawkElec.changePos(pos.addxy(0f, -30f));
 		}
+		/*
+		// This causese bugs and is not needed. Why this exists GM19?
 		if (!ownedByLocalPlayer)
 		{
 			if (!sprite.name.Contains("_run"))
@@ -506,6 +508,7 @@ public class RideArmor : Actor, IDamagable
 			}
 			return;
 		}
+		*/
 		if (pos.y > Global.level.killY)
 		{
 			incPos(new Point(0f, 50f));

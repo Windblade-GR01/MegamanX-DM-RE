@@ -1595,7 +1595,7 @@ public partial class Character : Actor, IDamagable
 		{
 			if (player.isAxl)
 			{
-				return !isRevving;
+				return gaeaShield == null && revTime <= 0.8f;
 			}
 			return true;
 		}
@@ -1992,7 +1992,7 @@ public partial class Character : Actor, IDamagable
 		if (isDashing) {
 			if (player.axlWeapon != null &&
 				(player.axlWeapon.shootTime > 0 || player.axlWeapon.altShootTime > 0) &&
-				player.axlWeapon.isTwoHanded(includeDoubleBullet: false)
+				player.axlWeapon is FlameBurner
 			) {
 				return 1.75f;
 			}
@@ -3945,6 +3945,9 @@ public partial class Character : Actor, IDamagable
 				afterImageRenderer.maxImages = 3;
 			}
 			afterImageRenderer.drawAfterImage(this, x, y);
+			if (shiningSparkStacks >= 4) {
+				addRenderEffect(RenderEffectType.Flash, 0.05f, 0.1f);
+			}
 		}
 		else if (isTwinPhantasm()) {
 			if (afterImageRenderer == null) {
@@ -8654,9 +8657,6 @@ public partial class Character : Actor, IDamagable
 		Helpers.decrementTime(ref thundergodSharpnelCooldown);
 
 		if (flag == null && player.hasModule(VileModuleIds.ShiningSpark)) {
-			if (player.input.isHeld("down", player)) {
-				shiningSparkStacks = 500;
-			}
 			if (charState is not Hurt && (
 				deltaPos.x != 0 ||
 				charState is Run ||
@@ -8665,6 +8665,13 @@ public partial class Character : Actor, IDamagable
 				charState is WallKick 
 			)) {
 				shiningSparkStacks += Global.spf;
+				if (shiningSparkStacks < 125 && shiningSparkStacks > 4) {
+					if (shiningSparkStacks < 14) {
+						shiningSparkStacks += (Global.spf * (shiningSparkStacks - 4f)) / 8;
+					} else {
+						shiningSparkStacks += 0.125f;
+					}
+				}
 			} else if (
 				shiningSparkStacks > 0 &&
 				!charState.inTransition() &&

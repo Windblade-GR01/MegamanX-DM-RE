@@ -99,7 +99,7 @@ public class Hyouretsuzan : CharState
 		base.onEnter(oldState);
 		if (type == HyouretsuzanType.Rakukojin) {
 			character.deltaPos.y = 0;
-			character.prevPos.y = 0;
+			character.prevPos.y = character.pos.y;
 			character.vel.y = 0f;
 		}
 		if (character.vel.y < 0f)
