@@ -48,7 +48,12 @@ public class MaverickWeapon : Weapon
 		{
 			if (_maverick != null && _maverick.destroyed)
 			{
-				cooldown = (_maverick.player.isTagTeam() ? 0 : 4f);
+				cooldown = 2;
+				if (maverickMode == (int)MaverickModeId.TagTeam) {
+					cooldown = 0;
+				} else if (maverickMode == (int)MaverickModeId.Puppeteer) {
+					cooldown = 4;
+				}
 				lastHealth = _maverick.health;
 				lastShieldHealth = _maverick.shieldHealth;
 				if (_maverick.health <= 0f)

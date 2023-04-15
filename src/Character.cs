@@ -10925,7 +10925,7 @@ public partial class Character : Actor, IDamagable
 		else if (sprite.name == "zero_attack2")
 		{
 			proj = new GenericMeleeProj(
-				player.zSaberWeapon, centerPoint, ProjIds.ZSaber2, player, 2f, 13, 0.25f, null,
+				player.zSaberWeapon, centerPoint, ProjIds.ZSaber2, player, 2f, 4, 0.25f, null,
 				isShield: false, isDeflectShield: false, isReflectShield: false
 			);
 		}
@@ -10962,7 +10962,7 @@ public partial class Character : Actor, IDamagable
 		}
 		else if (sprite.name == "zero_shoryuken")
 		{
-			proj = new GenericMeleeProj(player.zeroUppercutWeaponA, centerPoint, ProjIds.KKnuckleShoryuken, player, 3f, 13, 0.25f);
+			proj = new GenericMeleeProj(player.zeroUppercutWeaponA, centerPoint, ProjIds.KKnuckleShoryuken, player, 3f, 4, 2f);
 		}
 		else if (sprite.name == "zero_megapunch")
 		{
@@ -10970,7 +10970,7 @@ public partial class Character : Actor, IDamagable
 		}
 		else if (sprite.name == "zero_dropkick")
 		{
-			proj = new GenericMeleeProj(player.zeroDownThrustWeaponA, centerPoint, ProjIds.KKnuckleDropKick, player, 3f, 13, 0.25f);
+			proj = new GenericMeleeProj(player.zeroDownThrustWeaponA, centerPoint, ProjIds.KKnuckleDropKick, player, 3f, 4, 2f);
 		}
 		else if (sprite.name == "zero_hyoroga_attack")
 		{
@@ -11036,28 +11036,28 @@ public partial class Character : Actor, IDamagable
 		}
 		else if (sprite.name == "zero_ryuenjin")
 		{
-			proj = new GenericMeleeProj(new RyuenjinWeapon(player), centerPoint, ProjIds.Ryuenjin, player, 2f, 0, 1.25f);
+			proj = new GenericMeleeProj(new RyuenjinWeapon(player), centerPoint, ProjIds.Ryuenjin, player, 2f, 0, 2f);
 		}
 		else if (sprite.name == "zero_eblade")
 		{
-			proj = new GenericMeleeProj(new EBladeWeapon(player), centerPoint, ProjIds.EBlade, player, 2f, 26, 1.25f);
+			proj = new GenericMeleeProj(new EBladeWeapon(player), centerPoint, ProjIds.EBlade, player, 2f, 26, 1.75f);
 		}
 		else if (sprite.name == "zero_rising")
 		{
-			proj = new GenericMeleeProj(new RisingWeapon(player), centerPoint, ProjIds.Rising, player, 2f, 4, 1.5f);
+			proj = new GenericMeleeProj(new RisingWeapon(player), centerPoint, ProjIds.Rising, player, 2f, 4, 2f);
 		}
 		else if (sprite.name.Contains("hyouretsuzan"))
 		{
-			proj = new GenericMeleeProj(new HyouretsuzanWeapon(player), centerPoint, ProjIds.Hyouretsuzan2, player, 2f, 26, 1.3f);
+			proj = new GenericMeleeProj(new HyouretsuzanWeapon(player), centerPoint, ProjIds.Hyouretsuzan2, player, 2f, 26, 1.5f);
 		}
 		else if (sprite.name.Contains("rakukojin"))
 		{
 			float damage = 2 + Helpers.clamp(MathF.Floor(deltaPos.y), 0, 8);
-			proj = new GenericMeleeProj(new RakukojinWeapon(player), centerPoint, ProjIds.Rakukojin, player, damage, 13, 1.4f);
+			proj = new GenericMeleeProj(new RakukojinWeapon(player), centerPoint, ProjIds.Rakukojin, player, damage, 13, 1.75f);
 		}
 		else if (sprite.name.Contains("quakeblazer"))
 		{
-			proj = new GenericMeleeProj(new QuakeBlazerWeapon(player), centerPoint, ProjIds.QuakeBlazer, player, 2f, 0, 1.3f);
+			proj = new GenericMeleeProj(new QuakeBlazerWeapon(player), centerPoint, ProjIds.QuakeBlazer, player, 2f, 0, 1.5f);
 		}
 		else if (sprite.name.Contains("zero_projswing"))
 		{

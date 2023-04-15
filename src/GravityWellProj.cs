@@ -23,11 +23,11 @@ public class GravityWellProj : Projectile, IDamagable
 	public Dictionary<int, float> gravityWellActiveTime = new();
 	
 	public GravityWellProj(Weapon weapon, Point pos, int xDir, Player player, ushort netProjId, bool rpc = false)
-		: base(weapon, pos, xDir, 0f, 2f, player, "gravitywell_start", 0, 0.5f, netProjId, player.ownedByLocalPlayer)
+		: base(weapon, pos, xDir, 0f, 1f, player, "gravitywell_start", 0, 0.4f, netProjId, player.ownedByLocalPlayer)
 	{
 		maxActiveTime = 2f;
 		maxTime = maxActiveTime + 5f;
-		projId = 66;
+		projId = (int)ProjIds.GravityWell;
 		shouldShieldBlock = false;
 		destroyOnHit = false;
 		velX = 300 * xDir;

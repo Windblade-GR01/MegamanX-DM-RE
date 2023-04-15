@@ -2327,7 +2327,7 @@ public class GameMode
 					mHealth2 = mMaxHealth2;
 				}
 				//drawWeaponSlotAmmo(x, y, mHealth2 / mMaxHealth2);
-				drawWeaponSlotCooldown(x, y, mw.cooldown / 4f);
+				drawWeaponSlotCooldown(x, y, mw.cooldown / 2f);
 			}
 			else if (level.mainPlayer.isTagTeam())
 			{
@@ -2338,7 +2338,7 @@ public class GameMode
 					mHealth = mMaxHealth;
 				}
 				//drawWeaponSlotAmmo(x, y, mHealth / mMaxHealth);
-				drawWeaponSlotCooldown(x, y, mw.cooldown / 4f);
+				//drawWeaponSlotCooldown(x, y, mw.cooldown / 0.5f);
 			}
 			if (mw is ChillPenguinWeapon)
 			{

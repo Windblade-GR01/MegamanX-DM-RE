@@ -33,7 +33,7 @@ public class Damager
 		{ (int)ProjIds.PlasmaGun2, 1f },
 		{ (int)ProjIds.VoltTornado, 1f },
 		{ (int)ProjIds.TornadoCharged, 1f },
-		{ (int)ProjIds.KKnuckle2, 1f },
+		//{ (int)ProjIds.KKnuckle2, 1f },
 		//{ (int)ProjIds.KKnuckleSpinKick, 0.75f }, // Modified
 		//{ (int)ProjIds.KKnuckleAirKick, 1f }, // Modified
 		{ (int)ProjIds.MechPunch, 1f },
@@ -77,6 +77,8 @@ public class Damager
 		{ (int)ProjIds.MechFrogGroundPound, 1f },
 		{ (int)ProjIds.AcidBurstCharged, 1f },
 		{ (int)ProjIds.TSeahorseAcid2, 1f },
+		// Punchy Zero Stuff
+		{ (int)ProjIds.KKnuckle2, 1 },
 	};
 
 	public Damager(Player owner, float damage, int flinch, float hitCooldown, float knockback = 0f)
@@ -433,20 +435,26 @@ public class Damager
 		bool playHurtSound = false;
 		if (character != null)
 		{
-			if ((damagingActor as Projectile)?.flinchOnGuard == false && character.sprite.name.Contains("block")) {
+			if (!character.player.isZero &&
+				(damagingActor as Projectile)?.flinchOnGuard == false &&
+				character.sprite.name.Contains("block")
+			) {
 				flinch = 0;
 			}
 			if (character.player.isZero &&
 				character.sprite.name == "zero_block" &&
-				!isArmorPiercing(projId) &&
 				hitFromFront(character, damagingActor, owner, projId)
 			) {
-				damage = MathF.Ceiling(damage / 2f);
-				damage--;
-				if (damage < 0) {
-					damage = 0;
+				if (!isArmorPiercing(projId)) {
+					damage = MathF.Ceiling(damage / 2f);
+					damage--;
+					if (damage < 0) {
+						damage = 0;
+					}
+					flinch = 0;
+				} else if ((damagingActor as Projectile)?.flinchOnGuard == false) {
+					flinch = 0;
 				}
-				flinch = 0;
 			}
 			if (character.player.isSigma && projId == (int)ProjIds.BeastKiller && character.player.isTagTeam()) {
 				flinch = 13;
@@ -1041,9 +1049,10 @@ public class Damager
 			//projId == (int)ProjIds.Raijingeki ||
 			//projId == (int)ProjIds.Raijingeki2 ||
 			projId == (int)ProjIds.CFlasher ||
-			projId == (int)ProjIds.AcidBurstPoison ||
+			projId == (int)ProjIds.AcidBurstPoison || 
 			projId == (int)ProjIds.MetteurCrash ||
-			projId == (int)NewProjIds.VileMK2GrabDrain
+			projId == (int)NewProjIds.VileMK2GrabDrain ||
+			projId == (int)ProjIds.GravityWell
 		) {
 			return true;
 		}

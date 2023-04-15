@@ -486,7 +486,7 @@ public class RideArmor : Actor, IDamagable
 			hawkElec.changePos(pos.addxy(0f, -30f));
 		}
 		/*
-		// This causese bugs and is not needed. Why this exists GM19?
+		// This causes bugs and is not needed. Why this exists GM19?
 		if (!ownedByLocalPlayer)
 		{
 			if (!sprite.name.Contains("_run"))
