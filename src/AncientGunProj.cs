@@ -8,12 +8,12 @@ public class AncientGunProj : Projectile
 		: base(weapon, pos, 1, 800f, 2f, player, "ancientgun_proj", 0, 0.075f, netProjId, player.ownedByLocalPlayer)
 	{
 		fadeSprite = "axl_bullet_fade";
+		fadeSound = "ancientGunHit";
 		projId = 199;
 		base.angle = bulletDir.angle;
 		vel.x = bulletDir.x * speed;
 		vel.y = bulletDir.y * speed;
-		maxTime = 0.22f;
-		destroyOnHit = true;
+		maxTime = 0.14f;
 		if (sendRpc)
 		{
 			rpcCreate(pos, player, netProjId, xDir);
@@ -25,16 +25,16 @@ public class AncientGunProj : Projectile
 	}
 	public override void update()
 	{
-		sparkleTime += Global.spf;
+		/*sparkleTime += Global.spf;
 		if ((double)sparkleTime > 0.05)
 		{
 			sparkleTime = 0f;
 			new Anim(pos, "ancient_gun_sparkles", 1, null, destroyOnEnd: true);
-		}
+		}*/
 		if (ownedByLocalPlayer && getHeadshotVictim(base.owner, out var victim, out var _))
 		{
-			damager.flinch = 26/*(victim, weakness: false, weapon, this, projId, damager.damage * 1.5f)*/;
-			playSound("hurt");
+			damager.flinch = 12/*(victim, weakness: false, weapon, this, projId, damager.damage * 1.5f)*/;
+			playSound("agheadShot");
 
 		}
 		base.update();
@@ -61,7 +61,6 @@ public class AncientGunProj : Projectile
 			character.xPushVel = pushVel.x * modifier;
 		}
 	}
-
 	public Point getPushVel()
 	{
 		return deltaPos.normalize().times(100f);

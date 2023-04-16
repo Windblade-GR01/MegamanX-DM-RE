@@ -87,9 +87,9 @@ public class AxlBullet : AxlWeapon {
 			flashSprite = "axl_pistol_flash";
 			chargedFlashSprite = "axl_pistol_flash_charged";
 			altFireCooldown = 0.225f;
-			rateOfFire = 1.5f;
+			rateOfFire = 0.5f;
 			displayName = "Ancient Gun";
-			shootSounds = new List<string> { "ancientGun3", "axlBullet", "axlBullet", "axlBulletCharged" };
+			shootSounds = new List<string> { "ancientGun", "axlBullet", "axlBullet", "axlBulletCharged", "ancientGunHit" };
 			break;
 		}
 	}
@@ -155,7 +155,8 @@ public class AxlBullet : AxlWeapon {
 				ShootCharge(weapon, bulletPos, chargeLevel - 1, player, xDir, angle, player.getNextActorNetId(),
 					Point.createFromAngle(angle + (float)Helpers.randomRange(-25, 25)));
 			} else if (type == 6) {
-				ShootCharge(weapon, bulletPos, chargeLevel - 1, player, xDir, angle, player.getNextActorNetId(),
+				new CurseBulletProj(weapon, bulletPos, chargeLevel - 1, player, bulletDir, netId);
+				/*ShootCharge(weapon, bulletPos, chargeLevel - 1, player, xDir, angle, player.getNextActorNetId(),
 					bulletDir);
 				/*ShootCharge(weapon, bulletPos, chargeLevel - 1, player, xDir, angle, player.getNextActorNetId(),
 					Point.createFromAngle(angle + (float)Helpers.randomRange(-25, 25)));*/

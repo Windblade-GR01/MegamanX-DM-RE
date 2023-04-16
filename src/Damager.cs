@@ -33,6 +33,7 @@ public class Damager
 		{ (int)ProjIds.PlasmaGun2, 1f },
 		{ (int)ProjIds.VoltTornado, 1f },
 		{ (int)ProjIds.TornadoCharged, 1f },
+		{ (int)ProjIds.AncientGun, 1f },
 		//{ (int)ProjIds.KKnuckle2, 1f },
 		//{ (int)ProjIds.KKnuckleSpinKick, 0.75f }, // Modified
 		//{ (int)ProjIds.KKnuckleAirKick, 1f }, // Modified
@@ -679,6 +680,9 @@ public class Damager
 					break;
 				case 324:
 					character.addInfectedTime(owner, 4f);
+					break;	
+				case 401:
+					character.addInfectedTime(owner, damage);
 					break;
 				}
 				break;
