@@ -37,7 +37,21 @@ public class FireWaveProjChargedStart : Projectile
 		base.onHitDamagable(damagable);
 		(damagable as Character)?.unfreezeIfFrozen();
 	}
-
+	// Handles wall bouncing
+	public override void onHitWall(CollideData other)
+	{
+		if (!ownedByLocalPlayer)
+		{
+			return;
+		}
+		if ((other.hitData.normal ?? new Point(0f, -1f)).isSideways())
+		{
+			vel.x *= -1f;
+			xDir *= -1;
+			incPos(new Point(5 * MathF.Sign(vel.x), 0f));
+		}
+		playSound("fireWave");
+	}
 	public void putOutFire()
 	{
 		destroySelf(null, null, disableRpc: false, doRpcEvenIfNotOwned: true);
