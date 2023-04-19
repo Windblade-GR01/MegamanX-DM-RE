@@ -3,7 +3,7 @@ namespace MMXOnline;
 public class ElectricSparkProjChargedStart : Projectile
 {
 	public ElectricSparkProjChargedStart(Weapon weapon, Point pos, int xDir, Player player, ushort netProjId)
-		: base(weapon, pos, xDir, 0f, 4f, player, "electric_spark_charge_start", 26, 0.5f, netProjId, player.ownedByLocalPlayer)
+		: base(weapon, pos, xDir, 0f, 0f, player, "electric_spark_charge_start", 0, 0f, netProjId, player.ownedByLocalPlayer)
 	{
 		projId = 21;
 		destroyOnHit = false;
