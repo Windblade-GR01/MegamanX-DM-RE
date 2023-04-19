@@ -3381,7 +3381,7 @@ public class GameMode
 	{
 		if (level.mainPlayer.character != null && level.mainPlayer.readyTextOver && level.mainPlayer.canReviveX())
 		{
-			Helpers.drawTextStd(TCat.HUD, Helpers.controlText("[CMD]: Activate Unlimited Potential"), Global.halfScreenW, Global.halfScreenH, Alignment.Center, outline: true, 21u);
+			Helpers.drawTextStd(TCat.HUD, Helpers.controlText("[CMD]: Activate Raging Charge"), Global.halfScreenW, Global.halfScreenH, Alignment.Center, outline: true, 21u);
 		}
 		if (level.mainPlayer.randomTip == null || level.mainPlayer.isSpectator || level.mainPlayer.character != null || !level.mainPlayer.readyTextOver)
 		{

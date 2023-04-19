@@ -31,13 +31,13 @@ public class VileBall : Weapon
 			killFeedIndex = 126;
 			break;
 		case VileBallType.AirBombs:
-			displayName = "Knee Bombs";
+			displayName = "Explosive Round";
 			vileAmmoUsage = 8f;
 			description = new string[2] { "These bombs split into two", "upon contact with the ground." };
 			vileWeight = 3;
 			break;
 		case VileBallType.StunBalls:
-			displayName = "Stun Balls";
+			displayName = "Spread Shot";
 			vileAmmoUsage = 5f;
 			description = new string[2] { "Unleash a fan of energy balls", "that stun enemies in their tracks." };
 			killFeedIndex = 55;

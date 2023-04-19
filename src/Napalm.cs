@@ -36,7 +36,7 @@ public class Napalm : Weapon
 		}
 		if (napalmType == NapalmType.FireGrenade)
 		{
-			displayName = "Fire Grenade";
+			displayName = "Flame Round";
 			vileAmmoUsage = 16f;
 			rateOfFire = 1.8f;
 			description = new string[2] { "This napalm travels along the", "ground, laying a path of fire." };
