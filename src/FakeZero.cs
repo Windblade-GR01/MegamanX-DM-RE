@@ -4,7 +4,7 @@ public class FakeZero : Maverick
 {
 	private float dashDist;
 
-	private float baseSpeed = 50f;
+	private float baseSpeed = 100f;
 
 	private float accSpeed;
 
@@ -68,10 +68,14 @@ public class FakeZero : Maverick
 		}
 	}
 
-	public override float getAirSpeed()
-	{
-		return jumpXMomentum;
+	/*
+	public override float getAirSpeed() {
+		if (state is not FakeZeroMeleeState) {
+			return jumpXMomentum;
+		}
+		return 1;
 	}
+	*/
 
 	public override void update()
 	{
@@ -96,22 +100,38 @@ public class FakeZero : Maverick
 			dashDist = 0f;
 		}
 		lastDirX = xDir;
-		if (state is MRun || state is FakeZeroMeleeState)
-		{
+		
+		
+		if (state is not MHurt && (
+			state is MRun ||
+			state is FakeZeroMeleeState ||
+			!grounded && deltaPos.x != 0
+		)) {
 			dashDist += accSpeed * Global.spf;
-			accSpeed += Global.spf * 500f;
-			if (accSpeed > 200f)
-			{
-				accSpeed = 200f;
+			accSpeed += Global.spf * 200f;
+			if (accSpeed > 100f) {
+				accSpeed = 100f;
 			}
-		}
-		else if (state is MJumpStart)
-		{
-			jumpXMomentum = 1f + 0.5f * (accSpeed / 200f);
-		}
-		else
-		{
+		} else if (
+			grounded &&
+			state is not MLand &&
+			state is not MJump &&
+			state is not MFall &&
+			state is not MJumpStart
+		) {
 			accSpeed = 0f;
+		}
+		//if (state is MJumpStart) { jumpXMomentum = 1f + 1f * (accSpeed / 100f); }
+		
+		if (!grounded) { 
+			if (deltaPos.x != 0 && jumpXMomentum < 2) {
+				jumpXMomentum += Global.spf * 200f;
+				if (jumpXMomentum > 2) {
+					jumpXMomentum = 2;
+				}
+			}
+		} else if (state is not MJumpStart) {
+			jumpXMomentum = 1;
 		}
 		if (aiBehavior != MaverickAIBehavior.Control)
 		{
@@ -139,7 +159,7 @@ public class FakeZero : Maverick
 			{
 				changeState(new FakeZeroShoot2State());
 			}
-			else if (base.input.isPressed("dash", player) && ammo >= 4f)
+			else if (base.input.isPressed("dash", player) && ammo >= 6f)
 			{
 				changeState(new FakeZeroGroundPunchState());
 			}
@@ -168,13 +188,8 @@ public class FakeZero : Maverick
 		}
 	}
 
-	public override float getRunSpeed()
-	{
-		if (state is MRun || state is FakeZeroMeleeState)
-		{
-			return baseSpeed + accSpeed;
-		}
-		return 100f;
+	public override float getRunSpeed() {
+		return 200;
 	}
 
 	public override string getMaverickPrefix()

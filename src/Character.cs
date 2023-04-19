@@ -1939,7 +1939,7 @@ public partial class Character : Actor, IDamagable
 				runSpeed = 110f;
 			} else if (isVileMK2) {
 				if (player.isGrapplerVile()) {
-					runSpeed = 90f;
+					runSpeed = 81f;
 				} else {
 					runSpeed = 81f;
 				}
@@ -5063,11 +5063,11 @@ public partial class Character : Actor, IDamagable
 		}
 	}
 
-	public void setHurt(int dir, int flinchFrames, float miniFlinchTime, bool spiked)
+	public void setHurt(int dir, int flinchFrames, float miniFlinchTime, bool spiked, Point? spikeSpeed = null)
 	{
 		if ((player.isSigma && player.isPuppeteer()) || isToughGuyHyperMode())
 		{
-			if (miniFlinchTime > 0f) {
+			if (miniFlinchTime > 0f || flinchFrames <= 4) {
 				return;
 			}
 			flinchFrames = 0;
@@ -5083,7 +5083,7 @@ public partial class Character : Actor, IDamagable
 		}
 		if (!(charState is Die) && !(charState is InRideArmor) && !(charState is InRideChaser))
 		{
-			changeState(new Hurt(dir, flinchFrames, miniFlinchTime, spiked), forceChange: true);
+			changeState(new Hurt(dir, flinchFrames, miniFlinchTime, spiked, spikeSpeed), forceChange: true);
 		}
 	}
 
@@ -11050,14 +11050,12 @@ public partial class Character : Actor, IDamagable
 		{
 			proj = new GenericMeleeProj(new HyouretsuzanWeapon(player), centerPoint, ProjIds.Hyouretsuzan2, player, 2f, 26, 1.5f);
 		}
-		else if (sprite.name.Contains("rakukojin"))
-		{
-			float damage = 2 + Helpers.clamp(MathF.Floor(deltaPos.y), 0, 8);
-			proj = new GenericMeleeProj(new RakukojinWeapon(player), centerPoint, ProjIds.Rakukojin, player, damage, 13, 1.75f);
+		else if (sprite.name.Contains("rakukojin")) {
+			proj = new GenericMeleeProj(new RakukojinWeapon(player), centerPoint, ProjIds.Rakukojin, player, 4, 13, 2f);
 		}
 		else if (sprite.name.Contains("quakeblazer"))
 		{
-			proj = new GenericMeleeProj(new QuakeBlazerWeapon(player), centerPoint, ProjIds.QuakeBlazer, player, 2f, 0, 1.5f);
+			proj = new GenericMeleeProj(new QuakeBlazerWeapon(player), centerPoint, ProjIds.QuakeBlazer, player, 2f, 0, 1.75f);
 		}
 		else if (sprite.name.Contains("zero_projswing"))
 		{

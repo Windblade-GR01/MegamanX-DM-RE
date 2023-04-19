@@ -1,7 +1,6 @@
 namespace MMXOnline;
 
-public class MJump : MaverickState
-{
+public class MJump : MaverickState {
 	private new int jumpFramesHeld;
 
 	public bool fromCling;
@@ -10,35 +9,35 @@ public class MJump : MaverickState
 
 	private float wallKickMultiplier = 0.5f;
 
+	bool releasedJump = false;
+
 	public MJump(MaverickState followUpAiState = null, bool isWallKick = false)
-		: base("jump", "")
-	{
+		: base("jump", "") {
 		this.followUpAiState = followUpAiState;
 		if (!isWallKick) {
 			wallKickMultiplier = 1;
 		}
 	}
 
-	public override void update()
-	{
+	public override void update() {
 		base.update();
 
-		if (!base.player.input.isHeld("jump", base.player))
-		{
-			jumpFramesHeld = 6;
-		}
-		if (base.player.input.isHeld("jump", base.player) && jumpFramesHeld < 6)
-		{
-			jumpFramesHeld++;
-			maverick.vel.y -= Global.spf * 1250f * wallKickMultiplier * maverick.getYMod();
-		}
-		if (maverick.vel.y * maverick.getYMod() > 0f)
-		{
+		if (maverick.vel.y * maverick.getYMod() > 0f) {
 			maverick.changeState(followUpAiState ?? new MFall());
+			return;
 		}
-		else
-		{
-			airCode();
+		if (!isAI && !releasedJump &&
+			!player.input.isHeld("jump", player) &&
+			maverick.vel.y * maverick.getYMod() < 1
+		) {
+			maverick.vel.y *= 0.5f;
+			releasedJump = true;
 		}
+		airCode();
+	}
+
+	public override void onEnter(MaverickState oldState) {
+		base.onEnter(oldState);
+		maverick.playSound("jump", sendRpc: true);
 	}
 }

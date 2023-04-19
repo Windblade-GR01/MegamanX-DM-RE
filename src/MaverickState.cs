@@ -378,13 +378,11 @@ public class MaverickState
 			maverick.vel.y = 0f;
 		}
 		Point move = new Point(0f, 0f);
-		if (canMove)
-		{
+		if (canMove) {
 			MWallKick wallKick = this as MWallKick;
 			float dPadDirX = maverick.checkXDir();
 
-			if (dPadDirX == -1)
-			{
+			if (dPadDirX == -1) {
 				if (wallKick == null || wallKick.kickSpeed <= 0f)
 				{
 					move.x = (0f - maverick.getRunSpeed()) * maverick.getDashSpeed() * maverick.getAirSpeed();
@@ -392,13 +390,12 @@ public class MaverickState
 				}
 			}
 			if (dPadDirX == 1 && (wallKick == null || wallKick.kickSpeed >= 0f))
-			{
+{
 				move.x = maverick.getRunSpeed() * maverick.getDashSpeed() * maverick.getAirSpeed();
 				maverick.xDir = 1;
 			}
 		}
-		if (maverick.canFly && (input.isPressed("up", player) || (input.isPressed("jump", player) && !isAI)))
-		{
+		if (maverick.canFly && (input.isPressed("jump", player) && !isAI)) {
 			maverick.changeState(new MFly());
 			return;
 		}

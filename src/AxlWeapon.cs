@@ -216,12 +216,16 @@ public class AxlWeapon : Weapon
 
 	public virtual void rechargeAxlBulletAmmo(Player player, Character chr, bool shootHeld, float modifier)
 	{
-		if (shootTime != 0f || chr.shootAnimTime != 0f || shootHeld || !(ammo < base.maxAmmo))
-		{
+		bool isAG = false;
+		if (ammo < maxAmmo && this is AxlBullet axlBlt && axlBlt.type == (int)AxlBulletWeaponType.AncientGun) {
+			isAG = true;
+		}
+		if (!isAG && (shootTime != 0f || chr.shootAnimTime != 0f || shootHeld) || ammo >= base.maxAmmo) {
 			return;
 		}
 		float waMod = ((!chr.isWhiteAxl()) ? 1 : 0.8f);
 		axlRechargeTime += Global.spf;
+
 		if (!(axlRechargeTime > 0.1f * modifier * waMod))
 		{
 			return;

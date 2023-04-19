@@ -60,9 +60,13 @@ public class Maverick : Actor, IDamagable
 
 	public bool isTough;
 
+	public int airJumpNum = 0;
+
 	public Dictionary<Type, MaverickStateCooldown> stateCooldowns = new Dictionary<Type, MaverickStateCooldown>();
 
 	public bool canFly;
+	
+	public bool canDoubleJump;
 
 	public bool isFlying;
 
@@ -311,6 +315,9 @@ public class Maverick : Actor, IDamagable
 		Helpers.decrementTime(ref subTankCooldown);
 		Helpers.decrementTime(ref grabInvulnTime);
 		Helpers.decrementTime(ref cancelCooldown);
+		if (grounded) {
+			airJumpNum = 0;
+		}
 
 		if (commandMode == (int)MaverickModeId.TagTeam) {
 			tagUpdate();
@@ -1384,7 +1391,7 @@ public class Maverick : Actor, IDamagable
 
 	public virtual float getJumpPower()
 	{
-		return 275f;
+		return 5.325f * 60f;
 	}
 
 	public bool canDash()

@@ -14,7 +14,15 @@ public class Hurt : CharState
 
 	public bool spiked;
 
-	public Hurt(int dir, int flinchFrames, float miniFlinchTime, bool spiked = false) : base("hurt") {
+	public float? spikeSpeed = null;
+
+	public Hurt(
+		int dir,
+		int flinchFrames,
+		float miniFlinchTime,
+		bool spiked = false,
+		Point? spikeSpeed = null
+	) : base("hurt") {
 		this.miniFlinchTime = miniFlinchTime;
 		if (miniFlinchTime != 0f) {
 			flinchTime = miniFlinchTime;
@@ -27,6 +35,10 @@ public class Hurt : CharState
 			hurtSpeed = dir * 100;
 			flinchTime = (float)flinchFrames * (1f / 60f);
 			baseFlinchFrames = flinchFrames;
+		}
+		if (spikeSpeed != null) {
+			hurtSpeed = spikeSpeed.Value.x * dir;
+			this.spikeSpeed = spikeSpeed.Value.y;
 		}
 		this.spiked = spiked;
 	}
@@ -68,6 +80,8 @@ public class Hurt : CharState
 		}
 		if (!isMiniFlinch() && !spiked) {
 			character.vel.y = -100f;
+		} else if (spiked && spikeSpeed != null) {
+			character.vel.y = spikeSpeed.Value;
 		}
 		if (base.player.isX && base.player.hasBodyArmor(1))
 		{

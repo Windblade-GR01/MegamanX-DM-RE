@@ -707,24 +707,18 @@ public class Damager
 				flinchCooldownId = (int)ProjIds.RocketPunch;
 			}
 
-			if (projectileFlinchCooldowns.ContainsKey(flinchCooldownId))
-			{
+			if (projectileFlinchCooldowns.ContainsKey(flinchCooldownId)) {
 				flinchCooldown = projectileFlinchCooldowns[flinchCooldownId];
 			}
 			// BZ Flinch used to be calculated here.
-			if (flinchCooldown > 0f)
-			{
+			if (flinchCooldown > 0f) {
 				int flinchKey2 = getFlinchKeyFromProjId(flinchCooldownId);
-				if (!character.flinchCooldown.ContainsKey(flinchKey2))
-				{
+				if (!character.flinchCooldown.ContainsKey(flinchKey2)) {
 					character.flinchCooldown[flinchKey2] = 0f;
 				}
-				if (character.flinchCooldown[flinchKey2] > 0f)
-				{
+				if (character.flinchCooldown[flinchKey2] > 0f) {
 					flinch = 0;
-				}
-				else
-				{
+				} else {
 					character.flinchCooldown[flinchKey2] = flinchCooldown;
 				}
 			}
@@ -1085,7 +1079,7 @@ public class Damager
 		{
 			projId = 55;
 		}
-		return 1000 + projId;
+		return projId;
 	}
 
 	public static bool hitFromBehind(Actor actor, Actor damager, Player projOwner, int projId) {
