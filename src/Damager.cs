@@ -592,13 +592,13 @@ public class Damager
 				//character.barrierTime = 0f;
 				break;
 			case 24:
-				character.addIgFreezeProgress(2f, 1, 1.75f);
+				character.addIgFreezeProgress(1f, 1, 0.5f);
 				break;
 			case 26:
-				character.addIgFreezeProgress(2.75f, 2, 1.75f);
+				character.addIgFreezeProgress(3f, 2, 1.75f);
 				break;
 			case 242:
-				character.addIgFreezeProgress(2.75f, 2, 1.75f);
+				character.addIgFreezeProgress(3f, 2, 1.75f);
 				break;
 			case 129:
 				character.addIgFreezeProgress(1.5f, 2);
@@ -640,7 +640,7 @@ public class Damager
 				character.addIgFreezeProgress(1.75f, 4);
 				break;
 			case (int)ProjIds.ChillPIceShot:
-				character.addIgFreezeProgress(2f, 1, 1.75f);
+				character.addIgFreezeProgress(1.75f, 2, 0.5f);
 				break;	
 			case (int)ProjIds.ChillPIcePenguin:
 				character.addIgFreezeProgress(1.75f, 2);
@@ -658,7 +658,7 @@ public class Damager
 				character.addIgFreezeProgress(2f, 2);
 				break;
 			case (int)ProjIds.BBuffaloBeam:
-				character.addIgFreezeProgress(2.75f, 2, 1.75f);
+				character.addIgFreezeProgress(3f, 2, 1.75f);
 				break;
 			default:
 				if (weaponIndex == 7 || weaponIndex == 164)

@@ -7,6 +7,6 @@ public class FakeZeroWeapon : MaverickWeapon
 	{
 		index = 55;
 		weaponSlotIndex = 83;
-		displayName = "Fake Zero";
+		displayName = "Claudio";
 	}
 }
