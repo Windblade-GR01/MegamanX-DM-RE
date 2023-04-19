@@ -11,7 +11,7 @@ public class WireSponge : Maverick
 
 	public float chargeTime;
 
-	public bool canDoubleJump;
+	public bool canExtaDoubleJump;
 
 	public static Weapon getWeapon()
 	{
@@ -48,6 +48,7 @@ public class WireSponge : Maverick
 		{
 			createActorRpc(player.id);
 		}
+		canDoubleJump = true;
 	}
 
 	public override void update()

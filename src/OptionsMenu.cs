@@ -589,7 +589,7 @@ public class OptionsMenu : IMainMenu
 				}, "If enabled, press BACKQUOTE to open the dev-console in-match.\nSee the game website for a list of commands.")
 			};
 		}
-		else if (charNum == 0)
+		else if (charNum == 0) // X Settings
 		{
 			menuOptions = new List<MenuOption>
 			{
@@ -636,10 +636,21 @@ public class OptionsMenu : IMainMenu
 					float y22 = pos.y;
 					bool selected22 = optionsMenu.selectedArrowPosY == index;
 					Helpers.drawTextStd(TCat.Option, textStr22, x22, y22, Alignment.Left, outline: true, 20u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected22, isWorldPos: false, 26);
-				}, "If Yes, you can perform Nova Strike by pressing ARROW KEY + SPECIAL,\nbut you lose the ability to switch to Nova Strike manually.")
+				}, "If Yes, you can perform Nova Strike by pressing ARROW KEY + SPECIAL,\nbut you lose the ability to switch to Nova Strike manually."),
+				new MenuOption(30, startY, delegate
+				{
+					Helpers.menuLeftRightBool(ref Options.main.megaCrushSpecial);
+				}, delegate(Point pos, int index)
+				{
+					string textStr21 = "M.CRUSH DOWN SPECIAL: " + Helpers.boolYesNo(Options.main.megaCrushSpecial);
+					float x21 = pos.x;
+					float y21 = pos.y;
+					bool selected21 = optionsMenu.selectedArrowPosY == index;
+					Helpers.drawTextStd(TCat.Option, textStr21, x21, y21, Alignment.Left, outline: true, 20u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected21, isWorldPos: false, 26);
+				}, "If Yes, you can perform Mega Crush by pressing DOWN + SPECIAL,\nbut you lose the ability to switch to Mega Crush manually.")
 			};
 		}
-		else if (charNum == 1)
+		else if (charNum == 1) // Zero Settings
 		{
 			menuOptions = new List<MenuOption>
 			{
@@ -667,7 +678,7 @@ public class OptionsMenu : IMainMenu
 				}, "If Yes, shows a cooldown circle of giga moves like Rakuhouha.")
 			};
 		}
-		else if (charNum == 2)
+		else if (charNum == 2) // Vile Settings
 		{
 			menuOptions = new List<MenuOption>
 			{
@@ -755,7 +766,7 @@ public class OptionsMenu : IMainMenu
 				)
 			};
 		}
-		else if (charNum == 3)
+		else if (charNum == 3) // Axl Settings
 		{
 			menuOptions = new List<MenuOption>
 			{
@@ -954,7 +965,7 @@ public class OptionsMenu : IMainMenu
 				)
 			};
 		}
-		else if (charNum == 4)
+		else if (charNum == 4) // Sigma Settings
 		{
 			menuOptions = new List<MenuOption>
 			{

@@ -33,6 +33,7 @@ public class Damager
 		{ (int)ProjIds.PlasmaGun2, 1f },
 		{ (int)ProjIds.VoltTornado, 1f },
 		{ (int)ProjIds.TornadoCharged, 1f },
+		{ (int)ProjIds.AncientGun, 1f },
 		//{ (int)ProjIds.KKnuckle2, 1f },
 		//{ (int)ProjIds.KKnuckleSpinKick, 0.75f }, // Modified
 		//{ (int)ProjIds.KKnuckleAirKick, 1f }, // Modified
@@ -491,10 +492,13 @@ public class Damager
 			switch (projId)
 			{
 			case 15:
-				character.addBurnTime(owner, new FireWave(), 2f);
+				character.addBurnTime(owner, new FireWave(), 1f, 3);
+				break;
+			case 16:
+				character.addBurnTime(owner, new FireWave(), 1f, 2);
 				break;
 			case 17:
-				character.addBurnTime(owner, new FireWave(), 1f);
+				character.addBurnTime(owner, new FireWave(), 2f, 2);
 				break;
 			case 43:
 				character.addBurnTime(owner, new SpeedBurner(null), 1f);
@@ -679,6 +683,9 @@ public class Damager
 					break;
 				case 324:
 					character.addInfectedTime(owner, 4f);
+					break;	
+				case 401:
+					character.addInfectedTime(owner, damage);
 					break;
 				}
 				break;
@@ -707,24 +714,18 @@ public class Damager
 				flinchCooldownId = (int)ProjIds.RocketPunch;
 			}
 
-			if (projectileFlinchCooldowns.ContainsKey(flinchCooldownId))
-			{
+			if (projectileFlinchCooldowns.ContainsKey(flinchCooldownId)) {
 				flinchCooldown = projectileFlinchCooldowns[flinchCooldownId];
 			}
 			// BZ Flinch used to be calculated here.
-			if (flinchCooldown > 0f)
-			{
+			if (flinchCooldown > 0f) {
 				int flinchKey2 = getFlinchKeyFromProjId(flinchCooldownId);
-				if (!character.flinchCooldown.ContainsKey(flinchKey2))
-				{
+				if (!character.flinchCooldown.ContainsKey(flinchKey2)) {
 					character.flinchCooldown[flinchKey2] = 0f;
 				}
-				if (character.flinchCooldown[flinchKey2] > 0f)
-				{
+				if (character.flinchCooldown[flinchKey2] > 0f) {
 					flinch = 0;
-				}
-				else
-				{
+				} else {
 					character.flinchCooldown[flinchKey2] = flinchCooldown;
 				}
 			}
@@ -1085,7 +1086,7 @@ public class Damager
 		{
 			projId = 55;
 		}
-		return 1000 + projId;
+		return projId;
 	}
 
 	public static bool hitFromBehind(Actor actor, Actor damager, Player projOwner, int projId) {

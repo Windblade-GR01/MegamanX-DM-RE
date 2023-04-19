@@ -171,10 +171,11 @@ public class OverdriveOstrich : Maverick
 		{
 			return new GenericMeleeProj(
 				weapon, centerPoint, ProjIds.OverdriveOMelee,
-				player, 2f, 13, 1f,
+				player, 2f, 13, 1.5f,
 				owningActor: this
 			);
 		}
+		/*
 		if (sprite.name.EndsWith("_run") && MathF.Abs(deltaPos.x) >= damageSpeed * Global.spf)
 		{
 			return new GenericMeleeProj(
@@ -183,6 +184,7 @@ public class OverdriveOstrich : Maverick
 				owningActor: this
 			);
 		}
+		*/
 		return null;
 	}
 

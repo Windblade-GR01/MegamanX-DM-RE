@@ -402,5 +402,6 @@ public enum ProjIds
 	RideChaserHit = 397,
 	RideChaserCrash = 398,
 	DarkHold = 399,
-	KillZone = 400
+	KillZone = 400,
+	CurseBullet = 401
 }

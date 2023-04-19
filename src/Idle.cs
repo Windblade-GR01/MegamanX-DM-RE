@@ -61,5 +61,12 @@ public class Idle : CharState
 			}
 			character.changeSpriteFromName(loseSprite, resetFrame: true);
 		}
+		if (character.ownedByLocalPlayer && character.sprite.name.EndsWith("_land")) {
+			float xDir = player.input.checkXDir(player);
+			if (xDir != 0) {
+				character.xDir = (int)xDir;
+				if (player.character.canMove()) { character.move(new Point(xDir * character.getRunSpeed(), 0)); }
+			}
+		}
 	}
 }

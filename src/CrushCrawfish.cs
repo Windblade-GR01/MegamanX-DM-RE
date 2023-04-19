@@ -37,6 +37,7 @@ public class CrushCrawfish : Maverick
 		{
 			createActorRpc(player.id);
 		}
+		canDoubleJump = true;
 	}
 
 	public override void update()

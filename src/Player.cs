@@ -4377,7 +4377,9 @@ public class Player
 					}
 				}
 			}
-			if ((!(weapons.ElementAtOrDefault(ws) is GigaCrush) || !Options.main.gigaCrushSpecial) && (!(weapons.ElementAtOrDefault(ws) is NovaStrike) || !Options.main.novaStrikeSpecial))
+			if ((!(weapons.ElementAtOrDefault(ws) is GigaCrush) || !Options.main.gigaCrushSpecial) && 
+			(!(weapons.ElementAtOrDefault(ws) is NovaStrike) || !Options.main.novaStrikeSpecial) &&
+			(!(weapons.ElementAtOrDefault(ws) is MegaCrush) || !Options.main.megaCrushSpecial))
 			{
 				break;
 			}
@@ -4400,7 +4402,9 @@ public class Player
 			{
 				ws = 0;
 			}
-			if ((!(weapons.ElementAtOrDefault(ws) is GigaCrush) || !Options.main.gigaCrushSpecial) && (!(weapons.ElementAtOrDefault(ws) is NovaStrike) || !Options.main.novaStrikeSpecial))
+			if ((!(weapons.ElementAtOrDefault(ws) is GigaCrush) || !Options.main.gigaCrushSpecial) && 
+			(!(weapons.ElementAtOrDefault(ws) is NovaStrike) || !Options.main.novaStrikeSpecial) &&
+			(!(weapons.ElementAtOrDefault(ws) is MegaCrush) || !Options.main.megaCrushSpecial))
 			{
 				break;
 			}

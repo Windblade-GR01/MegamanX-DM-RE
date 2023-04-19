@@ -36,7 +36,7 @@ public class VileCutter : Weapon
 			displayName = "Parasite Sword";
 			projId = ProjIds.ParasiteSword;
 			projSprite = "cutter_ps";
-			vileAmmoUsage = 8f;
+			vileAmmoUsage = 12f;
 			description = new string[2] { "Fires cutters that grow as they fly", "and can pierce enemies." };
 			killFeedIndex = 115;
 			vileWeight = 3;
@@ -45,7 +45,7 @@ public class VileCutter : Weapon
 			displayName = "Marooned Tomahawk";
 			projId = ProjIds.MaroonedTomahawk;
 			projSprite = "cutter_mt";
-			vileAmmoUsage = 16f;
+			vileAmmoUsage = 11f;
 			description = new string[2] { "This long-lasting weapon spins", "in place and goes through objects." };
 			killFeedIndex = 116;
 			vileWeight = 3;
