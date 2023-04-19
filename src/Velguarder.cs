@@ -27,6 +27,7 @@ public class Velguarder : Maverick
 		{
 			createActorRpc(player.id);
 		}
+		canDoubleJump = true;
 	}
 
 	public override void update()

@@ -50,6 +50,7 @@ public class FakeZero : Maverick
 		{
 			createActorRpc(player.id);
 		}
+		canDoubleJump = true;
 	}
 
 	public override void preUpdate()
