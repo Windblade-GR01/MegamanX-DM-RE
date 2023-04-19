@@ -51,6 +51,7 @@ public class StingChameleon : Maverick
 		{
 			createActorRpc(player.id);
 		}
+		canDoubleJump = true;
 	}
 
 	public bool isCloakTransition()

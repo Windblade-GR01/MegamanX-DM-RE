@@ -23,6 +23,9 @@ public class MLand : MaverickState
 		{
 			maverick.frameSpeed = 2f;
 		}
+		if (!maverick.isHeavy) {
+			maverick.playSound("land", sendRpc: true);
+		}
 	}
 
 	public override void update()
@@ -31,6 +34,13 @@ public class MLand : MaverickState
 		if (base.player == null)
 		{
 			return;
+		}
+		if (!maverick.isHeavy) {
+			float xDir = player.input.checkXDir(player);
+			if (xDir != 0) {
+				maverick.xDir = (int)xDir;
+				maverick.move(new Point(xDir * maverick.getRunSpeed(), 0));
+			}
 		}
 		if (maverick is OverdriveOstrich oo)
 		{
@@ -67,7 +77,7 @@ public class MLand : MaverickState
 			{
 				if (jumpHeldOnce)
 				{
-					float additionalJumpPower = 1f + landingVelY / 400f * 0.25f;
+					float additionalJumpPower = 1f + (landingVelY / 400) * 0.25f;
 					bc.changeState(new MJumpStart(additionalJumpPower));
 				}
 				else
@@ -76,7 +86,7 @@ public class MLand : MaverickState
 				}
 			}
 		}
-		else if (maverick.isAnimOver())
+		else if (maverick.isAnimOver() || stateTime > Global.spf * 6)
 		{
 			maverick.changeState(new MIdle());
 		}

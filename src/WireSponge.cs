@@ -11,8 +11,6 @@ public class WireSponge : Maverick
 
 	public float chargeTime;
 
-	public bool canDoubleJump;
-
 	public static Weapon getWeapon()
 	{
 		return new Weapon(WeaponIds.WSpongeGeneric, 141);
@@ -48,6 +46,7 @@ public class WireSponge : Maverick
 		{
 			createActorRpc(player.id);
 		}
+		canDoubleJump = true;
 	}
 
 	public override void update()

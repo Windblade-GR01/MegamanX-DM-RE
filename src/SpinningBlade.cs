@@ -7,7 +7,7 @@ public class SpinningBlade : Weapon
 	public SpinningBlade()
 	{
 		shootSounds = new List<string> { "", "", "", "spinningBladeCharged" };
-		rateOfFire = 1f;
+		rateOfFire = 1.25f;
 		index = 20;
 		weaponBarBaseIndex = 20;
 		weaponBarIndex = weaponBarBaseIndex;

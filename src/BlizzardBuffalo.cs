@@ -41,6 +41,7 @@ public class BlizzardBuffalo : Maverick
 			createActorRpc(player.id);
 		}
 		isTough = true;
+		canDoubleJump = true;
 	}
 
 	public override void update()

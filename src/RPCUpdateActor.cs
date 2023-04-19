@@ -91,45 +91,35 @@ public class RPCUpdateActor : RPC
 			arguments[i + 1]
 		}, 0);
 		i += 2;
+
 		Actor actor = Global.level.getActorByNetId(netId);
-		try
-		{
-			if (actor != null && !actor.ownedByLocalPlayer)
-			{
-				if (spriteIndex.HasValue)
-				{
+		if (actor != null && !actor.ownedByLocalPlayer) {
+			try {
+				if (spriteIndex.HasValue) {
 					actor.netSpriteIndex = spriteIndex.Value;
 				}
-				if (xPos.HasValue)
-				{
+				if (xPos.HasValue) {
 					actor.netXPos = xPos.Value;
 				}
-				if (yPos.HasValue)
-				{
+				if (yPos.HasValue) {
 					actor.netYPos = yPos.Value;
 				}
-				if (frameIndex.HasValue)
-				{
+				if (frameIndex.HasValue) {
 					actor.netFrameIndex = frameIndex.Value;
 				}
-				if (xDir.HasValue)
-				{
+				if (xDir.HasValue) {
 					actor.netXDir = xDir.Value;
 				}
-				if (yDir.HasValue)
-				{
+				if (yDir.HasValue) {
 					actor.netYDir = yDir.Value;
 				}
-				if (angle.HasValue)
-				{
+				if (angle.HasValue) {
 					actor.netAngle = angle.Value;
 				}
-				if (xScale.HasValue)
-				{
+				if (xScale.HasValue) {
 					actor.xScale = xScale.Value;
 				}
-				if (yScale.HasValue)
-				{
+				if (yScale.HasValue) {
 					actor.yScale = yScale.Value;
 				}
 				actor.visible = visible;
@@ -568,65 +558,65 @@ public class RPCUpdateActor : RPC
 					hiProj.ang = hiAng;
 				}
 				actor.lastNetUpdate = Global.time;
+			} catch (IndexOutOfRangeException exception) {
+				string actorType = actor.GetType().ToString();
+				string actorSpr = "NULL";
+				if (actor.sprite?.name != null) {
+					actorSpr = actor.sprite.name;
+				}
+
+				string msg = "Actor type: " + actorType + "\n" +
+					"sprite: " + actorSpr + "\n" +
+					"args len: " + arguments.Length.ToString() + "\n" +
+					"itr pos: " + i.ToString() + "\n" +
+					"netId: " + netId.ToString();
+				exception.Data["UserMessage"] += msg;
+
+				try {
+					string netIdDump = Global.level.getNetIdDump();
+					//Helpers.WriteToFile("netIdDump.txt", netIdDump);
+					exception.Data["UserMessage"] += "\n\nNetIds written to file.";
+
+					exception.Data["DataDump"] += netIdDump;
+				} catch {
+					exception.Data["UserMessage"] += "\n\nNetIds could not be recovered.";
+				}
+
+				throw;
+			}
+			// HyperDM flags.
+			if (actor is Character chara) {
+				if (chara.player.isX) {
+					byte overclockStatus = arguments[i++];
+					byte overclockBlinkStatus = arguments[i++];
+					byte isInXtremeDashByte = arguments[i++];
+					chara.overclockNetUpdate(overclockStatus, overclockBlinkStatus);
+					chara.isInXtremeDash = isInXtremeDashByte == 1 ? true : false;
+				}
+				else if (chara.player.isVile) {
+					byte lastStandByte = arguments[i++];
+					byte sparkStacks = arguments[i++];
+					chara.isLastStand = lastStandByte == 1 ? true : false;
+					chara.shiningSparkStacks = sparkStacks / 4f;
+				}
+				byte shieldHP = arguments[i++];
+				chara.player.shieldHealth = shieldHP;
+			}
+			if (actor is Maverick mboss) {
+				byte shieldHP = arguments[i++];
+				byte inGrabState = arguments[i++];
+				byte grounded = arguments[i++];
+				mboss.shieldHealth = shieldHP;
+				mboss.isInGrabState = (inGrabState == 1 ? true : false);
+				mboss.grounded = (grounded == 1 ? true : false);;
+			}
+			if (actor is RideArmor rarmor) {
+				byte shieldHP = arguments[i++];
+				byte isPilot = arguments[i++];
+				rarmor.goliathHealth = shieldHP;
+				rarmor.isPilotRide = isPilot == 1 ? true : false;
 			}
 		}
-		catch (IndexOutOfRangeException exception)
-		{
-			string actorType = "ERROR";
-			if (actor != null) {
-				actor.GetType().ToString();
-			}
-
-			string msg = "Actor type: " + actorType + "\n" +
-				"args len: " + arguments.Length.ToString() + "\n" +
-				"itr pos: " + i.ToString() + "\n" +
-				"netId: " + netId.ToString();
-			exception.Data["UserMessage"] += msg;
-
-			try {
-				string netIdDump = Global.level.getNetIdDump();
-				Helpers.WriteToFile("netIdDump.txt", netIdDump);
-				exception.Data["UserMessage"] += "\n\nNetIds written to file.";
-			} catch {
-				exception.Data["UserMessage"] += "\n\nNetIds could not be recovered.";
-			}
-
-			throw exception;
-		}
-
-		// HyperDM flags.
-		if (actor is Character chara) {
-			if (chara.player.isX) {
-				byte overclockStatus = arguments[i++];
-				byte overclockBlinkStatus = arguments[i++];
-				byte isInXtremeDashByte = arguments[i++];
-				chara.overclockNetUpdate(overclockStatus, overclockBlinkStatus);
-				chara.isInXtremeDash = isInXtremeDashByte == 1 ? true : false;
-			}
-			else if (chara.player.isVile) {
-				byte lastStandByte = arguments[i++];
-				byte sparkStacks = arguments[i++];
-				chara.isLastStand = lastStandByte == 1 ? true : false;
-				chara.shiningSparkStacks = sparkStacks / 4f;
-			}
-			byte shieldHP = arguments[i++];
-			chara.player.shieldHealth = shieldHP;
-		}
-		if (actor is Maverick mboss) {
-			byte shieldHP = arguments[i++];
-			byte inGrabState = arguments[i++];
-			byte grounded = arguments[i++];
-			mboss.shieldHealth = shieldHP;
-			mboss.isInGrabState = (inGrabState == 1 ? true : false);
-			mboss.grounded = (grounded == 1 ? true : false);;
-		}
-		if (actor is RideArmor rarmor) {
-			byte shieldHP = arguments[i++];
-			byte isPilot = arguments[i++];
-			rarmor.goliathHealth = shieldHP;
-			rarmor.isPilotRide = isPilot == 1 ? true : false;
-		}
-
 		if (actor == null)
 		{
 			int? playerId = Player.getPlayerIdFromCharNetId(netId);

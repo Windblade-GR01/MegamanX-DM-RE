@@ -21,41 +21,29 @@ public class MJumpStart : MaverickState
 	public override void update()
 	{
 		base.update();
+		float xDir = player.input.checkXDir(player);
+
 		if (maverick is BoomerKuwanger || (maverick is OverdriveOstrich oo && oo.deltaPos.magnitude > 100f * Global.spf) || maverick is FakeZero)
 		{
-			maverick.vel.y = (0f - maverick.getJumpPower()) * getJumpModifier() * maverick.getYMod();
+			maverick.vel.y = -maverick.getJumpPower() * maverick.getYMod();
 			maverick.changeState(new MJump());
 			return;
 		}
 		if (maverick is NeonTiger nt && nt.isDashing)
 		{
-			maverick.vel.y = (0f - maverick.getJumpPower()) * getJumpModifier() * maverick.getYMod() * 0.8f;
+			maverick.vel.y = -maverick.getJumpPower() * maverick.getYMod() * 0.8f;
 			NeonTPounceState jumpState = new NeonTPounceState();
 			maverick.changeState(jumpState);
 			return;
 		}
-		bool jumpHeld = base.player.input.isHeld("jump", base.player);
-		if (maverick.aiBehavior != MaverickAIBehavior.Control)
-		{
-			jumpHeld = true;
-		}
-		if (jumpHeld)
-		{
-			preJumpFramesHeld += 1f;
-			if (preJumpFramesHeld > 4f)
-			{
-				jumpFramesHeld += 1f;
-			}
-			if (maverick.isAnimOver())
-			{
-				maverick.vel.y = (0f - maverick.getJumpPower()) * getJumpModifier() * maverick.getYMod() * additionalJumpPower;
-				maverick.changeState(new MJump());
-			}
-		}
-		else
-		{
-			maverick.vel.y = (0f - maverick.getJumpPower()) * getJumpModifier() * maverick.getYMod() * additionalJumpPower;
+		if (maverick.isAnimOver() || stateTime > Global.spf * maxJumpFrames) {
+			maverick.vel.y = -maverick.getJumpPower() * additionalJumpPower;
 			maverick.changeState(new MJump());
+			return;
+		}
+		if (xDir != 0) {
+			maverick.xDir = (int)xDir;
+			maverick.move(new Point(xDir * maverick.getRunSpeed(), 0));
 		}
 	}
 
@@ -71,16 +59,9 @@ public class MJumpStart : MaverickState
 		base.onEnter(oldState);
 	}
 
-	public override void onExit(MaverickState newState)
-	{
+	/*
+	public override void onExit(MaverickState newState) {
 		base.onExit(newState);
-		if (base.player.input.isHeld("left", base.player) || base.player.input.isHeld("right", base.player))
-		{
-			maverick.dashSpeed = 1.5f;
-			if (jumpFramesHeld >= 5f)
-			{
-				maverick.dashSpeed = 2f;
-			}
-		}
 	}
+	*/
 }

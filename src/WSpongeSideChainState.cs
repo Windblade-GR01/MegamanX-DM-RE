@@ -27,7 +27,7 @@ public class WSpongeSideChainState : MaverickState
 		if (jumpHeld)
 		{
 			jumpFramesHeld++;
-			if (jumpFramesHeld > 10)
+			if (jumpFramesHeld >= 6)
 			{
 				jumpHeld = false;
 			}
@@ -76,47 +76,10 @@ public class WSpongeSideChainState : MaverickState
 
 	public new float getJumpModifier()
 	{
-		if (jumpFramesHeld == 1)
-		{
+		if (jumpFramesHeld >= 6) {
 			return 1f;
 		}
-		if (jumpFramesHeld == 2)
-		{
-			return 1f;
-		}
-		if (jumpFramesHeld == 3)
-		{
-			return 1.01f;
-		}
-		if (jumpFramesHeld == 4)
-		{
-			return 1.015f;
-		}
-		if (jumpFramesHeld == 5)
-		{
-			return 1.02f;
-		}
-		if (jumpFramesHeld == 6)
-		{
-			return 1.025f;
-		}
-		if (jumpFramesHeld == 7)
-		{
-			return 1.05f;
-		}
-		if (jumpFramesHeld == 8)
-		{
-			return 1.1f;
-		}
-		if (jumpFramesHeld == 9)
-		{
-			return 1.25f;
-		}
-		if (jumpFramesHeld >= 10)
-		{
-			return 1.5f;
-		}
-		return 0f;
+		return 0.25f + 0.75f * ((float)jumpFramesHeld / 6f);
 	}
 
 	public override void onExit(MaverickState newState)

@@ -80,6 +80,8 @@ public class Options
 
 	public bool gigaCrushSpecial;
 
+	public bool megaCrushSpecial;
+
 	public XLoadout xLoadout = new XLoadout();
 
 	public bool swapAirAttacks;

@@ -274,23 +274,29 @@ public class MaverickState
 		return true;
 	}
 
-	public void genericJumpCode()
-	{
-		if (!maverick.grounded)
-		{
+	public void genericJumpCode() {
+		if (!maverick.grounded || maverick.canDoubleJump && maverick.airJumpNum == 0) {
+			return;
+		}
+		bool jumpPressed = input.isPressed("jump", player);
+		if (jumpPressed) {
+			maverick.vel.y = -maverick.getJumpPower();
+			jumpFramesHeld = 0;
+		}
+	}
+
+	public void genericJumpCharge() {
+		if (!maverick.grounded) {
 			return;
 		}
 		bool jumpHeld = input.isHeld("jump", player);
-		if (jumpHeld)
-		{
+		if (jumpHeld) {
 			jumpFramesHeld++;
-			if (jumpFramesHeld > 10)
-			{
+			if (jumpFramesHeld > 10) {
 				jumpHeld = false;
 			}
 		}
-		if (!jumpHeld && jumpFramesHeld > 0)
-		{
+		if (!jumpHeld && jumpFramesHeld > 0) {
 			maverick.vel.y = (0f - maverick.getJumpPower()) * getJumpModifier();
 			jumpFramesHeld = 0;
 		}
@@ -378,13 +384,11 @@ public class MaverickState
 			maverick.vel.y = 0f;
 		}
 		Point move = new Point(0f, 0f);
-		if (canMove)
-		{
+		if (canMove) {
 			MWallKick wallKick = this as MWallKick;
 			float dPadDirX = maverick.checkXDir();
 
-			if (dPadDirX == -1)
-			{
+			if (dPadDirX == -1) {
 				if (wallKick == null || wallKick.kickSpeed <= 0f)
 				{
 					move.x = (0f - maverick.getRunSpeed()) * maverick.getDashSpeed() * maverick.getAirSpeed();
@@ -392,13 +396,12 @@ public class MaverickState
 				}
 			}
 			if (dPadDirX == 1 && (wallKick == null || wallKick.kickSpeed >= 0f))
-			{
+{
 				move.x = maverick.getRunSpeed() * maverick.getDashSpeed() * maverick.getAirSpeed();
 				maverick.xDir = 1;
 			}
 		}
-		if (maverick.canFly && (input.isPressed("up", player) || (input.isPressed("jump", player) && !isAI)))
-		{
+		if (maverick.canFly && (input.isPressed("jump", player) && !isAI)) {
 			maverick.changeState(new MFly());
 			return;
 		}

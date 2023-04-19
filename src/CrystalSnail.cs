@@ -38,6 +38,7 @@ public class CrystalSnail : Maverick
 		{
 			createActorRpc(player.id);
 		}
+		canDoubleJump = true;
 	}
 
 	public override void update()

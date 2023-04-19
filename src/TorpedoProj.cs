@@ -38,19 +38,25 @@ public class TorpedoProj : Projectile, IDamagable
 			changeSprite("launcho_proj_ht", resetFrame: true);
 			break;
 		}
-		//maxTime = 2f;	
-		if (!isUnderwater())
+
+		if (type == 0 || type == 1) 
+		{
+			if (!isUnderwater())
 			{
 				maxTime = 2f;
-				speed = 150;
+				speed = 150f;
 			}
 			else
 			{
 				maxTime = 1.5f;
-				maxSpeed = 300;
-				speed = 300;
-				damager.flinch = 1;
+				maxSpeed = 225f;
+				speed = 225f;
 			}
+		}
+		else
+		{
+			maxTime = 2f;
+		}
 		fadeOnAutoDestroy = true;
 		reflectableByFlameBurner = true;
 		customAngleRendering = true;
@@ -58,23 +64,9 @@ public class TorpedoProj : Projectile, IDamagable
 		{
 		case 1:
 		case 3:
-		if (!isUnderwater())
-			{
 			damager.damage = ((type == 1) ? 1 : 2);
 			damager.flinch = 13;
 			maxTime = 1.5f;
-			}
-			else
-			{
-			damager.damage = ((type == 1) ? 1 : 2);
-			damager.flinch = 26;
-			maxTime = 1f;
-			maxSpeed = 300;
-			speed = 300;
-			}
-			/*damager.damage = ((type == 1) ? 1 : 2);
-			damager.flinch = 13;
-			maxTime = 1.5f;*/
 			break;
 		case 2:
 			vel.x = 1f;
