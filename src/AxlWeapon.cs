@@ -190,8 +190,8 @@ public class AxlWeapon : Weapon
 			chr.altSwitchTime = slowSwitchCooldown;
 		}
 		if (shootTime < chr.switchTime) {
-			chr.switchTime = shootTime * 0.75f;
-			chr.altSwitchTime = shootTime * 0.75f;
+			chr.switchTime = shootTime * 1.5f;
+			chr.altSwitchTime = shootTime * 1.5f;
 		}
 		float aimBackwardsAmount = chr.getAimBackwardsAmount();
 		shootTime *= 1f + aimBackwardsAmount * 0.25f;
