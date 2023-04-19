@@ -25,19 +25,19 @@ public class MJumpStart : MaverickState
 
 		if (maverick is BoomerKuwanger || (maverick is OverdriveOstrich oo && oo.deltaPos.magnitude > 100f * Global.spf) || maverick is FakeZero)
 		{
-			maverick.vel.y = -maverick.getJumpPower() * getJumpModifier() * maverick.getYMod();
+			maverick.vel.y = -maverick.getJumpPower() * maverick.getYMod();
 			maverick.changeState(new MJump());
 			return;
 		}
 		if (maverick is NeonTiger nt && nt.isDashing)
 		{
-			maverick.vel.y = -maverick.getJumpPower() * getJumpModifier() * maverick.getYMod() * 0.8f;
+			maverick.vel.y = -maverick.getJumpPower() * maverick.getYMod() * 0.8f;
 			NeonTPounceState jumpState = new NeonTPounceState();
 			maverick.changeState(jumpState);
 			return;
 		}
 		if (maverick.isAnimOver() || stateTime > Global.spf * maxJumpFrames) {
-			maverick.vel.y = -maverick.getJumpPower() * maverick.getYMod() * additionalJumpPower;
+			maverick.vel.y = -maverick.getJumpPower() * additionalJumpPower;
 			maverick.changeState(new MJump());
 			return;
 		}
