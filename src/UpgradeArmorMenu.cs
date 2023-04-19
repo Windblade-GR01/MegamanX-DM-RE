@@ -537,7 +537,7 @@ public class UpgradeArmorMenu : IMainMenu
 					mainPlayer.character.boughtUltimateArmorOnce = true;
 				}
 				mainPlayer.setUltimateArmor(addOrRemove: true);
-				Global.playSound("ching");
+				Global.playSound("chingX4");
 				return true;
 			}
 			/*if (mainPlayer.canUpgradeGoldenX())

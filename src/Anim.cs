@@ -42,7 +42,7 @@ public class Anim : Actor
 		{
 			maverickFade = true;
 			setzIndex(-2000001L);
-			playSound("maverickDie", forcePlay: false, sendRpc: true);
+			playSound("MaverickDieStart", forcePlay: false, sendRpc: true);
 		}
 		if (spriteName.StartsWith("drlight"))
 		{

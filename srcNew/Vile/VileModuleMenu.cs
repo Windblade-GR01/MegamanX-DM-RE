@@ -30,7 +30,7 @@ public class VileModuleMenu : IMainMenu {
 		moduleMain[2] = (short?)(Global.level.mainPlayer.vileModulesIds[2] - 1);
 
 		updateBg();
-		Global.playSound("menu");
+		Global.playSound("menuX2");
 	}
 
 	public void update() {
@@ -233,11 +233,11 @@ public class VileModuleMenu : IMainMenu {
 		targetSlot = pos;
 		girdMenu.currentMenu = lastSubMenuId;
 		girdMenu.cursorPos = lastSubMenuPos;
-		Global.playSound("menu2");
+		Global.playSound("menuX3");
 	}
 	public void eraseMain(int pos) {
 		moduleMain[pos] = -1;
-		Global.playSound("menu2");
+		Global.playSound("menuX3");
 		saveStuff();
 	}
 	public void backSub(int pos) {
@@ -245,7 +245,7 @@ public class VileModuleMenu : IMainMenu {
 		lastSubMenuPos = girdMenu.cursorPos;
 		girdMenu.currentMenu = 0;
 		girdMenu.cursorPos = (targetSlot, 0);
-		Global.playSound("menu2");
+		Global.playSound("menuX3");
 	}
 	public void selectSub1(int pos) {
 		moduleSubSelect(bootsModuleSub, pos);
@@ -290,7 +290,7 @@ public class VileModuleMenu : IMainMenu {
 		lastSubMenuPos = girdMenu.cursorPos;
 		girdMenu.currentMenu = 0;
 		girdMenu.cursorPos = (targetSlot, 0);
-		Global.playSound("menu2");
+		Global.playSound("menuX3");
 		saveStuff();
 	}
 

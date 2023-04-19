@@ -97,6 +97,14 @@ public class Buster : Weapon
 		{
 			shootSound = "buster4";
 		}
+		if (chargeLevel >= 3f && player.hasArmArmor(2))
+		{
+			shootSound = "buster4X2";
+		}
+		if (chargeLevel >= 3f && player.hasArmArmor(3))
+		{
+			shootSound = "buster3X3";
+		}
 		bool hasUltArmor = player.character.hasUltimateArmorBS.getValue();
 		Character character = player.character;
 		if (character != null && character.isHyperX && chargeLevel > 0f)

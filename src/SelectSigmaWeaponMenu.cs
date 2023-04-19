@@ -63,7 +63,7 @@ public class SelectSigmaWeaponMenu : IMainMenu
 				{
 					cursors[selCursorIndex].index = 17;
 				}
-				Global.playSound("menu");
+				Global.playSound("menuX2");
 			}
 			else if (Global.input.isPressedMenu("menuright"))
 			{
@@ -80,7 +80,7 @@ public class SelectSigmaWeaponMenu : IMainMenu
 				{
 					cursors[selCursorIndex].index = 0;
 				}
-				Global.playSound("menu");
+				Global.playSound("menuX2");
 			}
 			if (Global.input.isPressedMenu("weaponleft"))
 			{

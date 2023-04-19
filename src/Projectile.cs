@@ -564,7 +564,7 @@ public class Projectile : Actor
 			if (otherProj != null && otherProj.isDeflectShield && reflectable && damager.owner.alliance != otherProj.damager.owner.alliance && deltaPos.x != 0f && Math.Sign(deltaPos.x) != otherProj.xDir)
 			{
 				deflect(otherProj.owner, playDingSound: false);
-				playSound("ding", forcePlay: false, sendRpc: true);
+				playSound("SigmaSaberBlock", forcePlay: false, sendRpc: true);
 			}
 			if (otherProj != null && otherProj.isShield && damager.owner.alliance != otherProj.damager.owner.alliance && ((!(this is ParasiticBombProj) && !(this is ParasiticBombProjCharged)) || (otherProj.projId != 68 && otherProj.projId != 69 && otherProj.projId != 70)))
 			{

@@ -50,13 +50,13 @@ public class RAIdle : RideArmorState {
 				rideArmor.consecutiveJumpTimeout = 0f;
 				rideArmor.consecutiveJump++;
 			}
-			string sound = "frogJump1";
+			string sound = "frogjumpX3";
 			float modifier2 = 1f;
 			if (rideArmor.consecutiveJump == 1) {
-				sound = "frogJump2";
+				sound = "frogjump2X3";
 				modifier2 = 1.25f;
 			} else if (rideArmor.consecutiveJump == 2) {
-				sound = "frogJump3";
+				sound = "frogjump3X3";
 				modifier2 = 1.5f;
 			}
 			if (dashHeld) {
@@ -79,7 +79,7 @@ public class RAIdle : RideArmorState {
 			if (rideArmor.raNum == 3) {
 				//dashHeld = base.player.input.isHeld("dash", base.player) && base.character.flag == null;
 				float modifier = (dashHeld ? 0.75f : 1f);
-				rideArmor.playSound("rideArmorJump");
+				rideArmor.playSound("ridejumpX3");
 				rideArmor.vel.y = (0f - rideArmor.getJumpPower()) * modifier;
 				rideArmor.changeState(new RAJump(isLeapFrog: true, dashHeld));
 				return;

@@ -13,7 +13,7 @@ public class FakeZeroGroundPunchState : MaverickState
 		if (maverick.frameIndex == 3 && !once)
 		{
 			maverick.deductAmmo(4);
-			maverick.playSound("triadThunderCharged", forcePlay: false, sendRpc: true);
+			maverick.playSound("crashX2", forcePlay: false, sendRpc: true);
 			maverick.shakeCamera(sendRpc: true);
 			once = true;
 			Weapon w = maverick.weapon;

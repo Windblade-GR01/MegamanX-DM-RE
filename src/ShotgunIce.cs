@@ -12,7 +12,7 @@ public class ShotgunIce : Weapon
 		weaponBarIndex = weaponBarBaseIndex;
 		weaponSlotIndex = 8;
 		weaknessIndex = 4;
-		shootSounds = new List<string> { "shotgunIce", "shotgunIce", "shotgunIce", "icyWind" };
+		shootSounds = new List<string> { "buster", "buster", "buster", "icyWind" };
 		rateOfFire = 0.5f;
 	}
 

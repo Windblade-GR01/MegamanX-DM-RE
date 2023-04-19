@@ -11,7 +11,7 @@ public class WallSlide : CharState
 	public WallSlide(int wallDir, Collider wallCollider)
 		: base("wall_slide", "wall_slide_shoot", "wall_slide_attack")
 	{
-		enterSound = "wallslide";
+		enterSound = "land";
 		this.wallDir = wallDir;
 		this.wallCollider = wallCollider;
 		accuracy = 2;

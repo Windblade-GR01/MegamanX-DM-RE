@@ -13,13 +13,19 @@ public class RAChainChargeDash : RideArmorState
 	{
 		this.dashControl = dashControl;
 		this.isSlow = isSlow;
-		enterSound = "dash";
 	}
 
 	public override void onEnter(RideArmorState oldState)
 	{
 		base.onEnter(oldState);
-		rideArmor.playSound("rideArmorDash");
+		if (rideArmor.raNum != 1 && rideArmor.raNum != 2 && rideArmor.raNum != 3 && rideArmor.raNum != 4)
+			{
+			rideArmor.playSound("ridedash");
+			}
+		if (rideArmor.raNum == 1 || rideArmor.raNum == 2 || rideArmor.raNum == 3 || rideArmor.raNum == 4 )
+			{
+			rideArmor.playSound("ridedashX3");
+			}
 		rideArmor.isDashing = true;
 		new Anim(rideArmor.pos, "dash_sparks", rideArmor.xDir, null, destroyOnEnd: true);
 	}
@@ -72,7 +78,7 @@ public class RAChainChargeDash : RideArmorState
 		rideArmor.chainTotalSoundTime += Global.spf;
 		if (rideArmor.chainSoundTime > 0.2f && rideArmor.chainTotalSoundTime < 4f)
 		{
-			rideArmor.playSound("kangarooDrill", forcePlay: false, sendRpc: true);
+			rideArmor.playSound("kangarooDrillX3", forcePlay: false, sendRpc: true);
 			rideArmor.chainSoundTime = 0f;
 		}
 	}

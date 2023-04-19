@@ -11,7 +11,7 @@ public class AirDash : CharState
 	public AirDash(string initialDashButton)
 		: base("dash", "dash_shoot")
 	{
-		enterSound = "dash";
+		enterSound = "DashX2";
 		this.initialDashButton = initialDashButton;
 		accuracy = 10;
 	}

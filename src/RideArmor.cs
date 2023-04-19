@@ -118,18 +118,18 @@ public class RideArmor : Actor, IDamagable
 		health = maxHealth;
 		this.neutralId = neutralId;
 		changeState(new RADeactive(""));
-		spriteFrameToSounds["ridearmor_run/2"] = "rideArmorWalk";
-		spriteFrameToSounds["ridearmor_run/6"] = "rideArmorWalk2";
-		spriteFrameToSounds["goliath_run/2"] = "rideArmorWalk";
-		spriteFrameToSounds["goliath_run/6"] = "rideArmorWalk2";
-		spriteFrameToSounds["hawk_run/4"] = "rideArmorWalk";
-		spriteFrameToSounds["hawk_run/9"] = "rideArmorWalk2";
-		spriteFrameToSounds["kangaroo_run/4"] = "rideArmorWalk";
-		spriteFrameToSounds["kangaroo_run/9"] = "rideArmorWalk2";
-		spriteFrameToSounds["neutralra_run/2"] = "rideArmorWalk";
-		spriteFrameToSounds["neutralra_run/6"] = "rideArmorWalk2";
-		spriteFrameToSounds["devilbear_run/2"] = "rideArmorWalk";
-		spriteFrameToSounds["devilbear_run/7"] = "rideArmorWalk2";
+		spriteFrameToSounds["ridearmor_run/2"] = "ridewalk";
+		spriteFrameToSounds["ridearmor_run/6"] = "ridewalk2";
+		spriteFrameToSounds["goliath_run/2"] = "ridewalkX3";
+		spriteFrameToSounds["goliath_run/6"] = "ridewalk2X3";
+		spriteFrameToSounds["hawk_run/4"] = "ridewalkX3";
+		spriteFrameToSounds["hawk_run/9"] = "ridewalk2X3";
+		spriteFrameToSounds["kangaroo_run/4"] = "ridewalkX3";
+		spriteFrameToSounds["kangaroo_run/9"] = "ridewalk2X3";
+		spriteFrameToSounds["neutralra_run/2"] = "ridewalk";
+		spriteFrameToSounds["neutralra_run/6"] = "ridewalk2";
+		spriteFrameToSounds["devilbear_run/2"] = "ridewalk";
+		spriteFrameToSounds["devilbear_run/7"] = "ridewalk2";
 		if (ownedByLocalPlayer)
 		{
 			setColorShaders();
@@ -622,7 +622,7 @@ public class RideArmor : Actor, IDamagable
 				}
 				if (!isBombDrop)
 				{
-					playSound("hawkShoot", forcePlay: false, sendRpc: true);
+					playSound("hawkShootX3", forcePlay: false, sendRpc: true);
 				}
 				else if (character.charState is InRideArmor charaSt){
 					charaSt.tossGrenade();
@@ -640,7 +640,7 @@ public class RideArmor : Actor, IDamagable
 						new TorpedoProj(new MechTorpedoWeapon(player), shootPos, xDir, player, 2, player.getNextActorNetId(), null, rpc: true);
 					}
 				}
-				playSound("frogShoot", forcePlay: false, sendRpc: true);
+				playSound("frogShootX3", forcePlay: false, sendRpc: true);
 			}
 		}
 		bool attackConditionMet = canAttack() && character.player.input.isPressed("shoot", character.player) && punchCooldown == 0f;
@@ -1374,11 +1374,11 @@ public class RideArmor : Actor, IDamagable
 			if (spriteName.Contains("dash") && !oldSpriteName.Contains("dash"))
 			{
 				new Anim(pos, "dash_sparks", xDir, null, destroyOnEnd: true);
-				playSound("rideArmorDash");
+				playSound("ridedash");
 			}
 			if (spriteName.Contains("jump") && !oldSpriteName.Contains("jump"))
 			{
-				playSound("rideArmorJump");
+				playSound("ridejump");
 			}
 			if (spriteName.Contains("land") && !oldSpriteName.Contains("land"))
 			{

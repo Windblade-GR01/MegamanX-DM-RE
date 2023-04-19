@@ -396,7 +396,7 @@ public class NewVileWeaponMenu : IMainMenu {
 		girdMenu.currentMenu = girdMenu.prevMenu;
 		girdMenu.cursorPos = girdMenu.prevPos;
 
-		Global.playSound("menu2");
+		Global.playSound("menuX3");
 		currentWeigth = -1;
 
 		if (targetArray == 3) {
@@ -422,7 +422,7 @@ public class NewVileWeaponMenu : IMainMenu {
 		girdMenu.currentMenu = lastSubMenuId;
 		girdMenu.cursorPos = lastSubMenuPos;
 
-		Global.playSound("menu2");
+		Global.playSound("menuX3");
 		//colorWpMenuPilot();
 	}
 
@@ -443,7 +443,7 @@ public class NewVileWeaponMenu : IMainMenu {
 			rideWeaponArray[1] = -1;
 		}
 		weaponArray[girdMenu.currentMenu][targetWeapon] = -1;
-		Global.playSound("menu2");
+		Global.playSound("menuX3");
 		currentWeigth = -1;
 	}
 
@@ -453,7 +453,7 @@ public class NewVileWeaponMenu : IMainMenu {
 		girdMenu.currentMenu = girdMenu.prevMenu;
 		girdMenu.cursorPos = girdMenu.prevPos;
 
-		Global.playSound("menu2");
+		Global.playSound("menuX3");
 
 		if (targetArray == 3) {// || coreSelected == 1) {
 			for (int i = 0; i < weaponMenuArrayBg.Length; i++) {
@@ -472,14 +472,14 @@ public class NewVileWeaponMenu : IMainMenu {
 		girdMenu.currentMenu = lastSubMenuId;
 		girdMenu.cursorPos = lastSubMenuPos;
 
-		Global.playSound("menu2");
+		Global.playSound("menuX3");
 		colorWpMenu();
 	}
 
 	public void eraseRideArrayMenu(int pos) {
 		targetWeapon = girdMenu.cursorPos.y;
 		rideWeaponArray[targetWeapon] = -1;
-		Global.playSound("menu2");
+		Global.playSound("menuX3");
 	}
 
 	public bool rideWeaponCheck(int pos, short?[] data) {
@@ -528,7 +528,7 @@ public class NewVileWeaponMenu : IMainMenu {
 		if (coreSelected != pos) {
 			coreSelected = pos;
 			maxWeigth = -1;
-			Global.playSound("menu2");
+			Global.playSound("menuX3");
 			//clearIllegalWeapons();
 		}
 	}
@@ -537,12 +537,12 @@ public class NewVileWeaponMenu : IMainMenu {
 		if (bodySelected != pos) {
 			bodySelected = pos;
 			maxWeigth = -1;
-			Global.playSound("menu2");
+			Global.playSound("menuX3");
 		}
 	}
 	public void selectRideMenu(int pos) {
 		rideSelected = pos;
-		Global.playSound("menu2");
+		Global.playSound("menuX3");
 	}
 
 	public void clearIllegalWeapons() {

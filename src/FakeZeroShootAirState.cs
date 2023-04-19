@@ -15,7 +15,7 @@ public class FakeZeroShootAirState : MaverickState
 		if (shootPos.HasValue && !once)
 		{
 			once = true;
-			maverick.playSound("zbuster2", forcePlay: false, sendRpc: true);
+			maverick.playSound("buster2X2", forcePlay: false, sendRpc: true);
 			maverick.deductAmmo(4);
 			new FakeZeroBusterProj(maverick.weapon, shootPos.Value, maverick.xDir, base.player, base.player.getNextActorNetId(), rpc: true);
 		}

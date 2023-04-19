@@ -83,6 +83,7 @@ public class HyperZeroStart : CharState
 				drWilyAnim.fadeIn = true;
 				drWilyAnim.blink = true;
 				character.player.scrap -= character.hyperZeroCost;
+				character.playSound("AwakenedZeroEntry", forcePlay: false, sendRpc: true);
 				//character.player.awakenedScrapEnd = character.player.scrap - 10;
 			}
 			else if (base.player.zeroHyperMode == 2)
@@ -91,6 +92,7 @@ public class HyperZeroStart : CharState
 				drWilyAnim.fadeIn = true;
 				drWilyAnim.blink = true;
 				character.player.scrap -= character.hyperZeroCost;
+				character.playSound("NightmareZeroEntry", forcePlay: false, sendRpc: true);
 				//character.player.awakenedScrapEnd = character.player.scrap - 10;
 			}
 			character.hyperZeroUsed = true;
