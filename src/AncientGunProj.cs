@@ -11,7 +11,7 @@ public class AncientGunProj : Projectile {
 		4, 0.075f, netProjId, player.ownedByLocalPlayer
 	) {
 		fadeSprite = "axl_bullet_fade";
-		fadeSound = "ancientGunHit";
+		fadeSound = "ancientGunFade";
 		projId = 199;
 		base.angle = bulletDir.angle;
 		vel.x = bulletDir.x * speed;
@@ -55,6 +55,6 @@ public class AncientGunProj : Projectile {
 	}
 
 	public Point getPushVel() {
-		return deltaPos.normalize().times(100f);
+		return deltaPos.normalize().times(200f);
 	}
 }

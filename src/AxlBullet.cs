@@ -89,7 +89,8 @@ public class AxlBullet : AxlWeapon {
 			altFireCooldown = 0.225f;
 			rateOfFire = 0.75f;
 			displayName = "Ancient Gun";
-			shootSounds = new List<string> { "beastKiller", "ancientGun3", "ancientGun3", "axlBulletCharged" };
+			shootSounds = new List<string> { "ancientGun", "ancientGun3", "ancientGun3", "axlBulletCharged" };
+			//dont worry gacel, i changed the name of the files
 			break;
 		}
 	}
