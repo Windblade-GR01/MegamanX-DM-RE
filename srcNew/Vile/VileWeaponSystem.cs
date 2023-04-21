@@ -190,7 +190,7 @@ class VileDash : Weapon {
 	}
 }
 
-public class VileWeaponData {
+public static class VileWeaponData {
 	public static readonly float shootTime = 12f/60f;
 	
 	public static readonly float minPunchTime = 16f/60f;

@@ -5,7 +5,7 @@ using SFML.Window;
 
 namespace MMXOnline;
 
-public class Control
+public static class Control
 {
 	public const string KeyboardName = "keyboard";
 

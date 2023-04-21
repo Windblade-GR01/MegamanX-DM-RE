@@ -865,7 +865,7 @@ public class Damager
 					flinch = 13;
 				}
 			}
-			if (maverick.isTough) {
+			if (!weakness && maverick.isTough) {
 				flinch = reduceFlinch(flinch);
 			}
 			if (maverick.state.superArmor || maverick.isInvincible(owner, projId)) {

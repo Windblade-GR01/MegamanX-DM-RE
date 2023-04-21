@@ -47,9 +47,9 @@ public class AcidBurst : Weapon
 		}*/
 		else
 		{
-		player.setNextActorNetId(netProjId);
-		new AcidBurstProjCharged(this, pos, xDir, 0, player, player.getNextActorNetId(allowNonMainPlayer: true));
-		new AcidBurstProjCharged(this, pos, xDir, 1, player, player.getNextActorNetId(allowNonMainPlayer: true));
+			player.setNextActorNetId(netProjId);
+			new AcidBurstProjCharged(this, pos, xDir, 0, player, player.getNextActorNetId(allowNonMainPlayer: true));
+			new AcidBurstProjCharged(this, pos, xDir, 1, player, player.getNextActorNetId(allowNonMainPlayer: true));
 		}
 	}
 }

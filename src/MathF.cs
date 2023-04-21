@@ -2,7 +2,7 @@ using System;
 
 namespace MMXOnline;
 
-public class MathF
+public static class MathF
 {
 	public const float PI = (float)Math.PI;
 

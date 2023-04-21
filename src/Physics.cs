@@ -1,6 +1,6 @@
 namespace MMXOnline;
 
-public class Physics
+public static class Physics
 {
 	public const float jumpPower = 275f;
 

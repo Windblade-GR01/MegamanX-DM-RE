@@ -2,7 +2,7 @@ using System;
 
 namespace MMXOnline;
 
-public class XMenuStr {
+public static class XMenuStr {
 	public static string[,][] armorText = getArmorStrings();
 	public static string[][] chipText = getChipStrings();
 	public static string[][] overclockText = getOverclockText();

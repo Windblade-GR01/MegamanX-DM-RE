@@ -1,6 +1,6 @@
 namespace MMXOnline;
 
-public class ZIndex
+public static class ZIndex
 {
 	public const long Default = 0L;
 

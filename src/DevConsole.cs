@@ -5,7 +5,7 @@ using SFML.Graphics;
 
 namespace MMXOnline;
 
-public class DevConsole
+public static class DevConsole
 {
 	public static bool showConsole = false;
 

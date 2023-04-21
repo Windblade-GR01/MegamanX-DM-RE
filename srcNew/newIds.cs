@@ -15,7 +15,7 @@ public enum ArmorP {
 	Arm = 3,
 }
 
-public class ArmorParts {
+public static class ArmorParts {
 	public static string[] name = {
 		"Leg",
 		"Body",

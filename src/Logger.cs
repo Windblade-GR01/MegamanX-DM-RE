@@ -5,7 +5,7 @@ using System.IO;
 
 namespace MMXOnline;
 
-public class Logger
+public static class Logger
 {
 	public const string trackingId = "UA-177846150-1";
 
