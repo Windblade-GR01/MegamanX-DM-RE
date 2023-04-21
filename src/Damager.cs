@@ -51,6 +51,7 @@ public class Damager
 		{ (int)ProjIds.SpinningBladeCharged, 1f },
 		{ (int)ProjIds.Shingetsurin, 1f },
 		{ (int)ProjIds.MagnetMineCharged, 1f },
+		{ (int)ProjIds.MagnaCMagnetMine, 1f },
 		{ (int)ProjIds.Sigma2ViralBeam, 1f },
 		{ (int)ProjIds.Sigma2HopperDrill, 0.9f },
 		{ (int)ProjIds.WSpongeChainSpin, 1f },

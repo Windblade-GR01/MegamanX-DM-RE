@@ -28,7 +28,7 @@ public class MagnaCMagnetPullProj : Projectile
 					chr.vel.y = 0f;
 				}
 				chr.grounded = false;
-				float mag = 250f * Helpers.clamp01(1f - chr.getCenterPos().distanceTo(pos) / 150f);
+				float mag = 350f * Helpers.clamp01(1f - chr.getCenterPos().distanceTo(pos) / 250f);
 				Point velVector = chr.getCenterPos().directionToNorm(pos).times(mag);
 				if (chr.getCenterPos().distanceTo(pos) > mag * Global.spf * 2f)
 				{
