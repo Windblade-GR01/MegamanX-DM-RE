@@ -8,10 +8,10 @@ public class WheelGGrabbed : GenericGrabbedState
 
 	private string lastGrabberSpriteName;
 
-	public const float maxGrabTime = 4f;
+	public static float maxGrabTime = 4f;
 
 	public WheelGGrabbed(WheelGator grabber)
-		: base(grabber, 4f, "grabbed")
+		: base(grabber, maxGrabTime, "grabbed")
 	{
 	}
 

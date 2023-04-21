@@ -972,7 +972,7 @@ public class Maverick : Actor, IDamagable
 				}
 			}
 			else if (!(state is MDie)) {
-				changeState(new MDie(damage == 2000f));
+				changeState(new MDie(damage == 2000f, commandMode == (int)MaverickModeId.TagTeam));
 				if (commandMode != (int)MaverickModeId.Puppeteer && commandMode != (int)MaverickModeId.Summoner) {
 					return;
 				}
@@ -1122,6 +1122,9 @@ public class Maverick : Actor, IDamagable
 		}
 		if (weaponToAdd != null)
 		{
+			weaponToAdd.isTemp = true;
+			player.weapons.RemoveAll(wp => wp.isTemp);
+
 			Weapon matchingW = player.weapons.FirstOrDefault((Weapon w) => w.index == weaponToAdd.index);
 			if (matchingW != null)
 			{
@@ -1653,7 +1656,7 @@ public class Maverick : Actor, IDamagable
 		}
 
 		if (player.health == 0 && state is not MDie && state is not MExit) {
-			changeState(new MDie(false));
+			changeState(new MDie(false, false));
 		}
 	}
 

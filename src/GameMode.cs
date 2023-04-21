@@ -1604,7 +1604,7 @@ public class GameMode
 		if (Options.main.smallBars && !forceSmallBarsOff) {
 			ammoDisplayMultiplier = 0.5f;
 		}
-		if (player.isX && player.weapon is MegaCrush) {
+		if (player.isX && (player.weapon is MegaCrush || player.weapon is HyperBuster)) {
 			ammoDisplayMultiplier = 1f;
 		}
 
@@ -1702,7 +1702,6 @@ public class GameMode
 				int hudWeaponFullIndex = 39;
 				int floorOrCeil = MathF.Ceiling(player.sigmaAmmo * ammoDisplayMultiplier);
 				if (player.isSigma1()) {
-					ammoDisplayMultiplier = 1;
 					floorOrCeil = MathF.Floor(player.sigmaAmmo * ammoDisplayMultiplier);
 				}
 				if (player.isSigma2())
@@ -2142,7 +2141,7 @@ public class GameMode
 			Weapon weapon3 = level.mainPlayer.weapons[j];
 			float x3 = startX + (float)(j * width);
 			uint y3 = startY;
-			if (weapon3 is HyperBuster hb)
+			if (weapon3 is HyperBuster hb && level.mainPlayer.hyperChargeSlot < 3)
 			{
 				Color lineColor = (hb.canShootIncludeCooldown(level.mainPlayer, 0) ? Color.White : Helpers.Gray);
 				float slotPosX = startX + (float)(level.mainPlayer.hyperChargeSlot * width);

@@ -37,47 +37,29 @@ public class GenericGrabbedState : CharState
 		this.maxNotGrabbedTime = maxNotGrabbedTime;
 	}
 
-	public override void update()
-	{
+	public override void update() {
 		base.update();
-		if (customUpdate)
-		{
+		if (customUpdate) {
 			return;
 		}
-		Sprite obj = grabber.sprite;
-		if (obj != null && obj.name.EndsWith(grabSpriteSuffix))
-		{
-			goto IL_0064;
-		}
-		if (!string.IsNullOrEmpty(additionalGrabSprite))
-		{
-			Sprite obj2 = grabber.sprite;
-			if (obj2 != null && obj2.name.EndsWith(additionalGrabSprite))
-			{
-				goto IL_0064;
+		if (grabber.sprite == null ||
+			!grabber.sprite.name.EndsWith(grabSpriteSuffix) &&
+			(string.IsNullOrEmpty(additionalGrabSprite) || !grabber.sprite.name.EndsWith(additionalGrabSprite))
+		) {
+			notGrabbedTime += Global.spf;
+			if (notGrabbedTime > maxNotGrabbedTime) {
+				character.changeToIdleOrFall();
+				return;
 			}
 		}
-		notGrabbedTime += Global.spf;
-		if (notGrabbedTime > maxNotGrabbedTime)
-		{
+		if (!trySnapToGrabPoint(lerp) && freeOnHitWall) {
 			character.changeToIdleOrFall();
 			return;
 		}
-		goto IL_00b2;
-		IL_00b2:
 		grabTime -= base.player.mashValue();
-		if (grabTime <= 0f)
-		{
+		if (grabTime <= 0f) {
 			character.changeToIdleOrFall();
 		}
-		return;
-		IL_0064:
-		if (!trySnapToGrabPoint(lerp) && freeOnHitWall)
-		{
-			character.changeToIdleOrFall();
-			return;
-		}
-		goto IL_00b2;
 	}
 
 	public bool trySnapToGrabPoint(bool lerp)

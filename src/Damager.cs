@@ -80,6 +80,9 @@ public class Damager
 		{ (int)ProjIds.TSeahorseAcid2, 1f },
 		// Punchy Zero Stuff
 		{ (int)ProjIds.KKnuckle2, 1 },
+		{ (int)NewProjIds.ZBuster1k, 1 },
+		{ (int)NewProjIds.ZBuster2k, 1 },
+		{ (int)NewProjIds.ZBuster3k, 1 },
 	};
 
 	public Damager(Player owner, float damage, int flinch, float hitCooldown, float knockback = 0f)
@@ -288,10 +291,10 @@ public class Damager
 			switch (projId)
 			{
 			case 27:
-				damagerMessage = onCrystalDamage(damagable, owner, 2);
+				damagerMessage = onCrystalDamage(damagable, owner, 1);
 				break;
 			case 326:
-				damagerMessage = onCrystalDamage(damagable, owner, 2);
+				damagerMessage = onCrystalDamage(damagable, owner, 1);
 				break;
 			case (int)ProjIds.AcidBurst:
 				damagerMessage = onAcidDamage(damagable, owner, 0.5f);
@@ -460,9 +463,26 @@ public class Damager
 			if (character.player.isSigma && projId == (int)ProjIds.BeastKiller && character.player.isTagTeam()) {
 				flinch = 13;
 			}
-			bool isStompWeapon = (weaponKillFeedIndex == 19 || weaponKillFeedIndex == 58 || weaponKillFeedIndex == 51 || weaponKillFeedIndex == 59 || weaponKillFeedIndex == 60) && projId != 161;
-			if (projId == 267 || projId == 133 || projId == 247 || projId == 302 || projId == 375 || projId == 350 || projId == 391 || projId == 341)
-			{
+			bool isStompWeapon = false;
+			if ((weaponKillFeedIndex == 19 || // MechStompWeapon
+				weaponKillFeedIndex == 58 || // MechKangarooStompWeapon
+				weaponKillFeedIndex == 51 | // MechFrogStompWeapon
+				weaponKillFeedIndex == 59 || // MechHawkStompWeapon
+				weaponKillFeedIndex == 60 || // MechGoliathStompWeapon
+				weaponKillFeedIndex == 177 // MechDevilBearStompWeapon
+				) && projId != (int)ProjIds.MechFrogStompShockwave
+			) {
+				isStompWeapon = true;
+			}
+			if (projId == (int)ProjIds.FlameMStomp ||
+				projId == (int)ProjIds.TBreaker ||
+				projId == (int)ProjIds.SparkMStomp ||
+				projId == (int)ProjIds.WheelGStomp ||
+				projId == (int)ProjIds.GBeetleStomp ||
+				projId == (int)ProjIds.TunnelRStomp ||
+				projId == (int)ProjIds.Sigma3KaiserStomp ||
+				projId == (int)ProjIds.BBuffaloStomp
+			) {
 				isStompWeapon = true;
 			}
 			if (projId == (int)NewProjIds.RideStomp
@@ -472,7 +492,14 @@ public class Damager
 			}
 			if (isStompWeapon)
 			{
-				character.flattenedTime = 0.5f;
+				character.flattenedTime = flinch / 30f;
+				playHurtSound = true;
+				if (projId != (int)ProjIds.TBreaker && weaponKillFeedIndex != 59) {
+					flinch = 0;
+				}
+				if (character.ownedByLocalPlayer && character.vel.y < 0) {
+					character.vel.y *= 0.25f;
+				}
 			}
 			if (character.charState is SwordBlock)
 			{
@@ -565,52 +592,53 @@ public class Damager
 			switch (projId)
 			{
 			case (int)ProjIds.IceGattling:
-				character.addIgFreezeProgress(0.5f, 2, 0.75f);
+				character.addIgFreezeProgress(0.5f, 1, 0.75f);
 				break;
 			case (int)ProjIds.IceGattlingHeadshot:
-				character.addIgFreezeProgress(0.5f, 2, 0.75f);
+				character.addIgFreezeProgress(0.5f, 1, 0.75f);
 				break;
 			case (int)ProjIds.IceGattlingHyper:
-				character.addIgFreezeProgress(0.26f, 2, 0.5f);
+				character.addIgFreezeProgress(0.26f, 1, 0.5f);
 				break;
-			case 109:
-				character.addIgFreezeProgress(3f, 2);
+			// This one is unused...
+			case (int)ProjIds.Hyouretsuzan:
+				character.addIgFreezeProgress(3f, 1);
 				break;
-			case 110:
+			case (int)ProjIds.Hyouretsuzan2:
 				if (character.freezeInvulnTime <= 0f && character.charState is not Frozen
 					&& !character.isCCImmuneHyperMode() && !character.isInvulnerable()
 				) {
-					character.freeze(2);
+					character.freeze(1);
 					flinch = 0;
 				}
 				break;
-			case 273:
-				character.addIgFreezeProgress(2f, 2, 0.5f);
+			case (int)ProjIds.VelGIce:
+				character.addIgFreezeProgress(2f, 1, 0.5f);
 				break;
-			/*case 338:
-				character.freeze(2);
-				break;*/
+			//case (int)ProjIds.BBuffaloBeam:
+				//character.freeze(2);
+				//break;
 			case (int)ProjIds.PlasmaGun:
 				//character.barrierCooldown = 3f;
 				//character.barrierTime = 0f;
 				break;
-			case 24:
-				character.addIgFreezeProgress(2f, 1, 1.75f);
+			case (int)ProjIds.ShotgunIce:
+				character.addIgFreezeProgress(2f, 0.5f, 1.75f);
 				break;
-			case 26:
-				character.addIgFreezeProgress(2.75f, 2, 1.75f);
+			case (int)ProjIds.ShotgunIceCharged:
+				character.addIgFreezeProgress(2.75f, 1, 1.75f);
 				break;
-			case 242:
-				character.addIgFreezeProgress(2.75f, 2, 1.75f);
+			case (int)ProjIds.ChillPIceBlow:
+				character.addIgFreezeProgress(2.75f, 1, 1.75f);
 				break;
-			case 129:
-				character.addIgFreezeProgress(1.5f, 2);
+			case (int)ProjIds.HyorogaProj:
+				character.addIgFreezeProgress(1.5f, 1);
 				break;
-			case 130:
-				character.addIgFreezeProgress(4f, 2);
+			case (int)ProjIds.HyorogaSwing:
+				character.addIgFreezeProgress(4f, 1);
 				break;
-			case 192:
-				character.addIgFreezeProgress(1f, 2);
+			case (int)ProjIds.SeaDragonRage:
+				character.addIgFreezeProgress(1f, 1);
 				break;
 			case 209:
 				if (damagingActor != null)
@@ -640,28 +668,28 @@ public class Damager
 				}
 				break;
 			case (int)NewProjIds.SnowRiderProj:
-				character.addIgFreezeProgress(1.75f, 4);
+				character.addIgFreezeProgress(1.75f, 1);
 				break;
 			case (int)ProjIds.ChillPIceShot:
-				character.addIgFreezeProgress(2f, 1, 1.75f);
+				character.addIgFreezeProgress(2f, 0.5f, 1.75f);
 				break;	
 			case (int)ProjIds.ChillPIcePenguin:
-				character.addIgFreezeProgress(1.75f, 2);
+				character.addIgFreezeProgress(1.75f, 1);
 				break;	
 			case (int)ProjIds.ChillPBlizzard:
 				character.addIgFreezeProgress(0.01f, 1, 0.05f);
 				break;	
 			case (int)ProjIds.FrostShieldChargedGrounded:
-				character.addIgFreezeProgress(3f, 1);
+				character.addIgFreezeProgress(3f, 0.5f);
 				break;
 			case (int)ProjIds.BBuffaloIceProj:
-				character.addIgFreezeProgress(2f, 2);
+				character.addIgFreezeProgress(2f, 1);
 				break;
 			case (int)ProjIds.BBuffaloIceProjGround:
-				character.addIgFreezeProgress(2f, 2);
+				character.addIgFreezeProgress(2f, 1);
 				break;
 			case (int)ProjIds.BBuffaloBeam:
-				character.addIgFreezeProgress(2.75f, 2, 1.75f);
+				character.addIgFreezeProgress(2.75f, 1, 1.75f);
 				break;
 			default:
 				if (weaponIndex == 7 || weaponIndex == 164)
@@ -708,25 +736,31 @@ public class Damager
 					else { flinch = 36; }
 				}
 			}
+			// ----------------------------------------
+			// Flinch calculation;
 			float flinchCooldown = 0f;
 			int flinchCooldownId = projId;
 			if (projId == (int)ProjIds.SpoiledBrat || projId == (int)ProjIds.InfinityGig) {
 				flinchCooldownId = (int)ProjIds.RocketPunch;
 			}
-
-			if (projectileFlinchCooldowns.ContainsKey(flinchCooldownId)) {
+			if (projectileFlinchCooldowns.ContainsKey(flinchCooldownId) && flinch > 0) {
 				flinchCooldown = projectileFlinchCooldowns[flinchCooldownId];
 			}
+			// ----------------------------------------
 			// BZ Flinch used to be calculated here.
+			if (owner?.character != null && owner.character.isBlackZero()) {
+				flinchCooldown = 0;
+			}
+			// Check for flinch cooldown.
 			if (flinchCooldown > 0f) {
-				int flinchKey2 = getFlinchKeyFromProjId(flinchCooldownId);
-				if (!character.flinchCooldown.ContainsKey(flinchKey2)) {
-					character.flinchCooldown[flinchKey2] = 0f;
-				}
-				if (character.flinchCooldown[flinchKey2] > 0f) {
+				int[] flinchKeys = getFlinchKeyFromProjId(flinchCooldownId);
+				// Apply cooldown only if main Key;
+				if (character.flinchCooldown.GetValueOrDefault(flinchKeys[0]) > 0) {
 					flinch = 0;
 				} else {
-					character.flinchCooldown[flinchKey2] = flinchCooldown;
+					for (int i = 0; i < flinchKeys.Length; i++) {
+						character.flinchCooldown[flinchKeys[i]] = flinchCooldown;
+					}
 				}
 			}
 			if (character.isVileMK2 &&
@@ -838,19 +872,26 @@ public class Damager
 				flinch = 0;
 			}
 			bool isOnFlinchCooldown = false;
-			float flinchCooldownTime = (projectileFlinchCooldowns.ContainsKey(projId) ? projectileFlinchCooldowns[projId] : 0.75f);
-			int flinchKey = getFlinchKeyFromProjId(projId);
-			if (!maverick.flinchCooldown.ContainsKey(flinchKey))
-			{
-				maverick.flinchCooldown[flinchKey] = 0f;
-			}
-			if (maverick.flinchCooldown[flinchKey] > 0f)
-			{
-				isOnFlinchCooldown = true;
-			}
-			else
-			{
-				maverick.flinchCooldown[flinchKey] = flinchCooldownTime;
+			if (flinch > 0) {
+				float flinchCooldownTime = 0;
+				if (maverick.commandMode == (int)MaverickModeId.Puppeteer ||
+					maverick.commandMode == (int)MaverickModeId.Summoner
+				) {
+					flinchCooldownTime = 0.75f;
+				}
+				int[] flinchKeys = getFlinchKeyFromProjId(projId);
+				if (projectileFlinchCooldowns.GetValueOrDefault(projId) > flinchCooldownTime) {
+					flinchCooldownTime = projectileFlinchCooldowns.GetValueOrDefault(projId);
+				}
+				if (flinchCooldownTime > 0) {
+					if (maverick.flinchCooldown.GetValueOrDefault(flinchKeys[0]) > 0) {
+						isOnFlinchCooldown = true;
+					} else {
+						for (int i = 0; i < flinchKeys.Length; i++) {
+							maverick.flinchCooldown[flinchKeys[i]] = flinchCooldownTime;
+						}
+					}
+				}
 			}
 			weakness = maverick.checkWeakness(
 				damagingActor,
@@ -1080,13 +1121,28 @@ public class Damager
 		return true;
 	}
 
-	private static int getFlinchKeyFromProjId(int projId)
+	private static int[] getFlinchKeyFromProjId(int projId)
 	{
-		if (projId == 55 || projId == 56 || projId == 57)
-		{
-			projId = 55;
+		if (projId == (int)ProjIds.TriadThunder ||
+			projId == (int)ProjIds.TriadThunderBall ||
+			projId == (int)ProjIds.TriadThunderBeam
+		) {
+			return new int[] { (int)ProjIds.TriadThunder };
 		}
-		return projId;
+		if (projId == (int)NewProjIds.ZBuster3k) {
+			return new int[] {
+				(int)NewProjIds.ZBuster3k,
+				(int)NewProjIds.ZBuster2k,
+				(int)NewProjIds.ZBuster1k
+			};
+		}
+		if (projId == (int)NewProjIds.ZBuster2k) {
+			return new int[] {
+				(int)NewProjIds.ZBuster2k,
+				(int)NewProjIds.ZBuster1k
+			};
+		}
+		return new int[] { projId };
 	}
 
 	public static bool hitFromBehind(Actor actor, Actor damager, Player projOwner, int projId) {
@@ -1401,7 +1457,7 @@ public class Damager
 		} else if (projId == (int)ProjIds.Raijingeki2) {
 			return (2, 0.1f);
 		} else if (projId == (int)ProjIds.Rekkoha) {
-			return (2, 0.1f);
+			return (2, 0.25f);
 		}
 		return (1, 10);
 	}

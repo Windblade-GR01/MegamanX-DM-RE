@@ -74,23 +74,27 @@ public class OverdriveOstrich : Maverick
 				accSpeed = 300f;
 			}
 		}
-		else if (!(state is MJumpStart) && !(state is MJump) && !(state is MFall) && !(state is MLand) && !(state is OverdriveOSkidState) && !(state is OverdriveOJumpKickState) && !(state is OverdriveOShootState) && !(state is OverdriveOShoot2State))
-		{
+		else if (state is not MJumpStart &&
+			state is not MJump && 
+			state is not MFall &&
+			state is not MLand &&
+			state is not OverdriveOSkidState &&
+			state is not OverdriveOJumpKickState &&
+			state is not OverdriveOShootState &&
+			state is not OverdriveOShoot2State
+		) {
 			accSpeed = 0f;
 		}
 		if (state is OverdriveOShootState || state is OverdriveOShoot2State || state is MRun || state is MFall)
 		{
-			Point inputDir = base.input.getInputDir(player);
-			if (state is OverdriveOShootState || inputDir.x != (float)xDir)
-			{
+			float inputDir = input.checkXDir(player);
+			if (inputDir != (float)xDir) {
 				accSpeed = Helpers.lerp(accSpeed, 0f, Global.spf * 5f);
 			}
 		}
-		if (state is OverdriveOShootState || state is OverdriveOShoot2State)
-		{
+		if (state is OverdriveOShootState || state is OverdriveOShoot2State) {
 			Point moveAmount = new Point(getRunSpeed() * (float)xDir, 0f);
-			if (moveAmount.magnitude > 0f)
-			{
+			if (moveAmount.magnitude > 0f) {
 				move(moveAmount);
 			}
 		}
@@ -188,6 +192,7 @@ public class OverdriveOstrich : Maverick
 		return null;
 	}
 
+	/*
 	public override void updateProjFromHitbox(Projectile proj)
 	{
 		if (sprite.name.EndsWith("_run"))
@@ -202,4 +207,5 @@ public class OverdriveOstrich : Maverick
 			}
 		}
 	}
+	*/
 }

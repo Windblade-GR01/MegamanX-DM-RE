@@ -2,12 +2,12 @@ namespace MMXOnline;
 
 public class MagnaCDrainGrabbed : GenericGrabbedState
 {
-	public const float maxGrabTime = 4f;
+	public static float maxGrabTime = 2f;
 
 	public MagnaCDrainGrabbed(MagnaCentipede grabber)
-		: base(grabber, 4f, "_drain")
+		: base(grabber, maxGrabTime, "_drain")
 	{
 		base.grabber = grabber;
-		grabTime = 4f;
+		grabTime = maxGrabTime;
 	}
 }

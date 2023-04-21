@@ -2,10 +2,10 @@ namespace MMXOnline;
 
 public class WhirlpoolGrabbed : GenericGrabbedState
 {
-	public const float maxGrabTime = 4f;
+	public static float maxGrabTime = 2;
 
 	public WhirlpoolGrabbed(LaunchOctopus grabber)
-		: base(grabber, 4f, "_drain")
+		: base(grabber, maxGrabTime, "_drain")
 	{
 	}
 }

@@ -22,7 +22,11 @@ public class ExplodeDieEffect : Effect
 
 	public Actor host;
 
-	public ExplodeDieEffect(Player owner, Point centerPos, Point animPos, string spriteName, int xDir, long zIndex, bool isExploderVisible, int radius, float maxTime, bool isMaverick)
+	public ExplodeDieEffect(
+		Player owner, Point centerPos, Point animPos,
+		string spriteName, int xDir, long zIndex, bool isExploderVisible,
+		int radius, float maxTime, bool isMaverick, bool isHunterAnim = false
+	)
 		: base(centerPos)
 	{
 		this.owner = owner;
@@ -35,10 +39,11 @@ public class ExplodeDieEffect : Effect
 			exploder.sprite.frameIndex = exploder.sprite.frames.Count - 1;
 			exploder.visible = isExploderVisible;
 			exploder.maverickFade = isMaverick;
+			isHunter = isHunterAnim;
 		}
 	}
 
-	public static ExplodeDieEffect createFromActor(Player owner, Actor actor, int radius, float maxTime, bool isMaverick, Point? overrideCenterPos = null)
+	public static ExplodeDieEffect createFromActor(Player owner, Actor actor, int radius, float maxTime, bool isMaverick, Point? overrideCenterPos = null, bool hunterAnim = false)
 	{
 		if (actor == null) {
 			return null;

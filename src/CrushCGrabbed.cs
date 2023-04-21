@@ -2,10 +2,10 @@ namespace MMXOnline;
 
 public class CrushCGrabbed : GenericGrabbedState
 {
-	public const float maxGrabTime = 4f;
+	public static float maxGrabTime = 1;
 
 	public CrushCGrabbed(CrushCrawfish grabber)
-		: base(grabber, 4f, "grab_attack", reverseZIndex: false, freeOnHitWall: true, lerp: true, null, 1f)
+		: base(grabber, maxGrabTime, "grab_attack", reverseZIndex: false, freeOnHitWall: true, lerp: true, null, 1f)
 	{
 	}
 }

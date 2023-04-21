@@ -40,7 +40,7 @@ public abstract class MGrabbed : MaverickState {
 		this.additionalGrabSprite = additionalGrabSprite;
 		this.maxNotGrabbedTime = maxNotGrabbedTime;
 	}
-
+ 
 	public override void update() {
 		base.update();
 		if (customUpdate) {
@@ -48,7 +48,7 @@ public abstract class MGrabbed : MaverickState {
 		}
 		if (grabber?.sprite == null ||
 			!grabber.sprite.name.EndsWith(grabSpriteSuffix) &&
-			(additionalGrabSprite == null || !grabber.sprite.name.EndsWith(additionalGrabSprite))
+			(string.IsNullOrEmpty(additionalGrabSprite) || !grabber.sprite.name.EndsWith(additionalGrabSprite))
 		) {
 			notGrabbedTime += Global.spf;
 			if (notGrabbedTime > maxNotGrabbedTime) {

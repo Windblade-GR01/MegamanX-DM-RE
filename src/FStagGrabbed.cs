@@ -8,7 +8,7 @@ public class FStagGrabbed : GenericGrabbedState
 
 	private string lastGrabberSpriteName;
 
-	public const float maxGrabTime = 4f;
+	public static float maxGrabTime = 4f;
 
 	public FStagGrabbed(FlameStag grabber)
 		: base(grabber, 4f, "_dash_grab")

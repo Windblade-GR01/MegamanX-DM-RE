@@ -445,7 +445,7 @@ public class Projectile : Actor
 			}
 		}
 		if (ownedByLocalPlayer && other.gameObject is Character chara && chara.player.alliance != damager.owner.alliance) {
-			if (chara.isInXtremeDash &&
+			/*if (chara.isInXtremeDash &&
 				this is not RollingShieldProjCharged &&
 				this is not GaeaShieldProj &&
 				this is not GigaCrushProj &&
@@ -457,7 +457,7 @@ public class Projectile : Actor
 				reflect(chara.player, playDingSound: false);
 				playSound("ding", forcePlay: false, sendRpc: true);
 				return;
-			}
+			}*/
 			if (chara.player.isZero &&
 				reflectable &&
 				chara.sprite.name == "zero_block" &&

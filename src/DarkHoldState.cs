@@ -2,9 +2,9 @@ namespace MMXOnline;
 
 public class DarkHoldState : CharState
 {
-	public float stunTime = 5f;
+	public float stunTime = totalStunTime;
 
-	public const float totalStunTime = 5f;
+	public const float totalStunTime = 3.5f;
 
 	private int frameIndex;
 

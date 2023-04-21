@@ -10,7 +10,9 @@ public class VileMK2GrabState : CharState
 
 	private float timeWaiting;
 
-	public int appliedDamage = 0;
+	public int appliedDamage = 0;	
+
+	public float floatSpeed = 0;
 
 	public VileMK2GrabState(Actor victim)
 		: base("grab", "", "", "")
@@ -24,6 +26,34 @@ public class VileMK2GrabState : CharState
 		base.update();
 		grabTime -= Global.spf;
 		leechTime += Global.spf;
+
+		if (character.ownedByLocalPlayer && character.isVileMK5) {
+			if (!character.grounded && !character.sprite.name.EndsWith("air_grab")) {
+				character.changeSprite("vilemk5_air_grab", true);
+				if (getVictim() != null) {
+					victim.zIndex = character.zIndex + 100;
+				}
+			}
+			float yDir = player.input.checkYDir(player);
+			if (yDir != 0) {
+				floatSpeed += 10 * yDir;
+				if (yDir > 0 && floatSpeed > 200) {
+					floatSpeed = 100;
+				} else if (yDir < 0 && floatSpeed < -200) {
+					floatSpeed = -100;
+				}
+			} else {
+				floatSpeed -= 20 * MathF.Sign(floatSpeed);
+			}
+			if (yDir == -1 && character.grounded) {
+				character.move(new Point(0, -4), false);
+			}
+
+			if (floatSpeed != 0) {
+				character.move(new Point(0, floatSpeed));
+			}
+		}
+
 		if (victimWasGrabbedSpriteOnce && getVictim() == null)
 		{
 			character.changeToIdleOrFall();

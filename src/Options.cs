@@ -221,8 +221,8 @@ public class Options
 		if (playerName != null && playerName.Length > 12) {
 			playerName = playerName.Substring(0, 12);
 		}
-		hyperChargeSlot = Helpers.clamp(hyperChargeSlot, 0, 2);
-		sigmaWeaponSlot = Helpers.clamp(sigmaWeaponSlot, 0, 2);
+		hyperChargeSlot = Helpers.clamp(hyperChargeSlot, 0, 3);
+		sigmaWeaponSlot = Helpers.clamp(sigmaWeaponSlot, 0, 3);
 		preferredCharacter = Helpers.clamp(preferredCharacter, 0, 4);
 		xLoadout.validate();
 		zeroLoadout.validate();

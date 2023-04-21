@@ -16,6 +16,8 @@ public class WarpOut : CharState
 
 	public bool isSigma => base.player.isSigma;
 
+	public bool finished = false;
+
 	public WarpOut(bool is1v1MaverickStart = false)
 		: base("warp_beam")
 	{
@@ -24,6 +26,9 @@ public class WarpOut : CharState
 
 	public override void update()
 	{
+		if (isSigma && finished && player.currentMaverick != null) {
+			character.pos = player.currentMaverick.pos;
+		}
 		if (warpAnim != null && !is1v1MaverickStart)
 		{
 			if (character.player == Global.level.mainPlayer && !warpSoundPlayed)
@@ -36,6 +41,7 @@ public class WarpOut : CharState
 			{
 				warpAnim.destroySelf();
 				warpAnim = null;
+				finished = true;
 			}
 		}
 	}
