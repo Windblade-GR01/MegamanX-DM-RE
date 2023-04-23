@@ -7,7 +7,7 @@ public class StrikeChain : Weapon
 	public StrikeChain()
 	{
 		shootSounds = new List<string> { "strikeChain", "strikeChain", "strikeChain", "strikeChainCharged" };
-		rateOfFire = 0.75f;
+		rateOfFire = 1.25f;
 		index = 14;
 		weaponBarBaseIndex = 14;
 		weaponBarIndex = weaponBarBaseIndex;

@@ -38,7 +38,7 @@ public class StrikeChainProj : Projectile
 	public bool isCharged => type == 1;
 
 	public StrikeChainProj(Weapon weapon, Point pos, int xDir, int type, int upOrDown, Player player, ushort netProjId, bool rpc = false)
-		: base(weapon, pos, xDir, 400f, 2f, player, (xDir == 1) ? "strikechain_proj" : "strikechain_proj_left", 0, 0.5f, netProjId, player.ownedByLocalPlayer)
+		: base(weapon, pos, xDir, 400f, 3f, player, (xDir == 1) ? "strikechain_proj" : "strikechain_proj_left", 0, 0.5f, netProjId, player.ownedByLocalPlayer)
 	{
 		destroyOnHit = false;
 		this.player = player;
