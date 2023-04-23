@@ -26,7 +26,7 @@ public class VileCannon : Weapon
 			killFeedIndex = 126;
 			break;
 		case VileCannonType.FrontRunner:
-			rateOfFire = 0.75f;
+			rateOfFire = 1f;
 			vileAmmoUsage = 8f;
 			displayName = "Front Runner";
 			projSprite = "vile_mk2_proj";
@@ -35,7 +35,7 @@ public class VileCannon : Weapon
 			vileWeight = 2;
 			break;
 		case VileCannonType.FatBoy:
-			rateOfFire = 1f;
+			rateOfFire = 0.2f;
 			vileAmmoUsage = 22f;
 			displayName = "Fat Boy";
 			projSprite = "vile_mk2_fb_proj";
@@ -45,7 +45,7 @@ public class VileCannon : Weapon
 			description = new string[2] { "The most powerful cannon around,", "it consumes a lot of energy." };
 			vileWeight = 3;
 			break;
-		}
+			}
 		if (vileCannonType == VileCannonType.LongshotGizmo)
 		{
 			rateOfFire = 1f;
