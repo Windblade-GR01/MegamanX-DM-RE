@@ -3,15 +3,16 @@ namespace MMXOnline;
 public class SonicSlicerProj : Projectile
 {
 	public Sprite twin;
-
+	public int numOfBounces = 0;
+	public float dmgUpdate = 1f;
 	private int type;
 
 	public SonicSlicerProj(Weapon weapon, Point pos, int xDir, int type, Player player, ushort netProjId, bool rpc = false)
-		: base(weapon, pos, xDir, 200f, 1f, player, "sonicslicer_proj", 0, 0.3f, netProjId, player.ownedByLocalPlayer)
+		: base(weapon, pos, xDir, 200f, 1f, player, "sonicslicer_proj", 0, 0f, netProjId, player.ownedByLocalPlayer)
 	{
 		maxTime = 1f;
 		this.type = type;
-		destroyOnHit = false;
+		destroyOnHit = true;
 		base.collider.wallOnly = true;
 		projId = 37;
 		twin = Global.sprites["sonicslicer_twin"].clone();
@@ -30,7 +31,6 @@ public class SonicSlicerProj : Projectile
 			rpcCreate(pos, player, netProjId, xDir);
 		}
 	}
-
 	public override void update()
 	{
 		base.update();
@@ -46,10 +46,20 @@ public class SonicSlicerProj : Projectile
 		if (collideData != null && collideData.hitData != null)
 		{
 			playSound("dingX2");
+			numOfBounces++;
+			dmgUpdate += 0.5f;
 			xDir *= -1;
 			vel.x *= -1f;
+			maxTime += 0.20f;
 			new Anim(pos, "sonicslicer_sparks", xDir, null, destroyOnEnd: true);
 			RPC.actorToggle.sendRpc(netId, RPCActorToggleType.SonicSlicerBounce);
+
+			if (numOfBounces <= 2) {
+				updateDamager(dmgUpdate, 0);
+			}
+			if (numOfBounces == 5) {
+				destroySelf();
+			}
 		}
 		int velYSign = MathF.Sign(vel.y);
 		if (velYSign != 0)
