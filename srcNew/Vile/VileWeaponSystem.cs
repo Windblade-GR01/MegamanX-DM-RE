@@ -7,9 +7,9 @@ public class VileWeaponSystem : Weapon {
 	public (VileWeaponSystemSub dash, VileWeaponSystemSub shoot, VileWeaponSystemSub special) slots;
 
 	public VileWeaponSystem(Weapon[] dashWps, Weapon[] shootWps, Weapon[] specialWps) : base() {
-		slots.dash = new VileWeaponSystemSub(dashWps);
-		slots.shoot = new VileWeaponSystemSub(shootWps);
-		slots.special = new VileWeaponSystemSub(specialWps);
+		slots.dash = new VileWeaponSystemSub(dashWps, this);
+		slots.shoot = new VileWeaponSystemSub(shootWps, this);
+		slots.special = new VileWeaponSystemSub(specialWps, this);
 
 		index = (int)NewWeaponIds.VileWeaponSystem;
 		weaponSlotIndex = 32;
@@ -66,11 +66,14 @@ public class VileWeaponSystem : Weapon {
 public class VileWeaponSystemSub {
 	public (Weapon normal, Weapon foward, Weapon up, Weapon down) weapons;
 
-	public VileWeaponSystemSub(Weapon[] wps) : base() {
+	public VileWeaponSystem parentSystem;
+
+	public VileWeaponSystemSub(Weapon[] wps, VileWeaponSystem parentSystem) : base() {
 		weapons.normal = wps[0];
 		weapons.foward = wps[1];
 		weapons.up = wps[3];
 		weapons.down = wps[2];
+		this.parentSystem = parentSystem;
 	}
 
 	public void update() {
