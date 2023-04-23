@@ -2295,7 +2295,7 @@ public class GameMode
 		MaverickWeapon mw = weapon as MaverickWeapon;
 		if (mw != null)
 		{
-			float maxHealth = level.mainPlayer.getMaverickMaxHp();
+			float maxHealth = MathF.Ceiling(level.mainPlayer.getMaverickMaxHp(mw.maverickMode));
 			if (level.mainPlayer.isSummoner())
 			{
 				float mHealth4 = mw.maverick?.health ?? mw.lastHealth;
@@ -2313,7 +2313,7 @@ public class GameMode
 				float mMaxHealth3 = mw.maverick?.maxHealth ?? maxHealth;
 				if (!mw.summonedOnce)
 				{
-					mHealth3 = 0;
+					mHealth3 = mMaxHealth3;
 				}
 				drawWeaponSlotAmmo(x, y, mHealth3 / mMaxHealth3);
 			}
@@ -2330,32 +2330,28 @@ public class GameMode
 			}
 			else if (level.mainPlayer.isTagTeam())
 			{
+				/*
 				float mHealth = mw.maverick?.health ?? mw.lastHealth;
 				float mMaxHealth = mw.maverick?.maxHealth ?? maxHealth;
-				if (!mw.summonedOnce)
-				{
+				if (!mw.summonedOnce) {
 					mHealth = mMaxHealth;
 				}
-				//drawWeaponSlotAmmo(x, y, mHealth / mMaxHealth);
-				//drawWeaponSlotCooldown(x, y, mw.cooldown / 0.5f);
+				drawWeaponSlotAmmo(x, y, mHealth / mMaxHealth);
+				drawWeaponSlotCooldown(x, y, mw.cooldown / 0.5f);
+				*/
 			}
-			if (mw is ChillPenguinWeapon)
-			{
-				for (int i = 0; i < mainPlayer.iceStatues.Count; i++)
-				{
+			if (mw is ChillPenguinWeapon) {
+				for (int i = 0; i < mainPlayer.iceStatues.Count; i++) {
 					Global.sprites["hud_ice_statue"].drawToHUD(0, x - 3f + (float)(i * 6), y + 10f);
 				}
 			}
-			if (mw is DrDopplerWeapon ddw && ddw.ballType == 1)
-			{
+			if (mw is DrDopplerWeapon ddw && ddw.ballType == 1) {
 				Global.sprites["hud_doppler_weapon"].drawToHUD(ddw.ballType, x + 4f, y + 4f);
 			}
-			if (mw is WireSpongeWeapon && level.mainPlayer.seeds.Count > 0)
-			{
+			if (mw is WireSpongeWeapon && level.mainPlayer.seeds.Count > 0) {
 				drawWeaponText(x, y, level.mainPlayer.seeds.Count.ToString());
 			}
-			if (mw is BubbleCrabWeapon && mw.maverick is BubbleCrab bc && bc.crabs.Count > 0)
-			{
+			if (mw is BubbleCrabWeapon && mw.maverick is BubbleCrab bc && bc.crabs.Count > 0) {
 				drawWeaponText(x, y, bc.crabs.Count.ToString());
 			}
 		}

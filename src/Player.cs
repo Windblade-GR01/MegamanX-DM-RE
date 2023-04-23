@@ -1394,21 +1394,35 @@ public class Player
 		return Helpers.clamp(Global.level.server?.customMatchSettings?.heartTankHp ?? 1, 1, 2);
 	}
 
-	public float getMaverickMaxHp()
-	{
+	public float getMaverickMaxHp(int commandMode) {
+		if (Global.level.is1v1()) {
+			return 24f * getHealthModifier();
+		}
+		if (commandMode == (int)MaverickModeId.Puppeteer) {
+			return 20f * getHealthModifier();
+		}
+		if (commandMode == (int)MaverickModeId.Summoner) {
+			return 32f * getHealthModifier();
+		}
+		if (commandMode == (int)MaverickModeId.Striker) {
+			return 4f * getHealthModifier();
+		}
+		return 16f * getHealthModifier();
+	}
+	public float getMaverickMaxHp() {
 		if (Global.level.is1v1()) {
 			return 24f * getHealthModifier();
 		}
 		if (isPuppeteer()) {
-			return 24f * getHealthModifier();
+			return getMaverickMaxHp((int)MaverickModeId.Puppeteer);
 		}
-		else if (isSummoner()) {
-			return 32f * getHealthModifier();
+		if (isSummoner()) {
+			return getMaverickMaxHp((int)MaverickModeId.Summoner);
 		}
-		 else if (isStriker()) {
-			return 4f * getHealthModifier();
+		if (isStriker()) {
+			return getMaverickMaxHp((int)MaverickModeId.Striker);
 		}
-		return 16f * getHealthModifier();
+		return getMaverickMaxHp((int)MaverickModeId.TagTeam);
 	}
 
 	public bool hasAllItems()
@@ -1498,6 +1512,7 @@ public class Player
 			return (float)Math.Ceiling(vileHP * (decimal)getHealthModifier());
 		}
 		if (isSigma && isPuppeteer()) {
+			/*
 			float mavericksSummoned = 0;
 			var weaponsTemp = weapons;
 			foreach (Weapon weapon in weapons) {
@@ -1508,11 +1523,13 @@ public class Player
 				}
 			}
 			return MathF.Ceiling((18f + mavericksSummoned) * getHealthModifier());
+			*/
+			return MathF.Ceiling(18 * getHealthModifier());
 		}
 		if (isSigma && isTagTeam()) {
 			return MathF.Ceiling((16 + heartTanks * getHeartTankModifier()) * getHealthModifier());
 		}
-		return MathF.Ceiling(16f * getHealthModifier());
+		return MathF.Ceiling(16 * getHealthModifier());
 	}
 
 	public float getShieldlMaxHealth() {
@@ -4707,15 +4724,23 @@ public class Player
 				{
 					weapons = loadout.sigmaLoadout.getWeaponsFromLoadout(this, Options.main.sigmaWeaponSlot);
 				}
-				if (oldWeapons != null && isRefundableMode() && previousLoadout?.sigmaLoadout?.commandMode == loadout.sigmaLoadout.commandMode)
-				{
-					foreach (Weapon weapon2 in weapons)
-					{
-						if (weapon2 is MaverickWeapon mw && oldWeapons.FirstOrDefault((Weapon w) => w is MaverickWeapon && w.GetType() == weapon2.GetType()) is MaverickWeapon matchingOldWeapon && matchingOldWeapon.lastHealth > 0f && matchingOldWeapon.summonedOnce)
-						{
+				if (oldWeapons != null && isRefundableMode() &&
+					previousLoadout?.sigmaLoadout?.commandMode == loadout.sigmaLoadout.commandMode
+				) {
+					foreach (Weapon weapon2 in weapons) {
+						if (weapon2 is MaverickWeapon mw &&
+							oldWeapons.FirstOrDefault(
+								(Weapon w) => w is MaverickWeapon &&
+								w.GetType() == weapon2.GetType()
+							) is MaverickWeapon matchingOldWeapon &&
+							matchingOldWeapon.lastHealth > 0f &&
+							matchingOldWeapon.summonedOnce
+						) {
 							mw.summonedOnce = true;
-							mw.lastHealth = matchingOldWeapon.lastHealth;
-							mw.lastShieldHealth = matchingOldWeapon.lastShieldHealth;
+							if (isSummoner()) {
+								mw.lastHealth = matchingOldWeapon.lastHealth;
+								mw.lastShieldHealth = matchingOldWeapon.lastShieldHealth;
+							}
 							mw.isMoth = matchingOldWeapon.isMoth;
 						}
 					}

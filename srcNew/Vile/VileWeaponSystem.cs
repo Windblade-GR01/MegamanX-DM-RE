@@ -25,10 +25,10 @@ public class VileWeaponSystem : Weapon {
 		slots.special.update();
 	}
 
-	public void setAllWeaponsToCooldown() {
-		slots.dash.setAllWeaponsToCooldown();
-		slots.shoot.setAllWeaponsToCooldown();
-		slots.special.setAllWeaponsToCooldown();
+	public void setAllWeaponsToCooldown(float cooldown) {
+		slots.dash.setAllWeaponsToCooldown(cooldown);
+		slots.shoot.setAllWeaponsToCooldown(cooldown);
+		slots.special.setAllWeaponsToCooldown(cooldown);
 	}
 
 	public void reduceAllWeaponsCooldown(float ammount) {
@@ -116,18 +116,18 @@ public class VileWeaponSystemSub {
 		}
 	}
 
-	public void setAllWeaponsToCooldown() {
-		if (weapons.normal != null && weapons.normal.shootTime < 0.75) {
-			weapons.normal.shootTime = 0.6f;
+	public void setAllWeaponsToCooldown(float cooldown) {
+		if (weapons.normal != null && weapons.normal.shootTime < cooldown) {
+			weapons.normal.shootTime = cooldown;
 		}
-		if (weapons.foward != null && weapons.foward.shootTime < 0.75) {
+		if (weapons.foward != null && weapons.foward.shootTime < cooldown) {
 			weapons.foward.shootTime = 0.6f;
 		}
-		if (weapons.up != null && weapons.up.shootTime < 0.75) {
-			weapons.up.shootTime = 0.6f;
+		if (weapons.up != null && weapons.up.shootTime < cooldown) {
+			weapons.up.shootTime = cooldown;
 		}
-		if (weapons.down != null && weapons.down.shootTime < 0.75) {
-			weapons.down.shootTime = 0.6f;
+		if (weapons.down != null && weapons.down.shootTime < cooldown) {
+			weapons.down.shootTime = cooldown;
 		}
 	}
 
@@ -191,7 +191,7 @@ class VileDash : Weapon {
 }
 
 public static class VileWeaponData {
-	public static readonly float shootTime = 12f/60f;
+	public static readonly float shootTime = 14f/60f;
 	
 	public static readonly float minPunchTime = 16f/60f;
 	

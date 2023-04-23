@@ -320,7 +320,7 @@ public class Damager
 				damagerMessage = onStunShotDamage(damagable, owner);
 				break;
 			case (int)NewProjIds.MegaCrush:
-				damagerMessage = onStunShotDamage(MegaCrush.stunTime, false, damagable, owner);
+				//damagerMessage = onStunShotDamage(MegaCrush.stunTime, false, damagable, owner);
 				break;
 			case (int)NewProjIds.MegaCrushOverclock:
 				damagerMessage = onStunShotDamage(MegaCrush.stunTime, false, damagable, owner);
@@ -722,8 +722,11 @@ public class Damager
 			{
 				character.addInfectedTime(owner, damage);
 			}
-			if (projId == (int)NewProjIds.MegaCrushOverclock) {
+			if (projId == (int)NewProjIds.MegaCrush) {
 				character.addInfectedTime(owner, 5);
+			}
+			if (projId == (int)NewProjIds.MegaCrushOverclock) {
+				character.addInfectedTime(owner, 6);
 			}
 			// Weakness system for X.
 			if (character.player.isX && (weakness || character.checkMaverickWeakness((ProjIds)projId))) {

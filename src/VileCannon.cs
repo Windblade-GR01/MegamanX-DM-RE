@@ -84,20 +84,9 @@ public class VileCannon : Weapon
 		if (isLongshotGizmo) {
 			character.isShootingLongshotGizmo = true;
 		}
-		if (character.charState is VileHover
-			|| character.charState is Idle
-			|| character.charState is Run
-			|| character.charState is Dash
-			|| character.charState is Jump
-			|| character.charState is Fall
-			|| character.charState is AirDash
-			|| (character.charState is Crouch && isLongshotGizmo)
-			|| character.charState is VileMK2GrabState
+		if (character.charState is LadderClimb ||
+			character.charState is WallSlide
 		) {
-			character.setVileShootTime(this);
-			character.vileShootThisFrame = true;
-			character.changeState(new CannonAttack(this, isLongshotGizmo, character.grounded), forceChange: true);
-		} else {
 			if (character.charState is LadderClimb) {
 				if (player.input.isHeld("left", player)) {
 					character.xDir = -1;
@@ -111,6 +100,15 @@ public class VileCannon : Weapon
 			character.setVileShootTime(this);
 			character.vileShootThisFrame = true;
 			CannonAttack.shootLogic(character, this);
+			foreach (Weapon wps in player.weapons) {
+				if (wps is VileWeaponSystem vws) {
+					vws.setAllWeaponsToCooldown(VileWeaponData.shootTime);
+				}
+			}
+		} else {
+			character.setVileShootTime(this);
+			character.vileShootThisFrame = true;
+			character.changeState(new CannonAttack(this, isLongshotGizmo, character.grounded), forceChange: true);
 		}
 		if (isLongshotGizmo) {
 			character.longshotGizmoCount++;
