@@ -176,8 +176,7 @@ public class Die : CharState
 		}
 	}
 
-	public void destroyRideArmor()
-	{
+	public void destroyRideArmor() {
 		if (character.vileStartRideArmor != null && character.ownedByLocalPlayer) {
 			character.vileStartRideArmor.damageHistory = rideDeathHistory;
 			if (character.ownedByLocalPlayer) {
@@ -192,6 +191,40 @@ public class Die : CharState
 		if (character.vileStartRideArmor != null && character.ownedByLocalPlayer) {
 			rideDeathHistory = character.vileStartRideArmor.damageHistory;
 			character.vileStartRideArmor.damageHistory = new List<DamageEvent>();
+		}
+	}
+
+	public void giveMaverickKills() {
+		if (!player.ownedByLocalPlayer) {
+			return;
+		}
+		if (!player.isPuppeteer()) {
+			return;
+		}
+		foreach (Weapon weapon in player.weapons) {
+			if (weapon is MaverickWeapon mw) {
+				float hpThreshold = MathF.Ceiling(player.getMaverickMaxHp(mw.maverickMode) * 0.75f);
+
+				if (mw.maverick != null && mw.maverick.health < hpThreshold) {
+					mw.maverick.shieldHealth = 0;
+					mw.maverick.health = 0;
+					mw.maverick.applyDamage(null, null, 9000, null);
+				}
+				else if (mw.maverick == null && mw.lastHealth < hpThreshold) {
+					int? assisterProjId = null;
+					int? assisterWeaponId = null;
+					int? weaponIndex = null;
+					Player killer = null;
+					Player assister = null;
+					Maverick.getKillerAndAssister(
+						player, null,
+						ref killer, ref assister,
+						ref weaponIndex, ref assisterProjId,
+						ref assisterWeaponId
+					);
+					Maverick.creditMaverickKill(1, player, null, killer, assister, weaponIndex);
+				}
+			}
 		}
 	}
 }

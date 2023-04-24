@@ -1278,7 +1278,24 @@ public class Actor : GameObject
 		return true;
 	}
 
-	public void getKillerAndAssister(Player ownPlayer, ref Player killer, ref Player assister, ref int? weaponIndex, ref int? assisterProjId, ref int? assisterWeaponId) {
+	public void getKillerAndAssister(
+		Player ownPlayer,
+		ref Player killer, ref Player assister,
+		ref int? weaponIndex, ref int? assisterProjId, ref int? assisterWeaponId
+	) {
+		getKillerAndAssister(
+			ownPlayer, damageHistory,
+			ref killer, ref assister,
+			ref weaponIndex, ref assisterProjId,
+			ref assisterWeaponId
+		);
+	}
+
+	public static void getKillerAndAssister(
+		Player ownPlayer, List<DamageEvent> damageHistory,
+		ref Player killer, ref Player assister,
+		ref int? weaponIndex, ref int? assisterProjId, ref int? assisterWeaponId
+	) {
 		if (damageHistory.Count > 0) {
 			for (int j = damageHistory.Count - 1; j >= 0; j--) {
 				DamageEvent lastAttacker = damageHistory[j];

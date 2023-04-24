@@ -66,38 +66,19 @@ public class VileCannon : Weapon
 		if (isLongshotGizmo && character.gizmoCooldown > 0f) {
 			return;
 		}
+		if (character.charState is CannonAttack) {
+			return;
+		}
 		Player player = character.player;
 		if (shootTime > 0f) {
 			return;
 		}
-		if (isLongshotGizmo && character.longshotGizmoCount > 0) {
-			character.usedAmmoLastFrame = true;
-			if (character.weaponHealAmount == 0f) {
-				player.vileAmmo -= vileAmmoUsage;
-				if (player.vileAmmo < 0f) {
-					player.vileAmmo = 0f;
-				}
-			}
-		} else if (!character.tryUseVileAmmo(vileAmmoUsage)) {
+		if (!character.tryUseVileAmmo(vileAmmoUsage)) {
 			return;
 		}
-		if (isLongshotGizmo) {
-			character.isShootingLongshotGizmo = true;
-		}
-		if (character.charState is VileHover
-			|| character.charState is Idle
-			|| character.charState is Run
-			|| character.charState is Dash
-			|| character.charState is Jump
-			|| character.charState is Fall
-			|| character.charState is AirDash
-			|| (character.charState is Crouch && isLongshotGizmo)
-			|| character.charState is VileMK2GrabState
+		if (character.charState is LadderClimb ||
+			character.charState is WallSlide
 		) {
-			character.setVileShootTime(this);
-			character.vileShootThisFrame = true;
-			character.changeState(new CannonAttack(this, isLongshotGizmo, character.grounded), forceChange: true);
-		} else {
 			if (character.charState is LadderClimb) {
 				if (player.input.isHeld("left", player)) {
 					character.xDir = -1;
@@ -111,22 +92,20 @@ public class VileCannon : Weapon
 			character.setVileShootTime(this);
 			character.vileShootThisFrame = true;
 			CannonAttack.shootLogic(character, this);
-		}
-		if (isLongshotGizmo) {
-			character.longshotGizmoCount++;
-			if (character.longshotGizmoCount >= 5 || player.vileAmmo <= vileAmmoUsage) {
-				character.longshotGizmoCount = 0;
-				character.isShootingLongshotGizmo = false;
-			} else {
-				shootTime = gizmoFireRate;
-			}
-			if (character.isShootingLongshotGizmo && character.charState is not CannonAttack) {
-				character.isShootingLongshotGizmo = false;
-				if (character.longshotGizmoCount > 0) {
-					character.longshotGizmoCount = 0;
-					shootTime = gizmoFireRate * 2;
+			foreach (Weapon wps in player.weapons) {
+				if (wps is VileWeaponSystem vws) {
+					vws.setAllWeaponsToCooldown(VileWeaponData.shootTime);
 				}
 			}
+			character.isShootingLongshotGizmo = false;
+		} else {
+			character.setVileShootTime(this);
+			character.vileShootThisFrame = true;
+			if (isLongshotGizmo) {
+				shootTime = gizmoFireRate;
+				character.isShootingLongshotGizmo = true;
+			}
+			character.changeState(new CannonAttack(this, isLongshotGizmo, character.grounded), forceChange: true);
 		}
 	}
 

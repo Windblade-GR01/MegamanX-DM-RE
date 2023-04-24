@@ -145,8 +145,10 @@ public class MegaCrushProj : Projectile {
 		base.render(x, y);
 		double transparency = (time - 0.2) / (maxActiveTime - 0.2);
 		if (transparency < 0) { transparency = 0; }
-		Color col1 = new(238, 226, 142, (byte)(225.0 - 225.0 * transparency));
-		Color col2 = new(255, 250, 230, (byte)(225.0 - 225.0 * transparency));
+		//Color col1 = new(238, 226, 142, (byte)(225.0 - 225.0 * transparency));
+		//Color col2 = new(255, 250, 230, (byte)(225.0 - 225.0 * transparency));
+		Color col1 = new(54, 42, 100, (byte)(225.0 - 225.0 * transparency));
+		Color col2 = new(178, 142, 238, (byte)(225.0 - 225.0 * transparency));
 		DrawWrappers.DrawCircle(pos.x + x, pos.y + y, radius, filled: true, col1, 5f, zIndex + 1, isWorldPos: true, col2);
 	}
 }

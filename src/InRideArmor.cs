@@ -162,7 +162,7 @@ public class InRideArmor : CharState
 		if (player.isVile) {
 			foreach (Weapon wps in player.weapons) {
 				if (wps is VileWeaponSystem vws) {
-					vws.setAllWeaponsToCooldown();
+					vws.setAllWeaponsToCooldown(0.6f);
 				}
 			}
 		}

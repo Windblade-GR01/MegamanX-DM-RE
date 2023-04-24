@@ -17,7 +17,7 @@ public class CutterAttackState : CharState
 	{
 		base.update();
 		if (character.grounded) {
-			groundCode();
+			//groundCode();
 			if (sprite == "cannon_air") {
 				sprite = "idle_shoot";
 				character.changeSpriteFromName(sprite, resetFrame: false);

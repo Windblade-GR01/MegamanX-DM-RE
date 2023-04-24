@@ -7789,10 +7789,12 @@ public partial class Character : Actor, IDamagable
 					{
 						return;
 					}
+					/*
 					if (isPuppeteer && !mw3.summonedOnce) {
 						player.maxHealth += 2;
 						player.health += 2;
 					}
+					*/
 					buyMaverick(mw3);
 					Maverick maverick = player.maverickWeapon.summon(player, pos.addxy(0f, -112f), pos, xDir);
 					if (isStriker)
@@ -8414,11 +8416,11 @@ public partial class Character : Actor, IDamagable
 			return 0;
 		if (player.isSummoner())
 		{
-			return 2;
+			return 1;
 		}
 		if (player.isPuppeteer())
 		{
-			return 3;
+			return 0;
 		}
 		if (player.isStriker())
 		{
@@ -8428,7 +8430,7 @@ public partial class Character : Actor, IDamagable
 		{
 			return 0;
 		}
-		return 3;
+		return 0;
 	}
 
 	public bool hasFrozenCastleBarrier() {

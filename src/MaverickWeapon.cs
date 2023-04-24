@@ -82,7 +82,7 @@ public class MaverickWeapon : Weapon
 	public Type maverickObj;
 
 	public MaverickWeapon(Player player) {
-		lastHealth = player?.getMaverickMaxHp() ?? 32f;
+		lastHealth = MathF.Ceiling(player?.getMaverickMaxHp() ?? 32);
 		this.player = player;
 	}
 
