@@ -32,10 +32,10 @@ public class SpiralMagnum : AxlWeapon
 			if (altFire == 0) {
 				return 8f;
 			} else {
-				return 6f;
+				return 5f;
 			}
 		}
-		return 4f;
+		return 3f;
 	}
 	public override float whiteAxlAmmoMod()
 	{

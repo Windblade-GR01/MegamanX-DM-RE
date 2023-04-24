@@ -28,6 +28,8 @@ public class NapalmPartProj : Projectile
 		base.collider.wallOnly = true;
 		destroyOnHit = false;
 		shouldShieldBlock = false;
+		/*fadeSprite = "napalm_part_fade";
+		fadeOnAutoDestroy = true;*/
 		gravityModifier = 0.25f;
 		base.frameIndex = Helpers.randomRange(0, sprite.frames.Count - 1);
 		if (isTimeOffset)

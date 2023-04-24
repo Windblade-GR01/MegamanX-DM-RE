@@ -162,7 +162,6 @@ public class SpiralMagnumProj : Projectile
 						overrideDamage = 500f;
 					}
 					*/
-					damager.flinch = 1;
 					damager.applyDamage(victim, weakness: false, weapon, this, projId, overrideDamage);
 					if (hitChar != null && weakness)
 					{
