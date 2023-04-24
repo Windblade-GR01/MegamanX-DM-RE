@@ -68,8 +68,8 @@ public class NewVileWeaponMenu : IMainMenu {
 		girdMenu = new();
 
 		// Weapon data.
-		vileWeapons = new Weapon[25];
-		for (int i = 0; i < 25; i++) {
+		vileWeapons = new Weapon[(int)VileWeaponIds.EnumEnd];
+		for (int i = 0; i < (int)VileWeaponIds.EnumEnd; i++) {
 			vileWeapons[i] = VileLoadoutEx.getWeaponById(i + 1);
 		}
 		vileBodiesData = new Weapon[] {
@@ -667,7 +667,7 @@ public class NewVileWeaponMenu : IMainMenu {
 	};
 
 	public short?[] exWeaponArray = new short?[]{
-		24, null,
+		24, 25,
 		null, null,
 		null, null
 	};

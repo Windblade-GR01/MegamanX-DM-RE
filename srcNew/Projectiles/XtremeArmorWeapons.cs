@@ -294,14 +294,14 @@ public class XtremeDash : Dash {
 	public override void onEnter(CharState oldState) {
 		base.onEnter(oldState);
 		character.xtremeDashCooldown = character.xtremeDashMaxCooldown;
-		character.isInXtremeDash = true;
+		character.specialState = (int)SpecialStateIds.XtremeDash;
 		invincible = true;
 	}
 
 	public override void onExit(CharState newState) {
 		base.onExit(newState);
 		character.xtremeDashCooldown = character.xtremeDashMaxCooldown;
-		character.isInXtremeDash = false;
+		character.specialState = (int)SpecialStateIds.None;
 		invincible = false;
 	}
 

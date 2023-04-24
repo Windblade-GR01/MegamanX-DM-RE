@@ -2833,7 +2833,6 @@ public class Actor : GameObject
 			if (chara.player.isX) {
 				args.Add(chara.overclockByte());
 				args.Add(chara.overclockBlink);
-				args.Add(chara.isInXtremeDash ? (byte)1 : (byte)0);
 			}
 			else if (chara.player.isVile) {
 				args.Add(chara.isLastStand ? (byte)1 : (byte)0);
@@ -2842,6 +2841,7 @@ public class Actor : GameObject
 				args.Add((byte)sparkStacks);
 			}
 			args.Add((byte)Math.Ceiling(chara.player.shieldHealth));
+			args.Add((byte)chara.specialState);
 		}
 		if (this is Maverick mboss) {
 			args.Add((byte)MathF.Ceiling(mboss.shieldHealth));

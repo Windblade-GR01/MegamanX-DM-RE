@@ -664,7 +664,13 @@ public partial class Character : Actor, IDamagable
 
 	public float xtremeDashMaxCooldown = 2f;
 
-	public bool isInXtremeDash = false;
+	public bool isInXtremeDash {
+		get {
+			return (specialState == (int)SpecialStateIds.XtremeDash);
+		}
+	}
+
+	public int specialState = 0;
 
 	public bool trailActive = false;
 
@@ -3962,8 +3968,11 @@ public partial class Character : Actor, IDamagable
 
 		currentLabelY = 0f - getLabelOffY();
 
-		if (player.isVile &&
-			(isSpeedDevilActiveBS.getValue() || isLastStand) &&
+		if (player.isVile && (
+			specialState == (int)SpecialStateIds.VileDodge ||
+			isSpeedDevilActiveBS.getValue() ||
+			isLastStand
+		) &&
 			Global.shaderWrappers.ContainsKey("speedDevilTrail")
 		) {
 			//addRenderEffect(RenderEffectType.SpeedDevilTrail);

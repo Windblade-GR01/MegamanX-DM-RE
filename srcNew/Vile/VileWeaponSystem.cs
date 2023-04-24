@@ -193,6 +193,40 @@ class VileDash : Weapon {
 	}
 }
 
+
+public class CrimsonPhantomWeapon : Weapon {
+	public CrimsonPhantomWeapon() {
+		displayName = "Crimson Phantom";
+		vileWeight = 0;
+		description = new string[] {
+			"Allows Vile to travel a set distance,",
+			"forward or backward instantaneously"
+		};
+		rateOfFire = 1.5f;
+	}
+
+	public override float getAmmoUsage(int chargeLevel) {
+		return 0;
+	}
+
+	public override bool canShoot(int chargeLevel, Player player) {
+		if (shootTime > 0) {
+			return false;
+		}
+		if (player.character != null) {
+			if (player.character.grounded) {
+				return player.character.canDash();
+			}
+			return player.character.canAirDash();
+		}
+		return false;
+	}
+
+	public override void vileShoot(Character character) {
+		character.changeState(new CrimsonPhantomState(this, character.grounded), forceChange: true);
+	}
+}
+
 public static class VileWeaponData {
 	public static readonly float shootTime = 14f/60f;
 	

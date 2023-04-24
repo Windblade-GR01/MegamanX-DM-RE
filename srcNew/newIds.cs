@@ -15,6 +15,12 @@ public enum ArmorP {
 	Arm = 3,
 }
 
+public enum SpecialStateIds {
+	None,
+	XtremeDash,
+	VileDodge
+}
+
 public static class ArmorParts {
 	public static string[] name = {
 		"Leg",
