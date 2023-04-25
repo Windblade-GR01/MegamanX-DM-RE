@@ -236,6 +236,7 @@ public class XReviveStart : CharState
 		base.onExit(newState);
 		if (drLightAnim != null) {
 			drLightAnim.destroySelf();
+		character.playSound("UPintro", forcePlay: false, sendRpc: true);
 		}
 	}
 }
