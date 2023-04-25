@@ -43,7 +43,7 @@ public class RollingShieldProjCharged : Projectile
 			destroySelf();
 			return;
 		}
-		if (character.player.weapon.ammo == 0f)
+		if (character.player.weapon.ammo <= 0f)
 		{
 			destroySelf();
 		}
