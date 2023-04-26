@@ -11,8 +11,6 @@ public class WireSponge : Maverick
 
 	public float chargeTime;
 
-	public bool canExtaDoubleJump;
-
 	public static Weapon getWeapon()
 	{
 		return new Weapon(WeaponIds.WSpongeGeneric, 141);

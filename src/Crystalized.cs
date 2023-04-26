@@ -4,10 +4,13 @@ public class Crystalized : CharState
 {
 	public float crystalizedTime;
 
+	public float maxTime;
+
 	public Crystalized(int crystalizedTime)
 		: base("idle")
 	{
 		this.crystalizedTime = crystalizedTime;
+		maxTime = crystalizedTime;
 	}
 
 	public override bool canEnter(Character character)

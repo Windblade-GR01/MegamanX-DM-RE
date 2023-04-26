@@ -606,10 +606,15 @@ public class OptionsMenu : IMainMenu
 				}, "Enable Grid Mode for weapon switch in certain or all modes.\nIn Grid Mode, hold WEAPON L/R and use ARROW KEYS to switch weapon."),
 				new MenuOption(30, startY, delegate
 				{
-					Helpers.menuLeftRightInc(ref Options.main.hyperChargeSlot, 0, 2);
+					Helpers.menuLeftRightInc(ref Options.main.hyperChargeSlot, 0, 3);
 				}, delegate(Point pos, int index)
 				{
-					string textStr24 = "HYPER CHARGE SLOT: " + (Options.main.hyperChargeSlot + 1);
+					string textStr24 = "HYPER CHARGE SLOT: ";
+					if (Options.main.hyperChargeSlot == 3) {
+						textStr24 += "Buster";
+					} else {
+						textStr24 += (Options.main.hyperChargeSlot + 1);
+					}
 					float x24 = pos.x;
 					float y24 = pos.y;
 					bool selected24 = optionsMenu.selectedArrowPosY == index;

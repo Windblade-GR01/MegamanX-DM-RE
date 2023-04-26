@@ -1,7 +1,7 @@
 
 namespace MMXOnline;
 
-public class MaverickExtra {
+public static class MaverickExtra {
 	public static MaverickWeapon getMaverickWeaponByID(Player player, int maverickId)
 	{
 		return maverickId switch

@@ -4,12 +4,15 @@ public class MDie : MaverickState
 {
 	private bool isEnvDeath;
 
+	private bool isMainDeath;
+
 	private Point deathPos;
 
-	public MDie(bool isEnvDeath)
+	public MDie(bool isEnvDeath, bool isMainDeath)
 		: base("die")
 	{
 		this.isEnvDeath = isEnvDeath;
+		this.isMainDeath = isMainDeath;
 	}
 
 	public override void onEnter(MaverickState oldState)
@@ -19,19 +22,18 @@ public class MDie : MaverickState
 		maverick.stopMoving();
 		maverick.globalCollider = null;
 		deathPos = maverick.pos;
-		if (maverick is Velguarder)
+		if (!isMainDeath && maverick is Velguarder)
 		{
 			maverick.visible = false;
 			new VelGDeathAnim(deathPos, maverick.xDir, base.player, base.player.getNextActorNetId(), sendRpc: true);
 		}
-		else if (maverick is FakeZero)
+		else if (!isMainDeath && maverick is FakeZero)
 		{
 			maverick.visible = false;
 			Anim.createGibEffect("fakezero_piece", maverick.getCenterPos(), base.player, GibPattern.SemiCircle, 100f, 200f, 0f, 25f, sendRpc: true);
 			maverick.playSound("explosion", forcePlay: true, sendRpc: true);
 		}
-		if (isEnvDeath)
-		{
+		if (isEnvDeath) {
 			maverick.lastMaverickGroundedPos = null;
 		}
 	}
@@ -44,11 +46,11 @@ public class MDie : MaverickState
 			return;
 		}
 		float maxTime = 0.75f;
-		if (maverick is Velguarder)
+		if (!isMainDeath && maverick is Velguarder)
 		{
 			maxTime = 0.5f;
 		}
-		else if (maverick is FakeZero)
+		else if (!isMainDeath && maverick is FakeZero)
 		{
 			maxTime = 0f;
 		}
@@ -57,17 +59,16 @@ public class MDie : MaverickState
 			return;
 		}
 		once = true;
-		if (!(maverick is Velguarder) && !(maverick is FakeZero))
-		{
-			ExplodeDieEffect dieEffect = ExplodeDieEffect.createFromActor(maverick.player, maverick, 20, 5.5f, isMaverick: true, maverick.getCenterPos());
-			if (player.currentMaverick == maverick && maverick.commandMode == (int)MaverickModeId.TagTeam) {
-				dieEffect.isHunter = true;
-			}
+		if (isMainDeath || maverick is not Velguarder && maverick is not FakeZero) {
+			ExplodeDieEffect dieEffect = ExplodeDieEffect.createFromActor(
+				maverick.player, maverick,
+				20, 5.5f, isMaverick: true,
+				maverick.getCenterPos(),
+				isMainDeath
+			);
 			Global.level.addEffect(dieEffect);
 		}
-		if ((player.maverick1v1.HasValue || maverick.commandMode == (int)MaverickModeId.TagTeam)
-			&& player.health <= 0
-		) {
+		if (player.maverick1v1.HasValue || isMainDeath) {
 			base.player.maverick1v1Kill();
 		}
 		else if (base.player.currentMaverick == maverick)

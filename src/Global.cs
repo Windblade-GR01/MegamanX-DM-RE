@@ -17,7 +17,7 @@ using SFML.Window;
 
 namespace MMXOnline;
 
-public class Global
+public static class Global
 {
 	public static int maxScrap = 999;
 	

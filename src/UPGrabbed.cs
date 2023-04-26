@@ -2,7 +2,7 @@ namespace MMXOnline;
 
 public class UPGrabbed : CharState
 {
-	public const float maxGrabTime = 4f;
+	public static float maxGrabTime = 2;
 
 	public Character grabber;
 
@@ -12,6 +12,7 @@ public class UPGrabbed : CharState
 		: base("grabbed")
 	{
 		this.grabber = grabber;
+		grabTime = maxGrabTime;
 	}
 
 	public override bool canEnter(Character character)

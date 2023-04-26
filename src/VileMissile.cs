@@ -28,7 +28,7 @@ public class VileMissile : Weapon
 			break;
 		case VileMissileType.StunShot:
 			rateOfFire = 0.75f;
-			displayName = "Stun Shot";
+			displayName = "Electric Shock";
 			vileAmmo = 8f;
 			description = new string[2] { "Stops enemies in their tracks,", "but deals no damage." };
 			vileWeight = 3;

@@ -11,26 +11,30 @@ public class RPCCreditPlayerKillMaverick : RPC
 		netDeliveryMethod = NetDeliveryMethod.ReliableOrdered;
 	}
 
-	public override void invoke(params byte[] arguments)
-	{
+	public override void invoke(params byte[] arguments) {
 		int killerId = arguments[0];
 		int assisterId = arguments[1];
-		ushort victimNetId = BitConverter.ToUInt16(new byte[2]
-		{
+		ushort victimNetId = BitConverter.ToUInt16(new byte[2] {
 			arguments[2],
 			arguments[3]
 		});
 		int? weaponIndex = null;
-		if (arguments.Length >= 5)
-		{
-			weaponIndex = arguments[4];
+		int type = arguments[4];
+		int ownerPlayerId = arguments[5];
+		if (arguments.Length >= 7) {
+			weaponIndex = arguments[6];
 		}
 		Player killer = Global.level.getPlayerById(killerId);
 		Player assister = Global.level.getPlayerById(assisterId);
-		(Global.level.getActorByNetId(victimNetId) as Maverick)?.creditMaverickKill(killer, assister, weaponIndex);
+		Player player = Global.level.getPlayerById(ownerPlayerId);
+
+		Maverick.creditMaverickKill(
+			type, player, (Global.level.getActorByNetId(victimNetId) as Maverick),
+			killer, assister, weaponIndex
+		);
 	}
 
-	public void sendRpc(Player killer, Player assister, Maverick victim, int? weaponIndex)
+	public void sendRpc(Player killer, Player assister, Maverick victim, int type, int? weaponIndex)
 	{
 		if (killer != null && victim != null && victim.netId.HasValue)
 		{
@@ -41,7 +45,8 @@ public class RPCCreditPlayerKillMaverick : RPC
 				(byte)killer.id,
 				assisterId,
 				victimBytes[0],
-				victimBytes[1]
+				victimBytes[1],
+				(byte)type
 			};
 			if (weaponIndex.HasValue)
 			{

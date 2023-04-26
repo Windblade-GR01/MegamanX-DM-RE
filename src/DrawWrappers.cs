@@ -5,7 +5,7 @@ using SFML.System;
 
 namespace MMXOnline;
 
-public class DrawWrappers
+public static class DrawWrappers
 {
 	public static Dictionary<long, DrawLayer> walDrawObjects = new Dictionary<long, DrawLayer>();
 

@@ -216,7 +216,7 @@ public class Maverick : Actor, IDamagable
 			}
 		}
 		useFrameProjs = true;
-		maxHealth = player.getMaverickMaxHp();
+		maxHealth = MathF.Ceiling(player.getMaverickMaxHp(commandMode));
 		health = maxHealth;
 		if (!player.isStriker()) {
 			shieldHealth = player.getShieldlMaxHealth();
@@ -972,7 +972,7 @@ public class Maverick : Actor, IDamagable
 				}
 			}
 			else if (!(state is MDie)) {
-				changeState(new MDie(damage == 2000f));
+				changeState(new MDie(damage == 2000f, commandMode == (int)MaverickModeId.TagTeam));
 				if (commandMode != (int)MaverickModeId.Puppeteer && commandMode != (int)MaverickModeId.Summoner) {
 					return;
 				}
@@ -981,16 +981,23 @@ public class Maverick : Actor, IDamagable
 				Player killer = null;
 				Player assister = null;
 				getKillerAndAssister(player, ref killer, ref assister, ref weaponIndex, ref assisterProjId, ref assisterWeaponId);
-				creditMaverickKill(killer, assister, weaponIndex);
+				creditMaverickKill(0, player, this, killer, assister, weaponIndex);
 			}
 		}
 	}
 
-	public void creditMaverickKill(Player killer, Player assister, int? weaponIndex) {
-		if (killer != null && killer != player) {
-			//killer.maverickKills++;
+	public static void creditMaverickKill(
+		int type, Player ownPlayer, Maverick maverick,
+		Player killer, Player assister,
+		int? weaponIndex
+	) {
+		if (killer != null && killer != ownPlayer) {
+			killer.maverickKills++;
 			killer.awardScrap();
-			killer.addKill();
+			if (assister.maverickKills >= 4) {
+				assister.addAssist();
+				assister.maverickKills = 0;
+			}
 			if ((Global.level.gameMode is TeamDeathMatch || Global.level.isRaidBossMode()) && Global.isHost) {
 				if (killer.alliance == 0) {
 					Global.level.gameMode.bluePoints++;
@@ -1000,20 +1007,31 @@ public class Maverick : Actor, IDamagable
 				}
 				Global.level.gameMode.syncTeamScores();
 			}
-			awardXWeapon(killer);
+			if (type == 0 && maverick != null) {
+				maverick.awardXWeapon(killer);
+			}
 			killer.onKillEffects();
 		}
-		if (assister != null && assister != player) {
-			//assister.maverickKills++;
+		if (assister != null && assister != ownPlayer) {
+			assister.maverickKills++;
+			if (assister.maverickKills >= 4) {
+				assister.addAssist();
+				assister.maverickKills = 0;
+			}
 			assister.awardScrap();
-			assister.addAssist();
-			awardXWeapon(assister);
+			if (type == 0 && maverick != null) {
+				maverick.awardXWeapon(assister);
+			}
 			assister.onKillEffects();
 		}
-		int maverickKillFeedIndex = getMaverickKillFeedIndex();
-		Global.level.gameMode.addKillFeedEntry(new KillFeedEntry(killer, assister, player, weaponIndex, maverickKillFeedIndex));
-		if (ownedByLocalPlayer) {
-			RPC.creditPlayerKillMaverick.sendRpc(killer, assister, this, weaponIndex);
+		if (type == 0 && maverick != null) {
+			int maverickKillFeedIndex = maverick.getMaverickKillFeedIndex();
+			Global.level.gameMode.addKillFeedEntry(
+				new KillFeedEntry(killer, assister, ownPlayer, weaponIndex, maverickKillFeedIndex)
+			);
+		}
+		if (ownPlayer.ownedByLocalPlayer) {
+			RPC.creditPlayerKillMaverick.sendRpc(killer, assister, maverick, type, weaponIndex);
 		}
 	}
 
@@ -1122,6 +1140,9 @@ public class Maverick : Actor, IDamagable
 		}
 		if (weaponToAdd != null)
 		{
+			weaponToAdd.isTemp = true;
+			player.weapons.RemoveAll(wp => wp.isTemp);
+
 			Weapon matchingW = player.weapons.FirstOrDefault((Weapon w) => w.index == weaponToAdd.index);
 			if (matchingW != null)
 			{
@@ -1653,7 +1674,7 @@ public class Maverick : Actor, IDamagable
 		}
 
 		if (player.health == 0 && state is not MDie && state is not MExit) {
-			changeState(new MDie(false));
+			changeState(new MDie(false, false));
 		}
 	}
 

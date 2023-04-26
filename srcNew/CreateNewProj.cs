@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace MMXOnline;
 
-public class CreateNewProj {
+public static class CreateNewProj {
 	public struct projParameters {
 		public int projId;
 		public Point pos;

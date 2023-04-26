@@ -1031,11 +1031,13 @@ public class HostMenu : IMainMenu
 				errorMessage = "Can't select training in public matches.";
 				return;
 			}
+			/*
 			if (!selectedLevel.isCustomMap && !isOffline && !isHiddenOrLan() && selectedGameMode == "race")
 			{
 				errorMessage = "Race only in private match or custom maps.";
 				return;
 			}
+			*/
 			if (isLAN)
 			{
 				localIPAddress = LANIPHelper.GetLocalIPAddress();

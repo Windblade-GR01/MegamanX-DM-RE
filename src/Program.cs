@@ -14,7 +14,7 @@ using SFML.Window;
 
 namespace MMXOnline;
 
-internal class Program
+internal static class Program
 {
 	[STAThread]
 	public static void Main(string[] args)
@@ -27,7 +27,7 @@ internal class Program
 		{
 			Logger.LogFatalException(ex);
 			Thread.Sleep(1000);
-			throw ex;
+			throw;
 		}
 	}
 
@@ -669,7 +669,7 @@ internal class Program
 				if (!Options.main.shouldUseOptimizedAssets()) {
 					Options.main.useOptimizedAssets = true;
 					Options.main.saveToFile();
-					throw exception;
+					throw;
 				}
 			}
 		}

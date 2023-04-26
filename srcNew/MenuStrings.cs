@@ -2,7 +2,7 @@ using System;
 
 namespace MMXOnline;
 
-public class XMenuStr {
+public static class XMenuStr {
 	public static string[,][] armorText = getArmorStrings();
 	public static string[][] chipText = getChipStrings();
 	public static string[][] overclockText = getOverclockText();
@@ -25,7 +25,7 @@ public class XMenuStr {
 
 		armorText[3,0] = new string[] { "Gain a radar to detect enemies." };
 		armorText[3,1] = new string[] { "Gain a barrier on taking damage.", "The barrier gives 25% def."};
-		armorText[3,2] = new string[] { "Gives the Cross Shot buster.", "Reduces ammo usage by half." };
+		armorText[3,2] = new string[] { "Gives the Cross Shot buster.", "Reduces ammo usage by 25%." };
 		armorText[3,3] = new string[] { "Gain a midair upward dash." };
 
 		armorText[14,0] = new string[] {
@@ -47,8 +47,8 @@ public class XMenuStr {
 	private static string[][] getChipStrings() {
 		string[][] chipText = new string[4][];
 		chipText[0] = new string[] { "Slowly regenerate health." };
-		chipText[1] = new string[] { "Duplicates barrier defense." };
-		chipText[2] = new string[] { "Grants the Hyper Charge" };
+		chipText[1] = new string[] { "Duplicates barrier duration.", "Increases barrier defense to 30%."};
+		chipText[2] = new string[] { "Grants the Hyper Charge." };
 		chipText[3] = new string[] { "Dash twice in the air." };
 
 		return chipText;
@@ -56,9 +56,9 @@ public class XMenuStr {
 
 	private static string[][] getOverclockText() {
 		string[][] text = new string[4][];
-		text[0] = new string[] { "Duplicates headbutt damage.", "Duplicates scan stacks." };
-		text[1] = new string[] { "Duplicates Mega Crush", "stun time and damage." };
-		text[2] = new string[] { "Grants a proper triple shot.", "Increases bullet speed." };
+		text[0] = new string[] { "Duplicates headbutt damage.", "Increases scan stacks to 3." };
+		text[1] = new string[] { "Makes Mega Crush", "stun enemies." };
+		text[2] = new string[] { "Grants a triple shot.", "Increases bullet speed." };
 		text[3] = new string[] { "Grants the Hyper Dash,", "usable by dashing crouched." };
 
 		return text;

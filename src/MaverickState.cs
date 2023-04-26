@@ -274,23 +274,29 @@ public class MaverickState
 		return true;
 	}
 
-	public void genericJumpCode()
-	{
-		if (!maverick.grounded)
-		{
+	public void genericJumpCode() {
+		if (!maverick.grounded || maverick.canDoubleJump && maverick.airJumpNum == 0) {
+			return;
+		}
+		bool jumpPressed = input.isPressed("jump", player);
+		if (jumpPressed) {
+			maverick.vel.y = -maverick.getJumpPower();
+			jumpFramesHeld = 0;
+		}
+	}
+
+	public void genericJumpCharge() {
+		if (!maverick.grounded) {
 			return;
 		}
 		bool jumpHeld = input.isHeld("jump", player);
-		if (jumpHeld)
-		{
+		if (jumpHeld) {
 			jumpFramesHeld++;
-			if (jumpFramesHeld > 10)
-			{
+			if (jumpFramesHeld > 10) {
 				jumpHeld = false;
 			}
 		}
-		if (!jumpHeld && jumpFramesHeld > 0)
-		{
+		if (!jumpHeld && jumpFramesHeld > 0) {
 			maverick.vel.y = (0f - maverick.getJumpPower()) * getJumpModifier();
 			jumpFramesHeld = 0;
 		}

@@ -5,7 +5,7 @@ using System.Text;
 
 namespace MMXOnline;
 
-public class AesOperation
+public static class AesOperation
 {
 	public static string EncryptString(string key, string plainText)
 	{

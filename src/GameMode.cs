@@ -1604,7 +1604,7 @@ public class GameMode
 		if (Options.main.smallBars && !forceSmallBarsOff) {
 			ammoDisplayMultiplier = 0.5f;
 		}
-		if (player.isX && player.weapon is MegaCrush) {
+		if (player.isX && (player.weapon is MegaCrush || player.weapon is HyperBuster)) {
 			ammoDisplayMultiplier = 1f;
 		}
 
@@ -1702,7 +1702,6 @@ public class GameMode
 				int hudWeaponFullIndex = 39;
 				int floorOrCeil = MathF.Ceiling(player.sigmaAmmo * ammoDisplayMultiplier);
 				if (player.isSigma1()) {
-					ammoDisplayMultiplier = 1;
 					floorOrCeil = MathF.Floor(player.sigmaAmmo * ammoDisplayMultiplier);
 				}
 				if (player.isSigma2())
@@ -2142,7 +2141,7 @@ public class GameMode
 			Weapon weapon3 = level.mainPlayer.weapons[j];
 			float x3 = startX + (float)(j * width);
 			uint y3 = startY;
-			if (weapon3 is HyperBuster hb)
+			if (weapon3 is HyperBuster hb && level.mainPlayer.hyperChargeSlot < 3)
 			{
 				Color lineColor = (hb.canShootIncludeCooldown(level.mainPlayer, 0) ? Color.White : Helpers.Gray);
 				float slotPosX = startX + (float)(level.mainPlayer.hyperChargeSlot * width);
@@ -2296,7 +2295,7 @@ public class GameMode
 		MaverickWeapon mw = weapon as MaverickWeapon;
 		if (mw != null)
 		{
-			float maxHealth = level.mainPlayer.getMaverickMaxHp();
+			float maxHealth = MathF.Ceiling(level.mainPlayer.getMaverickMaxHp(mw.maverickMode));
 			if (level.mainPlayer.isSummoner())
 			{
 				float mHealth4 = mw.maverick?.health ?? mw.lastHealth;
@@ -2314,7 +2313,7 @@ public class GameMode
 				float mMaxHealth3 = mw.maverick?.maxHealth ?? maxHealth;
 				if (!mw.summonedOnce)
 				{
-					mHealth3 = 0;
+					mHealth3 = mMaxHealth3;
 				}
 				drawWeaponSlotAmmo(x, y, mHealth3 / mMaxHealth3);
 			}
@@ -2331,32 +2330,28 @@ public class GameMode
 			}
 			else if (level.mainPlayer.isTagTeam())
 			{
+				/*
 				float mHealth = mw.maverick?.health ?? mw.lastHealth;
 				float mMaxHealth = mw.maverick?.maxHealth ?? maxHealth;
-				if (!mw.summonedOnce)
-				{
+				if (!mw.summonedOnce) {
 					mHealth = mMaxHealth;
 				}
-				//drawWeaponSlotAmmo(x, y, mHealth / mMaxHealth);
-				//drawWeaponSlotCooldown(x, y, mw.cooldown / 0.5f);
+				drawWeaponSlotAmmo(x, y, mHealth / mMaxHealth);
+				drawWeaponSlotCooldown(x, y, mw.cooldown / 0.5f);
+				*/
 			}
-			if (mw is ChillPenguinWeapon)
-			{
-				for (int i = 0; i < mainPlayer.iceStatues.Count; i++)
-				{
+			if (mw is ChillPenguinWeapon) {
+				for (int i = 0; i < mainPlayer.iceStatues.Count; i++) {
 					Global.sprites["hud_ice_statue"].drawToHUD(0, x - 3f + (float)(i * 6), y + 10f);
 				}
 			}
-			if (mw is DrDopplerWeapon ddw && ddw.ballType == 1)
-			{
+			if (mw is DrDopplerWeapon ddw && ddw.ballType == 1) {
 				Global.sprites["hud_doppler_weapon"].drawToHUD(ddw.ballType, x + 4f, y + 4f);
 			}
-			if (mw is WireSpongeWeapon && level.mainPlayer.seeds.Count > 0)
-			{
+			if (mw is WireSpongeWeapon && level.mainPlayer.seeds.Count > 0) {
 				drawWeaponText(x, y, level.mainPlayer.seeds.Count.ToString());
 			}
-			if (mw is BubbleCrabWeapon && mw.maverick is BubbleCrab bc && bc.crabs.Count > 0)
-			{
+			if (mw is BubbleCrabWeapon && mw.maverick is BubbleCrab bc && bc.crabs.Count > 0) {
 				drawWeaponText(x, y, bc.crabs.Count.ToString());
 			}
 		}
@@ -3381,7 +3376,7 @@ public class GameMode
 	{
 		if (level.mainPlayer.character != null && level.mainPlayer.readyTextOver && level.mainPlayer.canReviveX())
 		{
-			Helpers.drawTextStd(TCat.HUD, Helpers.controlText("[CMD]: Activate Unlimited Potential"), Global.halfScreenW, Global.halfScreenH, Alignment.Center, outline: true, 21u);
+			Helpers.drawTextStd(TCat.HUD, Helpers.controlText("[CMD]: Activate Raging Charge"), Global.halfScreenW, Global.halfScreenH, Alignment.Center, outline: true, 21u);
 		}
 		if (level.mainPlayer.randomTip == null || level.mainPlayer.isSpectator || level.mainPlayer.character != null || !level.mainPlayer.readyTextOver)
 		{

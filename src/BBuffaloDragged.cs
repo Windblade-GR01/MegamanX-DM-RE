@@ -2,10 +2,10 @@ namespace MMXOnline;
 
 public class BBuffaloDragged : GenericGrabbedState
 {
-	public const float maxGrabTime = 4f;
+	public static float maxGrabTime = 2;
 
 	public BBuffaloDragged(BlizzardBuffalo grabber)
-		: base(grabber, 4f, "_dash", reverseZIndex: true, freeOnHitWall: false, lerp: true, "_dash_grab")
+		: base(grabber, maxGrabTime, "_dash", reverseZIndex: true, freeOnHitWall: false, lerp: true, "_dash_grab")
 	{
 	}
 }

@@ -41,7 +41,7 @@ public class CannonAttack : CharState
 		}
 		if (!character.isShootingLongshotGizmo) {
 			if (character.grounded) {
-				groundCode();
+				//groundCode();
 				if (sprite == "cannon_air") {
 					sprite = "idle_shoot";
 					character.changeSpriteFromName(sprite, resetFrame: false);
@@ -64,7 +64,21 @@ public class CannonAttack : CharState
 			}
 		} else {
 			airChecks();
-			weapon.vileShoot(character);
+			character.usedAmmoLastFrame = true;
+			if (weapon.shootTime <= 0) {
+				shootLogic(character, weapon);
+				character.longshotGizmoCount++;
+				player.vileAmmo -= weapon.vileAmmoUsage;
+				if (player.vileAmmo < 0f) {
+					player.vileAmmo = 0f;
+				}
+				if (character.longshotGizmoCount >= 5 || player.vileAmmo <= weapon.vileAmmoUsage) {
+					character.longshotGizmoCount = 0;
+					character.isShootingLongshotGizmo = false;
+				} else {
+					weapon.shootTime = weapon.gizmoFireRate;
+				}
+			}
 		}
 	}
 

@@ -79,8 +79,20 @@ public class HyperBuster : Weapon
 		return false;
 	}
 
-	public override void getProjectile(Point pos, int xDir, Player player, float chargeLevel, ushort netProjId)
-	{
-		player.character.changeState(new X3ChargeShot(chargeLevel >= 3 ? null : this), forceChange: true);
+	public override void getProjectile(Point pos, int xDir, Player player, float chargeLevel, ushort netProjId) {
+		//player.character.changeState(new X3ChargeShot(chargeLevel >= 3 ? null : this), forceChange: true);
+		if (player.character?.ownedByLocalPlayer == true) {
+			new Anim(
+				player.character.getShootPos(), "buster4_x3_muzzle",
+				player.character.getShootXDir(), player.getNextActorNetId(),
+				destroyOnEnd: true, sendRpc: true
+			);
+			new Buster3Proj(
+				this, player.character.getShootPos(),
+				player.character.getShootXDir(), 10,
+				player, player.getNextActorNetId(),
+				rpc: true
+			);
+		}
 	}
 }

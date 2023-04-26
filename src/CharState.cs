@@ -53,7 +53,7 @@ public class CharState
 
 	public bool isGrabbing;
 
-	public float grabTime = 4f;
+	public float grabTime = 2;
 
 	private float lastJumpPressedTime;
 

@@ -2,7 +2,7 @@ using System.Collections.Generic;
 
 namespace MMXOnline;
 
-public class Tips
+public static class Tips
 {
 	public static List<string[]> xTipsPool = new List<string[]>
 	{

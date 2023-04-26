@@ -2,10 +2,10 @@ namespace MMXOnline;
 
 public class VileMK2Grabbed : GenericGrabbedState
 {
-	public const float maxGrabTime = 4f;
+	public static float maxGrabTime = 1.6f;
 
 	public VileMK2Grabbed(Character grabber)
-		: base(grabber, 4f, "grab")
+		: base(grabber, maxGrabTime, "grab")
 	{
 	}
 }
