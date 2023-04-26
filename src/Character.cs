@@ -5481,7 +5481,8 @@ public partial class Character : Actor, IDamagable
 	{
 		if (!Global.level.is1v1() && player.hasArmArmor(1) && player.hasBootsArmor(1) && player.hasHelmetArmor(1) && player.hasBodyArmor(1))
 		{
-			return player.weapons.Any((Weapon w) => w is Buster);
+			//return player.weapons.Any((Weapon w) => w is Buster);
+			return player.weapons.Any();
 		}
 		return false;
 	}
@@ -5490,7 +5491,7 @@ public partial class Character : Actor, IDamagable
 	{
 		if (!Global.level.is1v1() && player.hasArmArmor(2) && player.hasBootsArmor(2) && player.hasHelmetArmor(2) && player.hasBodyArmor(2))
 		{
-			return player.weapons.Any((Weapon w) => w is Buster);
+			return player.weapons.Any();
 		}
 		return false;
 	}
@@ -5506,12 +5507,12 @@ public partial class Character : Actor, IDamagable
 
 	public bool canAffordFgMove()
 	{
-		/*
-		if (player.scrap < 3)
+		
+		if (player.scrap < 1)
 		{
-			return player.hasAllItems();
+			return false;
 		}
-		*/
+		
 		return true;
 	}
 
@@ -9838,6 +9839,17 @@ public partial class Character : Actor, IDamagable
 					canUpgrade[i] = true;
 				}
 			}
+		}
+
+		// Ultimate Armor
+
+		if (dirPressed == 0 && player.canUpgradeUltimateX()) {
+			if (!player.character.boughtUltimateArmorOnce && !Global.level.isHyperMatch()) {
+				player.scrap -= Player.ultimateArmorCost;
+				player.character.boughtUltimateArmorOnce = true;
+			}
+			player.setUltimateArmor(addOrRemove: true);
+			Global.playSound("ching");
 		}
 
 		// Left
