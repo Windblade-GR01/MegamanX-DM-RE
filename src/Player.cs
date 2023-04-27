@@ -405,13 +405,7 @@ public class Player
 
 	private int hyperChargeSlotInternal;
 
-	public int hyperChargeSlot {
-		get { return hyperChargeSlotInternal; }
-		set {
-			if (value < 4) hyperChargeSlotInternal = value;
-			else hyperChargeSlotInternal = 1;
-		}
-	}
+	public int hyperChargeSlot;
 
 	public int xArmor1v1;
 

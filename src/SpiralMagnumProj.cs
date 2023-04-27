@@ -131,7 +131,7 @@ public class SpiralMagnumProj : Projectile
 					vel.y *= -1f;
 					weakness = false;
 					time = 0f;
-					playSound("ding");
+					playSound("spiralMagnumShell");
 					Global.serverClient?.rpc(RPC.playerToggle, (byte)damager.owner.id, 1);
 					return;
 				}

@@ -94,7 +94,7 @@ public class SpiralMagnumShell : Anim
 				}
 				incPos(new Point(0f, 5 * MathF.Sign(vel.y)));
 			}
-			playSound("dingX2", forcePlay: false, sendRpc: true);
+			playSound("spiralMagnumShell", forcePlay: false, sendRpc: true);
 		}
 	}
 }
