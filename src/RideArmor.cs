@@ -358,6 +358,12 @@ public class RideArmor : Actor, IDamagable
 		{
 			return;
 		}
+
+		if (raNum == 5 && character != null && musicSource == null &&
+			!Global.level.isHyperDM() && Global.level.gameMode is not RaidBoss
+		) {
+			addMusicSource("devilbear", getCenterPos(), moveWithActor: true);
+		}
 		if (raNum != 5 && (
 			rideArmorState is RADeactive
 			isExploding ||

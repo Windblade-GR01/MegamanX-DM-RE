@@ -2614,7 +2614,7 @@ public partial class Character : Actor, IDamagable
 		*/
 		if (player.isVile && charState is not VileRevive) {
 			if (isLastStand) {
-				if (musicSource == null) addMusicSource("vile", getCenterPos(), moveWithActor: true);
+				if (musicSource == null) addMusicSource("laststand", getCenterPos(), moveWithActor: true);
 			} else {
 				destroyMusicSource();
 			}
