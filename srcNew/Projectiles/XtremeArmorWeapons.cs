@@ -333,6 +333,10 @@ public class XtremeDash : Dash {
 			null//character.getShadersArmor()
 		);
 	}
+
+	public override bool canShoot() {
+		return false;
+	}
 }
 
 public class EnemyTracer : Weapon {

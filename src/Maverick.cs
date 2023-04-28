@@ -954,7 +954,7 @@ public class Maverick : Actor, IDamagable
 				health -= damage;
 			}
 		}
-		if (owner != null && weaponIndex.HasValue)
+		if (owner != null && weaponIndex.HasValue && damage > 0)
 		{
 			damageHistory.Add(new DamageEvent(owner, weaponIndex.Value, projId, envKillOnly: false, Global.time));
 		}
@@ -1618,9 +1618,11 @@ public class Maverick : Actor, IDamagable
 		bool pressedDir = false;
 		if (input.isHeld("left", player)) { dPadDirX--; pressedDir = true; }
 		if (input.isHeld("right", player)) { dPadDirX++; pressedDir = true; }
-		if (dPadDirX == 0 && pressedDir) { dPadDirX = lastDirPressed.x; }
-
-		lastDirPressed.x = dPadDirX;
+		if (dPadDirX == 0 && pressedDir) {
+			dPadDirX = -lastDirPressed.x;
+		} else {
+			lastDirPressed.x = dPadDirX;
+		}
 		return dPadDirX;
 	}
 
@@ -1629,9 +1631,11 @@ public class Maverick : Actor, IDamagable
 		bool pressedDir = false;
 		if (input.isHeld("up", player)) { dPadDirY--; pressedDir = true; }
 		if (input.isHeld("down", player)) { dPadDirY++; pressedDir = true; }
-		if (dPadDirY == 0 && pressedDir) { dPadDirY = lastDirPressed.y; }
-
-		lastDirPressed.y = dPadDirY;
+		if (dPadDirY == 0 && pressedDir) {
+			dPadDirY = -lastDirPressed.y;
+		} else {
+			lastDirPressed.y = dPadDirY;
+		}
 		return dPadDirY;
 	}
 

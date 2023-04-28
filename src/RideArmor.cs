@@ -485,6 +485,9 @@ public class RideArmor : Actor, IDamagable
 		{
 			hawkElec.changePos(pos.addxy(0f, -30f));
 		}
+		if (!ownedByLocalPlayer) {
+			return;
+		}
 		/*
 		// This causes bugs and is not needed. Why this exists GM19?
 		if (!ownedByLocalPlayer)
@@ -599,8 +602,9 @@ public class RideArmor : Actor, IDamagable
 				consecutiveJump = 0;
 			}
 		}
-		if (sprite.name.Contains("attack") && (raNum == 2 || raNum == 3) && sprite.frameIndex == 1 && missileCooldown == 0f)
-		{
+		if (sprite.name.Contains("attack") && (raNum == 2 || raNum == 3) &&
+			sprite.frameIndex == 1 && missileCooldown == 0f
+		) {
 			bool isBombDrop = sprite.name.EndsWith("down2");
 			if (raNum == 2)
 			{
@@ -1024,7 +1028,7 @@ public class RideArmor : Actor, IDamagable
 			health -= damage;
 		}
 
-		if (!isNeutral && owner != null && owner != netOwner && weaponIndex.HasValue) {
+		if (!isNeutral && owner != null && owner != netOwner && weaponIndex.HasValue && damage > 0) {
 			damageHistory.Add(new DamageEvent(owner, weaponIndex.Value, projId, envKillOnly: false, Global.time));
 		}
 

@@ -1167,13 +1167,15 @@ public class Input
 			pressedY = true;
 		}
 		if (pressedX && dir.x == 0) {
-			dir.x = lastDirPressed.x;
+			dir.x = -lastDirPressed.x;
+		} else {
+			lastDirPressed.x = dir.x;
 		}
 		if (pressedY && dir.y == 0) {
-			dir.y = lastDirPressed.y;
+			dir.y = -lastDirPressed.y;
+		} else {
+			lastDirPressed.y = dir.y;
 		}
-		lastDirPressed.x = dir.x;
-		lastDirPressed.y = dir.y;
 
 		return dir;
 	}
@@ -1183,9 +1185,11 @@ public class Input
 		bool pressedDir = false;
 		if (isHeld("left", player)) { dPadDirX--; pressedDir = true; }
 		if (isHeld("right", player)) { dPadDirX++; pressedDir = true; }
-		if (dPadDirX == 0 && pressedDir) { dPadDirX = lastDirPressed.x; }
-
-		lastDirPressed.x = dPadDirX;
+		if (dPadDirX == 0 && pressedDir) {
+			dPadDirX = -lastDirPressed.x;
+		} else {
+			lastDirPressed.x = dPadDirX;
+		}
 		return dPadDirX;
 	}
 
@@ -1194,9 +1198,11 @@ public class Input
 		bool pressedDir = false;
 		if (isHeld("up", player)) { dPadDirY--; pressedDir = true; }
 		if (isHeld("down", player)) { dPadDirY++; pressedDir = true; }
-		if (dPadDirY == 0 && pressedDir) { dPadDirY = lastDirPressed.y; }
-
-		lastDirPressed.y = dPadDirY;
+		if (dPadDirY == 0 && pressedDir) {
+			dPadDirY = -lastDirPressed.y;
+		} else {
+			lastDirPressed.y = dPadDirY;
+		}
 		return dPadDirY;
 	}
 

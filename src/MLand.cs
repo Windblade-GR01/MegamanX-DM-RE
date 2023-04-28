@@ -35,13 +35,18 @@ public class MLand : MaverickState
 		{
 			return;
 		}
+		float landTime = 6;
+
 		if (!maverick.isHeavy) {
 			float xDir = player.input.checkXDir(player);
 			if (xDir != 0) {
 				maverick.xDir = (int)xDir;
 				maverick.move(new Point(xDir * maverick.getRunSpeed(), 0));
 			}
+		} else {
+			landTime = 16;
 		}
+
 		if (maverick is OverdriveOstrich oo)
 		{
 			if (oo.getRunSpeed() > 100f)
@@ -86,7 +91,7 @@ public class MLand : MaverickState
 				}
 			}
 		}
-		else if (maverick.isAnimOver() || stateTime > Global.spf * 6)
+		else if (maverick.isAnimOver() || stateTime > Global.spf * landTime)
 		{
 			maverick.changeState(new MIdle());
 		}

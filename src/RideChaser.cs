@@ -648,7 +648,7 @@ public class RideChaser : Actor, IDamagable
 			}
 			health -= damage;
 			_ = projId == 396;
-			if (owner != null && weaponIndex.HasValue)
+			if (owner != null && weaponIndex.HasValue && damage > 0)
 			{
 				damageHistory.Add(new DamageEvent(owner, weaponIndex.Value, projId, envKillOnly: false, Global.time));
 			}

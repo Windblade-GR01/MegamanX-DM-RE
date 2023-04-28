@@ -129,8 +129,8 @@ public class DNACore : AxlWeapon
 	{
 		player.lastDNACore = this;
 		player.lastDNACoreIndex = player.weaponSlot;
-		player.savedDNACoreWeapons.Remove(this);
-		player.weapons.RemoveAt(player.weaponSlot);
+		//player.savedDNACoreWeapons.Remove(this);
+		//player.weapons.RemoveAt(player.weaponSlot);
 		player.character.cleanupBeforeTransform();
 		player.preTransformedAxl = player.character;
 		Global.level.gameObjects.Remove(player.preTransformedAxl);

@@ -172,6 +172,9 @@ class VileDash : Weapon {
 
 	public override bool canShoot(int chargeLevel, Player player) {
 		if (player.character != null) {
+			if (player.character.charState is WallSlide) {
+				return false;
+			}
 			if (player.character.grounded) {
 				return player.character.canDash();
 			}
