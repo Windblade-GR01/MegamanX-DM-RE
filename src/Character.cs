@@ -1460,6 +1460,10 @@ public partial class Character : Actor, IDamagable
 			player.infectedShader?.SetUniform("infectedFactor", infectedTime / 8f);
 			shaders.Add(player.infectedShader);
 		}
+		else if (player.isVile && player.hasModule(VileModuleIds.ThundergodRage))
+		{
+			shaders.Add(player.nightmareZeroShader);
+		}
 		else if (player.isVile && isFrozenCastleActiveBS.getValue() && !isLastStand)
 		{
 			shaders.Add(player.frozenCastleShader);
@@ -2629,7 +2633,7 @@ public partial class Character : Actor, IDamagable
 		*/
 		if (player.isVile && charState is not VileRevive) {
 			if (isLastStand) {
-				if (musicSource == null) addMusicSource("vile", getCenterPos(), moveWithActor: true);
+				if (musicSource == null) addMusicSource("laststand", getCenterPos(), moveWithActor: true);
 			} else {
 				destroyMusicSource();
 			}
@@ -3806,8 +3810,9 @@ public partial class Character : Actor, IDamagable
 	}
 
 	(float twitch, float grow, int time) omegaAura = new(0.015f, 0, 0);
+    private object isThundergodRageActiveBS;
 
-	void updateOmegaAura() {
+    void updateOmegaAura() {
 		omegaAura.twitch -= 0.05f;
 		if (omegaAura.twitch < 0.05)
 			omegaAura.twitch = 0.15f;

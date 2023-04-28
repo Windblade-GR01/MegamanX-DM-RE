@@ -43,7 +43,7 @@ public class RocketPunch : Weapon
 		{
 			rateOfFire = 1f;
 			displayName = "Infinity Gig";
-			vileAmmoUsage = 16f;
+			vileAmmoUsage = 12f;
 			projSprite = "rocket_punch_ig_proj";
 			description = new string[2] { "Advanced homing technology can be", "difficult to get a handle on." };
 			killFeedIndex = 78;

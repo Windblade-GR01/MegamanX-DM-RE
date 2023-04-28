@@ -21,7 +21,7 @@ public class PeaceOutRollerProj : Projectile
 		} else {
 			floorHitbox = new Collider(new Rect(0, 0, 4, 4).getPoints(), false, this, false, false, 0, new Point(0, 0));
 		}
-		destroyOnHit = false;
+		destroyOnHit = true;
 		this.type = type;
 		xScale = 0.75f * (float)xDir;
 		yScale = 0.75f;
