@@ -48,7 +48,7 @@ public class SpiralMagnumProj : Projectile
 		maxTime = float.MaxValue;
 		maxDist = 150f;
 		if (isScoped) {
-			damager.damage = 1f;
+			damager.damage = 2f;
 			projId = 214;
 			maxHits = 2;
 			maxDist = pos.distanceTo(player.axlGenericCursorWorldPos) + 40;
@@ -56,6 +56,9 @@ public class SpiralMagnumProj : Projectile
 				maxDist = 100;
 			}
 			damager.damage += (MathF.Floor(4.02f * player.character.zoomCharge) / 2f);
+			vel.x = bulletDir.x * 4000f;
+			vel.y = bulletDir.y * 4000f;
+			speed = 4000f;
 		}
 		if (isHyper) {
 			if (!isScoped) {

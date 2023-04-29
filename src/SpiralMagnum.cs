@@ -22,6 +22,7 @@ public class SpiralMagnum : AxlWeapon
 			sprite = "axl_arm_spiralmagnum";
 			altFireCooldown = 1f;
 			shootSounds[1] = "spiralMagnum";
+			rateOfFire = 2f;
 		}
 	}
 
