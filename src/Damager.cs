@@ -452,8 +452,9 @@ public class Damager
 				if (!isArmorPiercing(projId)) {
 					damage = MathF.Ceiling(damage / 2f);
 					damage--;
-					if (damage < 0) {
+					if (damage <= 0) {
 						damage = 0;
+						character.playSound("ding");
 					}
 					flinch = 0;
 				} else if ((damagingActor as Projectile)?.flinchOnGuard == false) {

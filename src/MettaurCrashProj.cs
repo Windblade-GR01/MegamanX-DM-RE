@@ -9,14 +9,14 @@ public class MettaurCrashProj : Projectile
 	public bool hasHitWall = false;
 
 	public MettaurCrashProj(Weapon weapon, Point pos, Player player, Point bulletDir, ushort netProjId, bool sendRpc = false)
-		: base(weapon, pos, 1, 600f, 1f, player, "axl_bullet", 0, 0.1f, netProjId, player.ownedByLocalPlayer)
+		: base(weapon, pos, 1, 450, 1f, player, "axl_bullet", 0, 0.1f, netProjId, player.ownedByLocalPlayer)
 	{ 
 		fadeSprite = "axl_bullet_fade";
 		projId = 195;
 		base.angle = bulletDir.angle;
 		vel.x = bulletDir.x * speed;
 		vel.y = bulletDir.y * speed;
-		maxTime = 0.3f;
+		maxTime = 0.38f;
 		reflectable = true;
 		destroyOnHit = false;
 		if (sendRpc)

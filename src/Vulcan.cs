@@ -30,7 +30,7 @@ public class Vulcan : Weapon
 			killFeedIndex = 126;
 			break;
 		case VulcanType.CherryBlast:
-			rateOfFire = 0.1125f;
+			rateOfFire =  0.125f;
 			lockTime = 0.36f;
 			lingerTime = 0.1125f;
 			displayName = "Cherry Blast";

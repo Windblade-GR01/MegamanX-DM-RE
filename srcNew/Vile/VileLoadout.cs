@@ -88,7 +88,7 @@ public class VileLoadoutEx {
 	}
 
 	public static Weapon getWeaponById(int arg, string button = null) {
-		if (arg == (int)VileWeaponIds.none || arg > (int)VileWeaponIds.DashJetPack) {
+		if (arg == (int)VileWeaponIds.none || arg >= (int)VileWeaponIds.EnumEnd) {
 			return null;
 		}
 		// --------------------
@@ -175,7 +175,9 @@ public class VileLoadoutEx {
 			}
 			return retVal;
 		}
-
+		else if (arg == (int)VileWeaponIds.CrimsonPhantom) {
+			return new CrimsonPhantomWeapon();
+		}
 		return null;
 	}
 
@@ -395,6 +397,9 @@ public enum VileWeaponIds {
 	PeaceOutRoller,
 	// Other
 	DashJetPack,
+	CrimsonPhantom,
+	// Counter
+	EnumEnd,
 }
 
 public enum VileModuleIds {

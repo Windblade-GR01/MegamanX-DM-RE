@@ -60,16 +60,18 @@ public class RocketPunchProj : Projectile
 		{
 			damager.damage = 2f;
 			//damager.hitCooldown = 0.1f;
-			maxTime = 0.5f;
-			maxReverseTime = 0.25f;
-			//destroyOnHit = true;
+			maxTime = 0.2f;
+			maxReverseTime = 0.3f;
+		    destroyOnHit = true;
 			projId = (int)ProjIds.SpoiledBrat;
 		}
 		else if (weapon.type == 2)
 		{
+			maxTime = 0.3f;
+			maxReverseTime = 0.4f;
+		    destroyOnHit = false;
 			projId = (int)ProjIds.InfinityGig;
 		}
-
 		if (player?.character != null && player.isVile && player.isGrapplerVile()) {
 			if (weapon.type == 2) {
 				maxReverseTime *= 0.7f;
@@ -190,3 +192,4 @@ public class RocketPunchProj : Projectile
 		}
 	}
 }
+

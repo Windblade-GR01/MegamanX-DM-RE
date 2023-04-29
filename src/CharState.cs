@@ -82,7 +82,7 @@ public class CharState
 		stateTime = 0f;
 	}
 
-	public bool canShoot()
+	public virtual bool canShoot()
 	{
 		if (!string.IsNullOrEmpty(shootSprite))
 		{

@@ -8,6 +8,7 @@ public class TriadThunder : Weapon {
 	public TriadThunder() {
 		//shootSounds = new List<string> { "triadThunder", "triadThunder", "triadThunder", "" };
 		rateOfFire = 1.9f;
+		switchCooldown = 0.25f;
 		index = 19;
 		weaponBarBaseIndex = 19;
 		weaponBarIndex = weaponBarBaseIndex;

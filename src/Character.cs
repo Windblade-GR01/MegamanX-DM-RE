@@ -664,7 +664,13 @@ public partial class Character : Actor, IDamagable
 
 	public float xtremeDashMaxCooldown = 2f;
 
-	public bool isInXtremeDash = false;
+	public bool isInXtremeDash {
+		get {
+			return (specialState == (int)SpecialStateIds.XtremeDash);
+		}
+	}
+
+	public int specialState = 0;
 
 	public bool trailActive = false;
 
@@ -1454,6 +1460,10 @@ public partial class Character : Actor, IDamagable
 			player.infectedShader?.SetUniform("infectedFactor", infectedTime / 8f);
 			shaders.Add(player.infectedShader);
 		}
+		else if (player.isVile && player.hasModule(VileModuleIds.ThundergodRage))
+		{
+			shaders.Add(player.nightmareZeroShader);
+		}
 		else if (player.isVile && isFrozenCastleActiveBS.getValue() && !isLastStand)
 		{
 			shaders.Add(player.frozenCastleShader);
@@ -1652,7 +1662,7 @@ public partial class Character : Actor, IDamagable
 		    if (player.isZero && isBlackZero2()) {
 				if (dashedInAir <= 1) {
 					return true;
-				} else if (isNightshadeZero() && dashedInAir <= 4) {
+				} else if (isNightshadeZero()) {
 					return true;
 				} else if (player.isRaidBoss) {
 					return true;
@@ -1672,7 +1682,7 @@ public partial class Character : Actor, IDamagable
 			if (player.isZero && isBlackZero2()) {
 				if (dashedInAir <= 1) {
 					return true;
-				} else if (isNightshadeZero() && dashedInAir <= 4) {
+				} else if (isNightshadeZero()) {
 					return true;
 				} else if (player.isRaidBoss) {
 					return true;
@@ -1960,8 +1970,11 @@ public partial class Character : Actor, IDamagable
 			}
 		}
 		if (player.isZero) {
-			if (isBlackZero() || isBlackZero2()) runSpeed = 114;
-			if (isNightshadeZero()) runSpeed = 150;
+			if (player.hasKnuckle()) {
+				runSpeed = 90;
+			}
+			if (isNightshadeZero()) { runSpeed += 50; }
+			else if (isBlackZero() || isBlackZero2()) { runSpeed += 14; }
 		}
 		if (player.isAxl && shootTime > 0) {
 			runSpeed = (100f - getAimBackwardsAmount() * 25f);
@@ -2620,7 +2633,7 @@ public partial class Character : Actor, IDamagable
 		*/
 		if (player.isVile && charState is not VileRevive) {
 			if (isLastStand) {
-				if (musicSource == null) addMusicSource("vile", getCenterPos(), moveWithActor: true);
+				if (musicSource == null) addMusicSource("laststand", getCenterPos(), moveWithActor: true);
 			} else {
 				destroyMusicSource();
 			}
@@ -2995,7 +3008,7 @@ public partial class Character : Actor, IDamagable
 	public void chargeLogic()
 	{
 		chargeEffect.stop();
-		if (player.hasKnuckle()) {
+		if (player.isZero && player.hasKnuckle()) {
 			if (zchargeAnim == null) {
 				zchargeAnim = new Anim(pos, "mzero_charge3", xDir, null, false, zIndex: zIndex, host: this);
 			}
@@ -3797,8 +3810,9 @@ public partial class Character : Actor, IDamagable
 	}
 
 	(float twitch, float grow, int time) omegaAura = new(0.015f, 0, 0);
+    private object isThundergodRageActiveBS;
 
-	void updateOmegaAura() {
+    void updateOmegaAura() {
 		omegaAura.twitch -= 0.05f;
 		if (omegaAura.twitch < 0.05)
 			omegaAura.twitch = 0.15f;
@@ -3962,8 +3976,11 @@ public partial class Character : Actor, IDamagable
 
 		currentLabelY = 0f - getLabelOffY();
 
-		if (player.isVile &&
-			(isSpeedDevilActiveBS.getValue() || isLastStand) &&
+		if (player.isVile && (
+			specialState == (int)SpecialStateIds.VileDodge ||
+			isSpeedDevilActiveBS.getValue() ||
+			isLastStand
+		) &&
 			Global.shaderWrappers.ContainsKey("speedDevilTrail")
 		) {
 			//addRenderEffect(RenderEffectType.SpeedDevilTrail);
@@ -4002,8 +4019,13 @@ public partial class Character : Actor, IDamagable
 			}
 			afterImageRenderer.drawAfterImage(this, x, y);
 			//addRenderEffect(RenderEffectType.Trail);
-		} else {
-			afterImageRenderer = null;
+		}
+		else if (afterImageRenderer != null) {
+			if (afterImageRenderer.afterImageList.Count > 0) {
+				afterImageRenderer.removeAfterImage(this, x, y);
+			} else {
+				afterImageRenderer = null;
+			}
 		}
 
 		if (player.isX && isHyperChargeActiveBS.getValue() && visible)
@@ -4874,7 +4896,7 @@ public partial class Character : Actor, IDamagable
 				player.sigmaAmmo = Helpers.clampMax(player.sigmaAmmo + gigaAmmoToAdd, player.sigmaMaxAmmo);
 			}
 		}
-		if (attacker != null && attacker != player && weaponIndex.HasValue)
+		if (attacker != null && attacker != player && weaponIndex.HasValue && damage > 0)
 		{
 			damageHistory.Add(new DamageEvent(attacker, weaponIndex.Value, projId, envKillOnly: false, Global.time));
 		}
@@ -5058,7 +5080,7 @@ public partial class Character : Actor, IDamagable
 		if (player.isX && isHyperX) {
 			factor = 2f;
 		}
-		if (player.hasKnuckle()) {
+		if (player.hasKnuckle() && !isAwakenedZero()) {
 			factor = 1.5f;
 		}
 		if (isBlackZero2()) {
@@ -5179,7 +5201,7 @@ public partial class Character : Actor, IDamagable
 		rightHand?.destroySelf();
 		charState?.onExit(null);
 		if (zchargeAnim != null && !zchargeAnim.destroyed) {
-			zchargeAnim.destroySelf();
+			zchargeAnim.destroySelf(disableRpc: true);
 			zchargeAnim = null;
 		}
 		removeCharMusicSource();
@@ -5191,8 +5213,8 @@ public partial class Character : Actor, IDamagable
 		parasiteTime = 0f;
 		parasiteMashTime = 0f;
 		parasiteDamager = null;
-		removeAcid();
-		removeBurn();
+		//removeAcid();
+		//removeBurn();
 		removeCharMusicSource();
 	}
 
@@ -6704,7 +6726,7 @@ public partial class Character : Actor, IDamagable
 			if (lockOn()) {
 				Point tempAimDir = (player.axlLockOnCursorPos - pos);
 				float currentAngle = getShootAngle();
-				
+
 				float newAutoAimAngle = 0;
 				player.axlCursorPos = new Point(
 					pos.x + tempAimDir.x - Global.level.camX,
@@ -11041,7 +11063,7 @@ public partial class Character : Actor, IDamagable
 		}
 		else if (sprite.name == "zero_parry")
 		{
-			proj = new GenericMeleeProj(new KKnuckleParry(), centerPoint, ProjIds.KKnuckleParry, player, 3f, 26, 0.4f);
+			proj = new GenericMeleeProj(new KKnuckleParry(), centerPoint, ProjIds.KKnuckleParry, player, 2, 26, 2f);
 		}
 		else if (sprite.name == "zero_shoryuken")
 		{

@@ -8,7 +8,7 @@ public class AirDash : CharState
 
 	public int initialDashDir;
 
-	public AirDash(string initialDashButton)
+	public AirDash(string initialDashButton) 
 		: base("dash", "dash_shoot")
 	{
 		enterSound = "dash";
@@ -51,6 +51,22 @@ public class AirDash : CharState
 		if ((double)stateTime > 0.1)
 		{
 			stateTime = 0f;
+		}
+
+		if (player.input.isHeld("left", player) && player.input.isHeld("right", player)) {
+			return;
+		}
+		if (player.input.isHeld("left", player) &&
+			lastRightWallCollider == null &&
+			lastLeftWallCollider != null
+		) {
+			player.character.changeState(new WallSlide(-1, lastLeftWallCollider));
+		}
+		if (player.input.isHeld("right", player) &&
+			lastLeftWallCollider == null &&
+			lastRightWallCollider != null
+		) {
+			player.character.changeState(new WallSlide(1, lastRightWallCollider));
 		}
 	}
 

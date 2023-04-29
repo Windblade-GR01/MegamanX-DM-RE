@@ -368,6 +368,8 @@ public class Player
 
 	public Disguise disguise;
 
+	public DNACore currentDnaCore;
+
 	public int newAlliance;
 
 	public string name;
@@ -2208,6 +2210,7 @@ public class Player
 			}
 		}
 		disguise = new Disguise(dnaCore.name);
+		currentDnaCore = dnaCore;
 		charNum = dnaCore.charNum;
 		oldArmorFlag = armorFlag;
 		//oldFrozenCastle = frozenCastle;
@@ -2222,9 +2225,9 @@ public class Player
 			string json = JsonConvert.SerializeObject(new RPCAxlDisguiseJson(id, disguise.targetName));
 			Global.serverClient?.rpc(RPC.axlDisguise, json);
 		}
-		float targetHealth = dnaCore.maxHealth;
-		if (targetHealth < 16) targetHealth = 16;
-		maxHealth = targetHealth + (float)(heartTanks * getHeartTankModifier() * getHealthModifier());
+		//float targetHealth = dnaCore.maxHealth;
+		//if (targetHealth < 16) targetHealth = 16;
+		//maxHealth = targetHealth + (float)(heartTanks * getHeartTankModifier() * getHealthModifier());
 		oldAxlLoadout = loadout;
 		loadout = dnaCore.loadout;
 		oldWeapons = weapons;
@@ -2252,7 +2255,7 @@ public class Player
 		if (character.vileStartRideArmor != null) {
 			weapons.Add(new MechMenuWeapon(VileMechMenuType.All));
 		}
-		weapons.Add(new AssassinBullet());
+		//weapons.Add(new AssassinBullet());
 		weapons.Add(new UndisguiseWeapon());
 		weaponSlot = 0;
 		zeroGigaAttackWeapon.ammo = dnaCore.rakuhouhaAmmo;
@@ -2325,6 +2328,15 @@ public class Player
 		}
 		Point oldPos = character.pos;
 		int oldDir = character.xDir;
+
+		if (isZero) {
+			currentDnaCore.rakuhouhaAmmo = zeroGigaAttackWeapon.ammo;
+			if (character.isNightmareZeroBS.getValue()) {
+				currentDnaCore.rakuhouhaAmmo = zeroDarkHoldWeapon.ammo;
+			}
+		}
+		currentDnaCore = null;
+
 		character.destroySelf();
 		Global.level.gameObjects.Add(preTransformedAxl);
 		character = preTransformedAxl;

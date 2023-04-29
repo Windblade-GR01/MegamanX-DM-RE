@@ -33,6 +33,8 @@ public class AfterImageRenderer {
 
 	public float alpha;
 
+	public int removeWait;
+
 	public List<ShaderWrapper> shaderList;
 
 	// Creation code.
@@ -60,6 +62,27 @@ public class AfterImageRenderer {
 			afterImageList.RemoveAt(0);
 		}
 
+		// Draw sprites
+		for (int i = afterImageList.Count() - 1; i >= 0 ; i -= imageGap) {
+			Global.sprites[afterImageList[i].spriteName].draw(
+				afterImageList[i].frameNum,
+				afterImageList[i].x, afterImageList[i].y,
+				afterImageList[i].xDir, afterImageList[i].yDir,
+				null, alpha,
+				actor.xScale,
+				actor.yScale,
+				actor.zIndex - 1,
+				shaderList
+			);
+		}
+	}
+
+	public void removeAfterImage(Actor actor, float x, float y) {
+		removeWait++;
+		if (removeWait >= 2) {
+			afterImageList.RemoveAt(0);
+			removeWait = 0;
+		}
 		// Draw sprites
 		for (int i = afterImageList.Count() - 1; i >= 0 ; i -= imageGap) {
 			Global.sprites[afterImageList[i].spriteName].draw(
