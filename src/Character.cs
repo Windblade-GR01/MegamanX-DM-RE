@@ -811,7 +811,7 @@ public partial class Character : Actor, IDamagable
 	public int hyperZeroCost {
 		get {
 			if (player.isZBusterZero()) {
-				return 5;
+				return 8;
 			}
 			if (player.zeroHyperMode == 1) {
 				return 6;
