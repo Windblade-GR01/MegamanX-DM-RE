@@ -535,6 +535,9 @@ public class Damager
 			case 113:
 				character.addBurnTime(owner, new QuakeBlazerWeapon(null), 0.5f);
 				break;
+			case 140:
+				character.addBurnTime(owner, new DropKickWeapon(null), 0.5f);
+				break;
 			case 266:
 				character.addBurnTime(owner, new FlameMFireballWeapon(), 1f);
 				break;
@@ -576,6 +579,14 @@ public class Damager
 				break;
 			case 109:
 				character.addIgFreezeProgress(3f, 2);
+				break;
+			case 139:
+				if (character.freezeInvulnTime <= 0f && character.charState is not Frozen
+					&& !character.isCCImmuneHyperMode() && !character.isInvulnerable()
+				) {
+					character.freeze(2);
+					flinch = 0;
+				}
 				break;
 			case 110:
 				if (character.freezeInvulnTime <= 0f && character.charState is not Frozen
@@ -1249,6 +1260,7 @@ public class Damager
 			projId == (int)ProjIds.Tornado ||
 			//projId == (int)ProjIds.VoltTornado ||
 			//projId == (int)ProjIds.VoltTornadoHyper ||
+			projId == (int)ProjIds.SpiralMagnumScoped ||
 			projId == (int)ProjIds.FlameBurner ||
 			projId == (int)ProjIds.FlameBurner2 || 
 			projId == (int)ProjIds.FlameBurnerHyper ||

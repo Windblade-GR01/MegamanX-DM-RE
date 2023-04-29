@@ -606,10 +606,15 @@ public class OptionsMenu : IMainMenu
 				}, "Enable Grid Mode for weapon switch in certain or all modes.\nIn Grid Mode, hold WEAPON L/R and use ARROW KEYS to switch weapon."),
 				new MenuOption(30, startY, delegate
 				{
-					Helpers.menuLeftRightInc(ref Options.main.hyperChargeSlot, 0, 2);
+					Helpers.menuLeftRightInc(ref Options.main.hyperChargeSlot, 0, 3);
 				}, delegate(Point pos, int index)
 				{
-					string textStr24 = "HYPER CHARGE SLOT: " + (Options.main.hyperChargeSlot + 1);
+					string textStr24 = "HYPER CHARGE SLOT: ";
+					if (Options.main.hyperChargeSlot == 3) {
+						textStr24 += "Buster";
+					} else {
+						textStr24 += (Options.main.hyperChargeSlot + 1);
+					}
 					float x24 = pos.x;
 					float y24 = pos.y;
 					bool selected24 = optionsMenu.selectedArrowPosY == index;
@@ -962,7 +967,35 @@ public class OptionsMenu : IMainMenu
 						Helpers.drawTextStd(TCat.Option, textStr5, pos.x, pos.y, Alignment.Left, outline: true, 20u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected5, isWorldPos: false, 26);
 					},
 					"Ajust the frame delay of angular change if the button is held.\nLower is faster."
-				)
+				),
+				// ----------------------------------------
+				new MenuOption(30, startY, delegate
+                {
+                    Helpers.menuLeftRightBool(ref Options.main.blockAssassinationSlot);
+                }, delegate(Point pos, int index)
+                {
+                    string textStr4 = "BLOCK ASSASSINATION SLOT: " + Helpers.boolYesNo(Options.main.blockAssassinationSlot);
+                    float x4 = pos.x;
+                    float y4 = pos.y;
+                    bool selected4 = optionsMenu.selectedArrowPosY == index;
+                    Helpers.drawTextStd(TCat.Option, textStr4, x4, y4, Alignment.Left, outline: true, 20u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected4, isWorldPos: false, 26);
+                },
+                "If enabled, it will block the assassination slot in DNA Core\nto avoid accidental shoots.(recommended for Cursor players)"
+                ),
+				// ----------------------------------------
+				new MenuOption(30, startY, delegate
+                {
+                    Helpers.menuLeftRightBool(ref Options.main.blockUndesigueSlot);
+                }, delegate(Point pos, int index)
+                {
+                    string textStr3 = "BLOCK UNDISGUISE SLOT: " + Helpers.boolYesNo(Options.main.blockUndesigueSlot);
+                    float x3 = pos.x;
+                    float y3 = pos.y;
+                    bool selected3 = optionsMenu.selectedArrowPosY == index;
+                    Helpers.drawTextStd(TCat.Option, textStr3, x3, y3, Alignment.Left, outline: true, 20u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected3, isWorldPos: false, 26);
+                },
+                "If enabled, it will block the undisguise slot\nto avoid accidental undesigue."
+                )
 			};
 		}
 		else if (charNum == 4) // Sigma Settings

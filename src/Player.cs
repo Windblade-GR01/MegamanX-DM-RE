@@ -1394,21 +1394,35 @@ public class Player
 		return Helpers.clamp(Global.level.server?.customMatchSettings?.heartTankHp ?? 1, 1, 2);
 	}
 
-	public float getMaverickMaxHp()
-	{
+	public float getMaverickMaxHp(int commandMode) {
+		if (Global.level.is1v1()) {
+			return 24f * getHealthModifier();
+		}
+		if (commandMode == (int)MaverickModeId.Puppeteer) {
+			return 20f * getHealthModifier();
+		}
+		if (commandMode == (int)MaverickModeId.Summoner) {
+			return 32f * getHealthModifier();
+		}
+		if (commandMode == (int)MaverickModeId.Striker) {
+			return 4f * getHealthModifier();
+		}
+		return 16f * getHealthModifier();
+	}
+	public float getMaverickMaxHp() {
 		if (Global.level.is1v1()) {
 			return 24f * getHealthModifier();
 		}
 		if (isPuppeteer()) {
-			return 24f * getHealthModifier();
+			return getMaverickMaxHp((int)MaverickModeId.Puppeteer);
 		}
-		else if (isSummoner()) {
-			return 32f * getHealthModifier();
+		if (isSummoner()) {
+			return getMaverickMaxHp((int)MaverickModeId.Summoner);
 		}
-		 else if (isStriker()) {
-			return 4f * getHealthModifier();
+		if (isStriker()) {
+			return getMaverickMaxHp((int)MaverickModeId.Striker);
 		}
-		return 16f * getHealthModifier();
+		return getMaverickMaxHp((int)MaverickModeId.TagTeam);
 	}
 
 	public bool hasAllItems()
@@ -1498,6 +1512,7 @@ public class Player
 			return (float)Math.Ceiling(vileHP * (decimal)getHealthModifier());
 		}
 		if (isSigma && isPuppeteer()) {
+			/*
 			float mavericksSummoned = 0;
 			var weaponsTemp = weapons;
 			foreach (Weapon weapon in weapons) {
@@ -1508,11 +1523,13 @@ public class Player
 				}
 			}
 			return MathF.Ceiling((18f + mavericksSummoned) * getHealthModifier());
+			*/
+			return MathF.Ceiling(18 * getHealthModifier());
 		}
 		if (isSigma && isTagTeam()) {
 			return MathF.Ceiling((16 + heartTanks * getHeartTankModifier()) * getHealthModifier());
 		}
-		return MathF.Ceiling(16f * getHealthModifier());
+		return MathF.Ceiling(16 * getHealthModifier());
 	}
 
 	public float getShieldlMaxHealth() {
@@ -2456,6 +2473,7 @@ public class Player
 
 	public int overclockPrice() {
 		if (Global.level.isHyperDM()) { return 0; }
+		/*
 		int hyperCount = 0;
 		if (character != null) {
 			for (int i = 0; i < 4; i++) {
@@ -2465,7 +2483,8 @@ public class Player
 		if (hyperCount >= 3 && chipPrice() < 2) {
 			return 2;
 		}
-		return 1;
+		*/
+		return chipPrice();
 	}
 
 	public int chipPrice() {
@@ -2476,7 +2495,7 @@ public class Player
 				if (character.chipPucrashed[i]) chipCount++;
 			}
 		}
-		if (chipCount >= 3) return 2;
+		if (chipCount == 0) return 2;
 		return 1;
 	}
 
@@ -3690,31 +3709,57 @@ public class Player
 		}
 	}
 
-	public float mashValue()
-	{
+	private static string[] mashKeys = {
+		"up",
+		"down",
+		"left",
+		"right",
+		"jump",
+		"shoot",
+		"dash",
+		"special1",
+		"weaponleft",
+		"weaponright",
+		"taunt",
+		"special2",
+	};
+
+	private int mashFrameWindow = 0;
+
+	public float mashValue() {
 		int mashCount = input.mashCount;
-		if (isAI && character?.ai != null)
-		{
-			if (character.ai.mashType == 1)
-			{
+
+		if (mashCount > 0) {
+			mashFrameWindow = 5;
+		} else {
+			mashFrameWindow--;
+		}
+		if (mashFrameWindow > 0) {
+			mashCount = 1;
+		} else {
+			mashCount = 0;
+		}
+
+		if (isAI && character?.ai != null) {
+			if (character.ai.mashType == 1) {
 				mashCount = ((Helpers.randomRange(0, 6) == 0) ? 1 : 0);
-			}
-			else if (character.ai.mashType == 2)
-			{
+			} else if (character.ai.mashType == 2) {
 				mashCount = ((Helpers.randomRange(0, 3) == 0) ? 1 : 0);
 			}
 		}
-		float mashAmount = (0.3333f + health / maxHealth * 0.6666f) * (float)mashCount * 0.25f;
-		if (Global.frameCount - lastMashAmountSetFrame > 10)
-		{
+		float mashAmount = (Global.spf * mashCount);
+		/*
+		if (Global.frameCount - lastMashAmountSetFrame > 10) {
 			lastMashAmount = 0f;
 		}
 		float prevLastMashAmount = lastMashAmount;
-		lastMashAmount += mashAmount;
-		if (mashAmount > 0f && prevLastMashAmount == 0f)
-		{
+		*/
+		lastMashAmount += mashAmount * 2;
+		/*
+		if (mashAmount > 0f && prevLastMashAmount == 0f) {
 			lastMashAmountSetFrame = Global.frameCount;
 		}
+		*/
 		return Global.spf + mashAmount;
 	}
 
@@ -4373,7 +4418,8 @@ public class Player
 			}
 			if ((!(weapons.ElementAtOrDefault(ws) is GigaCrush) || !Options.main.gigaCrushSpecial) && 
 			(!(weapons.ElementAtOrDefault(ws) is NovaStrike) || !Options.main.novaStrikeSpecial) &&
-			(!(weapons.ElementAtOrDefault(ws) is MegaCrush) || !Options.main.megaCrushSpecial))
+			(!(weapons.ElementAtOrDefault(ws) is MegaCrush) || !Options.main.megaCrushSpecial) &&
+			(!(weapons.ElementAtOrDefault(ws) is AssassinBullet) || !Options.main.blockAssassinationSlot))
 			{
 				break;
 			}
@@ -4398,7 +4444,9 @@ public class Player
 			}
 			if ((!(weapons.ElementAtOrDefault(ws) is GigaCrush) || !Options.main.gigaCrushSpecial) && 
 			(!(weapons.ElementAtOrDefault(ws) is NovaStrike) || !Options.main.novaStrikeSpecial) &&
-			(!(weapons.ElementAtOrDefault(ws) is MegaCrush) || !Options.main.megaCrushSpecial))
+			(!(weapons.ElementAtOrDefault(ws) is MegaCrush) || !Options.main.megaCrushSpecial) &&
+			(!(weapons.ElementAtOrDefault(ws) is UndisguiseWeapon) || !Options.main.blockUndesigueSlot) &&
+			(!(weapons.ElementAtOrDefault(ws) is AssassinBullet) || !Options.main.blockAssassinationSlot))
 			{
 				break;
 			}
@@ -4679,15 +4727,23 @@ public class Player
 				{
 					weapons = loadout.sigmaLoadout.getWeaponsFromLoadout(this, Options.main.sigmaWeaponSlot);
 				}
-				if (oldWeapons != null && isRefundableMode() && previousLoadout?.sigmaLoadout?.commandMode == loadout.sigmaLoadout.commandMode)
-				{
-					foreach (Weapon weapon2 in weapons)
-					{
-						if (weapon2 is MaverickWeapon mw && oldWeapons.FirstOrDefault((Weapon w) => w is MaverickWeapon && w.GetType() == weapon2.GetType()) is MaverickWeapon matchingOldWeapon && matchingOldWeapon.lastHealth > 0f && matchingOldWeapon.summonedOnce)
-						{
+				if (oldWeapons != null && isRefundableMode() &&
+					previousLoadout?.sigmaLoadout?.commandMode == loadout.sigmaLoadout.commandMode
+				) {
+					foreach (Weapon weapon2 in weapons) {
+						if (weapon2 is MaverickWeapon mw &&
+							oldWeapons.FirstOrDefault(
+								(Weapon w) => w is MaverickWeapon &&
+								w.GetType() == weapon2.GetType()
+							) is MaverickWeapon matchingOldWeapon &&
+							matchingOldWeapon.lastHealth > 0f &&
+							matchingOldWeapon.summonedOnce
+						) {
 							mw.summonedOnce = true;
-							mw.lastHealth = matchingOldWeapon.lastHealth;
-							mw.lastShieldHealth = matchingOldWeapon.lastShieldHealth;
+							if (isSummoner()) {
+								mw.lastHealth = matchingOldWeapon.lastHealth;
+								mw.lastShieldHealth = matchingOldWeapon.lastShieldHealth;
+							}
 							mw.isMoth = matchingOldWeapon.isMoth;
 						}
 					}
@@ -4786,19 +4842,22 @@ public class Player
 		return new AxlBullet((AxlBulletWeaponType)type);
 	}
 
-	public int getLastWeaponIndex()
+	public int getLastWeaponIndex(bool isGigaAttack)
 	{
 		int miscSlots = 0;
 		if (weapons.Any((Weapon w) => w is GigaCrush))
 		{
 			miscSlots++;
 		}
-		if (weapons.Any((Weapon w) => w is HyperBuster))
+		if (!isGigaAttack && weapons.Any((Weapon w) => w is HyperBuster))
 		{
 			miscSlots++;
 		}
 		if (weapons.Any((Weapon w) => w is NovaStrike))
 		{
+			miscSlots++;
+		}
+		if (weapons.Any((Weapon w) => w is MegaCrush)) {
 			miscSlots++;
 		}
 		return weapons.Count - miscSlots;
@@ -4834,7 +4893,7 @@ public class Player
 	{
 		if (!weapons.Any((Weapon w) => w is HyperBuster))
 		{
-			weapons.Insert(getLastWeaponIndex(), new HyperBuster());
+			weapons.Insert(getLastWeaponIndex(false), new HyperBuster());
 		}
 	}
 
