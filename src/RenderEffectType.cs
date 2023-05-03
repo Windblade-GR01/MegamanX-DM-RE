@@ -17,5 +17,6 @@ public enum RenderEffectType
 	StealthModeBlue,
 	StealthModeRed,
 	Shake,
-	StockedChargeLv2
+	StockedChargeLv2,	
+	bluecharge
 }

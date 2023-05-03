@@ -3047,10 +3047,36 @@ public partial class Character : Actor, IDamagable
 		}
 		if (isCharging()) {
 			chargeSound.play();
+			if (getChargeLevel() == 1 || getChargeLevel() == 2){
 			if (!sprite.name.Contains("ra_hide")) {
-				addRenderEffect(RenderEffectType.Flash, 0.05f, 0.1f);
+				addRenderEffect(RenderEffectType.bluecharge, 0.05f, 0.1f);
 			}
 			chargeEffect.update(getChargeLevel());
+			}
+			if (getChargeLevel() == 3){
+			if (!sprite.name.Contains("ra_hide")) {
+				addRenderEffect(RenderEffectType.StockedCharge, 0.05f, 0.1f);
+			}
+			chargeEffect.update(getChargeLevel());
+			}
+			if (getChargeLevel() == 4 && !player.hasArmArmor(2) && !player.hasArmArmor(3)){
+			if (!sprite.name.Contains("ra_hide")) {
+				addRenderEffect(RenderEffectType.StockedSaber, 0.05f, 0.1f);
+			}
+			chargeEffect.update(getChargeLevel());
+			}
+			else if (getChargeLevel() == 4 && player.hasArmArmor(2)){
+			if (!sprite.name.Contains("ra_hide")) {
+				addRenderEffect(RenderEffectType.StockedChargeLv2, 0.05f, 0.1f);
+			}
+	 		chargeEffect.update(getChargeLevel());
+			}
+			else if (getChargeLevel() == 4 && player.hasArmArmor(3)){
+			if (!sprite.name.Contains("ra_hide")) {
+				addRenderEffect(RenderEffectType.StockedChargeLv2, 0.05f, 0.1f);
+			}
+	 		chargeEffect.update(getChargeLevel());
+			}
 		}
 	}
 
@@ -4066,7 +4092,7 @@ public partial class Character : Actor, IDamagable
 
 		if (player.isX && isHyperChargeActiveBS.getValue() && visible)
 		{
-			addRenderEffect(RenderEffectType.Flash, 0.05f, 0.1f);
+			addRenderEffect(RenderEffectType.StockedChargeLv2, 0.05f, 0.1f);
 			hyperChargeAnimTime += Global.spf;
 			if (hyperChargeAnimTime >= 0.25f)
 			{

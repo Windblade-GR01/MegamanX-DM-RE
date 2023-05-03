@@ -457,6 +457,10 @@ public class Sprite
 					if (armorShaders[i].Count > 1) armorShaders[i].RemoveAt(1);
 				}
 			}
+			else if (renderEffects.Contains(RenderEffectType.bluecharge))
+			{
+				shader = Global.shaderWrappers.GetValueOrDefault("bluecharge");
+			}
 			else if (renderEffects.Contains(RenderEffectType.Flash))
 			{
 				shader = Global.shaderWrappers.GetValueOrDefault("flash");
