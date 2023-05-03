@@ -495,8 +495,13 @@ public class Weapon
 				ammo -= hb.getChipFactoredAmmoUsage(player, chargeLevel);
 				if (ammo < 0) { ammo = 0; }
 				return;
-			} else {
-				ammoUsage = getAmmoUsage(chargeLevel);;
+			} else if (this is RollingShield 
+			&& player.character.chargedRollingShieldProj != null 
+			&& chargeLevel != 3) {
+				ammoUsage = 3;
+			}
+			else {
+				ammoUsage = getAmmoUsage(chargeLevel);
 			}
 			addAmmo(0f - ammoUsage, player);
 		}

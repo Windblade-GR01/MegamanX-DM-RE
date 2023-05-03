@@ -336,11 +336,13 @@ public class CharState
 				}
 				if (player.isX && character.hasHadoukenEquipped() && character.canUseFgMove() && usedQCF) {
 					character.fgMoveAmmo -= 8f;
+					player.scrap -= 1;
 					if (character.fgMoveAmmo < 0) { character.fgMoveAmmo = 0; }
 					character.changeState(new Hadouken(), forceChange: true);
 				}
 				else if (player.isX && character.hasShoryukenEquipped() && character.canUseFgMove() && usedDP) {
 					character.fgMove2Ammo -= 8f;
+					player.scrap -= 1;
 					if (character.fgMove2Ammo < 0) { character.fgMove2Ammo = 0; }
 					character.changeState(new Shoryuken(character.isUnderwater()), forceChange: true);
 				}
