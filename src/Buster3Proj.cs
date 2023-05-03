@@ -20,6 +20,7 @@ public class Buster3Proj : Projectile
 		this.type = type;
 		maxTime = 0.5f;
 		fadeSprite = "buster3_fade";
+		fadeOnAutoDestroy = true;
 		if (type == 0)
 		{
 			damager.flinch = 13;
@@ -48,7 +49,7 @@ public class Buster3Proj : Projectile
 			changeSprite("buster4_x3", resetFrame: true);
 			fadeSprite = "buster4_x2_fade";
 			vel.x = 0f;
-			maxTime = 0.9f; // 0.75
+			maxTime = 0.95f; // 0.75
 		}
 		if (type == 5)
 		{

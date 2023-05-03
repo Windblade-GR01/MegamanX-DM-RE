@@ -123,7 +123,20 @@ public class Buster : Weapon
 				new Buster3Proj(this, pos, xDir, 0, player, netProjId);
 			}
 		}
-		else if (chargeLevel == 3f)
+		else if (chargeLevel == 3 && player.hasArmArmor(ArmorId.Max)) {
+			if (player.character.ownedByLocalPlayer) {
+				new Anim(
+					character.getShootPos(), "buster4_x3_muzzle",
+					character.getShootXDir(), player.getNextActorNetId(),
+					destroyOnEnd: true, sendRpc: true
+				);
+				new Buster3Proj(
+					player.weapon, character.getShootPos(), character.getShootXDir(), 10,
+					player, player.getNextActorNetId(), rpc: true
+				);
+			}
+		}
+		else if (chargeLevel >= 3f)
 		{
 			if (hasUltArmor)
 			{

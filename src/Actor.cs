@@ -116,7 +116,7 @@ public class Actor : GameObject
 
 	public AfterImageRenderer afterImageRenderer;
 
-	public AfterImageRenderer afterImageRendererSpeedDevil;
+	//public AfterImageRenderer afterImageRendererSpeedDevil;
 
 	public List<DamageEvent> damageHistory = new List<DamageEvent>();
 

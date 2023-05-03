@@ -14,8 +14,8 @@ public class VileCannonProj : Projectile
 			yScale = 1f;
 		} else if (weapon.type == (int)VileCannonType.FatBoy) {
 			xScale = xDir;
-			damager.damage = 4f;
-			damager.flinch = 26;
+			damager.damage = 4;
+			damager.flinch = 12;
 			projId = 164;
 			maxTime = 0.35f;
 			fadeOnAutoDestroy = true;

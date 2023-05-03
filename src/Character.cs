@@ -3708,7 +3708,7 @@ public partial class Character : Actor, IDamagable
 		{
 			clampTo3 = false;
 		}
-		if (player.isX && (player.hasArmArmor(2) || isHyperX))
+		if (player.isX && (player.hasArmArmor(2) || player.hasArmArmor(3) || isHyperX))
 		{
 			clampTo3 = false;
 		}
@@ -3985,13 +3985,32 @@ public partial class Character : Actor, IDamagable
 		) {
 			//addRenderEffect(RenderEffectType.SpeedDevilTrail);
 			if (afterImageRenderer == null) {
-				afterImageRenderer = new(1, 4, Global.shaderWrappers["stealthmode_red"]);
+				afterImageRenderer = new(
+					(int)AfterImageRenderer.IDs.SpeedDevil,
+					1, 4, Global.shaderWrappers["stealthmode_red"]
+				);
+			}
+			if (afterImageRenderer.id != (int)AfterImageRenderer.IDs.SpeedDevil) {
+				afterImageRenderer.updateParams(
+					(int)AfterImageRenderer.IDs.SpeedDevil,
+					1, 4, Global.shaderWrappers["stealthmode_red"]
+				);
 			}
 			afterImageRenderer.drawAfterImage(this, x, y);
 		}
 		else if (player.isVile && shiningSparkStacks >= 0.25) {
 			if (afterImageRenderer == null) {
-				afterImageRenderer = new(4, 1, null);
+				afterImageRenderer = new(
+					(int)AfterImageRenderer.IDs.ShiningSpark,
+					4, 1, null
+				);
+				afterImageRenderer.alpha = 0.4f;
+			}
+			if (afterImageRenderer.id != (int)AfterImageRenderer.IDs.ShiningSpark) {
+				afterImageRenderer.updateParams(
+					(int)AfterImageRenderer.IDs.ShiningSpark,
+					4, 1, null
+				);
 				afterImageRenderer.alpha = 0.4f;
 			}
 			if (Global.level.mainPlayer.character == this) {
@@ -4006,16 +4025,27 @@ public partial class Character : Actor, IDamagable
 			}
 		}
 		else if (isTwinPhantasm()) {
+			/*
 			if (afterImageRenderer == null) {
 				afterImageRenderer = new(20, 2, player.twinPhantasmShader );
 			}
 			afterImageRenderer.drawAfterImage(this, x, y);
+			*/
 		}
 		else if ((blackZeroTime > 0f || isInXtremeDash || trailActive || isNightmareZeroBS.getValue()) &&
 			Global.shaderWrappers.ContainsKey("trail")
 		) {
 			if (afterImageRenderer == null) {
-				afterImageRenderer = new(3, 5, Global.shaderWrappers["trail"] );
+				afterImageRenderer = new(
+					(int)AfterImageRenderer.IDs.BlackZero,
+					3, 5, Global.shaderWrappers["trail"]
+				);
+			}
+			if (afterImageRenderer.id != (int)AfterImageRenderer.IDs.BlackZero) {
+				afterImageRenderer.updateParams(
+					(int)AfterImageRenderer.IDs.BlackZero,
+					3, 5, Global.shaderWrappers["trail"]
+				);
 			}
 			afterImageRenderer.drawAfterImage(this, x, y);
 			//addRenderEffect(RenderEffectType.Trail);
@@ -9936,11 +9966,11 @@ public partial class Character : Actor, IDamagable
 	{
 		int chargeLevel = getChargeLevel();
 		bool lv4Charge = false;
+		int baseChargeLevel = chargeLevel;
 		if (chargeLevel > 3) {
 			chargeLevel = 3;
 			lv4Charge = true;
 		}
-		int baseChargeLevel = chargeLevel;
 
 		if ((!doCharge && chargeLevel == 3) || (isHyperX && unpoShotCount <= 0) || !player.weapon.canShoot(chargeLevel, player) || player.weapon is AssassinBullet || player.weapon is UndisguiseWeapon)
 		{
@@ -10035,30 +10065,42 @@ public partial class Character : Actor, IDamagable
 		{
 			cl = 2;
 		}
-		shootRpc(getShootPos(), player.weapon.index, xDir, cl, player.getNextActorNetId(), sendRpc: true);
+		int rpcChargeLevel = cl;
+		if (player.weapon is Buster && doCharge) {
+			rpcChargeLevel = baseChargeLevel;
+		}
+		shootRpc(getShootPos(), player.weapon.index, xDir, rpcChargeLevel, player.getNextActorNetId(), sendRpc: true);
 
 		if (baseChargeLevel >= 3 && player.hasAllX3Armor()) {
 			stockSaberNonStack(true);
 			xSaberCooldown = 0.2f;
 		}
-		if (chargeLevel >= 3 && (player.hasArmArmor(2) || player.hasArmArmor((int)ArmorId.Xtreme))
-			&& player.weapon is not ParasiticBomb
-		) {
-			if (player.hasArmArmor((int)ArmorId.Xtreme)) {
-				if (stockedCharge < 4) {
-					stockedCharge++;
+		if (chargeLevel >= 3) {
+			if (player.weapon is ParasiticBomb) {
+				// Do nothing
+			}
+			else if (player.hasArmArmor((int)ArmorId.Xtreme)) {
+				if (hasOverclock(ArmorP.Arm)) {
+					if (stockedCharge < 4) {
+						stockedCharge++;
+					}
+					if (stockedCharge < 3) {
+						stockedCharge++;
+					}
+				} else {
+					if (stockedCharge < 2) {
+						stockedCharge++;
+					}
 				}
-				if (hasOverclock(ArmorP.Arm) && stockedCharge < 3) {
-					stockedCharge++;
-				}
-				stockedChargeLv = 0;
 				shootTime = 0.25f;
-			} else {
-				stockedCharge = 1;
+				Global.serverClient?.rpc(RPC.playerToggle, (byte)player.id, 5);
+			}
+			else if (player.hasArmArmor(2)) {
+				if (stockedCharge < 1) {
+					stockedCharge = 1;
+				}
 				if (lv4Charge) {
 					stockedChargeLv = 1;
-				} else {
-					stockedChargeLv = 0;
 				}
 				if (lv4Charge || player.weapon is Buster) {
 					shootTime = 0.25f;
@@ -10070,9 +10112,8 @@ public partial class Character : Actor, IDamagable
 						shootTime = 0.5f;
 					}
 				}
+				Global.serverClient?.rpc(RPC.playerToggle, (byte)player.id, 5);
 			}
-
-			Global.serverClient?.rpc(RPC.playerToggle, (byte)player.id, 5);
 		}
 		else if (stockedCharge > 0)
 		{
@@ -10105,6 +10146,9 @@ public partial class Character : Actor, IDamagable
 			player.changeWeaponFromWi(weaponIndex);
 		}
 		Weapon weapon = player.weapon;
+		if (weapon is not Buster && chargeLevel > 3) {
+			chargeLevel = 3;
+		}
 		if (ownedByLocalPlayer && weaponIndex == 28 && weapon is HyperBuster hb) {
 			Weapon hyperChargeWeapon = player.weapons[player.hyperChargeSlot];
 

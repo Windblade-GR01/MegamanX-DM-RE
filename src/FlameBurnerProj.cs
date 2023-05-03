@@ -4,11 +4,13 @@ public class FlameBurnerProj : Projectile
 {
 	private bool hitWall;
 
+	private bool hitEnemy = false;
+
 	public FlameBurnerProj(Weapon weapon, Point pos, int xDir, Player player, Point bulletDir, ushort netProjId, bool sendRpc = false)
 		: base(weapon, pos, xDir, 150f, 1f, player, "flameburner_proj", 0, 0.25f, netProjId, player.ownedByLocalPlayer)
 	{
 		projId = 229;
-		maxTime = 0.5f;
+		maxTime = 0.4f;
 		Character character = player.character;
 		if (character != null && character.isWhiteAxl())
 		{
@@ -18,6 +20,7 @@ public class FlameBurnerProj : Projectile
 		vel.y = bulletDir.y * speed;
 		base.collider.wallOnly = true;
 		base.angle = Helpers.randomRange(0, 360);
+		destroyOnHit = false;
 		if (isUnderwater())
 		{
 			destroySelf();
@@ -34,21 +37,28 @@ public class FlameBurnerProj : Projectile
 		float progress = time / maxTime;
 		if (!Options.main.lowQualityParticles())
 		{
-			alpha = 1f - progress;
-			xScale = 1f + progress * 2f;
-			yScale = 1f + progress * 2f;
+			if (progress <= 0.5) {
+				alpha = 1;
+			} else {
+				alpha = 1f - MathF.Pow((progress - 0.5f) * 2f, 2);
+			}
+			xScale = 1f + progress * 1.5f;
+			yScale = 1f + progress * 1.5f;
 		}
-		_ = ownedByLocalPlayer;
 	}
 
 	public override void onHitDamagable(IDamagable damagable)
 	{
-		(damagable as Character)?.unfreezeIfFrozen();
-		if (maxTime < 0.475f)
-		{
-			maxTime = 0.475f;
+		if (!hitEnemy) {
+			(damagable as Character)?.unfreezeIfFrozen();
+			hitEnemy = true;
+			vel.multiply(0.5f);
+			if (time < 0.2) {
+				time = 0.2f;
+			}
 		}
-		stopMoving();
+		//stopMoving();
+		base.onHitDamagable(damagable);
 	}
 
 	public override void onHitWall(CollideData other)
