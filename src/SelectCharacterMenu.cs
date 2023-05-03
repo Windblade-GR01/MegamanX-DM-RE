@@ -214,7 +214,7 @@ public class SelectCharacterMenu : IMainMenu
 		}
 		if (playerData.charNum == 3)
 		{
-			description = new string[2] { "Precise and deadly ranged assassin", "with aiming and rapid fire capabilities." };
+			description = new string[2] { "A frail ranged shooter", "with aiming and disguise capabilities." };
 		}
 		if (playerData.charNum == 4)
 		{

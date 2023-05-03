@@ -22,6 +22,7 @@ public class SpiralMagnum : AxlWeapon
 			sprite = "axl_arm_spiralmagnum";
 			altFireCooldown = 1f;
 			shootSounds[1] = "spiralMagnum";
+			rateOfFire = 2f;
 		}
 	}
 
@@ -32,10 +33,10 @@ public class SpiralMagnum : AxlWeapon
 			if (altFire == 0) {
 				return 8f;
 			} else {
-				return 6f;
+				return 5f;
 			}
 		}
-		return 4f;
+		return 3f;
 	}
 	public override float whiteAxlAmmoMod()
 	{

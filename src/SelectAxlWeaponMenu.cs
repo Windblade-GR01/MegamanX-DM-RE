@@ -540,7 +540,7 @@ public class SelectAxlWeaponMenu : IMainMenu
 		if (selCursorIndex == 0)
 		{
 			Weapon weapon = craftableWeapons[selectedWeaponIndices[0]];
-			Helpers.drawTextStd(TCat.Title, "PRIMARY WEAPON", Global.halfScreenW, 125f, Alignment.Center, outline: true, 32u);
+			Helpers.drawTextStd(TCat.Title, "MAIN WEAPON", Global.halfScreenW, 125f, Alignment.Center, outline: true, 32u);
 			if (selectedWeaponIndices[0] == 0)
 			{
 				Helpers.drawTextStd(TCat.Option, weapon.displayName, Global.halfScreenW, 144f, Alignment.Center, outline: true, 36u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected: true);
@@ -560,7 +560,7 @@ public class SelectAxlWeaponMenu : IMainMenu
 				}
 				if (selectedWeaponIndices[0] == 3)
 				{
-					description = "2 bullets per shot, but inaccurate.\nBetter used at close range.";
+					description = "This weapon can headshot.\nBut use more ammo.";
 				}
 				if (selectedWeaponIndices[0] == 4)
 				{
@@ -568,11 +568,11 @@ public class SelectAxlWeaponMenu : IMainMenu
 				}
 				if (selectedWeaponIndices[0] == 5)
 				{
-					description = "Can headshot, but has lower fire rate.\nHigh damage if enemies are headshot.";
+					description = "Shoot bullets at high fire rate\nbut very inacurate.";
 				}
 				if (selectedWeaponIndices[0] == 6)
 				{
-					description = "Has all bonuses in one.\nExpensive.";
+					description = "A misterious ancient gun, but flinch you.\nCurse an ENEMY by shooting curse bullet.";
 				}
 				if (mainPlayer.axlBulletTypeBought[selectedWeaponIndices[0]])
 				{

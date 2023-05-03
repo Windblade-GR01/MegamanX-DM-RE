@@ -82,6 +82,10 @@ public class Options
 
 	public bool megaCrushSpecial;
 
+	public bool blockAssassinationSlot;
+
+	public bool blockUndesigueSlot;
+
 	public XLoadout xLoadout = new XLoadout();
 
 	public bool swapAirAttacks;

@@ -51,6 +51,7 @@ public class Damager
 		{ (int)ProjIds.SpinningBladeCharged, 1f },
 		{ (int)ProjIds.Shingetsurin, 1f },
 		{ (int)ProjIds.MagnetMineCharged, 1f },
+		{ (int)ProjIds.MagnaCMagnetMine, 1f },
 		{ (int)ProjIds.Sigma2ViralBeam, 1f },
 		{ (int)ProjIds.Sigma2HopperDrill, 0.9f },
 		{ (int)ProjIds.WSpongeChainSpin, 1f },
@@ -561,6 +562,9 @@ public class Damager
 				break;
 			case 113:
 				character.addBurnTime(owner, new QuakeBlazerWeapon(null), 0.5f);
+				break;
+			case 140:
+				character.addBurnTime(owner, new DropKickWeapon(null), 0.5f);
 				break;
 			case 266:
 				character.addBurnTime(owner, new FlameMFireballWeapon(), 1f);
@@ -1308,6 +1312,7 @@ public class Damager
 			projId == (int)ProjIds.Tornado ||
 			//projId == (int)ProjIds.VoltTornado ||
 			//projId == (int)ProjIds.VoltTornadoHyper ||
+			projId == (int)ProjIds.SpiralMagnumScoped ||
 			projId == (int)ProjIds.FlameBurner ||
 			projId == (int)ProjIds.FlameBurner2 || 
 			projId == (int)ProjIds.FlameBurnerHyper ||

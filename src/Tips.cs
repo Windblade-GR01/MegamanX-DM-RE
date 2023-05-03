@@ -94,29 +94,33 @@ public static class Tips
 		new string[2] { "As Vile, the Goliath Ride Armor can fire energy", "shots with the WeaponL/WeaponR buttons." }
 	};
 
+//note for gacel: do not unhide the others tips, im still tweeking it
 	public static List<string[]> axlTipsPool = new List<string[]>
 	{
 		new string[2] { "As Axl, switch to DNA Core transformations", "in your inventory and press SHOOT to transform." },
 		new string[2] { "As Axl, try to act like the enemy team when", "disguised as one of them." },
 		new string[2] { "When transformed as Axl, switch to the rightmost", "weapon slot and fire it to undisguise." },
-		new string[2] { "As Axl, the Blast Launcher damages yourself.", "Be careful!" },
-		new string[2] { "As Axl, the Blast Launcher deals knockback to", "both yourself and enemies." },
+		new string[3] { "To fight against ZERO avoid reflectable weapons.", "Ancient Gun, Spiral Magnum, Blast Launcher, Flame Burner and", "Black Arrows are high recomended." },
+		new string[2] { "Avoid using Dodge Roll-Jump", "Dash-Dodge Roll or Dodge Roll-Dash are the best option for escape from trouble." },
 		new string[2] { "As Axl, press and hold JUMP button in the air", "to hover. Let go to stop hovering." },
+		new string[3] { "If you have 8 scraps, activate White Axl by pressing COMMAND btn.", "A mediocre hypermode that powers-up your weapons", "and grants infinite hover." },
 		new string[2] { "As Axl, when copying an enemy team member,", "you will look like their ally in their screen!" },
-		new string[3] { "With the Axl Bullets equipped, press SPECIAL btn", "to shoot Copy Shots and gain enemy transformations", "in your inventory on successful kills." },
-		new string[2] { "As Axl, you can rocket or grenade jump from the", "blast knockback of your own explosives." },
-		new string[2] { "As Axl, when transforming, your ammo is", "fully replenished." },
-		new string[3] { "You can change between 2 different aim", "modes for Axl in Settings. You can even", "do this mid-match." },
+		new string[3] { "You can get DNA Core with any main weapon,", "using COPYSHOT to kill an ENEMY,", "assists can also give you DNA Core." },
+		new string[3] { "You should NEVER fight against K-Knuckle", "he will always parry your attacks and get", "close to you, if you see a K-Knuckle just run." },
+		new string[2] {"Axl has some of the best mobility tools in the game", "Splash Laser, Explosion, Air Blast and even Ancient Gun!"},
+		new string[3] {"Having issues against ennemies with high defenses?", "Auto Bullets, Spiral Magnum and Plasma Gun are a", "good option to counter them."},
+		new string[2] {"Still playing as Axl?", "Stop it, get some help."}
+		/*new string[2] { "As Axl, when transforming, your ammo is", "fully replenished." },
+		new string[3] { "You can change between 3 different aim", "modes for Axl in Settings. You can even", "do this mid-match." },
 		new string[3] { "As Axl, press the AIM KEY binding (default", "LSHIFT) to aim backwards. You can change the", "behavior of this key in Settings." },
 		new string[3] { "As Axl, you have a separate crouch binding", "that you can set in Controls to prevent", "conflict with AIMDOWN." },
 		new string[2] { "As Axl, use Dodge Roll when on fire to", "put it out faster." },
-		new string[2] { "As Axl, activate the White Armor with 10 scrap", "by charging up the Copy Shot." },
 		new string[3] { "As Axl, press MENU SECONDARY (default C on ", "keyboard) when in the weapon menu to change", "a weapon's alt fire (SPECIAL btn) behavior." },
 		new string[3] { "As Axl, when disguised press SPECIAL button", "on the Assassination weapon slot to fire a very", "effective quick assassination shot for 2 scrap." },
 		new string[3] { "As Axl, when disguised press SPECIAL button", "on the Undisguise slot to be able to keep", "the transformation, at a cost of 2 scrap." },
 		new string[3] { "As Axl, change the alt fire of special weapons", "with WeaponL/WeaponR keys in the Axl weapon menu.", "Different alt fires have different effects." },
 		new string[3] { "As Axl, you can aim backwards in Directional aim", "mode (the default aim mode) by pressing the", "\"aim\" key (default SHIFT on keyboard)." },
-		new string[2] { "As Axl, when disguised as Zero press DOWN", "and WEAPON L / WEAPON R to guard." }
+		new string[2] { "As Axl, when disguised as Zero press DOWN", "and WEAPON L / WEAPON R to guard." }*/
 	};
 
 	public static List<string[]> sigmaTipsPool = new List<string[]>
