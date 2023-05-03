@@ -47,7 +47,7 @@ public class Buster : Weapon
 		weaponBarBaseIndex = 0;
 		weaponBarIndex = weaponBarBaseIndex;
 		weaponSlotIndex = 0;
-		shootSounds = new List<string> { "", "", "", "" };
+		shootSounds = new List<string> { "", "", "", "", "" };
 		rateOfFire = 0.15f;
 	}
 

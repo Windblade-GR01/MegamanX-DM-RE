@@ -5549,7 +5549,12 @@ public partial class Character : Actor, IDamagable
 
 	public bool hasHadoukenEquipped()
 	{
-		if (!Global.level.is1v1() && player.hasArmArmor(1) && player.hasBootsArmor(1) && player.hasHelmetArmor(1) && player.hasBodyArmor(1))
+		if (!Global.level.is1v1() && 
+		player.hasArmArmor(1) && 
+		player.hasBootsArmor(1) && 
+		player.hasHelmetArmor(1) && 
+		player.hasBodyArmor(1) &&
+		player.isX)
 		{
 			//return player.weapons.Any((Weapon w) => w is Buster);
 			return player.weapons.Any();
@@ -5559,7 +5564,12 @@ public partial class Character : Actor, IDamagable
 
 	public bool hasShoryukenEquipped()
 	{
-		if (!Global.level.is1v1() && player.hasArmArmor(2) && player.hasBootsArmor(2) && player.hasHelmetArmor(2) && player.hasBodyArmor(2))
+		if (!Global.level.is1v1() && 
+		player.hasArmArmor(2) && 
+		player.hasBootsArmor(2) && 
+		player.hasHelmetArmor(2) && 
+		player.hasBodyArmor(2) &&
+		player.isX)
 		{
 			return player.weapons.Any();
 		}
