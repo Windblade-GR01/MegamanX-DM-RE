@@ -2597,9 +2597,12 @@ public partial class Character : Actor, IDamagable
 				transformAnim = null;
 			}
 		}
-		if (stockedCharge >= 1 && stockedXSaber <= 0)
-		{
-			addRenderEffect(RenderEffectType.StockedCharge, 0.05f, 0.1f);
+		if (stockedCharge >= 1 && stockedXSaber <= 0) {
+			if (stockedChargeLv == 0) {
+				addRenderEffect(RenderEffectType.StockedCharge, 0.05f, 0.1f);
+			} else {
+				addRenderEffect(RenderEffectType.StockedChargeLv2, 0.05f, 0.1f);
+			}
 		}
 		if (stockedXSaber >= 1)
 		{

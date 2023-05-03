@@ -16,5 +16,6 @@ public enum RenderEffectType
 	SpeedDevilTrail,
 	StealthModeBlue,
 	StealthModeRed,
-	Shake
+	Shake,
+	StockedChargeLv2
 }
