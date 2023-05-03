@@ -86,7 +86,7 @@ public class SparkMandrill : Maverick
 		return new MShoot(delegate(Point pos, int xDir)
 		{
 			shakeCamera(sendRpc: true);
-			playSound("sparkmSpark", forcePlay: false, sendRpc: true);
+			playSound("sparkmSparkX1", forcePlay: false, sendRpc: true);
 			new TriadThunderProjCharged(sparkWeapon, pos, xDir, 1, player, player.getNextActorNetId(), rpc: true);
 			new TriadThunderProjCharged(sparkWeapon, pos, -xDir, 1, player, player.getNextActorNetId(), rpc: true);
 		}, null);

@@ -4,6 +4,8 @@ namespace MMXOnline;
 
 public class DoubleBullet : AxlWeapon
 {
+	public float ammoWait = 0;
+
 	public DoubleBullet()
 		: base(0)
 	{
@@ -36,7 +38,7 @@ public class DoubleBullet : AxlWeapon
 		{
 			return 8f;
 		}
-		return 4f;
+		return 5f;
 	}
 
 	public override void axlGetProjectile(Weapon weapon, Point bulletPos, int xDir, Player player, float angle, IDamagable target, Character headshotTarget, Point cursorPos, int chargeLevel, ushort netId)
@@ -53,10 +55,15 @@ public class DoubleBullet : AxlWeapon
 	public override void axlShoot(Player player, AxlBulletType bulletType = 0, int? chargeLevel = null) {
 		base.axlShoot(player, bulletType, chargeLevel);
 		axlUseAmmo(player);
+		ammoWait = 0.25f;
 	}
 
 	public override void rechargeAxlBulletAmmo(Player player, Character chr, bool shootHeld, float modifier) {
 		if (shootTime != 0f || chr.shootAnimTime != 0f || shootHeld || !(ammo < maxAmmo)) {
+			return;
+		}
+		if (ammoWait > 0) {
+			ammoWait -= Global.spf;
 			return;
 		}
 		float waMod = ((!chr.isWhiteAxl()) ? 1 : 0.8f);

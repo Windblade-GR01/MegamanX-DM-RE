@@ -17,6 +17,8 @@ public class NeonTRaySplasherProj : Projectile
 		{
 			rpcCreate(pos, player, netProjId, xDir);
 		}
+		playSound("neontRaySplasher", forcePlay: false, sendRpc: true);
+
 	}
 
 	public override void update()

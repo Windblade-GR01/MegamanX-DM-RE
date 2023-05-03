@@ -37,11 +37,23 @@ public class AfterImageRenderer {
 
 	public List<ShaderWrapper> shaderList;
 
+	public int id;
+
 	// Creation code.
-	public AfterImageRenderer(int imageGap, int maxImages, ShaderWrapper shader) {
+	public AfterImageRenderer(int id, int imageGap, int maxImages, ShaderWrapper shader) {
+		this.id = id;
 		this.imageGap = imageGap;
 		this.maxImages = maxImages;
 		shaderList = new List<ShaderWrapper> { shader };
+		alpha = 0;
+	}
+
+	public void updateParams(int id, int imageGap, int maxImages, ShaderWrapper shader) {
+		this.id = id;
+		this.imageGap = imageGap;
+		this.maxImages = maxImages;
+		shaderList = new List<ShaderWrapper> { shader };
+		alpha = 0;
 	}
 
 	public void drawAfterImage(Actor actor, float x, float y) {
@@ -96,5 +108,12 @@ public class AfterImageRenderer {
 				shaderList
 			);
 		}
+	}
+
+	public enum IDs {
+		SpeedDevil,
+		ShiningSpark,
+		BlackZero,
+		TwinPhantasm
 	}
 }

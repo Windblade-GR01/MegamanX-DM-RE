@@ -89,13 +89,37 @@ public class Buster : Weapon
 		{
 			shootSound = "buster2";
 		}
+		if (chargeLevel >= 1f && player.hasArmArmor(2))
+		{
+			shootSound = "buster2X2";
+		}
+		if (chargeLevel >= 1f && player.hasArmArmor(3))
+		{
+			shootSound = "buster2X3";
+		}
 		if (chargeLevel >= 2f)
 		{
 			shootSound = "buster3";
 		}
+		if (chargeLevel >= 2f && player.hasArmArmor(3))
+		{
+			shootSound = "buster3X3";
+		}
+		if (chargeLevel >= 2f && player.hasArmArmor(2))
+		{
+			shootSound = "buster3X2";
+		}
 		if (chargeLevel >= 3f)
 		{
 			shootSound = "buster4";
+		}
+		if (chargeLevel >= 3f && player.hasArmArmor(2))
+		{
+			shootSound = "buster4X2";
+		}
+		if (chargeLevel >= 3f && player.hasArmArmor(3))
+		{
+			shootSound = "buster3X3";
 		}
 		bool hasUltArmor = player.character.hasUltimateArmorBS.getValue();
 		Character character = player.character;
@@ -119,11 +143,31 @@ public class Buster : Weapon
 		{
 			if (player.hasArmArmor((int)ArmorId.Xtreme)) {
 				new Buster3Proj(this, pos, xDir, 5, player, netProjId);
-			} else {
+			}
+			else if (player.hasArmArmor(2)) {
+				new Buster3Proj(this, pos, xDir, 5, player, netProjId);
+			} 
+			else if (player.hasArmArmor(3)) {
+				new Buster3Proj(this, pos, xDir, 6, player, netProjId);
+			} 
+			else {
 				new Buster3Proj(this, pos, xDir, 0, player, netProjId);
 			}
 		}
-		else if (chargeLevel == 3f)
+		else if (chargeLevel == 3 && player.hasArmArmor(ArmorId.Max)) {
+			if (player.character.ownedByLocalPlayer) {
+				new Anim(
+					character.getShootPos(), "buster4_x3_muzzle",
+					character.getShootXDir(), player.getNextActorNetId(),
+					destroyOnEnd: true, sendRpc: true
+				);
+				new Buster3Proj(
+					player.weapon, character.getShootPos(), character.getShootXDir(), 10,
+					player, player.getNextActorNetId(), rpc: true
+				);
+			}
+		}
+		else if (chargeLevel >= 3f)
 		{
 			if (hasUltArmor)
 			{

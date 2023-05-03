@@ -9,7 +9,7 @@ public class WallKick : CharState
 	public WallKick(int kickDir)
 		: base("wall_kick", "wall_kick_shoot")
 	{
-		enterSound = "wallkick";
+		enterSound = "jump";
 		this.kickDir = kickDir;
 		kickSpeed = kickDir * 150;
 		accuracy = 5;

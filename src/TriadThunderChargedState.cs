@@ -40,7 +40,7 @@ public class TriadThunderChargedState : CharState
 			new TriadThunderProjCharged(weapon, new Point(x, y), -1, 0, base.player, base.player.getNextActorNetId(), rpc: true);
 			new TriadThunderProjCharged(weapon, new Point(x, y), 1, 0, base.player, base.player.getNextActorNetId(), rpc: true);
 			new TriadThunderQuake(weapon, new Point(x, y), 1, base.player, base.player.getNextActorNetId(), rpc: true);
-			character.playSound("triadThunderCharged", forcePlay: false, sendRpc: true);
+			character.playSound("crashX3", forcePlay: false, sendRpc: true);
 		}
 		if (stateTime > 0.75f)
 		{

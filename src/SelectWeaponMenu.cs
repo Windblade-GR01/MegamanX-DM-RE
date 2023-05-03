@@ -95,7 +95,7 @@ public class SelectWeaponMenu : IMainMenu
 				{
 					cursors[selCursorIndex].index = 16;
 				}
-				Global.playSound("menu");
+				Global.playSound("menuX2");
 			}
 			else if (Global.input.isPressedMenu("menuright"))
 			{
@@ -112,7 +112,7 @@ public class SelectWeaponMenu : IMainMenu
 				{
 					cursors[selCursorIndex].index = 0;
 				}
-				Global.playSound("menu");
+				Global.playSound("menuX2");
 			}
 			if (Global.input.isPressedMenu("weaponleft"))
 			{

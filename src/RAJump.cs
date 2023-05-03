@@ -9,7 +9,6 @@ public class RAJump : RideArmorState
 	public RAJump(bool isLeapFrog = false, bool isDash = false)
 		: base("ridearmor_jump", "ridearmor_attack_air", "ridearmor_carry_air")
 	{
-		enterSound = "jump";
 		this.isLeapFrog = isLeapFrog;
 		this.isDash = isDash;
 	}

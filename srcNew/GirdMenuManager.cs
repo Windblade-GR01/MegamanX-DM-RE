@@ -134,7 +134,7 @@ public class GirdMenuManager {
 		cursorPos.y += dpadPressed.y;
 
 		if (dpadPressed.x != 0 || dpadPressed.y != 0) {
-			Global.playSound("menu");
+			Global.playSound("menuX2");
 		}
 		if (cursorPos.y < 0) {
 			cursorPos.y = (data.Length / limit) - 1;

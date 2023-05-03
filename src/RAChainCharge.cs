@@ -49,9 +49,9 @@ public class RAChainCharge : RideArmorState
 		}
 		rideArmor.chainSoundTime += Global.spf;
 		rideArmor.chainTotalSoundTime += Global.spf;
-		if (rideArmor.chainSoundTime > 0.2f && rideArmor.chainTotalSoundTime < 4f)
+		if (rideArmor.chainSoundTime > 1f && rideArmor.chainTotalSoundTime < 4f)
 		{
-			rideArmor.playSound("kangarooDrill", forcePlay: false, sendRpc: true);
+			rideArmor.playSound("kangarooDrillX3", forcePlay: false, sendRpc: true);
 			rideArmor.chainSoundTime = 0f;
 		}
 	}

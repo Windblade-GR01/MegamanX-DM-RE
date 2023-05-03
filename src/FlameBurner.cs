@@ -51,8 +51,8 @@ public class FlameBurner : AxlWeapon
 			if (player != null && player.character?.isUnderwater() == false)
 			{
 				new FlameBurnerProj(weapon, bulletPos, xDir, player, bulletDir, netId, sendRpc: true);
-				new FlameBurnerProj(weapon, bulletPos.add(bulletDir.times(5f)), xDir, player, Point.createFromAngle(angle + (float)Helpers.randomRange(-10, 10)), player.getNextActorNetId(), sendRpc: true);
-				new FlameBurnerProj(weapon, bulletPos.add(bulletDir.times(10f)), xDir, player, Point.createFromAngle(angle + (float)Helpers.randomRange(-10, 10)), player.getNextActorNetId(), sendRpc: true);
+				//new FlameBurnerProj(weapon, bulletPos.add(bulletDir.times(5f)), xDir, player, Point.createFromAngle(angle + (float)Helpers.randomRange(-10, 10)), player.getNextActorNetId(), sendRpc: true);
+				//new FlameBurnerProj(weapon, bulletPos.add(bulletDir.times(10f)), xDir, player, Point.createFromAngle(angle + (float)Helpers.randomRange(-10, 10)), player.getNextActorNetId(), sendRpc: true);
 			}
 			RPC.playSound.sendRpc(shootSounds[0], player.character?.netId);
 		}

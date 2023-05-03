@@ -6,7 +6,7 @@ public class GigaCrush : Weapon
 {
 	public GigaCrush()
 	{
-		shootSounds = new List<string> { "gigaCrush", "gigaCrush", "gigaCrush", "gigaCrush" };
+		shootSounds = new List<string> { "GigaCrushX2", "GigaCrushX2", "GigaCrushX2", "GigaCrushX2" };
 		rateOfFire = 1f;
 		ammo = 0f;
 		index = 25;

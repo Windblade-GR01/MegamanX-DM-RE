@@ -50,7 +50,7 @@ public class X3ChargeShot : CharState
 						hyperBusterWeapon.ammo = 0;
 					}
 				}
-				character.playSound("buster4", forcePlay: false, sendRpc: true);
+				character.playSound("buster3X3", forcePlay: false, sendRpc: true);
 				new BusterX3Proj2(base.player.weapon, character.getShootPos(), character.getShootXDir(), 0, base.player, base.player.getNextActorNetId(), rpc: true);
 				new BusterX3Proj2(base.player.weapon, character.getShootPos(), character.getShootXDir(), 1, base.player, base.player.getNextActorNetId(), rpc: true);
 				new BusterX3Proj2(base.player.weapon, character.getShootPos(), character.getShootXDir(), 2, base.player, base.player.getNextActorNetId(), rpc: true);

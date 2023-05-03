@@ -1499,9 +1499,9 @@ public class Player
 			}
 			else if (isGrapplerVile()) {
 				if (isVileMK2) {
-					vileHP -= 6;
+					vileHP -= 8;
 				} else if (isVileMK5) {
-					vileHP -= 5;
+					vileHP -= 6;
 				} else {
 					vileHP -= 4;
 				}
@@ -1546,9 +1546,6 @@ public class Player
 		if (isVile && isGrapplerVile()) {
 			if (loadout?.vileLoadout?.body == 2) {
 				shieldHP += 2;
-			}
-			else if (loadout?.vileLoadout?.body == 1) {
-				shieldHP += 4;
 			}
 		}
 		return MathF.Ceiling(shieldHP * getHeartTankModifier() * getHealthModifier());

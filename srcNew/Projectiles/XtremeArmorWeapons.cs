@@ -246,7 +246,7 @@ public class XtremeChargeShot : CharState {
 		if (!fired && character.currentFrame.getBusterOffset().HasValue) {
 			fired = true;
 			if (type == 0) {
-				new Buster3Proj(player.weapon, character.getShootPos(), character.getShootXDir(), 2, base.player, base.player.getNextActorNetId(), rpc: true);
+				new Buster3Proj(player.weapon, character.getShootPos(), character.getShootXDir(), 7, base.player, base.player.getNextActorNetId(), rpc: true);
 			}
 			else if (type >= 1) {
 				Weapon wp = player.weapon;

@@ -465,6 +465,10 @@ public class Sprite
 			{
 				shader = Global.shaderWrappers.GetValueOrDefault("stockedcharge");
 			}
+			else if (renderEffects.Contains(RenderEffectType.StockedChargeLv2))
+			{
+				shader = Global.shaderWrappers.GetValueOrDefault("stockedchargelv2");
+			}
 			else if (renderEffects.Contains(RenderEffectType.StockedSaber))
 			{
 				shader = Global.shaderWrappers.GetValueOrDefault("stockedsaber");

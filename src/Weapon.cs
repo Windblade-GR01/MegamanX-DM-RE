@@ -443,6 +443,7 @@ public class Weapon
 		bool useXtremeBuster = (player.character.stockedChargeLv == 0);
 
 		if (player.character.stockedCharge > 0 && !useXtremeBuster) {
+			player.character.stockedChargeLv = 0;
 			chargeLevel = 3;
 		}
 		if (player.character.stockedCharge > 0 && useXtremeBuster && chargeLevel < 3) {
@@ -460,6 +461,7 @@ public class Weapon
 			}
 		}
 		getProjectile(pos, xDir, player, chargeLevel, netProjId);
+		chargeLevel = 3;
 		if (soundTime == 0f)
 		{
 			if (shootSounds != null && shootSounds.Count > 0)
