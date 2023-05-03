@@ -11,7 +11,7 @@ public class HyperZeroStart : CharState
 	private Anim drWilyAnim;
 
 	public HyperZeroStart(int type)
-		: base((type == 1) ? "hyper_start2" : "hyper_start", "", "", "")
+		: base((type == 2) ? "hyper_start3" : (type == 1) ? "hyper_start2" : "hyper_start", "", "", "")
 	{
 		invincible = true;
 	}
@@ -56,7 +56,7 @@ public class HyperZeroStart : CharState
 		else
 		{
 			time += Global.spf;
-			if (time > 1f)
+			if (time > 1.25f)
 			{
 				character.changeState(new Idle(), forceChange: true);
 			}
@@ -72,17 +72,33 @@ public class HyperZeroStart : CharState
 			if (base.player.isZBusterZero())
 			{
 				character.player.scrap -= character.hyperZeroCost;
+				drWilyAnim = new Anim(character.pos.addxy(50 * character.xDir, 0f), "LightX3", -character.xDir, base.player.getNextActorNetId(), destroyOnEnd: false, sendRpc: true);
+				drWilyAnim.fadeIn = true;
+				character.playSound("BlackZeroEntry", forcePlay: false, sendRpc: true);
 			}
 			else if (base.player.zeroHyperMode == 0)
 			{
 				character.player.scrap -= character.hyperZeroCost;
+				drWilyAnim = new Anim(character.pos.addxy(50 * character.xDir, 0f), "LightX3", -character.xDir, base.player.getNextActorNetId(), destroyOnEnd: false, sendRpc: true);
+				drWilyAnim.fadeIn = true;
+				character.playSound("BlackZeroEntry", forcePlay: false, sendRpc: true);
+
 			}
 			else if (base.player.zeroHyperMode == 1)
 			{
-				drWilyAnim = new Anim(character.pos.addxy(30 * character.xDir, -30f), "drwily", -character.xDir, base.player.getNextActorNetId(), destroyOnEnd: false, sendRpc: true);
+				drWilyAnim = new Anim(character.pos.addxy(0f * character.xDir, 0f), "zero_virus", -character.xDir, base.player.getNextActorNetId(), destroyOnEnd: true, sendRpc: true);
+				drWilyAnim = new Anim(character.pos.addxy(0f * character.xDir, 0f), "zero_virus1", -character.xDir, base.player.getNextActorNetId(), destroyOnEnd: true, sendRpc: true);
+				drWilyAnim = new Anim(character.pos.addxy(0f * character.xDir, 0f), "zero_virus2", -character.xDir, base.player.getNextActorNetId(), destroyOnEnd: true, sendRpc: true);
+				drWilyAnim = new Anim(character.pos.addxy(0f * character.xDir, 0f), "zero_virus3", -character.xDir, base.player.getNextActorNetId(), destroyOnEnd: true, sendRpc: true);
+				drWilyAnim = new Anim(character.pos.addxy(0f * character.xDir, 0f), "zero_virus4", -character.xDir, base.player.getNextActorNetId(), destroyOnEnd: true, sendRpc: true);
+				drWilyAnim = new Anim(character.pos.addxy(0f * character.xDir, 0f), "zero_virus5", -character.xDir, base.player.getNextActorNetId(), destroyOnEnd: true, sendRpc: true);
+				//drWilyAnim = new Anim(character.pos.addxy(0f * character.xDir, 0f), "zero_virus6", -character.xDir, base.player.getNextActorNetId(), destroyOnEnd: true, sendRpc: true);
+				drWilyAnim = new Anim(character.pos.addxy(0f * character.xDir, 0f), "zero_virus7", -character.xDir, base.player.getNextActorNetId(), destroyOnEnd: true, sendRpc: true);
+				drWilyAnim = new Anim(character.pos.addxy(0f * character.xDir, 0f), "zero_viruseffectx5", -character.xDir, base.player.getNextActorNetId(), destroyOnEnd: true, sendRpc: true);
 				drWilyAnim.fadeIn = true;
 				drWilyAnim.blink = true;
 				character.player.scrap -= character.hyperZeroCost;
+				character.playSound("AwakenedZeroEntry", forcePlay: false, sendRpc: true);
 				//character.player.awakenedScrapEnd = character.player.scrap - 10;
 			}
 			else if (base.player.zeroHyperMode == 2)
@@ -91,6 +107,7 @@ public class HyperZeroStart : CharState
 				drWilyAnim.fadeIn = true;
 				drWilyAnim.blink = true;
 				character.player.scrap -= character.hyperZeroCost;
+				character.playSound("NightmareZeroEntry", forcePlay: false, sendRpc: true);
 				//character.player.awakenedScrapEnd = character.player.scrap - 10;
 			}
 			character.hyperZeroUsed = true;

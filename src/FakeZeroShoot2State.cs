@@ -60,19 +60,19 @@ public class FakeZeroShoot2State : MaverickState
 			if (shootNum == 0)
 			{
 				maverick.deductAmmo(8);
-				maverick.playSound("zbuster3", forcePlay: false, sendRpc: true);
+				maverick.playSound("buster3X2", forcePlay: false, sendRpc: true);
 				new FakeZeroBuster2Proj(maverick.weapon, shootPos.Value, maverick.xDir, base.player, base.player.getNextActorNetId(), rpc: true);
 			}
 			else if (shootNum == 1)
 			{
 				maverick.deductAmmo(8);
-				maverick.playSound("zbuster3", forcePlay: false, sendRpc: true);
+				maverick.playSound("buster3X2", forcePlay: false, sendRpc: true);
 				new FakeZeroBuster2Proj(maverick.weapon, shootPos.Value, maverick.xDir, base.player, base.player.getNextActorNetId(), rpc: true);
 			}
 			else if (shootNum == 2)
 			{
 				maverick.deductAmmo(8);
-				maverick.playSound("saberShot", forcePlay: false, sendRpc: true);
+				maverick.playSound("buster4X2", forcePlay: false, sendRpc: true);
 				new FakeZeroSwordBeamProj(maverick.weapon, shootPos.Value, maverick.xDir, base.player, base.player.getNextActorNetId(), rpc: true);
 			}
 			lastShootFrame = maverick.frameIndex;
@@ -140,7 +140,7 @@ public class FakeZeroShoot1State : MaverickState {
 		if (!shotOnce && shootPos.HasValue) {
 			shotOnce = true;
 			if (busterType == 1 && input.isHeld("shoot", player) && !shootReleased && maverick.ammo >= 4) {
-				maverick.playSound("zbuster2", forcePlay: false, sendRpc: true);
+				maverick.playSound("buster2X2", forcePlay: false, sendRpc: true);
 				maverick.deductAmmo(4);
 				new FakeZeroBusterProj(
 					maverick.weapon, shootPos.Value, maverick.xDir,

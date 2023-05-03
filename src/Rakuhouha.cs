@@ -17,7 +17,7 @@ public class Rakuhouha : CharState
 	private RakuhouhaType type => (RakuhouhaType)weapon.type;
 
 	public Rakuhouha(Weapon weapon)
-		: base((weapon.type == 1 || weapon.type == 4) ? "cflasher" : "rakuhouha", "", "", "")
+		: base((weapon.type == 4) ? "darkhold" : (weapon.type == 1 || weapon.type == 4) ? "cflasher" : "rakuhouha", "", "", "")
 	{
 		this.weapon = weapon;
 		invincible = true;
@@ -47,7 +47,7 @@ public class Rakuhouha : CharState
 			}
 			if (isDarkHold || player.isRaidBoss)
 			{
-				darkHoldProj = new DarkHoldProj(weapon, new Point(x, y), character.xDir, base.player, base.player.getNextActorNetId(), rpc: true);
+				darkHoldProj = new DarkHoldProj(weapon, new Point(character.pos.x, character.pos.y + -34f), character.xDir, base.player, base.player.getNextActorNetId(), rpc: true);
 			}
 			if (!isShinMessenkou && !isDarkHold || player.isRaidBoss)
 			{
@@ -70,7 +70,7 @@ public class Rakuhouha : CharState
 				new RekkohaProj(weapon, new Point(character.pos.x + 70f, topScreenY-40), base.player, base.player.getNextActorNetId(), rpc: true);
 			}
 
-			if ((!isCFlasher && !isDarkHold) || player.isRaidBoss)
+			if ((!isCFlasher && !isDarkHold && !isShinMessenkou) || player.isRaidBoss)
 			{
 				character.shakeCamera(sendRpc: true);
 				character.playSound("rakuhouha", forcePlay: false, sendRpc: true);
@@ -79,9 +79,27 @@ public class Rakuhouha : CharState
 					character.playSound("rekkoha", forcePlay: false, sendRpc: true);
 				}
 			}
-			else
+			else if (isCFlasher && !isDarkHold)
 			{
 				character.playSound("cflasher", forcePlay: false, sendRpc: true);
+			}
+			else if (!isCFlasher && isDarkHold)
+			{
+				character.playSound("dark_hold", forcePlay: false, sendRpc: true);
+				if (Helpers.randomRange(0, 1) == 0)
+				{
+					character.playSound("X6_ZeroN_Nigeru", forcePlay: false, sendRpc: true);
+				}
+				else
+				{
+					character.playSound("X6_ZeroN_Owari", forcePlay: false, sendRpc: true);
+				}
+
+			}
+			else if (!isCFlasher && !isDarkHold && isShinMessenkou)
+			{
+				character.shakeCamera(sendRpc: true);
+				character.playSound("rakuhouha", forcePlay: false, sendRpc: true);
 			}
 		}
 		if (!fired2 && isShinMessenkou && character.frameIndex > 11)

@@ -151,7 +151,7 @@ public class UpgradeMenu : IMainMenu
 				{
 					mainPlayer.scrap -= getHeartTankCost();
 					mainPlayer.heartTanks++;
-					Global.playSound("upgrade");
+					Global.playSound("hearthX1");
 					if (mainPlayer.isSigma && mainPlayer.isTagTeam()) {
 						addMaxHp();
 					} else {

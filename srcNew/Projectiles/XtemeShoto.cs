@@ -35,7 +35,7 @@ public class GadokenState : CharState {
 				character.xDir, base.player,
 				base.player.getNextActorNetId(), rpc: true
 			);
-			character.playSound("shoryuken", forcePlay: false, sendRpc: true);
+			character.playSound("Gadouken", forcePlay: false, sendRpc: true);
 			fired = true;
 		}
 		if (character.isAnimOver()) {
@@ -145,7 +145,7 @@ public class KoryukenState : CharState {
 			jumpedYet = true;
 			character.dashedInAir++;
 			character.vel.y = (0f - character.getJumpPower());
-			character.playSound("shoryuken", forcePlay: false, sendRpc: true);
+			character.playSound("Koryuken", forcePlay: false, sendRpc: true);
 		}
 		CollideData wallAbove = Global.level.checkCollisionActor(character, 0f, -10f);
 		if (wallAbove != null && wallAbove.gameObject is Wall) {

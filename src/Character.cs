@@ -1013,7 +1013,7 @@ public partial class Character : Actor, IDamagable
 		chargeTime = 0f;
 		chargeFlashTime = 0f;
 		useFrameProjs = true;
-		chargeSound = new LoopingSound("charge_start", "charge_loop", this);
+		chargeSound = new LoopingSound("chargeStart", "ihateloopsorry", this);
 		iceGattlingSound = new LoopingSound("iceGattlingLoopStart", "iceGattlingLoopStop", "iceGattlingLoop", this);
 		if (this.player != Global.level.mainPlayer)
 		{
@@ -2234,6 +2234,9 @@ public partial class Character : Actor, IDamagable
 		if ((charState is Dash || charState is AirDash) && character != null && character.isCrystalized && character.player.alliance != player.alliance)
 		{
 			Damager.applyDamage(player, 1f, 1f, 13, character, weakness: false, 9, 20, player.character, 28);
+			new Anim(getCenterPos(), "explosion", 1, player.getNextActorNetId(), destroyOnEnd: true, sendRpc: false, ownedByLocalPlayer);
+			playSound("CrystalizeDashingX2");
+			
 		}
 		if (other.gameObject is MoveZone moveZone)
 		{
@@ -5409,6 +5412,7 @@ public partial class Character : Actor, IDamagable
 		{
 			retProjs[127] = delegate
 			{
+				playSound("Aura", forcePlay: false, sendRpc: true);
 				Point auraPos = base.globalCollider.shape.getRect().center();
 				float auraDamage = 1;
 				int auraFlinch = 0;
@@ -8233,7 +8237,7 @@ public partial class Character : Actor, IDamagable
 				changeSprite(getSprite(attackSprite), resetFrame: true);
 				if (player.isSigma1())
 				{
-					playSound("saberShot", forcePlay: false, sendRpc: true);
+					playSound("SigmaSaber", forcePlay: false, sendRpc: true);
 				}
 				if (player.isSigma2())
 				{
@@ -11295,7 +11299,7 @@ public partial class Character : Actor, IDamagable
 		if (isAwakenedZero() && chargeLevel >= 1)
 		{
 			new ShingetsurinProj(new Shingetsurin(player), shootPos, xDir, 0f, player, player.getNextActorNetId(), rpc: true);
-			playSound("saber3", forcePlay: false, sendRpc: true);
+			playSound("ShingetsurinX5", forcePlay: false, sendRpc: true);
 			if (!player.isZBusterZero()) {
 				player.scrap--;
 			}
@@ -11308,7 +11312,7 @@ public partial class Character : Actor, IDamagable
 				Global.level.delayedActions.Add(new DelayedAction(delegate
 				{
 					new ShingetsurinProj(new Shingetsurin(player), getShootPos(), xDir, 0.15f, player, player.getNextActorNetId(), rpc: true);
-					playSound("saber3", forcePlay: false, sendRpc: true);
+					playSound("ShingetsurinX5", forcePlay: false, sendRpc: true);
 				}, 0.15f));
 			}
 			if (chargeLevel >= 3)
@@ -11316,7 +11320,7 @@ public partial class Character : Actor, IDamagable
 				Global.level.delayedActions.Add(new DelayedAction(delegate
 				{
 					new ShingetsurinProj(new Shingetsurin(player), getShootPos(), xDir, 0.3f, player, player.getNextActorNetId(), rpc: true);
-					playSound("saber3", forcePlay: false, sendRpc: true);
+					playSound("ShingetsurinX5", forcePlay: false, sendRpc: true);
 				}, 0.3f));
 			}
 		} else {
@@ -11365,7 +11369,7 @@ public partial class Character : Actor, IDamagable
 						);
 						break;
 					}
-					playSound("zbuster2", forcePlay: false, sendRpc: true);
+					playSound("buster2", forcePlay: false, sendRpc: true);
 					new ZBuster2Proj(
 						player.zeroBusterWeapon, shootPos, xDir,
 						type, player, player.getNextActorNetId(), rpc: true
@@ -11377,21 +11381,21 @@ public partial class Character : Actor, IDamagable
 					}
 					zeroLemonCooldown = 0.375f;
 					if (type == 2) {
-						playSound("zbuster2", forcePlay: false, sendRpc: true);
+						playSound("buster2", forcePlay: false, sendRpc: true);
 						new ZBuster2Proj(
 							player.zeroBusterWeapon,
 							shootPos, xDir, type, player,
 							player.getNextActorNetId(), rpc: true
 						);
 					} else if (type == 0) { 
-						playSound("zbuster3", forcePlay: false, sendRpc: true);
+						playSound("buster3", forcePlay: false, sendRpc: true);
 						new ZBuster3Proj(
 							player.zeroBusterWeapon,
 							shootPos, xDir, type, player,
 							player.getNextActorNetId(), rpc: true
 						);
 					} else {
-						playSound("zbuster3", forcePlay: false, sendRpc: true);
+						playSound("buster3X3", forcePlay: false, sendRpc: true);
 						new ZBuster4Proj(
 							player.zeroBusterWeapon,
 							shootPos, xDir, type, player,
@@ -11416,7 +11420,7 @@ public partial class Character : Actor, IDamagable
 					}
 					zeroLemonCooldown = 0.375f;
 					if (chargeLevel == 3 && type == 2) {
-						playSound("zbuster3", forcePlay: false, sendRpc: true);
+						playSound("buster3", forcePlay: false, sendRpc: true);
 						new ZBuster3Proj(
 							player.zeroBusterWeapon,
 							shootPos, xDir, type, player,
@@ -11424,7 +11428,7 @@ public partial class Character : Actor, IDamagable
 						);
 						break;
 					}
-					playSound("zbuster4", forcePlay: false, sendRpc: true);
+					playSound("buster4", forcePlay: false, sendRpc: true);
 					new ZBuster4Proj(player.zeroBusterWeapon, shootPos, xDir, type, player, player.getNextActorNetId(), rpc: true);
 					break;
 				}

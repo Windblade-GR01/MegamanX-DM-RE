@@ -19,7 +19,7 @@ public class SigmaElectricBall2State : CharState
 		if (!sound && character.frameIndex >= 13)
 		{
 			sound = true;
-			character.playSound("sparkmSpark", forcePlay: false, sendRpc: true);
+			character.playSound("NeoSigmaESpark", forcePlay: false, sendRpc: true);
 		}
 		if (!fired && character.getFirstPOI().HasValue)
 		{

@@ -924,12 +924,12 @@ public class Helpers
 				val = (wrap ? max : min);
 				if (wrap && playSound)
 				{
-					Global.playSound("menu");
+					Global.playSound("menuX2");
 				}
 			}
 			else if (playSound)
 			{
-				Global.playSound("menu");
+				Global.playSound("menuX2");
 			}
 		}
 		else
@@ -944,12 +944,12 @@ public class Helpers
 				val = (wrap ? min : max);
 				if (wrap && playSound)
 				{
-					Global.playSound("menu");
+					Global.playSound("menuX2");
 				}
 			}
 			else if (playSound)
 			{
-				Global.playSound("menu");
+				Global.playSound("menuX2");
 			}
 		}
 	}

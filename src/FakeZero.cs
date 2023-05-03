@@ -217,7 +217,7 @@ public class FakeZero : Maverick
 	{
 		MShoot mshoot = new MShoot(delegate(Point pos, int xDir)
 		{
-			playSound("zbuster2", forcePlay: false, sendRpc: true);
+			playSound("buster2X2", forcePlay: false, sendRpc: true);
 			deductAmmo(4);
 			new FakeZeroBusterProj(weapon, pos, xDir, player, player.getNextActorNetId(), rpc: true);
 		}, null);

@@ -180,7 +180,7 @@ public class WolfSigmaHand : Actor, IDamagable
 			base.frameSpeed = 1f;
 			if ((beamTime > 0.4f || beamLetGo) && !beamShot)
 			{
-				playSound("sparkmSpark", forcePlay: false, sendRpc: true);
+				playSound("WolfSigmaThunderX1", forcePlay: false, sendRpc: true);
 				beamShot = true;
 				new WolfSigmaBeam(new WolfSigmaBeamWeapon(), pos.addxy(0f, -10f), 1, -1, 0, owner, owner.getNextActorNetId(), rpc: true);
 				new WolfSigmaBeam(new WolfSigmaBeamWeapon(), pos.addxy(0f, 10f), 1, 1, 0, owner, owner.getNextActorNetId(), rpc: true);

@@ -11,13 +11,19 @@ public class RADash : RideArmorState
 	public RADash()
 		: base("ridearmor_dash", "ridearmor_attack_dash", "ridearmor_carry_dash")
 	{
-		enterSound = "dash";
 	}
 
 	public override void onEnter(RideArmorState oldState)
 	{
 		base.onEnter(oldState);
-		rideArmor.playSound("rideArmorDash");
+		if (rideArmor.raNum != 1 && rideArmor.raNum != 2 && rideArmor.raNum != 3 && rideArmor.raNum != 4)
+			{
+			rideArmor.playSound("ridedash");
+			}
+		if (rideArmor.raNum == 1 || rideArmor.raNum == 2 || rideArmor.raNum == 3 || rideArmor.raNum == 4 )
+			{
+			rideArmor.playSound("ridedashX3");
+			}
 		rideArmor.isDashing = true;
 		new Anim(rideArmor.pos.addxy(rideArmor.xDir * -15, 0f), "dash_sparks", rideArmor.xDir, null, destroyOnEnd: true);
 	}
@@ -49,7 +55,7 @@ public class RADash : RideArmorState
 			CollideData collideData = Global.level.checkCollisionActor(rideArmor, move.x * Global.spf * 2f, 0f);
 			if (collideData != null && collideData.isSideWallHit())
 			{
-				rideArmor.playSound("crash", forcePlay: false, sendRpc: true);
+				rideArmor.playSound("crashX3", forcePlay: false, sendRpc: true);
 				rideArmor.shakeCamera(sendRpc: true);
 				rideArmor.changeState(new RAIdle());
 				if (draggedChar != null)
@@ -92,7 +98,14 @@ public class RADashMkvFail : RideArmorState {
 
 	public override void onEnter(RideArmorState oldState) {
 		base.onEnter(oldState);
-		rideArmor.playSound("rideArmorDash");
+		if (rideArmor.raNum != 1 && rideArmor.raNum != 2 && rideArmor.raNum != 3 && rideArmor.raNum != 4)
+			{
+			rideArmor.playSound("ridedash");
+			}
+		if (rideArmor.raNum == 1 || rideArmor.raNum == 2 || rideArmor.raNum == 3 || rideArmor.raNum == 4 )
+			{
+			rideArmor.playSound("ridedashX3");
+			}
 		new Anim(rideArmor.pos.addxy(rideArmor.xDir * -15, 0f), "dash_sparks", rideArmor.xDir, null, destroyOnEnd: true);
 
 		if (rideArmor.raNum == 3) {

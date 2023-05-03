@@ -4,6 +4,7 @@ namespace MMXOnline;
 
 public class Buster3Proj : Projectile
 {
+	public int numHits = 0;
 	public int type;
 
 	public List<Sprite> spriteMids = new List<Sprite>();
@@ -27,12 +28,14 @@ public class Buster3Proj : Projectile
 		}
 		if (type == 1)
 		{
-			damager.damage = 4f;
+			damager.flinch = 13;
+			damager.damage = 3f;
 			changeSprite("buster3_x2", resetFrame: true);
 		}
 		if (type == 2)
 		{
-			damager.damage = 4f;
+			destroyOnHit = false;
+			damager.damage = 2f;
 			changeSprite("buster4_x2", resetFrame: true);
 			fadeSprite = "buster4_x2_fade";
 			for (int i = 0; i < 4; i++)
@@ -53,7 +56,28 @@ public class Buster3Proj : Projectile
 		}
 		if (type == 5)
 		{
+			damager.flinch = 13;
+			damager.damage = 3f;
 			changeSprite("buster3_x2", resetFrame: true);
+		}
+		if (type == 6)
+		{
+			damager.flinch = 13;
+			damager.damage = 3f;
+			changeSprite("buster3_x3", resetFrame: true);
+		}
+		if (type == 7)
+		{
+			damager.damage = 4f;
+			changeSprite("buster4_x2", resetFrame: true);
+			fadeSprite = "buster4_x2_fade";
+			for (int i = 0; i < 4; i++)
+			{
+				Sprite midSprite = Global.sprites["buster4_x2_orbit"].clone();
+				spriteMids.Add(midSprite);
+				midSprite = Global.sprites["buster4_x2_orbit"].clone();
+				spriteMids2.Add(midSprite);
+			}
 		}
 		if (type == 10) {
 			maxTime = 1.2f;
@@ -102,12 +126,22 @@ public class Buster3Proj : Projectile
 				).acc = new Point((0f - vel.x) * 3f, 0f);
 			}
 		}
+		if (type == 6) {
+			partTime += Global.spf;
+			if (partTime > 0.07f){
+				partTime = 0f;
+				new Anim(
+					pos.addRand(0, 16), "buster4_x3_part",
+					1, null, destroyOnEnd: true
+				).acc = new Point((1f + vel.x) , 0f);
+			}
+		}
 	}
 
 	public override void render(float x, float y)
 	{
 		base.render(x, y);
-		if (type == 2)
+		if (type == 2 || type == 7)
 		{
 			for (int j = 0; j < 4; j++)
 			{
@@ -127,4 +161,26 @@ public class Buster3Proj : Projectile
 			}
 		}
 	}
-}
+	public override void onHitDamagable(IDamagable damagable) {
+		
+		base.onHitDamagable(damagable);
+		if (type == 2 ){
+		if (damagable.canBeDamaged(damager.owner.alliance, damager.owner.id, projId)) {
+			if (damagable.projectileCooldown.ContainsKey(projId + "_" + owner.id) &&
+				damagable.projectileCooldown[projId + "_" + owner.id] >= damager.hitCooldown
+			) {
+				numHits++;
+				if (damager.damage > 1) {
+					updateDamager(2, 0);
+				}
+			}
+			if (numHits >= 2) {
+			 updateDamager(1, 0);
+			}
+			if (numHits >= 3) {
+			destroySelf();
+			}
+		}
+	    }
+    }
+} 

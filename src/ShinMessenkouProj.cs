@@ -20,6 +20,7 @@ public class ShinMessenkouProj : Projectile
 		{
 			rpcCreate(pos, player, netProjId, xDir);
 		}
+		character.playSound("ZeroShinMassenkouBullet", forcePlay: false, sendRpc: true);
 	}
 
 	public override void update()

@@ -70,6 +70,7 @@ public class ShotgunIceProj : Projectile
 	{
 		if (ownedByLocalPlayer)
 		{
+			playSound("shotgunicehitX1", forcePlay: false, sendRpc: true);
 			onHit();
 		}
 		base.onHitDamagable(damagable);

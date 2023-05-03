@@ -37,7 +37,7 @@ public class RAGoliathShoot : RideArmorState
 		{
 			once = true;
 			MechBusterWeapon weapon = new MechBusterWeapon(base.player);
-			rideArmor.playSound("buster2", forcePlay: false, sendRpc: true);
+			rideArmor.playSound("buster2X3", forcePlay: false, sendRpc: true);
 			new MechBusterProj2(weapon, rideArmor.pos.addxy(15 * rideArmor.xDir, -36f), rideArmor.xDir, 0, base.player, base.player.getNextActorNetId(), rpc: true);
 			new MechBusterProj(weapon, rideArmor.pos.addxy(15 * rideArmor.xDir, -36f), rideArmor.xDir, base.player, base.player.getNextActorNetId(), rpc: true);
 			new MechBusterProj2(weapon, rideArmor.pos.addxy(15 * rideArmor.xDir, -36f), rideArmor.xDir, 1, base.player, base.player.getNextActorNetId(), rpc: true);
