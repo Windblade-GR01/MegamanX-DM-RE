@@ -58,7 +58,14 @@ public class KKnuckleParryStartState : CharState
 				chr.changeState(new ParriedState(), forceChange: true);
 			}
 		}
-		character.playSound("zeroParry", forcePlay: false, sendRpc: true);
+		if (Helpers.randomRange(0, 1) == 0)
+				{
+					character.playSound("zeroParry", forcePlay: false, sendRpc: true);
+				}
+				else
+				{
+					character.playSound("zeroParry2", forcePlay: false, sendRpc: true);
+				}
 		character.changeState(new KKnuckleParryMeleeState(counterAttackTarget), forceChange: true);
 	}
 

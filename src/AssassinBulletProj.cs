@@ -82,7 +82,7 @@ public class AssassinBulletProj : Projectile
 		damager.applyDamage(damagable, weakness: false, weapon, this, projId, overrideDamage);
 		if (weakness)
 		{
-			playSound("hurt");
+			playSound("hurt", sendRpc: true);
 		}
 	}
 }

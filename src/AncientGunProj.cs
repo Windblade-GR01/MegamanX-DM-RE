@@ -31,7 +31,7 @@ public class AncientGunProj : Projectile {
 		}
 		if (ownedByLocalPlayer && getHeadshotVictim(base.owner, out var victim, out var _)) {
 			damager.applyDamage(victim, weakness: false, weapon, this, projId, damager.damage, 26);
-			playSound("agheadShot");
+			playSound("agheadShot", sendRpc: true);
 		}
 		base.update();
 	}

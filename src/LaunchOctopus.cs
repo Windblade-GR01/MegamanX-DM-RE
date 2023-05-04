@@ -32,6 +32,7 @@ public class LaunchOctopus : Maverick
 		weakMaverickWeaponId = WeaponIds.ArmoredArmadillo;
 		netActorCreateId = NetActorCreateId.LaunchOctopus;
 		netOwner = player;
+		canDoubleJump = true;
 		if (sendRpc)
 		{
 			createActorRpc(player.id);

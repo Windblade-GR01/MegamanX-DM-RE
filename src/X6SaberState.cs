@@ -40,7 +40,7 @@ public class X6SaberState : CharState
 		if (character.frameIndex >= frameSound && !fired)
 		{
 			fired = true;
-			character.playSound("saberShot");
+			character.playSound("saberShot", sendRpc: true);
 		}
 		if (base.player.character.canCharge() && base.player.input.isHeld("shoot", base.player))
 		{

@@ -28,6 +28,7 @@ public class FlameMammoth : Maverick
 			createActorRpc(player.id);
 		}
 		isTough = true;
+		canDoubleJump = true;
 	}
 
 	public override void update()

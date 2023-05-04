@@ -9942,7 +9942,7 @@ public partial class Character : Actor, IDamagable
 				player.character.boughtUltimateArmorOnce = true;
 			}
 			player.setUltimateArmor(addOrRemove: true);
-			Global.playSound("ching");
+			Global.playSound("chingX4");
 		}
 
 		// Left
@@ -10548,12 +10548,12 @@ public partial class Character : Actor, IDamagable
 			proj = new GenericMeleeProj(new XSaber(player), centerPoint, ProjIds.XSaber, player);
 			if (!player.hasAllArmor(ArmorId.Max)) {
 				proj.damager.damage = 2;
-				proj.damager.flinch = 4;
+				proj.damager.flinch = 0;
 			}
 			else if (player.hasGoldenArmor()) {
 				proj.damager.damage = 2; 
 			}
-			else if (hasUltimateArmorBS.getValue()) {
+			if (hasUltimateArmorBS.getValue()) {
 				proj.damager.damage = 2;
 				proj.damager.flinch = 12;
 			}
@@ -11399,7 +11399,7 @@ public partial class Character : Actor, IDamagable
 				{
 				case 0:
 				{
-					playSound("buster", forcePlay: false, sendRpc: true);
+					playSound("busterX3", forcePlay: false, sendRpc: true);
 					zeroLemonCooldown = 0.15f;
 					BusterProj lemon = new BusterProj(player.zeroBusterWeapon, shootPos, xDir, 1, player, player.getNextActorNetId(), rpc: true);
 					zeroLemonsOnField.Add(lemon);

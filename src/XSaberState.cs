@@ -27,8 +27,10 @@ public class XSaberState : CharState
 		if (character.frameIndex >= 6 && !fired)
 		{
 			fired = true;
+			if (player.hasAllArmor(ArmorId.Max)){
+				character.playSound("ZeroSaberX3", sendRpc: true);
+			}
 			if (player.hasGoldenArmor()) {
-				character.playSound("ZeroSaberX3");
 				new X3SaberProj(new ZSaber(base.player), character.pos.addxy(20 * character.xDir, -20f), character.xDir, base.player, base.player.getNextActorNetId(), rpc: true);
 			}
 		}

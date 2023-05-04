@@ -46,7 +46,27 @@ public class Anim : Actor
 		}
 		if (spriteName.StartsWith("drlight"))
 		{
+			int num = Helpers.randomRange(0, 4);
+			if (num == 0)
+			{
 			addMusicSource("drlight", getCenterPos(), moveWithActor: false);
+			}
+			if (num == 1)
+			{
+			addMusicSource("drlight2", getCenterPos(), moveWithActor: false);
+			}
+			if (num == 2)
+			{
+			addMusicSource("drlight4", getCenterPos(), moveWithActor: false);
+			}
+			if (num == 3)
+			{
+			addMusicSource("drlight5", getCenterPos(), moveWithActor: false);
+			}
+			if (num == 4)
+			{
+			addMusicSource("drlight6", getCenterPos(), moveWithActor: false);
+			}
 		}
 		if (spriteName.StartsWith("cannon_muzzle"))
 		{
