@@ -45,7 +45,7 @@ public class SelectAxlWeaponMenu : IMainMenu
 		new List<string> { "S3", "23", "22S1", "21S2" },
 		new List<string> { "S3", "33", "32S1", "31S2" },
 		new List<string> { "S3", "43", "42S1", "41S2" },
-		new List<string> { "S:", "0111213141" }
+		new List<string> { "S9", "0111213141" }
 	};
 
 	public static List<int> craftingRecipeSelections = new List<int> { 0, 0, 0, 0, 0, 0, 0 };
