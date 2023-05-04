@@ -27,9 +27,8 @@ public class BlackArrowProj : Projectile
 		if (type == 1) {
 			damager.damage = 1;
 		}
-		if (rpc)
-		{
-			rpcCreate(pos, player, netProjId, xDir, new byte[] { (byte)type });
+		if (rpc) {
+			rpcCreateAngle(pos, player, netProjId, (int)vel.angle, new byte[] { (byte)type });
 		}
 		if (ownedByLocalPlayer) {
 			ownerChar = player?.character;

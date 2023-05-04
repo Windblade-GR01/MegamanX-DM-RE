@@ -28,7 +28,7 @@ public class BubbleSplash : Weapon
 
 	public override float getAmmoUsage(int chargeLevel)
 	{
-		if (chargeLevel == 3)
+		if (chargeLevel >= 3)
 		{
 			return base.getAmmoUsage(chargeLevel);
 		}

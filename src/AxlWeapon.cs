@@ -208,6 +208,7 @@ public class AxlWeapon : Weapon
 			player.axlBulletAmmo[player.axlBulletType] -= player.axlBulletAmmoPerShot[player.axlBulletType];
 			if (player.axlBulletAmmo[player.axlBulletType] < 1) {
 				player.axlBulletTypeBought[player.axlBulletType] = false;
+				player.axlBulletAmmo[player.axlBulletType] = 0;
 				player.axlBulletType = 0;
 				player.weapons[0] = player.getAxlBulletWeapon(0);
 			}

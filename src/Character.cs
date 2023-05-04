@@ -1013,7 +1013,7 @@ public partial class Character : Actor, IDamagable
 		chargeTime = 0f;
 		chargeFlashTime = 0f;
 		useFrameProjs = true;
-		chargeSound = new LoopingSound("chargeStart", "ihateloopsorry", this);
+		chargeSound = new LoopingSound("charge_start", "charge_loop", this);
 		iceGattlingSound = new LoopingSound("iceGattlingLoopStart", "iceGattlingLoopStop", "iceGattlingLoop", this);
 		if (this.player != Global.level.mainPlayer)
 		{
@@ -3014,7 +3014,9 @@ public partial class Character : Actor, IDamagable
 	public void chargeLogic()
 	{
 		chargeEffect.stop();
+		bool isPunchyZero = false;
 		if (player.isZero && player.hasKnuckle()) {
+			isPunchyZero = true;
 			if (zchargeAnim == null) {
 				zchargeAnim = new Anim(pos, "mzero_charge3", xDir, null, false, zIndex: zIndex, host: this);
 			}
@@ -3049,19 +3051,30 @@ public partial class Character : Actor, IDamagable
 			chargeSound.play();
 			if (!sprite.name.Contains("ra_hide")) {
 				int level = getChargeLevel();
-				
-				var renderGfx = level switch {
-					1 => RenderEffectType.BlueCharge,
-					2 => RenderEffectType.YellowCharge,
-					3 => RenderEffectType.StockedCharge,
-					_ when (
-						player.isZBusterZero() || player.hasAllArmor(ArmorId.Max)
-					) => RenderEffectType.StockedSaber,
-					_ => RenderEffectType.StockedChargeLv2
-				};
+				var renderGfx = RenderEffectType.BlueCharge;
+
+				if (!isPunchyZero) {
+					renderGfx = level switch {
+						1 => RenderEffectType.BlueCharge,
+						2 => RenderEffectType.YellowCharge,
+						3 => RenderEffectType.StockedCharge,
+						_ when (
+							player.hasAllArmor(ArmorId.Max) || player.isZBusterZero()
+						) => RenderEffectType.StockedSaber,
+						_ => RenderEffectType.StockedChargeLv2
+					};
+				} else {
+					renderGfx = level switch {
+						1 => RenderEffectType.YellowCharge,
+						2 => RenderEffectType.StockedSaber,
+						_ => RenderEffectType.BlueCharge
+					};
+				}
 				addRenderEffect(renderGfx, 0.05f, 0.1f);
 			}
-			chargeEffect.update(getChargeLevel());
+			if (!isPunchyZero) {
+				chargeEffect.update(getChargeLevel() + (isPunchyZero ? 1 : 0));
+			}
 		}
 	}
 

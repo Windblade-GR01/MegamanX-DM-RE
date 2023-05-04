@@ -461,7 +461,6 @@ public class Weapon
 			}
 		}
 		getProjectile(pos, xDir, player, chargeLevel, netProjId);
-		chargeLevel = 3;
 		if (soundTime == 0f)
 		{
 			if (shootSounds != null && shootSounds.Count > 0)
@@ -472,6 +471,9 @@ public class Weapon
 			{
 				soundTime = 0.25f;
 			}
+		}
+		if (chargeLevel > 3) {
+			chargeLevel = 3;
 		}
 		if (player.character.ownedByLocalPlayer)
 		{

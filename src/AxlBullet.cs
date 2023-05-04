@@ -73,7 +73,7 @@ public class AxlBullet : AxlWeapon {
 			flashSprite = "axl_pistol_flash";
 			chargedFlashSprite = "axl_pistol_flash_charged";
 			altFireCooldown = 0.3f;
-			rateOfFire = 0.8f;
+			rateOfFire = 0.6f;
 			displayName = "Revolver Barrel";
 			shootSounds = new List<string> { "machineBullets", "axlBullet", "axlBullet", "axlBulletCharged" };
 			break;
@@ -105,11 +105,11 @@ public class AxlBullet : AxlWeapon {
 		if (chargeLevel >= 3) {
 			return 8f;
 		}
-		if (type == (int)AxlBulletWeaponType.MachineBullets) {
+		if (type == (int)AxlBulletWeaponType.RevolverBarrel) {
 			return 2f;
 		}
 		if (type == (int)AxlBulletWeaponType.BeastKiller) {
-			return 3f;
+			return 6f;
 		}
 		if (type == (int)AxlBulletWeaponType.AncientGun) {
 			if (chargeLevel == 0) {
@@ -127,6 +127,9 @@ public class AxlBullet : AxlWeapon {
 		Character headshotTarget, Point cursorPos, int chargeLevel, ushort netId
 	) {
 		Point bulletDir = Point.createFromAngle(angle);
+		if (!player.ownedByLocalPlayer) {
+			return;
+		}
 
 		if (chargeLevel == 0 || chargeLevel == 100) {
 			Projectile bullet = null;
@@ -146,7 +149,7 @@ public class AxlBullet : AxlWeapon {
 			} else if (type == 5) {
 				bullet = new MachineBulletProj(
 					weapon, bulletPos, player,
-					Point.createFromAngle(angle + (float)Helpers.randomRange(-5, 5)),
+					Point.createFromAngle(angle + (float)Helpers.randomRange(-20, 20)),
 					player.getNextActorNetId(), sendRpc: true
 				);
 				if (chargeLevel == 0 && player.ownedByLocalPlayer) {
@@ -154,8 +157,10 @@ public class AxlBullet : AxlWeapon {
 						Global.level.delayedActions.Add(new DelayedAction(
 							delegate {
 								if (player.character == null) { return; }
+								if (player.axlBulletAmmo[5] <= 0) { return; }
 								player.character.recoilTime = 0.2f;
 								weapon.addAmmo(-1, player);
+								player.axlBulletAmmo[5]--;
 								player.character.playSound("machineBullets", sendRpc: true);
 								axlGetProjectile(
 									weapon, player.character.getAxlBulletPos(),
@@ -164,14 +169,22 @@ public class AxlBullet : AxlWeapon {
 									null, null, cursorPos, 100, netId
 								);
 							},
-							0.1f * (float)(i + 1) + Global.spf
+							0.08f * (float)(i + 1) + Global.spf
 						));
 					}
 				}
 			} else if (type == 6) {
-				bullet = new AncientGunProj(weapon, bulletPos, player, bulletDir, player.getNextActorNetId(), sendRpc: true);
+				bullet = new AncientGunProj(
+					weapon, bulletPos, player, bulletDir,
+					player.getNextActorNetId(),
+					sendRpc: true
+				);
 				new AssassinBulletTrailAnim(bulletPos, bullet);
-				//bullet = new AncientGunProj(weapon, bulletPos, player, Point.createFromAngle(angle + (float)Helpers.randomRange(-25, 25)), player.getNextActorNetId(), sendRpc: true);
+				/*bullet = new AncientGunProj(
+					weapon, bulletPos, player,
+					Point.createFromAngle(angle + (float)Helpers.randomRange(-25, 25)),
+					player.getNextActorNetId(), sendRpc: true
+				);*/
 			}
 
 			if (player.ownedByLocalPlayer && chargeLevel != 100) {
@@ -186,10 +199,11 @@ public class AxlBullet : AxlWeapon {
 					Point.createFromAngle(angle + (float)Helpers.randomRange(-25, 25)));
 				ShootCharge(weapon, bulletPos, chargeLevel - 1, player, xDir, angle, player.getNextActorNetId(),
 					Point.createFromAngle(angle + (float)Helpers.randomRange(-25, 25)));
-				//ShootCharge(weapon, bulletPos, chargeLevel - 1, player, xDir, angle, player.getNextActorNetId(),
-				//	Point.createFromAngle(angle + (float)Helpers.randomRange(-25, 25)));
 			} else if (type == 6) {
-				new CurseBulletProj(weapon, bulletPos, chargeLevel - 1, player, bulletDir, netId);
+				new CurseBulletProj(
+					weapon, bulletPos, chargeLevel,
+					player, bulletDir, netId, sendRpc: true
+				);
 			} else if (type == 2) {
 				ShootCharge(weapon, bulletPos, 0, player, xDir, angle, player.getNextActorNetId(),
 					Point.createFromAngle(angle - 45f));
@@ -210,13 +224,16 @@ public class AxlBullet : AxlWeapon {
 			Character character = player.character;
 			Point dir = new Point(Helpers.cosd(angle), Helpers.sind(angle));
 			dir *= 750;
-	
+
 			character.setHurt(-character.axlXDir, 10, 0, true, new Point(0, -dir.y/2));
 			character.xFlinchPushVel = -dir.x;
 		}
 	}
 
-	public void ShootCharge(Weapon weapon, Point bulletPos, int chargeLevel, Player player, int xDir, float angle, ushort netId, Point bulletDir) {
+	public void ShootCharge(
+		Weapon weapon, Point bulletPos, int chargeLevel,
+		Player player, int xDir, float angle, ushort netId, Point bulletDir
+	) {
 		var bullet = new CopyShotProj(weapon, bulletPos, chargeLevel, player, bulletDir, netId);
 		if (player.ownedByLocalPlayer) {
 			RPC.axlShoot.sendRpc(player.id, bullet.projId, netId, bulletPos, xDir, angle);

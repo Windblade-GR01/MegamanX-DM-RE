@@ -176,5 +176,15 @@ public static class CreateNewProj {
 				arg.xDir, 3, arg.player, arg.netID
 			);
 		}},
+		// ----------------------------------------
+		{(int)NewProjIds.CurseBullet,
+		delegate(projParameters arg) {
+			return new CurseBulletProj(
+				new AxlBullet(AxlBulletWeaponType.AncientGun),
+				arg.pos, arg.extraData[0],
+				arg.player, Point.createFromAngle(arg.angle),
+				arg.netID
+			);
+		}},
 	};
 }

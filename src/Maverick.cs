@@ -994,9 +994,9 @@ public class Maverick : Actor, IDamagable
 		if (killer != null && killer != ownPlayer) {
 			killer.maverickKills++;
 			killer.awardScrap();
-			if (assister.maverickKills >= 4) {
-				assister.addAssist();
-				assister.maverickKills = 0;
+			if (killer.maverickKills >= 4) {
+				killer.addAssist();
+				killer.maverickKills = 0;
 			}
 			if ((Global.level.gameMode is TeamDeathMatch || Global.level.isRaidBossMode()) && Global.isHost) {
 				if (killer.alliance == 0) {
