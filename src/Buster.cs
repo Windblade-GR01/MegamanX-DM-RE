@@ -149,7 +149,10 @@ public class Buster : Weapon
 			} 
 			else if (player.hasArmArmor(3)) {
 				new Buster3Proj(this, pos, xDir, 6, player, netProjId);
-			} 
+			}
+			else if (hasUltArmor) {
+				new Buster3Proj(this, pos, xDir, 8, player, netProjId);
+			}  
 			else {
 				new Buster3Proj(this, pos, xDir, 0, player, netProjId);
 			}

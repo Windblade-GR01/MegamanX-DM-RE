@@ -9,6 +9,7 @@ public class Buster2Proj : Projectile
 		reflectable = true;
 		maxTime = 0.5f;
 		projId = 1;
+		fadeOnAutoDestroy = true;
 		if (weapon is Buster busterWeapon)
 		{
 			damager.damage = busterWeapon.getDamage(damager.damage);

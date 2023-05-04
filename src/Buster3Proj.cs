@@ -66,6 +66,12 @@ public class Buster3Proj : Projectile
 			damager.damage = 3f;
 			changeSprite("buster3_x3", resetFrame: true);
 		}
+		if (type == 8)
+		{
+			damager.flinch = 13;
+			damager.damage = 3f;
+			changeSprite("buster3_x4", resetFrame: true);
+		}
 		if (type == 7)
 		{
 			damager.damage = 4f;
