@@ -435,6 +435,7 @@ public class BusterXtr2Proj : Projectile {
 		fadeSprite = "buster3_fade";
 		reflectable = true;
 		maxTime = 0.5f;
+		fadeOnAutoDestroy = true;
 		projId = (int)NewProjIds.BusterXtr2;
 		if (rpc) {
 			rpcCreate(pos, player, netProjId, xDir);

@@ -4,6 +4,8 @@ public class X3SaberProj : Projectile {
 	public X3SaberProj(Weapon weapon, Point pos, int xDir, Player player, ushort netProjId, bool rpc = false)
 		: base(weapon, pos, xDir, 300f, 4f, player, "zsaber_shot", 0, 0.5f, netProjId, player.ownedByLocalPlayer) {
 		reflectable = false;
+		fadeSprite = "zsaber_shot_fade";
+		fadeOnAutoDestroy = true;
 		destroyOnHit = false;
 		projId = (int)NewProjIds.X3Saber;
 		maxTime = 0.5f;
@@ -11,6 +13,18 @@ public class X3SaberProj : Projectile {
 			rpcCreate(pos, player, netProjId, xDir);
 		}
 	}
+
+	/*public override void onHitDamagable(IDamagable damagable)
+	{
+		if (damagable.canBeDamaged(damager.owner.alliance, damager.owner.id, projId)) {
+			if (damagable.projectileCooldown.ContainsKey(projId + "_" + owner.id) &&
+				damagable.projectileCooldown[projId + "_" + owner.id] >= damager.hitCooldown
+			) {
+				new Anim(pos, "x3saberhit", xDir, null, destroyOnEnd: true);
+			}
+			}
+		base.onHitDamagable(damagable);
+	}*/
 }
 
 public class XTriadMK2 : Projectile {

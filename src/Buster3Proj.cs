@@ -54,6 +54,13 @@ public class Buster3Proj : Projectile
 			vel.x = 0f;
 			maxTime = 0.95f; // 0.75
 		}
+		if (type == 4)
+		{
+			damager.flinch = 13;
+			damager.damage = 3f;
+			changeSprite("buster3_xtreme", resetFrame: true);
+			fadeSprite = "buster3_xtreme_fade";
+		}
 		if (type == 5)
 		{
 			damager.flinch = 13;

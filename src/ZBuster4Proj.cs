@@ -11,6 +11,7 @@ public class ZBuster4Proj : Projectile
 		reflectable = true;
 		nonReflectableByFlameBurner = true;
 		maxTime = 0.5f;
+		fadeOnAutoDestroy = true;
 		if (type == 0 || type == 2)
 		{
 			type = 0;

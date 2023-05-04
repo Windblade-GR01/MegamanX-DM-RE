@@ -142,7 +142,7 @@ public class Buster : Weapon
 		else if (chargeLevel == 2f)
 		{
 			if (player.hasArmArmor((int)ArmorId.Xtreme)) {
-				new Buster3Proj(this, pos, xDir, 5, player, netProjId);
+				new Buster3Proj(this, pos, xDir, 4, player, netProjId);
 			}
 			else if (player.hasArmArmor(2)) {
 				new Buster3Proj(this, pos, xDir, 5, player, netProjId);
@@ -180,7 +180,8 @@ public class Buster : Weapon
 				}
 				else
 				{
-					new Anim(pos.clone(), "buster4_muzzle_flash", xDir, null, destroyOnEnd: true);
+				    //new Anim(pos.clone(), "buster4_muzzle_flash", xDir, null, destroyOnEnd: true);
+					new Anim(pos.clone(), "buster_plasma_muzzle", xDir, null, destroyOnEnd: true);
 					new BusterPlasmaProj(this, pos, xDir, player, netProjId);
 				}
 				shootSound = "plasmaShot";
