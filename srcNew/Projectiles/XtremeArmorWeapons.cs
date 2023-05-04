@@ -366,7 +366,7 @@ public class EnemyTracerProj : Projectile {
 
 	public static int normalStacks = 2;
 
-	public static int overclockStacks = 4;
+	public static int overclockStacks = 3;
 
 	public EnemyTracerProj(bool overclock ,Weapon weapon, Point pos, int xDir, Player player, ushort netProjId, bool rpc = false)
 		: base(weapon, pos, xDir, 175, 0, player, "itemscan_proj", 0, 3, netProjId, player.ownedByLocalPlayer) {
