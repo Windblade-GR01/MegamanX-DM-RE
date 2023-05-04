@@ -9026,7 +9026,7 @@ public partial class Character : Actor, IDamagable
 					|| charState is LadderClimb
 					|| charState is WallKick
 					|| charState is WallSlide
-					//|| charState is VileMK2GrabState grabState && grabState.appliedDamage >= 3
+					|| charState is VileMK2GrabState grabState && grabState.appliedDamage >= 2
 				) {
 					weaponSystem.vileShoot(this);
 				}
