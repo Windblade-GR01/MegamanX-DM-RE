@@ -215,6 +215,7 @@ public partial class GenericMeleeProj : Projectile
 
 	public override DamagerMessage onDamage(IDamagable damagable, Player attacker)
 	{
+		/*
 		if (isZSaber() || projId == 90 || projId == 81)
 		{
 			Point hitPoint = (damagable as Actor).getCenterPos();
@@ -233,6 +234,14 @@ public partial class GenericMeleeProj : Projectile
 			}
 			string swordSparkSprite = ((projId == 94) ? "sword_sparks_horizontal" : "sword_sparks_angled");
 			new Anim(hitPoint, swordSparkSprite, 1, Global.level.mainPlayer.getNextActorNetId(), destroyOnEnd: true, sendRpc: true);
+		}
+		*/
+		if (damagable is Actor actor && (
+			isZSaber() ||
+			projId == (int)ProjIds.X6Saber ||
+			projId == (int)ProjIds.XSaber)
+		) {
+			return null;
 		}
 		return null;
 	}

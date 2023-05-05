@@ -186,5 +186,14 @@ public static class CreateNewProj {
 				arg.netID
 			);
 		}},
+		// ----------------------------------------
+		{(int)NewProjIds.SpreadShot,
+		delegate(projParameters arg) {
+			return new StunShotProj(
+				new VileBall(VileBallType.StunBalls),
+				arg.pos, arg.xDir, 1,
+				arg.player, arg.netID
+			);
+		}},
 	};
 }

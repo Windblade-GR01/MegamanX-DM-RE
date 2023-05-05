@@ -60,6 +60,7 @@ public enum NewProjIds {
 	ZBuster3k,
 	VoltTornadoMK2,
 	CurseBullet,
+	SpreadShot,
 	VileMK2GrabDrain,
 	RideStomp,
 	GatorStomp,

@@ -202,6 +202,13 @@ public class Damager
 		}
 		if (!canHit) {
 			return false;
+		} else {
+			int[] extraCooldonws = getSharedCooldownFromId(projId);
+			if (extraCooldonws != null) {
+				foreach (int extraId in extraCooldonws) {
+					damagable.projectileCooldown[extraId + "_" + owner.id] = hitCooldown;
+				}
+			}
 		}
 		if (hitCooldown > 0 && multiHitNum > 1) {
 			for (int i = 0; i < multiHitNum; i++) {
@@ -315,9 +322,9 @@ public class Damager
 			case 52:
 				damagerMessage = onParasiticBombDamage(damagable, owner);
 				break;
-			case 144:
-			case 145:
-			case 315:
+			case (int)ProjIds.StunShot:
+			case (int)ProjIds.MK2StunShot:
+			case (int)ProjIds.MorphMPowder:
 				damagerMessage = onStunShotDamage(damagable, owner);
 				break;
 			case (int)NewProjIds.MegaCrush:
@@ -346,6 +353,9 @@ public class Damager
 				break;
 			case (int)ProjIds.Raijingeki2:
 				damagerMessage = onStunShotDamage(0.75f, false, damagable, owner);
+				break;
+			case (int)NewProjIds.SpreadShot:
+				damagerMessage = onStunShotDamage(damagable, owner);
 				break;
 			}
 			if (damagerMessage != null && damagerMessage.flinch.HasValue)
@@ -1144,13 +1154,28 @@ public class Damager
 				(int)NewProjIds.ZBuster1k
 			};
 		}
-		if (projId == (int)NewProjIds.ZBuster2k) {
+		else if (projId == (int)NewProjIds.ZBuster2k) {
 			return new int[] {
 				(int)NewProjIds.ZBuster2k,
 				(int)NewProjIds.ZBuster1k
 			};
 		}
 		return new int[] { projId };
+	}
+
+	private static int[] getSharedCooldownFromId(int projId) {
+		if (projId == (int)ProjIds.ZSaber3) {
+			return new int[] {
+				(int)ProjIds.ZSaber2,
+				(int)ProjIds.ZSaber1
+			};
+		}
+		else if (projId == (int)ProjIds.ZSaber2) {
+			return new int[] {
+				(int)ProjIds.ZSaber1,
+			};
+		}
+		return null;
 	}
 
 	public static bool hitFromBehind(Actor actor, Actor damager, Player projOwner, int projId) {
@@ -1457,18 +1482,15 @@ public class Damager
 	}
 
 	public static (int, float) getMultiHitNum(int projId) {
-		if (projId == (int)NewProjIds.ZSaberSpin) {
-			return (2, 0.066f);
-		} else if (projId == (int)ProjIds.EBlade) {
-			return (3, 0.05f);
-		} else if (projId == (int)ProjIds.Raijingeki) {
-			return (3, 0.1f);
-		} else if (projId == (int)ProjIds.Raijingeki2) {
-			return (2, 0.1f);
-		} else if (projId == (int)ProjIds.Rekkoha) {
-			return (2, 0.25f);
-		}
-		return (1, 10);
+		return projId switch {
+			(int)NewProjIds.ZSaberSpin => (2, 0.066f),
+			(int)ProjIds.EBlade => (3, 0.05f),
+			(int)ProjIds.Raijingeki => (3, 0.1f),
+			(int)ProjIds.Raijingeki2 => (2, 0.1f),
+			(int)ProjIds.Rekkoha => (2, 0.25f),
+			(int)NewProjIds.SpreadShot => (3, 0.05f),
+			_ => (1, 10)
+		};
 	}
 
 	public static int reduceFlinch(int flinch) {

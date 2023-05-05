@@ -11137,21 +11137,21 @@ public partial class Character : Actor, IDamagable
 		if (sprite.name == "zero_attack")
 		{
 			proj = new GenericMeleeProj(
-				player.zSaberWeapon, centerPoint, ProjIds.ZSaber1, player, 2f, 0, 0.25f, null,
+				player.zSaberWeapon, centerPoint, ProjIds.ZSaber1, player, 2f, 0, 1, null,
 				isShield: false, isDeflectShield: false, isReflectShield: false
 			);
 		}
 		else if (sprite.name == "zero_attack2")
 		{
 			proj = new GenericMeleeProj(
-				player.zSaberWeapon, centerPoint, ProjIds.ZSaber2, player, 2f, 4, 0.25f, null,
+				player.zSaberWeapon, centerPoint, ProjIds.ZSaber2, player, 2f, 4, 1.2f, null,
 				isShield: false, isDeflectShield: false, isReflectShield: false
 			);
 		}
 		else if (sprite.name == "zero_attack3")
 		{
 			proj = new GenericMeleeProj(
-				player.zSaberWeapon, centerPoint, ProjIds.ZSaber3, player, 3, 26, 0.25f, null,
+				player.zSaberWeapon, centerPoint, ProjIds.ZSaber3, player, 3, 26, 1.4f, null,
 				isShield: false, isDeflectShield: false, isReflectShield: false
 			);
 		}

@@ -6,7 +6,7 @@ public class CrimsonPhantomState : CharState {
 	public CrimsonPhantomState(
 		CrimsonPhantomWeapon weapon, bool grounded
 	) : base(
-		grounded ? "idle" : "cannon_air"
+		grounded ? "idle_shoot" : "cannon_air"
 	) {
 		this.weapon = weapon;
 		invincible = true;
