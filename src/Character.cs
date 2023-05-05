@@ -4052,7 +4052,7 @@ public partial class Character : Actor, IDamagable
 				afterImageRenderer.maxImages = 3;
 			}
 			afterImageRenderer.drawAfterImage(this, x, y);
-			if (shiningSparkStacks >= 4) {
+			if (shiningSparkStacks >= 6) {
 				addRenderEffect(RenderEffectType.Flash, 0.05f, 0.1f);
 			}
 		}
@@ -8757,7 +8757,19 @@ public partial class Character : Actor, IDamagable
 			(!player.isPilotVile() || !charState.isVileAttack)
 		) {
 			if (player.isPilotVile() && !isLastStand) {
-				player.vileAmmo += Global.spf * 10f;
+				if (isVileMK5) {
+					player.vileAmmo += Global.spf * 12f;
+				} else if (isVileMK2) {
+					player.vileAmmo += Global.spf * 10f;
+				} else {
+					player.vileAmmo += Global.spf * 15f;
+				}
+			} if (player.isGunner() && !isLastStand) {
+				if (isVileMK5) {
+					player.vileAmmo += Global.spf * 12f;
+				} else {
+					player.vileAmmo += Global.spf * 10f;
+				}
 			} else {
 				player.vileAmmo += Global.spf * 15f;
 			}
@@ -8818,10 +8830,14 @@ public partial class Character : Actor, IDamagable
 				charState is AirDash ||
 				charState is WallKick 
 			)) {
-				shiningSparkStacks += Global.spf;
-				if (shiningSparkStacks < 125 && shiningSparkStacks > 4) {
-					if (shiningSparkStacks < 14) {
-						shiningSparkStacks += (Global.spf * (shiningSparkStacks - 4f)) / 8;
+				if (shiningSparkStacks < 6) {
+					shiningSparkStacks += Global.spf * 0.75f;
+				} else {
+					shiningSparkStacks += Global.spf;
+				}
+				if (shiningSparkStacks < 125 && shiningSparkStacks > 6) {
+					if (shiningSparkStacks < 16) {
+						shiningSparkStacks += (Global.spf * (shiningSparkStacks - 6f)) / 8;
 					} else {
 						shiningSparkStacks += 0.125f;
 					}
@@ -9017,20 +9033,12 @@ public partial class Character : Actor, IDamagable
 			}
 
 			if (!isInvulnerableAttack() && weaponSystem != null) {
-				if (charState is Idle
-					|| charState is Run
-					|| charState is Dash
-					|| charState is Jump
-					|| charState is Crouch
-					|| charState is Fall
-					|| charState is AirDash
-					|| charState is VileHover
-					|| charState is LadderClimb
-					|| charState is WallKick
-					|| charState is WallSlide
-					|| charState is VileMK2GrabState grabState && grabState.appliedDamage >= 2
-				) {
+				if (canVileAttack()) {
 					weaponSystem.vileShoot(this);
+
+					if (!vileShootThisFrame && weaponSystem.extraWeapons.Count > 0) {
+						weaponSystem.extraWeaponShoot(player, this);
+					}
 				}
 				/*
 				if ((charState is Dash || charState is AirDash) &&
@@ -9044,6 +9052,25 @@ public partial class Character : Actor, IDamagable
 				*/
 			}
 		}
+	}
+
+	public bool canVileAttack() {
+		if (charState is Idle
+			|| charState is Run
+			|| charState is Dash
+			|| charState is Jump
+			|| charState is Crouch
+			|| charState is Fall
+			|| charState is AirDash
+			|| charState is VileHover
+			|| charState is LadderClimb
+			|| charState is WallKick
+			|| charState is WallSlide
+			|| charState is VileMK2GrabState grabState && grabState.appliedDamage >= 2
+		) {
+			return true;
+		}
+		return false;
 	}
 
 	public bool canLandOnRideArmor()

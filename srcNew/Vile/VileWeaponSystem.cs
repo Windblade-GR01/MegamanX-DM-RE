@@ -1,10 +1,12 @@
 using System;
+using System.Collections.Generic;
 
 namespace MMXOnline;
 
 
 public class VileWeaponSystem : Weapon {
 	public (VileWeaponSystemSub dash, VileWeaponSystemSub shoot, VileWeaponSystemSub special) slots;
+	public List<Weapon> extraWeapons = new();
 
 	public VileWeaponSystem(Weapon[] dashWps, Weapon[] shootWps, Weapon[] specialWps) : base() {
 		slots.dash = new VileWeaponSystemSub(dashWps, this);
@@ -23,6 +25,10 @@ public class VileWeaponSystem : Weapon {
 		slots.dash.update();
 		slots.shoot.update();
 		slots.special.update();
+
+		foreach (Weapon weapon in extraWeapons) {
+			weapon.update();
+		}
 	}
 
 	public void setAllWeaponsToCooldown(float cooldown) {
@@ -59,6 +65,14 @@ public class VileWeaponSystem : Weapon {
 			character.chargeTimeEx[0] < 0.75f
 		) {
 			slots.dash.weaponSystemShoot(character, "dash");
+		}
+	}
+
+	public void extraWeaponShoot(Player player, Character character) {
+		foreach (Weapon weapon in extraWeapons) {
+			if (weapon.customShootCondition(player, character)) {
+				weapon.vileShoot(character);
+			}
 		}
 	}
 }
@@ -196,7 +210,6 @@ class VileDash : Weapon {
 	}
 }
 
-
 public class CrimsonPhantomWeapon : Weapon {
 	public CrimsonPhantomWeapon() {
 		displayName = "Crimson Phantom";
@@ -206,6 +219,40 @@ public class CrimsonPhantomWeapon : Weapon {
 			"forward or backward instantaneously"
 		};
 		rateOfFire = 1.5f;
+	}
+
+	public override float getAmmoUsage(int chargeLevel) {
+		return 0;
+	}
+
+	public override bool canShoot(int chargeLevel, Player player) {
+		if (shootTime > 0) {
+			return false;
+		}
+		return true;
+	}
+
+	public override void vileShoot(Character character) {
+		character.changeState(new CrimsonPhantomState(this, character.grounded), forceChange: true);
+	}
+
+	public override bool customShootCondition(Player player, Actor actor) {
+		if (shootTime <= 0 && player.input.isPressed("weaponleft", player)) {
+			return true;
+		}
+		return false;
+	}
+}
+
+public class VileGrabWeapon : Weapon {
+	public VileGrabWeapon() {
+		displayName = "VileGrabWeapon";
+		vileWeight = 0;
+		description = new string[] {
+			"",
+			""
+		};
+		rateOfFire = 1;
 	}
 
 	public override float getAmmoUsage(int chargeLevel) {
@@ -226,14 +273,21 @@ public class CrimsonPhantomWeapon : Weapon {
 	}
 
 	public override void vileShoot(Character character) {
-		character.changeState(new CrimsonPhantomState(this, character.grounded), forceChange: true);
+		//character.changeState(new CrimsonPhantomState(this, character.grounded), forceChange: true);
+	}
+
+	public override bool customShootCondition(Player player, Actor actor) {
+		if (player.input.isPressed("weaponright", player) && canShoot(0, player)) {
+			return true;
+		}
+		return false;
 	}
 }
 
 public static class VileWeaponData {
 	public static readonly float shootTime = 14f/60f;
-	
+
 	public static readonly float minPunchTime = 16f/60f;
-	
+
 	public static readonly float maxPunchTime = 32f/60f;
 }

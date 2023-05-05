@@ -546,4 +546,8 @@ public class Weapon
 		}
 		return false;
 	}
+
+	public virtual bool customShootCondition(Player player, Actor actor) {
+		return false;
+	}
 }

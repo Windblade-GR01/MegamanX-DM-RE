@@ -5,7 +5,7 @@ using SFML.Graphics;
 namespace MMXOnline;
 
 public class MegaCrush : Weapon {
-	public static float stunTime = 1f;
+	public static float stunTime = 0.6f;
 	public static float overclockVirusTime = 1.5f;
 
 	public MegaCrush() {
@@ -132,6 +132,13 @@ public class MegaCrushProj : Projectile {
 				!(actor.pos.distanceTo(pos) > radius + 15f)
 			) {
 				damager.applyDamage(damagable, weakness: false, weapon, this, projId);
+				if (pos.x < actor.pos.x) {
+					actor.xFlinchPushVel = 200;
+				} else if (pos.x > actor.pos.x) {
+					actor.xFlinchPushVel = -200;
+				} else {
+					actor.xFlinchPushVel = 200 * -actor.xDir;
+				}
 			}
 		}
 		radius += Global.spf * 400f;

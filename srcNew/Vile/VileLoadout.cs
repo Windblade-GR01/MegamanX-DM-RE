@@ -55,11 +55,12 @@ public class VileLoadoutEx {
 		List<Weapon> weapons = new List<Weapon>();
 
 		// Vile custom weapon system.
-		weapons.Add(new VileWeaponSystem(
+		var wps = new VileWeaponSystem(
 			getWeaponsFromArray(getByteSubArray(2), "dash"),
 			getWeaponsFromArray(getByteSubArray(0), "shoot"),
 			getWeaponsFromArray(getByteSubArray(1), "special1")
-		));
+		);
+		weapons.Add(wps);
 
 		// Check for dash.
 		string[] dashButtons = { "shoot", "special1", "dash" };
@@ -77,6 +78,14 @@ public class VileLoadoutEx {
 		if (includeMech && core != 2) {
 			weapons.Add(new MechMenuWeapon((VileMechMenuType)0));
 			weapons = Helpers.sortWeapons(weapons, Options.main.weaponOrderingVile);
+		}
+
+		// Grappler stuff.
+		if (core == 2) {
+			if (body == 0) {
+				wps.extraWeapons.Add(new CrimsonPhantomWeapon());
+			}
+			//wps.extraWeapons.Add(new VileGrabWeapon());
 		}
 
 		return weapons;

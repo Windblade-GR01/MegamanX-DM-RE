@@ -667,7 +667,7 @@ public class NewVileWeaponMenu : IMainMenu {
 	};
 
 	public short?[] exWeaponArray = new short?[]{
-		24, 25,
+		24, null,
 		null, null,
 		null, null
 	};
