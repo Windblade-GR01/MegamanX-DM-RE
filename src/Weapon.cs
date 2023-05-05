@@ -444,7 +444,7 @@ public class Weapon
 
 		if (player.character.stockedCharge > 0 && !useXtremeBuster) {
 			player.character.stockedChargeLv = 0;
-			chargeLevel = 3;
+			chargeLevel = 4;
 		}
 		if (player.character.stockedCharge > 0 && useXtremeBuster && chargeLevel < 3) {
 			if (player.isX) {
@@ -455,12 +455,15 @@ public class Weapon
 				}
 				if (player != null && player.character?.ownedByLocalPlayer == true)
 				{
-					player.character.playSound("buster4", forcePlay: false, sendRpc: true);
+					player.character.playSound("buster2X3", forcePlay: false, sendRpc: true);
 				}
 				return;
 			}
 		}
 		getProjectile(pos, xDir, player, chargeLevel, netProjId);
+		if (chargeLevel > 3) {
+			chargeLevel = 3;
+		}
 		if (soundTime == 0f)
 		{
 			if (shootSounds != null && shootSounds.Count > 0)
@@ -471,9 +474,6 @@ public class Weapon
 			{
 				soundTime = 0.25f;
 			}
-		}
-		if (chargeLevel > 3) {
-			chargeLevel = 3;
 		}
 		if (player.character.ownedByLocalPlayer)
 		{

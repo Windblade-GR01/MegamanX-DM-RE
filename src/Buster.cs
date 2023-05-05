@@ -85,42 +85,38 @@ public class Buster : Weapon
 	public override void getProjectile(Point pos, int xDir, Player player, float chargeLevel, ushort netProjId)
 	{
 		string shootSound = "buster";
-		if (chargeLevel >= 1f)
-		{
-			shootSound = "buster2";
+		shootSound = chargeLevel switch {
+			0 => "buster",
+			1 => "buster2",
+			2 => "buster3",
+			_ => "buster4"
+		};
+		if (player.hasArmArmor(ArmorId.Giga)) {
+			shootSound = chargeLevel switch {
+				1 => "buster2X2",
+				3 => "buster3X2",
+				4 when (
+					player.character.stockedCharge > 0
+				) => "buster4X2",
+				4 => "buster4X2",
+				_ => shootSound
+			};
+		} else if (player.hasArmArmor(ArmorId.Max)) {
+			shootSound = chargeLevel switch {
+				1 => "buster2X3",
+				3 => "buster3X3",
+				4 => "buster3X3",
+				_ => shootSound
+			};
+		} else if (player.hasArmArmor(ArmorId.Xtreme)) {
+			shootSound = chargeLevel switch {
+				1 => "buster2X2",
+				3 => "buster3X2",
+				4 => "buster4X2",
+				_ => shootSound
+			};
 		}
-		if (chargeLevel >= 1f && player.hasArmArmor(2))
-		{
-			shootSound = "buster2X2";
-		}
-		if (chargeLevel >= 1f && player.hasArmArmor(3))
-		{
-			shootSound = "buster2X3";
-		}
-		if (chargeLevel >= 2f)
-		{
-			shootSound = "buster3";
-		}
-		if (chargeLevel >= 2f && player.hasArmArmor(3))
-		{
-			shootSound = "buster3X3";
-		}
-		if (chargeLevel >= 2f && player.hasArmArmor(2))
-		{
-			shootSound = "buster3X2";
-		}
-		if (chargeLevel >= 3f)
-		{
-			shootSound = "buster4";
-		}
-		if (chargeLevel >= 3f && player.hasArmArmor(2))
-		{
-			shootSound = "buster4X2";
-		}
-		if (chargeLevel >= 3f && player.hasArmArmor(3))
-		{
-			shootSound = "buster3X3";
-		}
+
 		bool hasUltArmor = player.character.hasUltimateArmorBS.getValue();
 		Character character = player.character;
 		if (character != null && character.isHyperX && chargeLevel > 0f)
@@ -129,7 +125,7 @@ public class Buster : Weapon
 			new Anim(pos, "buster_unpo_muzzle", xDir, null, destroyOnEnd: true);
 			shootSound = "buster2";
 		}
-		else if (player.character.stockedCharge > 0 && !player.hasArmArmor((int)ArmorId.Xtreme)) {
+		else if (player.character.stockedCharge > 0 && chargeLevel >= 4) {
 			player.character.changeState(new X2ChargeShot(1), forceChange: true);
 		}
 		else if (chargeLevel == 0f)
@@ -139,21 +135,13 @@ public class Buster : Weapon
 		else if (chargeLevel == 1f) {
 			var tempProj = new Buster2Proj(this, pos, xDir, player, netProjId);
 		}
-		else if (chargeLevel == 2f)
-		{
-			if (player.hasArmArmor((int)ArmorId.Xtreme)) {
-				new Buster3Proj(this, pos, xDir, 4, player, netProjId);
-			}
-			else if (player.hasArmArmor(2)) {
-				new Buster3Proj(this, pos, xDir, 5, player, netProjId);
-			} 
-			else if (player.hasArmArmor(3)) {
-				new Buster3Proj(this, pos, xDir, 6, player, netProjId);
-			}
-			else if (hasUltArmor) {
+		else if (chargeLevel == 2f) {
+			if (hasUltArmor) {
 				new Buster3Proj(this, pos, xDir, 8, player, netProjId);
-			}  
-			else {
+			}
+			if (player.hasArmArmor((int)ArmorId.Xtreme)) {
+				new Buster3Proj(this, pos, xDir, 5, player, netProjId);
+			} else {
 				new Buster3Proj(this, pos, xDir, 0, player, netProjId);
 			}
 		}
@@ -165,30 +153,26 @@ public class Buster : Weapon
 					destroyOnEnd: true, sendRpc: true
 				);
 				new Buster3Proj(
-					player.weapon, character.getShootPos(), character.getShootXDir(), 10,
+					player.weapon, character.getShootPos(), character.getShootXDir(), 4,
 					player, player.getNextActorNetId(), rpc: true
 				);
 			}
 		}
 		else if (chargeLevel >= 3f)
 		{
-			if (hasUltArmor)
-			{
-				if (player.hasArmArmor(2))
-				{
-					player.character.changeState(new X2ChargeShot(2), forceChange: true);
-				}
-				else
-				{
-				    //new Anim(pos.clone(), "buster4_muzzle_flash", xDir, null, destroyOnEnd: true);
-					new Anim(pos.clone(), "buster_plasma_muzzle", xDir, null, destroyOnEnd: true);
-					new BusterPlasmaProj(this, pos, xDir, player, netProjId);
-				}
+			if (hasUltArmor) {
+				//new Anim(pos.clone(), "buster4_muzzle_flash", xDir, null, destroyOnEnd: true);
+				new Anim(pos.clone(), "buster_plasma_muzzle", xDir, null, destroyOnEnd: true);
+				new BusterPlasmaProj(this, pos, xDir, player, netProjId);
+
 				shootSound = "plasmaShot";
 			}
 			else if (player.hasArmArmor(0)) {
 				if (player.character.ownedByLocalPlayer) {
-					new Anim(character.getShootPos(), "buster4_x3_muzzle", character.getShootXDir(), player.getNextActorNetId(), destroyOnEnd: true, sendRpc: true);
+					new Anim(character.getShootPos(), "buster4_x3_muzzle",
+						character.getShootXDir(), player.getNextActorNetId(),
+						destroyOnEnd: true, sendRpc: true
+					);
 					new Buster3Proj(
 						this, character.getShootPos(),
 						character.getShootXDir(), 10,
@@ -209,21 +193,17 @@ public class Buster : Weapon
 					createBuster4Line(pos.x + (float)xOff, pos.y, xDir, player, 5f / 60f, true);
 				}, 5.8f/60f));
 			}
-			else if (player.hasArmArmor(2))
-			{
+			else if (player.hasArmArmor(2)) {
 				player.character.changeState(new X2ChargeShot(0), forceChange: true);
 			}
-			else if (player.hasArmArmor(3))
-			{
+			else if (player.hasArmArmor(3)) {
 				player.character.changeState(new X3ChargeShot(null), forceChange: true);
 			}
-			else if (player.hasArmArmor((int)ArmorId.Xtreme))
-			{
+			else if (player.hasArmArmor((int)ArmorId.Xtreme)) {
 				player.character.changeState(new XtremeChargeShot(0), forceChange: true);
 			}
 		}
-		if (player != null && player.character?.ownedByLocalPlayer == true)
-		{
+		if (player != null && player.character?.ownedByLocalPlayer == true) {
 			player.character.playSound(shootSound, forcePlay: false, sendRpc: true);
 		}
 	}

@@ -3049,6 +3049,10 @@ public partial class Character : Actor, IDamagable
 		}
 		if (isCharging()) {
 			chargeSound.play();
+			bool useGreenCharge = (player.hasAllArmor(ArmorId.Max) ||
+				player.isZBusterZero() ||
+				isPunchyZero
+			);
 			if (!sprite.name.Contains("ra_hide")) {
 				int level = getChargeLevel();
 				var renderGfx = RenderEffectType.BlueCharge;
@@ -3058,9 +3062,7 @@ public partial class Character : Actor, IDamagable
 						1 => RenderEffectType.BlueCharge,
 						2 => RenderEffectType.YellowCharge,
 						3 => RenderEffectType.StockedCharge,
-						_ when (
-							player.hasAllArmor(ArmorId.Max) || player.isZBusterZero()
-						) => RenderEffectType.StockedSaber,
+						_ when (useGreenCharge) => RenderEffectType.StockedSaber,
 						_ => RenderEffectType.StockedChargeLv2
 					};
 				} else {
@@ -3073,7 +3075,7 @@ public partial class Character : Actor, IDamagable
 				addRenderEffect(renderGfx, 0.05f, 0.1f);
 			}
 			if (!isPunchyZero) {
-				chargeEffect.update(getChargeLevel() + (isPunchyZero ? 1 : 0));
+				chargeEffect.update(getChargeLevel() + (isPunchyZero ? 1 : 0), useGreenCharge);
 			}
 		}
 	}
@@ -5143,7 +5145,7 @@ public partial class Character : Actor, IDamagable
 		if (player.hasKnuckle() && !isAwakenedZero()) {
 			factor = 1.5f;
 		}
-		if (isBlackZero2()) {
+		if (player.isZero && isBlackZero2()) {
 			factor = 1.5f;
 		}
 		if (player.isZero && player.isRaidBoss) {

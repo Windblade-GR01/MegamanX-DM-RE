@@ -3787,6 +3787,9 @@ public class Player
 
 	public bool isSaberZero()
 	{
+		if (!isZero) {
+			return false;
+		}
 		LoadoutData loadoutData = loadout;
 		if (loadoutData == null)
 		{
@@ -3797,6 +3800,9 @@ public class Player
 
 	public bool hasKnuckle()
 	{
+		if (!isZero) {
+			return false;
+		}
 		LoadoutData loadoutData = loadout;
 		if (loadoutData == null)
 		{

@@ -63,7 +63,7 @@ public class ChargeEffect
 		chargeParts[7].time = -1.5f;
 	}
 
-	public void update(float chargeLevel)
+	public void update(float chargeLevel, bool useGreenCharge = true)
 	{
 		active = true;
 		for (int i = 0; i < chargeParts.Count; i++)
@@ -75,6 +75,9 @@ public class ChargeEffect
 				part.pos.y = Helpers.moveTo(part.pos.y, 0f, Global.spf * 70f);
 			}
 			string chargePart = "charge_part_" + chargeLevel;
+			if (!useGreenCharge && chargeLevel >= 4) {
+				chargePart = "hypercharge_part_1";
+			}
 			part.changeSprite(chargePart, resetFrame: true);
 			part.time += Global.spf * 20f;
 			if (part.time > 3f)
