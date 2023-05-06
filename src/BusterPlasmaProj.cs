@@ -10,6 +10,8 @@ public class BusterPlasmaProj : Projectile
 	public BusterPlasmaProj(Weapon weapon, Point pos, int xDir, Player player, ushort netProjId, bool rpc = false)
 		: base(weapon, pos, xDir, 400f, 4f, player, "buster_plasma", 26, 0.25f, netProjId, player.ownedByLocalPlayer)
 	{
+		fadeSprite = "buster4_x3_muzzle";
+		fadeOnAutoDestroy = true;
 		maxTime = 0.6f;
 		projId = 6;
 		destroyOnHit = true;

@@ -136,12 +136,13 @@ public class Buster : Weapon
 			var tempProj = new Buster2Proj(this, pos, xDir, player, netProjId);
 		}
 		else if (chargeLevel == 2f) {
-			if (hasUltArmor) {
-				new Buster3Proj(this, pos, xDir, 8, player, netProjId);
-			}
 			if (player.hasArmArmor((int)ArmorId.Xtreme)) {
 				new Buster3Proj(this, pos, xDir, 5, player, netProjId);
-			} else {
+			}
+			else if (hasUltArmor) {
+				new Buster3Proj(this, pos, xDir, 8, player, netProjId);
+			}  
+			else {
 				new Buster3Proj(this, pos, xDir, 0, player, netProjId);
 			}
 		}

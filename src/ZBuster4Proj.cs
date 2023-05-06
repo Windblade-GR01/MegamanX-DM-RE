@@ -7,7 +7,7 @@ public class ZBuster4Proj : Projectile
 	public ZBuster4Proj(Weapon weapon, Point pos, int xDir, int type, Player player, ushort netProjId, bool rpc = false)
 		: base(weapon, pos, xDir, 350f, 4f, player, "zbuster4", 26, 0f, netProjId, player.ownedByLocalPlayer)
 	{
-		fadeSprite = "buster4_fade";
+		fadeSprite = "buster4_x2_fade";
 		reflectable = true;
 		nonReflectableByFlameBurner = true;
 		maxTime = 0.5f;
