@@ -9350,6 +9350,7 @@ public partial class Character : Actor, IDamagable
 		if (sprite.name.Contains("dash_grab_st"))
 		{
 			proj = new GenericMeleeProj(new VileMK2Grab(), centerPoint, ProjIds.VileMK2Grab, player, 0f, 0, 0f);
+			netcodeOverride = NetcodeModel.FavorDefender;
 		}
 		return proj;
 	}
