@@ -840,7 +840,7 @@ public class Damager
 						(Weapon wp) => wp is VileWeaponSystem
 					) as VileWeaponSystem;
 					if (vws != null) {
-						vws.reduceAllWeaponsCooldown(0.2f);
+						vws.reduceAllWeaponsCooldown(0.2f * damage);
 					}
 				}
 			}

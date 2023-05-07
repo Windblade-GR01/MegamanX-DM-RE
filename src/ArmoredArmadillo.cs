@@ -77,16 +77,22 @@ public class ArmoredArmadillo : Maverick
 		}
 		if (aiBehavior == MaverickAIBehavior.Control)
 		{
-			if (!(state is MIdle) && !(state is MRun) && state is not MFall && state is not MJump)
-			{
+			if (state is not ArmoredAGuardState &&
+				state is not MIdle &&
+				state is not MRun &&
+				state is not MFall &&
+				state is not MJump
+			) {
 				return;
 			}
 			if (shootPressed())
 			{
 				changeState(getShootState(isAI: false));
-			}
-			else if (specialPressed() && !noArmor)
-			{
+			} else if (
+				player.weapon is MaverickWeapon mw &&
+				(input.isPressed("special1", player) || input.isHeld("special1", player)) &&
+				state is not ArmoredAGuardState
+			) {
 				if (ammo > 0f)
 				{
 					changeState(new ArmoredAGuardState());
