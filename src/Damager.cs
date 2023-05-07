@@ -781,6 +781,9 @@ public class Damager
 					}
 				}
 			}
+			// Force flinch check.
+			bool forceFlinch = alwaysFlinch(projId);
+			// Backshield;
 			if (character.isVileMK2 &&
 				damage > 0f &&
 				!isArmorPiercing(projId) &&
@@ -790,11 +793,14 @@ public class Damager
 				flinch = reduceFlinch(flinch);
 				if (damage < 1) {
 					damage = 0;
-					flinch = 0;
-					character.playSound("ding");
+					if (flinch > 0) {
+						forceFlinch = true;
+					} else {
+						character.playSound("ding");
+					}
 				}
 			}
-			if (damage > 0f || flinch > 0 && alwaysFlinch(projId)) {
+			if (damage > 0f || flinch > 0 && forceFlinch) {
 				bool isShotgunIceAndFrozen = character.sprite.name.Contains("frozen") && weaponKillFeedIndex == 8;
 				if (flinch > 0 && !isShotgunIceAndFrozen) {
 					float miniFlinchTime = 0f;
@@ -939,6 +945,8 @@ public class Damager
 				maverick.changeState(newState, ignoreCooldown: true);
 				flinch = 0;
 			}
+			// Always flinch check;
+			bool forceFlinch = alwaysFlinch(projId);
 			// Weakness flinch scaling.
 			if (newState == null && weakness && !maverick.state.superArmor && !maverick.isInvincible(owner, projId))
 			{
@@ -957,9 +965,12 @@ public class Damager
 					if (damage > 0) {
 						damage -= 1;
 						if (damage < 1f) {
-							maverick.playSound("ding");
 							damage = 0;
-							flinch = 0;
+							if (flinch > 0) {
+								forceFlinch = true;
+							} else {
+								maverick.playSound("ding");
+							}
 						}
 					}
 				}
@@ -969,15 +980,17 @@ public class Damager
 					(maverick.sprite.name == "armoreda_roll" ||
 					hitFromBehind(maverick, damagingActor, owner, projId)
 				)) {
+					flinch = reduceFlinch(flinch);
 					if (damage > 0) {
 						damage = MathF.Floor(damage * 0.5f);
 						if (damage < 1f) {
 							maverick.playSound("ding");
 							damage = 0;
-							flinch = 0;
+							if (flinch > 0) {
+								forceFlinch = true;
+							}
 						}
 					}
-					flinch = reduceFlinch(flinch);
 				}
 				if (maverick.sprite.name == "armoreda_block" &&
 					damage > 0f && !isArmorPiercingOrElectric(projId) &&
@@ -1004,7 +1017,7 @@ public class Damager
 				else { flinch = 24; }
 			}
 			// Flinch state.
-			if (damage > 0f || flinch > 0 && alwaysFlinch(projId))
+			if (damage > 0f || flinch > 0)
 			{
 				if (flinch > 0 && !isOnFlinchCooldown)
 				{
