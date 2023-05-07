@@ -3739,7 +3739,11 @@ public class Player
 		int mashCount = input.mashCount;
 
 		if (mashCount > 0) {
-			mashFrameWindow = 4;
+			if (mashCount >= 2) {
+				mashFrameWindow = 5;
+			} else {
+				mashFrameWindow = 4;
+			}
 		} else {
 			mashFrameWindow--;
 		}
