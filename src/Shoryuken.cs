@@ -32,17 +32,19 @@ public class Shoryuken : CharState
 		{
 			jumpedYet = true;
 			character.dashedInAir++;
-			character.vel.y = (0f - character.getJumpPower()) * 1.5f;
+			character.vel.y = (0f - character.getJumpPower()) * 1.75f;
 			if (!isUnderwater)
 			{
 				character.playSound("shoryukenV", forcePlay: false, sendRpc: true);
 			}
 		}
-		if (character.sprite.frameIndex == 2 && character.currentFrame.POIs.Count > 0)
+		if (character.currentFrame.POIs.Count > 0)
 		{
-			character.move(new Point(character.xDir * 150, 0f));
 			Point poi = character.currentFrame.POIs[0];
 			Point firePos = character.pos.addxy(poi.x * (float)character.xDir, poi.y);
+			if (stateTime <= 0.42f){
+				character.move(new Point(character.xDir * 320, 0f));
+			}
 			if (anim == null)
 			{
 				anim = new Anim(firePos, "shoryuken", character.xDir, base.player.getNextActorNetId(), destroyOnEnd: false, sendRpc: true);
