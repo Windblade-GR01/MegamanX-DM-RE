@@ -4,10 +4,9 @@ namespace MMXOnline;
 
 public class Hover : CharState
 {
+	public SoundWrapper sound;
 	private float hoverTime;
-
 	private Anim hoverExhaust;
-
 	public Hover()
 		: base("hover", "hover", "hover", "hover")
 	{
@@ -61,12 +60,20 @@ public class Hover : CharState
 		character.vel = default(Point);
 		hoverExhaust = new Anim(exhaustPos(), "hover_exhaust", character.getAxlXDir(), base.player.getNextActorNetId(), destroyOnEnd: false, sendRpc: true);
 		hoverExhaust.setzIndex(-2000001L);
+		if(stateTime <= 0.1f){
+			sound = character.playSound("Axlhover", forcePlay: false, sendRpc: true);
+		}
 	}
 
 	public override void onExit(CharState newState)
 	{
+		if (sound != null && !sound.deleted)
+		{
+			sound.sound?.Stop();
+		}
 		base.onExit(newState);
 		character.useGravity = true;
 		hoverExhaust.destroySelf();
+		RPC.stopSound.sendRpc("Axlhover", character.netId);
 	}
 }

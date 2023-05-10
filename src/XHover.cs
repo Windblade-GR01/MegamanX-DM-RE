@@ -5,6 +5,7 @@ public class XHover : CharState
 	private float hoverTime;
 
 	private int startXDir;
+	public SoundWrapper sound;
 
 	public XHover()
 		: base("hover", "hover_shoot", "", "")
@@ -19,6 +20,7 @@ public class XHover : CharState
 		Point inputDir = base.player.input.getInputDir(base.player);
 		if (inputDir.x == (float)character.xDir)
 		{
+			
 			if (!sprite.StartsWith("hover_forward"))
 			{
 				sprite = "hover_forward";
@@ -80,11 +82,20 @@ public class XHover : CharState
 		character.useGravity = false;
 		character.vel = default(Point);
 		startXDir = character.xDir;
+		if(stateTime <= 0.1f){
+		sound = character.playSound("UAHover", forcePlay: false, sendRpc: true);
+		}
 	}
 
 	public override void onExit(CharState newState)
 	{
+		if (sound != null && !sound.deleted)
+		{
+			sound.sound?.Stop();
+		}
 		base.onExit(newState);
 		character.useGravity = true;
+		RPC.stopSound.sendRpc("UAHover", character.netId);
+
 	}
 }
