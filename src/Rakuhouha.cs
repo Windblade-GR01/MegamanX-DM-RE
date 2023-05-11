@@ -76,7 +76,16 @@ public class Rakuhouha : CharState
 				character.playSound("rakuhouha", forcePlay: false, sendRpc: true);
 
 				if (player.isRaidBoss) {
-					character.playSound("rekkoha", forcePlay: false, sendRpc: true);
+				character.playSound("rekkoha", forcePlay: false, sendRpc: true);
+				character.playSound("dark_hold", forcePlay: false, sendRpc: true);
+				if (Helpers.randomRange(0, 1) == 0)
+				{
+					character.playSound("X6_ZeroN_Nigeru", forcePlay: false, sendRpc: true);
+				}
+				else
+				{
+					character.playSound("X6_ZeroN_Owari", forcePlay: false, sendRpc: true);
+				}
 				}
 			}
 			else if (isCFlasher && !isDarkHold)
