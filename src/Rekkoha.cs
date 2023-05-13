@@ -37,35 +37,35 @@ public class Rekkoha : CharState
 			character.frameIndex = 10;
 			loop++;
 		}
-		if (stateTime >= 0.15f && !sound)
+		if (character.frameIndex == 5 && !sound)
 		{
 			sound = true;
 			character.playSound("rekkoha", forcePlay: false, sendRpc: true);
 		}
-		if (stateTime > 0.4f && !fired1)
+		if (stateTime > 0.5f && !fired1)
 		{
 			fired1 = true;
 			new RekkohaProj(weapon, new Point(character.pos.x, topScreenY), base.player, base.player.getNextActorNetId(), rpc: true);
 		}
-		if (stateTime > 0.6f && !fired2)
+		if (stateTime > 0.7f && !fired2)
 		{
 			fired2 = true;
 			new RekkohaProj(weapon, new Point(character.pos.x - 35f, topScreenY), base.player, base.player.getNextActorNetId(), rpc: true);
 			new RekkohaProj(weapon, new Point(character.pos.x + 35f, topScreenY), base.player, base.player.getNextActorNetId(), rpc: true);
 		}
-		if (stateTime > 0.8f && !fired3)
+		if (stateTime > 0.9f && !fired3)
 		{
 			fired3 = true;
 			new RekkohaProj(weapon, new Point(character.pos.x - 70f, topScreenY), base.player, base.player.getNextActorNetId(), rpc: true);
 			new RekkohaProj(weapon, new Point(character.pos.x + 70f, topScreenY), base.player, base.player.getNextActorNetId(), rpc: true);
 		}
-		if (stateTime > 1f && !fired4)
+		if (stateTime > 1.1f && !fired4)
 		{
 			fired4 = true;
 			new RekkohaProj(weapon, new Point(character.pos.x - 110f, topScreenY), base.player, base.player.getNextActorNetId(), rpc: true);
 			new RekkohaProj(weapon, new Point(character.pos.x + 110f, topScreenY), base.player, base.player.getNextActorNetId(), rpc: true);
 		}
-		if (stateTime > 1.2f && !fired5)
+		if (stateTime > 1.4f && !fired5)
 		{
 			fired5 = true;
 			new RekkohaProj(weapon, new Point(character.pos.x - 150f, topScreenY), base.player, base.player.getNextActorNetId(), rpc: true);
