@@ -1404,7 +1404,7 @@ public class Player
 			return 20f * getHealthModifier();
 		}
 		if (commandMode == (int)MaverickModeId.Summoner) {
-			return 32f * getHealthModifier();
+			return 16f * getHealthModifier();
 		}
 		if (commandMode == (int)MaverickModeId.Striker) {
 			return 4f * getHealthModifier();
@@ -1536,6 +1536,9 @@ public class Player
 
 	public float getShieldlMaxHealth() {
 		if (isRaidBoss) {
+			if (isX) {
+				return MathF.Ceiling(getMaxHealth() * 2  * getHealthModifier());
+			}
 			return MathF.Ceiling(getMaxHealth() * 5  * getHealthModifier());
 		}
 		if (isSigma && isTagTeam()) {
@@ -1948,7 +1951,7 @@ public class Player
 		}
 		charNum = newCharNum;
 
-		if (isRaidBoss) {
+		if (isRaidBoss && charNum > 1) {
 			charNum = 1;
 		}
 		if (isMainPlayer)
@@ -2402,6 +2405,9 @@ public class Player
 
 	public bool hasArmor()
 	{
+		if (isRaidBoss) {
+			return true;
+		}
 		if (bodyArmorNum <= 0 && bootsArmorNum <= 0 && armArmorNum <= 0)
 		{
 			return helmetArmorNum > 0;
@@ -2411,6 +2417,9 @@ public class Player
 
 	public bool hasArmor(int version)
 	{
+		if (isRaidBoss) {
+			return true;
+		}
 		if (bodyArmorNum != version && bootsArmorNum != version && armArmorNum != version)
 		{
 			return helmetArmorNum == version;
@@ -2420,6 +2429,9 @@ public class Player
 
 	public bool hasAllArmor()
 	{
+		if (isRaidBoss) {
+			return true;
+		}
 		if (bodyArmorNum > 0 && bootsArmorNum > 0 && armArmorNum > 0)
 		{
 			return helmetArmorNum > 0;
@@ -2428,6 +2440,9 @@ public class Player
 	}
 
 	public bool hasAllArmor(ArmorId armor) {
+		if (isRaidBoss) {
+			return true;
+		}
 		if (bodyArmorNum == (int)armor && bootsArmorNum == (int)armor
 		&& armArmorNum == (int)armor && helmetArmorNum == (int)armor
 		) {
@@ -2438,6 +2453,9 @@ public class Player
 
 	public bool hasAllX3Armor()
 	{
+		if (isRaidBoss) {
+			return true;
+		}
 		if (bodyArmorNum == 3 && bootsArmorNum == 3 && armArmorNum == 3)
 		{
 			return helmetArmorNum == 3;
@@ -3295,8 +3313,8 @@ public class Player
 		return true;
 	}
 
-	public bool hasChip(int armorIndex)
-	{
+	public bool hasChip(int armorIndex) {
+		if (isRaidBoss) { return true; }
 		if (getArmorNum(armorFlag, armorIndex) != 3)
 		{
 			return false;
@@ -3305,8 +3323,8 @@ public class Player
 		return getArmorNum(armorFlag, armorIndex, isChipCheck: true) == 15;
 	}
 
-	public bool hasChip(ArmorP armorIndex)
-	{
+	public bool hasChip(ArmorP armorIndex) {
+		if (isRaidBoss) { return true; }
 		if (getArmorNum(armorFlag, (int)armorIndex) != 3)
 		{
 			return false;
@@ -3363,8 +3381,10 @@ public class Player
 		}
 	}
 
-	public bool hasUltimateArmor()
-	{
+	public bool hasUltimateArmor() {
+		if (isRaidBoss) {
+			return true;
+		}
 		if (Global.level.isHyperMatch()) {
 			if (bodyArmorNum != 14 && helmetArmorNum != 14 && bootsArmorNum != 14 && armArmorNum != 14
 				&& !hasChip(0) && !hasChip(1) && !hasChip(2) && !hasChip(3)
@@ -3376,45 +3396,48 @@ public class Player
 		return ultimateArmor;
 	}
 
-	public bool hasBootsArmor(int xGame)
-	{
+	public bool hasBootsArmor(int xGame) {
+		if (isRaidBoss) { return true; }
 		return bootsArmorNum == xGame;
 	}
 
-	public bool hasBodyArmor(int xGame)
-	{
+	public bool hasBodyArmor(int xGame) {
+		if (isRaidBoss) { return true; }
 		return bodyArmorNum == xGame;
 	}
 
-	public bool hasHelmetArmor(int xGame)
-	{
+	public bool hasHelmetArmor(int xGame) {
+		if (isRaidBoss) { return true; }
 		return helmetArmorNum == xGame;
 	}
 
 	public bool hasArmArmor(int xGame) {
+		if (isRaidBoss) { return true; }
 		return armArmorNum == xGame;
 	}
 
-	public bool hasArmArmor(ArmorId xGame)
-	{
+	public bool hasArmArmor(ArmorId xGame) {
+		if (isRaidBoss) { return true; }
 		return armArmorNum == (int)xGame;
 	}
 	
 	public bool hasBootsArmor(ArmorId xGame) {
+		if (isRaidBoss) { return true; }
 		return bootsArmorNum == (int)xGame;
 	}
 
 	public bool hasBodyArmor(ArmorId xGame) {
+		if (isRaidBoss) { return true; }
 		return bodyArmorNum == (int)xGame;
 	}
 
 	public bool hasHelmetArmor(ArmorId xGame) {
+		if (isRaidBoss) { return true; }
 		return helmetArmorNum == (int)xGame;
 	}
 
 
-	public bool isHeadArmorPurchased(int xGame)
-	{
+	public bool isHeadArmorPurchased(int xGame) {
 		return headArmorsPurchased[xGame - 1];
 	}
 
@@ -3455,6 +3478,9 @@ public class Player
 
 	public bool hasAllArmorsPurchased()
 	{
+		if (isRaidBoss) {
+			return true;
+		}
 		for (int i = 0; i < 3; i++)
 		{
 			if (!headArmorsPurchased[i])
@@ -3479,6 +3505,9 @@ public class Player
 
 	public bool hasAnyArmorEquipped()
 	{
+		if (isRaidBoss) {
+			return true;
+		}
 		if (helmetArmorNum == 0 && bodyArmorNum == 0
 			&& armArmorNum == 0 && bootsArmorNum == 0
 		) {
@@ -3489,6 +3518,9 @@ public class Player
 
 	public bool hasAnyArmorEquipped(ArmorId armor)
 	{
+		if (isRaidBoss) {
+			return true;
+		}
 		if (helmetArmorNum == (int)armor || bodyArmorNum == (int)armor
 			|| armArmorNum == (int)armor || bootsArmorNum == (int)armor
 		) {
@@ -4497,15 +4529,27 @@ public class Player
 		{
 			if (isX)
 			{
-				if (Global.level.isTraining() && !Global.level.server.useLoadout)
+				if (isRaidBoss) {
+					var buster = new Buster();
+					var gigaCrush = new GigaCrush();
+					var megaCrush = new MegaCrush();
+					var novaStrike = new NovaStrike(this); 
+					weapons.Add(buster);
+					weapons.Add(gigaCrush);
+					weapons.Add(megaCrush);
+					weapons.Add(novaStrike);
+					gigaCrush.ammo = gigaCrush.maxAmmo;
+					megaCrush.ammo = megaCrush.maxAmmo;
+					buster.weaponSlotIndex = 121;
+					megaCrush.weaponSlotIndex = 110;
+				}
+				else if (Global.level.isTraining() && !Global.level.server.useLoadout)
 				{
 					weapons = (from w in Weapon.getAllXWeapons()
 						select w.clone()).ToList();
-					/*
 					if (hasArmArmor(3)) {
 						weapons.Add(new HyperBuster());
 					}
-					*/
 					if (hasBodyArmor(2)) {
 						weapons.Add(new GigaCrush());
 					}

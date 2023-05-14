@@ -12,7 +12,7 @@ public class FakeZeroGroundPunchState : MaverickState
 		base.update();
 		if (maverick.frameIndex == 3 && !once)
 		{
-			maverick.deductAmmo(6);
+			maverick.deductAmmo(FakeZero.groundPunchAmmo);
 			maverick.playSound("crashX2", forcePlay: false, sendRpc: true);
 			maverick.shakeCamera(sendRpc: true);
 			once = true;

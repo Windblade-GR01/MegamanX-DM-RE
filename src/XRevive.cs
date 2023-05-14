@@ -33,12 +33,25 @@ public class XRevive : CharState
 			{
 				base.player.weapons.Add(new Buster());
 			}
-			if (base.player.weapons.FirstOrDefault((Weapon w) => w is Buster) is Buster busterWeapon)
-			{
-				busterWeapon.setUnpoBuster();
+		
+			if (base.player.weapons.FirstOrDefault((Weapon w) => w is Buster) is Buster busterWeapon) {
+				if (!player.isRaidBoss) {
+					busterWeapon.setUnpoBuster();
+				} else {
+					busterWeapon.weaponSlotIndex = 121;
+				}
 			}
 			base.player.weaponSlot = 0;
 			if (player.hasUltimateArmor()) {
+				if (player.isRaidBoss) {
+					var gigaCrush = new GigaCrush();
+					var megaCrush = new MegaCrush();
+					player.weapons.Add(gigaCrush);
+					player.weapons.Add(megaCrush);
+					gigaCrush.ammo = gigaCrush.maxAmmo;
+					megaCrush.ammo = megaCrush.maxAmmo;
+					megaCrush.weaponSlotIndex = 110;
+				}
 				NovaStrike novaWP = new NovaStrike(player);
 				novaWP.ammo = novaWP.maxAmmo;
 				player.weapons.Add(novaWP);

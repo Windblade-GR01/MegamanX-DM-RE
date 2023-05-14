@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+
 namespace MMXOnline;
 
 public class NeonTiger : Maverick
@@ -47,6 +49,10 @@ public class NeonTiger : Maverick
 		{
 			return;
 		}
+
+		target = Global.level.getClosestTarget(getCenterPos(), player.alliance, checkWalls: true, null, isRequesterAI: true);
+
+
 		if (state is MIdle || state is MRun)
 		{
 			if (base.input.isHeld("special1", player))
@@ -106,14 +112,20 @@ public class NeonTiger : Maverick
 		return aiAttackStates().GetRandomItem();
 	}
 
-	public override MaverickState[] aiAttackStates()
-	{
-		return new MaverickState[3]
-		{
-			new NeonTClawState(isSecond: false),
-			getShootState(isAI: true),
-			new NeonTDashState()
-		};
+	public override MaverickState[] aiAttackStates() {
+		List<MaverickState> aiStates = new();
+		float enemyDist = 300;
+		if (target != null) {
+			enemyDist = target.pos.distanceTo(pos);
+		}
+		if (enemyDist <= 60) {
+			aiStates.Add(new NeonTClawState(isSecond: false));
+			aiStates.Add(getShootState(isAI: false));
+		} else {
+			aiStates.Add(new NeonTDashState());
+		}
+		
+		return aiStates.ToArray();
 	}
 
 	public MaverickState getShootState(bool isAI)

@@ -68,9 +68,10 @@ public class Damager
 		{ (int)ProjIds.NeonTClawAir, 1f },
 		{ (int)ProjIds.NeonTClawDash, 1f },
 		{ (int)ProjIds.VoltCTriadThunder, 1f },
-		//{ (int)ProjIds.Rekkoha, 1f },
+		{ (int)ProjIds.Rekkoha, 1f },
 		//{ (int)ProjIds.HexaInvolute, 1f },
-		//{ (int)ProjIds.ZSaber3, 1f },
+		{ (int)ProjIds.ZSaber2, 1.4f },
+		{ (int)ProjIds.ZSaber3, 1.5f },
 		// New HDM stuff.
 		{ (int)ProjIds.BusterUnpo, 0.5f },
 		{ (int)ProjIds.Sigma3KaiserMissile, 1f },
@@ -809,8 +810,6 @@ public class Damager
 					} else if (getIsMiniFlinch(projId)) {
 						miniFlinchTime = 0.1f;
 						victim?.playSound("hit");
-					} else if (flinch <= 4) {
-						victim?.playSound("hit");
 					} else {
 						victim?.playSound("hurt");
 					}
@@ -1177,17 +1176,6 @@ public class Damager
 	}
 
 	private static int[] getSharedCooldownFromId(int projId) {
-		if (projId == (int)ProjIds.ZSaber3) {
-			return new int[] {
-				(int)ProjIds.ZSaber2,
-				(int)ProjIds.ZSaber1
-			};
-		}
-		else if (projId == (int)ProjIds.ZSaber2) {
-			return new int[] {
-				(int)ProjIds.ZSaber1,
-			};
-		}
 		return null;
 	}
 
