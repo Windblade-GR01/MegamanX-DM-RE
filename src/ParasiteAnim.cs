@@ -32,6 +32,6 @@ public class ParasiteAnim : Anim
 	public override void render(float x, float y)
 	{
 		base.render(x, y);
-		Global.sprites["parasitebomb_light"].draw(flashFrameIndex, pos.x + x, pos.y + y, 1, 1, null, 1f, 1f, 1f, zIndex);
+		Global.sprites["parasitebomb_light2"].draw(flashFrameIndex, pos.x + x, pos.y + y, 1, 1, null, 1f, 1f, 1f, zIndex);
 	}
 }
