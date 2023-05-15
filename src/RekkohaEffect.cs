@@ -28,15 +28,15 @@ public class RekkohaEffect : Effect
 		}
 		offsetX += pos.x;
 		offsetY += pos.y;
-		if (effectTime < 0.3f)
+		if (effectTime < 0.15f)
 		{
-			byte alpha = (byte)(255f * (effectTime * 2f));
+			byte alpha = (byte)(255f * (effectTime * 4f));
 			DrawWrappers.DrawRect(offsetX, offsetY, offsetX + 298f, offsetY + 224f, filled: true, new Color(0, 0, 0, alpha), 0f, -3000000L);
 			return;
 		}
-		if (effectTime < 0.48f)
+		if (effectTime < 0.2f)
 		{
-			DrawWrappers.DrawRect(offsetX, offsetY, offsetX + 298f, offsetY + 224f, filled: true, new Color(0,0,0), 0f, -3000000L);
+			DrawWrappers.DrawRect(offsetX, offsetY, offsetX + 298f, offsetY + 224f, filled: true, new Color(byte.MaxValue, byte.MaxValue, byte.MaxValue), 0f, -3000000L);
 			return;
 		}
 		for (int i = 0; i < 38; i++)
