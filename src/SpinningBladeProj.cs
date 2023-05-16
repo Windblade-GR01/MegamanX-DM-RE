@@ -18,6 +18,10 @@ public class SpinningBladeProj : Projectile
 		spinSound = new Sound(Global.soundBuffers["spinningBlade"].soundBuffer);
 		spinSound.Volume = 50f;
 		vel.y = ((type == 0) ? (-37) : 37);
+		if (type == 0)
+		{
+			yDir *= -1;
+		}
 		if (rpc)
 		{
 			rpcCreate(pos, player, netProjId, xDir);

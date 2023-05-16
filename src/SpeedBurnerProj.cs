@@ -15,6 +15,7 @@ public class SpeedBurnerProj : Projectile
 		: base(weapon, pos, xDir, 275f, 2f, player, "speedburner_start", 0, 0.5f, netProjId, player.ownedByLocalPlayer)
 	{
 		maxTime = 0.6f;
+		fadeSprite = "speedburner_fade";
 		projId = (int)ProjIds.SpeedBurner;
 		if (rpc)
 		{
@@ -39,7 +40,7 @@ public class SpeedBurnerProj : Projectile
 		}
 		Helpers.decrementTime(ref groundSpawnTime);
 		Helpers.decrementTime(ref airSpawnTime);
-		CollideData hit = Global.level.raycast(pos, pos.addxy(0f, 20f), new List<Type> { typeof(Wall) });
+		CollideData hit = Global.level.raycast(pos, pos.addxy(0f, 30f), new List<Type> { typeof(Wall) });
 		if (hit?.gameObject is Wall && groundSpawnTime == 0f)
 		{
 			Point spawnPos = pos.addxy(-15 * xDir, 0f);
