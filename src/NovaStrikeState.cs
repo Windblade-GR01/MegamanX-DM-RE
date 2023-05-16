@@ -53,11 +53,18 @@ public class NovaStrikeState : CharState
 					leftOrRight = 1;
 					sprite = "nova_strike";
 				}
-				character.playSound("novastrike", forcePlay: false, sendRpc: true);
+				if (powerLevel == 0) {
+				character.playSound("NovaStrikeX4", forcePlay: false, sendRpc: true);
+				}
+				if (powerLevel == 1) {
+				character.playSound("NovaStrikeX4", forcePlay: false, sendRpc: true);
+				character.playSound("speedBurnerCharged", forcePlay: false, sendRpc: true);
+
+				}
 				character.changeSpriteFromName(sprite, resetFrame: true);
-				if (powerLevel >= 2) {
+				if (powerLevel == 2) {
 					character.trailActive = true;
-					character.playSound("speedBurnerCharged", forcePlay: false, sendRpc: true);
+					character.playSound("NovaStrikeX6", forcePlay: false, sendRpc: true);
 
 				}
 			}
