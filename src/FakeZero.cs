@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+
 namespace MMXOnline;
 
 public class FakeZero : Maverick
@@ -18,8 +20,7 @@ public class FakeZero : Maverick
 
 	public int shootNum = 0;
 
-	public static Weapon getWeapon()
-	{
+	public static Weapon getWeapon() {
 		return new Weapon(WeaponIds.FakeZeroGeneric, 150);
 	}
 
@@ -145,41 +146,31 @@ public class FakeZero : Maverick
 			isWalking = base.input.isHeld("down", player);
 		}
 
-
-		if (state is MIdle || state is MRun)
-		{
-			if (base.input.isHeld("shoot", player) && isWalking)
-			{
-				changeState(new FakeZeroMeleeState());
-			}
-			else if (base.input.isPressed("shoot", player))
-			{
-				changeState(new FakeZeroShoot1State());
-			}
-			else if (base.input.isPressed("special1", player) && ammo >= 8f)
-			{
-				changeState(new FakeZeroShoot2State());
-			}
-			else if (base.input.isPressed("dash", player) && ammo >= 6f)
-			{
-				changeState(new FakeZeroGroundPunchState());
-			}
-			else if (base.input.isHeld("down", player))
-			{
-				changeState(new FakeZeroGuardState());
-			}
-		}
-		else if (state is MJump || state is MFall || state is MWallKick)
-		{
+		if (state is MIdle || state is MRun) {
 			if (base.input.isHeld("shoot", player) && isWalking) {
 				changeState(new FakeZeroMeleeState());
 			}
-			else if (base.input.isHeld("shoot", player) && ammo >= 4f)
-			{
+			else if (base.input.isPressed("shoot", player)) {
+				changeState(new FakeZeroShoot1State());
+			}
+			else if (base.input.isPressed("special1", player) && ammo >= shoot2Ammo) {
+				changeState(new FakeZeroShoot2State());
+			}
+			else if (base.input.isPressed("dash", player) && ammo >= groundPunchAmmo) {
+				changeState(new FakeZeroGroundPunchState());
+			}
+			else if (base.input.isHeld("down", player)) {
+				changeState(new FakeZeroGuardState());
+			}
+		}
+		else if (state is MJump || state is MFall || state is MWallKick) {
+			if (base.input.isHeld("shoot", player) && isWalking) {
+				changeState(new FakeZeroMeleeState());
+			}
+			else if (base.input.isHeld("shoot", player) && ammo >= shoot1Ammo) {
 				changeState(new FakeZeroShootAirState());
 			}
-			else if (base.input.isPressed("special1", player) && ammo >= 8f)
-			{
+			else if (base.input.isPressed("special1", player) && ammo >= shoot2Ammo) {
 				if (shootNum != 2) {
 					changeState(new FakeZeroShootAir2State());
 				} else {
@@ -198,14 +189,30 @@ public class FakeZero : Maverick
 		return "fakezero";
 	}
 
-	public override MaverickState[] aiAttackStates()
-	{
-		return new MaverickState[3]
-		{
-			getShootState(isAI: true),
-			new FakeZeroShoot2State(),
-			new FakeZeroGroundPunchState()
-		};
+	public const int shoot1Ammo = 4;
+	public const int shoot2Ammo = 8;
+	public const int groundPunchAmmo = 6;
+
+
+	public override MaverickState[] aiAttackStates() {
+		List<MaverickState> aiStates = new();
+		float enemyDist = 300;
+		if (target != null) {
+			enemyDist = target.pos.distanceTo(pos);
+		}
+		if (ammo < 16) {
+			aiStates.Add(new FakeZeroShoot1State());
+		}
+		if (ammo >= FakeZero.shoot2Ammo) {
+			aiStates.Add(new FakeZeroShoot2State());
+		}
+		if (ammo >= FakeZero.groundPunchAmmo && enemyDist <= 60) {
+			aiStates.Add(new FakeZeroGroundPunchState());
+		}
+		if (state is MRun) {
+			aiStates.Add(new FakeZeroMeleeState());
+		}
+		return aiStates.ToArray();
 	}
 
 	public override MaverickState getRandomAttackState()

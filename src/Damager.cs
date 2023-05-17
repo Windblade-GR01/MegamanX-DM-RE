@@ -68,9 +68,10 @@ public class Damager
 		{ (int)ProjIds.NeonTClawAir, 1f },
 		{ (int)ProjIds.NeonTClawDash, 1f },
 		{ (int)ProjIds.VoltCTriadThunder, 1f },
-		//{ (int)ProjIds.Rekkoha, 1f },
+		{ (int)ProjIds.Rekkoha, 1f },
 		//{ (int)ProjIds.HexaInvolute, 1f },
-		//{ (int)ProjIds.ZSaber3, 1f },
+		{ (int)ProjIds.ZSaber2, 1.4f },
+		{ (int)ProjIds.ZSaber3, 1.5f },
 		// New HDM stuff.
 		{ (int)ProjIds.BusterUnpo, 0.5f },
 		{ (int)ProjIds.Sigma3KaiserMissile, 1f },
@@ -781,6 +782,9 @@ public class Damager
 					}
 				}
 			}
+			// Force flinch check.
+			bool forceFlinch = alwaysFlinch(projId);
+			// Backshield;
 			if (character.isVileMK2 &&
 				damage > 0f &&
 				!isArmorPiercing(projId) &&
@@ -790,11 +794,14 @@ public class Damager
 				flinch = reduceFlinch(flinch);
 				if (damage < 1) {
 					damage = 0;
-					flinch = 0;
-					character.playSound("ding");
+					if (flinch > 0) {
+						forceFlinch = true;
+					} else {
+						character.playSound("ding");
+					}
 				}
 			}
-			if (damage > 0f || flinch > 0 && alwaysFlinch(projId)) {
+			if (damage > 0f || flinch > 0 && forceFlinch) {
 				bool isShotgunIceAndFrozen = character.sprite.name.Contains("frozen") && weaponKillFeedIndex == 8;
 				if (flinch > 0 && !isShotgunIceAndFrozen) {
 					float miniFlinchTime = 0f;
@@ -802,8 +809,6 @@ public class Damager
 						victim?.playSound("weakness"); 
 					} else if (getIsMiniFlinch(projId)) {
 						miniFlinchTime = 0.1f;
-						victim?.playSound("hit");
-					} else if (flinch <= 4) {
 						victim?.playSound("hit");
 					} else {
 						victim?.playSound("hurt");
@@ -939,6 +944,8 @@ public class Damager
 				maverick.changeState(newState, ignoreCooldown: true);
 				flinch = 0;
 			}
+			// Always flinch check;
+			bool forceFlinch = alwaysFlinch(projId);
 			// Weakness flinch scaling.
 			if (newState == null && weakness && !maverick.state.superArmor && !maverick.isInvincible(owner, projId))
 			{
@@ -957,9 +964,12 @@ public class Damager
 					if (damage > 0) {
 						damage -= 1;
 						if (damage < 1f) {
-							maverick.playSound("ding");
 							damage = 0;
-							flinch = 0;
+							if (flinch > 0) {
+								forceFlinch = true;
+							} else {
+								maverick.playSound("ding");
+							}
 						}
 					}
 				}
@@ -969,15 +979,17 @@ public class Damager
 					(maverick.sprite.name == "armoreda_roll" ||
 					hitFromBehind(maverick, damagingActor, owner, projId)
 				)) {
+					flinch = reduceFlinch(flinch);
 					if (damage > 0) {
 						damage = MathF.Floor(damage * 0.5f);
 						if (damage < 1f) {
 							maverick.playSound("ding");
 							damage = 0;
-							flinch = 0;
+							if (flinch > 0) {
+								forceFlinch = true;
+							}
 						}
 					}
-					flinch = reduceFlinch(flinch);
 				}
 				if (maverick.sprite.name == "armoreda_block" &&
 					damage > 0f && !isArmorPiercingOrElectric(projId) &&
@@ -1004,7 +1016,7 @@ public class Damager
 				else { flinch = 24; }
 			}
 			// Flinch state.
-			if (damage > 0f || flinch > 0 && alwaysFlinch(projId))
+			if (damage > 0f || flinch > 0)
 			{
 				if (flinch > 0 && !isOnFlinchCooldown)
 				{
@@ -1164,17 +1176,6 @@ public class Damager
 	}
 
 	private static int[] getSharedCooldownFromId(int projId) {
-		if (projId == (int)ProjIds.ZSaber3) {
-			return new int[] {
-				(int)ProjIds.ZSaber2,
-				(int)ProjIds.ZSaber1
-			};
-		}
-		else if (projId == (int)ProjIds.ZSaber2) {
-			return new int[] {
-				(int)ProjIds.ZSaber1,
-			};
-		}
 		return null;
 	}
 

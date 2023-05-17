@@ -7,6 +7,7 @@ public class NeonTDashState : MaverickState
 	public NeonTDashState()
 		: base("dash", "")
 	{
+		triggerAiCooldown = false;
 	}
 
 	public override void update()

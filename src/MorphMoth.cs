@@ -6,6 +6,8 @@ namespace MMXOnline;
 public class MorphMoth : Maverick
 {
 	public float cocoonAmmo;
+	
+	public MaverickWeapon parentWeapon; 
 
 	public static Weapon getWeapon()
 	{
@@ -15,7 +17,7 @@ public class MorphMoth : Maverick
 	public MorphMoth(
 		Player player, Point pos, Point destPos, int xDir,
 		ushort? netId, bool ownedByLocalPlayer, bool isHatch,
-		int commandModeArg,
+		int commandModeArg, MaverickWeapon parentWeapon,
 		bool sendRpc = false
 	) : base(
 		player, pos, destPos,
@@ -33,6 +35,7 @@ public class MorphMoth : Maverick
 		weakMaverickWeaponId = WeaponIds.FlameStag;
 		netActorCreateId = NetActorCreateId.MorphMoth;
 		netOwner = player;
+		this.parentWeapon = parentWeapon;
 		if (sendRpc)
 		{
 			createActorRpc(player.id);
@@ -81,24 +84,30 @@ public class MorphMoth : Maverick
 			}
 		}
 		if (state is MIdle || state is MRun || state is MJump || state is MFall || state is MFly) {
-			if (input.isPressed("special1", player) &&
-				player.weapons.FirstOrDefault((Weapon w) => w is MorphMothWeapon) is MorphMothWeapon mmw
-			) {
-				bool num = player.currentMaverick == this;
-				mmw.isMoth = false;
-				Point spawnPos = getCenterPos().addxy(0f, 0f);
-				mmw.summon(player, spawnPos, spawnPos, xDir, isMothHatch: true);
-				mmw.maverick.invulnTime = 0.2f;
-				mmw.maverick.health = health;
-				(mmw.maverick as MorphMothCocoon).flyingAmmo = ammo;
-				mmw.maverick.ammo = cocoonAmmo;
-				if (num) {
-					player.character?.becomeMaverick(mmw.maverick);
-				}
-				playSound("morphmHatch", forcePlay: false, sendRpc: true);
-				destroySelf();
+			if (input.isPressed("special1", player)) {
+				changeForm();
 			}
 		}
+	}
+
+	public void changeForm() {
+		if (!ownedByLocalPlayer) {
+			return;
+		}
+		bool isUsingMaverick = (player.currentMaverick == this);
+		var mothWeapon = parentWeapon as MorphMothWeapon;
+		mothWeapon.isMoth = false;
+		Point spawnPos = getCenterPos().addxy(0f, 0f);
+		mothWeapon.summon(player, spawnPos, spawnPos, xDir, isMothHatch: true);
+		mothWeapon.maverick.invulnTime = 0.2f;
+		mothWeapon.maverick.health = health;
+		(mothWeapon.maverick as MorphMothCocoon).flyingAmmo = ammo;
+		mothWeapon.maverick.ammo = cocoonAmmo;
+		if (isUsingMaverick) {
+			player.character?.becomeMaverick(mothWeapon.maverick);
+		}
+		playSound("morphmHatch", forcePlay: false, sendRpc: true);
+		destroySelf();
 	}
 
 	public override string getMaverickPrefix()
@@ -108,12 +117,14 @@ public class MorphMoth : Maverick
 
 	public override MaverickState[] aiAttackStates()
 	{
-		List<MaverickState> attacks = new List<MaverickState> { grounded ? ((MaverickState)new MorphMShoot()) : ((MaverickState)new MorphMShootAir()) };
-		if (!grounded)
-		{
-			attacks.Add(new MorphMSweepState());
+		List<MaverickState> aiAttacks = new();
+		if (grounded) {
+			aiAttacks.Add(new MorphMShoot());
+		} else {
+			aiAttacks.Add(new MorphMShootAir());
+			aiAttacks.Add(new MorphMSweepState());
 		}
-		return attacks.ToArray();
+		return aiAttacks.ToArray();
 	}
 
 	public override MaverickState getRandomAttackState()

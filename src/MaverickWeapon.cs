@@ -206,13 +206,13 @@ public class MaverickWeapon : Weapon
 				maverick = new MorphMoth(
 					player, pos, destPos, xDir,
 					player.getNextActorNetId(), ownedByLocalPlayer: true,
-					isMothHatch, maverickMode, sendRpc: true
+					isMothHatch, maverickMode, this, sendRpc: true
 				);
 			} else {
 				maverick = new MorphMothCocoon(
 					player, pos, destPos, xDir,
 					player.getNextActorNetId(), true,
-					maverickMode, true
+					maverickMode, this, true
 				);
 			}
 		} else if (this is MagnaCentipedeWeapon) {

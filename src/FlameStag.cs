@@ -9,6 +9,8 @@ public class FlameStag : Maverick
 	public Sprite antlerDown;
 
 	public Sprite antlerSide;
+	
+	public int summonerShotNum = 0;
 
 	public static Weapon getWeapon()
 	{
@@ -131,21 +133,16 @@ public class FlameStag : Maverick
 
 	public override MaverickState[] aiAttackStates()
 	{
-		return new MaverickState[3]
-		{
-			new FStagShoot(isSecond: false),
-			new FStagGrabState(fromDash: false),
-			new FStagDashChargeState()
+		return new MaverickState[] {
+			new FStagDashChargeState(),
+			new FStagShoot(summonerShotNum == 0),
+			new FStagGrabState(fromDash: true),
 		};
 	}
 
 	public override MaverickState getRandomAttackState()
 	{
-		return new MaverickState[2]
-		{
-			new FStagShoot(isSecond: false),
-			new FStagGrabState(fromDash: false)
-		}.GetRandomItem();
+		return aiAttackStates().GetRandomItem();
 	}
 
 	public Point? getAntlerPOI(out string tag)

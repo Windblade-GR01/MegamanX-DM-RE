@@ -28,9 +28,6 @@ public class Hurt : CharState
 			flinchTime = miniFlinchTime;
 			baseFlinchFrames = (int)(miniFlinchTime * 60);
 		} else {
-			if (flinchFrames < 6) {
-				flinchFrames = 6;
-			}
 			hurtDir = dir;
 			hurtSpeed = dir * 100;
 			flinchTime = (float)flinchFrames * (1f / 60f);
@@ -45,7 +42,7 @@ public class Hurt : CharState
 
 	public bool isMiniFlinch()
 	{
-		return miniFlinchTime > 0f || baseFlinchFrames <= 6;
+		return miniFlinchTime > 0f;
 	}
 
 	public override bool canEnter(Character character)

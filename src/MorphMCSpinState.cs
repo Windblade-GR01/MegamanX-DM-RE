@@ -103,7 +103,7 @@ public class MorphMCSpinState : MaverickState
 		}
 		if (base.isAI)
 		{
-			if (mmCocoon.getHealTarget() == null)
+			if (MorphMothCocoon.getHealTarget(mmCocoon) == null && stateTime > 1f)
 			{
 				maverick.changeToIdleOrFall();
 			}

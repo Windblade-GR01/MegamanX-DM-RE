@@ -21,6 +21,8 @@ public class MorphMothCocoon : Maverick
 
 	private float crashCooldown;
 
+	public MaverickWeapon parentWeapon; 
+
 	public bool isBurned => sprite.name.Contains("_burn");
 
 	public static Weapon getWeapon()
@@ -31,7 +33,7 @@ public class MorphMothCocoon : Maverick
 	public MorphMothCocoon(
 		Player player, Point pos, Point destPos, int xDir,
 		ushort? netId, bool ownedByLocalPlayer,
-		int commandModeArg,
+		int commandModeArg, MaverickWeapon parentWeapon,
 		bool sendRpc = false
 	) : base(
 		player, pos, destPos, xDir,
@@ -48,6 +50,7 @@ public class MorphMothCocoon : Maverick
 		weakMaverickWeaponId = WeaponIds.FlameStag;
 		netActorCreateId = NetActorCreateId.MorphMothCocoon;
 		netOwner = player;
+		this.parentWeapon = parentWeapon;
 		if (sendRpc)
 		{
 			createActorRpc(player.id);
@@ -97,72 +100,66 @@ public class MorphMothCocoon : Maverick
 		{
 			base.angle = 0f;
 		}
-		if (selfDestructTime > 0f)
-		{
-			selfDestructTime += Global.spf;
-			if (selfDestructTime > 1.1f && player.weapons.FirstOrDefault((Weapon w) => w is MorphMothWeapon) is MorphMothWeapon mmw)
-			{
-				bool num = player.currentMaverick == this;
-				mmw.isMoth = true;
-				Point spawnPos = getCenterPos().addxy(0f, 0f);
-				mmw.summon(player, pos, pos, xDir, isMothHatch: false);
-				mmw.maverick.invulnTime = 0.2f;
-				mmw.maverick.health = health;
-				(mmw.maverick as MorphMoth).cocoonAmmo = ammo;
-				mmw.maverick.ammo = flyingAmmo;
-				if (num) {
-					player.character?.becomeMaverick(mmw.maverick);
-				}
-				playSound("morphmHatch", forcePlay: false, sendRpc: true);
-				new Anim(mmw.maverick.getCenterPos().addxy(0f, -10f), "morphmc_part_left", 1, player.getNextActorNetId(), destroyOnEnd: false, sendRpc: true)
-				{
-					vel = new Point(-100f, 100f),
-					ttl = 1f,
-					xScale = xScale,
-					yScale = yScale
-				};
-				new Anim(mmw.maverick.getCenterPos().addxy(0f, -10f), "morphmc_part_right", 1, player.getNextActorNetId(), destroyOnEnd: false, sendRpc: true)
-				{
-					vel = new Point(100f, 100f),
-					ttl = 1f,
-					xScale = xScale,
-					yScale = yScale
-				};
-				destroySelf();
-			}
+		if (aiBehavior != MaverickAIBehavior.Control) {
+			return;
 		}
-		else
-		{
-			if (aiBehavior != MaverickAIBehavior.Control)
-			{
-				return;
+		if (state is MIdle || state is MRun) {
+			if (input.isPressed("dash", player) && input.isHeld("up", player)) {
+				changeState(new MorphMCThreadState());
 			}
-			if (state is MIdle || state is MRun)
-			{
-				if (input.isPressed("dash", player) && input.isHeld("up", player))
-				{
-					changeState(new MorphMCThreadState());
-				}
-				else if (base.input.isPressed("dash", player) || base.input.isPressed("shoot", player))
-				{
-					changeState(new MorphMCSpinState());
-				}
-			}
-			else if ((state is MJump || state is MFall) && (base.input.isPressed("dash", player) || base.input.isPressed("shoot", player)))
-			{
+			else if (base.input.isPressed("dash", player) || base.input.isPressed("shoot", player)) {
 				changeState(new MorphMCSpinState());
 			}
-			if (selfDestructTime == 0f &&
-				input.isPressed("special1", player) && (
-					state is MIdle || state is MRun ||
-					state is MJump || state is MFall
-				)
-			) {
-				selfDestructTime = 1.1f;
-				playSound("morphmMorph", forcePlay: false, sendRpc: true);
-				//RPC.actorToggle.sendRpc(netId, RPCActorToggleType.MorphMothCocoonSelfDestruct);
-			}
+		} else if (
+			(state is MJump || state is MFall) &&
+			(base.input.isPressed("dash", player) ||
+			base.input.isPressed("shoot", player))
+		) {
+			changeState(new MorphMCSpinState());
 		}
+		if (selfDestructTime == 0f &&
+			input.isPressed("special1", player) && (
+				state is MIdle || state is MRun ||
+				state is MJump || state is MFall
+			)
+		) {
+			selfDestructTime = 1.1f;
+			changeForm();
+			playSound("morphmMorph", forcePlay: false, sendRpc: true);
+			//RPC.actorToggle.sendRpc(netId, RPCActorToggleType.MorphMothCocoonSelfDestruct);
+		}
+	}
+
+	public void changeForm() {
+		if (!ownedByLocalPlayer) {
+			return;
+		}
+		bool isUsingMaverick = (player.currentMaverick == this);
+		var mothWeapon = parentWeapon as MorphMothWeapon;
+		mothWeapon.isMoth = true;
+		Point spawnPos = getCenterPos().addxy(0f, 0f);
+		mothWeapon.summon(player, pos, pos, xDir, isMothHatch: false);
+		mothWeapon.maverick.invulnTime = 0.2f;
+		mothWeapon.maverick.health = health;
+		(mothWeapon.maverick as MorphMoth).cocoonAmmo = ammo;
+		mothWeapon.maverick.ammo = flyingAmmo;
+		if (isUsingMaverick) {
+			player.character?.becomeMaverick(mothWeapon.maverick);
+		}
+		playSound("morphmHatch", forcePlay: false, sendRpc: true);
+		new Anim(mothWeapon.maverick.getCenterPos().addxy(0f, -10f), "morphmc_part_left", 1, player.getNextActorNetId(), destroyOnEnd: false, sendRpc: true) {
+			vel = new Point(-100f, 100f),
+			ttl = 1f,
+			xScale = xScale,
+			yScale = yScale
+		};
+		new Anim(mothWeapon.maverick.getCenterPos().addxy(0f, -10f), "morphmc_part_right", 1, player.getNextActorNetId(), destroyOnEnd: false, sendRpc: true) {
+			vel = new Point(100f, 100f),
+			ttl = 1f,
+			xScale = xScale,
+			yScale = yScale
+		};
+		destroySelf();
 	}
 
 	public override string getMaverickPrefix()
@@ -177,10 +174,7 @@ public class MorphMothCocoon : Maverick
 
 	public override MaverickState[] aiAttackStates()
 	{
-		return new MaverickState[1]
-		{
-			new MorphMCSpinState()
-		};
+		return new MaverickState[] { new MorphMCSpinState() };
 	}
 
 	public override MaverickState getRandomAttackState()
@@ -319,8 +313,19 @@ public class MorphMothCocoon : Maverick
 		return new MorphMCBurnState();
 	}
 
-	public Actor getHealTarget()
+	public static Actor getHealTarget(Maverick maverick)
 	{
-		return Global.level.getTargets(pos, player.alliance, checkWalls: true, 20f, isRequesterAI: true, includeAllies: true, this).FirstOrDefault((Actor t) => t is Character character && (character.player.alliance != player.alliance || character.player.health < character.player.maxHealth));
+		return Global.level.getTargets(
+			maverick.pos, maverick.player.alliance,
+			checkWalls: true, 40f, isRequesterAI: true,
+			includeAllies: true, maverick
+		).FirstOrDefault(
+			(Actor t) => (
+				t is Character character && (
+					character.player.alliance != maverick.player.alliance ||
+					character.player.health < character.player.maxHealth
+				)
+			)
+		);
 	}
 }

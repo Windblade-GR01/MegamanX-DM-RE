@@ -440,7 +440,7 @@ public class Weapon
 		{
 			return;
 		}
-		bool useXtremeBuster = (player.character.stockedChargeLv == 0);
+		bool useXtremeBuster = (!player.isRaidBoss && player.character.stockedChargeLv == 0);
 
 		if (player.character.stockedCharge > 0 && !useXtremeBuster) {
 			player.character.stockedChargeLv = 0;
