@@ -68,6 +68,8 @@ public class MaverickState
 
 	public bool canLandCustom = false;
 
+	public bool? triggerAiCooldown = null;
+
 	public MaverickState(string sprite, string transitionSprite = null)
 	{
 		this.sprite = (string.IsNullOrEmpty(transitionSprite) ? sprite : transitionSprite);
@@ -190,6 +192,10 @@ public class MaverickState
 			this is not MEnter &&
 			this is not MRun &&
 			this is not MFly &&
+			this is not MHurt &&
+			this is not MIdle &&
+			this is not MFall &&
+			triggerAiCooldown == false &&
 			(newState is MIdle || newState is MFall)
 		) {
 			maverick.aiCooldown = maverick.maxAICooldown;

@@ -77,7 +77,7 @@ public class XUPParryStartState : CharState
 
 	public bool canParry()
 	{
-		return character.frameIndex == 0;
+		return player.isRaidBoss || character.frameIndex == 0;
 	}
 
 	public override void onExit(CharState newState)

@@ -15,6 +15,7 @@ public class BusterX3Proj2 : Projectile
 		this.type = type;
 		reflectable = true;
 		nonReflectableByFlameBurner = true;
+		forceDeflect = true;
 		maxTime = 0.675f;
 		fadeOnAutoDestroy = true;
 		projId = 5;

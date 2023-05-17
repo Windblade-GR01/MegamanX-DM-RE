@@ -20,8 +20,8 @@ public class GadokenState : CharState {
 	public bool fired;
 	public bool isOverclock;
 
-	public GadokenState()
-		: base("gadoken", "", "", "") {
+	public GadokenState(bool isRaidBoss)
+		: base(!isRaidBoss ? "gadoken" : "hadouken", "", "", "") {
 		superArmor = true;
 	}
 
@@ -69,6 +69,7 @@ public class GadokenProj : Projectile {
 		fadeSprite = "proj_gadoken_fade";
 		reflectable = true;
 		nonReflectableByFlameBurner = true;
+		forceDeflect = true;
 		destroyOnHit = false;
 		projId = (int)NewProjIds.Gadoken;
 		if (overclock) {

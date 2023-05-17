@@ -115,10 +115,10 @@ public class RPCCreateActor : RPC
 				new FlameStag(player, pos, pos, xDir, netProjByte, ownedByLocalPlayer: false, commandModeArg);
 				break;
 			case 25:
-				new MorphMoth(player, pos, pos, xDir, netProjByte, ownedByLocalPlayer: false, isHatch: false, commandModeArg);
+				new MorphMoth(player, pos, pos, xDir, netProjByte, ownedByLocalPlayer: false, isHatch: false, commandModeArg, null);
 				break;
 			case 26:
-				new MorphMothCocoon(player, pos, pos, xDir, netProjByte, ownedByLocalPlayer: false, commandModeArg);
+				new MorphMothCocoon(player, pos, pos, xDir, netProjByte, ownedByLocalPlayer: false, commandModeArg, null);
 				break;
 			case 27:
 				new MagnaCentipede(player, pos, pos, xDir, netProjByte, ownedByLocalPlayer: false, commandModeArg);

@@ -19,6 +19,7 @@ public class ZBuster3Proj : Projectile
 			damager.damage = 3f;
 			fadeOnAutoDestroy = true;
 			nonReflectableByFlameBurner = true;
+			forceDeflect = true;
 		} else {
 			projId = (int)ProjIds.ZBuster3b;
 			damager.flinch = 13;

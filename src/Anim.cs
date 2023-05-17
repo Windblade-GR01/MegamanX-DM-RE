@@ -178,6 +178,10 @@ public class Anim : Actor
 	public override void update()
 	{
 		base.update();
+		if (sprite == null) {
+			time += Global.spf;
+			goto skip;
+		}
 		if (sprite.name == "risingspecter_muzzle")
 		{
 			float sin = MathF.Sin(Global.time * 100f);
@@ -229,6 +233,8 @@ public class Anim : Actor
 				yScale = 0f;
 			}
 		}
+		skip:
+
 		if (ttl.HasValue && time > ttl.Value)
 		{
 			destroySelf();

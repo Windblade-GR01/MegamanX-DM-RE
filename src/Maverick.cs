@@ -587,7 +587,9 @@ public class Maverick : Actor, IDamagable
 		Helpers.decrementTime(ref aiCooldown);
 		bool isSummonerOrStrikerDoppler = (player.isSummoner() || player.isStriker()) && this is DrDoppler;
 		bool isSummonerCocoon = player.isSummoner() && this is MorphMothCocoon;
+		bool isSummonerMoth = player.isSummoner() && this is MorphMoth;
 		bool isStrikerCocoon = player.isStriker() && this is MorphMothCocoon;
+		Actor healTarget = null;
 		MorphMothCocoon mmc = this as MorphMothCocoon;
 		DrDoppler doppler = this as DrDoppler;
 		if (isSummonerOrStrikerDoppler)
@@ -603,14 +605,31 @@ public class Maverick : Actor, IDamagable
 				doppler.ballType = 0;
 			}
 		}
-		else if (!isSummonerCocoon && !isStrikerCocoon)
+		else if (isStrikerCocoon)
 		{
-			target = Global.level.getClosestTarget(getCenterPos(), player.alliance, checkWalls: true, null, isRequesterAI: true);
+			target = MorphMothCocoon.getHealTarget(this);
 		}
 		else
 		{
-			target = mmc.getHealTarget();
+			Point searchPos = getCenterPos();
+			if (mmc != null) {
+				searchPos = pos.addxy(0, -10);
+			}
+			target = Global.level.getClosestTarget(
+				searchPos,
+				player.alliance,
+				checkWalls: true,
+				null,
+				isRequesterAI: true
+			);
 		}
+		if (isSummonerCocoon || isSummonerMoth) {
+			healTarget = MorphMothCocoon.getHealTarget(this);
+			if (target == null || target.pos.distanceTo(pos) >= 90) {
+				target = healTarget;
+			}
+		}
+
 		bool isAIState = state is MIdle || state is MRun;
 		if (canFly)
 		{
@@ -627,11 +646,16 @@ public class Maverick : Actor, IDamagable
 		}
 		if ((target != null || doStartMoveControlIfNoTarget) && isAIState && (!player.isPuppeteer() || isHyperMaverick))
 		{
-			if (isSummonerCocoon)
-			{
-				if (target != null)
-				{
+			if (grounded && isSummonerMoth && healTarget != null) {
+				(this as MorphMoth).changeForm();
+				return;
+			}
+			else if (isSummonerCocoon) {
+				if (healTarget != null) {
 					mmc.changeState(new MorphMCSpinState());
+				} else if (target.pos.distanceTo(pos) >= 75) {
+					mmc.changeForm();
+					return;
 				}
 			}
 			else

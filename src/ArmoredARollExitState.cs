@@ -22,6 +22,7 @@ public class ArmoredARollExitState : MaverickState
 	public override void update()
 	{
 		base.update();
+		airMove();
 		if (base.player != null)
 		{
 			maverick.stopCeiling();

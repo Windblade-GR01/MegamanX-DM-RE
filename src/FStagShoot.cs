@@ -48,12 +48,19 @@ public class FStagShoot : MaverickState
 				maverick.playSound("fstagShoot", forcePlay: false, sendRpc: true);
 			}
 		}
-		if (!isSecond && maverick.frameIndex >= 8 && (base.isAI || base.input.isPressed("shoot", base.player)))
-		{
+		if (maverick.commandMode != (int)MaverickModeId.Summoner &&
+			!isSecond &&
+			maverick.frameIndex >= 8 &&
+			(base.isAI || base.input.isPressed("shoot", base.player))
+		) {
 			maverick.changeState(new FStagShoot(isSecond: true));
 		}
 		else if (maverick.isAnimOver())
 		{
+			if (maverick is FlameStag stag) {
+				if (stag.summonerShotNum == 0) { stag.summonerShotNum = 1; }
+				else { stag.summonerShotNum = 0; }
+			}
 			maverick.changeToIdleOrFall();
 		}
 	}

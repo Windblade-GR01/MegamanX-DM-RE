@@ -5,19 +5,22 @@ public class ArmoredARollEnterState : MaverickState
 	public ArmoredARollEnterState()
 		: base("roll_enter", "")
 	{
-		superArmor = true;
+		//superArmor = true;
 	}
 
 	public override void onEnter(MaverickState oldState)
 	{
 		base.onEnter(oldState);
-		maverick.vel.y = -250f;
+		if (maverick.grounded || maverick.vel.y < 0) {
+			maverick.vel.y = -200f;
+		}
 		maverick.frameSpeed = 0f;
 	}
 
 	public override void update()
 	{
 		base.update();
+		airMove();
 		if (base.player != null)
 		{
 			maverick.stopCeiling();

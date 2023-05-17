@@ -45,6 +45,8 @@ public class Projectile : Actor
 
 	public bool nonReflectableByFlameBurner;
 
+	public bool forceDeflect;
+
 	public bool flinchOnGuard = true;
 
 	public int reflectCount;
@@ -109,8 +111,10 @@ public class Projectile : Actor
 		: base(sprite, pos, netId, ownedByLocalPlayer, dontAddToLevel: false)
 	{
 		this.weapon = weapon;
-		if (player?.character != null && player.isX
-		&& player.character.hasOverclock(ArmorP.Arm) && player.hasArmArmor(ArmorId.Xtreme)) {
+		if (player?.character != null && player.isX &&
+			player.character.hasOverclock(ArmorP.Arm) &&
+			player.hasArmArmor(ArmorId.Xtreme)
+		) {
 			xtremeSpeedBuffNum = 1;
 		}
 		this.speed = speed;
@@ -445,7 +449,8 @@ public class Projectile : Actor
 			}
 		}
 		if (ownedByLocalPlayer && other.gameObject is Character chara && chara.player.alliance != damager.owner.alliance) {
-			/*if (chara.isInXtremeDash &&
+			if (chara.player.isRaidBoss &&
+				chara.isInXtremeDash &&
 				this is not RollingShieldProjCharged &&
 				this is not GaeaShieldProj &&
 				this is not GigaCrushProj &&
@@ -457,13 +462,17 @@ public class Projectile : Actor
 				reflect(chara.player, playDingSound: false);
 				playSound("ding", forcePlay: false, sendRpc: true);
 				return;
-			}*/
+			}
 			if (chara.player.isZero &&
 				reflectable &&
 				chara.sprite.name == "zero_block" &&
 				Damager.hitFromFront(chara, this, owner, projId)
 			) {
-				reflect(chara.player, playDingSound: false);
+				if (!forceDeflect) {
+					reflect(chara.player, playDingSound: false);
+				} else {
+					deflect(chara.player, playDingSound: false);
+				}
 				playSound("ding", forcePlay: false, sendRpc: true);
 				return;
 			}
@@ -558,7 +567,11 @@ public class Projectile : Actor
 			}
 			if (otherProj != null && otherProj.isReflectShield && reflectable && damager.owner.alliance != otherProj.damager.owner.alliance && deltaPos.x != 0f && Math.Sign(deltaPos.x) != otherProj.xDir)
 			{
-				reflect(otherProj.owner, playDingSound: false);
+				if (!forceDeflect) {
+					reflect(otherProj.owner, playDingSound: false);
+				} else {
+					deflect(otherProj.owner, playDingSound: false);
+				}
 				playSound("ding", forcePlay: false, sendRpc: true);
 			}
 			if (otherProj != null && otherProj.isDeflectShield && reflectable && damager.owner.alliance != otherProj.damager.owner.alliance && deltaPos.x != 0f && Math.Sign(deltaPos.x) != otherProj.xDir)

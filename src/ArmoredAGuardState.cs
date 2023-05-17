@@ -10,6 +10,7 @@ public class ArmoredAGuardState : MaverickState
 	public override void update()
 	{
 		base.update();
+		airMove();
 		maverick.stopOnCeilingHit();
 
 		if (base.player != null)

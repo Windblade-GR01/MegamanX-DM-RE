@@ -47,12 +47,12 @@ public abstract class ZeroGroundAttackState : CharState {
 			projMaxTime = 0.2f;
 			projId = (int)ProjIds.ZSaber1;
 			comboFrame = 6;
-			projFrame = 6;
+			projFrame = 5;
 		} else if (attackNum == 1) {
 			sound = "saber2";
 			projMaxTime = 0.2f;
 			projId = (int)ProjIds.ZSaber2;
-			comboFrame = 4;
+			comboFrame = 5;
 			projFrame = 4;
 		} else if (attackNum == 2) {
 			sound = "saber3";

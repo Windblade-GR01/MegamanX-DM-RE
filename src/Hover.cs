@@ -17,17 +17,18 @@ public class Hover : CharState
 		base.update();
 		accuracy = 0;
 		Point prevPos = character.pos;
+		character.isDashing = true;
 		airCode();
 		if (character.pos.x != prevPos.x)
 		{
 			accuracy = 5;
 		}
-		if (character.vel.y < 0f)
+		if (character.vel.y < 30f)
 		{
 			character.vel.y += Global.spf * Global.level.gravity;
-			if (character.vel.y > 0f)
+			if (character.vel.y > 30f)
 			{
-				character.vel.y = 0f;
+				character.vel.y = 30f;
 			}
 		}
 		if (character.gravityWellModifier > 1f)
@@ -37,7 +38,13 @@ public class Hover : CharState
 		hoverTime += Global.spf;
 		hoverExhaust.changePos(exhaustPos());
 		hoverExhaust.xDir = character.getAxlXDir();
-		if ((hoverTime > 2f && !character.isWhiteAxl()) || !character.player.input.isHeld("jump", character.player))
+
+		if (hoverTime < 0.5f) {
+			character.vel.y -= 400f * Global.spf;
+		}
+
+		if ((hoverTime > 2f && !character.isWhiteAxl()) ||
+			hoverTime > 0.1 && !character.player.input.isHeld("jump", character.player))
 		{
 			character.changeState(new Fall(), forceChange: true);
 		}
@@ -63,6 +70,7 @@ public class Hover : CharState
 		if(stateTime <= 0.1f){
 			sound = character.playSound("Axlhover", forcePlay: false, sendRpc: true);
 		}
+		character.vel.y = -200f;
 	}
 
 	public override void onExit(CharState newState)

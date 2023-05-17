@@ -5,17 +5,18 @@ public partial class Character : Actor, IDamagable {
 	public void updateZeroGroundCommands() {
 		// Some checks used for inputs.
 		int attackDir = getZeroAttackYDir();
+		bool isLanding = sprite.name.EndsWith("_land") && sprite.name != "zero_land";
 		bool spcPressed = player.input.isPressed("special1", player);
 		bool attackPressed = player.input.isPressed("shoot", player);
 		bool lenientAttackPressed = attackPressed || framesSinceLastAttack < 5;
 		// ----------------------------------------
 		// Special commands.
-		if (attackDir == -1 && updateZeroGroundUpCommands()) { return; }
+		if (attackDir == -1 && !isLanding && updateZeroGroundUpCommands()) { return; }
 		if (attackDir == 1 && updateZeroDownSpCommands()) { return; }
 		if (attackDir == 0 && updateZeroGroundSpecials()) { return; }
 		// ----------------------------------------------------------------------
 		// Normal commands.
-		if (attackPressed && charState.attackSprite != "") {
+		if (attackPressed && !isLanding && charState.attackSprite != "") {
 			if (stockedCharge >= 1) {
 				doubleBusterDone = false;
 				changeState(new ZeroDoubleBuster(isSecond: true, isPinkCharge: false), forceChange: true);
@@ -61,7 +62,9 @@ public partial class Character : Actor, IDamagable {
 			changeState(new HyorogaState(), true);
 			return true;
 		} else if (!reversedGravity) {
-			if (!isAttacking()) {
+			bool isLanding = sprite.name.EndsWith("_land") && sprite.name != "zero_land";
+
+			if (!isAttacking() && !isLanding) {
 				if (charState is Dash) {
 					slideVel = (float)xDir * getDashSpeed() * getRunSpeed();
 				} else {

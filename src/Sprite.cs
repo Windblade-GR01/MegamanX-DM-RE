@@ -222,16 +222,23 @@ public class Sprite
 		return false;
 	}
 
-	public void overrideSprite(Sprite overrideSprite)
-	{
-		for (int i = 0; i < overrideSprite.frames.Count; i++)
-		{
-			frames[i].rect = overrideSprite.frames[i].rect;
-			frames[i].offset = overrideSprite.frames[i].offset;
+	public void overrideSprite(Sprite overrideSprite) {
+		try {
+			for (int i = 0; i < overrideSprite.frames.Count; i++) {
+				frames[i].rect = overrideSprite.frames[i].rect;
+				frames[i].offset = overrideSprite.frames[i].offset;
+			}
+			spritesheetPath = overrideSprite.spritesheetPath;
+			string textureName = Path.GetFileNameWithoutExtension(spritesheetPath);
+			bitmap = Global.textures[textureName];
+		} catch (IndexOutOfRangeException exception) {
+			exception.Data["UserMessage"] += "Error replacing sprite file.";
+			exception.Data["UserMessage"] += "\nData mismatch between original sprite and override one.";
+
+			exception.Data["UserMessage"] += "\n\nSprite JSON name: '" + overrideSprite.name + "'";
+
+			throw;
 		}
-		spritesheetPath = overrideSprite.spritesheetPath;
-		string textureName = Path.GetFileNameWithoutExtension(spritesheetPath);
-		bitmap = Global.textures[textureName];
 	}
 
 	public void restart()

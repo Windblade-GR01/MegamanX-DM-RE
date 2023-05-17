@@ -7,6 +7,7 @@ public class FakeZeroMeleeState : MaverickState
 	public FakeZeroMeleeState()
 		: base("run_attack", "")
 	{
+		triggerAiCooldown = false;
 	}
 
 	public override void update()

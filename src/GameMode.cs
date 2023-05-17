@@ -2063,29 +2063,39 @@ public class GameMode
 		int width = 20;
 		float startX = getWeaponSlotStartX(ref iconW, ref iconH, ref width);
 		uint startY = 212u;
-		if (mainPlayer.character != null && mainPlayer.character.hasFgMoveEquipped() && mainPlayer.character.canAffordFgMove())
-		{
+		if (mainPlayer.character != null && mainPlayer.character.hasFgMoveEquipped() && mainPlayer.character.canAffordFgMove()) {
 			int x4 = 10;
 			int y4 = 159;
 			int iconId = 112;
 			float currentMoveAmmo = mainPlayer.character.fgMoveAmmo;
 			bool canUse = mainPlayer.character.hadoukenCooldownTime <= 0;
 			float cooldown = Helpers.progress(currentMoveAmmo, 8f);
+			
+			for (int i = 0;  i < 2; i++) {
+				if (i == 0 && !mainPlayer.character.hasHadoukenEquipped()) {
+					continue;
+				}
+				if (i == 1) {
+					if (!mainPlayer.character.hasShoryukenEquipped()) {
+						continue;
+					}
+					if (mainPlayer.character.hasHadoukenEquipped()) {
+						x4 += 15;
+					}
+					iconId = 113;
+					canUse = mainPlayer.character.shoryukenCooldownTime <= 0;
+					currentMoveAmmo = mainPlayer.character.fgMove2Ammo;
+					cooldown = Helpers.progress(currentMoveAmmo, 8f);
+				}
+				Global.sprites["hud_weapon_icon"].drawToHUD(iconId, x4, y4);
 
-			if (mainPlayer.character.hasShoryukenEquipped()) {
-				iconId = 113;
-				canUse = mainPlayer.character.shoryukenCooldownTime <= 0;
-				currentMoveAmmo = mainPlayer.character.fgMove2Ammo;
-				cooldown = Helpers.progress(currentMoveAmmo, 8f);
+				if (currentMoveAmmo < 8) {
+					drawWeaponInactiveState(x4, y4, false);
+				} else if (!canUse) {
+					drawWeaponInactiveState(x4, y4, true);
+				}
+				drawWeaponSlotAmmo(x4, y4, 1-cooldown);
 			}
-			Global.sprites["hud_weapon_icon"].drawToHUD(iconId, x4, y4);
-
-			if (currentMoveAmmo < 8) {
-				drawWeaponInactiveState(x4, y4, false);
-			} else if (!canUse) {
-				drawWeaponInactiveState(x4, y4, true);
-			}
-			drawWeaponSlotAmmo(x4, y4, 1-cooldown);
 		}
 		/*if (mainPlayer.isAxl && mainPlayer.weapons[0].type > 0)
 		{
@@ -2399,6 +2409,13 @@ public class GameMode
 					Global.level.camY + y,
 					1, 1, null, 1f,
 					scaleX, scaleY, 1000000L
+				);
+			} else {
+				DrawWrappers.DrawTextureHUD(
+					Global.textures["loadout_vile_common"],
+					84, 36,
+					12, 12,
+					x-6, y-6
 				);
 			}
 		}
