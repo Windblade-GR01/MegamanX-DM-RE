@@ -18,7 +18,8 @@ public enum ArmorP {
 public enum SpecialStateIds {
 	None,
 	XtremeDash,
-	VileDodge
+	VileDodge,
+	AxlRoll
 }
 
 public static class ArmorParts {

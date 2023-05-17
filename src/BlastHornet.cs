@@ -101,6 +101,15 @@ public class BlastHornet : Maverick
 		return "bhornet";
 	}
 
+	public override MaverickState[] summonerStates() {
+		return new MaverickState[] {
+			new BHornetShootState(true),
+			new BHornetShootCursorState(true),
+			new BHornetShoot2State(cursor?.target),
+			new BHornetStingState()
+		};
+	}
+
 	public MaverickState getSpecialState()
 	{
 		if (cursor != null)
@@ -121,12 +130,18 @@ public class BlastHornet : Maverick
 
 	public override MaverickState[] aiAttackStates()
 	{
-		return new List<MaverickState>
-		{
-			new BHornetShootState(grounded),
-			new BHornetShoot2State(null),
-			new BHornetStingState()
-		}.ToArray();
+		if (grounded) {
+			return new MaverickState[] {
+				new BHornetShootState(grounded),
+				getSpecialState()
+			};
+		} else {
+			return new MaverickState[] {
+				new BHornetShootState(grounded),
+				getSpecialState(),
+				new BHornetStingState()
+			};
+		}
 	}
 
 	public Point? getWingPOI(out string tag)

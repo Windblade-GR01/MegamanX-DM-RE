@@ -72,5 +72,6 @@ public class MagnaCDrainState : MaverickState
 	{
 		base.onExit(newState);
 		victim?.releaseGrab(maverick);
+		(maverick as MagnaCentipede).aiAproachCooldown = 4;
 	}
 }

@@ -12,6 +12,12 @@ public class ArmoredArmadillo : Maverick
 
 	public bool noArmor;
 
+	public float aiGuardTime;
+	public float aiGuardCooldown;
+	public static float maxAiGuardCooldown = 0.5f;
+	public float aiRollCooldown;
+	public static float maxAiRollCooldown = 1.25f;
+
 	public ArmoredArmadillo(
 		Player player, Point pos, Point destPos, int xDir,
 		ushort? netId, bool ownedByLocalPlayer,
@@ -63,6 +69,10 @@ public class ArmoredArmadillo : Maverick
 		{
 			return;
 		}
+		Helpers.decrementTime(ref aiGuardTime);
+		Helpers.decrementTime(ref aiRollCooldown);
+		Helpers.decrementTime(ref aiGuardCooldown);
+
 		if (state is ArmoredARollState)
 		{
 			drainAmmo(10f);
@@ -106,30 +116,31 @@ public class ArmoredArmadillo : Maverick
 		}
 		else
 		{
-			if (!(state is MIdle) && !(state is MRun) && !(state is MShoot))
-			{
+			if (collider == null) {
 				return;
 			}
-			bool shouldGuard = false;
-			Rect rect = base.collider.shape.getRect();
-			if (xDir == -1)
-			{
+			Rect rect = collider.shape.getRect();
+			if (xDir == -1) {
 				rect.x1 -= rect.w() * 3f;
-			}
-			else
-			{
+			} else {
 				rect.x2 += rect.w() * 3f;
 			}
-			foreach (CollideData item in Global.level.checkCollisionsShape(rect.getShape(), null))
-			{
-				if (item.gameObject is Projectile proj && proj.owner.alliance != player.alliance && MathF.Sign(proj.deltaPos.x) != xDir)
-				{
-					shouldGuard = true;
+			foreach (CollideData item in Global.level.checkCollisionsShape(rect.getShape(), null)) {
+				if (item.gameObject is Projectile proj &&
+					proj.owner.alliance != player.alliance &&
+					MathF.Sign(proj.deltaPos.x) != xDir
+				) {
+					aiGuardTime = 0.5f;
 					break;
 				}
 			}
-			if (shouldGuard)
-			{
+			if (state is not MIdle && state is not MRun && state is not MShoot) {
+				return;
+			}
+			if (commandMode == (int)MaverickModeId.Summoner) {
+				return;
+			}
+			if (aiGuardTime >= 0.24f) {
 				changeState(new ArmoredAGuardState());
 			}
 		}
@@ -150,19 +161,46 @@ public class ArmoredArmadillo : Maverick
 		return new Collider(new Rect(0f, 0f, 32f, 26f).getPoints(), isTrigger: false, this, isClimbable: false, isStatic: false, HitboxFlag.Hurtbox, new Point(0f, 0f));
 	}
 
+	public override MaverickState[] summonerStates() {
+		var shootState = getShootState(isAI: true);
+
+		return new MaverickState[] {
+			shootState,
+			shootState,
+			new ArmoredARollEnterState(),
+			new ArmoredAGuardState()
+		};
+	}
+
 	public override MaverickState[] aiAttackStates()
 	{
-		return new MaverickState[3]
-		{
-			getShootState(isAI: true),
-			new ArmoredAGuardState(),
-			new ArmoredARollEnterState()
-		};
+		if (aiGuardTime > 0 && (aiGuardCooldown == 0 || aiRollCooldown != 0)) {
+			if (Helpers.randomRange(0, 1) == 1 && aiRollCooldown == 0) {
+				return new MaverickState[] {
+					new ArmoredAGuardState(),
+					new ArmoredARollEnterState()
+				};
+			}
+			return new MaverickState[] {
+				new ArmoredAGuardState()
+			};
+		}
+		else {
+			if (Helpers.randomRange(0, 1) == 1 && aiRollCooldown == 0) {
+				return new MaverickState[] {
+					getShootState(isAI: false),
+					new ArmoredARollEnterState()
+				};
+			}
+			return new MaverickState[] {
+				getShootState(isAI: true),
+			};
+		}
 	}
 
 	public override MaverickState getRandomAttackState()
 	{
-		return new MaverickState[1] { getShootState(isAI: true) }.GetRandomItem();
+		return aiAttackStates().GetRandomItem();
 	}
 
 	private MaverickState getShootState(bool isAI)
@@ -174,7 +212,7 @@ public class ArmoredArmadillo : Maverick
 		}, null);
 		if (isAI)
 		{
-			shootState.consecutiveData = new MaverickStateConsecutiveData(0, 6, 0.33f);
+			shootState.consecutiveData = new MaverickStateConsecutiveData(0, 2, 0.01f);
 		}
 		return shootState;
 	}

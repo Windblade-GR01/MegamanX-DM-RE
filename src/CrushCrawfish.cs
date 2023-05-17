@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+
 namespace MMXOnline;
 
 public class CrushCrawfish : Maverick
@@ -47,7 +49,6 @@ public class CrushCrawfish : Maverick
 		{
 			return;
 		}
-
 		bool isJumping = state is MJump || state is MFall;
 		if (state is MIdle || state is MRun || isJumping)
 		{
@@ -76,14 +77,29 @@ public class CrushCrawfish : Maverick
 		return aiAttackStates().GetRandomItem();
 	}
 
-	public override MaverickState[] aiAttackStates()
-	{
-		return new MaverickState[3]
-		{
-			new CrushCShootArmState(),
+	public override MaverickState[] summonerStates() {
+		var shootState = new CrushCShootArmState();
+		return new MaverickState[] {
+			shootState,
+			shootState,
 			getShootState(isAI: true),
 			new CrushCDashState()
 		};
+	}
+
+	public override MaverickState[] aiAttackStates() {
+		List<MaverickState> aiStates = new();
+		float enemyDist = 300;
+		if (target != null) {
+			enemyDist = MathF.Abs(target.pos.x - pos.x);
+		}
+		if (enemyDist <= 110) {
+			aiStates.Add(new CrushCShootArmState());
+		}
+		aiStates.Add(getShootState(isAI: true));
+		aiStates.Add(new CrushCDashState());
+
+		return aiStates.ToArray();
 	}
 
 	public MaverickState getShootState(bool isAI)
@@ -95,7 +111,7 @@ public class CrushCrawfish : Maverick
 		}, null);
 		if (isAI)
 		{
-			mshoot.consecutiveData = new MaverickStateConsecutiveData(0, 4, 0.75f);
+			mshoot.consecutiveData = new MaverickStateConsecutiveData(0, 2, 0.05f);
 		}
 		return mshoot;
 	}

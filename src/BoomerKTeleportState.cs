@@ -13,6 +13,8 @@ public class BoomerKTeleportState : MaverickState
 
 	private Actor clone;
 
+	private float aiPosOffset;
+
 	public BoomerKTeleportState()
 		: base("teleport")
 	{
@@ -54,6 +56,40 @@ public class BoomerKTeleportState : MaverickState
 		if (isInvisible)
 		{
 			Point dir = base.input.getInputDir(base.player);
+			if (maverick is BoomerKuwanger kuwanger &&
+				clone != null &&
+				maverick.commandMode == (int)MaverickModeId.Summoner &&
+				maverick.target != null
+			) {
+				float enemyDist = MathF.Abs(maverick.target.pos.x - clone.pos.x);
+	
+				if ((kuwanger.aiAproachCooldown <= 0 || enemyDist <= 40) && (
+					maverick.target is Character chara && chara.canBeGrabbed() ||
+					maverick.target is Maverick mvrk && mvrk.canBeGrabbed()
+				)) {
+					if (maverick.target.pos.x > clone.pos.x + 20) {
+						dir.x = 1;
+					} else if (maverick.target.pos.x < clone.pos.x - 20) {
+						dir.x = -1;
+					} else {
+						dir.x = 0;
+					}
+				} else if (enemyDist <= 120 - aiPosOffset) {
+					if (maverick.target.pos.x >= clone.pos.x) {
+						dir.x = -1;
+					} else {
+						dir.x = 1;
+					}
+				} else if (enemyDist >= 125 - aiPosOffset) {
+					if (maverick.target.pos.x >= clone.pos.x) {
+						dir.x = 1;
+					} else {
+						dir.x = -1;
+					}
+				} else {
+					dir.x = 0;
+				}
+			}
 			float moveAmount = dir.x * 300f * Global.spf;
 			CollideData hitWall = Global.level.checkCollisionActor(clone, moveAmount, -2f);
 			if (hitWall != null && hitWall.getNormalSafe().y == 0f)
@@ -120,6 +156,7 @@ public class BoomerKTeleportState : MaverickState
 	{
 		base.onEnter(oldState);
 		maverick.playSound("boomerkTeleport", forcePlay: false, sendRpc: true);
+		aiPosOffset = Helpers.randomRange(0, 65);
 	}
 
 	public override void onExit(MaverickState newState)

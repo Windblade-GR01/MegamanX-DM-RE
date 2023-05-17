@@ -110,13 +110,15 @@ public class FakeZeroShoot1State : MaverickState {
 	public int shootFramesHeld;
 
 	private bool shootReleased;
-	
+
 	public int busterType = 1;
-	
+
 	public int shootCount = 0;
 
-	public FakeZeroShoot1State() : base("shoot", "") {
+	private int aiAttack;
 
+	public FakeZeroShoot1State(int aiAttack = 0) : base("shoot", "") {
+		this.aiAttack = aiAttack;
 	}
 
 	public override void update() {
@@ -144,6 +146,7 @@ public class FakeZeroShoot1State : MaverickState {
 			shotOnce = true;
 			if (busterType == 1 && maverick.ammo >= 4
 				&& (
+					aiAttack == 2 ||
 					!isAI && !shootReleased && input.isHeld("shoot", player) ||
 					isAI && maverick.commandMode != (int)MaverickModeId.Summoner ||
 					isAI && maverick.commandMode == (int)MaverickModeId.Summoner && Helpers.randomRange(0, 2) == 0

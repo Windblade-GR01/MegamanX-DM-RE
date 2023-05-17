@@ -71,9 +71,20 @@ public class FlameMammoth : Maverick
 		}, null);
 		if (isAI)
 		{
-			shootState.consecutiveData = new MaverickStateConsecutiveData(0, 4, 0.5f);
+			shootState.consecutiveData = new MaverickStateConsecutiveData(0, 3, 0.5f);
 		}
 		return shootState;
+	}
+
+	
+	public override MaverickState[] summonerStates() {
+		var shootState = getShootState(isAI: true);
+		return new MaverickState[] {
+			shootState,
+			shootState,
+			new MJumpStart(),
+			new FlameMOilState(),
+		};
 	}
 
 	public override MaverickState[] aiAttackStates()
@@ -88,12 +99,7 @@ public class FlameMammoth : Maverick
 
 	public override MaverickState getRandomAttackState()
 	{
-		return new MaverickState[3]
-		{
-			getShootState(isAI: true),
-			new FlameMOilState(),
-			new MJumpStart()
-		}.GetRandomItem();
+		return aiAttackStates().GetRandomItem();
 	}
 
 	public override Projectile getProjFromHitbox(Collider hitbox, Point centerPoint)

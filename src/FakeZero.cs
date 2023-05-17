@@ -198,7 +198,7 @@ public class FakeZero : Maverick
 		List<MaverickState> aiStates = new();
 		float enemyDist = 300;
 		if (target != null) {
-			enemyDist = target.pos.distanceTo(pos);
+			enemyDist = MathF.Abs(target.pos.x - pos.x);
 		}
 		if (ammo < 16) {
 			aiStates.Add(new FakeZeroShoot1State());
@@ -213,6 +213,15 @@ public class FakeZero : Maverick
 			aiStates.Add(new FakeZeroMeleeState());
 		}
 		return aiStates.ToArray();
+	}
+
+	public override MaverickState[] summonerStates() {
+		return new MaverickState[] {
+			new FakeZeroShoot1State(1),
+			new FakeZeroShoot1State(2),
+			new FakeZeroShoot2State(),
+			new FakeZeroGroundPunchState()
+		};
 	}
 
 	public override MaverickState getRandomAttackState()

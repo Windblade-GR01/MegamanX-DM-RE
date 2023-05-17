@@ -12,6 +12,7 @@ public class MagnaCTeleportState : MaverickState
 	private Actor clone;
 
 	private bool inverted;
+	private int aiPosOffset;
 
 	public MagnaCTeleportState()
 		: base("teleport_out", "")
@@ -25,21 +26,44 @@ public class MagnaCTeleportState : MaverickState
 		if (state == 0)
 		{
 			Point dir = new Point(0f, 0f);
-			if (base.input.isPressed("up", base.player))
-			{
-				dir.y = -1f;
-			}
-			else if (base.input.isPressed("down", base.player))
-			{
-				dir.y = 1f;
-			}
-			if (base.input.isHeld("left", base.player))
-			{
-				dir.x = -1f;
-			}
-			else if (base.input.isHeld("right", base.player))
-			{
-				dir.x = 1f;
+			dir.y = maverick.checkYDir();
+			dir.x = maverick.checkXDir();
+
+			if (maverick is MagnaCentipede centipede &&
+				clone != null &&
+				maverick.commandMode == (int)MaverickModeId.Summoner &&
+				maverick.target != null
+			) {
+				float enemyDist = MathF.Abs(maverick.target.pos.x - clone.pos.x);
+	
+				if ((centipede.aiAproachCooldown <= 0 || enemyDist <= 40) && (
+					maverick.health <= maverick.maxHealth - 2 && (
+						maverick.target is Character chara && chara.canBeGrabbed() ||
+						maverick.target is Maverick mvrk && mvrk.canBeGrabbed()
+					)
+				)) {
+					if (maverick.target.pos.x > clone.pos.x + 20) {
+						dir.x = 1;
+					} else if (maverick.target.pos.x < clone.pos.x - 20) {
+						dir.x = -1;
+					} else {
+						dir.x = 0;
+					}
+				} else if (enemyDist <= 120 - aiPosOffset) {
+					if (maverick.target.pos.x >= clone.pos.x) {
+						dir.x = -1;
+					} else {
+						dir.x = 1;
+					}
+				} else if (enemyDist >= 125 - aiPosOffset) {
+					if (maverick.target.pos.x >= clone.pos.x) {
+						dir.x = 1;
+					} else {
+						dir.x = -1;
+					}
+				} else {
+					dir.x = 0;
+				}
 			}
 			float moveAmount = dir.x * 200f * Global.spf;
 			if (dir.x != 0f)
@@ -162,6 +186,7 @@ public class MagnaCTeleportState : MaverickState
 			inverted = true;
 			clone.yScale = -1f;
 		}
+		aiPosOffset = Helpers.randomRange(0, 65);
 	}
 
 	public override void onExit(MaverickState newState)

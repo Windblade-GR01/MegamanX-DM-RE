@@ -172,6 +172,17 @@ public class MorphMothCocoon : Maverick
 		return pos.addxy(0f, height * yScale / 2f);
 	}
 
+	public override MaverickState[] summonerStates() {
+		var shootState = new MorphMCSpinState();
+		var threadState = new MorphMCThreadState();
+		return new MaverickState[] {
+			shootState,
+			shootState,
+			shootState,
+			threadState,
+		};
+	}
+
 	public override MaverickState[] aiAttackStates()
 	{
 		return new MaverickState[] { new MorphMCSpinState() };

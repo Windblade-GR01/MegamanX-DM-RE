@@ -3168,8 +3168,7 @@ public partial class Character : Actor, IDamagable
 		{
 			return true;
 		}
-		if (sprite.name == "axl_roll")
-		{
+		if (specialState == (int)SpecialStateIds.AxlRoll) {
 			return true;
 		}
 		if (sprite.name.Contains("viral_exit"))
@@ -3185,6 +3184,9 @@ public partial class Character : Actor, IDamagable
 			return true;
 		}
 		if (charState is PlayerLimboState || player.isHunters) {
+			return true;
+		}
+		if (specialState == (int)SpecialStateIds.VileDodge) {
 			return true;
 		}
 		return false;
@@ -7415,11 +7417,28 @@ public partial class Character : Actor, IDamagable
 		{
 			ladderClimb = true;
 		}
-		if (!(charState is HyperAxlStart || isWarpIn() || charState is Hurt || charState is Die || charState is Frozen || charState is InRideArmor || charState is DodgeRoll || charState is Crystalized || charState is VileMK2Grabbed || charState is KnockedDown || sprite.name.Contains("win") || sprite.name.Contains("lose") || ladderClimb) && !(charState is DeadLiftGrabbed) && !(charState is UPGrabbed) && !(charState is WhirlpoolGrabbed))
-		{
-			return !(charState is InRideChaser);
+		if (charState is HyperAxlStart ||
+			isWarpIn() ||
+			charState is Hurt ||
+			charState is Die ||
+			charState is Frozen ||
+			charState is InRideArmor ||
+			charState is DodgeRoll ||
+			charState is Crystalized ||
+			charState is VileMK2Grabbed ||
+			charState is KnockedDown ||
+			sprite.name.Contains("win") ||
+			sprite.name.Contains("lose") ||
+			ladderClimb ||
+			charState is DeadLiftGrabbed ||
+			charState is UPGrabbed ||
+			charState is WhirlpoolGrabbed ||
+			charState is InRideChaser ||
+			charState is TacticalRoll
+		) {
+			return false;
 		}
-		return false;
+		return true;
 	}
 
 	public Point getAxlBulletDir()
@@ -7926,9 +7945,9 @@ public partial class Character : Actor, IDamagable
 						}
 					}
 					changeState(new CallDownMaverick(maverick, isNew: true, isRecall: false), forceChange: true);
-					if (isSummoner)
+					if (isSummoner && maverick.aiCooldown <= maverick.maxAICooldown)
 					{
-						maverick.aiCooldown = 0.5f;
+						maverick.aiCooldown = maverick.maxAICooldown;
 					}
 					if (!isPuppeteer)
 					{

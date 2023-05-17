@@ -143,9 +143,28 @@ public class BubbleCrab : Maverick
 		return "bcrab";
 	}
 
-	public override MaverickState[] aiAttackStates()
-	{
-		return new MaverickState[3]
+	public override MaverickState[] summonerStates() {
+		var shootState = new BCrabShootState();
+		return new MaverickState[] {
+			shootState,
+			shootState,
+			new BCrabClawState(),
+			new BCrabSummonState()
+		};
+	}
+
+	public override MaverickState[] aiAttackStates() {
+		float enemyDist = 300;
+		if (target != null) {
+			enemyDist = MathF.Abs(target.pos.x - pos.x);
+		}
+		if (enemyDist <= 30) {
+			return new MaverickState[] {
+				new BCrabShootState(),
+				getSpecialState(),
+			};
+		}
+		return new MaverickState[]
 		{
 			new BCrabShootState(),
 			getSpecialState(),

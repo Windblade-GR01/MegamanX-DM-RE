@@ -94,7 +94,7 @@ public class Maverick : Actor, IDamagable
 
 	public Actor target;
 
-	public float aiCooldown;
+	public float aiCooldown = 1.5f;
 
 	public float maxAICooldown = 0.5f;
 
@@ -630,7 +630,7 @@ public class Maverick : Actor, IDamagable
 			}
 		}
 
-		bool isAIState = state is MIdle || state is MRun;
+		bool isAIState = state is MIdle || state is MRun || state.canAiAttack;
 		if (canFly)
 		{
 			isAIState = isAIState || state is MFly;
@@ -660,8 +660,7 @@ public class Maverick : Actor, IDamagable
 			}
 			else
 			{
-				if (!(aiCooldown == 0f && isAIState))
-				{
+				if (aiCooldown > 0f || !isAIState) {
 					return;
 				}
 				MaverickState mState = getRandomAttackState();
@@ -812,6 +811,10 @@ public class Maverick : Actor, IDamagable
 
 	public virtual MaverickState[] aiAttackStates()
 	{
+		return new MaverickState[0];
+	}
+
+	public virtual MaverickState[] summonerStates() {
 		return new MaverickState[0];
 	}
 
@@ -1382,6 +1385,7 @@ public class Maverick : Actor, IDamagable
 	public bool isInvincible(Player attacker, int? projId)
 	{
 		if (sprite.name == "armoreda_charge"
+			|| sprite.name == "armoreda_release"
 			|| sprite.name.Contains("_shell")
 			|| (this is WheelGator wg && wg.damageEaten > 0)
 		) {

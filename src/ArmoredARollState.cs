@@ -31,8 +31,9 @@ public class ArmoredARollState : MaverickState
 			maverick.changeState(new ArmoredARollExitState());
 			return;
 		}
-		if (base.input.isPressed("jump", base.player) && maverick.grounded)
-		{
+		if (maverick.commandMode != (int)MaverickModeId.Summoner &&
+			input.isPressed("jump", base.player) && maverick.grounded
+		) {
 			jumpHeldTime = Global.spf;
 			maverick.vel.y = -250f;
 		}
@@ -107,6 +108,21 @@ public class ArmoredARollState : MaverickState
 		if (stopBouncing || maverick.ammo <= 0f)
 		{
 			maverick.changeState(new ArmoredARollExitState());
+			return;
+		}
+		if ((maverick.commandMode == (int)MaverickModeId.Summoner ||
+			maverick.commandMode == (int)MaverickModeId.Striker
+			) && stateTime > 0.8f
+		) {
+			maverick.changeState(new ArmoredARollExitState());
+			return;
+		}
+		if (maverick.commandMode == (int)MaverickModeId.Summoner &&
+			maverick.grounded &&
+			Global.level.checkCollisionActor(maverick, moveAmount.x * Global.spf * 5f, 20f) == null
+		) {
+			maverick.changeState(new ArmoredARollExitState());
+			return;
 		}
 	}
 
@@ -121,5 +137,6 @@ public class ArmoredARollState : MaverickState
 	{
 		base.onExit(newState);
 		maverick.ignoreIce = false;
+		(maverick as ArmoredArmadillo).aiRollCooldown = ArmoredArmadillo.maxAiRollCooldown;
 	}
 }

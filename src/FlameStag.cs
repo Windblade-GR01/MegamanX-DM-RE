@@ -131,6 +131,16 @@ public class FlameStag : Maverick
 		return "fstag";
 	}
 
+	public override MaverickState[] summonerStates() {
+		var shootState = new FStagShoot(true);
+		return new MaverickState[] {
+			shootState,
+			shootState,
+			new FStagGrabState(fromDash: true),
+			new FStagDashChargeState()
+		};
+	}
+
 	public override MaverickState[] aiAttackStates()
 	{
 		return new MaverickState[] {

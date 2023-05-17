@@ -32,12 +32,14 @@ public class DodgeRoll : CharState
 		{
 			initialDashDir = 1;
 		}
+		character.specialState = (int)SpecialStateIds.AxlRoll;
 	}
 
 	public override void onExit(CharState newState)
 	{
 		base.onExit(newState);
 		character.dodgeRollCooldown = 1.5f;
+		character.specialState = (int)SpecialStateIds.None;
 	}
 
 	public override void update()

@@ -83,6 +83,16 @@ public class Velguarder : Maverick
 		return new VelGShootIceState();
 	}
 
+	public override MaverickState[] summonerStates() {
+		var shootState = new VelGShootFireState();
+		return new MaverickState[] {
+			shootState,
+			shootState,
+			new VelGShootIceState(),
+			new VelGPounceStartState()
+		};
+	}
+
 	public override MaverickState[] aiAttackStates()
 	{
 		return new MaverickState[3]

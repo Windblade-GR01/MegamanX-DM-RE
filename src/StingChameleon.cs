@@ -214,22 +214,33 @@ public class StingChameleon : Maverick
 		return shootState;
 	}
 
-	public override MaverickState[] aiAttackStates()
-	{
-		return new MaverickState[2]
-		{
+	public override MaverickState[] summonerStates() {
+		return new MaverickState[] {
 			new StingCTongueState(0),
-			getShootState(isAI: true)
+			new StingCTongueState(1),
+			new StingCTongueState(2),
+			getShootState(isAI: false)
 		};
+	}
+
+	public override MaverickState[] aiAttackStates() {
+		List<MaverickState> aiStates = new();
+		float enemyDist = 300;
+		if (target != null) {
+			enemyDist = MathF.Abs(target.pos.x - pos.x);
+		}
+		if (enemyDist <= 120) {
+			return new MaverickState[] {
+				new StingCTongueState(0),
+				getShootState(isAI: false)
+			};
+		}
+		return new MaverickState[] { getShootState(isAI: false) };
 	}
 
 	public override MaverickState getRandomAttackState()
 	{
-		return new MaverickState[2]
-		{
-			getShootState(isAI: true),
-			new StingCTongueState(0)
-		}.GetRandomItem();
+		return aiAttackStates().GetRandomItem();
 	}
 
 	public override Projectile getProjFromHitbox(Collider hitbox, Point centerPoint)

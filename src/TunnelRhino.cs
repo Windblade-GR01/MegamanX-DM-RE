@@ -75,6 +75,16 @@ public class TunnelRhino : Maverick
 		return "tunnelr";
 	}
 
+	public override MaverickState[] summonerStates() {
+		var shootState = new TunnelRShootState(isSecond: false);
+		return new MaverickState[] {
+			shootState,
+			shootState,
+			new TunnelRShoot2State(),
+			new TunnelRDashState()
+		};
+	}
+
 	public override MaverickState getRandomAttackState()
 	{
 		return aiAttackStates().GetRandomItem();

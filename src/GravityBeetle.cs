@@ -96,6 +96,16 @@ public class GravityBeetle : Maverick
 		return aiAttackStates().GetRandomItem();
 	}
 
+	public override MaverickState[] summonerStates() {
+		var shootState = new GBeetleShoot(isSecond: false);
+		return new MaverickState[] {
+			shootState,
+			shootState,
+			new GBeetleGravityWellState(),
+			new GBeetleDashState()
+		};
+	}
+
 	public override MaverickState[] aiAttackStates()
 	{
 		return new MaverickState[3]

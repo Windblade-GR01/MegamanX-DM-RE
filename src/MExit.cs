@@ -29,7 +29,7 @@ public class MExit : MaverickState
 			maverick.changePos(destPos.addxy(0f, -164f * maverick.getYMod()));
 			if (!isRecall)
 			{
-				maverick.changeState(new MEnter(destPos));
+				maverick.changeState(new MEnter(destPos, true));
 			}
 			else
 			{

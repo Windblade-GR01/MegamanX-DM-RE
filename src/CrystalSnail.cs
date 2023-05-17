@@ -135,19 +135,28 @@ public class CrystalSnail : Maverick
 		return noShell ? 100 : 75;
 	}
 
+	public override MaverickState[] summonerStates() {
+		var shootState = new CSnailShootState();
+		return new MaverickState[] {
+			shootState,
+			shootState,
+			new CSnailShellState(true, 2),
+			new CSnailShellState(true, 1),
+		};
+	}
+
 	public override MaverickState[] aiAttackStates()
 	{
-		if (noShell)
-		{
-			return new MaverickState[1]
-			{
-				new CSnailShootState()
+		if (noShell) {
+			return new MaverickState[] {
+				new CSnailShootState(),
+				new CSnailDashState() 
 			};
 		}
-		return new MaverickState[2]
-		{
+		return new MaverickState[] {
 			new CSnailShootState(),
-			new CSnailShellState(isFirstTime: true)
+			new CSnailShellState(true, 2),
+			new CSnailShellState(true, 1),
 		};
 	}
 

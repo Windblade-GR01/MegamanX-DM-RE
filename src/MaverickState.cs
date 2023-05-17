@@ -70,6 +70,8 @@ public class MaverickState
 
 	public bool? triggerAiCooldown = null;
 
+	public bool canAiAttack = false;
+
 	public MaverickState(string sprite, string transitionSprite = null)
 	{
 		this.sprite = (string.IsNullOrEmpty(transitionSprite) ? sprite : transitionSprite);
