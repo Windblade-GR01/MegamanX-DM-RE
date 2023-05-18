@@ -6,9 +6,9 @@
 		<TargetFramework>net6.0-windows</TargetFramework>
 		<ImplicitUsings>false</ImplicitUsings>
 		<SelfContained>false</SelfContained>
-		<!--OutDir>C:\Games\MMXOD_HyperDM</OutDir-->
-		<!--RunWorkingDirectory>C:\Games\MMXOD_HyperDM</RunWorkingDirectory-->
-		<OutputPath>.\bin\hdm</OutputPath>
+		<!--OutDir>./bin/hdm/custom</OutDir-->
+		<!--RunWorkingDirectory>./bin/hdm/win7-x64</RunWorkingDirectory-->
+		<OutputPath>./bin/hdm</OutputPath>
 		<AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
 		<ApplicationIcon>app.ico</ApplicationIcon>
 		<Version>19.10</Version>
