@@ -81,10 +81,12 @@ public class ControlMenu : IMainMenu
 			bindableControls.Add(new string[2] { "menuteamchat", "Team Chat" });
 			bindableControls.Add(new string[2] { "taunt", "Taunt" });
 		}
+		/*
 		if (charNum == 4)
 		{
 			bindableControls.Add(new string[2] { "sigmacommand", "Command Button" });
 		}
+		*/
 		if (charNum == 3)
 		{
 			switch (axlAimMode)

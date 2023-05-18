@@ -10065,13 +10065,16 @@ public partial class Character : Actor, IDamagable
 		}
 
 		// Ultimate Armor
-
 		if (dirPressed == 0 && player.canUpgradeUltimateX()) {
 			if (!player.character.boughtUltimateArmorOnce && !Global.level.isHyperMatch()) {
 				player.scrap -= Player.ultimateArmorCost;
 				player.character.boughtUltimateArmorOnce = true;
 			}
 			player.setUltimateArmor(addOrRemove: true);
+			Global.level.gameMode.setHUDErrorMessage(
+				player, "Ultimate Force Armor\n- Activated -",
+				playSound: false, resetCooldown: true
+			);
 			Global.playSound("chingX4");
 		}
 

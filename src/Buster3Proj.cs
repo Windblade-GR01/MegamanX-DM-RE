@@ -25,12 +25,6 @@ public class Buster3Proj : Projectile
 		{
 			damager.flinch = 13;
 		}
-		if (type == 8)
-		{
-			damager.flinch = 13;
-			changeSprite("buster3_x4", resetFrame: true);
-			/*add again the MMX4 buster 3 looking to UA*/
-		}
 		if (type == 1)
 		{
 			damager.damage = 4f;
@@ -67,10 +61,15 @@ public class Buster3Proj : Projectile
 		}
 		if (type == 5) {
 			changeSprite("buster3_x2", resetFrame: true);
-			/*changeSprite("buster3_xtreme", resetFrame: true);
+			changeSprite("buster3_xtreme", resetFrame: true);
 			fadeSprite = "buster3_xtreme_fade";
-			If you want to add Xtreme buster sprite..
-			*/
+		}
+		if (type == 8) {
+			damager.flinch = 13;
+			vel.x = 0f;
+			maxTime = 0.95f;
+			changeSprite("buster3_x4", resetFrame: true);
+			fadeSprite = "buster2_fade";
 		}
 		if (type == 10) {
 			maxTime = 1.2f;
@@ -95,7 +94,7 @@ public class Buster3Proj : Projectile
 	public override void update()
 	{
 		base.update();
-		if (type == 3 || type == 4)
+		if (type == 3 || type == 4 || type == 8)
 		{
 			vel.x += Global.spf * (float)xDir * 550f;
 			if (MathF.Abs(vel.x) > 300f)

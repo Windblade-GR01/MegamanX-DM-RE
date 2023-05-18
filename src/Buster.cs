@@ -145,8 +145,9 @@ public class Buster : Weapon
 				new Buster3Proj(this, pos, xDir, 5, player, netProjId);
 			}
 			else if (hasUltArmor) {
-				new Buster3Proj(this, pos, xDir, 8, player, netProjId);
-			}  
+				new Buster3Proj(this, pos.addxy(character.xDir + 4, 0), xDir, 8, player, netProjId);
+				new Anim(pos.addxy(character.xDir + 2, 0), "buster4_x3_muzzle", xDir, null, destroyOnEnd: true);
+			}
 			else {
 				new Buster3Proj(this, pos, xDir, 0, player, netProjId);
 			}
