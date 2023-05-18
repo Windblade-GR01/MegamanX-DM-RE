@@ -20,16 +20,29 @@ public class FireWave : Weapon
 
 	public override void getProjectile(Point pos, int xDir, Player player, float chargeLevel, ushort netProjId)
 	{
-		if (player.character == null || !player.character.isUnderwater())
-		{
-			if (chargeLevel != 3f)
-			{
+		if (player.character == null) {
+			return;
+		}
+		if (!player.character.isUnderwater()) {
+			if (chargeLevel < 3f) {
 				new FireWaveProj(this, pos, xDir, player, netProjId).vel.inc(player.character.vel.times(-0.5f));
-			}
-			else
-			{
+			} else {
 				new FireWaveProjChargedStart(this, pos, xDir, player, netProjId);
 			}
+		} else {
+			if (chargeLevel < 3f) {
+				new FireWaveWaterProj(
+					this, pos, xDir, player, netProjId
+				).vel.inc(
+					player.character.vel.times(-0.6f)
+				);
+			} else {
+				new FireWaveWaterChargedProj(
+					this, pos, xDir, player, netProjId
+				);
+			}
 		}
+
+
 	}
 }

@@ -2243,7 +2243,7 @@ public class Actor : GameObject
 		return new Rect(minX, minY, maxX, maxY).getShape();
 	}
 
-	public List<Collider> getAllColliders()
+	public virtual List<Collider> getAllColliders()
 	{
 		List<Collider> colliders = new List<Collider>();
 		if (globalCollider != null)

@@ -45,6 +45,8 @@ public enum NewWeaponIds {
 public enum NewProjIds {
 	VileSharpnel = 1000,
 	SelfDmg = 1100,
+	FireWaveWater,
+	FireWaveWaterCharged,
 	MegaCrush,
 	MegaCrushOverclock,
 	EnemyTracer,
