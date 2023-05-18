@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+
 namespace MMXOnline;
 
 public class BoomerKuwanger : Maverick
@@ -11,6 +13,8 @@ public class BoomerKuwanger : Maverick
 	public float dashSoundCooldown;
 
 	public float teleportCooldown;
+
+	public float aiAproachCooldown = 0;
 
 	public BoomerKuwanger(
 		Player player, Point pos, Point destPos, int xDir,
@@ -42,6 +46,7 @@ public class BoomerKuwanger : Maverick
 		base.update();
 		Helpers.decrementTime(ref dashSoundCooldown);
 		Helpers.decrementTime(ref teleportCooldown);
+		Helpers.decrementTime(ref aiAproachCooldown);
 		if (!(state is BoomerKTeleportState))
 		{
 			rechargeAmmo(4f);
@@ -91,28 +96,22 @@ public class BoomerKuwanger : Maverick
 				changeState(new BoomerKDeadLiftState());
 			}
 		}
-		else
-		{
-			if (bald || (!(state is MIdle) && !(state is MRun) && !(state is BoomerKDashState)))
-			{
+		/*else {
+			if (bald || (!(state is MIdle) && !(state is MRun) && !(state is BoomerKDashState))) {
 				return;
 			}
-			foreach (Player enemyPlayer in Global.level.players)
-			{
-				if (enemyPlayer.character != null && enemyPlayer != player)
-				{
+			foreach (Player enemyPlayer in Global.level.players) {
+				if (enemyPlayer.character != null && enemyPlayer != player) {
 					Character chr = enemyPlayer.character;
-					if (!chr.canBeDamaged(player.alliance, player.id, null))
-					{
+					if (!chr.canBeDamaged(player.alliance, player.id, null)) {
 						break;
 					}
-					if (isFacing(chr) && getCenterPos().distanceTo(chr.getCenterPos()) < 10f)
-					{
+					if (isFacing(chr) && getCenterPos().distanceTo(chr.getCenterPos()) < 10f) {
 						changeState(new BoomerKDeadLiftState());
 					}
 				}
 			}
-		}
+		}*/
 	}
 
 	public override float getRunSpeed()
@@ -149,23 +148,46 @@ public class BoomerKuwanger : Maverick
 		}, null);
 	}
 
-	public override MaverickState[] aiAttackStates()
-	{
-		return new MaverickState[3]
-		{
-			getShootState(),
-			new BoomerKDeadLiftState(),
-			new BoomerKTeleportState()
+	public override MaverickState[] summonerStates() {
+		var shootState = getShootState();
+		var grabState = new BoomerKDeadLiftState();
+		return new MaverickState[] {
+			shootState,
+			shootState,
+			grabState,
+			grabState
 		};
+	}
+
+	public override MaverickState[] aiAttackStates() {
+		List<MaverickState> aiStates = new();
+		float enemyDist = 300;
+		if (target != null) {
+			enemyDist = MathF.Abs(target.pos.x - pos.x);
+		}
+		bool canGrabTarget = (
+			target is Character chara && chara.canBeGrabbed() ||
+			target is Maverick mvrk && mvrk.canBeGrabbed()
+		);
+
+		if (enemyDist <= 25 && canGrabTarget) {
+			aiStates.Add(new BoomerKDeadLiftState());
+		}
+		if ((enemyDist >= 26 && canGrabTarget || enemyDist <= 80 && !canGrabTarget) &&
+			(bald || Helpers.randomRange(0, 3) == 3
+		)) {
+			aiStates.Add(new BoomerKTeleportState());
+		}
+		if (!bald) {
+			aiStates.Add(getShootState());
+		}
+
+		return aiStates.ToArray();
 	}
 
 	public override MaverickState getRandomAttackState()
 	{
-		return new MaverickState[2]
-		{
-			getShootState(),
-			new BoomerKTeleportState()
-		}.GetRandomItem();
+		return aiAttackStates().GetRandomItem();
 	}
 
 	public override Projectile getProjFromHitbox(Collider hitbox, Point centerPoint)

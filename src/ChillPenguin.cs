@@ -118,28 +118,31 @@ public class ChillPenguin : Maverick
 		}, null);
 		if (isAI)
 		{
-			mshoot.consecutiveData = new MaverickStateConsecutiveData(0, 4, 0.5f);
+			mshoot.consecutiveData = new MaverickStateConsecutiveData(0, 2, 0.05f);
 		}
 		return mshoot;
 	}
 
-	public override MaverickState[] aiAttackStates()
-	{
-		return new MaverickState[3]
-		{
+	public override MaverickState[] summonerStates() {
+		var shootState = getShootState(isAI: true);
+		return new MaverickState[] {
+			shootState,
+			shootState,
+			new ChillPIceBlowState(),
+			new ChillPSlideState(isAI: true)
+		};
+	}
+
+	public override MaverickState[] aiAttackStates() {
+		return new MaverickState[] {
 			getShootState(isAI: true),
 			new ChillPIceBlowState(),
 			new ChillPSlideState(isAI: true)
 		};
 	}
 
-	public override MaverickState getRandomAttackState()
-	{
-		return new MaverickState[2]
-		{
-			getShootState(isAI: true),
-			new ChillPIceBlowState()
-		}.GetRandomItem();
+	public override MaverickState getRandomAttackState() {
+		return aiAttackStates().GetRandomItem();
 	}
 
 	public override Projectile getProjFromHitbox(Collider hitbox, Point centerPoint)

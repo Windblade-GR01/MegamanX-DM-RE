@@ -10,13 +10,14 @@ public class ArmoredARollExitState : MaverickState
 	public override void onEnter(MaverickState oldState)
 	{
 		base.onEnter(oldState);
-		maverick.vel.y = -250f;
+		maverick.vel.y = -200f;
 		maverick.frameSpeed = 0f;
 	}
 
 	public override void onExit(MaverickState newState)
 	{
 		base.onExit(newState);
+		(maverick as ArmoredArmadillo).aiRollCooldown = ArmoredArmadillo.maxAiRollCooldown;
 	}
 
 	public override void update()

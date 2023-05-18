@@ -28,6 +28,15 @@ public class VoltCSuckState : MaverickState
 				ttl = 0.15f
 			};
 		}
+		if (maverick.commandMode == (int)MaverickModeId.Summoner && (
+			stateTime >= 1 ||
+			(maverick as VoltCatfish)?.mines.Count == 0 && (	
+				maverick.target == null ||
+				MathF.Abs(maverick.target.pos.x - maverick.pos.x) < 30
+			)
+		)) {
+			maverick.changeToIdleOrFall();
+		}
 		if (isHoldStateOver(0.5f, 4f, 2f, "special1"))
 		{
 			maverick.changeToIdleOrFall();

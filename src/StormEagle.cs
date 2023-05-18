@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+
 namespace MMXOnline;
 
 public class StormEagle : Maverick
@@ -94,31 +96,37 @@ public class StormEagle : Maverick
 		}, null);
 	}
 
-	public override MaverickState[] aiAttackStates()
-	{
-		return new MaverickState[3]
-		{
-			getShootState(),
-			new StormEEggState(isGrounded: true),
-			new StormEGustState()
+	public override MaverickState[] summonerStates() {
+		var shootState = getShootState();
+		return new MaverickState[] {
+			shootState,
+			shootState,
+			new StormEGustState(),
+			new StormEEggState(isGrounded: true)
 		};
+	}
+
+	public override MaverickState[] aiAttackStates() {
+		List<MaverickState> aiStates = new();
+		float enemyDist = 300;
+		if (target != null) {
+			enemyDist = target.pos.distanceTo(pos);
+		}
+		aiStates.Add(getShootState());
+
+		if (grounded) {
+			aiStates.Add(new StormEEggState(isGrounded: true));
+			if (enemyDist <= 90) { aiStates.Add(new StormEGustState()); }
+		} else {
+			aiStates.Add(new StormEEggState(isGrounded: false));
+		}
+
+		return aiStates.ToArray();
 	}
 
 	public override MaverickState getRandomAttackState()
 	{
-		if (grounded)
-		{
-			return new MaverickState[3]
-			{
-				getShootState(),
-				new StormEEggState(isGrounded: true),
-				new StormEGustState()
-			}.GetRandomItem();
-		}
-		return new MaverickState[1]
-		{
-			new StormEEggState(isGrounded: false)
-		}.GetRandomItem();
+		return aiAttackStates().GetRandomItem();
 	}
 
 	public override Projectile getProjFromHitbox(Collider hitbox, Point centerPoint)

@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+
 namespace MMXOnline;
 
 public class ToxicSeahorse : Maverick
@@ -74,19 +76,34 @@ public class ToxicSeahorse : Maverick
 		return "tseahorse";
 	}
 
-	public override MaverickState getRandomAttackState()
-	{
-		return aiAttackStates().GetRandomItem();
-	}
-
-	public override MaverickState[] aiAttackStates()
-	{
-		return new MaverickState[3]
-		{
-			getShootState(isAI: false),
+	public override MaverickState[] summonerStates() {
+		var shootState = getShootState(isAI: false);
+		return new MaverickState[] {
+			shootState,
+			shootState,
 			new TSeahorseShoot2State(),
 			new TSeahorseTeleportState()
 		};
+	}
+
+	public override MaverickState getRandomAttackState() {
+		return aiAttackStates().GetRandomItem();
+	}
+
+	public override MaverickState[] aiAttackStates() {
+		List<MaverickState> aiStates = new();
+		float enemyDist = 300;
+			if (target != null) {
+			enemyDist = target.pos.distanceTo(pos);
+		}
+
+		aiStates.Add(getShootState(isAI: false));
+		aiStates.Add(new TSeahorseShoot2State());
+		if (enemyDist <= 70) {
+			aiStates.Add(new TSeahorseTeleportState());
+		}
+
+		return aiStates.ToArray();
 	}
 
 	public MaverickState getShootState(bool isAI)
@@ -97,17 +114,23 @@ public class ToxicSeahorse : Maverick
 		}, null);
 	}
 
-	public override Projectile getProjFromHitbox(Collider hitbox, Point centerPoint)
-	{
-		if (sprite.name.Contains("teleport2"))
-		{
+	public override Projectile getProjFromHitbox(Collider hitbox, Point centerPoint) {
+		if (sprite.name.Contains("teleport2")) {
 			return new GenericMeleeProj(
 				weapon, centerPoint, ProjIds.TSeahorseEmerge,
-				player, 4f, 26, 0.5f,
+				player, 2f, 26, 0.5f,
 				owningActor: this
 			);
 		}
-		sprite.name.Contains("teleport");
+		if (commandMode == (int)MaverickModeId.Striker) {
+			if (sprite.name.Contains("teleport")) {
+				return new GenericMeleeProj(
+					weapon, centerPoint, ProjIds.TSeahorsePuddle,
+					player, 0f, 0, 1f,
+					owningActor: this
+				);
+			}
+		}
 		return null;
 	}
 }

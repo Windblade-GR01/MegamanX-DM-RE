@@ -15,6 +15,7 @@ public class MagnaCentipede : Maverick
 	private bool shootHeldLastFrame;
 
 	private float shootHeldTime;
+	internal int aiAproachCooldown;
 
 	public static Weapon getWeapon()
 	{
@@ -163,18 +164,38 @@ public class MagnaCentipede : Maverick
 		return "magnac";
 	}
 
-	public override MaverickState[] aiAttackStates()
-	{
-		List<MaverickState> attacks = new List<MaverickState>
-		{
-			new MagnaCShootState(),
-			new MagnaCTeleportState()
+	public override MaverickState[] summonerStates() {
+		var shootState = new MagnaCShootState();
+		return new MaverickState[] {
+			shootState,
+			shootState,
+			new MagnaCMagnetMineState(),
+			new MagnaCMagnetPullState()
 		};
-		if (!noTail)
-		{
-			attacks.Insert(1, new MagnaCMagnetPullState());
+	}
+
+	public override MaverickState[] aiAttackStates() {
+		List<MaverickState> aiStates = new();
+		float enemyDist = 300;
+		if (target != null) {
+			enemyDist = MathF.Abs(target.pos.x - pos.x);
 		}
-		return attacks.ToArray();
+		bool canGrabTarget = (
+			health <= maxHealth - 2 && (
+				target is Character chara && chara.canBeGrabbed() ||
+				target is Maverick mvrk && mvrk.canBeGrabbed()
+		));
+		aiStates.Add(new MagnaCShootState());
+
+		if (enemyDist <= 40 && canGrabTarget) {
+			aiStates.Add(new MagnaCMagnetPullState());
+		} else if (Helpers.randomRange(0, 3) == 3) {
+			aiStates.Add(new MagnaCMagnetMineState());
+		}
+		if ((enemyDist >= 30 && canGrabTarget || enemyDist <= 120 && !canGrabTarget) && Helpers.randomRange(0, 3) == 3) {
+			aiStates.Add(new MagnaCTeleportState());
+		}
+		return aiStates.ToArray();
 	}
 
 	public override MaverickState getRandomAttackState()

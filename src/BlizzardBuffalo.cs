@@ -83,11 +83,21 @@ public class BlizzardBuffalo : Maverick
 		return aiAttackStates().GetRandomItem();
 	}
 
+	public override MaverickState[] summonerStates() {
+		var shootState = getShootState(isAI: true);
+		return new MaverickState[] {
+			shootState,
+			shootState,
+			new BBuffaloShootBeamState(),
+			new BBuffaloDashState()
+		};
+	}
+
 	public override MaverickState[] aiAttackStates()
 	{
 		return new MaverickState[3]
 		{
-			getShootState(isAI: false),
+			getShootState(isAI: true),
 			new BBuffaloShootBeamState(),
 			new BBuffaloDashState()
 		};
@@ -117,7 +127,7 @@ public class BlizzardBuffalo : Maverick
 		}, null);
 		if (isAI)
 		{
-			mshoot.consecutiveData = new MaverickStateConsecutiveData(0, 4, 0.75f);
+			mshoot.consecutiveData = new MaverickStateConsecutiveData(0, 2, 0.75f);
 		}
 		return mshoot;
 	}

@@ -24,12 +24,12 @@ public class Hover : CharState
 		{
 			accuracy = 5;
 		}
-		if (character.vel.y < 30f)
+		if (character.vel.y < 0)
 		{
 			character.vel.y += Global.spf * Global.level.gravity;
-			if (character.vel.y > 30f)
+			if (character.vel.y > 0)
 			{
-				character.vel.y = 30f;
+				character.vel.y = 0;
 			}
 		}
 		if (character.gravityWellModifier > 1f)
@@ -40,12 +40,8 @@ public class Hover : CharState
 		hoverExhaust.changePos(exhaustPos());
 		hoverExhaust.xDir = character.getAxlXDir();
 
-		if (hoverTime < 0.5f) {
-			character.vel.y -= 400f * Global.spf;
-		}
-
 		if ((hoverTime > 2f && !character.isWhiteAxl()) ||
-			hoverTime > 0.1 && !character.player.input.isHeld("jump", character.player))
+			hoverTime > 0.1 && !character.player.input.isPressed("jump", character.player))
 		{
 			character.changeState(new Fall(), forceChange: true);
 		}
@@ -68,7 +64,6 @@ public class Hover : CharState
 		character.vel = default(Point);
 		hoverExhaust = new Anim(exhaustPos(), "hover_exhaust", character.getAxlXDir(), base.player.getNextActorNetId(), destroyOnEnd: false, sendRpc: true);
 		hoverExhaust.setzIndex(-2000001L);
-		character.vel.y = -200f;
 	}
 
 	public override void onExit(CharState newState)

@@ -110,7 +110,7 @@ public class FStagUppercutState : MaverickState
 			if (victim is IDamagable damagable) {
 				(maverick as FlameStag).uppercutWeapon.applyDamage(
 					damagable, weakness: false, maverick,
-					(int)ProjIds.FStagUppercut, isCeiling ? 3 : 2, (!isCeiling) ? 26 : 0
+					(int)ProjIds.FStagUppercut, isCeiling ? 2 : 2, (!isCeiling) ? 26 : 0
 				);
 			}
 		}

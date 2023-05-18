@@ -14,10 +14,12 @@ public class CSnailShellState : MaverickState
 
 	private int aiChoice;
 
-	public CSnailShellState(bool isFirstTime)
+	public CSnailShellState(bool isFirstTime, int aiAttack = 0)
 		: base("shell", isFirstTime ? "shell_enter" : "")
 	{
 		this.isFirstTime = isFirstTime;
+		triggerAiCooldown = false;
+		aiChoice = aiAttack;
 	}
 
 	public override void update()
@@ -95,14 +97,15 @@ public class CSnailShellState : MaverickState
 		{
 			jumpDist = maxJumpDist;
 		}
-		if (base.isAI)
-		{
-			int num = Helpers.randomRange(0, 3);
+		if (maverick.commandMode == (int)MaverickModeId.Summoner ||
+			maverick.commandMode == (int)MaverickModeId.Striker
+		) {
+			int num = Helpers.randomRange(0, 1);
 			if (num == 0)
 			{
 				aiChoice = 1;
 			}
-			if (num == 1)
+			if (num == 1 || num == 0 && (maverick as CrystalSnail)?.chargedCrystalHunter != null)
 			{
 				aiChoice = 2;
 			}

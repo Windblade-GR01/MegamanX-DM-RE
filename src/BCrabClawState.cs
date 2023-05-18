@@ -22,7 +22,13 @@ public class BCrabClawState : MaverickState
 		}
 		else if (base.isAI)
 		{
-			if (stateTime > 2f)
+			if (maverick.commandMode == (int)MaverickModeId.Summoner && (
+				maverick.target != null ||
+				MathF.Abs(maverick.target.pos.x - maverick.pos.x) <= 30
+			)) {
+				maverick.changeToIdleOrFall();
+			}
+			else if (stateTime > 2f)
 			{
 				maverick.changeToIdleOrFall();
 			}

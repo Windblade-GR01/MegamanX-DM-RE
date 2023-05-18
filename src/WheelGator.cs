@@ -72,7 +72,6 @@ public class WheelGator : Maverick
 			return;
 		}
 		bool isJumping = state is MFall || state is MJump;
-
 		if (state is MIdle || state is MRun || isJumping)
 		{
 			if (base.input.isPressed("shoot", player))
@@ -193,25 +192,39 @@ public class WheelGator : Maverick
 		return null;
 	}
 
-	public override MaverickState[] aiAttackStates()
-	{
-		return new MaverickState[]
-		{
+	public override MaverickState[] summonerStates() {
+		return new MaverickState[] {
+			new WheelGBiteState(),
 			new WheelGSpitState(),
 			new WheelGShootState(),
-			new WheelGSpinState(),
-			new WheelGBiteState()
+			new WheelGSpinState()
 		};
+	}
+
+	public override MaverickState[] aiAttackStates() {
+		List<MaverickState> aiStates = new();
+		float enemyDist = 300;
+			if (target != null) {
+			enemyDist = MathF.Abs(target.pos.x - pos.x);
+		}
+		if (ammo > 0 && enemyDist >= 45) {
+			aiStates.Add(new WheelGSpitState());
+		}
+		if (ammo >= 12 && enemyDist <= 70) {
+			changeState(new WheelGEatState());
+			damageEaten = 3;
+		}
+		if (enemyDist <= 50) {
+			aiStates.Add(new WheelGBiteState());
+		}
+		aiStates.Add(new WheelGShootState());
+		aiStates.Add(new WheelGSpinState());
+
+		return aiStates.ToArray();
 	}
 
 	public override MaverickState getRandomAttackState()
 	{
-		return new MaverickState[]
-		{
-			new WheelGSpitState(),
-			new WheelGShootState(),
-			new WheelGSpinState(),
-			new WheelGBiteState()
-		}.GetRandomItem();
+		return aiAttackStates().GetRandomItem();
 	}
 }

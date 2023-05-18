@@ -64,5 +64,6 @@ public class MagnaCMagnetPullState : MaverickState
 			pullSound.sound?.Stop();
 		}
 		RPC.stopSound.sendRpc("magnacPull", maverick.netId);
+		(maverick as MagnaCentipede).aiAproachCooldown = 4;
 	}
 }

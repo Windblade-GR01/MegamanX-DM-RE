@@ -48,6 +48,20 @@ public class UsingST : CharState {
 		}
 		if (platformAnim != null) {
 			platformAnim.pos = character.pos.addxy(0, 5);
+			if (character.grounded) {
+				platformAnim.destroySelf();
+				platformAnim = null;
+				new VileSharpnel(
+					character.pos.addxy(0, 5), 0, 0, player,
+					0, player.getNextActorNetId(), true
+				);
+			}
+		}
+		if (!character.grounded && character.vel.y < 200) {
+			character.vel.y += Global.level.gravity / 2f;
+			if (character.vel.y > 200) {
+				character.vel.y = 200;
+			}
 		}
 	}
 	public override void onEnter(CharState oldState) {

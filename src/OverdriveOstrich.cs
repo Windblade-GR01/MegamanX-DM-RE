@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace MMXOnline;
 
@@ -154,14 +155,30 @@ public class OverdriveOstrich : Maverick
 		return "overdriveo";
 	}
 
-	public override MaverickState[] aiAttackStates()
-	{
-		return new MaverickState[3]
-		{
-			new OverdriveOShootState(),
+	public override MaverickState[] summonerStates() {
+		var shootState = new OverdriveOShootState();
+		return new MaverickState[] {
+			shootState,
+			shootState,
 			new OverdriveOShoot2State(),
-			new OverdriveOJumpKickState()
+			new OverdriveOJumpKickState(),
 		};
+	}
+
+	public override MaverickState[] aiAttackStates() {
+		List<MaverickState> aiStates = new();
+		float enemyDist = 300;
+		if (target != null) {
+			enemyDist = MathF.Abs(target.pos.x - pos.x);
+		}
+		aiStates.Add(new OverdriveOShootState());
+		if (enemyDist <= 60) {
+			aiStates.Add(new OverdriveOShoot2State());
+		}
+		if (enemyDist <= 120) {
+			aiStates.Add(new OverdriveOJumpKickState());
+		}
+		return aiStates.ToArray();
 	}
 
 	public override MaverickState getRandomAttackState()

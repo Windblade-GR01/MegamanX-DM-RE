@@ -107,19 +107,37 @@ public class VoltCatfish : Maverick
 		return "voltc";
 	}
 
+	public override MaverickState[] summonerStates() {
+		return new MaverickState[] {
+			new VoltCSuckState(),
+			new VoltCTriadThunderState(),
+			new VoltCUpBeamState(),
+			getShootState(isAI: true)
+		};
+	}
+
 	public override MaverickState getRandomAttackState()
 	{
 		return aiAttackStates().GetRandomItem();
 	}
 
-	public override MaverickState[] aiAttackStates()
-	{
-		return new List<MaverickState>
-		{
-			getShootState(isAI: true),
-			getSpecialState(),
-			new VoltCUpBeamState()
-		}.ToArray();
+	public override MaverickState[] aiAttackStates() {
+		List<MaverickState> aiStates = new();
+		if (ammo >= 32f) {
+			aiStates.Add(new VoltCSpecialState());
+		}
+		aiStates.Add(getShootState(isAI: true));
+		aiStates.Add(getSpecialState());
+		if (mines.Count == 0) {
+			float enemyDist = 300;
+			if (target != null) {
+				enemyDist = MathF.Abs(target.pos.x - pos.x);
+			}
+			if (enemyDist >= 30) {
+				aiStates.Add(new VoltCSuckState());
+			}
+		}
+		return aiStates.ToArray();
 	}
 
 	public MaverickState getSpecialState()

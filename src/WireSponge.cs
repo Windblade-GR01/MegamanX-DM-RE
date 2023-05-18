@@ -133,6 +133,15 @@ public class WireSponge : Maverick
 		return "wsponge";
 	}
 
+	public override MaverickState[] summonerStates() {
+		return new MaverickState[] {
+			new WSpongeChainSpinState(),
+			new WSpongeSideChainState(0.5f),
+			new WSpongeSeedThrowState("special1"),
+			new WSpongeChargeState()
+		};
+	}
+
 	public override MaverickState[] aiAttackStates()
 	{
 		return new MaverickState[3]

@@ -34,7 +34,9 @@ public class BoomerKDeadLiftState : MaverickState
 		}
 		if (getGrabVictim(grabbedChar) != null) {
 			grabbedOnce = true;
-
+			if (maverick is BoomerKuwanger kuwanger) {
+				kuwanger.aiAproachCooldown = 4;
+			}
 		}
 		if (maverick.isAnimOver())
 		{

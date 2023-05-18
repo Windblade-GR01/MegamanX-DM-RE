@@ -31,13 +31,26 @@ public class ArmoredAGuardState : MaverickState
 			{
 				maverick.changeState(new MIdle());
 			}
-			else if (maverick.aiBehavior != MaverickAIBehavior.Control && stateTime > 1f)
-			{
+			else if (maverick.aiBehavior != MaverickAIBehavior.Control &&
+				maverick.commandMode == (int)MaverickModeId.Puppeteer &&
+				stateTime > 0.5f
+			) {
 				maverick.changeState(new MIdle());
 			}
-			else if (maverick.ammo <= 0f)
-			{
-				maverick.changeToIdleOrFall();
+			else if (maverick.commandMode != (int)MaverickModeId.Summoner) {
+				if (maverick.aiBehavior != MaverickAIBehavior.Control && stateTime > 1f) {
+					maverick.changeState(new MIdle());
+				}
+				else if (maverick.ammo <= 0f) {
+					maverick.changeToIdleOrFall();
+				}
+			} {
+				if ((maverick as ArmoredArmadillo)?.aiGuardTime == 0) {
+					maverick.changeState(new MIdle());
+				}
+				else if (stateTime > 1.5f) {
+					maverick.changeState(new ArmoredAGuardChargeState(1));
+				}
 			}
 		}
 	}

@@ -35,6 +35,7 @@ public class ArmoredAGuardReleaseState : MaverickState
 		if (maverick.isAnimOver())
 		{
 			maverick.changeState(new MIdle());
+			(maverick as ArmoredArmadillo).aiGuardCooldown = ArmoredArmadillo.maxAiGuardCooldown;
 		}
 	}
 }

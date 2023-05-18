@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+
 namespace MMXOnline;
 
 public class SparkMandrill : Maverick
@@ -92,23 +94,36 @@ public class SparkMandrill : Maverick
 		}, null);
 	}
 
-	public override MaverickState[] aiAttackStates()
-	{
-		return new MaverickState[3]
-		{
-			new SparkMPunchState(),
+	
+	public override MaverickState[] summonerStates() {
+		var shootState = new SparkMPunchState();
+		return new MaverickState[] {
+			shootState,
+			shootState,
 			getShootState(),
-			new SparkMDashPunchState()
+			new SparkMDashPunchState(),
 		};
+	}
+
+	public override MaverickState[] aiAttackStates() {
+		List<MaverickState> aiStates = new();
+		float enemyDist = 300;
+			if (target != null) {
+			enemyDist = MathF.Abs(target.pos.x - pos.x);
+		}
+		aiStates.Add(new SparkMDashPunchState());
+		aiStates.Add(new SparkMPunchState());
+		if (enemyDist <= 40) {
+			aiStates.Add(getShootState());
+		} else {
+			aiStates.Add(new MRun());
+		}
+		return aiStates.ToArray();
 	}
 
 	public override MaverickState getRandomAttackState()
 	{
-		return new MaverickState[2]
-		{
-			getShootState(),
-			new SparkMDashPunchState()
-		}.GetRandomItem();
+		return aiAttackStates().GetRandomItem();
 	}
 
 	public override Projectile getProjFromHitbox(Collider hitbox, Point centerPoint)

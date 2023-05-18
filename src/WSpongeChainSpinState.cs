@@ -17,7 +17,7 @@ public class WSpongeChainSpinState : MaverickState
 
 		maverick.turnToInput(base.input, base.player);
 		proj.changePos(maverick.getFirstPOIOrDefault());
-		if (base.isAI)
+		if (base.isAI && maverick.commandMode != (int)MaverickModeId.Striker)
 		{
 			if (stateTime > 1f)
 			{

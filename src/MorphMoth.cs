@@ -115,6 +115,16 @@ public class MorphMoth : Maverick
 		return "morphm";
 	}
 
+	public override MaverickState[] summonerStates() {
+		var shootState = new MorphMShoot();
+		return new MaverickState[] {
+			shootState,
+			shootState,
+			shootState,
+			shootState
+		};
+	}
+
 	public override MaverickState[] aiAttackStates()
 	{
 		List<MaverickState> aiAttacks = new();

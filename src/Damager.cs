@@ -897,9 +897,7 @@ public class Damager
 			bool isOnFlinchCooldown = false;
 			if (flinch > 0) {
 				float flinchCooldownTime = 0;
-				if (maverick.commandMode == (int)MaverickModeId.Puppeteer ||
-					maverick.commandMode == (int)MaverickModeId.Summoner
-				) {
+				if (maverick.commandMode == (int)MaverickModeId.Puppeteer) {
 					flinchCooldownTime = 0.75f;
 				}
 				int[] flinchKeys = getFlinchKeyFromProjId(projId);

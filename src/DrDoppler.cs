@@ -98,6 +98,16 @@ public class DrDoppler : Maverick
 		return "drdoppler";
 	}
 
+	public override MaverickState[] summonerStates() {
+		var shootState = getShootState(isAI: true);
+		return new MaverickState[] {
+			shootState,
+			shootState,
+			new DrDopplerAbsorbState(),
+			new DrDopplerDashStartState()
+		};
+	}
+
 	public override MaverickState getRandomAttackState()
 	{
 		return aiAttackStates().GetRandomItem();
@@ -121,7 +131,7 @@ public class DrDoppler : Maverick
 		}, null);
 		if (isAI)
 		{
-			mshoot.consecutiveData = new MaverickStateConsecutiveData(0, 4, 0f);
+			mshoot.consecutiveData = new MaverickStateConsecutiveData(0, 3, 0f);
 		}
 		return mshoot;
 	}

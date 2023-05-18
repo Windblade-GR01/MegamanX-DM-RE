@@ -79,7 +79,7 @@ public class LaunchOctopus : Maverick
 						changeState(new LaunchOShoot(grounded));
 					}
 				}
-				else if (base.input.isPressed("dash", player) && getDistFromGround() > 75f)
+				else if (base.input.isPressed("dash", player) && getDistFromGround() > 50f)
 				{
 					changeState(new LaunchOWhirlpoolState());
 				}
@@ -106,25 +106,38 @@ public class LaunchOctopus : Maverick
 	{
 		return "launcho";
 	}
-
-	public override MaverickState[] aiAttackStates()
-	{
-		return new MaverickState[3]
-		{
-			new LaunchOShoot(grounded),
+	
+	public override MaverickState[] summonerStates() {
+		var shootState = new LaunchOShoot(true);
+		return new MaverickState[] {
+			shootState,
+			shootState,
 			new LaunchOHomingTorpedoState(),
 			new LaunchOWhirlpoolState()
 		};
 	}
 
+	public override MaverickState[] aiAttackStates() {
+		float enemyDist = 300;
+		if (target != null) {
+			enemyDist = MathF.Abs(target.pos.x - pos.x);
+		}
+		if (enemyDist <= 40) {
+			return new MaverickState[] {
+				new LaunchOShoot(grounded),
+				new LaunchOHomingTorpedoState(),
+				new LaunchOWhirlpoolState()
+			};
+		}
+		return new MaverickState[] {
+			new LaunchOShoot(grounded),
+			new LaunchOHomingTorpedoState()
+		};
+	}
+
 	public override MaverickState getRandomAttackState()
 	{
-		return new MaverickState[3]
-		{
-			new LaunchOShoot(grounded),
-			new LaunchOWhirlpoolState(),
-			new LaunchOHomingTorpedoState()
-		}.GetRandomItem();
+		return aiAttackStates().GetRandomItem();
 	}
 
 	public override Projectile getProjFromHitbox(Collider hitbox, Point centerPoint)

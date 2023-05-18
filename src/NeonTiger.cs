@@ -50,9 +50,6 @@ public class NeonTiger : Maverick
 			return;
 		}
 
-		target = Global.level.getClosestTarget(getCenterPos(), player.alliance, checkWalls: true, null, isRequesterAI: true);
-
-
 		if (state is MIdle || state is MRun)
 		{
 			if (base.input.isHeld("special1", player))
@@ -107,6 +104,16 @@ public class NeonTiger : Maverick
 		return 1f;
 	}
 
+	public override MaverickState[] summonerStates() {
+		var shootState = new NeonTClawState(false);
+		return new MaverickState[] {
+			shootState,
+			shootState,
+			getShootState(isAI: false),
+			new NeonTDashState(),
+		};
+	}
+
 	public override MaverickState getRandomAttackState()
 	{
 		return aiAttackStates().GetRandomItem();
@@ -116,7 +123,7 @@ public class NeonTiger : Maverick
 		List<MaverickState> aiStates = new();
 		float enemyDist = 300;
 		if (target != null) {
-			enemyDist = target.pos.distanceTo(pos);
+			enemyDist = MathF.Abs(target.pos.x - pos.x);
 		}
 		if (enemyDist <= 60) {
 			aiStates.Add(new NeonTClawState(isSecond: false));
