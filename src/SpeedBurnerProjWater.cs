@@ -33,7 +33,7 @@ public class SpeedBurnerProjWater : Projectile
 		if (smokeTime > 0.1f)
 		{
 			smokeTime = 0f;
-			new Anim(pos, "torpedo_smoke", xDir, null, destroyOnEnd: true);
+			new Anim(pos, "dust", xDir, null, destroyOnEnd: true);
 		}
 		float y = initY + MathF.Sin((Global.level.time + offsetTime) * 10f) * 15f;
 		changePos(new Point(pos.x, y));
