@@ -8,19 +8,22 @@ public class FrozenCastle : Weapon {
 	public FrozenCastle() {
 		displayName = "Frozen Castle";
 		description = new string[] {
-			"By utilizing a thin layer of ice,",
-			"this armor reduces damage by 12.5%."
+			"By utilizing a thin layer of ice," + "\n" +
+			"reduces damage by 6.25% per charge" + "\n" +
+			"with a max of 4 charges."
 		};
 		moduleId = (int)VileModuleIds.FrozenCastle;
 	}
 }
 
 public class InfernalCapacity : Weapon {
+	static readonly float reduction = 0.2f;
+	
 	public InfernalCapacity() {
 		displayName = "Infernal Capacity";
 		description = new string[] {
-			"Reduces cooldowns by 0.2s when",
-			"Vile takes damage."
+			"Reduces cooldowns by [" + reduction + "s * damage]",
+			"when Vile takes damage."
 		};
 		moduleId = (int)VileModuleIds.InfernalCapacity;
 	}
@@ -28,11 +31,13 @@ public class InfernalCapacity : Weapon {
 
 // The beta name for this was Flame Haze.
 public class PhoenixFlame : Weapon {
+	public static readonly float ammoRefill = 12;
+
 	public PhoenixFlame() {
 		displayName = "Phoenix Flame";
 		description = new string[] {
-			"Resets cooldowns of all weapons when",
-			"Vile kills an enemy."
+			"Resets cooldowns of all weapons and",
+			"fills " + ammoRefill + " ammo when Vile kills an enemy."
 		};
 		moduleId = (int)VileModuleIds.PhoenixFlame;
 	}
@@ -43,7 +48,7 @@ public class ThundergodRage : Weapon {
 		displayName = "Thundergod Rage";
 		description = new string[] {
 			"Releases a sharpnel that mini-flinches",
-			"enemies when Vile is full-flinched."
+			"enemies when Vile is flinched."
 		};
 		moduleId = (int)VileModuleIds.ThundergodRage;
 	}
@@ -66,7 +71,7 @@ public class ShiningSpark : Weapon {
 		displayName = "Shining Spark";
 		description = new string[] {
 			"Allow Vile to build up speed over time.",
-			"Max speed is 25% faster."
+			"Speed boost stack 8% per second."
 		};
 		moduleId = (int)VileModuleIds.ShiningSpark;
 	}

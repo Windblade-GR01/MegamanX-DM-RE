@@ -32,10 +32,19 @@ public class Die : CharState
 		character.removeBarrier();
 		character.sniperMissileProj?.destroySelf();
 		character.sniperMissileProj = null;
-		if (character.ownedByLocalPlayer && character.player.isDisguisedAxl)
-		{
-			character.player.revertToAxlDeath();
-			character.changeSpriteFromName("die", resetFrame: true);
+		
+		if (character.ownedByLocalPlayer && (character.player.isDisguisedAxl || character.player.isAxl)) {
+			if (character.player.isDisguisedAxl) {
+				character.player.revertToAxlDeath();
+				character.changeSpriteFromName("die", resetFrame: true);
+			}
+			for (int i = 0; i < player.savedDNACoreWeapons.Count; i++) {
+				if (player.savedDNACoreWeapons[i] is DNACore dnaCore && dnaCore.usedOnce) {
+					player.savedDNACoreWeapons.Remove(dnaCore);
+					player.weapons.Remove(dnaCore);
+					i--;
+				}
+			}
 		}
 		base.player.lastDeathWasVileMK2 = character.isVileMK2;
 		base.player.lastDeathWasLastStand = character.isLastStand;
@@ -135,6 +144,8 @@ public class Die : CharState
 			{
 				return;
 			}
+			giveMaverickKills();
+
 			if (!base.player.isTagTeam())
 			{
 				foreach (Weapon item in new List<Weapon>(base.player.weapons))

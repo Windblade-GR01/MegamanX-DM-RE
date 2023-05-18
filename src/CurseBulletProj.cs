@@ -10,7 +10,7 @@ public class CurseBulletProj : Projectile {
 	) : base(
 		weapon, pos, 1, 300f, 2f,
 		player, "cursebullet_proj",
-		0, 0.1f,
+		4, 0.1f,
 		netProjId, player.ownedByLocalPlayer
 	) {
 		// Default sprite and propieties.
@@ -25,6 +25,7 @@ public class CurseBulletProj : Projectile {
 
 		// Reflection and destroy propieties,
 		reflectable = true;
+		reflectableByFlameBurner = false;
 		destroyOnHit = true;
 		destroyOnHitWall = true;
 
@@ -34,16 +35,17 @@ public class CurseBulletProj : Projectile {
 			damager.flinch = 13;
 			speed *= 1.5f;
 			maxTime = 0.5f;
-			xScale = 1f;
-			yScale = 1f;
+			xScale = 1.25f;
+			yScale = 1.25f;
 		}
 		if (chargeLevel >= 3) {
 			damager.damage = 4f;
 			damager.flinch = 26;
 			speed *= 2f;
 			maxTime = 0.6f;
-			xScale = 1.25f;
-			yScale = 1.25f;
+			xScale = 1.5f;
+			yScale = 1.5f;
+			forceDeflect = true;
 		}
 
 		// Netcode to create on other players PCs.

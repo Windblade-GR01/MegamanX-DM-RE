@@ -126,7 +126,7 @@ public class LevelData
 		mirroredOnly = levelJson.mirroredOnly ?? ((object)false);
 		supportsVehicles = levelJson.supportsVehicles ?? ((object)true);
 		supportsLargeCam = levelJson.supportsLargeCam ?? ((object)false);
-		defaultLargeCam = levelJson.defaultLargeCam ?? ((object)false);
+		//defaultLargeCam = levelJson.defaultLargeCam ?? ((object)false);
 		shortName = levelJson.shortName ?? name;
 		displayName = levelJson.displayName ?? name;
 		string bgColorHex = levelJson.bgColorHex ?? null;

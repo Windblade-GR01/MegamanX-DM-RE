@@ -558,6 +558,12 @@ public partial class Character : Actor, IDamagable
 
 	public float thundergodSharpnelCooldown = 0;
 
+	public float frozenCastleStacks = 0;
+
+	public float frozenCastleDrawStacks = 0;
+
+	public float frozenCastleCooldown = 0;
+
 	public bool lastFrameWeaponLeftHeld;
 
 	public bool lastFrameWeaponRightHeld;
@@ -1469,7 +1475,7 @@ public partial class Character : Actor, IDamagable
 		{
 			shaders.Add(player.nightmareZeroShader);
 		}
-		else if (player.isVile && isFrozenCastleActiveBS.getValue() && !isLastStand)
+		else if (player.isVile && isFrozenCastleActiveBS.getValue())
 		{
 			shaders.Add(player.frozenCastleShader);
 		}
@@ -3021,6 +3027,7 @@ public partial class Character : Actor, IDamagable
 	public void chargeLogic()
 	{
 		chargeEffect.stop();
+		/*
 		bool isPunchyZero = false;
 		if (player.isZero && player.hasKnuckle()) {
 			isPunchyZero = true;
@@ -3054,36 +3061,26 @@ public partial class Character : Actor, IDamagable
 				}
 			}
 		}
+		*/
 		if (isCharging()) {
 			chargeSound.play();
 			bool useGreenCharge = (player.hasAllArmor(ArmorId.Max) ||
-				player.isZBusterZero() ||
-				isPunchyZero
+				player.isZBusterZero()
 			);
 			if (!sprite.name.Contains("ra_hide")) {
 				int level = getChargeLevel();
 				var renderGfx = RenderEffectType.BlueCharge;
 
-				if (!isPunchyZero) {
-					renderGfx = level switch {
-						1 => RenderEffectType.BlueCharge,
-						2 => RenderEffectType.YellowCharge,
-						3 => RenderEffectType.StockedCharge,
-						_ when (useGreenCharge) => RenderEffectType.StockedSaber,
-						_ => RenderEffectType.StockedChargeLv2
-					};
-				} else {
-					renderGfx = level switch {
-						1 => RenderEffectType.YellowCharge,
-						2 => RenderEffectType.StockedSaber,
-						_ => RenderEffectType.BlueCharge
-					};
-				}
+				renderGfx = level switch {
+					1 => RenderEffectType.BlueCharge,
+					2 => RenderEffectType.YellowCharge,
+					3 => RenderEffectType.StockedCharge,
+					_ when (useGreenCharge) => RenderEffectType.StockedSaber,
+					_ => RenderEffectType.StockedChargeLv2
+				};
 				addRenderEffect(renderGfx, 0.05f, 0.1f);
 			}
-			if (!isPunchyZero) {
-				chargeEffect.update(getChargeLevel() + (isPunchyZero ? 1 : 0), useGreenCharge);
-			}
+			chargeEffect.update(getChargeLevel(), useGreenCharge);
 		}
 	}
 
@@ -4140,6 +4137,17 @@ public partial class Character : Actor, IDamagable
 			{
 				getCannonSprite(out var poiPos, out var zIndexDir)?.draw(cannonAimNum, poiPos.x, poiPos.y, getShootXDirSynced(), 1, getRenderEffectSet(), alpha, 1f, 1f, zIndex + zIndexDir, getShaders(), 0f, this);
 			}
+
+			if (isFrozenCastleActiveBS.getValue() && frozenCastleDrawStacks > 0) {
+				Point centerPos = getCenterPos();
+				Global.sprites["vmod_frozencastle"].draw(
+					0, centerPos.x, centerPos.y - 4,
+					1 , 1,
+					null, 0.15f * frozenCastleDrawStacks,
+					1, 1,
+					zIndex + 1
+				);
+			}
 		}
 		if (player.isSigma && visible)
 		{
@@ -4895,9 +4903,18 @@ public partial class Character : Actor, IDamagable
 			)) {
 				damageSavings += damage / 8f;
 			}
-			if (player.isVile && hasFrozenCastleBarrier() && !isLastStand) // Disable armor on last stand.
+			if (player.isVile && hasFrozenCastleBarrier() && damage > 0)
 			{
-				damageSavings += damage * frozenCastlePercent;
+				damageSavings += MathF.Ceiling(damage * (0.0625f * frozenCastleStacks));
+
+				if (ownedByLocalPlayer) {
+					frozenCastleStacks--;
+					if (frozenCastleStacks <= 0) {
+						frozenCastleStacks = 0;
+					} else {
+						frozenCastleCooldown = 1.5f;
+					}
+				} 
 			}
 			while (damageSavings >= 1f)
 			{
@@ -5231,8 +5248,9 @@ public partial class Character : Actor, IDamagable
 			}
 			flinchFrames = 0;
 			miniFlinchTime = 0.1f;
+			flinchFrames = Damager.reduceFlinch(flinchFrames);
 		}
-		else if (player.isSigma) {
+		else if (player.isSigma && !player.isSummoner()) {
 			if (miniFlinchTime > 0f || flinchFrames <= 4) {
 				return;
 			}
@@ -5946,6 +5964,7 @@ public partial class Character : Actor, IDamagable
 				undisguiseTime = 0.33f;
 				player.revertToAxl();
 				player.character.undisguiseTime = 0.33f;
+				/*
 				if (altShootPressed && player.scrap >= 2)
 				{
 					player.scrap -= 2;
@@ -5960,6 +5979,7 @@ public partial class Character : Actor, IDamagable
 					}
 					player.weapons.Insert(player.lastDNACoreIndex, player.lastDNACore);
 				}
+				*/
 				return;
 			}
 		}
@@ -8751,6 +8771,27 @@ public partial class Character : Actor, IDamagable
 			}
 		}
 
+		if (ownedByLocalPlayer && hasFrozenCastleBarrier()) {
+			if (frozenCastleStacks > 0) {
+				frozenCastleDrawStacks = frozenCastleStacks + 1;
+			} else {
+				frozenCastleDrawStacks = frozenCastleStacks;
+			}
+
+			if (frozenCastleStacks < 4) {
+				if (frozenCastleCooldown > 0) {
+					Helpers.decrementTime(ref frozenCastleCooldown);
+					if (frozenCastleCooldown <= 0.2f) {
+						frozenCastleDrawStacks = (frozenCastleStacks + 2f) - (frozenCastleCooldown * 5f);
+					}
+				} else {
+					frozenCastleStacks++;
+					frozenCastleDrawStacks = frozenCastleStacks + 1;
+					frozenCastleCooldown = 2f;
+				}
+			}
+		}
+
 		if (mk5RideArmorPlatform != null && mk5RideArmorPlatform.destroyed)
 		{
 			mk5RideArmorPlatform = null;
@@ -10213,7 +10254,7 @@ public partial class Character : Actor, IDamagable
 		}
 		shootRpc(getShootPos(), player.weapon.index, xDir, rpcChargeLevel, player.getNextActorNetId(), sendRpc: true);
 
-		if (!skipCharge && baseChargeLevel >= 3 && player.hasAllX3Armor()) {
+		if (!skipCharge && baseChargeLevel >= 3 && lv4Charge && player.hasAllX3Armor()) {
 			stockSaberNonStack(true);
 			xSaberCooldown = 0.2f;
 		}

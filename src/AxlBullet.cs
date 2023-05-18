@@ -179,7 +179,7 @@ public class AxlBullet : AxlWeapon {
 					player.getNextActorNetId(),
 					sendRpc: true
 				);
-				new AssassinBulletTrailAnim(bulletPos, bullet);
+				/*new AssassinBulletTrailAnim(bulletPos, bullet);*/
 				/*bullet = new AncientGunProj(
 					weapon, bulletPos, player,
 					Point.createFromAngle(angle + (float)Helpers.randomRange(-25, 25)),

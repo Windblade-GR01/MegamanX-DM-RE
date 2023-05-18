@@ -8,6 +8,23 @@ public class BoomerKuwanger : Maverick
 
 	public BoomerKDeadLiftWeapon deadLiftWeapon;
 
+	private BoomerKBoomerangProj internalBoomerangProj;
+
+	public BoomerKBoomerangProj boomerangProj {
+		get {
+			if (internalBoomerangProj != null && internalBoomerangProj.destroyed) {
+				internalBoomerangProj = null;
+			}
+			return internalBoomerangProj;
+		}
+		set {
+			if (internalBoomerangProj != null && !internalBoomerangProj.destroyed) {
+				internalBoomerangProj.destroySelf();
+			}
+			internalBoomerangProj = value;
+		}
+	} 
+
 	public bool bald;
 
 	public float dashSoundCooldown;
@@ -144,7 +161,10 @@ public class BoomerKuwanger : Maverick
 			{
 				throwDirAngle = 60 * MathF.Sign(inputDir.y);
 			}
-			new BoomerKBoomerangProj(boomerangWeapon, pos, xDir, this, throwDirAngle, player, player.getNextActorNetId(), sendRpc: true);
+			boomerangProj = new BoomerKBoomerangProj(
+				boomerangWeapon, pos, xDir, this, throwDirAngle,
+				player, player.getNextActorNetId(), sendRpc: true
+			);
 		}, null);
 	}
 
@@ -170,7 +190,7 @@ public class BoomerKuwanger : Maverick
 			target is Maverick mvrk && mvrk.canBeGrabbed()
 		);
 
-		if (enemyDist <= 25 && canGrabTarget) {
+		if (!bald && enemyDist <= 25 && canGrabTarget) {
 			aiStates.Add(new BoomerKDeadLiftState());
 		}
 		if ((enemyDist >= 26 && canGrabTarget || enemyDist <= 80 && !canGrabTarget) &&
@@ -178,7 +198,7 @@ public class BoomerKuwanger : Maverick
 		)) {
 			aiStates.Add(new BoomerKTeleportState());
 		}
-		if (!bald) {
+		if (!bald && (enemyDist > 25 || Helpers.randomRange(0, 1) == 1)) {
 			aiStates.Add(getShootState());
 		}
 

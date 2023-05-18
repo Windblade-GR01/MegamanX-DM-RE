@@ -83,7 +83,16 @@ public class Sprite
 			spritesheetPath = customMapName + ":" + spritesheetPath;
 		}
 		string textureName = Path.GetFileNameWithoutExtension(spritesheetPath);
-		bitmap = Global.textures[textureName];
+		try {
+			bitmap = Global.textures[textureName];
+		} catch (Exception exception) {
+			exception.Data["UserMessage"] += "Error loading sprite file.";
+			exception.Data["UserMessage"] += "\nTexture file '" + textureName + "' not found.";
+
+			exception.Data["UserMessage"] += "\n\nSprite JSON name: '" + name + "'";
+
+			throw;
+		}
 		if (textureName == "XDefault")
 		{
 			isXSprite = true;
@@ -227,11 +236,11 @@ public class Sprite
 			for (int i = 0; i < overrideSprite.frames.Count; i++) {
 				frames[i].rect = overrideSprite.frames[i].rect;
 				frames[i].offset = overrideSprite.frames[i].offset;
-			}
+			} 
 			spritesheetPath = overrideSprite.spritesheetPath;
 			string textureName = Path.GetFileNameWithoutExtension(spritesheetPath);
 			bitmap = Global.textures[textureName];
-		} catch (IndexOutOfRangeException exception) {
+		} catch (Exception exception) {
 			exception.Data["UserMessage"] += "Error replacing sprite file.";
 			exception.Data["UserMessage"] += "\nData mismatch between original sprite and override one.";
 

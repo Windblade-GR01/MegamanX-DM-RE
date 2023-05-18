@@ -30,6 +30,8 @@ public class DNACore : AxlWeapon
 
 	public Weapon[] rideWeapons = { null, null };
 
+	public bool usedOnce = false;
+
 	public DNACore(Character character)
 		: base(0)
 	{
@@ -134,6 +136,7 @@ public class DNACore : AxlWeapon
 		player.character.cleanupBeforeTransform();
 		player.preTransformedAxl = player.character;
 		Global.level.gameObjects.Remove(player.preTransformedAxl);
-		player.transformAxl(this);
+		player.transformAxl(this, usedOnce == false);
+		usedOnce = true;
 	}
 }

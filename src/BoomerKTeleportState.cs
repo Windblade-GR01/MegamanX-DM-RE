@@ -157,6 +157,12 @@ public class BoomerKTeleportState : MaverickState
 		base.onEnter(oldState);
 		maverick.playSound("boomerkTeleport", forcePlay: false, sendRpc: true);
 		aiPosOffset = Helpers.randomRange(0, 65);
+		if (maverick is BoomerKuwanger kuwanger) {
+			if (kuwanger.boomerangProj != null) {
+				kuwanger.boomerangProj.destroySelf();
+				kuwanger.boomerangProj = null;
+			}
+		}
 	}
 
 	public override void onExit(MaverickState newState)

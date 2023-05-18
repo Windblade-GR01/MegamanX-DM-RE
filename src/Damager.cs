@@ -70,8 +70,8 @@ public class Damager
 		{ (int)ProjIds.VoltCTriadThunder, 1f },
 		{ (int)ProjIds.Rekkoha, 1f },
 		//{ (int)ProjIds.HexaInvolute, 1f },
-		{ (int)ProjIds.ZSaber2, 1.4f },
-		{ (int)ProjIds.ZSaber3, 1.5f },
+		{ (int)ProjIds.ZSaber2, 1.5f },
+		{ (int)ProjIds.ZSaber3, 1.6f },
 		// New HDM stuff.
 		{ (int)ProjIds.BusterUnpo, 0.5f },
 		{ (int)ProjIds.Sigma3KaiserMissile, 1f },
@@ -744,6 +744,9 @@ public class Damager
 			if (projId == (int)NewProjIds.MegaCrushOverclock) {
 				character.addInfectedTime(owner, 6);
 			}
+			if (projId == (int)NewProjIds.CurseBullet) {
+				character.addInfectedTime(owner, damage);
+			}
 			// Weakness system for X.
 			if (character.player.isX && (weakness || character.checkMaverickWeakness((ProjIds)projId))) {
 				weakness = true;
@@ -807,10 +810,10 @@ public class Damager
 					float miniFlinchTime = 0f;
 					if (weakness) {
 						victim?.playSound("weakness"); 
-					} else if (getIsMiniFlinch(projId)) {
+					}/* else if (getIsMiniFlinch(projId)) {
 						miniFlinchTime = 0.1f;
 						victim?.playSound("hit");
-					} else {
+					}*/ else {
 						victim?.playSound("hurt");
 					}
 					int hurtDir2 = -character.xDir;

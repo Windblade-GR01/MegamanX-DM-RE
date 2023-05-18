@@ -2197,11 +2197,11 @@ public class Player
 		return true;
 	}
 
-	public void transformAxl(DNACore dnaCore)
+	public void transformAxl(DNACore dnaCore, bool firstTransform)
 	{
 		RideArmor tempRide = null;
 		if (ownedByLocalPlayer && character.vileStartRideArmor != null) {
-			if (dnaCore.charNum == 2 && dnaCore.loadout.vileLoadout.core == 1) {
+			if (dnaCore.charNum == 2 && dnaCore.loadout.vileLoadout.core == 1 && firstTransform) {
 				character.vileStartRideArmor.selfDestructTime = Global.spf;
 				RPC.actorToggle.sendRpc(character.vileStartRideArmor.netId, RPCActorToggleType.StartMechSelfDestruct);
 				character.vileStartRideArmor = null;
@@ -2307,6 +2307,11 @@ public class Player
 		{
 			character.isNightmareZero = true;
 		}
+		// Make pilot have Gunner stats.
+		if (dnaCore.loadout.vileLoadout.core == 1) {
+			dnaCore.loadout.vileLoadout.core = 0;
+			dnaCore.weapons.RemoveAll((Weapon w) => w is MechMenuWeapon);
+		}
 		if (ownedByLocalPlayer && tempRide != null) {
 			character.vileStartRideArmor = tempRide;
 		}
@@ -2355,6 +2360,7 @@ public class Player
 		//speedDevil = oldSpeedDevil;
 		//frozenCastle = oldFrozenCastle;
 		ultimateArmor = oldUltimateArmor;
+		/*
 		if (weapons != null)
 		{
 			foreach (Weapon weapon in weapons)
@@ -2365,6 +2371,7 @@ public class Player
 				}
 			}
 		}
+		*/
 		character.changeSpriteFromName("idle", resetFrame: true);
 
 		if (ownedByLocalPlayer) {
@@ -2688,7 +2695,7 @@ public class Player
 				VileWeaponSystem vws = weapons.First((Weapon wp) => wp is VileWeaponSystem) as VileWeaponSystem;
 				if (vws != null) {
 					vws.reduceAllWeaponsCooldown(100);
-					vileAmmo += 12;
+					vileAmmo += PhoenixFlame.ammoRefill;
 					if (vileAmmo > vileMaxAmmo) {
 						vileAmmo = vileMaxAmmo;
 					}

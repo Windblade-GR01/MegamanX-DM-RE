@@ -296,7 +296,7 @@ public static class Global
 
 	private static MatchmakingQuerier _matchmakingQuerier;
 
-	public static string exeModDisplayName = "hyperDm v0.19.2";
+	public static string exeModDisplayName = "hyperDm v0.20";
 	public static string exeModName {
 		get { return "[" + exeModDisplayName + "] ";}
 	}

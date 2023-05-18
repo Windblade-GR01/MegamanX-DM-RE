@@ -656,8 +656,12 @@ public class Projectile : Actor
 				{
 					weakness = true;
 				}
-				if (owner.ownedByLocalPlayer && projId == 200 && character != null)
-				{
+				if (owner.ownedByLocalPlayer &&
+					character != null && (
+						projId == (int)ProjIds.CopyShot ||
+						projId == (int)NewProjIds.CurseBullet
+					)
+				) {
 					owner.copyShotDamageEvents.Add(new CopyShotDamageEvent(character));
 				}
 				if (shouldDealDamage(damagable))

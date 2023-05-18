@@ -6,8 +6,9 @@ public class HexaInvoluteWeapon : Weapon {
 		killFeedIndex = 179;
 		displayName = "Hexa Involute";
 		description = new string[] {
-			"Vile V Overdrive Attack.",
-			"Expels streams of electricity to attack enemies."
+			"Vile V Overdrive Attack.\n" +
+			"Expels streams of electricity\n" +
+			"to attack enemies."
 		};
 		moduleId = (int)VileModuleIds.HexaInvolute;
 	}
