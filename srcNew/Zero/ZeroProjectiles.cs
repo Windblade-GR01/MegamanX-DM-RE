@@ -81,8 +81,10 @@ public abstract class ZeroGroundAttackState : CharState {
 		base.update();
 		if (character.isAwakenedZero() && character.frameIndex >= projFrame && !fired) {
 			fired = true;
-			character.playSound("saberShot", forcePlay: false, sendRpc: true);
-
+			if (attackNum != 2) {
+			character.playSound("saberShot", forcePlay: false, sendRpc: true);}
+			if (attackNum == 2) {
+			character.playSound("AzsaberX5", forcePlay: false, sendRpc: true);}
 			new AwakenedSaberProj(
 				projId, projMaxTime,
 				player.zSaberWeapon,

@@ -2,6 +2,7 @@ namespace MMXOnline;
 
 public class VileHover : CharState
 {
+	public SoundWrapper sound;
 	public Point flyVel;
 
 	private float flyVelAcc = 500f;
@@ -82,6 +83,10 @@ public class VileHover : CharState
 		if (player.weapon is MechMenuWeapon && character.isVileMK5Linked()) {
 			character.vel.y = 0;
 		}
+		if(base.player.input.isHeld("jump", base.player) && !once){
+			once = true;
+			sound = character.playSound("Vilehover", forcePlay: false, sendRpc: true);
+		}
 	}
 
 	public Point getHoverMove()
@@ -91,6 +96,7 @@ public class VileHover : CharState
 		if (player.weapon is MechMenuWeapon && character.isVileMK5Linked()) {
 			staticHover = true;
 		}
+		
 		bool isJumpHeld = !num && base.player.input.isHeld("jump", base.player) && character.pos.y > -5f;
 		Point inputDir = (num ? Point.zero : base.player.input.getInputDir(base.player));
 		inputDir.y = (isJumpHeld ? (-1) : 0);
@@ -140,6 +146,7 @@ public class VileHover : CharState
 		{
 			flyVel = flyVel.subtract(flyVel.project(hit.getNormalSafe()));
 		}
+		
 		return flyVel.addxy(0f, fallY);
 	}
 
@@ -180,9 +187,14 @@ public class VileHover : CharState
 
 	public override void onExit(CharState newState)
 	{
+		if (sound != null && !sound.deleted)
+		{
+			sound.sound?.Stop();
+		}
 		base.onExit(newState);
 		character.useGravity = true;
 		character.sprite.restart();
 		character.stopMoving();
+		RPC.stopSound.sendRpc("Vilehover", character.netId);
 	}
 }
