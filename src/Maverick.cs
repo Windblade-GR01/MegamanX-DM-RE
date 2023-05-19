@@ -1094,7 +1094,7 @@ public class Maverick : Actor, IDamagable
 			);
 		}
 		if (ownPlayer.ownedByLocalPlayer) {
-			RPC.creditPlayerKillMaverick.sendRpc(killer, assister, maverick, type, weaponIndex);
+			RPC.creditPlayerKillMaverick.sendRpc(killer, assister, maverick.player, maverick, type, weaponIndex);
 		}
 	}
 

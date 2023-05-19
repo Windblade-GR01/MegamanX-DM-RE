@@ -495,7 +495,7 @@ public class CharState
 			character.changeState(new Jump());
 			return;
 		}
-		if (player.isAxl && !player.isAI && player.input.isPressed("jump", player) && character.canJump() && character.flag == null)
+		if (player.isAxl && !player.isAI && player.input.isPressed("jump", player) && character.canJump() && character.canAirDash() && character.flag == null)
 		{
 			character.dashedInAir++;
 			character.changeState(new Hover(), forceChange: true);

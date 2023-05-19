@@ -6533,23 +6533,20 @@ public partial class Character : Actor, IDamagable
 					player.axlWeapon.axlShoot(player, AxlBulletType.AltFire);
 				}
 			}
-			if (player.weapon is DNACore && charState.canShoot() && player.weapons[player.weaponSlot] is AxlWeapon realWeapon && shootPressed && shootTime == 0f)
-			{
-				if (flag != null)
-				{
+			if (player.weapon is DNACore &&
+				charState.canShoot() && player.weapons[player.weaponSlot] is AxlWeapon realWeapon
+				&& shootPressed && shootTime == 0f
+			) {
+				if (flag != null) {
 					Global.level.gameMode.setHUDErrorMessage(player, "Cannot transform with flag");
 				}
-				else if (player.scrap < 1)
-				{
+				/*else if (player.scrap < 1) {
 					Global.level.gameMode.setHUDErrorMessage(player, "Transformation requires 1 scrap");
-				}
-				else if (isStealthMode() && !Global.level.isHyperDM())
-				{
+				} else if (isStealthMode() && !Global.level.isHyperDM()) {
 					Global.level.gameMode.setHUDErrorMessage(player, "Cannot transform as Hyper Axl");
-				}
-				else
-				{
-					player.scrap--;
+				}*/
+				else {
+					//player.scrap--;
 					realWeapon.axlShoot(player);
 				}
 			}
@@ -10092,6 +10089,9 @@ public partial class Character : Actor, IDamagable
 		if (!player.input.isPressed("special2", player)) {
 			return;
 		}
+		if (player.health >= 0) {
+			return;
+		}
 
 		int dirPressed = 0;
 		if (player.input.isHeld("up", player)) { dirPressed -= 10; }
@@ -10327,12 +10327,16 @@ public partial class Character : Actor, IDamagable
 					}
 				}
 				shootTime = 0.25f;
-				Global.serverClient?.rpc(RPC.playerToggle, (byte)player.id, 5);
+				Global.serverClient?.rpc(RPC.playerToggle, (byte)player.id, (int)RPCToggleType.StockCharge);
 
 				if (player.isRaidBoss) {
 					if	(lv4Charge) {
 						stockedChargeLv = 1;
 						stockedCharge = 4;
+						Global.serverClient?.rpc(
+							RPC.playerToggle, (byte)player.id,
+							(int)RPCToggleType.StockSetLv2
+						);
 					} else {
 						stockedCharge = 3;
 					}
@@ -10341,9 +10345,14 @@ public partial class Character : Actor, IDamagable
 			else if (player.hasArmArmor(2)) {
 				if (stockedCharge < 1) {
 					stockedCharge = 1;
+					Global.serverClient?.rpc(RPC.playerToggle, (byte)player.id, (int)RPCToggleType.StockCharge);
 				}
 				if (lv4Charge) {
 					stockedChargeLv = 1;
+					Global.serverClient?.rpc(
+						RPC.playerToggle, (byte)player.id,
+						(int)RPCToggleType.StockSetLv2
+					);
 				}
 				if (lv4Charge || player.weapon is Buster) {
 					shootTime = 0.25f;

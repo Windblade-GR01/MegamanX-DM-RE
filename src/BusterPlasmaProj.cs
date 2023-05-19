@@ -15,8 +15,7 @@ public class BusterPlasmaProj : Projectile
 		maxTime = 0.6f;
 		projId = 6;
 		destroyOnHit = true;
-		if (rpc)
-		{
+		if (rpc) {
 			rpcCreate(pos, player, netProjId, xDir);
 		}
 	}

@@ -81,6 +81,12 @@ public class RPCPlayerToggle : RPC
 			case RPCToggleType.StopRev:
 				player.character.isNonOwnerRev = false;
 				break;
+			case RPCToggleType.StockSetLv2:
+				player.character.stockedChargeLv = 1;
+				break;
+			case RPCToggleType.StockSetLv1:
+				player.character.stockedChargeLv = 0;
+				break;
 			}
 		}
 	}

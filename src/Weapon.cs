@@ -444,6 +444,12 @@ public class Weapon
 
 		if (player.character.stockedCharge > 0 && !useXtremeBuster) {
 			player.character.stockedChargeLv = 0;
+			if (player.ownedByLocalPlayer) {
+				Global.serverClient?.rpc(
+					RPC.playerToggle, (byte)player.id,
+					(int)RPCToggleType.StockSetLv1
+				);
+			}
 			chargeLevel = 4;
 		}
 		if (player.character.stockedCharge > 0 && useXtremeBuster && chargeLevel < 3) {

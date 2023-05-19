@@ -1411,6 +1411,7 @@ public class Player
 		}
 		return 16f * getHealthModifier();
 	}
+
 	public float getMaverickMaxHp() {
 		if (Global.level.is1v1()) {
 			return 24f * getHealthModifier();

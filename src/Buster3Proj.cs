@@ -21,17 +21,20 @@ public class Buster3Proj : Projectile
 		maxTime = 0.5f;
 		fadeSprite = "buster3_fade";
 		fadeOnAutoDestroy = true;
-		if (type == 0)
-		{
+		projId = (int)ProjIds.Buster3;
+		if (rpc) {
+			rpcCreate(pos, player, netProjId, xDir, (byte)type);
+		}
+		if (type == 0) {
 			damager.flinch = 13;
 		}
-		if (type == 1)
-		{
+		if (type == 1) {
 			damager.damage = 4f;
 			changeSprite("buster3_x2", resetFrame: true);
+			projId = (int)ProjIds.Buster4;
 		}
-		if (type == 2)
-		{
+		if (type == 2) {
+			projId = (int)ProjIds.Buster4;
 			damager.damage = 4f;
 			changeSprite("buster4_x2", resetFrame: true);
 			fadeSprite = "buster4_x2_fade";
@@ -43,8 +46,8 @@ public class Buster3Proj : Projectile
 				spriteMids2.Add(midSprite);
 			}
 		}
-		if (type == 3)
-		{
+		if (type == 3) {
+			projId = (int)ProjIds.Buster4;
 			damager.damage = 4f;
 			changeSprite("buster4_x3", resetFrame: true);
 			fadeSprite = "buster4_x2_fade";
@@ -52,6 +55,7 @@ public class Buster3Proj : Projectile
 			maxTime = 0.95f; // 0.95 // 0.75
 		}
 		if (type == 4) {
+			projId = (int)ProjIds.Buster4;
 			damager.damage = 4f;
 			changeSprite("buster3_x3", resetFrame: true);
 			fadeSprite = "buster4_x2_fade";
@@ -60,7 +64,6 @@ public class Buster3Proj : Projectile
 			fadeOnAutoDestroy = true;
 		}
 		if (type == 5) {
-			changeSprite("buster3_x2", resetFrame: true);
 			changeSprite("buster3_xtreme", resetFrame: true);
 			fadeSprite = "buster3_xtreme_fade";
 		}
@@ -72,6 +75,7 @@ public class Buster3Proj : Projectile
 			fadeSprite = "buster2_fade";
 		}
 		if (type == 10) {
+			projId = (int)ProjIds.Buster4;
 			maxTime = 1.2f;
 			vel.x = 0f;
 			damager.damage = 4f;
@@ -79,15 +83,14 @@ public class Buster3Proj : Projectile
 			fadeSprite = "buster4_x2_fade";
 			fadeOnAutoDestroy = true;
 		}
-		reflectable = true;
-		projId = 2;
-		if (weapon is Buster busterWeapon)
-		{
+		// Very old ammo based buster code.
+		/*if (weapon is Buster busterWeapon) {
 			damager.damage = busterWeapon.getDamage(damager.damage);
-		}
-		if (rpc)
-		{
-			rpcCreate(pos, player, netProjId, xDir, (byte)type);
+		}*/
+		reflectable = true;
+		forceDeflect = true;
+		if (player.isRaidBoss) {
+			reflectable = false;
 		}
 	}
 

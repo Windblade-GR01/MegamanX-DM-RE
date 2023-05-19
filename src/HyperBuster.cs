@@ -89,7 +89,7 @@ public class HyperBuster : Weapon
 			);
 			new Buster3Proj(
 				this, player.character.getShootPos(),
-				player.character.getShootXDir(), 10,
+				player.character.getShootXDir(), 4,
 				player, player.getNextActorNetId(),
 				rpc: true
 			);

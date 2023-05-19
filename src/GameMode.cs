@@ -2417,7 +2417,7 @@ public class GameMode
 					Global.textures["loadout_vile_common"],
 					84, 36,
 					12, 12,
-					x-6, y-6
+					x - 6, y - 6
 				);
 			}
 		}

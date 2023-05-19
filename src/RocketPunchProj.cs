@@ -7,7 +7,7 @@ public class RocketPunchProj : Projectile
 	public bool reversed;
 
 	public bool returned;
-
+ 
 	private Character shooter;
 
 	private Player player;
@@ -60,9 +60,8 @@ public class RocketPunchProj : Projectile
 		{
 			damager.damage = 2f;
 			//damager.hitCooldown = 0.1f;
-			maxTime = 0.2f;
-			maxReverseTime = 0.3f;
-		    destroyOnHit = true;
+			maxTime = 0.5f;
+			maxReverseTime = 0.25f;
 			projId = (int)ProjIds.SpoiledBrat;
 		}
 		else if (weapon.type == 2)

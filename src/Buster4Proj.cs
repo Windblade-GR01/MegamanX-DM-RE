@@ -25,10 +25,13 @@ public class Buster4Proj : Projectile
 		nonReflectableByFlameBurner = true;
 		forceDeflect = true;
 		maxTime = 0.6f;
-		projId = 3;
-		if (weapon is Buster busterWeapon)
+		projId = (int)ProjIds.Buster4;
+		/*if (weapon is Buster busterWeapon)
 		{
 			damager.damage = busterWeapon.getDamage(damager.damage);
+		}*/
+		if (player.isRaidBoss) {
+			reflectable = false;
 		}
 	}
 
