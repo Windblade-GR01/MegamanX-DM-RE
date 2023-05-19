@@ -32,6 +32,7 @@ public class StormEagle : Maverick
 		{
 			createActorRpc(player.id);
 		}
+		height = 50;
 	}
 
 	public override void update()

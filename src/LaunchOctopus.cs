@@ -37,6 +37,7 @@ public class LaunchOctopus : Maverick
 		{
 			createActorRpc(player.id);
 		}
+		height = 48;
 	}
 
 	public override void update()

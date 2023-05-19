@@ -146,7 +146,7 @@ public class Options
 
 	public bool maverickStartFollowSummon = true;
 
-	public int summonerContolMode = 0;
+	public int summonerContolMode = 1;
 
 	public bool puppeteerCancel;
 

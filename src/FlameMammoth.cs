@@ -27,6 +27,7 @@ public class FlameMammoth : Maverick
 		{
 			createActorRpc(player.id);
 		}
+		height = 58;
 		isTough = true;
 		canDoubleJump = true;
 	}

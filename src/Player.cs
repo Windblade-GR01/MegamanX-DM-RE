@@ -1401,10 +1401,10 @@ public class Player
 			return 24f * getHealthModifier();
 		}
 		if (commandMode == (int)MaverickModeId.Puppeteer) {
-			return 20f * getHealthModifier();
+			return 18f * getHealthModifier();
 		}
 		if (commandMode == (int)MaverickModeId.Summoner) {
-			return 16f * getHealthModifier();
+			return 14f * getHealthModifier();
 		}
 		if (commandMode == (int)MaverickModeId.Striker) {
 			return 4f * getHealthModifier();

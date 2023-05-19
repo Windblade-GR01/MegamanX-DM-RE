@@ -37,7 +37,7 @@ public class MJumpStart : MaverickState
 			return;
 		}
 		if (maverick.isAnimOver() || stateTime > Global.spf * maxJumpFrames) {
-			maverick.vel.y = -maverick.getJumpPower() * additionalJumpPower;
+			maverick.vel.y = -maverick.getJumpPower() * maverick.getYMod() * additionalJumpPower;
 			maverick.changeState(new MJump());
 			return;
 		}

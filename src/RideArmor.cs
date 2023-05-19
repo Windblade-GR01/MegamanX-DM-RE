@@ -345,11 +345,15 @@ public class RideArmor : Actor, IDamagable
 				}
 			}
 		}
+		// About music.
+		// We need to re-code this.
+		/*
 		if (raNum == 4 && character != null && musicSource == null &&
 			!Global.level.isHyperDM() && Global.level.gameMode is not RaidBoss
 		) {
 			addMusicSource("goliath", getCenterPos(), moveWithActor: true);
 		}
+		*/
 		if (character == null && musicSource != null)
 		{
 			destroyMusicSource();
@@ -358,12 +362,13 @@ public class RideArmor : Actor, IDamagable
 		{
 			return;
 		}
-
+		/*
 		if (raNum == 5 && character != null && musicSource == null &&
 			!Global.level.isHyperDM() && Global.level.gameMode is not RaidBoss
 		) {
 			addMusicSource("devilbear", getCenterPos(), moveWithActor: true);
 		}
+		*/
 		if (raNum != 5 && (
 			rideArmorState is RADeactive
 			isExploding ||
@@ -1239,6 +1244,17 @@ public class RideArmor : Actor, IDamagable
 			commonHealLogic(healer, healAmount, health, maxHealth, drawHealText);
 			this.healAmount = healAmount;
 		}
+	}
+
+	public override Collider getTerrainCollider() {
+		if (physicsCollider == null) {
+			return null;
+		}
+		return new Collider(
+			new Rect(0f, 0f, 26, 46).getPoints(),
+			false, this, false, false,
+			HitboxFlag.Hurtbox, new Point(0, 0)
+		);
 	}
 
 	public override Collider getGlobalCollider()

@@ -594,8 +594,10 @@ public class RPCUpdateActor : RPC
 				else if (chara.player.isVile) {
 					byte lastStandByte = arguments[i++];
 					byte sparkStacks = arguments[i++];
+					byte fcStacks = arguments[i++];
 					chara.isLastStand = lastStandByte == 1 ? true : false;
 					chara.shiningSparkStacks = sparkStacks / 4f;
+					chara.frozenCastleDrawStacks = fcStacks / 10f;
 				}
 				byte shieldHP = arguments[i++];
 				byte specialStateByte = arguments[i++];

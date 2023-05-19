@@ -51,6 +51,7 @@ public class StingChameleon : Maverick
 		{
 			createActorRpc(player.id);
 		}
+		height = 32;
 		canDoubleJump = true;
 	}
 

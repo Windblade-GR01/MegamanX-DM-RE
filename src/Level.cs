@@ -2950,6 +2950,12 @@ public class Level
 		{
 			return;
 		}
+		if (go is Actor actor) {
+			Collider terrainCollider = actor.getTerrainCollider();
+			if (terrainCollider != null) {
+				allCollidersShape = terrainCollider.shape;
+			}
+		}
 		foreach (Cell cell in getGridCells(allCollidersShape.Value))
 		{
 			if (grid.InRange(cell.i) && grid[cell.i].InRange(cell.j) && !grid[cell.i][cell.j].Contains(go))
@@ -3212,22 +3218,28 @@ public class Level
 	public List<CollideData> checkCollisionsActor(Actor actor, float incX, float incY, Point? vel = null, bool autoVel = false, bool returnOne = false, bool checkPlatforms = false)
 	{
 		List<CollideData> collideDatas = new List<CollideData>();
-		if (actor.collider == null)
-		{
+		// Use custom terrain collider by default.
+		Collider terrainCollider = actor.getTerrainCollider();
+		// If terrain collider is not used or is null we use the default colliders.
+		if (terrainCollider == null) {
+			terrainCollider = actor.standartCollider;
+		}
+		// If there is no collider we return.
+		if (actor.standartCollider == null) {
 			return collideDatas;
 		}
 		if (autoVel && !vel.HasValue)
 		{
 			vel = new Point(incX, incY);
 		}
-		Shape actorShape = actor.collider.shape.clone(incX, incY);
+		Shape actorShape = terrainCollider.shape.clone(incX, incY);
 		foreach (GameObject go in getGameObjectsInSameCell(actorShape))
 		{
 			if (go == actor || go.collider == null)
 			{
 				continue;
 			}
-			bool isTrigger = shouldTrigger(actor, go, actor.collider, go.collider, new Point(incX, incY));
+			bool isTrigger = shouldTrigger(actor, go, terrainCollider, go.collider, new Point(incX, incY));
 			if (go is Actor goActor && goActor.isPlatform && checkPlatforms)
 			{
 				isTrigger = false;
@@ -3239,7 +3251,7 @@ public class Level
 			HitData hitData = actorShape.intersectsShape(go.collider.shape, vel);
 			if (hitData != null)
 			{
-				collideDatas.Add(new CollideData(actor.collider, go.collider, vel, isTrigger, go, hitData));
+				collideDatas.Add(new CollideData(terrainCollider, go.collider, vel, isTrigger, go, hitData));
 				if (returnOne)
 				{
 					return collideDatas;

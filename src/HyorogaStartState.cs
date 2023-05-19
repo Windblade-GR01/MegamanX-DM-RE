@@ -51,6 +51,7 @@ public class HyorogaStartState : CharState
 		character.vel = new Point(0f, 15 * character.gravityModifier);
 		character.dashedInAir = 0;
 		character.quakeBlazerBounces = 0;
+		character.specialState = (int)SpecialStateIds.ZeroGravityRoll;
 	}
 
 	public override void onExit(CharState newState)
@@ -66,5 +67,6 @@ public class HyorogaStartState : CharState
 		}
 		character.useGravity = true;
 		base.onExit(newState);
+		character.specialState = (int)SpecialStateIds.None;
 	}
 }

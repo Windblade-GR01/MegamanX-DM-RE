@@ -10,6 +10,12 @@ public class ArmoredAGuardState : MaverickState
 	public override void update()
 	{
 		base.update();
+		if (maverick.commandMode == (int)MaverickModeId.Striker) {
+			if (stateTime > 3) {
+				maverick.changeToIdleOrFall();
+			}
+			return;
+		}
 		airMove();
 		maverick.stopOnCeilingHit();
 
@@ -25,32 +31,28 @@ public class ArmoredAGuardState : MaverickState
 			}
 			if (maverick is ArmoredArmadillo aa && aa.noArmor)
 			{
-				maverick.changeState(new MIdle());
+				maverick.changeToIdleOrFall();
 			}
 			else if (maverick.aiBehavior == MaverickAIBehavior.Control && !base.player.input.isHeld("special1", base.player))
 			{
-				maverick.changeState(new MIdle());
+				maverick.changeToIdleOrFall();
 			}
 			else if (maverick.aiBehavior != MaverickAIBehavior.Control &&
 				maverick.commandMode == (int)MaverickModeId.Puppeteer &&
-				stateTime > 0.5f
+				stateTime > 1f
 			) {
-				maverick.changeState(new MIdle());
+				maverick.changeToIdleOrFall();
 			}
-			else if (maverick.commandMode != (int)MaverickModeId.Summoner) {
-				if (maverick.aiBehavior != MaverickAIBehavior.Control && stateTime > 1f) {
-					maverick.changeState(new MIdle());
-				}
-				else if (maverick.ammo <= 0f) {
-					maverick.changeToIdleOrFall();
-				}
-			} {
+			else if (maverick.commandMode == (int)MaverickModeId.Summoner) {
 				if ((maverick as ArmoredArmadillo)?.aiGuardTime == 0) {
-					maverick.changeState(new MIdle());
+					maverick.changeToIdleOrFall();
 				}
 				else if (stateTime > 1.5f) {
 					maverick.changeState(new ArmoredAGuardChargeState(1));
 				}
+			}
+			if (maverick.ammo <= 0f) {
+				maverick.changeToIdleOrFall();
 			}
 		}
 	}

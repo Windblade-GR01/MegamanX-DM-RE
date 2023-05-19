@@ -39,6 +39,7 @@ public class CrushCrawfish : Maverick
 		{
 			createActorRpc(player.id);
 		}
+		height = 36;
 		canDoubleJump = true;
 	}
 

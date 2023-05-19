@@ -397,7 +397,11 @@ public class Projectile : Actor
 
 	public bool canClangChar()
 	{
-		if (projId == (int)ProjIds.SwordBlock || isShield || isDeflectShield || isReflectShield) {
+		if (projId != (int)ProjIds.Sigma3ShieldBlock && (
+			projId == (int)ProjIds.SwordBlock ||
+			isShield || isDeflectShield ||
+			isReflectShield
+		)) {
 			return true;
 		}
 		return false;
@@ -487,7 +491,12 @@ public class Projectile : Actor
 			Character character2 = owner.character;
 			if (character2 == null || !character2.isCCImmune())
 			{
-				if (ownedByLocalPlayer && otherProj != null && otherProj.owner.alliance != owner.alliance && ((otherProj.canClangChar() && charsCanClang(owner.character, otherProj.owner.character)) || otherProj.isShield))
+				if (ownedByLocalPlayer && otherProj != null &&
+					otherProj.owner.alliance != owner.alliance && (
+							(otherProj.canClangChar() && charsCanClang(owner.character, otherProj.owner.character)) ||
+							otherProj.isShield && otherProj.projId != (int)ProjIds.Sigma3ShieldBlock
+						)
+					)
 				{
 					if (!clangedOnce)
 					{

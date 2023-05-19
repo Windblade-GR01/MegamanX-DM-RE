@@ -55,6 +55,7 @@ public class MorphMothCocoon : Maverick
 		{
 			createActorRpc(player.id);
 		}
+		height = 14;
 	}
 
 	public override void update()

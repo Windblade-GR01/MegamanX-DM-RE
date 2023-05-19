@@ -9,12 +9,13 @@ public class MagnaCCeilingStartState : MaverickState
 
 	public override void update()
 	{
+		airMove();
 		base.update();
 		if (!maverick.reversedGravity && maverick.isAnimOver())
 		{
 			maverick.changeToIdleOrFall();
 		}
-		else if (maverick.deltaPos.isCloseToZero())
+		else if (maverick.deltaPos.isCloseToZero() && maverick.isAnimOver())
 		{
 			maverick.changeToIdleOrFall();
 		}

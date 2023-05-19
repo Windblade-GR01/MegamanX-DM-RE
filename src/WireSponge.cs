@@ -46,6 +46,7 @@ public class WireSponge : Maverick
 		{
 			createActorRpc(player.id);
 		}
+		height = 50;
 		canDoubleJump = true;
 	}
 

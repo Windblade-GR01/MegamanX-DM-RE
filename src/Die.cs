@@ -219,21 +219,20 @@ public class Die : CharState
 				if (mw.maverick != null && mw.maverick.health < hpThreshold) {
 					mw.maverick.shieldHealth = 0;
 					mw.maverick.health = 0;
+					mw.maverick.invulnTime = 0;
+					mw.maverick.changeState(new MIdle());
 					mw.maverick.applyDamage(null, null, 9000, null);
 				}
 				else if (mw.maverick == null && mw.lastHealth < hpThreshold) {
-					int? assisterProjId = null;
-					int? assisterWeaponId = null;
-					int? weaponIndex = null;
-					Player killer = null;
-					Player assister = null;
-					Maverick.getKillerAndAssister(
-						player, null,
-						ref killer, ref assister,
-						ref weaponIndex, ref assisterProjId,
-						ref assisterWeaponId
+					mw.summon(player,
+						character.pos.addxy(Helpers.randomRange(-30, 30), Helpers.randomRange(-30, 0)),
+						character.pos, character.xDir
 					);
-					Maverick.creditMaverickKill(1, player, null, killer, assister, weaponIndex);
+					mw.maverick.shieldHealth = 0;
+					mw.maverick.health = 0;
+					mw.maverick.invulnTime = 0;
+					mw.maverick.changeState(new MIdle());
+					mw.maverick.applyDamage(null, null, 9000, null);
 				}
 			}
 		}

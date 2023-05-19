@@ -28,24 +28,22 @@ public class KKnuckleParryStartState : CharState {
 		if (counterAttackTarget == null) {
 			counterAttackTarget = damagingPlayer?.character ?? damagingActor;
 		}
-		if (damagingActor is not Projectile proj || !proj.canBeParried()) {
+		if (damagingActor is not Projectile proj) {
 			superArmor = false;
 			return;
 		}
 		// Stun enemy
-		Character chr = default(Character);
-
-		if (counterAttackTarget != null &&
-			counterAttackTarget is Character &&
+		/*if (counterAttackTarget != null &&
+			counterAttackTarget is Character chara &&
 			character.pos.distanceTo(counterAttackTarget.pos) <= 75f
 		) {
-			if (!chr.ownedByLocalPlayer) {
-				RPC.actorToggle.sendRpc(chr.netId, RPCActorToggleType.ChangeToParriedState);
+			if (!chara.ownedByLocalPlayer) {
+				RPC.actorToggle.sendRpc(chara.netId, RPCActorToggleType.ChangeToParriedState);
 			} else {
-				chr.changeState(new ParriedState(), forceChange: true);
+				chara.changeState(new ParriedState(), forceChange: true);
 			}
-		}
-		if (Helpers.randomRange(0, 10) < 10) {
+		}*/
+		if (damage < 2 || Helpers.randomRange(0, 10) < 10) {
 			character.playSound("zeroParry", forcePlay: false, sendRpc: true);
 		} else {
 			character.playSound("zeroParry2", forcePlay: false, sendRpc: true);

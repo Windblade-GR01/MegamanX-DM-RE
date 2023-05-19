@@ -56,6 +56,7 @@ public class BoomerKuwanger : Maverick
 		{
 			createActorRpc(player.id);
 		}
+		height = 40;
 	}
 
 	public override void update()

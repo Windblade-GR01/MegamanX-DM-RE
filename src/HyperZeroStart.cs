@@ -67,51 +67,53 @@ public class HyperZeroStart : CharState
 	{
 		base.onEnter(oldState);
 		character.chargeTime = 0;
-		if (!character.hyperZeroUsed)
-		{
-			if (base.player.isZBusterZero())
-			{
-				character.player.scrap -= character.hyperZeroCost;
-				drWilyAnim = new Anim(character.pos.addxy(50 * character.xDir, 0f), "LightX3", -character.xDir, base.player.getNextActorNetId(), destroyOnEnd: false, sendRpc: true);
-				drWilyAnim.fadeIn = true;
-				character.playSound("BlackZeroEntry", forcePlay: false, sendRpc: true);
-			}
-			else if (base.player.zeroHyperMode == 0)
-			{
-				character.player.scrap -= character.hyperZeroCost;
-				drWilyAnim = new Anim(character.pos.addxy(50 * character.xDir, 0f), "LightX3", -character.xDir, base.player.getNextActorNetId(), destroyOnEnd: false, sendRpc: true);
-				drWilyAnim.fadeIn = true;
-				character.playSound("BlackZeroEntry", forcePlay: false, sendRpc: true);
-
-			}
-			else if (base.player.zeroHyperMode == 1)
-			{
-				drWilyAnim = new Anim(character.pos.addxy(0f * character.xDir, 0f), "zero_virus", -character.xDir, base.player.getNextActorNetId(), destroyOnEnd: true, sendRpc: true);
-				drWilyAnim = new Anim(character.pos.addxy(0f * character.xDir, 0f), "zero_virus1", -character.xDir, base.player.getNextActorNetId(), destroyOnEnd: true, sendRpc: true);
-				drWilyAnim = new Anim(character.pos.addxy(0f * character.xDir, 0f), "zero_virus2", -character.xDir, base.player.getNextActorNetId(), destroyOnEnd: true, sendRpc: true);
-				drWilyAnim = new Anim(character.pos.addxy(0f * character.xDir, 0f), "zero_virus3", -character.xDir, base.player.getNextActorNetId(), destroyOnEnd: true, sendRpc: true);
-				drWilyAnim = new Anim(character.pos.addxy(0f * character.xDir, 0f), "zero_virus4", -character.xDir, base.player.getNextActorNetId(), destroyOnEnd: true, sendRpc: true);
-				drWilyAnim = new Anim(character.pos.addxy(0f * character.xDir, 0f), "zero_virus5", -character.xDir, base.player.getNextActorNetId(), destroyOnEnd: true, sendRpc: true);
-				//drWilyAnim = new Anim(character.pos.addxy(0f * character.xDir, 0f), "zero_virus6", -character.xDir, base.player.getNextActorNetId(), destroyOnEnd: true, sendRpc: true);
-				drWilyAnim = new Anim(character.pos.addxy(0f * character.xDir, 0f), "zero_virus7", -character.xDir, base.player.getNextActorNetId(), destroyOnEnd: true, sendRpc: true);
-				drWilyAnim = new Anim(character.pos.addxy(0f * character.xDir, 0f), "zero_viruseffectx5", -character.xDir, base.player.getNextActorNetId(), destroyOnEnd: true, sendRpc: true);
-				drWilyAnim.fadeIn = true;
-				drWilyAnim.blink = true;
-				character.player.scrap -= character.hyperZeroCost;
-				character.playSound("AwakenedZeroEntry", forcePlay: false, sendRpc: true);
-				//character.player.awakenedScrapEnd = character.player.scrap - 10;
-			}
-			else if (base.player.zeroHyperMode == 2)
-			{
-				drWilyAnim = new Anim(character.pos.addxy(30 * character.xDir, -30f), "gate", -character.xDir, base.player.getNextActorNetId(), destroyOnEnd: false, sendRpc: true);
-				drWilyAnim.fadeIn = true;
-				drWilyAnim.blink = true;
-				character.player.scrap -= character.hyperZeroCost;
-				character.playSound("NightmareZeroEntry", forcePlay: false, sendRpc: true);
-				//character.player.awakenedScrapEnd = character.player.scrap - 10;
-			}
-			character.hyperZeroUsed = true;
+		if (!character.ownedByLocalPlayer) {
+			return;
 		}
+		if (base.player.isZBusterZero()) {
+			character.player.scrap -= character.hyperZeroCost;
+			drWilyAnim = new Anim(
+				character.pos.addxy(50 * character.xDir, 0f),
+				"LightX3", -character.xDir,
+				player.getNextActorNetId(),
+				destroyOnEnd: false, sendRpc: true
+			);
+			drWilyAnim.fadeIn = true;
+			character.playSound("BlackZeroEntry", forcePlay: false, sendRpc: true);
+		} else if (base.player.zeroHyperMode == 0) {
+			character.player.scrap -= character.hyperZeroCost;
+			drWilyAnim = new Anim(
+				character.pos.addxy(50 * character.xDir, 0f),
+				"LightX3", -character.xDir,
+				player.getNextActorNetId(),
+				destroyOnEnd: false, sendRpc: true
+			);
+			drWilyAnim.fadeIn = true;
+			character.playSound("BlackZeroEntry", forcePlay: false, sendRpc: true);
+
+		} else if (base.player.zeroHyperMode == 1) {
+			drWilyAnim = new Anim(
+				character.pos.addxy(0f * character.xDir, 0f),
+				"zero_viruseffectx5", -character.xDir,
+				player.getNextActorNetId(),
+				destroyOnEnd: true, sendRpc: true
+			);
+			drWilyAnim.fadeIn = true;
+			drWilyAnim.blink = true;
+			character.player.scrap -= character.hyperZeroCost;
+			character.playSound("AwakenedZeroEntry", forcePlay: false, sendRpc: true);
+		} else if (base.player.zeroHyperMode == 2) {
+			drWilyAnim = new Anim(
+				character.pos.addxy(30 * character.xDir, -30f),
+				"gate", -character.xDir, player.getNextActorNetId(),
+				destroyOnEnd: false, sendRpc: true
+			);
+			drWilyAnim.fadeIn = true;
+			drWilyAnim.blink = true;
+			character.player.scrap -= character.hyperZeroCost;
+			character.playSound("NightmareZeroEntry", forcePlay: false, sendRpc: true);
+		}
+		character.hyperZeroUsed = true;
 		character.useGravity = false;
 		character.vel = default(Point);
 	}

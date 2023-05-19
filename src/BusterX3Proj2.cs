@@ -9,7 +9,7 @@ public class BusterX3Proj2 : Projectile
 	public List<Point> lastPositions = new List<Point>();
 
 	public BusterX3Proj2(Weapon weapon, Point pos, int xDir, int type, Player player, ushort netProjId, bool rpc = false)
-		: base(weapon, pos, xDir, 400f, 2f, player, (type == 0 || type == 3) ? "buster4_x3_orbit" : "buster4_x3_orbit2", 0, 0f, netProjId, player.ownedByLocalPlayer)
+		: base(weapon, pos, xDir, 400f, 2f, player, (type == 0 || type == 3) ? "buster4_x3_orbit" : "buster4_x3_orbit2", 0, 0.5f, netProjId, player.ownedByLocalPlayer)
 	{
 		fadeSprite = "buster4_fade";
 		this.type = type;

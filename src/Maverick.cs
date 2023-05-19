@@ -94,7 +94,7 @@ public class Maverick : Actor, IDamagable
 
 	public Actor target;
 
-	public float aiCooldown = 1.5f;
+	public float aiCooldown;
 
 	public float maxAICooldown = 0.5f;
 
@@ -185,7 +185,7 @@ public class Maverick : Actor, IDamagable
 		spriteToCollider.Add("exit", null);
 		Rect idleRect = Global.sprites[getMaverickPrefix() + "_idle"].frames[0].rect;
 		width = Math.Min(idleRect.w() - 20f, 26f);
-		height = Math.Min(idleRect.h(), 50f);
+		height = Math.Min(idleRect.h() - 4, 60f);
 		if (this is MorphMothCocoon)
 		{
 			width = 20f;
@@ -196,8 +196,12 @@ public class Maverick : Actor, IDamagable
 		}
 		if (this is BlizzardBuffalo)
 		{
-			width = 30f;
+			width = 28f;
 		}
+		if (this is MagnaCentipede) {
+			height = 50;
+		}
+		height = MathF.Round(height);
 		int heightInt = (int)height;
 		if (ownedByLocalPlayer)
 		{
@@ -407,11 +411,9 @@ public class Maverick : Actor, IDamagable
 			incPos(new Point(0f, 50f));
 			applyDamage(null, null, 2000f, null);
 		}
-		if (autoExit)
-		{
+		if (autoExit) {
 			autoExitTime += Global.spf;
-			if (autoExitTime > 1f && !(state is MExit))
-			{
+			if (!(state is MExit)) {
 				changeState(new MExit(pos, isRecall: true));
 			}
 		}
@@ -640,10 +642,11 @@ public class Maverick : Actor, IDamagable
 			turnToPos(target.getCenterPos());
 		}
 		bool doStartMoveControlIfNoTarget = !string.IsNullOrEmpty(startMoveControl);
-		if (doStartMoveControlIfNoTarget && target == null && startMoveControl == "shoot")
-		{
+		/*
+		if (doStartMoveControlIfNoTarget && target == null && startMoveControl == "shoot") {
 			doStartMoveControlIfNoTarget = false;
 		}
+		*/
 		if ((target != null || doStartMoveControlIfNoTarget) && isAIState && (!player.isPuppeteer() || isHyperMaverick))
 		{
 			if (grounded && isSummonerMoth && healTarget != null) {
@@ -663,30 +666,27 @@ public class Maverick : Actor, IDamagable
 				if (aiCooldown > 0f || !isAIState) {
 					return;
 				}
-				MaverickState mState = getRandomAttackState();
+				MaverickState mState = null;
+
+				if (commandMode == (int)MaverickModeId.Summoner) {
+					mState = getRandomAttackState();
+				}
 				if (isSummonerOrStrikerDoppler && doppler.ballType == 1)
 				{
-					mState = aiAttackStates()[0];
+					mState = summonerStates()[0];
 				}
 				else if (!string.IsNullOrEmpty(startMoveControl))
 				{
-					MaverickState[] aiAttackStateArray = aiAttackStates();
+					MaverickState[] aiAttackStateArray = summonerStates();
 					int mIndex = 0;
-					if (startMoveControl == "shoot")
-					{
+					if (startMoveControl == "S") {
 						mIndex = 0;
-					}
-					else if (startMoveControl == "special1")
-					{
+					} else if (startMoveControl == "LR") {
 						mIndex = 1;
-					}
-					else if (startMoveControl == "dash")
-					{
+					} else if (startMoveControl == "U") {
 						mIndex = 2;
-					}
-					while (mIndex >= aiAttackStateArray.Length)
-					{
-						mIndex--;
+					} else if (startMoveControl == "D") {
+						mIndex = 3;
 					}
 					mState = aiAttackStateArray[mIndex];
 					startMoveControl = null;
@@ -818,9 +818,45 @@ public class Maverick : Actor, IDamagable
 		return new MaverickState[0];
 	}
 
+	public override Collider getTerrainCollider() {
+		float hSize = Math.Min(height, 30);
+		float wSize = width;
+		Rect? physicsRect = physicsCollider?.shape.getRect();
+		if (physicsRect != null) {
+			hSize = Math.Min(hSize, physicsRect.Value.h());
+			wSize = Math.Min(wSize, physicsRect.Value.w());
+		} else {
+			return null;
+		}
+
+		if (reversedGravity && this is MagnaCentipede) {
+			return new Collider(
+				new Rect(0f, 0f, wSize, hSize).getPoints(),
+				false, this, false, false,
+				HitboxFlag.Hurtbox, new Point(0f, -50 + hSize)
+			);
+		}
+		return new Collider(
+			new Rect(0f, 0f, wSize, hSize).getPoints(),
+			false, this, false, false,
+			HitboxFlag.Hurtbox, new Point(0f, 0f)
+		);
+	}
+
 	public override Collider getGlobalCollider()
 	{
-		return new Collider(new Rect(0f, 0f, width, height).getPoints(), isTrigger: false, this, isClimbable: false, isStatic: false, HitboxFlag.Hurtbox, new Point(0f, 0f));
+		if (reversedGravity && this is MagnaCentipede) {
+			return new Collider(
+				new Rect(0f, 0f, width, height).getPoints(),
+				isTrigger: false, this, isClimbable: false,
+				isStatic: false, HitboxFlag.Hurtbox, new Point(0f, -50 + height)
+			);
+		}
+		return new Collider(
+			new Rect(0f, 0f, width, height).getPoints(),
+			isTrigger: false, this, isClimbable: false,
+			isStatic: false, HitboxFlag.Hurtbox, new Point(0f, 0f)
+		);
 	}
 
 	public Collider getDashCollider(float widthPercent = 1f, float heightPercent = 0.75f)

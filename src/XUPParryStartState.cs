@@ -59,7 +59,7 @@ public class XUPParryStartState : CharState
 		{
 			counterAttackTarget = damagingPlayer?.character ?? damagingActor;
 		}
-		if (counterAttackTarget != null && character.pos.distanceTo(counterAttackTarget.pos) < 75f && counterAttackTarget is Character chr)
+		if (counterAttackTarget != null && character.pos.distanceTo(counterAttackTarget.pos) <= 75f && counterAttackTarget is Character chr)
 		{
 			if (!chr.ownedByLocalPlayer)
 			{
