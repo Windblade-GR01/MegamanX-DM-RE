@@ -1340,6 +1340,9 @@ public class Actor : GameObject
 			assister = secondLastAttacker.attacker;
 			assisterProjId = secondLastAttacker.projId;
 			assisterWeaponId = secondLastAttacker.weapon;
+			if (!weaponIndex.HasValue) {
+				weaponIndex = secondLastAttacker.weapon;
+			}
 		}
 	}
 

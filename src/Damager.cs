@@ -631,9 +631,9 @@ public class Damager
 			case (int)ProjIds.VelGIce:
 				character.addIgFreezeProgress(2f, 1, 0.5f);
 				break;
-			//case (int)ProjIds.BBuffaloBeam:
-				//character.freeze(2);
-				//break;
+			case (int)ProjIds.BBuffaloBeam:
+				character.freeze(1);
+				break;
 			case (int)ProjIds.PlasmaGun:
 				//character.barrierCooldown = 3f;
 				//character.barrierTime = 0f;
@@ -687,7 +687,7 @@ public class Damager
 				character.addIgFreezeProgress(1.75f, 1);
 				break;
 			case (int)ProjIds.ChillPIceShot:
-				character.addIgFreezeProgress(2f, 0.5f, 1.75f);
+				character.addIgFreezeProgress(2f, 0.5f, 1.5f);
 				break;	
 			case (int)ProjIds.ChillPIcePenguin:
 				character.addIgFreezeProgress(1.75f, 1);
@@ -704,9 +704,6 @@ public class Damager
 			case (int)ProjIds.BBuffaloIceProjGround:
 				character.addIgFreezeProgress(2f, 1);
 				break;
-			case (int)ProjIds.BBuffaloBeam:
-				character.addIgFreezeProgress(2.75f, 1, 1.75f);
-				break;
 			default:
 				if (weaponIndex == 7 || weaponIndex == 164)
 				{
@@ -722,8 +719,8 @@ public class Damager
 					character.addOilTime(owner, 8f);
 					character.playSound("flamemOil");
 					break;
-				case 399:
-					character.addDarkHoldTime(owner, 4f);
+				case (int)ProjIds.DarkHold:
+					character.addDarkHoldTime(owner, 1.75f);
 					break;
 				case 324:
 					character.addInfectedTime(owner, 4f);
@@ -1078,8 +1075,12 @@ public class Damager
 			parryState.counterAttack(owner, damagingActor, Math.Max(finalDamage * 2f, 4f));
 			return true;
 		}
-		if (finalDamage > 0f && character != null && character.ownedByLocalPlayer && character.charState is KKnuckleParryStartState parryState2 && parryState2.canParry(damagingActor) && !isDot(projId)) {
-			parryState2.counterAttack(owner, damagingActor, 4f);
+		if (finalDamage > 0f &&
+			character != null && character.ownedByLocalPlayer &&
+			character.charState is KKnuckleParryStartState parryState2 &&
+			parryState2.canParry(damagingActor) && !isDot(projId)
+		) {
+			parryState2.counterAttack(owner, damagingActor, damage);
 			return true;
 		}
 		damagable.applyDamage(owner, weaponKillFeedIndex, finalDamage, projId);
@@ -1490,6 +1491,7 @@ public class Damager
 			(int)ProjIds.Raijingeki2 => (2, 0.1f),
 			(int)ProjIds.Rekkoha => (2, 0.25f),
 			(int)NewProjIds.SpreadShot => (3, 0.05f),
+			(int)ProjIds.BusterX3Proj2 => (2, 0),
 			_ => (1, 10)
 		};
 	}

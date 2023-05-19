@@ -17,7 +17,6 @@ public class Hover : CharState
 		base.update();
 		accuracy = 0;
 		Point prevPos = character.pos;
-		character.isDashing = true;
 		airCode();
 		if (character.pos.x != prevPos.x)
 		{
@@ -40,8 +39,8 @@ public class Hover : CharState
 		hoverExhaust.xDir = character.getAxlXDir();
 
 		if ((hoverTime > 2f && !character.isWhiteAxl()) ||
-			hoverTime > 0.1 && !character.player.input.isHeld("jump", character.player))
-		{
+			hoverTime > 0.1 && !character.player.input.isHeld("jump", character.player)
+		) {
 			character.changeState(new Fall(), forceChange: true);
 		}
 	}
@@ -60,7 +59,9 @@ public class Hover : CharState
 	{
 		base.onEnter(oldState);
 		character.useGravity = false;
-		character.vel = default(Point);
+		if (character.vel.y > 0) {
+			character.vel.y = 0;
+		}
 		hoverExhaust = new Anim(exhaustPos(), "hover_exhaust", character.getAxlXDir(), base.player.getNextActorNetId(), destroyOnEnd: false, sendRpc: true);
 		hoverExhaust.setzIndex(-2000001L);
 		if (character.ownedByLocalPlayer) {

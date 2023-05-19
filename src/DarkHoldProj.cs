@@ -15,7 +15,7 @@ public class DarkHoldProj : Projectile
 	{
 		maxTime = 0.5f;
 		vel = default(Point);
-		projId = 399;
+		projId = (int)ProjIds.DarkHold;
 		setIndestructableProperties();
 		Global.level.darkHoldProjs.Add(this);
 		if (Options.main.enablePostProcessing)
