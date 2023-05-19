@@ -4653,7 +4653,7 @@ public partial class Character : Actor, IDamagable
 		{
 			statusIndex = 4;
 			totalMashTime = 3f;
-			statusProgress = 1f - parasiteMashTime / 5f;
+			statusProgress = 1f - parasiteMashTime / 3f;
 		}
 		else if (charState is UPGrabbed upGrabbed)
 		{
@@ -5461,7 +5461,7 @@ public partial class Character : Actor, IDamagable
 		{
 			parasiteMashTime += mashValue;
 		}
-		if (parasiteMashTime > 5f)
+		if (parasiteMashTime > 3f)
 		{
 			removeParasite(ejected: true, carried: false);
 		}
