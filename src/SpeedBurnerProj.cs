@@ -16,6 +16,7 @@ public class SpeedBurnerProj : Projectile
 	{
 		maxTime = 0.6f;
 		fadeSprite = "speedburner_fade";
+		fadeOnAutoDestroy = true;
 		projId = (int)ProjIds.SpeedBurner;
 		if (rpc)
 		{

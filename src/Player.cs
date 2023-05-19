@@ -4478,6 +4478,7 @@ public class Player
 			if ((!(weapons.ElementAtOrDefault(ws) is GigaCrush) || !Options.main.gigaCrushSpecial) && 
 			(!(weapons.ElementAtOrDefault(ws) is NovaStrike) || !Options.main.novaStrikeSpecial) &&
 			(!(weapons.ElementAtOrDefault(ws) is MegaCrush) || !Options.main.megaCrushSpecial) &&
+			(!(weapons.ElementAtOrDefault(ws) is UndisguiseWeapon) || !Options.main.blockUndesigueSlot) &&
 			(!(weapons.ElementAtOrDefault(ws) is AssassinBullet) || !Options.main.blockAssassinationSlot))
 			{
 				break;
