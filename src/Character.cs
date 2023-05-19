@@ -4670,7 +4670,7 @@ public partial class Character : Actor, IDamagable
 		else if (player.isPossessed())
 		{
 			statusIndex = 7;
-			totalMashTime = 12f;
+			totalMashTime = 6f;
 			statusProgress = player.possessedTime / totalMashTime;
 		}
 		else if (charState is WheelGGrabbed wheelgGrabbed)

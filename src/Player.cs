@@ -2089,7 +2089,7 @@ public class Player
 
 	public void startPossess(Player possesser, bool sendRpc = false)
 	{
-		possessedTime = 12f;
+		possessedTime = 6f;
 		this.possesser = possesser;
 		if (sendRpc)
 		{
