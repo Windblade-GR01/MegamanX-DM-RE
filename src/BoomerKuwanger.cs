@@ -69,6 +69,12 @@ public class BoomerKuwanger : Maverick
 		{
 			rechargeAmmo(4f);
 		}
+		if (!ownedByLocalPlayer) {
+			return;
+		}
+		if (bald && boomerangProj == null) {
+			bald = false;
+		}
 		if (sprite.name == "boomerk_catch" && sprite.isAnimOver())
 		{
 			changeSpriteFromName(state.sprite, resetFrame: true);

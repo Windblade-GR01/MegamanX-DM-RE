@@ -51,6 +51,8 @@ public class RideArmor : Actor, IDamagable
 
 	public bool isSwimming;
 
+	public bool isWaterHawk;
+
 	public int neutralId;
 
 	public bool claimed;
@@ -484,17 +486,19 @@ public class RideArmor : Actor, IDamagable
 				return;
 			}
 		}
-		if (raNum == 2 && isUnderwater() && selfDestructTime == 0f)
-		{
-			if (hawkElec == null)
-			{
-				hawkElec = new Anim(pos.addxy(0f, -20f), "hawk_elec", 1, null, destroyOnEnd: false);
-			}
-			selfDestructTime = Global.spf;
+		isWaterHawk = false;
+		if (raNum == 2 && isUnderwater()) {
+			isWaterHawk = true;
 		}
-		if (hawkElec != null)
-		{
+		if (isWaterHawk && hawkElec == null) {
+			hawkElec = new Anim(pos.addxy(0f, -20f), "hawk_elec", 1, null, destroyOnEnd: false);
+		}
+		if (hawkElec != null) {
 			hawkElec.changePos(pos.addxy(0f, -30f));
+			if (selfDestructTime == 0f && !isWaterHawk) {
+				hawkElec.destroySelf();
+				hawkElec = null;
+			}
 		}
 		if (!ownedByLocalPlayer) {
 			return;
@@ -1095,7 +1099,7 @@ public class RideArmor : Actor, IDamagable
 	) {
 		if (killer != null && killer != victim) {
 			killer.rideKills += 1;
-			if (killer.rideKills >= 3) {
+			if (killer.rideKills >= 4) {
 				killer.addKill();
 				killer.rideKills = 0;
 				if (Global.isHost && (
@@ -1297,8 +1301,7 @@ public class RideArmor : Actor, IDamagable
 		return 1f;
 	}
 
-	public float getRunSpeed()
-	{
+	public float getRunSpeed() {
 		if (xFlinchPushVel != 0) {
 			return 15f;
 		}
@@ -1307,16 +1310,20 @@ public class RideArmor : Actor, IDamagable
 		if (raNum == 3) {
 			if (isSwimming) {
 				runSpeed = 150f;
+			} else {
+				runSpeed = 120f;
 			}
-			runSpeed = 120f;
 		}
 		else if (raNum == 2) {
-			runSpeed = 66f;
+			if (isWaterHawk) {
+				runSpeed = 50f;
+			} else {
+				runSpeed = 66f;
+			}
 		}
 		else if (raNum == 1 || raNum == 4) {
 			runSpeed = 54f; 
 		}
-
 		if (raNum != 2 && raNum != 3 && rideArmorState is RAFall jumpState && jumpState.hovering) {
 			if (raNum == 2) {
 				runSpeed *= 0.25f;

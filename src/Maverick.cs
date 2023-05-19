@@ -65,7 +65,7 @@ public class Maverick : Actor, IDamagable
 	public Dictionary<Type, MaverickStateCooldown> stateCooldowns = new Dictionary<Type, MaverickStateCooldown>();
 
 	public bool canFly;
-	
+
 	public bool canDoubleJump;
 
 	public bool isFlying;

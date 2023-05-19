@@ -123,6 +123,9 @@ public class RPCUpdateActor : RPC
 					actor.yScale = yScale.Value;
 				}
 				actor.visible = visible;
+				if (i >= arguments.Length) {
+					return;
+				}
 				if (actor is Character character)
 				{
 					List<bool> charMaskBools = (from s in Convert.ToString(arguments[i++], 2)

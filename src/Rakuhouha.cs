@@ -42,6 +42,7 @@ public class Rakuhouha : CharState
 			fired = true;
 			if (isShinMessenkou || player.isRaidBoss)
 			{
+				character.playSound("ZeroShinMassenkouBullet", forcePlay: false, sendRpc: true);
 				new ShinMessenkouProj(weapon, new Point(x - 40f, y), character.xDir, base.player, base.player.getNextActorNetId(), rpc: true);
 				new ShinMessenkouProj(weapon, new Point(x + 40f, y), character.xDir, base.player, base.player.getNextActorNetId(), rpc: true);
 			}
@@ -114,12 +115,14 @@ public class Rakuhouha : CharState
 		if (!fired2 && isShinMessenkou && character.frameIndex > 11)
 		{
 			fired2 = true;
+			character.playSound("ZeroShinMassenkouBullet", forcePlay: false, sendRpc: true);
 			new ShinMessenkouProj(weapon, new Point(x - 80f, y), character.xDir, base.player, base.player.getNextActorNetId(), rpc: true);
 			new ShinMessenkouProj(weapon, new Point(x + 80f, y), character.xDir, base.player, base.player.getNextActorNetId(), rpc: true);
 		}
 		if (!fired3 && isShinMessenkou && character.frameIndex > 14)
 		{
 			fired3 = true;
+			character.playSound("ZeroShinMassenkouBullet", forcePlay: false, sendRpc: true);
 			new ShinMessenkouProj(weapon, new Point(x - 120f, y), character.xDir, base.player, base.player.getNextActorNetId(), rpc: true);
 			new ShinMessenkouProj(weapon, new Point(x + 120f, y), character.xDir, base.player, base.player.getNextActorNetId(), rpc: true);
 		}

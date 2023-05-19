@@ -9473,7 +9473,11 @@ public partial class Character : Actor, IDamagable
 		Projectile proj = null;
 		if (sprite.name.Contains("dash_grab_st"))
 		{
-			proj = new GenericMeleeProj(new VileMK2Grab(), centerPoint, ProjIds.VileMK2Grab, player, 0f, 0, 0f);
+			proj = new GenericMeleeProj(
+				new VileMK2Grab(), centerPoint,
+				ProjIds.VileMK2Grab, player, 0f, 0, 0f
+			);
+			proj.netcodeOverride = NetcodeModel.FavorDefender;
 		}
 		return proj;
 	}
@@ -10089,7 +10093,7 @@ public partial class Character : Actor, IDamagable
 		if (!player.input.isPressed("special2", player)) {
 			return;
 		}
-		if (player.health >= 0) {
+		if (player.health <= 0) {
 			return;
 		}
 

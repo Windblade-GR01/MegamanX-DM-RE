@@ -24,7 +24,7 @@ public class Hover : CharState
 		}
 		if (character.vel.y < 0)
 		{
-			character.vel.y += Global.spf * Global.level.gravity;
+			character.vel.y += Global.spf * Global.level.gravity * 0.75f;
 			if (character.vel.y > 0)
 			{
 				character.vel.y = 0;

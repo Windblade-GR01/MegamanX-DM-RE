@@ -52,10 +52,8 @@ public class BoomerKBoomerangProj : Projectile
 			}
 		}
 		BoomerKuwanger bk = other.gameObject as BoomerKuwanger;
-		if (time > returnTime && bk != null && bk.player == damager.owner)
-		{
-			if (pickup != null)
-			{
+		if (time > returnTime && bk != null && bk == maverick) {
+			if (pickup != null) {
 				pickup.changePos(bk.pos);
 			}
 			bk.bald = false;

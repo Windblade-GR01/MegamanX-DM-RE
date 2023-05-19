@@ -139,13 +139,12 @@ public class Die : CharState
 				once = true;
 				base.player.destroySigmaEffect();
 				character.visible = false;
+				giveMaverickKills();
 			}
 			if (!once)
 			{
 				return;
 			}
-			giveMaverickKills();
-
 			if (!base.player.isTagTeam())
 			{
 				foreach (Weapon item in new List<Weapon>(base.player.weapons))
@@ -165,6 +164,7 @@ public class Die : CharState
 				once = true;
 				character.visible = false;
 				base.player.explodeDieStart();
+				giveMaverickKills();
 			}
 			if (stateTime > 2.25f)
 			{
@@ -214,7 +214,7 @@ public class Die : CharState
 		}
 		foreach (Weapon weapon in player.weapons) {
 			if (weapon is MaverickWeapon mw) {
-				float hpThreshold = MathF.Ceiling(player.getMaverickMaxHp(mw.maverickMode) * 0.75f);
+				float hpThreshold = MathF.Ceiling(player.getMaverickMaxHp(mw.maverickMode) * 0.6f);
 
 				if (mw.maverick != null && mw.maverick.health < hpThreshold) {
 					mw.maverick.shieldHealth = 0;
@@ -233,6 +233,7 @@ public class Die : CharState
 					mw.maverick.invulnTime = 0;
 					mw.maverick.changeState(new MIdle());
 					mw.maverick.applyDamage(null, null, 9000, null);
+					mw.maverick.destroySelf();
 				}
 			}
 		}
