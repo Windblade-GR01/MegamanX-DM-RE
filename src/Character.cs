@@ -1471,10 +1471,6 @@ public partial class Character : Actor, IDamagable
 			player.infectedShader?.SetUniform("infectedFactor", infectedTime / 8f);
 			shaders.Add(player.infectedShader);
 		}
-		else if (player.isVile && player.hasModule(VileModuleIds.ThundergodRage))
-		{
-			shaders.Add(player.nightmareZeroShader);
-		}
 		else if (player.isVile && isFrozenCastleActiveBS.getValue())
 		{
 			shaders.Add(player.frozenCastleShader);
@@ -2066,6 +2062,51 @@ public partial class Character : Actor, IDamagable
 		changeState(new StrikeChainHooked(strikeChainProj, flinch), forceChange: true);
 	}
 
+	public override Collider getTerrainCollider() {
+		if (physicsCollider == null) {
+			return null;
+		}
+		float hSize = 30;
+		if (sprite.name.Contains("crouch")) {
+			hSize = 22;
+		}
+		if (sprite.name.Contains("dash")) {
+			hSize = 22;
+		}
+		if (player.isSigma) {
+			hSize += 10;
+		}
+		if (sprite.name.Contains("_ra_")) {
+			hSize = 20;
+		}
+		if (player.isZero) {
+			if (specialState == (int)SpecialStateIds.ZeroGravityRoll) {
+				return new Collider(
+					new Rect(0f, 0f, 18, 40).getPoints(),
+					false, this, false, false,
+					HitboxFlag.Hurtbox, new Point(0, 0)
+				);
+			} else if (sprite.name == "zero_hyoroga_attack") {
+				return new Collider(
+					new Rect(0f, 0f, 18, 26).getPoints(),
+					false, this, false, false,
+					HitboxFlag.Hurtbox, new Point(0, -13)
+				);
+			} else if (reversedGravity) {
+				return new Collider(
+					new Rect(0f, 0f, 18, hSize).getPoints(),
+					false, this, false, false,
+					HitboxFlag.Hurtbox, new Point(0, 40 - hSize)
+				);
+			}
+		}
+		return new Collider(
+			new Rect(0f, 0f, 18, hSize).getPoints(),
+			false, this, false, false,
+			HitboxFlag.Hurtbox, new Point(0, 0)
+		);
+	}
+
 	public override Collider getGlobalCollider()
 	{
 		if (player.isKaiserSigma())
@@ -2652,7 +2693,7 @@ public partial class Character : Actor, IDamagable
 		*/
 		if (player.isVile && charState is not VileRevive) {
 			if (isLastStand) {
-				if (musicSource == null) addMusicSource("laststand", getCenterPos(), moveWithActor: true);
+				if (musicSource == null) addMusicSource("vile", getCenterPos(), moveWithActor: true);
 			} else {
 				destroyMusicSource();
 			}
@@ -3563,9 +3604,9 @@ public partial class Character : Actor, IDamagable
 		Point headPos = getHeadPos().Value;
 		float topY = float.MaxValue;
 		float rightX = float.MinValue;
-		if (base.collider != null)
+		if (base.standartCollider != null)
 		{
-			topY = base.collider.shape.getRect().y1 - 1f;
+			topY = base.standartCollider.shape.getRect().y1 - 1f;
 		}
 		if (reversedGravity) {
 			return new Rect(
@@ -5241,7 +5282,7 @@ public partial class Character : Actor, IDamagable
 
 	public void setHurt(int dir, int flinchFrames, float miniFlinchTime, bool spiked, Point? spikeSpeed = null)
 	{
-		if ((player.isSigma && player.isPuppeteer()) || isToughGuyHyperMode())
+		if ((player.isSigma && player.isPuppeteer()) && !player.isSigma3())
 		{
 			if (miniFlinchTime > 0f || flinchFrames <= 4) {
 				return;
@@ -5250,7 +5291,10 @@ public partial class Character : Actor, IDamagable
 			miniFlinchTime = 0.1f;
 			flinchFrames = Damager.reduceFlinch(flinchFrames);
 		}
-		else if (player.isSigma && !player.isSummoner()) {
+		else if (
+			player.isSigma && (!player.isSigma3() || player.isPuppeteer()) ||
+			isToughGuyHyperMode()
+		) {
 			if (miniFlinchTime > 0f || flinchFrames <= 4) {
 				return;
 			}
@@ -7955,13 +7999,14 @@ public partial class Character : Actor, IDamagable
 					{
 						mw3.maverick.health = mw3.lastHealth;
 						if (mw3.lastShieldHealth != null) { mw3.maverick.shieldHealth = mw3.lastShieldHealth.Value; }
-						if (player.input.isPressed("shoot", player))
-						{
-							maverick.startMoveControl = "shoot";
-						}
-						else if (player.input.isPressed("special1", player))
-						{
-							maverick.startMoveControl = "special1";
+						if (player.input.isHeld("up", player)) {
+							maverick.startMoveControl = "U";
+						} else if (player.input.isHeld("down", player)) {
+							maverick.startMoveControl = "D";
+						} else if (player.input.isHeld("left", player) || player.input.isHeld("right", player)) {
+							maverick.startMoveControl = "LR";
+						} else {
+							maverick.startMoveControl = "S";
 						}
 					}
 					changeState(new CallDownMaverick(maverick, isNew: true, isRecall: false), forceChange: true);
@@ -8424,7 +8469,10 @@ public partial class Character : Actor, IDamagable
 		}
 		if (sprite.name.StartsWith("sigma3_") && collider.name == "shield")
 		{
-			return new GenericMeleeProj(new Weapon(), centerPoint, ProjIds.Sigma3ShieldBlock, player, 0f, 0, 1f, null, isShield: true, isDeflectShield: true);
+			return new GenericMeleeProj(
+				new Weapon(), centerPoint, ProjIds.Sigma3ShieldBlock,
+				player, 0f, 0, 1f, null, isShield: true, isDeflectShield: false
+			);
 		}
 		if (sprite.name == "sigma_ladder_attack")
 		{

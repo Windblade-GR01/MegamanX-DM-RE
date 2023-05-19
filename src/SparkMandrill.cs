@@ -42,6 +42,7 @@ public class SparkMandrill : Maverick
 		{
 			createActorRpc(player.id);
 		}
+		height = 50;
 	}
 
 	public override void update()

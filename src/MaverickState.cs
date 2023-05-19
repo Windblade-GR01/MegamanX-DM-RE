@@ -189,6 +189,14 @@ public class MaverickState
 		{
 			nt.isDashing = false;
 		}
+		if (!useGravity) {
+			maverick.useGravity = true;
+		}
+		if (maverick.commandMode != (int)MaverickModeId.Summoner &&
+			maverick.commandMode != (int)MaverickModeId.Striker
+		) {
+			return;
+		}
 		if (this is not MLand &&
 			this is not DrDopplerUncoatState && 
 			this is not MEnter &&
@@ -197,17 +205,24 @@ public class MaverickState
 			this is not MHurt &&
 			this is not MIdle &&
 			this is not MFall &&
-			triggerAiCooldown == false &&
-			(newState is MIdle || newState is MFall)
-		) {
-			maverick.aiCooldown = maverick.maxAICooldown;
-			if (player.isStriker()) {
+			this is not MJump &&
+			this is not MJumpStart &&
+			triggerAiCooldown == false && (
+			newState is MIdle ||
+			newState is MFall ||
+			newState is MLand ||
+			newState is MRun |
+			newState is MFly ||
+			newState is MHurt ||
+			newState is MJump ||
+			newState is MJumpStart ||
+			newState is MLand
+		)) {
+			if (maverick.commandMode == (int)MaverickModeId.Striker) {
 				maverick.autoExit = true;
+			} else {
+				maverick.aiCooldown = maverick.maxAICooldown;
 			}
-		}
-		if (!useGravity)
-		{
-			maverick.useGravity = true;
 		}
 	}
 

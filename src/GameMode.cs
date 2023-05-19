@@ -1888,9 +1888,11 @@ public class GameMode
 				float y2 = fromTop + i * yDist - 5;
 				outlineColor = (isKillerRed ? Helpers.DarkRed : Helpers.DarkBlue);
 				Helpers.drawTextStd(TCat.HUDColored, textStr2, x2, y2, Alignment.Left, outline: true, 24u, null, outlineColor);
-				int weaponIndex = killFeed.weaponIndex.Value;
-				weaponIndex = ((weaponIndex < Global.sprites["hud_killfeed_weapon"].frames.Count) ? weaponIndex : 0);
-				Global.sprites["hud_killfeed_weapon"].drawToHUD(weaponIndex, (float)fromRight - nameLen - 13f, fromTop + i * yDist - 2);
+				if (killFeed.weaponIndex != null) {
+					int weaponIndex = killFeed.weaponIndex.Value;
+					weaponIndex = ((weaponIndex < Global.sprites["hud_killfeed_weapon"].frames.Count) ? weaponIndex : 0);
+					Global.sprites["hud_killfeed_weapon"].drawToHUD(weaponIndex, (float)fromRight - nameLen - 13f, fromTop + i * yDist - 2);
+				}
 				if (killFeed.maverickKillFeedIndex.HasValue)
 				{
 					Global.sprites["hud_killfeed_weapon"].drawToHUD(killFeed.maverickKillFeedIndex.Value, (float)fromRight - nameLen + 3f, fromTop + i * yDist - 2);

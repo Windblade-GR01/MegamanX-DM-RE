@@ -44,6 +44,7 @@ public class MagnaCentipede : Maverick
 		{
 			createActorRpc(player.id);
 		}
+		height = 40;
 	}
 
 	public override void update()
@@ -121,7 +122,7 @@ public class MagnaCentipede : Maverick
 				}
 				for (int i = 1; i <= 4; i++)
 				{
-					CollideData collideData = Global.level.checkCollisionActor(this, 0f, (float)(-10 * i) * getYMod(), null, autoVel: true);
+					CollideData collideData = Global.level.checkCollisionActor(this, 0f, (float)(-30 * i) * getYMod(), null, autoVel: true);
 					if (collideData != null && collideData.gameObject is Wall wall && !wall.isMoving && !wall.topWall && collideData.isCeilingHit())
 					{
 						changeState(new MagnaCCeilingStartState());

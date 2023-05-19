@@ -159,7 +159,7 @@ public static class DrawWrappers
 		DrawRect(x1, y1, x1 + w, y1 + h, filled, color, thickness, depth, isWorldPos, outlineColor);
 	}
 
-	public static void DrawPolygon(List<Point> points, Color color, bool fill, long depth, bool isWorldPos = true)
+	public static void DrawPolygon(List<Point> points, Color color, bool fill, long depth, bool isWorldPos = true, Color? outlineColor = null, int thickness = 1)
 	{
 		if (isWorldPos && Options.main.enablePostProcessing)
 		{
@@ -173,14 +173,19 @@ public static class DrawWrappers
 		{
 			shape.SetPoint((uint)i, new Vector2f(points[i].x, points[i].y));
 		}
-		if (fill)
+		if (fill || outlineColor != null)
 		{
 			shape.FillColor = color;
 		}
 		else
 		{
 			shape.OutlineColor = color;
-			shape.OutlineThickness = 1f;
+			shape.OutlineThickness = thickness;
+			shape.FillColor = Color.Transparent;
+		}
+		if (outlineColor != null) {
+			shape.OutlineColor = outlineColor.Value;
+			shape.OutlineThickness = thickness;
 		}
 		if (isWorldPos)
 		{

@@ -1009,8 +1009,7 @@ public class Damager
 			}
 			// Apply flinch reduction if no weakness is used.
 			if (!weakness && flinch > 4 && (
-				maverick.commandMode == (int)MaverickModeId.Puppeteer ||
-				maverick.commandMode == (int)MaverickModeId.Summoner
+				maverick.commandMode == (int)MaverickModeId.Puppeteer
 			)) {
 				if (flinch <= 14) { flinch = 8; }
 				else if (flinch <= 28) { flinch = 16; }

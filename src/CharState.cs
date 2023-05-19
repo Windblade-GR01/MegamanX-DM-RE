@@ -759,8 +759,9 @@ public class CharState
 				{
 					character.changeState(new Crouch());
 				}
-				else if (!character.isAttacking() && character.noBlockTime == 0f)
-				{
+				else if ((!player.isStriker() || player.weapon is not MaverickWeapon) &&
+					!character.isAttacking() && character.noBlockTime == 0f
+				) {
 					character.changeState(new SwordBlock());
 				}
 			}

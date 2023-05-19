@@ -38,6 +38,7 @@ public class CrystalSnail : Maverick
 		{
 			createActorRpc(player.id);
 		}
+		height = 34;
 		canDoubleJump = true;
 	}
 

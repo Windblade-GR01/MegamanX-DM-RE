@@ -50,6 +50,7 @@ public class VoltCatfish : Maverick
 		{
 			createActorRpc(player.id);
 		}
+		height = 38;
 	}
 
 	public override void update()

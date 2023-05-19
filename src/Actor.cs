@@ -358,7 +358,21 @@ public class Actor : GameObject
 		}
 	}
 
-	public Collider collider => getAllColliders().FirstOrDefault();
+	public Collider collider {
+		get {
+			Collider stdColl = getAllColliders().FirstOrDefault();
+			if (stdColl == null) {
+				return stdColl;
+			}
+			Collider lvColl = getTerrainCollider();
+			if (lvColl != null) {
+				return lvColl;
+			}
+			return stdColl;
+		}
+	}
+
+	public Collider standartCollider => getAllColliders().FirstOrDefault();
 
 	public Collider physicsCollider => getAllColliders().FirstOrDefault((Collider c) => !c.isTrigger);
 
@@ -1192,7 +1206,7 @@ public class Actor : GameObject
 
 	public float getTopY()
 	{
-		Collider collider = this.collider;
+		Collider collider = this.standartCollider;
 		float cy = 0f;
 		if (sprite.alignment == "topleft")
 		{
@@ -1855,11 +1869,11 @@ public class Actor : GameObject
 
 	public virtual Point getCenterPos()
 	{
-		if (collider == null)
+		if (standartCollider == null)
 		{
 			return pos;
 		}
-		Rect? rect = collider.shape.getNullableRect();
+		Rect? rect = standartCollider.shape.getNullableRect();
 		if (!rect.HasValue)
 		{
 			return pos;
@@ -2274,14 +2288,28 @@ public class Actor : GameObject
 		{
 			return;
 		}
+		bool hasNonAttackColider = false;
 		foreach (Collider allCollider in getAllColliders())
 		{
 			Color hitboxColor = new Color(173, 216, 230, 128);
 			if (allCollider.isAttack())
 			{
 				hitboxColor = new Color(byte.MaxValue, 0, 0, 128);
+			} else {
+				hasNonAttackColider = true;
 			}
 			DrawWrappers.DrawPolygon(allCollider.shape.points, hitboxColor, fill: true, zIndex + 1);
+		}
+		if (hasNonAttackColider) {
+			Collider terrainCollider = getTerrainCollider();
+			if (terrainCollider == null) {
+				return;
+			}
+			DrawWrappers.DrawPolygon(
+				terrainCollider.shape.points,
+				new Color(178, 0, 216, 200),
+				fill: false, zIndex + 1, true
+			);
 		}
 	}
 
@@ -2301,6 +2329,10 @@ public class Actor : GameObject
 
 	public virtual Collider getGlobalCollider()
 	{
+		return null;
+	}
+
+	public virtual Collider getTerrainCollider() {
 		return null;
 	}
 
@@ -2839,6 +2871,7 @@ public class Actor : GameObject
 				float sparkStacks = MathF.Round(chara.shiningSparkStacks * 4);
 				if (sparkStacks > 250) { sparkStacks = 250; }
 				args.Add((byte)sparkStacks);
+				args.Add((byte)(chara.frozenCastleDrawStacks*10));
 			}
 			args.Add((byte)Math.Ceiling(chara.player.shieldHealth));
 			args.Add((byte)chara.specialState);

@@ -63,7 +63,7 @@ public class MEnter : MaverickState
 		maverick.dashSpeed = 1;
 		maverick.alpha = 0f;
 		canLandCustom = false;
-		if (!isRecall) {
+		if (!isRecall && maverick.commandMode == (int)MaverickModeId.Summoner) {
 			maverick.aiCooldown = 1.5f;
 		}
 	}

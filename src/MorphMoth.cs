@@ -40,6 +40,7 @@ public class MorphMoth : Maverick
 		{
 			createActorRpc(player.id);
 		}
+		height = 44;
 	}
 
 	public override void update()

@@ -28,7 +28,7 @@ public class ArmoredArmadillo : Maverick
 		netId, ownedByLocalPlayer, commandModeArg
 	) {
 		rollWeapon = new ArmoredARollWeapon(player);
-		stateCooldowns.Add(typeof(MShoot), new MaverickStateCooldown(isGlobal: false, startOnEnter: true, 0.6f));
+		//stateCooldowns.Add(typeof(MShoot), new MaverickStateCooldown(isGlobal: false, startOnEnter: true, 0.6f));
 		spriteToCollider.Add("roll", getRollCollider());
 		spriteToCollider.Add("na_roll", getRollCollider());
 		weapon = new Weapon(WeaponIds.ArmoredAGeneric, 95);

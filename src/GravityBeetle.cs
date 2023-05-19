@@ -42,6 +42,7 @@ public class GravityBeetle : Maverick
 		{
 			createActorRpc(player.id);
 		}
+		height = 46;
 		isTough = true;
 		canDoubleJump = true;
 	}

@@ -39,6 +39,7 @@ public class NeonTiger : Maverick
 		{
 			createActorRpc(player.id);
 		}
+		height = 40;
 		canDoubleJump = true;
 	}
 
