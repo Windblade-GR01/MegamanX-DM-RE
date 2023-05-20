@@ -3427,14 +3427,16 @@ public class GameMode
 			if (level.mainPlayer.canEnterLastStand())
 			{
 				Helpers.drawTextStd(TCat.HUD, respawnStr, 149f, 102f, Alignment.Center);
-				string reviveText = Helpers.controlText("Press [DASH] to enter last stand (5 scrap)");
+				string reviveText = Helpers.controlText("Press [DASH] to enter last stand (" +
+				Character.lastStandCost + " scrap)");
 				Helpers.drawTextStd(TCat.HUD, reviveText, 149f, 122f, Alignment.Center, outline: true, 24u);
 			}
 		}
 		else if (level.mainPlayer.canEnterLastStand())
 		{
 			Helpers.drawTextStd(TCat.HUD, respawnStr, 149f, 102f, Alignment.Center);
-			string reviveText = Helpers.controlText("Press [CMD] to enter last stand (5 scrap)");
+			string reviveText = Helpers.controlText("Press [CMD] to enter last stand (" + 
+			Character.lastStandCost + " scrap)");
 			Helpers.drawTextStd(TCat.HUD, reviveText, 149f, 122f, Alignment.Center, outline: true, 24u);
 		}
 		else if (level.mainPlayer.canReviveSigma(out spawnPoint))
@@ -3489,6 +3491,9 @@ public class GameMode
 	{
 		if (level.mainPlayer != null && playerWon(level.mainPlayer))
 		{
+			// For future character based winThemes only.
+
+			//Global.changeMusic(Global.level.levelData.getWinTheme(isTeamMode, level.mainPlayer));
 			Global.changeMusic(Global.level.levelData.getWinTheme());
 		}
 		else if (level.mainPlayer != null && !playerWon(level.mainPlayer))
