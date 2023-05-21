@@ -1415,7 +1415,7 @@ public class Damager
 		if (isOverclock) {
 			stacks = EnemyTracerProj.overclockStacks;
 		}
-		
+
 		if (damagable is Character character && character.scannerDamageStacks < stacks) {
 			character.scannerDamageStacks = stacks;
 		}

@@ -184,9 +184,6 @@ public class VileLoadoutEx {
 			}
 			return retVal;
 		}
-		else if (arg == (int)VileWeaponIds.CrimsonPhantom) {
-			return new CrimsonPhantomWeapon();
-		}
 		return null;
 	}
 
@@ -406,7 +403,7 @@ public enum VileWeaponIds {
 	PeaceOutRoller,
 	// Other
 	DashJetPack,
-	CrimsonPhantom,
+	//CrimsonPhantom,
 	// Counter
 	EnumEnd,
 }

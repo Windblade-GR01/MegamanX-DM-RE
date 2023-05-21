@@ -33,6 +33,7 @@ public class InRideArmor : CharState
 		{
 			return;
 		}
+		character.shiningSparkStacks = 0;
 		Helpers.decrementTime(ref innerCooldown);
 		float healthPercent = base.player.health / base.player.maxHealth;
 		if (frozenTime > 0f)

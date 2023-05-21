@@ -33,7 +33,7 @@ public class ArmoredAGuardState : MaverickState
 			{
 				maverick.changeToIdleOrFall();
 			}
-			else if (maverick.aiBehavior == MaverickAIBehavior.Control && !base.player.input.isHeld("special1", base.player))
+			else if (maverick.aiBehavior == MaverickAIBehavior.Control && !input.isHeld("special1", base.player))
 			{
 				maverick.changeToIdleOrFall();
 			}

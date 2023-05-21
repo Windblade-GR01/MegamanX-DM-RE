@@ -68,7 +68,7 @@ public class FlameMammoth : Maverick
 		MShoot shootState = new MShoot(delegate(Point pos, int xDir)
 		{
 			playSound("flamemShoot", forcePlay: false, sendRpc: true);
-			new FlameMFireballProj(new FlameMFireballWeapon(), pos, xDir, player.input.isHeld("down", player), player, player.getNextActorNetId(), rpc: true);
+			new FlameMFireballProj(new FlameMFireballWeapon(), pos, xDir, input.isHeld("down", player), player, player.getNextActorNetId(), rpc: true);
 		}, null);
 		if (isAI)
 		{

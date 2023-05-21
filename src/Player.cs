@@ -1404,7 +1404,7 @@ public class Player
 			return 18f * getHealthModifier();
 		}
 		if (commandMode == (int)MaverickModeId.Summoner) {
-			return 14f * getHealthModifier();
+			return 12f * getHealthModifier();
 		}
 		if (commandMode == (int)MaverickModeId.Striker) {
 			return 4f * getHealthModifier();

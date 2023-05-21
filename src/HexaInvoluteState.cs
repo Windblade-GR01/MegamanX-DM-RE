@@ -46,8 +46,8 @@ public class HexaInvoluteState : CharState
 		}
 	}
 
-	public override void onEnter(CharState oldState)
-	{
+	public override void onEnter(CharState oldState) {
+		character.shiningSparkStacks = 0;
 		base.onEnter(oldState);
 		if (character.grounded)
 		{
@@ -62,6 +62,7 @@ public class HexaInvoluteState : CharState
 
 	public override void onExit(CharState newState)
 	{
+		character.shiningSparkStacks = 0;
 		base.onExit(newState);
 		proj?.destroySelf();
 		character.useGravity = true;

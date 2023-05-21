@@ -96,27 +96,6 @@ public class MaverickWeapon : Weapon
 		} else {
 			subTankCooldown = maverick.subTankCooldown;
 		}
-
-		if ((maverickMode == (int)MaverickModeId.Puppeteer || maverickMode == (int)MaverickModeId.Puppeteer) &&
-			player != null && !summonedOnce && !player.isStriker() &&
-			player.character != null && scrapGainCooldown < scrapGainMaxCooldown
-		) {
-			scrapGainCooldown += Global.spf;
-			if (scrapGainCooldown >= scrapGainMaxCooldown)
-			{
-				scrapGainCooldown = 0f;
-				scrapHUDAnimTime = Global.spf;
-				player.scrap++;
-			}
-		}
-		if (scrapHUDAnimTime > 0f)
-		{
-			scrapHUDAnimTime += Global.spf;
-			if (scrapHUDAnimTime > 0.75f)
-			{
-				scrapHUDAnimTime = 0f;
-			}
-		}
 	}
 
 	public virtual Maverick summon(

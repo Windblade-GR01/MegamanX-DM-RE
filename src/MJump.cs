@@ -27,11 +27,11 @@ public class MJump : MaverickState {
 			return;
 		}
 		if (!isAI && !releasedJump &&
-			!player.input.isHeld("jump", player) &&
+			!maverick.input.isHeld("jump", player) &&
 			maverick.vel.y * maverick.getYMod() < 1
 		) {
 			maverick.vel.y *= 0.5f;
-			releasedJump = true;
+			releasedJump = true; 
 		}
 		airCode();
 	}
