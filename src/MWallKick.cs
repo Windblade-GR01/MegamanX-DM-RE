@@ -20,11 +20,11 @@ public class MWallKick : MaverickState
 		{
 			kickSpeed = Helpers.toZero(kickSpeed, 800f * Global.spf, kickDir);
 			bool stopMove = false;
-			if (base.player.input.isHeld("left", base.player) && !base.player.input.isHeld("right", base.player) && kickSpeed < 0f)
+			if (maverick.input.isHeld("left", player) && !maverick.input.isHeld("right", player) && kickSpeed < 0f)
 			{
 				stopMove = true;
 			}
-			if (base.player.input.isHeld("right", base.player) && !base.player.input.isHeld("left", base.player) && kickSpeed > 0f)
+			if (maverick.input.isHeld("right", player) && !maverick.input.isHeld("left", player) && kickSpeed > 0f)
 			{
 				stopMove = true;
 			}

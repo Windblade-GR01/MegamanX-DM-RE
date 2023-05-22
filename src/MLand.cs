@@ -38,7 +38,7 @@ public class MLand : MaverickState
 		float landTime = 6;
 
 		if (!maverick.isHeavy) {
-			float xDir = player.input.checkXDir(player);
+			float xDir = maverick.checkXDir();
 			if (xDir != 0) {
 				maverick.xDir = (int)xDir;
 				maverick.move(new Point(xDir * maverick.getRunSpeed(), 0));

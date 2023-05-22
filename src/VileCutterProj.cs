@@ -26,11 +26,11 @@ public class VileCutterProj : Projectile
 	public float soundCooldown;
 
 	public VileCutterProj(VileCutter weapon, Point pos, int xDir, Player player, ushort netProjId, Point? vel = null, bool rpc = false)
-		: base(weapon, pos, xDir, 350f, 1f, player, weapon.projSprite, 0, 0.2f, netProjId, player.ownedByLocalPlayer)
+		: base(weapon, pos, xDir, 350f, 2f, player, weapon.projSprite, 0, 0.2f, netProjId, player.ownedByLocalPlayer)
 	{
 		fadeSprite = weapon.fadeSprite;
 		projId = (int)weapon.projId;
-		destroyOnHit = false;
+		destroyOnHit = true;
 		vileCutterType = (VileCutterType)weapon.type;
 		if (vileCutterType == VileCutterType.ParasiteSword)
 		{
@@ -38,6 +38,7 @@ public class VileCutterProj : Projectile
 			maxAngleDist = 45f;
 			returnTime = 0f;
 			damager.damage = 2f;
+			damager.flinch = 4;
 			base.globalCollider = new Collider(new Rect(0f, 0f, 19f, 19f).getPoints(), isTrigger: true, this, isClimbable: false, isStatic: false, HitboxFlag.Hitbox, Point.zero);
 		}
 		else if (vileCutterType == VileCutterType.MaroonedTomahawk)
@@ -90,7 +91,7 @@ public class VileCutterProj : Projectile
 				pickup.changePos(character.getCenterPos());
 			}
 			destroySelf();
-			character.player.vileAmmo = Helpers.clampMax(character.player.vileAmmo + 4f, character.player.vileMaxAmmo);
+			//character.player.vileAmmo = Helpers.clampMax(character.player.vileAmmo + 4f, character.player.vileMaxAmmo);
 		}
 	}
 

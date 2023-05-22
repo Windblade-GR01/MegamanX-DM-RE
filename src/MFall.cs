@@ -13,7 +13,7 @@ public class MFall : MaverickState
 		if (base.player != null) {
 			airCode();
 		}
-		if (maverick.canDoubleJump && player.input.isPressed("jump", player) && maverick.airJumpNum == 0) {
+		if (maverick.canDoubleJump && maverick.airJumpNum == 0 && maverick.input.isPressed("jump", player)) {
 			maverick.airJumpNum++;
 			maverick.vel.y = -maverick.getJumpPower() * maverick.getYMod();
 			maverick.changeState(new MJump());

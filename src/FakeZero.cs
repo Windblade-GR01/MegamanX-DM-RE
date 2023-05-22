@@ -141,36 +141,36 @@ public class FakeZero : Maverick
 		}
 
 		bool isJumping = state is MFall || state is MJump;
-		bool isWalking = player.input.isHeld("right", player) || player.input.isHeld("left", player);
+		bool isWalking = input.isHeld("right", player) || input.isHeld("left", player);
 		if (isJumping) {
-			isWalking = base.input.isHeld("down", player);
+			isWalking = input.isHeld("down", player);
 		}
 
 		if (state is MIdle || state is MRun) {
-			if (base.input.isHeld("shoot", player) && isWalking) {
+			if (input.isHeld("shoot", player) && isWalking) {
 				changeState(new FakeZeroMeleeState());
 			}
-			else if (base.input.isPressed("shoot", player)) {
+			else if (input.isPressed("shoot", player)) {
 				changeState(new FakeZeroShoot1State());
 			}
-			else if (base.input.isPressed("special1", player) && ammo >= shoot2Ammo) {
+			else if (input.isPressed("special1", player) && ammo >= shoot2Ammo) {
 				changeState(new FakeZeroShoot2State());
 			}
-			else if (base.input.isPressed("dash", player) && ammo >= groundPunchAmmo) {
+			else if (input.isPressed("dash", player) && ammo >= groundPunchAmmo) {
 				changeState(new FakeZeroGroundPunchState());
 			}
-			else if (base.input.isHeld("down", player)) {
+			else if (input.isHeld("down", player)) {
 				changeState(new FakeZeroGuardState());
 			}
 		}
 		else if (state is MJump || state is MFall || state is MWallKick) {
-			if (base.input.isHeld("shoot", player) && isWalking) {
+			if (input.isHeld("shoot", player) && isWalking) {
 				changeState(new FakeZeroMeleeState());
 			}
-			else if (base.input.isHeld("shoot", player) && ammo >= shoot1Ammo) {
+			else if (input.isHeld("shoot", player) && ammo >= shoot1Ammo) {
 				changeState(new FakeZeroShootAirState());
 			}
-			else if (base.input.isPressed("special1", player) && ammo >= shoot2Ammo) {
+			else if (input.isPressed("special1", player) && ammo >= shoot2Ammo) {
 				if (shootNum != 2) {
 					changeState(new FakeZeroShootAir2State());
 				} else {

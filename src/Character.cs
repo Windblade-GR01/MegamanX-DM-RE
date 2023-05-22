@@ -559,6 +559,8 @@ public partial class Character : Actor, IDamagable
 	public float thundergodSharpnelCooldown = 0;
 
 	public float frozenCastleStacks = 0;
+	
+	public float frozenCastleSavings = 0;
 
 	public float frozenCastleDrawStacks = 0;
 
@@ -3273,9 +3275,8 @@ public partial class Character : Actor, IDamagable
 
 	public bool canBeGrabbed()
 	{
-		if (grabInvulnTime == 0f && !isCCImmune())
-		{
-			return !(charState is DarkHoldState);
+		if (grabInvulnTime == 0f && !isCCImmune() && sprite.name.Contains("_ra_") && charState is not DarkHoldState) {
+			return true;
 		}
 		return false;
 	}
@@ -4179,10 +4180,19 @@ public partial class Character : Actor, IDamagable
 				getCannonSprite(out var poiPos, out var zIndexDir)?.draw(cannonAimNum, poiPos.x, poiPos.y, getShootXDirSynced(), 1, getRenderEffectSet(), alpha, 1f, 1f, zIndex + zIndexDir, getShaders(), 0f, this);
 			}
 
-			if (isFrozenCastleActiveBS.getValue() && frozenCastleDrawStacks > 0) {
-				Point centerPos = getCenterPos();
-				Global.sprites["vmod_frozencastle"].draw(
-					0, centerPos.x, centerPos.y - 4,
+			if (isFrozenCastleActiveBS.getValue() &&
+				frozenCastleDrawStacks > 0 &&
+				!sprite.name.Contains("_ra_")
+			) {
+				Point shieldPos = pos;
+				if (sprite.name.Contains("_ra_")) {
+					shieldPos = shieldPos.addxy(-2 * xDir, 24);
+				}
+				var shieldSpr = Global.sprites["vmod_frozencastle"];
+				shieldSpr.draw(
+					0,
+					shieldPos.x + shieldSpr.frames[0].offset.x,
+					shieldPos.y + shieldSpr.frames[0].offset.y,
 					1 , 1,
 					null, 0.15f * frozenCastleDrawStacks,
 					1, 1,
@@ -4944,21 +4954,19 @@ public partial class Character : Actor, IDamagable
 			)) {
 				damageSavings += damage / 8f;
 			}
-			if (player.isVile && hasFrozenCastleBarrier() && damage > 0)
-			{
-				damageSavings += MathF.Ceiling(damage * (0.0625f * frozenCastleStacks));
-
+			if (player.isVile && hasFrozenCastleBarrier() && frozenCastleActive()) {
+				if (frozenCastleStacks > 0 && damage >= 1) {
+					damageSavings += 1;
+				}
 				if (ownedByLocalPlayer) {
+					frozenCastleCooldown = 2.5f;
 					frozenCastleStacks--;
 					if (frozenCastleStacks <= 0) {
 						frozenCastleStacks = 0;
-					} else {
-						frozenCastleCooldown = 1.5f;
 					}
 				} 
 			}
-			while (damageSavings >= 1f)
-			{
+			while (damageSavings >= 1f) {
 				damageSavings -= 1f;
 				damage -= 1f;
 			}
@@ -8648,6 +8656,10 @@ public partial class Character : Actor, IDamagable
 		return false;
 	}
 
+	public bool frozenCastleActive() {
+		return (hasFrozenCastleBarrier() && !sprite.name.Contains("_ra_"));
+	}
+
 	public void releaseSharpnel(byte type, byte hitTime, bool playSfx = true) {
 		Actor enemyPos = null; 
 		if (type != 0) {
@@ -8818,20 +8830,19 @@ public partial class Character : Actor, IDamagable
 
 		if (ownedByLocalPlayer && hasFrozenCastleBarrier()) {
 			if (frozenCastleStacks > 0) {
-				frozenCastleDrawStacks = frozenCastleStacks + 1;
+				frozenCastleDrawStacks = frozenCastleStacks * 2;
 			} else {
-				frozenCastleDrawStacks = frozenCastleStacks;
+				frozenCastleDrawStacks = 0;
 			}
-
-			if (frozenCastleStacks < 4) {
+			if (frozenCastleStacks < 2) {
 				if (frozenCastleCooldown > 0) {
 					Helpers.decrementTime(ref frozenCastleCooldown);
 					if (frozenCastleCooldown <= 0.2f) {
-						frozenCastleDrawStacks = (frozenCastleStacks + 2f) - (frozenCastleCooldown * 5f);
+						frozenCastleDrawStacks = (frozenCastleStacks * 2 + 2) - (frozenCastleCooldown * 10f);
 					}
 				} else {
 					frozenCastleStacks++;
-					frozenCastleDrawStacks = frozenCastleStacks + 1;
+					frozenCastleDrawStacks = frozenCastleStacks * 2;
 					frozenCastleCooldown = 2f;
 				}
 			}
@@ -8878,9 +8889,12 @@ public partial class Character : Actor, IDamagable
 		else if (
 			!isShootingLongshotGizmo &&
 			!isShootingVulcan &&
-			(!player.isPilotVile() || !charState.isVileAttack)
+			((!isVileMK2 && !player.isPilotVile()) || !charState.isVileAttack)
 		) {
-			if (player.isPilotVile() && !isLastStand) {
+			if (isLastStand) {
+				player.vileAmmo += Global.spf * 15f;
+			}
+			else if (player.isPilotVile() && !isLastStand) {
 				if (isVileMK5) {
 					player.vileAmmo += Global.spf * 12f;
 				} else if (isVileMK2) {
@@ -8888,13 +8902,15 @@ public partial class Character : Actor, IDamagable
 				} else {
 					player.vileAmmo += Global.spf * 15f;
 				}
-			} if (player.isGunner() && !isLastStand) {
-				if (isVileMK5) {
-					player.vileAmmo += Global.spf * 12f;
+			}
+			else if (player.isGunner()) {
+				if (isVileMK1) {
+					player.vileAmmo += Global.spf * 15f;
 				} else {
-					player.vileAmmo += Global.spf * 10f;
+					player.vileAmmo += Global.spf * 12f;
 				}
-			} else {
+			}
+			else {
 				player.vileAmmo += Global.spf * 15f;
 			}
 			if (isLastStand) {
@@ -8947,7 +8963,8 @@ public partial class Character : Actor, IDamagable
 		Helpers.decrementTime(ref thundergodSharpnelCooldown);
 
 		if (flag == null && player.hasModule(VileModuleIds.ShiningSpark)) {
-			if (charState is not Hurt && (
+			if (charState is not Hurt &&
+				charState is not InRideArmor && (
 				deltaPos.x != 0 ||
 				charState is Run ||
 				charState is Dash ||
@@ -8968,8 +8985,7 @@ public partial class Character : Actor, IDamagable
 				}
 			} else if (
 				shiningSparkStacks > 0 &&
-				!charState.inTransition() &&
-				!sprite.name.EndsWith("land") && (
+				!charState.inTransition() && (
 					charState is Idle ||
 					charState is Jump ||
 					charState is Crouch ||
@@ -9038,6 +9054,7 @@ public partial class Character : Actor, IDamagable
 							chargeTimeEx[0] = 0;
 							chargeTimeEx[1] = 0;
 							chargeTimeEx[2] = 0;
+							shiningSparkStacks = 0;
 							player.vileModules[i].vileShoot(this);
 						}
 						chargeTimeEx[i] = 0;

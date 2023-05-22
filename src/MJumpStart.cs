@@ -21,7 +21,7 @@ public class MJumpStart : MaverickState
 	public override void update()
 	{
 		base.update();
-		float xDir = player.input.checkXDir(player);
+		float xDir = maverick.checkXDir();
 
 		if (maverick is BoomerKuwanger || (maverick is OverdriveOstrich oo && oo.deltaPos.magnitude > 100f * Global.spf) || maverick is FakeZero)
 		{

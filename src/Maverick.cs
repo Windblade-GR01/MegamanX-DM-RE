@@ -132,7 +132,11 @@ public class Maverick : Actor, IDamagable
 	{
 		get
 		{
-			if (aiBehavior == MaverickAIBehavior.Control && !isPuppeteerTooFar() && maverickCanControl())
+			if (aiBehavior == MaverickAIBehavior.Control && (
+					commandMode == (int)MaverickModeId.Puppeteer && !isPuppeteerTooFar() ||
+					commandMode == (int)MaverickModeId.Summoner
+				) &&
+				maverickCanControl())
 			{
 				return player.input;
 			}
@@ -142,10 +146,10 @@ public class Maverick : Actor, IDamagable
 
 	public bool maverickCanControl()
 	{
-		if (this is StingChameleon sc && sc.isCloakTransition())
+		/*if (this is StingChameleon sc && sc.isCloakTransition())
 		{
 			return false;
-		}
+		}*/
 		if (this is MorphMothCocoon mmc && (mmc.selfDestructTime > 0f || mmc.isBurned))
 		{
 			return false;

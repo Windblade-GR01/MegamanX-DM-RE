@@ -17,11 +17,17 @@ public class CrimsonPhantomState : CharState {
 		if (!character.ownedByLocalPlayer) {
 			return;
 		}
-		if (stateTime >= 0.05f) {
+		if (stateTime < 0.15f) {
+			character.addRenderEffect(RenderEffectType.StockedChargeLv2, 0.05f, 0.1f);
+		}
+		if (stateTime > 0.2f && stateTime < 0.35f) {
 			character.move(new Point(character.xDir * 600f, 0));
 		}
+		if (stateTime >= 0.35) {
+			character.specialState = (int)SpecialStateIds.None;
+		}
 
-		if (stateTime >= 0.225) {
+		if (stateTime >= 0.45f) {
 			character.changeToIdleOrFall();
 		}
 	}
