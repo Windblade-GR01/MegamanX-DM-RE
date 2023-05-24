@@ -8497,19 +8497,19 @@ public partial class Character : Actor, IDamagable
 		}
 		else if (sprite.name == "sigma2_attack2")
 		{
-			proj = new GenericMeleeProj(player.sigmaClawWeapon, centerPoint, ProjIds.Sigma2Claw2, player, 2f, 13, 0.5f);
+			proj = new GenericMeleeProj(player.sigmaClawWeapon, centerPoint, ProjIds.Sigma2Claw2, player, 2f, 0, 0.5f);
 		}
 		else if (sprite.name == "sigma2_attack_air")
 		{
-			proj = new GenericMeleeProj(player.sigmaClawWeapon, centerPoint, ProjIds.Sigma2Claw, player, 3f, 0, 0.375f);
+			proj = new GenericMeleeProj(player.sigmaClawWeapon, centerPoint, ProjIds.Sigma2Claw, player, 2f, 4, 0.375f);
 		}
 		else if (sprite.name == "sigma2_attack_dash")
 		{
-			proj = new GenericMeleeProj(player.sigmaClawWeapon, centerPoint, ProjIds.Sigma2Claw, player, 3f, 0, 0.375f);
+			proj = new GenericMeleeProj(player.sigmaClawWeapon, centerPoint, ProjIds.Sigma2Claw, player, 2f, 0, 0.375f);
 		}
 		else if (sprite.name == "sigma2_upslash" || sprite.name == "sigma2_downslash")
 		{
-			proj = new GenericMeleeProj(player.sigmaClawWeapon, centerPoint, ProjIds.Sigma2UpDownClaw, player, 3f, 26, 0.5f);
+			proj = new GenericMeleeProj(player.sigmaClawWeapon, centerPoint, ProjIds.Sigma2UpDownClaw, player, 3f, 13, 0.5f);
 		}
 		else if (sprite.name == "sigma2_ladder_attack")
 		{
@@ -8521,7 +8521,7 @@ public partial class Character : Actor, IDamagable
 		}
 		else if (sprite.name == "sigma2_shoot2")
 		{
-			proj = new GenericMeleeProj(new SigmaElectricBall2Weapon(), centerPoint, ProjIds.Sigma2Ball2, player, 6f, 26, 1f);
+			proj = new GenericMeleeProj(new SigmaElectricBall2Weapon(), centerPoint, ProjIds.Sigma2Ball2, player, 4f, 13, 1f);
 		}
 		return proj;
 	}
