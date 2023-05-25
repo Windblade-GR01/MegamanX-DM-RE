@@ -60,6 +60,8 @@ public partial class Character : Actor, IDamagable
 	public float headbuttAirTime;
 
 	public int dashedInAir;
+	
+	public bool airNova;
 
 	public bool lastAirDashWasSide;
 
@@ -1702,6 +1704,18 @@ public partial class Character : Actor, IDamagable
 		return true;
 	}
 
+	public bool canXHover()
+	{
+		if ((!player.isX && !player.hasUltimateArmor()))
+		{
+			return false;
+		}
+		if (airNova)
+		{
+			return false;
+		}
+		return true;
+	}
 	public bool canClimb()
 	{
 		if (charState is ZSaberProjSwingState || charState is ZeroDoubleBuster)
@@ -6271,7 +6285,8 @@ public partial class Character : Actor, IDamagable
 			}
 
 			if (player.input.isPressed("special2", player) &&
-				(!hyperAxlUsed)
+				(!hyperAxlUsed) &&
+				(!(charState is WarpIn))
 			) {
 				if (player.scrap >= hyperAxlCost) {
 					if (player.axlHyperMode == 0) {
@@ -10132,37 +10147,39 @@ public partial class Character : Actor, IDamagable
 				}
 			}
 		}
-
-		// Ultimate Armor
-		if (dirPressed == 0 && player.canUpgradeUltimateX()) {
-			if (!player.character.boughtUltimateArmorOnce && !Global.level.isHyperMatch()) {
-				player.scrap -= Player.ultimateArmorCost;
-				player.character.boughtUltimateArmorOnce = true;
+		if (!(charState is WarpIn))
+		{
+			// Ultimate Armor
+			if (dirPressed == 0 && player.canUpgradeUltimateX()) {
+				if (!player.character.boughtUltimateArmorOnce && !Global.level.isHyperMatch()) {
+					player.scrap -= Player.ultimateArmorCost;
+					player.character.boughtUltimateArmorOnce = true;
+				}
+				player.setUltimateArmor(addOrRemove: true);
+				Global.level.gameMode.setHUDErrorMessage(
+					player, "Ultimate Force Armor\n- Activated -",
+					playSound: false, resetCooldown: true
+				);
+				Global.playSound("chingX4");
 			}
-			player.setUltimateArmor(addOrRemove: true);
-			Global.level.gameMode.setHUDErrorMessage(
-				player, "Ultimate Force Armor\n- Activated -",
-				playSound: false, resetCooldown: true
-			);
-			Global.playSound("chingX4");
+			// Left
+			if (dirPressed == -1 && canUpgrade[(int)ArmorP.Arm]) {
+				upgradeHyperAmor(ArmorP.Arm);
+			}
+			// Rigth
+			else if (dirPressed == 1 && canUpgrade[(int)ArmorP.Body]) {
+				upgradeHyperAmor(ArmorP.Body);
+			}
+			// Up
+			else if (dirPressed == -10 && canUpgrade[(int)ArmorP.Helm]) {
+				upgradeHyperAmor(ArmorP.Helm);
+			}
+			// Down
+			else if (dirPressed == 10 && canUpgrade[(int)ArmorP.Boots]) {
+				upgradeHyperAmor(ArmorP.Boots);
+			}
 		}
-
-		// Left
-		if (dirPressed == -1 && canUpgrade[(int)ArmorP.Arm]) {
-			upgradeHyperAmor(ArmorP.Arm);
-		}
-		// Rigth
-		else if (dirPressed == 1 && canUpgrade[(int)ArmorP.Body]) {
-			upgradeHyperAmor(ArmorP.Body);
-		}
-		// Up
-		else if (dirPressed == -10 && canUpgrade[(int)ArmorP.Helm]) {
-			upgradeHyperAmor(ArmorP.Helm);
-		}
-		// Down
-		else if (dirPressed == 10 && canUpgrade[(int)ArmorP.Boots]) {
-			upgradeHyperAmor(ArmorP.Boots);
-		}
+		
 	}
 
 	public void upgradeHyperAmor(ArmorP arg) {
@@ -10935,7 +10952,7 @@ public partial class Character : Actor, IDamagable
 				!isAwakenedZero() &&
 				!isBlackZero() &&
 				!isBlackZero2()
-			)
+			) && !(charState is WarpIn)
 		) {
 			if (player.scrap >= hyperZeroCost) {
 				if (player.isZBusterZero() && player.zeroHyperMode != 0) {
@@ -10996,6 +11013,24 @@ public partial class Character : Actor, IDamagable
 					changeState(new ZSaberProjSwingState(grounded, shootProj: false), forceChange: true);
 				}
 			}
+			if (player.input.isPressed("special2", player) &&
+				!isBlackZero2() && !(charState is WarpIn) && 
+				!(charState is HyperZeroStart)
+			)
+			{
+				if (player.scrap >= hyperZeroCost)
+				{
+					changeState(new HyperZeroStart(0), forceChange: true);
+				}
+				else
+				{
+					Global.level.gameMode.setHUDErrorMessage(
+						player, hyperZeroCost + " scrap needed to enter hypermode.",
+						playSound: false, resetCooldown: true
+				);
+				}
+			}
+			/*
 			if (player.input.isWeaponLeftOrRightHeld(player)
 				&& player.scrap >= hyperZeroCost && !isBlackZero2()
 				&& !(charState is HyperZeroStart) && invulnTime == 0f
@@ -11014,6 +11049,7 @@ public partial class Character : Actor, IDamagable
 				hyperProgress = 0f;
 				changeState(new HyperZeroStart(0), forceChange: true);
 			}
+			*/
 			return;
 		}
 		bool lenientAttackPressed = attackPressed || framesSinceLastAttack < 5;
