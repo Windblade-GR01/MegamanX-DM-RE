@@ -345,7 +345,7 @@ public partial class Character : Actor, IDamagable
 
 	public float maxHyperAxlTime = 30f;
 
-	public float maxStealthAxlTime = 15f;
+	public float maxStealthAxlTime = 40f;
 
 	public const float maxStealthRevealTime = 0.6f;
 
@@ -7770,7 +7770,7 @@ public partial class Character : Actor, IDamagable
 					&& weapon.shootTime == 0
 				) {
 					// Reload happens here.
-					weapon.ammo += 0.25f * Global.spf;
+				    //  weapon.ammo += 0.25f * Global.spf;
 					// If ammo is over the max by the reload we set it to max.
 					if (weapon.ammo > weapon.maxAmmo) { weapon.ammo = weapon.maxAmmo; }
 				}

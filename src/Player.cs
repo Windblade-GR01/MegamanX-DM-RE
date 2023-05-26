@@ -2654,7 +2654,7 @@ public class Player
 			fillSubtank(3f);
 		}
 		if (isAxl) {
-			fillSubtank(2f);
+			fillSubtank(3f);
 		}
 		if (isZero) {
 			if (isZBusterZero()){
