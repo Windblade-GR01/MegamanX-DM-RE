@@ -32,6 +32,9 @@ public class SplashLaserProj : Projectile
 
 	public override void update()
 	{
+		if(time >= 0.2f){
+			damager.damage = 0f;
+		}
 		base.update();
 		updateAngle();
 		_ = ownedByLocalPlayer;
