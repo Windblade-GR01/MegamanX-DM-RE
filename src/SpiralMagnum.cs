@@ -28,22 +28,14 @@ public class SpiralMagnum : AxlWeapon
 
 	public override float getAmmoUsage(int chargeLevel)
 	{
-		if (chargeLevel == 3)
-		{
-			if (altFire == 0) {
-				return 8f;
-			} else {
-				return 5f;
-			}
-		}
-		return 3f;
+		if (altFire == 1)
+		{return 10f;}
+		return 8f;
 	}
 	public override float whiteAxlAmmoMod()
 	{
-		return 0.5f;
-	}
-
-
+	return 0.4f;
+	}	
 	public override void axlGetProjectile(Weapon weapon, Point bulletPos, int xDir, Player player, float angle, IDamagable target, Character headshotTarget, Point cursorPos, int chargeLevel, ushort netId)
 	{
 		if (!player.ownedByLocalPlayer || player.character == null)
