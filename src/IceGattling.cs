@@ -28,7 +28,7 @@ public class IceGattling : AxlWeapon
 	}
 	public override float getAmmoUsage(int chargeLevel)
 	{
-		if (chargeLevel == 3)
+		if (chargeLevel >= 3)
 		{
 			return 2f;
 		}
@@ -42,7 +42,7 @@ public class IceGattling : AxlWeapon
 			Projectile bullet = null;
 			switch (chargeLevel)
 			{
-			case 3:
+			case 4:
 				player.character.gaeaShield = new GaeaShieldProj(weapon, bulletPos, xDir, player, netId, rpc: true);
 				RPC.playSound.sendRpc(shootSounds[3], player.character?.netId);
 				break;

@@ -45,7 +45,7 @@ public class SpiralMagnum : AxlWeapon
 		Point bulletDir = Point.createFromAngle(angle);
 		Projectile bullet = null;
 		Point origPos = bulletPos;
-		if (chargeLevel == 3 && altFire == 0)
+		if (chargeLevel >= 3 && altFire == 0)
 		{
 			player.character.sniperMissileProj = new SniperMissileProj(weapon, bulletPos, player, bulletDir, netId, rpc: true);
 			RPC.playSound.sendRpc(shootSounds[3], player.character.netId);
