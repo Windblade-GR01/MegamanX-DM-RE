@@ -675,7 +675,7 @@ public class Maverick : Actor, IDamagable
 				if (commandMode == (int)MaverickModeId.Summoner) {
 					mState = getRandomAttackState();
 				}
-				if (isSummonerOrStrikerDoppler && doppler.ballType == 1)
+				if (isSummonerOrStrikerDoppler && doppler.ballType == 1 && Helpers.randomRange(0, 1) == 1)
 				{
 					mState = summonerStates()[0];
 				}
@@ -828,7 +828,6 @@ public class Maverick : Actor, IDamagable
 		Rect? physicsRect = physicsCollider?.shape.getRect();
 		if (physicsRect != null) {
 			hSize = Math.Min(hSize, physicsRect.Value.h());
-			wSize = Math.Min(wSize, physicsRect.Value.w());
 		} else {
 			return null;
 		}

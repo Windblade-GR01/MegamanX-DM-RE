@@ -53,6 +53,7 @@ public class RPCAxlShoot : RPC
 		case 197:
 		case 198:
 		case 199:
+		case (int)NewProjIds.DoubleBullet:
 		{
 			Point pos = new Point(x, y);
 			new Anim(pos, "axl_pistol_flash", 1, null, destroyOnEnd: true)
@@ -81,19 +82,23 @@ public class RPCAxlShoot : RPC
 			case 199:
 				player.character.playSound("ancientGun3");
 				break;
+			case (int)NewProjIds.DoubleBullet:
+				player.character.playSound("axlBullet");
+				break;
 			}
 			break;
 		}
-		case 200:
-		{
+		case (int)ProjIds.CopyShot:
+		case (int)NewProjIds.CurseBullet: {
 			Point pos6 = new Point(x, y);
-			new CopyShotProj(new AxlBullet(), pos6, 0, player, Point.createFromAngle(angle), netId);
-			new Anim(pos6, "axl_pistol_flash_charged", 1, null, destroyOnEnd: true)
-			{
+			new Anim(pos6, "axl_pistol_flash_charged", 1, null, destroyOnEnd: true) {
 				angle = angle,
 				frameSpeed = 3f
 			};
 			player.character.playSound("axlBulletCharged");
+			if (projId == (int)ProjIds.CopyShot) {
+				new CopyShotProj(new AxlBullet(), pos6, 0, player, Point.createFromAngle(angle), netId);
+			}
 			break;
 		}
 		case 203:

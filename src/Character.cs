@@ -560,11 +560,11 @@ public partial class Character : Actor, IDamagable
 
 	public float frozenCastleStacks = 0;
 	
-	public float frozenCastleSavings = 0;
+	public float frozenCastlePending = 1;
 
 	public float frozenCastleDrawStacks = 0;
 
-	public float frozenCastleCooldown = 0;
+	public float frozenCastleCooldown = 1.5f;
 
 	public bool lastFrameWeaponLeftHeld;
 
@@ -4954,14 +4954,19 @@ public partial class Character : Actor, IDamagable
 			)) {
 				damageSavings += damage / 8f;
 			}
-			if (player.isVile && hasFrozenCastleBarrier() && frozenCastleActive()) {
-				if (frozenCastleStacks > 0 && damage >= 1) {
+			if (player.isVile && hasFrozenCastleBarrier() && frozenCastleActive() && frozenCastleStacks > 0) {
+				if (damage >= 1) {
 					damageSavings += 1;
 				}
 				if (ownedByLocalPlayer) {
-					frozenCastleCooldown = 2.5f;
 					frozenCastleStacks--;
+					breakFreeze(player, getCenterPos(), sendRpc: true);
 					if (frozenCastleStacks <= 0) {
+						frozenCastleStacks = 0;
+					} else {
+						frozenCastleCooldown = 1.5f;
+						frozenCastlePending++;
+						if (frozenCastlePending > 2) { frozenCastlePending = 2; }
 						frozenCastleStacks = 0;
 					}
 				} 
@@ -7584,15 +7589,14 @@ public partial class Character : Actor, IDamagable
 		return new Point(0f + verticalOffX, horizontalOffY + verticalOffY);
 	}
 
-	public Point getAxlBulletPos(int poiIndex = 0)
+	public Point getAxlBulletPos(int poiIndex = 0, bool isSecondShot = false)
 	{
 		if (player.axlWeapon == null)
 		{
 			return default(Point);
 		}
 		Point gunArmOrigin = getAxlGunArmOrigin();
-		if (player.weapon is DoubleBullet doubleBullet && doubleBullet.isSecondShot)
-		{
+		if (player.weapon is DoubleBullet doubleBullet && isSecondShot) {
 			Point dbArmPos = getDoubleBulletArmPos();
 			gunArmOrigin = gunArmOrigin.addxy(dbArmPos.x * (float)getAxlXDir(), dbArmPos.y);
 		}
@@ -8623,7 +8627,7 @@ public partial class Character : Actor, IDamagable
 			return 0;
 		if (player.isSummoner())
 		{
-			return 1;
+			return 2;
 		}
 		if (player.isPuppeteer())
 		{
@@ -8834,7 +8838,7 @@ public partial class Character : Actor, IDamagable
 			} else {
 				frozenCastleDrawStacks = 0;
 			}
-			if (frozenCastleStacks < 2) {
+			if (frozenCastleStacks < 2 && frozenCastlePending > 0) {
 				if (frozenCastleCooldown > 0) {
 					Helpers.decrementTime(ref frozenCastleCooldown);
 					if (frozenCastleCooldown <= 0.2f) {
@@ -8842,9 +8846,12 @@ public partial class Character : Actor, IDamagable
 					}
 				} else {
 					frozenCastleStacks++;
+					frozenCastlePending--;
 					frozenCastleDrawStacks = frozenCastleStacks * 2;
-					frozenCastleCooldown = 2f;
+					frozenCastleCooldown = 1f;
 				}
+			} else {
+				frozenCastlePending = 0;
 			}
 		}
 
