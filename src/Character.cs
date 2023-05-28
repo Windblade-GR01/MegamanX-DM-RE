@@ -2290,8 +2290,8 @@ public partial class Character : Actor, IDamagable
 		if ((charState is Dash || charState is AirDash) && character != null && character.isCrystalized && character.player.alliance != player.alliance)
 		{
 			Damager.applyDamage(player, 1f, 1f, 13, character, weakness: false, 9, 20, player.character, 28);
-			new Anim(getCenterPos(), "explosion", 1, player.getNextActorNetId(), destroyOnEnd: true, sendRpc: false, ownedByLocalPlayer);
-			playSound("CrystalizeDashingX2");
+			//new Anim(getCenterPos(), "explosion", 1, player.getNextActorNetId(), destroyOnEnd: true, sendRpc: false, ownedByLocalPlayer);
+			//playSound("CrystalizeDashingX2");
 			
 		}
 		if (other.gameObject is MoveZone moveZone)
