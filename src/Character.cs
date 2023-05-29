@@ -2065,7 +2065,7 @@ public partial class Character : Actor, IDamagable
 	}
 
 	public override Collider getTerrainCollider() {
-		if (physicsCollider == null) {
+		if (physicsCollider == null || isHyperSigma) {
 			return null;
 		}
 		float hSize = 30;

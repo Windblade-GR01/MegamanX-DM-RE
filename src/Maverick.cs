@@ -128,21 +128,17 @@ public class Maverick : Actor, IDamagable
 
 	public float cancelCooldown = 0;
 
-	public Input input
-	{
-		get
-		{
-			if (aiBehavior == MaverickAIBehavior.Control && (
-					commandMode == (int)MaverickModeId.Puppeteer && !isPuppeteerTooFar() ||
-					commandMode == (int)MaverickModeId.Summoner
-				) &&
-				maverickCanControl())
-			{
-				return player.input;
-			}
-			return _input;
+	public Input input { get {
+		if (aiBehavior == MaverickAIBehavior.Control && (
+				commandMode == (int)MaverickModeId.TagTeam ||
+				commandMode != (int)MaverickModeId.Puppeteer && !isPuppeteerTooFar()
+			) &&
+			maverickCanControl()
+		) {
+			return player.input;
 		}
-	}
+		return _input;
+	}}
 
 	public bool maverickCanControl()
 	{

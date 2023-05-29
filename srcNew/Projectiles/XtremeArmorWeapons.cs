@@ -157,7 +157,7 @@ public class MegaCrushProj : Projectile {
 			destroySelf(disableRpc: true);
 		}
 		if (time >= 0.25f && !shootOnce) {
-			new MegaCrushProj2(isOverclock, weapon, pos, 1, ownerPlayer, ownerPlayer.getNextActorNetId());
+			new MegaCrushProj2(isOverclock, weapon, pos, 1, ownerPlayer, null);
 			shootOnce = true;
 		}
 	}
@@ -184,7 +184,7 @@ public class MegaCrushProj2 : Projectile {
 	public MegaCrushProj2(
 		bool isOverclock, Weapon weapon,
 		Point pos, int xDir,
-		Player player, ushort netProjId, bool rpc = false
+		Player player, ushort? netProjId
 	) : base(
 		weapon, pos, xDir, 0, 0, player,
 		"empty", 0, 0.5f, netProjId, player.ownedByLocalPlayer
@@ -195,9 +195,6 @@ public class MegaCrushProj2 : Projectile {
 		vel = default(Point);
 		projId = (int)NewProjIds.MegaCrushPull;
 		shouldVortexSuck = false;
-		if (rpc) {
-			rpcCreate(pos, player, netProjId, xDir);
-		}
 	}
 
 	public override void update() {
