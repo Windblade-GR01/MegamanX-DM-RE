@@ -645,7 +645,15 @@ public class Level
 			case "Move Zone":
 				if (levelData.name != "giantdam" || enableGiantDamPropellers())
 				{
-					MoveZone moveZone = new MoveZone(instanceName, points, (float)instance.properties.moveX, (float)instance.properties.moveY);
+					float moveX = 0;
+					float moveY = 0;
+					if (instance.properties.moveX == null) {
+						moveX = (float)instance.properties.moveX;
+					}
+					if (instance.properties.moveX == null) {
+						moveY = (float)instance.properties.moveY;
+					}
+					MoveZone moveZone = new MoveZone(instanceName, points, moveX, moveY);
 					addGameObject(moveZone);
 				}
 				continue;
