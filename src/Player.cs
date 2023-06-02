@@ -104,9 +104,9 @@ public class Player
 
 	public int[] axlBulletAmmo = new int[7];
 
-	public int[] axlBulletAmmoPerShot = {1, 1, 5, 1, 1, 1, 2};
+	public int[] axlBulletAmmoPerShot = {1, 1, 5, 1, 1, 1, 1};
 
-	public int[] axlBulletDefaultAmmo = {72, 72, 72, 72, 72, 80, 96};
+	public int[] axlBulletDefaultAmmo = {72, 72, 72, 72, 72, 80, 50};
 	
 	//public List<float> axlBulletTypeAmmo = new List<float> { 0f, 0f, 0f, 0f, 0f, 0f, 0f };
 
@@ -1404,7 +1404,7 @@ public class Player
 			return 18f * getHealthModifier();
 		}
 		if (commandMode == (int)MaverickModeId.Summoner) {
-			return 12f * getHealthModifier();
+			return 10f * getHealthModifier();
 		}
 		if (commandMode == (int)MaverickModeId.Striker) {
 			return 4f * getHealthModifier();
@@ -2716,6 +2716,12 @@ public class Player
 				tempAnim.xScale = 0.8f;
 				tempAnim.yScale = 0.8f;
 				tempAnim.zIndex = character.zIndex + 1L;
+			}
+			if (hasModule(VileModuleIds.FrozenCastle)) {
+				if (character.frozenCastlePending + character.frozenCastleStacks < 2) {
+					character.frozenCastlePending++;
+				}
+				character.frozenCastleCooldown = 1.5f;
 			}
 		}
 	}

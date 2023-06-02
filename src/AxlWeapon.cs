@@ -175,7 +175,7 @@ public class AxlWeapon : Weapon
 			chr.muzzleFlash.changeSprite(fs, resetFrame: true);
 			chr.muzzleFlash.sprite.restart();
 		}
-		if (axlBulletType == AxlBulletType.AltFire)
+		if (axlBulletType == AxlBulletType.AltFire && this is not DoubleBullet)
 		{
 			chr.playSound((!isCharged) ? "axlBullet" : shootSounds[3]);
 		}

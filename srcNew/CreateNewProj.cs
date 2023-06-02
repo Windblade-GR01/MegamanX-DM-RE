@@ -195,5 +195,14 @@ public static class CreateNewProj {
 				arg.player, arg.netID
 			);
 		}},
+		// ----------------------------------------
+		{(int)NewProjIds.DoubleBullet,
+		delegate(projParameters arg) {
+			return new DoubleBulletProj(
+				new DoubleBullet(),
+				arg.pos, arg.player,
+				Point.createFromAngle(arg.angle), arg.netID
+			);
+		}},
 	};
 }
