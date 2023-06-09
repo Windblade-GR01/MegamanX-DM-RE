@@ -3279,6 +3279,7 @@ public partial class Character : Actor, IDamagable
 		if (grabHitCooldown.GetValueOrDefault(enemyId + "_" + grabId) > 0f ||
             charState?.invincible == true ||
             isInvulnerable() ||
+			sprite.name.Contains("_ra_") && grabId != (int)ProjIds.StrikeChain ||
             isDeathOrReviveSprite() ||
             Global.level.gameMode.setupTime > 0f ||
             isInvisibleBS.getValue() ||
