@@ -10,13 +10,13 @@ public static class XMenuStr {
 	private static string[,][] getArmorStrings() {
 		string[,][] armorText = new string[15,4][];
 		
-		armorText[1,0] = new string[] { "Grants a headbutt attack on jump." };
+		armorText[1,0] = new string[] { "Grants a 2dmg headbutt attack on jump." , "(Does double damage when dashing up)"};
 		armorText[1,1] = new string[] {
 			"Reduces flinch received by 25%.",
 			"And reduces damage received by 12.5%."
 		};
 		armorText[1,2] = new string[] { "Charge shots 50% faster." };
-		armorText[1,3] = new string[] { "Ground dash 15% faster." };
+		armorText[1,3] = new string[] { "Ground dash 15% faster.", "(Does not increase jump-dash speed)" };
 
 		armorText[2,0] = new string[] { "Scan and tag enemies with SPECIAL." };
 		armorText[2,1] = new string[] { "Grants the Giga Crush attack.", "Reduces damage received by 12.5%." };

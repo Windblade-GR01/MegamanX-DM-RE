@@ -1,5 +1,6 @@
 using System.IO;
 using SFML.Audio;
+using SFML.Graphics;
 using SFML.System;
 using SFML.Window;
 
@@ -30,6 +31,8 @@ public class MusicWrapper
 	public Actor musicSourceActor;
 
 	public bool moveWithActor;
+
+	public bool moveSnap;
 
 	public float volume
 	{
@@ -80,6 +83,13 @@ public class MusicWrapper
 
 	public void update()
 	{
+		/*if (musicSourcePos != null) {
+			DrawWrappers.DrawRect(
+				musicSourcePos.Value.x - 5, musicSourcePos.Value.y - 5,
+				musicSourcePos.Value.x + 5, musicSourcePos.Value.y + 5, false,
+				new Color(178, 0, 216, 200), 1, ZIndex.HUD, true
+			);
+		}*/
 		if (music == null)
 		{
 			return;
@@ -132,7 +142,11 @@ public class MusicWrapper
 	{
 		if (musicSourceActor != null && moveWithActor)
 		{
-			musicSourcePos = musicSourcePos.Value.add(musicSourceActor.deltaPos);
+			if (musicSourceActor is Character chara && moveSnap) {
+				musicSourcePos = chara.getCenterPos();
+			} else {
+				musicSourcePos = musicSourcePos.Value.add(musicSourceActor.deltaPos);
+			}
 		}
 	}
 

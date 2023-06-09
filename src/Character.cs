@@ -25,7 +25,7 @@ public partial class Character : Actor, IDamagable
 
 	public float[] chargeTimeEx = { 0, 0, 0 };
 
-	public const float charge1Time = 0.75f;
+	public const float charge1Time = 0.5f;
 
 	public const float charge2Time = 1.75f;
 
@@ -343,9 +343,9 @@ public partial class Character : Actor, IDamagable
 
 	//public ShaderWrapper axlPaletteShader;
 
-	public float maxHyperAxlTime = 30f;
+	public float maxHyperAxlTime = 60f;
 
-	public float maxStealthAxlTime = 40f;
+	public float maxStealthAxlTime = 60f;
 
 	public const float maxStealthRevealTime = 0.6f;
 
@@ -355,7 +355,7 @@ public partial class Character : Actor, IDamagable
 
 	private float assassinSmokeTime;
 
-	private float undisguiseTime;
+	public float undisguiseTime;
 
 	private float lastAltShootPressedTime;
 
@@ -2587,9 +2587,6 @@ public partial class Character : Actor, IDamagable
 		if (stealthAxlTime > 0) {
 			updateStealthMode();
 		}
-		if (whiteAxlTime > 0) {
-			updateWhiteAxlMode();
-		}
 
 		if (!ownedByLocalPlayer && (charState is VileRevive || charState is ResistDeathVile))
 		{
@@ -2664,7 +2661,7 @@ public partial class Character : Actor, IDamagable
 		{
 			addRenderEffect(RenderEffectType.StockedSaber, 0.05f, 0.1f);
 		}
-		if (player.isZero && !Global.level.is1v1() &&
+		if (player.isZero && !player.isDisguisedAxl && !Global.level.is1v1() &&
 			!Global.level.isHyperDM() &&
 			Global.level.gameMode is not RaidBoss
 		) {
@@ -2678,7 +2675,6 @@ public partial class Character : Actor, IDamagable
 					addCharMusicSource("x_vs_zero_x5", getCenterPos(), moveWithActor: true);
 				}
 			} else {
-				destroyMusicSource();
 				removeCharMusicSource();
 			}
 		}
@@ -2693,13 +2689,15 @@ public partial class Character : Actor, IDamagable
 			}
 		}
 		*/
-		if (player.isVile && charState is not VileRevive) {
+		/*
+		if (player.isVile && !player.isDisguisedAxl && charState is not VileRevive) {
 			if (isLastStand) {
 				if (musicSource == null) addMusicSource("vile", getCenterPos(), moveWithActor: true);
 			} else {
 				destroyMusicSource();
 			}
 		}
+		*/
 		if (cStingPaletteTime > 5f)
 		{
 			cStingPaletteTime = 0f;
@@ -2919,6 +2917,10 @@ public partial class Character : Actor, IDamagable
 		else if (player.isAxl)
 		{
 			updateAxl();
+		}
+
+		if (player.isAxl || player.isDisguisedAxl) {
+			updateAllModesAxl();
 		}
 	}
 
@@ -5375,7 +5377,7 @@ public partial class Character : Actor, IDamagable
 		parasiteDamager = null;
 		//removeAcid();
 		//removeBurn();
-		removeCharMusicSource();
+		//removeCharMusicSource();
 	}
 
 	public bool canBeHealed(int healerAlliance)
@@ -6069,6 +6071,30 @@ public partial class Character : Actor, IDamagable
 		chargeLogic();
 	}
 
+	public void updateAllModesAxl() {
+		Helpers.decrementTime(ref undisguiseTime);
+		if (whiteAxlTime > 0) {
+			updateWhiteAxlMode();
+		}
+
+		// Hyper Mode Music.
+		if (undisguiseTime <= 0 &&
+			!Global.level.is1v1() &&
+			!Global.level.isHyperDM() &&
+			Global.level.gameMode is not RaidBoss
+		) {
+			if (whiteAxlTime > 0) {
+				if (charMusicSource == null) {
+					addCharMusicSource("wild_fang", getCenterPos(), moveWithActor: true);
+				}
+			} else {
+				if (charMusicSource != null) {
+					removeCharMusicSource();
+				}
+			}
+		}
+	}
+
 	public void shootAssassinShot(bool isAltFire = false)
 	{
 		if (getChargeLevel() >= 3 || isAltFire)
@@ -6132,7 +6158,6 @@ public partial class Character : Actor, IDamagable
 			targetSoundCooldown = 0f;
 		}
 		Helpers.decrementTime(ref dodgeRollCooldown);
-		Helpers.decrementTime(ref undisguiseTime);
 		Helpers.decrementTime(ref axlSwapTime);
 		Helpers.decrementTime(ref axlAltSwapTime);
 		Helpers.decrementTime(ref switchTime);
@@ -6140,23 +6165,6 @@ public partial class Character : Actor, IDamagable
 		Helpers.decrementTime(ref revTime);
 		Helpers.decrementTime(ref voltTornadoTime);
 		Helpers.decrementTime(ref stealthRevealTime);
-
-		// Hyper Mode Music
-		if (!Global.level.is1v1() &&
-			!Global.level.isHyperDM() &&
-			Global.level.gameMode is not RaidBoss
-		) {
-			if (isWhiteAxl()) {
-				if (charMusicSource == null) {
-					addCharMusicSource("wild_fang", getCenterPos(), moveWithActor: true);
-				}
-			} else {
-				if (charMusicSource != null) {
-					destroyMusicSource();
-					removeCharMusicSource();
-				}
-			}
-		}
 
 		if (stingChargeTime > 0f && (player.isUsingSubTank() || flag != null)) {
 			stealthRevealTime = stealthRevealTimeMax;
@@ -6276,7 +6284,7 @@ public partial class Character : Actor, IDamagable
 			}
 
 			if (player.input.isPressed("special2", player) &&
-				(!hyperAxlUsed)
+				whiteAxlTime <= 0 && stealthAxlTime <= 0
 			) {
 				if (player.scrap >= hyperAxlCost) {
 					if (player.axlHyperMode == 0) {
@@ -7790,7 +7798,53 @@ public partial class Character : Actor, IDamagable
 		// Check if Stealth has run out.
 		if (whiteAxlTime <= 0) {
 			whiteAxlTime = 0;
+			removeAllAxlHypermodes();
 			return; // This stops the function.
+		}
+		if (!player.isAxl && undisguiseTime <= 0) {
+			updateAllAxlHypermodesTime();
+		}
+	}
+
+	public void updateAllAxlHypermodesTime() {
+		if (player.isVile) {
+			isLastStand = true;
+		} else if (player.isZero) {
+			blackZeroTime = whiteAxlTime;
+		} else if (player.isX) {
+			if (!player.hasAnyArmor()) {
+				player.setUltimateArmor(true);
+				return;
+			}
+			for (int i = 0; i < 4; i++) {
+				overclockTime[i] = overclockCooldownTime + whiteAxlTime;
+			}
+			if (!player.hasGoldenArmor()) {
+				for (int i = 0; i < 4; i++) {
+					player.setChipNum(0, remove: false);
+				}
+			}
+		}
+	}
+
+	public void removeAllAxlHypermodes() {
+		if (player.isVile) {
+			isLastStand = false;
+		} else if (player.isZero) {
+			blackZeroTime = 0;
+		} else if (player.isX) {
+			if (!player.hasAnyArmor()) {
+				player.setUltimateArmor(false);
+				return;
+			}
+			for (int i = 0; i < 4; i++) {
+				overclockTime[i] = overclockCooldownTime;
+			}
+			if (!player.hasGoldenArmor()) {
+				for (int i = 0; i < 4; i++) {
+					player.setChipNum(0, remove: true);
+				}
+			}
 		}
 	}
 
@@ -8815,7 +8869,11 @@ public partial class Character : Actor, IDamagable
 			if (lastStandDamageCooldown > lastStandTimer) {
 				lastStandDamageCooldown = -lastStandTimer;
 				releaseSharpnel(0, 1);
-				if (sprite.name != "vilemk2_grab" && sprite.name != "vile_grab" && sprite.name != "vilemk5_grab") {
+				if (player.disguise == null &&
+					sprite.name != "vilemk2_grab"
+					&& sprite.name != "vile_grab"
+					&& sprite.name != "vilemk5_grab"
+				) {
 					applyDamage(null, null, 0.25f, null);
 				}
 				if (vileStartRideArmor != null) {
@@ -11999,17 +12057,18 @@ public partial class Character : Actor, IDamagable
 	}
 
 	public void addCharMusicSource(string musicName, Point worldPos, bool moveWithActor) {
-		if (musicSource != null) {
-			destroyMusicSource();
-		}
 		if (destroyed || charMusicSource != null) {
 			return;
+		}
+		if (musicSource != null) {
+			removeCharMusicSource();
 		}
 		MusicWrapper ms = player.musicWrappers[musicName];
 		ms.musicSourcePos = worldPos;
 		ms.musicSourceActor = this;
 		ms.volume = 0f;
 		ms.moveWithActor = moveWithActor;
+		ms.moveSnap = moveWithActor;
 		ms.play();
 		Global.level.musicSources.Add(ms);
 		charMusicSource = ms;

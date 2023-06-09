@@ -24,6 +24,9 @@ public class KKnuckleParryMeleeState : CharState
 	{
 		base.update();
 		if (counterAttackTarget == null) {
+			if (character.frameIndex >= 2) {
+				character.move(new Point(initialFacingPos * 30, 0));
+			}
 			goto SkipDash;
 		}
 
@@ -44,9 +47,9 @@ public class KKnuckleParryMeleeState : CharState
 			character.turnToPos(counterAttackTarget.pos);
 			currentPos += (counterAttackPos - currentPos) * ((Global.spf / Global.spf2) * counterSpeed);
 			character.pos = currentPos;
-			counterSpeed += 0.02f;
-			if (counterSpeed >= 0.25) {
-				counterSpeed += 0.1f;
+			counterSpeed += 0.01f;
+			if (counterSpeed >= 0.125) {
+				counterSpeed += 0.05f;
 			}
 			if (counterSpeed > 1) {
 				canCounterDash = false;
