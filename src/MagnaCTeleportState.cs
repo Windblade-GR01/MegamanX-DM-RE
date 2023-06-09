@@ -38,8 +38,8 @@ public class MagnaCTeleportState : MaverickState
 	
 				if ((centipede.aiAproachCooldown <= 0 || enemyDist <= 40) && (
 					maverick.health <= maverick.maxHealth - 2 && (
-						maverick.target is Character chara && chara.canBeGrabbed() ||
-						maverick.target is Maverick mvrk && mvrk.canBeGrabbed()
+						maverick.target is Character chara && chara.canBeGrabbed(player.id, (int)ProjIds.MagnaCTail) ||
+						maverick.target is Maverick mvrk && mvrk.canBeGrabbed(player.id, (int)ProjIds.MagnaCTail)
 					)
 				)) {
 					if (maverick.target.pos.x > clone.pos.x + 20) {

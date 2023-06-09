@@ -106,11 +106,7 @@ public class XUPGrabState : CharState
 		base.onExit(newState);
 		character.useGravity = true;
 		character.grabCooldown = 1f;
-		if (victim is Character chara) {
-			chara.grabInvulnTime = 2f;
-		} else if (victim is Maverick maverick) {
-			maverick.grabInvulnTime = 2f;
-		}
+		victim.grabHitCooldown[player.id + "_" + (int)ProjIds.UPGrab] = 2f;
 		victim?.releaseGrab(character);
 	}
 }

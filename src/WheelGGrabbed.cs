@@ -10,8 +10,8 @@ public class WheelGGrabbed : GenericGrabbedState
 
 	public static float maxGrabTime = 4f;
 
-	public WheelGGrabbed(WheelGator grabber)
-		: base(grabber, maxGrabTime, "grabbed")
+	public WheelGGrabbed(WheelGator grabber, int projId)
+		: base(grabber, maxGrabTime, "grabbed", projId)
 	{
 	}
 

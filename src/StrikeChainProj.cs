@@ -322,7 +322,9 @@ public class StrikeChainProj : Projectile
 				{
 					if (Global.serverClient != null)
 					{
-						RPC.commandGrabPlayer.sendRpc(netId, chr.netId, CommandGrabScenario.StrikeChain, isDefenderFavored: false);
+						RPC.commandGrabPlayer.sendRpc(
+							netId, chr.netId, CommandGrabScenario.StrikeChain, isDefenderFavored: false, projId
+						);
 					}
 					chr.hook(this);
 				}
@@ -350,7 +352,9 @@ public class StrikeChainProj : Projectile
 		{
 			if (Global.serverClient != null)
 			{
-				RPC.commandGrabPlayer.sendRpc(netId, chr.netId, CommandGrabScenario.StrikeChain, isDefenderFavored: true);
+				RPC.commandGrabPlayer.sendRpc(
+					netId, chr.netId, CommandGrabScenario.StrikeChain, isDefenderFavored: true, projId
+				);
 			}
 			chr.hook(this);
 		}

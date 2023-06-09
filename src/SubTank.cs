@@ -4,7 +4,7 @@ public class SubTank
 {
 	public float health;
 
-	public const float maxHealth = 16f;
+	public const float maxHealth = 12f;
 
 	public bool isInUse;
 

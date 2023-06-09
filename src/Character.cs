@@ -159,7 +159,7 @@ public partial class Character : Actor, IDamagable
 
 	public float crystalizeInvulnTime;
 
-	public float grabInvulnTime;
+	//public Dictionary<string, float> grabInvulnTime;
 
 	public float darkHoldInvulnTime;
 
@@ -2620,7 +2620,7 @@ public partial class Character : Actor, IDamagable
 		Helpers.decrementTime(ref freezeInvulnTime);
 		Helpers.decrementTime(ref stunInvulnTime);
 		Helpers.decrementTime(ref crystalizeInvulnTime);
-		Helpers.decrementTime(ref grabInvulnTime);
+		//Helpers.decrementTime(ref grabInvulnTime);
 		Helpers.decrementTime(ref darkHoldInvulnTime);
 		Helpers.decrementTime(ref barrierCooldown);
 		if (flag != null && flag.ownedByLocalPlayer)
@@ -3274,13 +3274,19 @@ public partial class Character : Actor, IDamagable
 		}
 		return false;
 	}
-
-	public bool canBeGrabbed()
-	{
-		if (grabInvulnTime == 0f && !isCCImmune() && sprite.name.Contains("_ra_") && charState is not DarkHoldState) {
-			return true;
+ 
+	public bool canBeGrabbed(int enemyId, int grabId) {
+		if (grabHitCooldown.GetValueOrDefault(enemyId + "_" + grabId) > 0f ||
+            charState?.invincible == true ||
+            isInvulnerable() ||
+            isDeathOrReviveSprite() ||
+            Global.level.gameMode.setupTime > 0f ||
+            isInvisibleBS.getValue() ||
+            isCCImmune()
+		) {
+			return false;
 		}
-		return false;
+		return true;
 	}
 
 	public bool canBeDamaged(int damagerAlliance, int? damagerPlayerId, int? projId)
@@ -5757,7 +5763,10 @@ public partial class Character : Actor, IDamagable
 		charState?.releaseGrab();
 		if (!ownedByLocalPlayer)
 		{
-			RPC.commandGrabPlayer.sendRpc(grabber.netId, netId, CommandGrabScenario.Release, grabber.isDefenderFavored());
+			RPC.commandGrabPlayer.sendRpc(
+				grabber.netId, netId, CommandGrabScenario.Release,
+				grabber.isDefenderFavored(), 0
+			);
 		}
 	}
 

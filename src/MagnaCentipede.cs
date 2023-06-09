@@ -183,8 +183,8 @@ public class MagnaCentipede : Maverick
 		}
 		bool canGrabTarget = (
 			health <= maxHealth - 2 && (
-				target is Character chara && chara.canBeGrabbed() ||
-				target is Maverick mvrk && mvrk.canBeGrabbed()
+				target is Character chara && chara.canBeGrabbed(player.id, (int)ProjIds.MagnaCTail) ||
+				target is Maverick mvrk && mvrk.canBeGrabbed(player.id, (int)ProjIds.MagnaCTail)
 		));
 		aiStates.Add(new MagnaCShootState());
 
