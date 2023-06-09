@@ -1080,6 +1080,8 @@ public class Damager
 			character.charState is KKnuckleParryStartState parryState2 &&
 			parryState2.canParry(damagingActor) && !isDot(projId)
 		) {
+			parryState2.superArmor = true;
+			parryState2.removeOnce = true;
 			parryState2.counterAttack(owner, damagingActor, damage);
 			return true;
 		}

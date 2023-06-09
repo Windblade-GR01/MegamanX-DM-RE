@@ -3,6 +3,8 @@ using System.Collections.Generic;
 namespace MMXOnline;
 
 public class KKnuckleParryStartState : CharState {
+	public bool removeOnce = false;
+	
 	public KKnuckleParryStartState() : base("parry_start", "", "", "") {
 		superArmor = true;
 	}
@@ -15,22 +17,19 @@ public class KKnuckleParryStartState : CharState {
 		if (character.isAnimOver()) {
 			character.changeToIdleOrFall();
 		}
-		if (character.frameIndex != 0) {
+		if (character.frameIndex != 0 && !removeOnce) {
 			superArmor = false;
+			removeOnce = true;
 		}
 	}
 
 	public void counterAttack(Player damagingPlayer, Actor damagingActor, float damage) {
 		Actor counterAttackTarget = null;
-		if (damagingActor is GenericMeleeProj gmp) {
+		if (damagingActor is GenericMeleeProj gmp && gmp.owningActor != null) {
 			counterAttackTarget = gmp.owningActor;
 		}
-		if (counterAttackTarget == null) {
+		if (counterAttackTarget == null || counterAttackTarget.destroyed) {
 			counterAttackTarget = damagingPlayer?.character ?? damagingActor;
-		}
-		if (damagingActor is not Projectile proj) {
-			superArmor = false;
-			return;
 		}
 		// Stun enemy
 		/*if (counterAttackTarget != null &&
@@ -59,7 +58,7 @@ public class KKnuckleParryStartState : CharState {
 		if (player.isRaidBoss) {
 			return true;
 		}
-		if (damagingActor is Projectile proj && (Damager.isDot(proj.projId) || !canParryId(proj.projId))) {
+		if (damagingActor is Projectile proj && !canParryId(proj.projId)) {
 			return false;
 		}
 		return character.frameIndex == 0;

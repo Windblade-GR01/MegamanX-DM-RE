@@ -1,29 +1,25 @@
 namespace MMXOnline;
 
-public class RekkohaProj : Projectile
-{
+public class RekkohaProj : Projectile {
 	private Player player;
 	private float len;
 	private float reverseLen;
 	private bool updatedDamager = false;
- 
+
 	public RekkohaProj(Weapon weapon, Point pos, Player player, ushort netProjId, bool rpc = false)
-		: base(weapon, pos, 1, 0f, 4f, player, "rekkoha_proj", 26, 1.5f, netProjId, player.ownedByLocalPlayer)
-	{
+		: base(weapon, pos, 1, 0f, 4f, player, "rekkoha_proj", 26, 1.5f, netProjId, player.ownedByLocalPlayer) {
 		projId = (int)ProjIds.Rekkoha;
 		vel.y = 400f;
 		maxTime = 1.6f;
 		destroyOnHit = false;
 		shouldShieldBlock = false;
-		if (rpc)
-		{
+		if (rpc) {
 			rpcCreate(pos, player, netProjId, xDir);
 		}
 		netcodeOverride = NetcodeModel.FavorDefender;
 	}
 
-	public override void update()
-	{
+	public override void update() {
 		base.update();
 		len += Global.spf * 300;
 
@@ -37,13 +33,12 @@ public class RekkohaProj : Projectile
 			if (reverseLen > 200) {
 				reverseLen = 200;
 			}
-			vel.y = 100;
+			vel.y = 50;
 		}
 		base.globalCollider = new Collider(new Rect(0f, 0f, 16f, 63f + len).getPoints(), isTrigger: true, this, isClimbable: false, isStatic: false, HitboxFlag.Hitbox, new Point(0f, 0f));
 	}
 
-	public override void render(float x, float y)
-	{
+	public override void render(float x, float y) {
 		float finalLen = len - reverseLen;
 
 		float newAlpha = 1;
@@ -68,7 +63,7 @@ public class RekkohaProj : Projectile
 			1, 1, null, alpha,
 			1f, 1f, zIndex
 		);
-		
+
 		base.render(x, y);
 	}
 }

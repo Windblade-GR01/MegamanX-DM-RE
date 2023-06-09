@@ -261,8 +261,9 @@ public class AI
 			return;
 		}
 		_ = Global.level.gameMode;
-		if (!player.isMainPlayer && player.isX && player.aiArmorUpgradeIndex < player.aiArmorUpgradeOrder.Count && !Global.level.is1v1())
-		{
+		if (!player.isMainPlayer && player.isX && player.aiArmorPath > 0 &&
+			player.aiArmorUpgradeIndex < player.aiArmorUpgradeOrder.Count && !Global.level.is1v1()
+		) {
 			int upgradeNumber = player.aiArmorUpgradeOrder[player.aiArmorUpgradeIndex];
 			if (upgradeNumber == 0 && player.scrap >= 2)
 			{
