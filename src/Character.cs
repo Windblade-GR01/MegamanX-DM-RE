@@ -6440,7 +6440,11 @@ public partial class Character : Actor, IDamagable
 					if (!player.weapon.noAmmo())
 					{
 						recoilTime = 0.2f;
-						player.axlWeapon.axlShoot(player);
+						if (!isZooming()) {
+							player.axlWeapon.axlShoot(player);
+						} else {
+							player.axlWeapon.axlShoot(player, AxlBulletType.AltFire);
+						}
 					}
 				}
 				else if (player.axlLoadout.spiralMagnumAlt == 0)
