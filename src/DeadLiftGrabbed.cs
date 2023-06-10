@@ -8,8 +8,8 @@ public class DeadLiftGrabbed : GenericGrabbedState
 
 	private float launchTime;
 
-	public DeadLiftGrabbed(BoomerKuwanger grabber)
-		: base(grabber, 1f, "")
+	public DeadLiftGrabbed(BoomerKuwanger grabber, int projId)
+		: base(grabber, 1f, "", projId)
 	{
 		customUpdate = true;
 	}

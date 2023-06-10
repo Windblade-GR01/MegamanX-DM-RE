@@ -130,11 +130,7 @@ public class VileMK2GrabState : CharState
 		base.onExit(newState);
 		character.grabCooldown = 1f;
 		character.useGravity = true;
-		if (victim is Character chara) {
-			chara.grabInvulnTime = 2f;
-		} else if (victim is Maverick maverick) {
-			maverick.grabInvulnTime = 2f;
-		}
+		victim.grabHitCooldown[player.id + "_" + (int)ProjIds.VileMK2Grab] = 2f;
 		victim?.releaseGrab(character);
 	}
 }

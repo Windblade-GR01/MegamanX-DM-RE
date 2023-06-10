@@ -22,11 +22,11 @@ public class GLauncher : AxlWeapon
 
 	public override float getAmmoUsage(int chargeLevel)
 	{
-		if (chargeLevel < 3)
+		if (chargeLevel > 0)
 		{
-			return 3f;
+			return 6;
 		}
-		return 8f;
+		return 2.25f;
 	}
 
 	public override float whiteAxlFireRateMod() {

@@ -24,15 +24,15 @@ public class PlasmaGun : AxlWeapon
 
 	public override float getAmmoUsage(int chargeLevel)
 	{
-		if (chargeLevel == 3)
+		if (chargeLevel >= 3)
 		{
 			if (altFire == 0)
 			{
-				return 6f;
+				return 4.5f;
 			}
-			return 0.5f;
+			return 0.375f;
 		}
-		return 4f;
+		return 3;
 	}
 
 	public override float whiteAxlFireRateMod()

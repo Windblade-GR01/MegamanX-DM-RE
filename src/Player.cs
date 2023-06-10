@@ -104,9 +104,9 @@ public class Player
 
 	public int[] axlBulletAmmo = new int[7];
 
-	public int[] axlBulletAmmoPerShot = {1, 1, 5, 1, 1, 1, 2};
+	public int[] axlBulletAmmoPerShot = {1, 1, 5, 1, 1, 1, 1};
 
-	public int[] axlBulletDefaultAmmo = {72, 72, 72, 72, 72, 80, 96};
+	public int[] axlBulletDefaultAmmo = {72, 72, 72, 72, 72, 80, 50};
 	
 	//public List<float> axlBulletTypeAmmo = new List<float> { 0f, 0f, 0f, 0f, 0f, 0f, 0f };
 
@@ -1358,7 +1358,7 @@ public class Player
 		if (isVile && isPilotVile() && !Global.level.isHyperMatch() && disguise == null) {
 			shieldHealth = MathF.Floor(shieldHealth/2);
 		}
-		aiArmorPath = new List<int> { 1, 2, 3, 14 }.GetRandomItem();
+		aiArmorPath = new List<int> { 0, 1, 2, 3, 14 }.GetRandomItem();
 		aiArmorUpgradeOrder = new List<int> { 0, 1, 2, 3 }.Shuffle();
 		this.serverPlayer = serverPlayer;
 		if (ownedByLocalPlayer && !isAI)
@@ -1404,7 +1404,7 @@ public class Player
 			return 18f * getHealthModifier();
 		}
 		if (commandMode == (int)MaverickModeId.Summoner) {
-			return 12f * getHealthModifier();
+			return 10f * getHealthModifier();
 		}
 		if (commandMode == (int)MaverickModeId.Striker) {
 			return 4f * getHealthModifier();
@@ -2200,6 +2200,14 @@ public class Player
 
 	public void transformAxl(DNACore dnaCore, bool firstTransform)
 	{
+		character.undisguiseTime = 0.33f;
+		float whiteAxlTime = character.whiteAxlTime;
+		MusicWrapper tempMusicSource = null;
+		if (character.charMusicSource != null) {
+			tempMusicSource = character.charMusicSource;
+			tempMusicSource.pause();
+			character.charMusicSource = null;
+		}
 		RideArmor tempRide = null;
 		if (ownedByLocalPlayer && character.vileStartRideArmor != null) {
 			if (dnaCore.charNum == 2 && dnaCore.loadout.vileLoadout.core == 1 && firstTransform) {
@@ -2256,7 +2264,9 @@ public class Player
 		if (character.vileStartRideArmor != null) {
 			weapons.Add(new MechMenuWeapon(VileMechMenuType.All));
 		}
-		//weapons.Add(new AssassinBullet());
+		if (whiteAxlTime > 0) {
+			weapons.Add(new AssassinBullet());
+		}
 		weapons.Add(new UndisguiseWeapon());
 		weaponSlot = 0;
 		zeroGigaAttackWeapon.ammo = dnaCore.rakuhouhaAmmo;
@@ -2266,6 +2276,7 @@ public class Player
 		bool isVileMK2 = charNum == 2 && dnaCore.hyperMode == DNACoreHyperMode.VileMK2;
 		bool isVileMK3 = charNum == 2 && dnaCore.hyperMode == DNACoreHyperMode.VileMK5;
 		Character retChar = new Character(this, character.pos.x, character.pos.y, character.xDir, isVisible: true, character.netId, ownedByLocalPlayer: true, isWarpIn: false, isVileMK2, isVileMK3);
+		retChar.undisguiseTime = 0.33f;
 		if (isVileMK3)
 		{
 			retChar.vileForm = 2;
@@ -2290,6 +2301,7 @@ public class Player
 		{
 			weapon.shootTime = 0.25f;
 		}
+		/*
 		if (charNum == 1 && dnaCore.hyperMode == DNACoreHyperMode.BlackZero)
 		{
 			character.blackZeroTime = character.maxHyperZeroTime;
@@ -2308,6 +2320,40 @@ public class Player
 		{
 			character.isNightmareZero = true;
 		}
+		*/
+		if (whiteAxlTime > 0) {
+			character.whiteAxlTime = whiteAxlTime;
+			if (isZero) {
+				if (loadout.zeroLoadout.hyperMode == 0) {
+					character.blackZeroTime = whiteAxlTime;
+				}
+				if (loadout.zeroLoadout.hyperMode == 2) {
+					character.isNightmareZero = true;
+				}
+				if (loadout.zeroLoadout.hyperMode == 1) {
+					character.awakenedZeroTime = Global.spf;
+				}
+				character.hyperZeroUsed = true;
+			} else if (isAxl) {
+				character.whiteAxlTime = whiteAxlTime;
+			} else if (isX) {
+				if (hasAnyArmor()) {
+					setChipNum(0, remove: false);
+					setChipNum(1, remove: false);
+					setChipNum(2, remove: false);
+					setChipNum(3, remove: false);
+					character.enableOverclock(0);
+					character.enableOverclock(1);
+					character.enableOverclock(2);
+					character.enableOverclock(3);
+				} else {
+					ultimateArmor = true;
+					addNovaStrike();
+				}
+			} else if (isVile) {
+				character.isLastStand = true;
+			}
+		}
 		// Make pilot have Gunner stats.
 		if (dnaCore.loadout.vileLoadout.core == 1) {
 			dnaCore.loadout.vileLoadout.core = 0;
@@ -2318,10 +2364,26 @@ public class Player
 		}
 		// This one prevents spawning 2 rides at the same time.
 		character.alreadySummonedNewMech = true;
+		if (tempMusicSource != null) {
+			character.charMusicSource = tempMusicSource;
+			tempMusicSource.moveWithActor = true;
+			tempMusicSource.musicSourceActor = character;
+			tempMusicSource.moveSnap = true;
+			tempMusicSource.musicSourcePos = character.getCenterPos();
+			tempMusicSource.play();
+		}
 	}
 
 	public void revertToAxl()
 	{
+		character.undisguiseTime = 0.33f;
+		preTransformedAxl.undisguiseTime = 0.33f;
+		float whiteAxlTime = character.whiteAxlTime;
+		MusicWrapper tempMusicSource = null;
+		if (character.charMusicSource != null) {
+			tempMusicSource = character.charMusicSource;
+			character.charMusicSource = null;
+		}
 		disguise = null;
 		RideArmor tempRide = null;
 		if (ownedByLocalPlayer)
@@ -2383,10 +2445,21 @@ public class Player
 			weapons.Insert(3, new MechMenuWeapon(VileMechMenuType.All));
 		}
 		character.alreadySummonedNewMech = true;
+		if (tempMusicSource != null) {
+			character.charMusicSource = tempMusicSource;
+			character.charMusicSource.moveWithActor = true;
+			character.charMusicSource.moveSnap = true;
+			character.charMusicSource.musicSourceActor = character;
+			character.charMusicSource.musicSourcePos = character.getCenterPos();
+		}
+		character.whiteAxlTime = whiteAxlTime;
 	}
 
 	public void revertToAxlDeath()
 	{
+		if (character.charMusicSource != null) {
+			character.removeCharMusicSource();
+		}
 		disguise = null;
 		if (ownedByLocalPlayer)
 		{
@@ -2654,7 +2727,7 @@ public class Player
 			fillSubtank(3f);
 		}
 		if (isAxl) {
-			fillSubtank(2f);
+			fillSubtank(3f);
 		}
 		if (isZero) {
 			if (isZBusterZero()){
@@ -2716,6 +2789,12 @@ public class Player
 				tempAnim.xScale = 0.8f;
 				tempAnim.yScale = 0.8f;
 				tempAnim.zIndex = character.zIndex + 1L;
+			}
+			if (hasModule(VileModuleIds.FrozenCastle)) {
+				if (character.frozenCastlePending + character.frozenCastleStacks < 2) {
+					character.frozenCastlePending++;
+				}
+				character.frozenCastleCooldown = 1.5f;
 			}
 		}
 	}

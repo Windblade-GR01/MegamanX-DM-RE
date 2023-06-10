@@ -89,6 +89,7 @@ public static class Extensions
 		return s.Substring(0, maxLength) + "...";
 	}
 
+	/*
 	public static TValue GetValueOrDefault<TKey, TValue>(this IDictionary<TKey, TValue> dictionary, TKey key)
 	{
 		if (!dictionary.TryGetValue(key, out var value))
@@ -97,6 +98,7 @@ public static class Extensions
 		}
 		return value;
 	}
+	*/
 
 	public static TValue GetValueOrCreate<TKey, TValue>(this IDictionary<TKey, TValue> dictionary, TKey key, TValue defaultValue)
 	{

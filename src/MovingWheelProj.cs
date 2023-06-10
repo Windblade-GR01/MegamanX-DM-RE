@@ -6,7 +6,7 @@ public class MovingWheelProj : Projectile
 
 	private float soundTime;
 
-	private float startMaxTime = 2.5f;
+	private float startMaxTime = 3f;
 
 	private int hitCount;
 
@@ -36,28 +36,6 @@ public class MovingWheelProj : Projectile
 			rpcCreate(pos, player, netProjId, xDir);
 		}
 	}
-
-	//public override void onHitDamagable(IDamagable damagable)
-	//{
-		//base.onHitDamagable(damagable);
-		//if (!(hitCooldown > 0f) && started != 0)
-		//{
-			//hitCooldown = 0.75f;
-			//speed *= 0.66f;
-			//damager.damage -= 1f;
-		//	damager.flinch /= 2;
-		//	hitCount++;
-		//	if (damager.damage <= 1f)
-		//	{
-		//		damager.damage = 1f;
-		//		damager.flinch = 0;
-		//	}
-		//	updateDamager();
-		//	_ = hitCount;
-		//	_ = 3;
-		//}
-	//}
-
 	public override void update()
 	{
 		base.update();
@@ -73,10 +51,6 @@ public class MovingWheelProj : Projectile
 				started = 1;
 				damager.damage = 1f;
 				damager.hitCooldown = 0.25f;
-				if (isDefenderFavored())
-				{
-					damager.damage = 4f;
-				}
 				damager.flinch = 0;
 				destroyOnHit = false;
 				maxTime = startMaxTime;

@@ -28,22 +28,18 @@ public class SpiralMagnum : AxlWeapon
 
 	public override float getAmmoUsage(int chargeLevel)
 	{
-		if (chargeLevel == 3)
-		{
+		if (chargeLevel > 1) {
 			if (altFire == 0) {
-				return 8f;
+				return 6f;
 			} else {
-				return 5f;
+				return 6f;
 			}
 		}
 		return 3f;
 	}
-	public override float whiteAxlAmmoMod()
-	{
-		return 0.5f;
+	public override float whiteAxlAmmoMod() {
+		return 0.6f;
 	}
-
-
 	public override void axlGetProjectile(Weapon weapon, Point bulletPos, int xDir, Player player, float angle, IDamagable target, Character headshotTarget, Point cursorPos, int chargeLevel, ushort netId)
 	{
 		if (!player.ownedByLocalPlayer || player.character == null)
@@ -53,7 +49,7 @@ public class SpiralMagnum : AxlWeapon
 		Point bulletDir = Point.createFromAngle(angle);
 		Projectile bullet = null;
 		Point origPos = bulletPos;
-		if (chargeLevel == 3 && altFire == 0)
+		if (chargeLevel >= 3 && altFire == 0)
 		{
 			player.character.sniperMissileProj = new SniperMissileProj(weapon, bulletPos, player, bulletDir, netId, rpc: true);
 			RPC.playSound.sendRpc(shootSounds[3], player.character.netId);

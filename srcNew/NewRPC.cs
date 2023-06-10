@@ -171,17 +171,23 @@ public class RPC_maverickGrabMaverick : RPC {
 		netDeliveryMethod = NetDeliveryMethod.ReliableOrdered;
 	}
 
-	public void sendRpc(ushort? grabberNetId, ushort? victimCharNetId, CommandGrabScenario hookScenario, bool isDefenderFavored) {
+	public void sendRpc(
+		ushort? grabberNetId, ushort? victimCharNetId,
+		CommandGrabScenario hookScenario, bool isDefenderFavored, int projId
+	) {
 		if (victimCharNetId.HasValue) {
 			byte[] grabberNetIdBytes = BitConverter.GetBytes(grabberNetId.Value);
 			byte[] victimNetIdBytes = BitConverter.GetBytes(victimCharNetId.Value);
+			byte[] projIdIdBytes = BitConverter.GetBytes(projId);
 			byte[] grabRpcData = {
 				grabberNetIdBytes[0],
 				grabberNetIdBytes[1],
 				victimNetIdBytes[0],
 				victimNetIdBytes[1],
 				(byte)hookScenario,
-				Helpers.boolToByte(isDefenderFavored)
+				Helpers.boolToByte(isDefenderFavored),
+				projIdIdBytes[0],
+				projIdIdBytes[1]
 			};
 			RPC.hdmCustomRPC.sendRpc(4, grabRpcData);
 		}
@@ -202,6 +208,7 @@ public class RPC_maverickGrabMaverick : RPC {
 		);
 		CommandGrabScenario hookScenario = (CommandGrabScenario)arguments[4];
 		bool isDefenderFavored = Helpers.byteToBool(arguments[5]);
+		int projId = BitConverter.ToUInt16(new byte[] {arguments[6], arguments[7]});
 		Actor grabber = Global.level.getActorByNetId(grabberNetId);
 		if (grabber == null) {
 			return;
@@ -217,24 +224,28 @@ public class RPC_maverickGrabMaverick : RPC {
 			case CommandGrabScenario.StrikeChain:
 				break;
 			case CommandGrabScenario.MK2Grab:
-				if (grabberChar == null || victimChar == null || !victimChar.canBeGrabbed()) {
+				if (grabberChar == null || victimChar == null ||
+					!victimChar.canBeGrabbed(grabberChar.player.id, projId)
+				) {
 					break;
 				}
 				if (!isDefenderFavored) {
 					if (victim.ownedByLocalPlayer && !(victimChar.state is MvrkVileMK2Grabbed)) {
-						victimChar.changeState(new MvrkVileMK2Grabbed(grabberChar));
+						victimChar.changeState(new MvrkVileMK2Grabbed(grabberChar, projId));
 					}
 				} else if (grabberChar.ownedByLocalPlayer) {
 					grabberChar.changeState(new VileMK2GrabState(victimChar));
 				}
 				break;
 			case CommandGrabScenario.UPGrab:
-				if (grabberChar == null || victimChar == null || !victimChar.canBeGrabbed()) {
+				if (grabberChar == null || victimChar == null ||
+					!victimChar.canBeGrabbed(grabberChar.player.id, projId)
+				) {
 					break;
 				}
 				if (!isDefenderFavored) {
 					if (victimChar.ownedByLocalPlayer && !(victimChar.state is MvrkUPXGrabbed)) {
-						victimChar.changeState(new MvrkUPXGrabbed(grabberChar));
+						victimChar.changeState(new MvrkUPXGrabbed(grabberChar, projId));
 					}
 				} else if (grabberChar.ownedByLocalPlayer) {
 					grabberChar.changeState(new XUPGrabState(victimChar));
@@ -243,58 +254,59 @@ public class RPC_maverickGrabMaverick : RPC {
 			case CommandGrabScenario.WhirlpoolGrab:
 				maverickGrabCode(
 					grabberMaverick, victimChar,
-					new MvrkWhirlpoolGrabbed(grabber as LaunchOctopus),
-					isDefenderFavored
+					new MvrkWhirlpoolGrabbed(grabber as LaunchOctopus, projId),
+					isDefenderFavored, projId
 				);
 				break;
 			case CommandGrabScenario.DeadLiftGrab:
 				maverickGrabCode(
 					grabberMaverick, victimChar,
-					new MvrkDeadLiftGrabbed(grabber as BoomerKuwanger),
-					isDefenderFavored
+					new MvrkDeadLiftGrabbed(grabber as BoomerKuwanger, projId),
+					isDefenderFavored, projId
 				);
 				break;
 			case CommandGrabScenario.WheelGGrab:
 				maverickGrabCode(
 					grabberMaverick, victimChar,
-					new MvrkWheelGGrabbed(grabber as WheelGator),
-					isDefenderFavored
+					new MvrkWheelGGrabbed(grabber as WheelGator, projId),
+					isDefenderFavored, projId
 				);
 				break;
 			case CommandGrabScenario.FStagGrab:
 				maverickGrabCode(
 					grabberMaverick, victimChar,
-					new MvrkFStagGrabbed(grabber as FlameStag),
-					isDefenderFavored,
+					new MvrkFStagGrabbed(grabber as FlameStag, projId),
+					isDefenderFavored, projId,
 					new FStagUppercutState(victimChar)
 				);
 				break;
 			case CommandGrabScenario.MagnaCGrab:
 				maverickGrabCode(
 					grabberMaverick, victimChar,
-					new MvrkMagnaCDrainGrabbed(grabber as MagnaCentipede),
-					isDefenderFavored
+					new MvrkMagnaCDrainGrabbed(grabber as MagnaCentipede, projId),
+					isDefenderFavored, projId
 				);
 				break;
 			case CommandGrabScenario.BeetleLiftGrab:
 				maverickGrabCode(
 					grabberMaverick, victimChar,
-					new MvrkBeetleGrabbedState(grabber as GravityBeetle),
-					isDefenderFavored
+					new MvrkBeetleGrabbedState(grabber as GravityBeetle, projId),
+					isDefenderFavored, projId
 				);
 				break;
 			case CommandGrabScenario.CrushCGrab:
 				maverickGrabCode(
 					grabberMaverick, victimChar,
-					new MvrkCrushCGrabbed(grabber as CrushCrawfish),
-					isDefenderFavored, new CrushCGrabState(victimChar)
+					new MvrkCrushCGrabbed(grabber as CrushCrawfish, projId),
+					isDefenderFavored, projId,
+					new CrushCGrabState(victimChar)
 				);
 				break;
 			case CommandGrabScenario.BBuffaloGrab:
 				maverickGrabCode(
 					grabberMaverick, victimChar,
-					new MvrkBBuffaloDragged(grabber as BlizzardBuffalo),
-					isDefenderFavored
+					new MvrkBBuffaloDragged(grabber as BlizzardBuffalo, projId),
+					isDefenderFavored, projId
 				);
 				break;
 			case CommandGrabScenario.Release:
@@ -303,8 +315,10 @@ public class RPC_maverickGrabMaverick : RPC {
 		}
 	}
 
-	public void maverickGrabCode(Maverick grabber, Maverick victimChar, MaverickState grabbedState, bool isDefenderFavored, MaverickState optionalGrabberState = null) {
-		if (grabber == null || victimChar == null || !victimChar.canBeGrabbed()) {
+	public void maverickGrabCode(
+		Maverick grabber, Maverick victimChar, MaverickState grabbedState,
+		bool isDefenderFavored, int projId, MaverickState optionalGrabberState = null) {
+		if (grabber == null || victimChar == null || !victimChar.canBeGrabbed(grabber.player.id, projId)) {
 			return;
 		}
 		if (!isDefenderFavored) {

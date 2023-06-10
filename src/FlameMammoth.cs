@@ -90,9 +90,12 @@ public class FlameMammoth : Maverick
 
 	public override MaverickState[] aiAttackStates()
 	{
-		return new MaverickState[3]
+		var shootState = getShootState(isAI: true);
+
+		return new MaverickState[]
 		{
-			getShootState(isAI: true),
+			shootState,
+			shootState,
 			new FlameMOilState(),
 			new MJumpStart()
 		};

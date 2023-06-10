@@ -64,8 +64,10 @@ public class BoomerKTeleportState : MaverickState
 				float enemyDist = MathF.Abs(maverick.target.pos.x - clone.pos.x);
 	
 				if ((kuwanger.aiAproachCooldown <= 0 || enemyDist <= 40) && (
-					maverick.target is Character chara && chara.canBeGrabbed() ||
-					maverick.target is Maverick mvrk && mvrk.canBeGrabbed()
+					maverick.target is Character chara &&
+					chara.canBeGrabbed(player.id, (int)ProjIds.BoomerKDeadLift) ||
+					maverick.target is Maverick mvrk &&
+					mvrk.canBeGrabbed(player.id, (int)ProjIds.BoomerKDeadLift)
 				)) {
 					if (maverick.target.pos.x > clone.pos.x + 20) {
 						dir.x = 1;

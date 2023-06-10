@@ -193,8 +193,8 @@ public class BoomerKuwanger : Maverick
 			enemyDist = MathF.Abs(target.pos.x - pos.x);
 		}
 		bool canGrabTarget = (
-			target is Character chara && chara.canBeGrabbed() ||
-			target is Maverick mvrk && mvrk.canBeGrabbed()
+			target is Character chara && chara.canBeGrabbed(player.id, (int)ProjIds.BoomerKDeadLift) ||
+			target is Maverick mvrk && mvrk.canBeGrabbed(player.id, (int)ProjIds.BoomerKDeadLift)
 		);
 
 		if (!bald && enemyDist <= 25 && canGrabTarget) {

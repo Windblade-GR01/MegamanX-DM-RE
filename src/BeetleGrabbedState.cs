@@ -8,8 +8,8 @@ public class BeetleGrabbedState : GenericGrabbedState
 
 	private float launchTime;
 
-	public BeetleGrabbedState(GravityBeetle grabber)
-		: base(grabber, 1f, "")
+	public BeetleGrabbedState(GravityBeetle grabber, int projId)
+		: base(grabber, 1f, "", projId)
 	{
 		customUpdate = true;
 	}

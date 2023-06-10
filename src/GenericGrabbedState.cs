@@ -24,9 +24,13 @@ public class GenericGrabbedState : CharState
 
 	public bool customUpdate;
 
-	public GenericGrabbedState(Actor grabber, float maxGrabTime, string grabSpriteSuffix, bool reverseZIndex = false, bool freeOnHitWall = true, bool lerp = true, string additionalGrabSprite = null, float maxNotGrabbedTime = 0.5f)
-		: base("grabbed")
-	{
+	public int grabId;
+
+	public GenericGrabbedState(
+		Actor grabber, float maxGrabTime, string grabSpriteSuffix, int projId,
+		bool reverseZIndex = false, bool freeOnHitWall = true,
+		bool lerp = true, string additionalGrabSprite = null, float maxNotGrabbedTime = 0.5f
+	) : base("grabbed") {
 		isGrabbedState = true;
 		this.grabber = grabber;
 		grabTime = maxGrabTime;
@@ -35,6 +39,7 @@ public class GenericGrabbedState : CharState
 		this.lerp = lerp;
 		this.additionalGrabSprite = additionalGrabSprite;
 		this.maxNotGrabbedTime = maxNotGrabbedTime;
+		this.grabId = projId;
 	}
 
 	public override void update() {
@@ -114,7 +119,11 @@ public class GenericGrabbedState : CharState
 	public override void onExit(CharState newState)
 	{
 		base.onExit(newState);
-		character.grabInvulnTime = 2f;
+		if (grabber is Character chara) {
+			character.grabHitCooldown[chara.player.id + "_" + grabId] = 2f;
+		} else if (grabber is Maverick maverick) {
+			character.grabHitCooldown[maverick.player.id + "_" + grabId] = 2f;
+		}
 		character.useGravity = true;
 		character.setzIndex(savedZIndex);
 	}

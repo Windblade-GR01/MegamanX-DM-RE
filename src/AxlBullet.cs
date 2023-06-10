@@ -102,8 +102,11 @@ public class AxlBullet : AxlWeapon {
 		if (chargeLevel == 2) {
 			return 6f;
 		}
-		if (chargeLevel >= 3) {
+		if (chargeLevel == 3) {
 			return 8f;
+		}
+		if (chargeLevel == 4) {
+			return 10f;
 		}
 		if (type == (int)AxlBulletWeaponType.RevolverBarrel) {
 			return 2f;
@@ -155,21 +158,8 @@ public class AxlBullet : AxlWeapon {
 				if (chargeLevel == 0 && player.ownedByLocalPlayer) {
 					for (int i = 0; i < 3; i++) {
 						Global.level.delayedActions.Add(new DelayedAction(
-							delegate {
-								if (player.character == null) { return; }
-								if (player.axlBulletAmmo[5] <= 0) { return; }
-								player.character.recoilTime = 0.2f;
-								weapon.addAmmo(-1, player);
-								player.axlBulletAmmo[5]--;
-								player.character.playSound("machineBullets", sendRpc: true);
-								axlGetProjectile(
-									weapon, player.character.getAxlBulletPos(),
-									player.character.axlXDir, player,
-									player.character.getShootAngle(true),
-									null, null, cursorPos, 100, netId
-								);
-							},
-							0.08f * (float)(i + 1) + Global.spf
+							delegate { ShootRevolver(player, true, player.getNextActorNetId()); },
+							0.07f * (float)(i + 1) + Global.spf
 						));
 					}
 				}
@@ -192,7 +182,7 @@ public class AxlBullet : AxlWeapon {
 			}
 		} else {
 			if (chargeLevel > 3)
-				chargeLevel = 3;
+				chargeLevel = 4;
 
 			if (type == 5) {
 				ShootCharge(weapon, bulletPos, chargeLevel - 1, player, xDir, angle, player.getNextActorNetId(),
@@ -230,6 +220,13 @@ public class AxlBullet : AxlWeapon {
 		}
 	}
 
+	public override float whiteAxlAmmoMod() {
+		return 0.7f;
+	}
+	public override float whiteAxlFireRateMod() {
+		return 1.125f;
+	}
+
 	public void ShootCharge(
 		Weapon weapon, Point bulletPos, int chargeLevel,
 		Player player, int xDir, float angle, ushort netId, Point bulletDir
@@ -243,5 +240,31 @@ public class AxlBullet : AxlWeapon {
 	public override void axlShoot(Player player, AxlBulletType bulletType = 0, int? chargeLevel = null) {
 		base.axlShoot(player, bulletType, chargeLevel);
 		axlUseAmmo(player);
+	}
+
+	public void ShootRevolver(Player player, bool isSecond, ushort netId) {
+		if (player.character == null) { return; }
+		if (isSecond) {
+			if (player.axlBulletAmmo[5] <= 0) { return; }
+			player.character.recoilTime = 0.2f;
+			addAmmo(-1, player);
+			player.axlBulletAmmo[5]--;
+			if (player.axlBulletAmmo[5] < 0) { player.axlBulletAmmo[5] = 0; }
+			player.character.playSound("machineBullets");
+		}
+		float angle = player.character.getShootAngle(true);
+		Point bulletPos = player.character.getAxlBulletPos();
+		if (isSecond) {
+			new Anim(bulletPos, "axl_pistol_flash", 1, null, destroyOnEnd: true) {
+				angle = angle,
+				frameSpeed = 1f
+			};
+		}
+		var bullet = new MachineBulletProj(
+			this, bulletPos, player,
+			Point.createFromAngle(angle + (float)Helpers.randomRange(-10, 10)),
+			player.getNextActorNetId(), sendRpc: true
+		);
+		RPC.axlShoot.sendRpc(player.id, bullet.projId, netId, bulletPos, player.character.axlXDir, angle);
 	}
 }

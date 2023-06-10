@@ -10,8 +10,8 @@ public class FStagGrabbed : GenericGrabbedState
 
 	public static float maxGrabTime = 4f;
 
-	public FStagGrabbed(FlameStag grabber)
-		: base(grabber, 4f, "_dash_grab")
+	public FStagGrabbed(FlameStag grabber, int projId)
+		: base(grabber, 4f, "_dash_grab", projId)
 	{
 		customUpdate = true;
 	}

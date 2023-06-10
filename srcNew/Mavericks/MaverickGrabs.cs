@@ -23,9 +23,10 @@ public abstract class MGrabbed : MaverickState {
 		}
 	}
 	public float heavyDecayMultiplier = 2;
+	public int grabId;
 
 	public MGrabbed(
-		Actor grabber, float maxGrabTime, string grabSpriteSuffix,
+		Actor grabber, float maxGrabTime, string grabSpriteSuffix, int projId,
 		bool reverseZIndex = false, bool freeOnHitWall = true,
 		bool lerp = true, string additionalGrabSprite = null,
 		float maxNotGrabbedTime = 0.5f
@@ -39,6 +40,7 @@ public abstract class MGrabbed : MaverickState {
 		this.lerp = lerp;
 		this.additionalGrabSprite = additionalGrabSprite;
 		this.maxNotGrabbedTime = maxNotGrabbedTime;
+		this.grabId = projId;
 	}
  
 	public override void update() {
@@ -92,7 +94,7 @@ public abstract class MGrabbed : MaverickState {
 		base.onExit(newState);
 		maverick.useGravity = true;
 		maverick.setzIndex(savedZIndex);
-		maverick.grabInvulnTime = 2f;
+		maverick.grabHitCooldown[player.id + "_" + grabId] = 2f;
 		maverick.isInGrabState = false;
 	}
 
@@ -120,9 +122,9 @@ public class MvrkBBuffaloDragged : MGrabbed {
 	public const float maxGrabTime = 1.5f;
 
 	public MvrkBBuffaloDragged(
-		BlizzardBuffalo grabber
+		BlizzardBuffalo grabber, int projId
 	) : base(
-		grabber, maxGrabTime, "_dash", reverseZIndex: true,
+		grabber, maxGrabTime, "_dash", projId, reverseZIndex: true,
 		freeOnHitWall: false, lerp: true, "_dash_grab"
 	) {
 
@@ -135,9 +137,9 @@ public class MvrkBeetleGrabbedState : MGrabbed {
 	private float launchTime;
 
 	public MvrkBeetleGrabbedState(
-		GravityBeetle grabber
+		GravityBeetle grabber, int projId
 	) : base(
-		grabber, 1f, ""
+		grabber, 1f, "", projId
 	) {
 		customUpdate = true;
 	}
@@ -178,9 +180,9 @@ public class MvrkCrushCGrabbed : MGrabbed {
 	public const float maxGrabTime = 0.7f;
 
 	public MvrkCrushCGrabbed(
-		CrushCrawfish grabber
+		CrushCrawfish grabber, int projId
 	) : base(
-		grabber, maxGrabTime, "grab_attack", reverseZIndex: false,
+		grabber, maxGrabTime, "grab_attack", projId, reverseZIndex: false,
 		freeOnHitWall: false, lerp: true, null, 1f
 	) {
 		heavyDecayMultiplier = 1.4f;
@@ -194,9 +196,9 @@ public class MvrkDeadLiftGrabbed : MGrabbed {
 	private float launchTime;
 
 	public MvrkDeadLiftGrabbed(
-		BoomerKuwanger grabber
+		BoomerKuwanger grabber, int projId
 	) : base(
-		grabber, 1f, ""
+		grabber, 1f, "", projId
 	) {
 		customUpdate = true;
 	}
@@ -254,9 +256,9 @@ public class MvrkFStagGrabbed : MGrabbed {
 	public const float maxGrabTime = 4;
 
 	public MvrkFStagGrabbed(
-		FlameStag grabber
+		FlameStag grabber, int projId
 	) : base(
-		grabber, maxGrabTime, "_dash_grab"
+		grabber, maxGrabTime, "_dash_grab", projId
 	) {
 		customUpdate = true;
 	}
@@ -291,9 +293,9 @@ public class MvrkMagnaCDrainGrabbed : MGrabbed {
 	public const float maxGrabTime = 4;
 
 	public MvrkMagnaCDrainGrabbed(
-		MagnaCentipede grabber
+		MagnaCentipede grabber, int projId
 	) : base(
-		grabber, maxGrabTime, "_drain"
+		grabber, maxGrabTime, "_drain", projId
 	) {
 		base.grabber = grabber;
 		grabTime = maxGrabTime;
@@ -305,9 +307,9 @@ public class MvrkVileMK2Grabbed : MGrabbed {
 	public const float maxGrabTime = 2f;
 
 	public MvrkVileMK2Grabbed(
-		Character grabber
+		Character grabber, int projId
 	) : base(
-		grabber, maxGrabTime, "_grab"
+		grabber, maxGrabTime, "_grab", projId
 	) {
 		extraYOffset -= 5;
 		heavyDecayMultiplier = 1.5f;
@@ -319,9 +321,9 @@ public class MvrkUPXGrabbed : MGrabbed {
 	public const float maxGrabTime = 1.8f;
 
 	public MvrkUPXGrabbed(
-		Character grabber
+		Character grabber, int projId
 	) : base(
-		grabber, maxGrabTime, "unpo_grab", additionalGrabSprite: "unpo_grab2"
+		grabber, maxGrabTime, "unpo_grab", projId, additionalGrabSprite: "unpo_grab2"
 	) {
 		extraYOffset -= 5;
 		heavyDecayMultiplier = 1.5f;
@@ -342,8 +344,10 @@ public class MvrkWheelGGrabbed : MGrabbed {
 	public const float maxGrabTime = 1f;
 
 	public MvrkWheelGGrabbed(
-		WheelGator grabber
-	) : base(grabber, maxGrabTime, "grabbed") {
+		WheelGator grabber, int projId
+	) : base(
+		grabber, maxGrabTime, "grabbed", projId
+	) {
 	}
 
 	public override void update() {
@@ -376,9 +380,9 @@ public class MvrkWhirlpoolGrabbed : MGrabbed {
 	public const float maxGrabTime = 1.4f;
 
 	public MvrkWhirlpoolGrabbed(
-		LaunchOctopus grabber
+		LaunchOctopus grabber, int projId
 	) : base(
-		grabber, maxGrabTime, "_drain"
+		grabber, maxGrabTime, "_drain", projId
 	) {
 		heavyDecayMultiplier = 3f;
 	}
@@ -414,9 +418,10 @@ public class MvrkGrabRelease : MaverickState {
 public partial class GenericMeleeProj : Projectile {
 	public void charGrabMaverick(
 		CommandGrabScenario scenario, Character grabber,
-		IDamagable damagable, CharState grabState, MaverickState grabbedState
+		IDamagable damagable, CharState grabState, MaverickState grabbedState,
+		int projId
 	) {
-		if (grabber == null || !(damagable is Maverick maverick) || !maverick.canBeGrabbed()) {
+		if (grabber == null || !(damagable is Maverick maverick) || !maverick.canBeGrabbed(grabber.player.id, projId)) {
 			return;
 		}
 		if (!owner.isDefenderFavored) {
@@ -427,7 +432,8 @@ public partial class GenericMeleeProj : Projectile {
 				} else {
 					RPC.grabMaverick.sendRpc(
 						grabber.netId, maverick.netId,
-						scenario, isDefenderFavored: false
+						scenario, isDefenderFavored: false,
+						projId
 					);
 				}
 			}
@@ -436,7 +442,8 @@ public partial class GenericMeleeProj : Projectile {
 			if (Helpers.isOfClass(maverick.state, grabbedState.GetType())) {
 				RPC.grabMaverick.sendRpc(
 						grabber.netId, maverick.netId,
-						scenario, isDefenderFavored: true
+						scenario, isDefenderFavored: true,
+						projId
 				);
 			}
 		}
@@ -444,9 +451,9 @@ public partial class GenericMeleeProj : Projectile {
 
 	public void maverickGrabOther(
 		CommandGrabScenario scenario, Maverick grabber,
-		IDamagable damagable, MaverickState grabbedState
+		IDamagable damagable, MaverickState grabbedState, int projId
 	) {
-		if (!(damagable is Maverick maverick) || !maverick.canBeGrabbed()) {
+		if (!(damagable is Maverick maverick) || !maverick.canBeGrabbed(grabber.player.id, projId)) {
 			return;
 		}
 		if (!owner.isDefenderFavored) {
@@ -456,7 +463,8 @@ public partial class GenericMeleeProj : Projectile {
 				} else {
 					RPC.grabMaverick.sendRpc(
 						grabber.netId, maverick.netId,
-						scenario, isDefenderFavored: false
+						scenario, isDefenderFavored: false,
+						projId
 					);
 				}
 			}
@@ -467,7 +475,8 @@ public partial class GenericMeleeProj : Projectile {
 			if (Helpers.isOfClass(maverick.state, grabbedState.GetType())) {
 				RPC.grabMaverick.sendRpc(
 					grabber.netId, maverick.netId,
-					scenario, isDefenderFavored: true
+					scenario, isDefenderFavored: true,
+					projId
 				);
 			}
 		}

@@ -39,10 +39,6 @@ public class Stunned : CharState
 		{
 			return false;
 		}
-		if (character.grabInvulnTime > 0f)
-		{
-			return false;
-		}
 		if (character.isVaccinated())
 		{
 			return false;

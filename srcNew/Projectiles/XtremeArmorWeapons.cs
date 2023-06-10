@@ -9,7 +9,7 @@ public class MegaCrush : Weapon {
 	public static float overclockVirusTime = 1.5f;
 
 	public MegaCrush() {
-		shootSounds = new List<string> { "gigaCrush", "gigaCrush", "gigaCrush", "gigaCrush" };
+		shootSounds = new List<string> { "GigaCrushX2", "GigaCrushX2", "GigaCrushX2", "GigaCrushX2" };
 		rateOfFire = 1f;
 		ammo = 0f;
 		index = (int)NewWeaponIds.MegaCrush;
@@ -61,7 +61,7 @@ public class MegaCrushCharState : CharState {
 				base.player.getNextActorNetId(), rpc: true
 			);
 		}
-		if (character.sprite.isAnimOver() || character.frameIndex == 6) {
+		if (character.sprite.isAnimOver() || character.frameIndex >= 6 && character.frameTime > 0.25f) {
 			character.changeState(new Idle(), forceChange: true);
 		}
 
@@ -101,20 +101,30 @@ public class MegaCrushProj : Projectile {
 
 	public float maxActiveTime;
 
+	public Player ownerPlayer;
+
 	bool isOverclock;
 
-	public MegaCrushProj(bool isOverclock, Weapon weapon, Point pos, int xDir, Player player, ushort netProjId, bool rpc = false)
-		: base(weapon, pos, xDir, 0f, 1f, player, "empty", 13, 0.5f, netProjId, player.ownedByLocalPlayer) {
+	bool shootOnce = false;
+
+	public MegaCrushProj(
+		bool isOverclock, Weapon weapon,
+		Point pos, int xDir, Player player,
+		ushort netProjId, bool rpc = false
+	) : base(
+		weapon, pos, xDir, 0f, 1f, player,
+		"empty", 13, 0.5f, netProjId, player.ownedByLocalPlayer
+	) {
 		maxActiveTime = 0.4f;
 		destroyOnHit = false;
 		shouldShieldBlock = false;
 		vel = default(Point);
 		projId = (int)NewProjIds.MegaCrush;
 		shouldVortexSuck = false;
+		ownerPlayer = player;
 
 		if (isOverclock) {
 			projId = (int)NewProjIds.MegaCrushOverclock;
-			damager.damage = 2;
 			damager.flinch = 26;
 		}
 		if (rpc) {
@@ -133,11 +143,11 @@ public class MegaCrushProj : Projectile {
 			) {
 				damager.applyDamage(damagable, weakness: false, weapon, this, projId);
 				if (pos.x < actor.pos.x) {
-					actor.xFlinchPushVel = 200;
+					actor.xFlinchPushVel = 400;
 				} else if (pos.x > actor.pos.x) {
-					actor.xFlinchPushVel = -200;
+					actor.xFlinchPushVel = -400;
 				} else {
-					actor.xFlinchPushVel = 200 * -actor.xDir;
+					actor.xFlinchPushVel = 400 * -actor.xDir;
 				}
 			}
 		}
@@ -146,17 +156,108 @@ public class MegaCrushProj : Projectile {
 		if (time > maxActiveTime) {
 			destroySelf(disableRpc: true);
 		}
+		if (time >= 0.25f && !shootOnce) {
+			new MegaCrushProj2(isOverclock, weapon, pos, 1, ownerPlayer, null);
+			shootOnce = true;
+		}
 	}
 
 	public override void render(float x, float y) {
 		base.render(x, y);
-		double transparency = (time - 0.2) / (maxActiveTime - 0.2);
+		double transparency = (time - 0.1) / (maxActiveTime - 0.1);
 		if (transparency < 0) { transparency = 0; }
 		//Color col1 = new(238, 226, 142, (byte)(225.0 - 225.0 * transparency));
 		//Color col2 = new(255, 250, 230, (byte)(225.0 - 225.0 * transparency));
 		Color col1 = new(54, 42, 100, (byte)(225.0 - 225.0 * transparency));
 		Color col2 = new(178, 142, 238, (byte)(225.0 - 225.0 * transparency));
 		DrawWrappers.DrawCircle(pos.x + x, pos.y + y, radius, filled: true, col1, 5f, zIndex + 1, isWorldPos: true, col2);
+	}
+}
+
+public class MegaCrushProj2 : Projectile {
+	public float radius = 10f;
+
+	public Dictionary<int, bool> immuneTargets = new();
+
+	public float maxActiveTime;
+
+	public MegaCrushProj2(
+		bool isOverclock, Weapon weapon,
+		Point pos, int xDir,
+		Player player, ushort? netProjId
+	) : base(
+		weapon, pos, xDir, 0, 0, player,
+		"empty", 0, 0.5f, netProjId, player.ownedByLocalPlayer
+	) {
+		maxActiveTime = 0.5f;
+		destroyOnHit = false;
+		shouldShieldBlock = false;
+		vel = default(Point);
+		projId = (int)NewProjIds.MegaCrushPull;
+		shouldVortexSuck = false;
+	}
+
+	public override void update() {
+		base.update();
+		radius = 150f - time * 150f / 0.5f;
+		foreach (GameObject item in Global.level.getGameObjectArray()) {
+			Actor actor = item as Actor;
+			IDamagable damagable = item as IDamagable;
+			if (actor != null && damagable != null && actor.ownedByLocalPlayer &&
+				damagable.canBeDamaged(damager.owner.alliance, damager.owner.id, null) &&
+				!(actor.pos.distanceTo(pos) > radius + 15f)
+			) {
+				applyPush(actor);
+			}
+		}
+		if (time > maxActiveTime) {
+			destroySelf(disableRpc: true);
+		}
+	}
+
+	public override void render(float offsetX, float offsetY) {
+		base.render(offsetX, offsetY);
+		if (radius > 0f) {
+			Color col1 = new(15, 12, 30, (byte)(164));
+			Color col2 = new(54, 42, 100, (byte)(200));	
+			DrawWrappers.DrawCircle(
+				pos.x, pos.y, radius,
+				filled: true, col1,
+				5f, -2000001L,
+				outlineColor: col2
+			);
+		}
+	}
+
+	public void applyPush(Actor actor) {
+		if (actor == null || !actor.ownedByLocalPlayer ||
+			actor.netId == null || immuneTargets.GetValueOrDefault(actor.netId.Value)
+		) {
+			return;
+		}
+		if (actor is Character chr && !chr.isCCImmune() ||
+			actor is RideArmor ||
+			actor is Maverick ||
+			actor is Hunter
+		) {
+			float mag = 300;
+
+			actor.vel.y = 0;
+			actor.xFlinchPushVel = 0;
+	
+			Point normalDirection = actor.getCenterPos().directionToNorm(pos);
+			Point velVector = new(
+				normalDirection.x * mag,
+				normalDirection.y * mag * 2
+			);
+			actor.move(velVector);
+			actor.xFlinchPushVel = normalDirection.x * mag;
+
+			if (actor.pos.distanceTo(pos) < 20) {
+				immuneTargets[actor.netId.Value] = true;
+				actor.yPushVel = normalDirection.y * 300;
+			}
+		}
 	}
 }
 

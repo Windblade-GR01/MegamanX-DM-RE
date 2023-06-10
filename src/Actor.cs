@@ -293,6 +293,8 @@ public class Actor : GameObject
 
 	public Dictionary<int, float> flinchCooldown { get; set; } = new Dictionary<int, float>();
 
+	public Dictionary<string, float> grabHitCooldown = new();
+
 
 	public Anim waterWade
 	{
@@ -1902,24 +1904,27 @@ public class Actor : GameObject
 		playSound("iceBreak", forcePlay: false, sendRpc);
 	}
 
-	public void updateProjectileCooldown()
-	{
-		foreach (string key2 in projectileCooldown.Keys.ToList())
-		{
+	public void updateProjectileCooldown() {
+		foreach (string key2 in projectileCooldown.Keys) {
 			string projName2 = key2;
 			float cooldown2 = projectileCooldown[key2];
-			if (cooldown2 > 0f)
-			{
+			if (cooldown2 > 0f) {
 				projectileCooldown[projName2] = Helpers.clampMin(cooldown2 - Global.spf, 0f);
 			}
 		}
-		foreach (int key in flinchCooldown.Keys.ToList())
-		{
+		foreach (int key in flinchCooldown.Keys) {
 			int projName = key;
 			float cooldown = flinchCooldown[key];
-			if (cooldown > 0f)
-			{
+			if (cooldown > 0f) {
 				flinchCooldown[projName] = Helpers.clampMin(cooldown - Global.spf, 0f);
+			}
+		}
+		foreach (string key in grabHitCooldown.Keys) {
+			if (grabHitCooldown[key] > 0) {
+				grabHitCooldown[key] -= Global.spf;
+				if (grabHitCooldown[key] <= 0) {
+					grabHitCooldown[key] = 0;
+				}
 			}
 		}
 	}

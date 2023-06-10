@@ -89,8 +89,8 @@ public class AxlWeapon : Weapon
 			chr.stealthRevealTime = 0.25f;
 		}*/
 
-		int chargeLevel = ((axlBulletType == AxlBulletType.AltFire) ? 3 : chr.getChargeLevel());
-		if (chargeLevel == 3 && (this is AxlBullet || this is DoubleBullet))
+		int chargeLevel = ((axlBulletType == AxlBulletType.AltFire) ? 4 : chr.getChargeLevel());
+		if (chargeLevel == 4 && (this is AxlBullet || this is DoubleBullet))
 		{
 			chargeLevel = chr.getChargeLevel() + 1;
 		}
@@ -110,9 +110,9 @@ public class AxlWeapon : Weapon
 		*/
 		float baseAmmoMod = 1;
 		// Temporal patch for Axl ammo.
-		if (this is not AxlBullet && this is not DoubleBullet) {
+		/*if (this is not AxlBullet && this is not DoubleBullet) {
 			baseAmmoMod = 0.75f;
-		}
+		}*/
 		float ammoUsage = baseAmmoMod *
 			getAmmoUsage(chargeLevel) *
 			Global.level.gameMode.getAmmoModifier() *
@@ -140,7 +140,7 @@ public class AxlWeapon : Weapon
 				}
 			}
 		}
-		bool isCharged = chargeLevel >= 3;
+		bool isCharged = chargeLevel >= 4;
 		Point bulletPos = chr.getAxlBulletPos();
 		Point cursorPos = chr.getCorrectedCursorPos();
 		//Point dirTo = bulletPos.directionTo(cursorPos);
@@ -175,7 +175,7 @@ public class AxlWeapon : Weapon
 			chr.muzzleFlash.changeSprite(fs, resetFrame: true);
 			chr.muzzleFlash.sprite.restart();
 		}
-		if (axlBulletType == AxlBulletType.AltFire)
+		if (axlBulletType == AxlBulletType.AltFire && this is not DoubleBullet)
 		{
 			chr.playSound((!isCharged) ? "axlBullet" : shootSounds[3]);
 		}

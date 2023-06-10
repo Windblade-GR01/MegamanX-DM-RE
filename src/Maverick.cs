@@ -114,7 +114,7 @@ public class Maverick : Actor, IDamagable
 
 	private float ammoDrainTime;
 
-	public float grabInvulnTime;
+	//public float grabInvulnTime;
 
 	public bool canUseAirRisingAttacks = false;
 
@@ -128,21 +128,17 @@ public class Maverick : Actor, IDamagable
 
 	public float cancelCooldown = 0;
 
-	public Input input
-	{
-		get
-		{
-			if (aiBehavior == MaverickAIBehavior.Control && (
-					commandMode == (int)MaverickModeId.Puppeteer && !isPuppeteerTooFar() ||
-					commandMode == (int)MaverickModeId.Summoner
-				) &&
-				maverickCanControl())
-			{
-				return player.input;
-			}
-			return _input;
+	public Input input { get {
+		if (aiBehavior == MaverickAIBehavior.Control && (
+				commandMode == (int)MaverickModeId.TagTeam ||
+				commandMode != (int)MaverickModeId.Puppeteer && !isPuppeteerTooFar()
+			) &&
+			maverickCanControl()
+		) {
+			return player.input;
 		}
-	}
+		return _input;
+	}}
 
 	public bool maverickCanControl()
 	{
@@ -321,7 +317,7 @@ public class Maverick : Actor, IDamagable
 		base.update();
 		Helpers.decrementTime(ref invulnTime);
 		Helpers.decrementTime(ref subTankCooldown);
-		Helpers.decrementTime(ref grabInvulnTime);
+		//Helpers.decrementTime(ref grabInvulnTime);
 		Helpers.decrementTime(ref cancelCooldown);
 		if (grounded) {
 			airJumpNum = 0;
@@ -675,7 +671,7 @@ public class Maverick : Actor, IDamagable
 				if (commandMode == (int)MaverickModeId.Summoner) {
 					mState = getRandomAttackState();
 				}
-				if (isSummonerOrStrikerDoppler && doppler.ballType == 1)
+				if (isSummonerOrStrikerDoppler && doppler.ballType == 1 && Helpers.randomRange(0, 1) == 1)
 				{
 					mState = summonerStates()[0];
 				}
@@ -828,7 +824,6 @@ public class Maverick : Actor, IDamagable
 		Rect? physicsRect = physicsCollider?.shape.getRect();
 		if (physicsRect != null) {
 			hSize = Math.Min(hSize, physicsRect.Value.h());
-			wSize = Math.Min(wSize, physicsRect.Value.w());
 		} else {
 			return null;
 		}
@@ -1370,14 +1365,17 @@ public class Maverick : Actor, IDamagable
 		return false;
 	}
 
-	public bool canBeGrabbed() {
-		if (commandMode != (int)MaverickModeId.Puppeteer &&
-			commandMode != (int)MaverickModeId.Summoner &&
-			grabInvulnTime == 0f
-		) {
-			return true;
+	public bool canBeGrabbed(int enemyId, int grabId) {
+		if (commandMode == (int)MaverickModeId.Puppeteer) {
+			return false;
 		}
-		return false;
+		if (grabHitCooldown.GetValueOrDefault(enemyId + "_" + grabId) > 0f ||
+            Global.level.gameMode.setupTime > 0f ||
+            canBeDamaged(-100, null, null)
+		) {
+			return false;
+		}
+		return true;
 	}
 
 	public bool canBeDamaged(int damagerAlliance, int? damagerPlayerId, int? projId)
@@ -1756,7 +1754,9 @@ public class Maverick : Actor, IDamagable
 				grabState.grabTime = 0f;
 			}
 		} else if (ownedByLocalPlayer && grabber != null) {
-			RPC.commandGrabPlayer.sendRpc(grabber.netId, netId, CommandGrabScenario.Release, grabber.isDefenderFavored());
+			RPC.commandGrabPlayer.sendRpc(
+				grabber.netId, netId, CommandGrabScenario.Release, grabber.isDefenderFavored(), 0
+			);
 		}
 	}
 }

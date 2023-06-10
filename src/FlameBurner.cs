@@ -24,15 +24,15 @@ public class FlameBurner : AxlWeapon
 
 	public override float getAmmoUsage(int chargeLevel)
 	{
-		if (chargeLevel == 3)
+		if (chargeLevel >= 3)
 		{
 			if (altFire == 0)
 			{
-				return 8f;
+				return 6;
 			}
-			return 4f;
+			return 3;
 		}
-		return 0.5f;
+		return 0.375f;
 	}
     public override float whiteAxlAmmoMod()
 	{

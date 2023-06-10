@@ -40,7 +40,7 @@ public class UPGrabbed : CharState
 	public override void onExit(CharState newState)
 	{
 		base.onExit(newState);
-		character.grabInvulnTime = 2f;
+		character.grabCooldown = 2f;
 		character.setzIndex(savedZIndex);
 	}
 
