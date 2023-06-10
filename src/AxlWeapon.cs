@@ -110,9 +110,9 @@ public class AxlWeapon : Weapon
 		*/
 		float baseAmmoMod = 1;
 		// Temporal patch for Axl ammo.
-		if (this is not AxlBullet && this is not DoubleBullet) {
+		/*if (this is not AxlBullet && this is not DoubleBullet) {
 			baseAmmoMod = 0.75f;
-		}
+		}*/
 		float ammoUsage = baseAmmoMod *
 			getAmmoUsage(chargeLevel) *
 			Global.level.gameMode.getAmmoModifier() *
