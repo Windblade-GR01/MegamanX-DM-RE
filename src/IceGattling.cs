@@ -30,9 +30,9 @@ public class IceGattling : AxlWeapon
 	{
 		if (chargeLevel >= 3)
 		{
-			return 2f;
+			return 1.5f;
 		}
-		return 0.5f;
+		return 0.375f;
 	}
 	public override void axlGetProjectile(Weapon weapon, Point bulletPos, int xDir, Player player, float angle, IDamagable target, Character headshotTarget, Point cursorPos, int chargeLevel, ushort netId)
 	{

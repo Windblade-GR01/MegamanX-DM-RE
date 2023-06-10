@@ -27,15 +27,14 @@ public class BoundBlaster : AxlWeapon
 
 	public override float getAmmoUsage(int chargeLevel)
 	{
-		if (chargeLevel == 0)
-		{
-			return 1f;
+		if (chargeLevel > 0) {
+			if (altFire == 0) {
+				return 6;
+			} else {
+				return 3;
+			}
 		}
-		if (altFire == 0)
-		{
-			return 8f;
-		}
-		return 4f;
+		return 0.75f;
 	}
 	public override float whiteAxlAmmoMod()
 	{

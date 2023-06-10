@@ -28,11 +28,11 @@ public class FlameBurner : AxlWeapon
 		{
 			if (altFire == 0)
 			{
-				return 8f;
+				return 6;
 			}
-			return 4f;
+			return 3;
 		}
-		return 0.5f;
+		return 0.375f;
 	}
     public override float whiteAxlAmmoMod()
 	{

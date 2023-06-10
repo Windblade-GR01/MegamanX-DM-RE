@@ -26,11 +26,11 @@ public class BlackArrow : AxlWeapon
 		{
 			if (altFire == 1)
 			{
-				return 6f;
+				return 4.5f;
 			}
-			return 4f;
+			return 3;
 		}
-		return 2.5f;
+		return 1.875f;
 	}
 
 	public override void axlGetProjectile(Weapon weapon, Point bulletPos, int xDir, Player player, float angle, IDamagable target, Character headshotTarget, Point cursorPos, int chargeLevel, ushort netId)
