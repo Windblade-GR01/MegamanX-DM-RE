@@ -30,7 +30,6 @@ public class Damager
 		{ (int)ProjIds.TriadThunder, 1f },
 		{ (int)ProjIds.TriadThunderBall, 1f },
 		{ (int)ProjIds.TriadThunderBeam, 1f },
-		{ (int)ProjIds.PlasmaGun2, 1f },
 		{ (int)ProjIds.VoltTornado, 1f },
 		{ (int)ProjIds.TornadoCharged, 1f },
 		{ (int)ProjIds.AncientGun, 1f },
@@ -73,6 +72,10 @@ public class Damager
 		{ (int)ProjIds.ZSaber2, 1.5f },
 		{ (int)ProjIds.ZSaber3, 1.6f },
 		// New HDM stuff.
+		{ (int)ProjIds.PlasmaGun, 2f },
+		{ (int)ProjIds.PlasmaGun2, 1.25f },
+		{ (int)ProjIds.PlasmaGun2Hyper, 0.6f },
+		{ (int)ProjIds.Sigma2Claw, 1.75f },
 		{ (int)ProjIds.BusterUnpo, 0.5f },
 		{ (int)ProjIds.Sigma3KaiserMissile, 1f },
 		{ (int)ProjIds.ZSabercrouch, 0.75f },

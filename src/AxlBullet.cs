@@ -102,8 +102,11 @@ public class AxlBullet : AxlWeapon {
 		if (chargeLevel == 2) {
 			return 6f;
 		}
-		if (chargeLevel >= 3) {
+		if (chargeLevel == 3) {
 			return 8f;
+		}
+		if (chargeLevel == 4) {
+			return 10f;
 		}
 		if (type == (int)AxlBulletWeaponType.RevolverBarrel) {
 			return 2f;
@@ -179,7 +182,7 @@ public class AxlBullet : AxlWeapon {
 			}
 		} else {
 			if (chargeLevel > 3)
-				chargeLevel = 3;
+				chargeLevel = 4;
 
 			if (type == 5) {
 				ShootCharge(weapon, bulletPos, chargeLevel - 1, player, xDir, angle, player.getNextActorNetId(),
@@ -215,6 +218,13 @@ public class AxlBullet : AxlWeapon {
 			character.setHurt(-character.axlXDir, 10, 0, true, new Point(0, -dir.y/2));
 			character.xFlinchPushVel = -dir.x;
 		}
+	}
+
+	public override float whiteAxlAmmoMod() {
+		return 0.7f;
+	}
+	public override float whiteAxlFireRateMod() {
+		return 1.125f;
 	}
 
 	public void ShootCharge(

@@ -22,13 +22,13 @@ public class BlackArrow : AxlWeapon
 
 	public override float getAmmoUsage(int chargeLevel)
 	{
-		if (chargeLevel == 3)
+		if (chargeLevel >= 3)
 		{
 			if (altFire == 1)
 			{
 				return 6f;
 			}
-			return 2f;
+			return 4f;
 		}
 		return 2.5f;
 	}
