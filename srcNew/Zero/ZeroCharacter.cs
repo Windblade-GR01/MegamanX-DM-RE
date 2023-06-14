@@ -102,10 +102,12 @@ public partial class Character : Actor, IDamagable {
 	}
 
 	public bool updateZeroDownSpCommands() {
-		if (rakuhouhaCooldown > 0 |
-			!player.input.isPressed("special1", player) ||
-			player.zeroGigaAttackWeapon.ammo < player.zeroGigaAttackWeapon.getAmmoUsage(0)
-		) {
+		if (rakuhouhaCooldown > 0 || !player.input.isPressed("special1", player)) {
+			return false;
+		}
+		if (player.hasKnuckle()) {
+			return updateZeroPunchyGiga();
+		} else if (player.zeroGigaAttackWeapon.ammo < player.zeroGigaAttackWeapon.getAmmoUsage(0)) {
 			return false;
 		}
 		turnToInput(player.input, player);
@@ -115,6 +117,12 @@ public partial class Character : Actor, IDamagable {
 		} else {
 			changeState(new Rakuhouha(player.zeroGigaAttackWeapon), forceChange: true);
 		}
+		return true;
+	}
+
+	public bool updateZeroPunchyGiga() {
+		turnToInput(player.input, player);
+		changeState(new MaverickGigaAttack(), forceChange: true);
 		return true;
 	}
 

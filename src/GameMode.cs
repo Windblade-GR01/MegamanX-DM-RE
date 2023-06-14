@@ -1750,7 +1750,7 @@ public class GameMode
 			return;
 		}
 		Weapon weapon = player.weapon;
-		if (player.isZero && !player.isZBusterZero())
+		if (player.isZero && player.isSaberZero())
 		{
 			weapon = player.zeroGigaAttackWeapon;
 		}
