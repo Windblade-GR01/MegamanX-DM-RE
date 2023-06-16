@@ -103,7 +103,7 @@ public class Sprite
 				new Texture[14],
 				new Texture[14]
 			};
-			// Ligth Armor
+			// Light Armor
 			xArmorBitmap[(int)ArmorP.Boots][0] = Global.textures["XBoots"];
 			xArmorBitmap[(int)ArmorP.Body][0] = Global.textures["XBody"];
 			xArmorBitmap[(int)ArmorP.Helm][0] = Global.textures["XHelmet"];
