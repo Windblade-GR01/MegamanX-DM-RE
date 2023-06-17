@@ -465,8 +465,12 @@ public class Damager
 				hitFromFront(character, damagingActor, owner, projId)
 			) {
 				if (!isArmorPiercing(projId)) {
-					damage = MathF.Ceiling(damage / 2f);
 					damage--;
+					if (damage < 1) {
+						damage = 0;
+					} else {
+						damage = MathF.Ceiling(damage / 2f);
+					}
 					if (damage <= 0) {
 						damage = 0;
 						character.playSound("ding");

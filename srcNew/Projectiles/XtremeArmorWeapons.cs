@@ -21,11 +21,16 @@ public class MegaCrush : Weapon {
 	}
 
 	public override void getProjectile(Point pos, int xDir, Player player, float chargeLevel, ushort netProjId) {
-		if (player.character.ownedByLocalPlayer) {
-			ammo = 0;
-			player.character.changeState(new MegaCrushCharState(), forceChange: true);
+		setAttackState(player);
+	}
+
+	public void setAttackState(Player player) {
+		if (!player.character.ownedByLocalPlayer) {
+			return;
 		}
-		new MegaCrushEffect(player.character);
+		ammo = 0;
+		player.character.changeState(new MegaCrushCharState(), forceChange: true);
+		new MegaCrushEffect(player.character, true);
 	}
 
 	public override float getAmmoUsage(int chargeLevel) {
@@ -273,9 +278,11 @@ public class MegaCrushEffect : Effect {
 	Color colour = new(244, 238, 195, 164);
 	Color colourLines = new(136, 184, 248, 200);
 
-	public MegaCrushEffect(Character character)
-		: base(character.pos) {
+	public MegaCrushEffect(Character character, bool sendRPC = false) : base(character.pos) {
 		this.character = character;
+		if (sendRPC) {
+			RPC.createEffect.sendRpc(EffectId.MegaCrushStart, character.player);
+		}
 	}
 
 	public override void update() {
@@ -373,17 +380,21 @@ public class XtremeChargeShot : CharState {
 	public override void onEnter(CharState oldState) {
 		base.onEnter(oldState);
 		bool air = !character.grounded;
-		if (type == 1 && !air) {
+		if (type % 2 == 0 && !air) {
+			landSprite = "x2_shot";
 			character.changeSpriteFromName("x2_shot", resetFrame: true);
 		}
-		if (type != 1 && !air) {
-			character.changeSpriteFromName("x2_shot1", resetFrame: true);
+		if (type % 2 == 1 && !air) {
+			landSprite = "x2_shot2";
+			character.changeSpriteFromName("x2_shot2", resetFrame: true);
 		}
-		if (type == 1 && air) {
+		if (type % 2 == 0 && air) {
+			landSprite = "x2_air_shot";
 			character.changeSpriteFromName("x2_air_shot", resetFrame: true);
 			landSprite = "x2_shot";
 		}
-		if (type != 1 && air) {
+		if (type % 2 == 1 && air) {
+			landSprite = "x2_air_shot2";
 			character.changeSpriteFromName("x2_air_shot2", resetFrame: true);
 			landSprite = "x2_shot2";
 		}

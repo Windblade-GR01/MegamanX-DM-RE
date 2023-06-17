@@ -274,6 +274,7 @@ public class MaverickGigaAttack : CharState {
 	public bool hasShot;
 
 	public MaverickGigaAttack() : base("rekkoha") {
+		superArmor = true;
 	}
 
 	public override void update() {

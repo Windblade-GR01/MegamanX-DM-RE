@@ -4,11 +4,14 @@ public class NeonTDashClawState : MaverickState
 {
 	private float velX;
 
-	public NeonTDashClawState()
+	private bool isAir;
+
+	public NeonTDashClawState(bool isAir = false)
 		: base("dash_slash", "")
 	{
 		exitOnAnimEnd = true;
 		enterSound = "neontSlash";
+		this.isAir = isAir;
 	}
 
 	public override void update()
@@ -22,5 +25,13 @@ public class NeonTDashClawState : MaverickState
 	{
 		base.onEnter(oldState);
 		velX = maverick.xDir * 250;
+		if (isAir) {
+			maverick.useGravity = false;
+		}
+	}
+
+	public override void onExit(MaverickState newState) {
+		maverick.useGravity = true;
+		base.onExit(newState);
 	}
 }

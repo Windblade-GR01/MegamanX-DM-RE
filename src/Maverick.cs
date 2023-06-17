@@ -1033,7 +1033,7 @@ public class Maverick : Actor, IDamagable
 					changeState(new MExit(pos, true));
 				}
 			}
-			else if (!(state is MDie)) {
+			else if (state is not MDie) {
 				changeState(new MDie(damage == 2000f, commandMode == (int)MaverickModeId.TagTeam));
 				if (commandMode != (int)MaverickModeId.Puppeteer && commandMode != (int)MaverickModeId.Summoner) {
 					return;

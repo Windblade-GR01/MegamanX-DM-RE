@@ -450,7 +450,11 @@ public class Weapon
 					(int)RPCToggleType.StockSetLv1
 				);
 			}
-			chargeLevel = 4;
+			if (this is Buster) {
+				chargeLevel = 4;
+			} else {
+				chargeLevel = 3;
+			}
 		}
 		if (player.character.stockedCharge > 0 && useXtremeBuster && chargeLevel < 3) {
 			if (player.isX) {

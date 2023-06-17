@@ -20,7 +20,9 @@ public enum SpecialStateIds {
 	XtremeDash,
 	VileDodge,
 	AxlRoll,
-	ZeroGravityRoll
+	ZeroGravityRoll,
+	FullPowerNova,
+	HalfPowerNova
 }
 
 public static class ArmorParts {

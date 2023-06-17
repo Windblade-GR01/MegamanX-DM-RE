@@ -50,7 +50,12 @@ public class NeonTiger : Maverick
 		{
 			return;
 		}
-
+		if (grounded &&
+			state is not NeonTPounceState && (state is not MJumpStart || !isDashing) ||
+			state is MWallSlide || state is MWallKick
+		) {
+			canUseAirRisingAttacks = true;
+		}
 		if (state is MIdle || state is MRun)
 		{
 			if (base.input.isHeld("special1", player))
@@ -75,6 +80,10 @@ public class NeonTiger : Maverick
 			if (base.input.isHeld("special1", player))
 			{
 				changeState(getShootState(isAI: false));
+			}
+			else if (canUseAirRisingAttacks && input.isPressed("dash", player))
+			{
+				changeState(new NeonTAirDashState());
 			}
 		}
 		else if (state is MWallSlide wallSlide)
@@ -154,23 +163,23 @@ public class NeonTiger : Maverick
 	{
 		if (sprite.name == "neont_slash")
 		{
-			return new GenericMeleeProj(weapon, centerPoint, ProjIds.NeonTClaw, player, 2f, 0, 0.2f, this);
+			return new GenericMeleeProj(weapon, centerPoint, ProjIds.NeonTClaw, player, 2, 0, 0.25f, this);
 		}
 		if (sprite.name == "neont_slash2")
 		{
-			return new GenericMeleeProj(weapon, centerPoint, ProjIds.NeonTClaw2, player, 2f, 13, 0.25f, this);
+			return new GenericMeleeProj(weapon, centerPoint, ProjIds.NeonTClaw2, player, 2, 4, 0.25f, this);
 		}
 		if (sprite.name == "neont_jump_slash")
 		{
-			return new GenericMeleeProj(weapon, centerPoint, ProjIds.NeonTClawAir, player, 3f, 26, 0.25f, this);
+			return new GenericMeleeProj(weapon, centerPoint, ProjIds.NeonTClawAir, player, 2, 0, 0.25f, this);
 		}
 		if (sprite.name == "neont_dash_slash")
 		{
-			return new GenericMeleeProj(weapon, centerPoint, ProjIds.NeonTClawDash, player, 3f, 13, 0.25f, this);
+			return new GenericMeleeProj(weapon, centerPoint, ProjIds.NeonTClawDash, player, 2, 4, 0.25f, this);
 		}
 		if (sprite.name == "neont_wall_slash")
 		{
-			return new GenericMeleeProj(weapon, centerPoint, ProjIds.NeonTClawWall, player, 3f, 0, 0.25f, this);
+			return new GenericMeleeProj(weapon, centerPoint, ProjIds.NeonTClawWall, player, 3, 4, 0.25f, this);
 		}
 		return null;
 	}

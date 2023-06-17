@@ -113,8 +113,8 @@ public class X3ChargeShot : CharState
 		}
 	}
 
-	public override void onExit(CharState newState)
-	{
+	public override void onExit(CharState newState) {
 		base.onExit(newState);
+		character.shootAnimTime = 0;
 	}
 }

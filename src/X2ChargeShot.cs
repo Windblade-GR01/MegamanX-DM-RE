@@ -52,26 +52,30 @@ public class X2ChargeShot : CharState
 		bool air = !character.grounded;
 		if (type == 0 && !air)
 		{
+			sprite = "x2_shot";
 			character.changeSpriteFromName("x2_shot", resetFrame: true);
 		}
 		if (type == 1 && !air)
 		{
+			sprite = "x2_shot2";
 			character.changeSpriteFromName("x2_shot2", resetFrame: true);
 		}
 		if (type == 0 && air)
 		{
+			sprite = "x2_air_shot";
 			character.changeSpriteFromName("x2_air_shot", resetFrame: true);
 			landSprite = "x2_shot";
 		}
 		if (type == 1 && air)
 		{
+			sprite = "x2_air_shot2";
 			character.changeSpriteFromName("x2_air_shot2", resetFrame: true);
 			landSprite = "x2_shot2";
 		}
 	}
 
-	public override void onExit(CharState newState)
-	{
+	public override void onExit(CharState newState) {
 		base.onExit(newState);
+		character.shootAnimTime = 0;
 	}
 }

@@ -15,12 +15,13 @@ public class NovaStrikeState : CharState
 	{
 		this.powerLevel = powerLevel;
 		if (powerLevel == 0) {
-			speedMultiplier = 0.4f;
+			speedMultiplier = 0.5f;
 		}
-
-		if (powerLevel >= 2) {
+		if (powerLevel >= 1) {
 			superArmor = true;
 			immuneToWind = true;
+		}
+		if (powerLevel >= 2) {
 			invincible = true;
 		}
 	}
@@ -63,9 +64,7 @@ public class NovaStrikeState : CharState
 				}
 				character.changeSpriteFromName(sprite, resetFrame: true);
 				if (powerLevel == 2) {
-					character.trailActive = true;
 					character.playSound("NovaStrikeX6", forcePlay: false, sendRpc: true);
-
 				}
 			}
 		}
@@ -95,6 +94,12 @@ public class NovaStrikeState : CharState
 		base.player.character.useGravity = false;
 		base.player.character.vel.y = 0f;
 		base.player.character.stopCharge();
+
+		if (powerLevel == 1) {
+			character.specialState = (int)SpecialStateIds.HalfPowerNova;
+		} else if (powerLevel >= 2) {
+			character.specialState = (int)SpecialStateIds.FullPowerNova;
+		}
 	}
 
 	public override void onExit(CharState newState)
@@ -102,6 +107,6 @@ public class NovaStrikeState : CharState
 		base.onExit(newState);
 		base.player.character.yDir = 1;
 		base.player.character.useGravity = true;
-		character.trailActive = false;
+		character.specialState = (int)SpecialStateIds.None;
 	}
 }
