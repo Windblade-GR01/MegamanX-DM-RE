@@ -80,8 +80,8 @@ public class Dash : CharState
 			changeToIdle();
 			return;
 		}
-		// Comment this if wavedash is enabled.
-		if (dashTime <= Global.spf * 8 && player.isAxl) {
+		// Comment this if Wavedash is enabled.
+		if (dashTime <= Global.spf * 8 && player.isAxl && Options.main.axlAimMode != 2) {
 			character.turnToInput(player.input, player);
 		}
 		// Wavedash.
