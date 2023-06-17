@@ -5,7 +5,10 @@ public enum ArmorId {
 	Light = 1,
 	Giga = 2,
 	Max = 3,
+	Force = 4,
+	ForcePlasma = 5,
 	Xtreme = 14
+	
 }
 
 public enum ArmorP {
@@ -34,6 +37,7 @@ public static class ArmorParts {
 
 public enum NewWeaponIds {
 	MegaCrush = 200,
+	ForceNovaStrike,
 	EnemyTracer,
 	Gadoken,
 	GangarunLauncher,
@@ -50,6 +54,7 @@ public enum NewProjIds {
 	FireWaveWaterCharged,
 	MegaCrush,
 	MegaCrushOverclock,
+	ForceNovaStrike,
 	MegaCrushPull,
 	EnemyTracer,
 	EnemyTracerOverclock,
@@ -57,6 +62,9 @@ public enum NewProjIds {
 	GadokenOverclock,
 	Koryuken,
 	BusterXtr2,
+	BusterStockProj,
+	BusterForcePlasmaProj,
+	BusterForcePlasmaHit,
 	X3Saber,
 	ZSaberSpin,
 	AwakenedZeroSaber,

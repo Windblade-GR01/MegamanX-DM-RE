@@ -123,6 +123,13 @@ public class Sprite
 			xArmorBitmap[(int)ArmorP.Body][13] = Global.textures["XBody14"];
 			xArmorBitmap[(int)ArmorP.Helm][13] = Global.textures["XHelmet14"];
 			xArmorBitmap[(int)ArmorP.Arm][13] = Global.textures["XArm14"];
+			// Force Armor
+			xArmorBitmap[(int)ArmorP.Boots][3] = Global.textures["XBoots4"];
+			xArmorBitmap[(int)ArmorP.Body][3] = Global.textures["XBody4"];
+			xArmorBitmap[(int)ArmorP.Helm][3] = Global.textures["XHelmet4"];
+			xArmorBitmap[(int)ArmorP.Arm][3] = Global.textures["XArm4"];
+			// Force Plasma
+			xArmorBitmap[(int)ArmorP.Arm][4] = Global.textures["XArm5"];
 		}
 		if (textureName == "axl")
 		{

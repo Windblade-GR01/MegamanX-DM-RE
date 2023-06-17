@@ -732,6 +732,7 @@ public partial class Character : Actor, IDamagable
 	public float xSaberCooldownMax = 0.5f;
 
 	public int unpoShotCount;
+	public int stockBusterCount;
 
 	public float hadoukenCooldownTime;
 
@@ -3812,7 +3813,7 @@ public partial class Character : Actor, IDamagable
 		{
 			clampTo3 = false;
 		}
-		if (player.isX && (player.hasArmArmor(2) || player.hasArmArmor(3) || isHyperX))
+		if (player.isX && (player.hasArmArmor(2) || player.hasArmArmor(3) || player.hasArmArmor((int)ArmorId.Force) || isHyperX))
 		{
 			clampTo3 = false;
 		}
@@ -4406,7 +4407,7 @@ public partial class Character : Actor, IDamagable
 			if (player.isX && !Global.shaderWrappers.ContainsKey("palette") && player != Global.level.mainPlayer && !isWarpIn() && !(charState is Die) && player.weapon.index != 0)
 			{
 				int overrideIndex = player.weapon.index;
-				if (player.weapon is NovaStrike)
+				if (player.weapon is NovaStrike || player.weapon is ForceNovaStrike)
 				{
 					overrideIndex = 95;
 				}
@@ -4978,6 +4979,10 @@ public partial class Character : Actor, IDamagable
 			)) {
 				damageSavings += damage / 8f;
 			}
+			if (player.isX && player.hasBodyArmor((int)ArmorId.Force)) 
+			{
+				damageSavings += damage / 8f;
+			}
 			if (player.isVile && hasFrozenCastleBarrier() && frozenCastleActive() && frozenCastleStacks > 0) {
 				if (damage >= 1) {
 					damageSavings += 1;
@@ -5056,6 +5061,7 @@ public partial class Character : Actor, IDamagable
 				player.weapons.FirstOrDefault((Weapon w) => w is MegaCrush)?.addAmmo(gigaAmmoToAdd, player);
 				player.weapons.FirstOrDefault((Weapon w) => w is HyperBuster)?.addAmmo(gigaAmmoToAdd, player);
 				player.weapons.FirstOrDefault((Weapon w) => w is NovaStrike)?.addAmmo(gigaAmmoToAdd, player);
+				player.weapons.FirstOrDefault((Weapon w) => w is ForceNovaStrike)?.addAmmo(gigaAmmoToAdd, player);
 			}
 			if (player.isSigma && player.isSigma2() && !player.isViralSigma() && ownedByLocalPlayer)
 			{
@@ -9641,7 +9647,11 @@ public partial class Character : Actor, IDamagable
 		{
 			return false;
 		}
-		if (player.isSpecialBuster() && !Buster.isNormalBuster(player.weapon) && !isInvisibleBS.getValue() && player.armorFlag == 0)
+		if ((player.isSpecialBuster() && !Buster.isNormalBuster(player.weapon) && 
+			!isInvisibleBS.getValue() && player.armorFlag == 0) || // Naked S.Buster
+			(player.hasAllArmor(ArmorId.Force) && !isInvisibleBS.getValue()) || // Stock S.Buster
+			(player.hasHelmetArmor((int)ArmorId.Force) && player.hasBodyArmor((int)ArmorId.Force) &&
+			player.hasArmArmor((int)ArmorId.ForcePlasma) && player.hasBootsArmor((int)ArmorId.Force))) // Plasma S.Buster
 		{
 			return streamCooldown == 0f;
 		}
@@ -9650,9 +9660,12 @@ public partial class Character : Actor, IDamagable
 
 	public bool canShootSpecialBusterOnBuster()
 	{
-		if (player.isSpecialBuster() && !isInvisibleBS.getValue())
+		if ((player.isSpecialBuster() && !isInvisibleBS.getValue() && player.armorFlag == 0) ||
+			(player.hasAllArmor(ArmorId.Force) && !isInvisibleBS.getValue()) || // Same order as above
+			(player.hasHelmetArmor((int)ArmorId.Force) && player.hasBodyArmor((int)ArmorId.Force) &&
+			player.hasArmArmor((int)ArmorId.ForcePlasma) && player.hasBootsArmor((int)ArmorId.Force)))
 		{
-			return player.armorFlag == 0;
+			return true;
 		}
 		return false;
 	}
@@ -9797,11 +9810,11 @@ public partial class Character : Actor, IDamagable
 				}
 				else if (!isHyperX && Options.main.novaStrikeSpecial
 					&& player.input.isPressed("special1", player)
-					&& player.weapons.Any((Weapon w) => w is NovaStrike)
+					&& player.weapons.Any((Weapon w) => w is NovaStrike || w is ForceNovaStrike)
 					&& !inputDir.isZero())
 				{
 					int oldSlot3 = player.weaponSlot;
-					int novaStrikeSlot = player.weapons.FindIndex((Weapon w) => w is NovaStrike);
+					int novaStrikeSlot = player.weapons.FindIndex((Weapon w) => w is NovaStrike || w is ForceNovaStrike);
 					player.changeWeaponSlot(novaStrikeSlot);
 					if (player.weapon.shootTime <= 0f)
 					{
@@ -9857,9 +9870,9 @@ public partial class Character : Actor, IDamagable
 				charState.isGrabbing = true;
 				changeSpriteFromName("unpo_grab_dash", resetFrame: true);
 			}
-			else if (player.input.isPressed("weaponleft", player) && player.weapons.Any((Weapon w) => w is NovaStrike)) {
+			else if (player.input.isPressed("weaponleft", player) && player.weapons.Any((Weapon w) => w is NovaStrike || w is ForceNovaStrike)) {
 				int oldSlot = player.weaponSlot;
-				int novaStrikeSlot = player.weapons.FindIndex((Weapon w) => w is NovaStrike);
+				int novaStrikeSlot = player.weapons.FindIndex((Weapon w) => w is NovaStrike || w is ForceNovaStrike);
 				player.changeWeaponSlot(novaStrikeSlot);
 				if (player.weapon.shootTime <= 0f) {
 					player.weapon.shootTime = player.weapon.rateOfFire;
@@ -10174,6 +10187,24 @@ public partial class Character : Actor, IDamagable
 		if (player.chargeButtonHeld() && canCharge())
 		{
 			increaseCharge();
+			if (player.hasArmArmor((int)ArmorId.Force)) {
+				if (getChargeLevel() == 1)
+				{
+					stockBusterCount = Math.Max(stockBusterCount, 1);
+				}
+				if (getChargeLevel() == 2)
+				{
+					stockBusterCount = Math.Max(stockBusterCount, 2);
+				}
+				if (getChargeLevel() == 3)
+				{
+					stockBusterCount = Math.Max(stockBusterCount, 3);
+				}
+				if (getChargeLevel() == 4)
+				{
+					stockBusterCount = Math.Max(stockBusterCount, 4);
+				}
+			}
 			if (player.weapon is ParasiticBomb && getChargeLevel() == 3)
 			{
 				shoot(doCharge: true);
@@ -10505,6 +10536,14 @@ public partial class Character : Actor, IDamagable
 			if (unpoShotCount < 0)
 			{
 				unpoShotCount = 0;
+			}
+		}
+		if (player.hasArmArmor((int)ArmorId.Force) && player.weapon is Buster)
+		{
+			stockBusterCount--;
+			if (stockBusterCount < 0) 
+			{
+				stockBusterCount = 0;
 			}
 		}
 	}
@@ -10877,6 +10916,10 @@ public partial class Character : Actor, IDamagable
 		else if (sprite.name.Contains("nova_strike"))
 		{
 			proj = new GenericMeleeProj(new NovaStrike(player), centerPoint, ProjIds.NovaStrike, player);
+		}
+		else if (sprite.name.Contains("force_nova"))
+		{
+			proj = new GenericMeleeProj(new ForceNovaStrike(player), centerPoint, NewProjIds.ForceNovaStrike, player);
 		}
 		else if (sprite.name.Contains("speedburner"))
 		{

@@ -329,6 +329,7 @@ public class CharState
 			if (character.charState is MegaCrushCharState
 				|| character.charState is GigaCrushCharState
 				|| character.charState is NovaStrikeState
+				|| character.charState is ForceNovaStrikeState
 				|| character.charState is Hadouken
 				|| character.charState is Shoryuken
 				|| (character.charState is KoryukenState koryuSt && !koryuSt.jumpedYet)
@@ -529,6 +530,19 @@ public class CharState
 		{
 			character.dashedInAir++;
 			character.changeState(new XHover(), forceChange: true);
+		}
+		if (player.isX && 
+			!player.isAI && 
+			player.hasBootsArmor((int)ArmorId.Force) && 
+			player.input.isPressed("jump", player) && 
+			character.canJump() && 
+			!character.isDashing && 
+			character.canAirDash() && 
+			character.flag == null
+		)
+		{
+			character.dashedInAir++;
+			character.changeState(new ForceHover(), forceChange: true);
 		}
 		if (character.gravityWellModifier > 0f)
 		{

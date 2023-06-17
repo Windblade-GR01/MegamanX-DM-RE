@@ -767,6 +767,28 @@ public class GameMode
 					Global.sprites["hud_killfeed_weapon"].drawToHUD(180, x + 13, y + 11);
 				}
 			}
+			if (mainPlayer.character != null && mainPlayer.character.stockBusterCount > 0)
+			{
+				int x = 10;
+				int y = 156;
+				int stockBusterCount = mainPlayer.character.stockBusterCount;
+				if (stockBusterCount >= 1)
+				{
+					Global.sprites["hud_killfeed_weapon"].drawToHUD(180, x, y);
+				}
+				if (stockBusterCount >= 2)
+				{
+					Global.sprites["hud_killfeed_weapon"].drawToHUD(180, x + 13, y);
+				}
+				if (stockBusterCount >= 3)
+				{
+					Global.sprites["hud_killfeed_weapon"].drawToHUD(180, x, y + 11);
+				}
+				if (stockBusterCount >= 4)
+				{
+					Global.sprites["hud_killfeed_weapon"].drawToHUD(180, x + 13, y + 11);
+				}
+			}
 			if (level.mainPlayer.weapons.Count > 1)
 			{
 				drawWeaponSwitchHUD();
@@ -1764,7 +1786,7 @@ public class GameMode
 		for (int i = 0; i < MathF.Ceiling(weapon.maxAmmo * ammoDisplayMultiplier); i++)
 		{
 			double floorOrCeiling = Math.Ceiling(weapon.ammo * ammoDisplayMultiplier);
-			if (weapon is RekkohaWeapon || weapon is GigaCrush || weapon is MegaCrush || weapon is NovaStrike)
+			if (weapon is RekkohaWeapon || weapon is GigaCrush || weapon is MegaCrush || weapon is NovaStrike || weapon is ForceNovaStrike)
 			{
 				floorOrCeiling = Math.Floor(weapon.ammo * ammoDisplayMultiplier);
 			}
@@ -1778,6 +1800,7 @@ public class GameMode
 					|| (weapon is DarkHoldWeapon && weapon.ammo < 16f)
 					|| (weapon is GigaCrush && !weapon.canShoot(0, player))
 					|| (weapon is NovaStrike && !weapon.canShoot(0, player))
+					|| (weapon is ForceNovaStrike && !weapon.canShoot(0, player))
 					|| (weapon is HyperBuster hb && !hb.canShootIncludeCooldown(level.mainPlayer, 0))
 					|| (weapon is MegaCrush && weapon.ammo < 16f)
 				) {
@@ -1787,6 +1810,12 @@ public class GameMode
 				if (weapon is NovaStrike
 					&& i >= NovaStrike.exAmmo * ammoDisplayMultiplier
 					&& weapon.ammo >= NovaStrike.exAmmo
+				) {
+					spriteIndex = 39;
+				}
+				if (weapon is ForceNovaStrike
+					&& i >= ForceNovaStrike.exAmmo * ammoDisplayMultiplier
+					&& weapon.ammo >= ForceNovaStrike.exAmmo
 				) {
 					spriteIndex = 39;
 				}
@@ -2239,6 +2268,13 @@ public class GameMode
 			if (weapon.ammo < NovaStrike.minimumAmmo) {
 				drawWeaponInactiveState(x, y, false);
 			} else if (weapon.ammo >= NovaStrike.exAmmo) {
+				drawWeaponExState(x, y);
+			}
+		}
+		if (weapon is ForceNovaStrike && weapon.shootTime <= 0) {
+			if (weapon.ammo < ForceNovaStrike.minimumAmmo) {
+				drawWeaponInactiveState(x, y, false);
+			} else if (weapon.ammo >= ForceNovaStrike.exAmmo) {
 				drawWeaponExState(x, y);
 			}
 		}

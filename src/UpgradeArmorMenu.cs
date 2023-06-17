@@ -89,7 +89,7 @@ public class UpgradeArmorMenu : IMainMenu
 		if (Global.input.isPressedMenu("menuleft"))
 		{
 			xGame--;
-			if (xGame >= 4 && xGame < 14) xGame = 3;
+			if (xGame >= 5 && xGame < 14) xGame = 4;
 			if (xGame < 1)
 			{
 				xGame = 1;
@@ -103,7 +103,7 @@ public class UpgradeArmorMenu : IMainMenu
 		else if (Global.input.isPressedMenu("menuright"))
 		{
 			xGame++;
-			if (xGame == 4) xGame = 14;
+			if (xGame == 5) xGame = 14;
 			if (xGame > 14)
 			{
 				xGame = 14;
@@ -239,6 +239,32 @@ public class UpgradeArmorMenu : IMainMenu
 					EquipUpgrade(ArmorP.Boots);
 				}
 				extraArmorChecks(mainPlayer, xGame);
+			} else if (Global.input.isPressedMenu("special1"))
+			{
+				if (selectArrowPosY == 2)
+				{
+					if (mainPlayer.armArmorNum != xGame + 1 && xGame == 4)
+					{
+						if (!mainPlayer.isArmArmorPurchased(xGame + 1))
+						{
+							if (mainPlayer.scrap >= armsPrice())
+							{
+								purchaseArmArmor(mainPlayer, xGame + 1);
+								Global.playSound("ching");
+								if (mainPlayer.armArmorNum == 0)
+								{
+									upgradeArmArmor(mainPlayer, xGame + 1);
+								}
+							}
+						}
+						else
+						{
+							upgradeArmArmor(mainPlayer, 0);
+							upgradeArmArmor(mainPlayer, xGame + 1);
+							Global.playSound("ching");
+						}
+					}
+				}
 			}
 			else
 			{
@@ -278,6 +304,10 @@ public class UpgradeArmorMenu : IMainMenu
 					{
 						upgradeArmArmor(mainPlayer, 0);
 					}
+				}
+				if (selectArrowPosY == 2 && mainPlayer.armArmorNum == xGame + 1 && xGame == 4)
+				{
+					upgradeArmArmor(mainPlayer, 0);
 				}
 				if (selectArrowPosY == 3 && mainPlayer.bootsArmorNum == xGame)
 				{
@@ -322,10 +352,15 @@ public class UpgradeArmorMenu : IMainMenu
 		{
 			player.addMegaCrush();
 		}
+		if (type == (int)ArmorId.Force)
+		{
+			player.addForceNovaStrike();
+		}
 		if (type == 0)
 		{
 			player.removeGigaCrush();
 			player.removeMegaCrush();
+			player.removeForceNovaStrike();
 		}
 		if (type == 3 && player?.character != null && player.character.chipPucrashed[(int)ArmorP.Body]) {
 			player.setChipNum((int)ArmorP.Body, remove: false);
@@ -371,6 +406,11 @@ public class UpgradeArmorMenu : IMainMenu
 
 	public static void extraArmorChecks(Player player, int type) {
 		if (player == null) return;
+		if (!player.hasBodyArmor(ArmorId.Force)) {
+			player.removeForceNovaStrike();
+		} else {
+			player.addForceNovaStrike();
+		}
 		if (!player.hasUltimateArmor()) {
 			player.removeNovaStrike();
 		} else {
@@ -399,6 +439,8 @@ public class UpgradeArmorMenu : IMainMenu
 			titleText = "Upgrade Giga Armor";
 		} else if (xGame == 3) {
 			titleText = "Upgrade Max Armor";
+		} else if (xGame == 4) {
+			titleText = "Upgrade Force Armor";
 		} else if (xGame == 14) {
 			titleText = "Upgrade Xtreme Armor";
 		}
@@ -417,9 +459,12 @@ public class UpgradeArmorMenu : IMainMenu
 				rigthText = "X3";
 			} else if (xGame == 3) {
 				leftText = "X2";
+				rigthText = "X4";
+			} else if (xGame == 4) {
+				leftText = "X3";
 				rigthText = "XTR";
 			} else if (xGame == 14) {
-				leftText = "X3";
+				leftText = "X4";
 				rigthText = "Items" + "  ";
 			}
 

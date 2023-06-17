@@ -83,3 +83,53 @@ public class XTriadMK2 : Projectile {
 		}
 	}
 }
+
+public class ForceNovaStrike : Weapon {
+	public static int exAmmo = 28;
+	public static int minimumAmmo = 16;
+
+	public float ammoUsage {
+		get { return getAmmoUsage(0); }
+	}
+
+	public ForceNovaStrike(Player player)
+	{
+		damager = new Damager(player, 2f, 0, 0.5f);
+		if (player?.character != null && player.character.trailActive == true) {
+			damager.damage = 3f;
+			damager.flinch = 26;
+		}
+		rateOfFire = 1.5f;
+		index = (int)NewWeaponIds.ForceNovaStrike;
+		weaponBarBaseIndex = 42;
+		weaponBarIndex = 36;
+		weaponSlotIndex = 95;
+		killFeedIndex = 104;
+		ammo = 0f;
+		maxAmmo = 32f;
+	}
+
+	public override void getProjectile(Point pos, int xDir, Player player, float chargeLevel, ushort netProjId)
+	{
+		if (player.character.ownedByLocalPlayer)
+		{
+			int novaPower = 1;
+			if (ammo >= ForceNovaStrike.exAmmo) { novaPower = 2; }
+			if (ammo < ForceNovaStrike.minimumAmmo) {novaPower = 0; }
+			player.character.changeState(new ForceNovaStrikeState(novaPower), forceChange: true);
+		}
+	}
+
+	public override float getAmmoUsage(int chargeLevel)
+	{
+		if (ammo >= minimumAmmo) {
+			return minimumAmmo;
+		}
+		return 0;
+	}
+
+	public override bool canShoot(int chargeLevel, Player player)
+	{
+		return true;
+	}
+}
