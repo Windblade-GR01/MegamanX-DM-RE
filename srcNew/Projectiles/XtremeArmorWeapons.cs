@@ -9,7 +9,7 @@ public class MegaCrush : Weapon {
 	public static float overclockVirusTime = 1.5f;
 
 	public MegaCrush() {
-		shootSounds = new List<string> { "GigaCrushX2", "GigaCrushX2", "GigaCrushX2", "GigaCrushX2" };
+		shootSounds = new List<string> { "", "", "", "" };
 		rateOfFire = 1f;
 		ammo = 0f;
 		index = (int)NewWeaponIds.MegaCrush;
@@ -31,6 +31,7 @@ public class MegaCrush : Weapon {
 		ammo = 0;
 		player.character.changeState(new MegaCrushCharState(), forceChange: true);
 		new MegaCrushEffect(player.character, true);
+		player.character.playSound("GigaCrushX2", sendRpc: true);
 	}
 
 	public override float getAmmoUsage(int chargeLevel) {
@@ -345,8 +346,9 @@ public class XtremeChargeShot : CharState {
 
 	static Buster tempBuster = new Buster();
 
-	public XtremeChargeShot(int type)
-		: base("x2_shot", "", "", "") {
+	private int dirMul = 1;
+
+	public XtremeChargeShot(int type) : base("x2_shot", "", "", "") {
 		this.type = type;
 	}
 
@@ -354,14 +356,17 @@ public class XtremeChargeShot : CharState {
 		base.update();
 		if (!character.grounded) {
 			airCode();
-			if (base.player.input.isHeld("dash", base.player)) {
+			if (player.input.isHeld("dash", base.player)) {
 				character.isDashing = true;
 			}
 		}
 		if (!fired && character.currentFrame.getBusterOffset().HasValue) {
 			fired = true;
 			if (type == 0) {
-				new Buster3Proj(player.weapon, character.getShootPos(), character.getShootXDir(), 2, base.player, base.player.getNextActorNetId(), rpc: true);
+				new Buster3Proj(
+					player.weapon, character.getShootPos(), character.getShootXDir() * dirMul,
+					2, player, player.getNextActorNetId(), rpc: true
+				);
 			}
 			else if (type >= 1) {
 				Weapon wp = player.weapon;
@@ -369,7 +374,10 @@ public class XtremeChargeShot : CharState {
 					wp = tempBuster;
 					player.weapon.shootTime = wp.rateOfFire;
 				}
-				new BusterXtr2Proj(wp, character.getShootPos(), character.getShootXDir(), base.player, base.player.getNextActorNetId(), rpc: true);
+				new BusterXtr2Proj(
+					wp, character.getShootPos(), character.getShootXDir() * dirMul,
+					player, player.getNextActorNetId(), rpc: true
+				);
 			}
 		}
 		if (character.isAnimOver()) {
@@ -380,21 +388,27 @@ public class XtremeChargeShot : CharState {
 	public override void onEnter(CharState oldState) {
 		base.onEnter(oldState);
 		bool air = !character.grounded;
+		if (oldState is WallSlide) {
+			sprite = "wall_slide_shoot";
+			character.changeSpriteFromName(sprite, resetFrame: true);
+			dirMul = -1;
+			return;
+		}
 		if (type % 2 == 0 && !air) {
-			landSprite = "x2_shot";
+			sprite = "x2_shot";
 			character.changeSpriteFromName("x2_shot", resetFrame: true);
 		}
 		if (type % 2 == 1 && !air) {
-			landSprite = "x2_shot2";
+			sprite = "x2_shot2";
 			character.changeSpriteFromName("x2_shot2", resetFrame: true);
 		}
 		if (type % 2 == 0 && air) {
-			landSprite = "x2_air_shot";
+			sprite = "x2_air_shot";
 			character.changeSpriteFromName("x2_air_shot", resetFrame: true);
 			landSprite = "x2_shot";
 		}
 		if (type % 2 == 1 && air) {
-			landSprite = "x2_air_shot2";
+			sprite = "x2_air_shot2";
 			character.changeSpriteFromName("x2_air_shot2", resetFrame: true);
 			landSprite = "x2_shot2";
 		}
@@ -402,6 +416,7 @@ public class XtremeChargeShot : CharState {
 
 	public override void onExit(CharState newState) {
 		base.onExit(newState);
+		character.shootAnimTime = 0;
 	}
 }
 

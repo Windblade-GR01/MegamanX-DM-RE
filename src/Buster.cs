@@ -227,7 +227,7 @@ public class Buster : Weapon
 				player.character.changeState(new X2ChargeShot(0), forceChange: true);
 			}
 			else if (player.hasArmArmor(3)) {
-				player.character.changeState(new X3ChargeShot(null), forceChange: true);
+				player.character.changeState(new X3ChargeShot(), forceChange: true);
 			}
 			else if (player.hasArmArmor((int)ArmorId.Xtreme)) {
 				player.character.changeState(new XtremeChargeShot(0), forceChange: true);

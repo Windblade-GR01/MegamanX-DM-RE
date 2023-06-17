@@ -6,7 +6,7 @@ public class GigaCrush : Weapon
 {
 	public GigaCrush()
 	{
-		shootSounds = new List<string> { "GigaCrushX2", "GigaCrushX2", "GigaCrushX2", "GigaCrushX2" };
+		shootSounds = new List<string> { "", "", "", "" };
 		rateOfFire = 1f;
 		ammo = 0f;
 		index = 25;
@@ -27,6 +27,7 @@ public class GigaCrush : Weapon
 		ammo = 0;
 		player.character.changeState(new GigaCrushCharState(), forceChange: true);
 		new GigaCrushEffect(player.character, true);
+		player.character.playSound("GigaCrushX2", sendRpc: true);
 	}
 
 	public override float getAmmoUsage(int chargeLevel)
