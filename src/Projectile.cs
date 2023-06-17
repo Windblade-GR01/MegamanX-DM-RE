@@ -690,8 +690,11 @@ public class Projectile : Actor
 				onHitDamagable(damagable);
 			}
 			bool isMaverickHealProj = projId == 319 || projId == 315;
-			if (ownedByLocalPlayer && (damagable != damager.owner.character || isMaverickHealProj) && !damager.owner.mavericks.Contains(damagable as Maverick) && damagable.canBeHealed(damager.owner.alliance) && healAmount > 0)
-			{
+			if (ownedByLocalPlayer && (damagable != damager.owner.character)
+				&& (!isMaverickHealProj || damagable is not Maverick mvrk || damager.owner != mvrk.player)
+				&& damagable.canBeHealed(damager.owner.alliance)
+				&& healAmount > 0
+			) {
 				if (Global.serverClient == null || damagableActor.ownedByLocalPlayer)
 				{
 					damagable.heal(owner, healAmount, allowStacking: false, drawHealText: true);

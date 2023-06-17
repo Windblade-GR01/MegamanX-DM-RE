@@ -1,42 +1,39 @@
 namespace MMXOnline;
 
-public class Hadouken : CharState
-{
+public class Hadouken : CharState {
 	private bool fired;
 
 	public Hadouken()
-		: base("hadouken", "", "", "")
-	{
+		: base("hadouken", "", "", "") {
 		superArmor = true;
 	}
 
-	public override void update()
-	{
+	public override void update() {
 		base.update();
 		character.hadoukenCooldownTime = character.maxHadoukenCooldownTime;
-		if (character.frameIndex >= 2 && !fired)
-		{
+		if (character.frameIndex >= 2 && !fired) {
 			fired = true;
 			HadoukenWeapon weapon = new HadoukenWeapon(base.player);
 			float x = character.pos.x;
-			new HadoukenProj(weapon, new Point(y: character.pos.y - 20f, x: x + (float)(20 * character.xDir)), character.xDir, base.player, base.player.getNextActorNetId(), rpc: true);
+			new HadoukenProj(
+					weapon, 
+					new Point(y: character.pos.y - 20f, x: x + (float)(20 * character.xDir)), 
+					character.xDir, base.player, base.player.getNextActorNetId(), rpc: true
+				);
 			character.playSound("hadouken", forcePlay: false, sendRpc: true);
 		}
-		if (character.isAnimOver())
-		{
+		if (character.isAnimOver()) {
 			character.changeState(new Idle());
 		}
 	}
 
-	public override void onEnter(CharState oldState)
-	{
+	public override void onEnter(CharState oldState) {
 		base.onEnter(oldState);
 		character.stopCharge();
 		character.hadoukenCooldownTime = character.maxHadoukenCooldownTime;
 	}
 
-	public override void onExit(CharState newState)
-	{
+	public override void onExit(CharState newState) {
 		character.hadoukenCooldownTime = character.maxHadoukenCooldownTime;
 		base.onExit(newState);
 	}

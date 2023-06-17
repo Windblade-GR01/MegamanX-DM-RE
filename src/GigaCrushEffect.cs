@@ -14,10 +14,11 @@ public class GigaCrushEffect : Effect
 
 	Color colourLines = new(136, 184, 248, 200);
 
-	public GigaCrushEffect(Character character)
-		: base(character.pos)
-	{
+	public GigaCrushEffect(Character character, bool sendRpc = false) : base(character.pos) {
 		this.character = character;
+		if (sendRpc) {
+			RPC.createEffect.sendRpc(EffectId.MegaCrushStart, character.player);
+		}
 	}
 
 	public override void update()

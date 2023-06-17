@@ -685,8 +685,6 @@ public partial class Character : Actor, IDamagable
 
 	public int specialState = 0;
 
-	public bool trailActive = false;
-
 	public int scannerDamageStacks = 0;
 
 	public const int headArmorCost = 1;
@@ -4137,8 +4135,13 @@ public partial class Character : Actor, IDamagable
 			afterImageRenderer.drawAfterImage(this, x, y);
 			*/
 		}
-		else if ((blackZeroTime > 0f || isInXtremeDash || trailActive || isNightmareZeroBS.getValue()) &&
-			Global.shaderWrappers.ContainsKey("trail")
+		else if ((
+				blackZeroTime > 0f || 
+				isInXtremeDash || 
+				isNightmareZeroBS.getValue() ||
+				specialState == (int)SpecialStateIds.FullPowerNova
+			) &&
+				Global.shaderWrappers.ContainsKey("trail")
 		) {
 			if (afterImageRenderer == null) {
 				afterImageRenderer = new(
@@ -5408,14 +5411,8 @@ public partial class Character : Actor, IDamagable
 		//removeCharMusicSource();
 	}
 
-	public bool canBeHealed(int healerAlliance)
-	{
-		if (isHyperSigmaBS.getValue())
-		{
-			return false;
-		}
-		if (player.alliance == healerAlliance && player.health > 0f)
-		{
+	public bool canBeHealed(int healerAlliance) {
+		if (player.alliance == healerAlliance && player.health > 0f) {
 			return player.health < player.maxHealth;
 		}
 		return false;
@@ -9790,29 +9787,38 @@ public partial class Character : Actor, IDamagable
 					&& player.input.isHeld("down", player)
 					&& player.weapons.Any((Weapon w) => w is GigaCrush gCrushSlot && gCrushSlot.canShoot(0, player))
 				){
+					/*
 					int oldSlot2 = player.weaponSlot;
 					int gCrushSlot = player.weapons.FindIndex((Weapon w) => w is GigaCrush);
 					player.changeWeaponSlot(gCrushSlot);
 					shoot(doCharge: false);
 					player.weaponSlot = oldSlot2;
 					player.changeWeaponSlot(oldSlot2);
+					*/
+					GigaCrush gigaCrush = player.weapons.Find((Weapon w) => w is GigaCrush) as GigaCrush;
+					gigaCrush.setAttackState(player);
 				}
 				else if (player.input.isPressed("special1", player)
 					&& player.input.isHeld("down", player)
 					&& player.weapons.Any((Weapon w) => w is MegaCrush mCrushSlot && mCrushSlot.canShoot(0, player))
 				) {
+					/*
 					int oldSlot3 = player.weaponSlot;
 					int mCrushSlot = player.weapons.FindIndex((Weapon w) => w is MegaCrush);
 					player.changeWeaponSlot(mCrushSlot);
 					shoot(doCharge: false);
 					player.weaponSlot = oldSlot3;
 					player.changeWeaponSlot(oldSlot3);
+					*/
+					MegaCrush megaCrush = player.weapons.Find((Weapon w) => w is MegaCrush) as MegaCrush;
+					megaCrush.setAttackState(player);
 				}
 				else if (!isHyperX && Options.main.novaStrikeSpecial
 					&& player.input.isPressed("special1", player)
-					&& player.weapons.Any((Weapon w) => w is NovaStrike || w is ForceNovaStrike)
+					&& player.weapons.Any((Weapon w) => w is NovaStrike nova && nova.shootTime <= 0f || w is ForceNovaStrike)
 					&& !inputDir.isZero())
 				{
+					/*
 					int oldSlot3 = player.weaponSlot;
 					int novaStrikeSlot = player.weapons.FindIndex((Weapon w) => w is NovaStrike || w is ForceNovaStrike);
 					player.changeWeaponSlot(novaStrikeSlot);
@@ -9822,6 +9828,11 @@ public partial class Character : Actor, IDamagable
 					}
 					player.weaponSlot = oldSlot3;
 					player.changeWeaponSlot(oldSlot3);
+					*/
+					NovaStrike novaStrike = player.weapons.Find((Weapon w) => w is NovaStrike) as NovaStrike;
+					novaStrike.setAttackState(player);
+					novaStrike.ammo -= (novaStrike.getAmmoUsage(0));
+					if (novaStrike.ammo <= 0) { novaStrike.ammo = 0; }
 				}
 			}
 		}

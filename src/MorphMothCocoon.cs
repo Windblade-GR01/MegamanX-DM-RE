@@ -335,7 +335,7 @@ public class MorphMothCocoon : Maverick
 			(Actor t) => (
 				t is Character character && (
 					character.player.alliance != maverick.player.alliance ||
-					character.player.health < character.player.maxHealth
+					character.player.health < character.player.maxHealth && character.player != maverick.player
 				)
 			)
 		);

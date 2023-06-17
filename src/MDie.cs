@@ -22,6 +22,9 @@ public class MDie : MaverickState
 		maverick.stopMoving();
 		maverick.globalCollider = null;
 		deathPos = maverick.pos;
+		if (!maverick.ownedByLocalPlayer) {
+			return;
+		}
 		if (!isMainDeath && maverick is Velguarder)
 		{
 			maverick.visible = false;
@@ -59,6 +62,9 @@ public class MDie : MaverickState
 			return;
 		}
 		once = true;
+		if (!maverick.ownedByLocalPlayer) {
+			return;
+		}
 		if (isMainDeath || maverick is not Velguarder && maverick is not FakeZero) {
 			ExplodeDieEffect dieEffect = ExplodeDieEffect.createFromActor(
 				maverick.player, maverick,

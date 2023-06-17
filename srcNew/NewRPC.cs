@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Lidgren.Network;
+using System.Linq;
 
 namespace MMXOnline;
 
@@ -122,6 +123,9 @@ public class HdmCustomRPC : RPC {
 				break;
 			case 5:
 				RPC.shootTriad.invoke(finalArguments);
+				break;
+			case 6:
+				RPC.createEffect.invoke(finalArguments);
 				break;
 		}
 	}
@@ -363,4 +367,50 @@ public class RPC_ShootTriad : RPC {
 		};
 		RPC.hdmCustomRPC.sendRpc(5, shootData);
 	}
+}
+
+
+public class RPC_CreateEffect : RPC {
+	public RPC_CreateEffect() {
+		netDeliveryMethod = NetDeliveryMethod.ReliableOrdered;
+	}
+
+	public override void invoke(params byte[] arguments) {
+		int effectId = arguments[0];
+		Player player = Global.level.getPlayerById(arguments[1]);
+
+		byte[] extraArgs;
+		if (arguments.Length > 2) {
+			extraArgs = arguments[2..];
+		} else {
+			extraArgs = null;
+		}
+
+		if (effectId == (int)EffectId.GigaCrushStart) {
+			if (player.character != null) {
+				new GigaCrushEffect(player.character);
+			}
+		}
+		else if (effectId == (int)EffectId.MegaCrushStart) {
+			if (player.character != null) {
+				new MegaCrushEffect(player.character);
+			}
+		}
+	}
+
+	public void sendRpc(EffectId effectId, Player player, byte[] extraData = null) {
+		byte[] data = {
+			(byte)effectId,
+			(byte)player.id
+		};
+		if (extraData != null) {
+			data.Concat(extraData).ToArray();
+		}
+		RPC.hdmCustomRPC.sendRpc(6, data);
+	}
+}
+
+public enum EffectId {
+	GigaCrushStart,
+	MegaCrushStart
 }

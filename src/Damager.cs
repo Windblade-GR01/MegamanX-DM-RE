@@ -466,7 +466,11 @@ public class Damager
 			) {
 				if (!isArmorPiercing(projId)) {
 					damage--;
-					damage = MathF.Ceiling(damage / 2f);
+					if (damage < 1) {
+						damage = 0;
+					} else {
+						damage = MathF.Ceiling(damage / 2f);
+					}
 					if (damage <= 0) {
 						damage = 0;
 						character.playSound("ding");

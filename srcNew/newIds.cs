@@ -24,6 +24,8 @@ public enum SpecialStateIds {
 	VileDodge,
 	AxlRoll,
 	ZeroGravityRoll,
+	FullPowerNova,
+	HalfPowerNova,
 	ForceNovaStrike
 }
 

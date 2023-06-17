@@ -159,7 +159,7 @@ public static class Global
 
 	public static bool overrideDrawHealth = false;
 
-	public static decimal version = 19.11m;
+	public static decimal version = 19.12m;
 
 	public static bool hideMouse = false;
 
@@ -623,9 +623,7 @@ public static class Global
 				{
 					_regions = new List<Region>
 					{
-						new Region("East US", "52.242.124.168"),
-						new Region("West US", "104.210.60.214"),
-						new Region("Brazil", "191.232.51.156")
+						new Region("LAN", LANIPHelper.GetLocalIPAddress())
 					};
 
 					string text = Helpers.ReadFromFile("./region.txt");

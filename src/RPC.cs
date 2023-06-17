@@ -249,6 +249,8 @@ public class RPC
 
 	public static RPC_ShootTriad shootTriad = new RPC_ShootTriad();
 
+	public static RPC_CreateEffect createEffect = new RPC_CreateEffect();
+
 	public virtual void invoke(params byte[] arguments)
 	{
 	}

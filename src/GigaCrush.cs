@@ -6,7 +6,7 @@ public class GigaCrush : Weapon
 {
 	public GigaCrush()
 	{
-		shootSounds = new List<string> { "GigaCrushX2", "GigaCrushX2", "GigaCrushX2", "GigaCrushX2" };
+		shootSounds = new List<string> { "", "", "", "" };
 		rateOfFire = 1f;
 		ammo = 0f;
 		index = 25;
@@ -18,12 +18,17 @@ public class GigaCrush : Weapon
 
 	public override void getProjectile(Point pos, int xDir, Player player, float chargeLevel, ushort netProjId)
 	{
-		if (player.character.ownedByLocalPlayer)
-		{
-			ammo = 0;
-			player.character.changeState(new GigaCrushCharState(), forceChange: true);
+		setAttackState(player);
+	}
+
+	public void setAttackState(Player player) {
+		if (!player.character.ownedByLocalPlayer) {
+			return;
 		}
-		new GigaCrushEffect(player.character);
+		ammo = 0;
+		player.character.changeState(new GigaCrushCharState(), forceChange: true);
+		new GigaCrushEffect(player.character, true);
+		player.character.playSound("GigaCrushX2", sendRpc: true);
 	}
 
 	public override float getAmmoUsage(int chargeLevel)
@@ -31,8 +36,7 @@ public class GigaCrush : Weapon
 		return 32f;
 	}
 
-	public override bool canShoot(int chargeLevel, Player player)
-	{
+	public override bool canShoot(int chargeLevel, Player player) {
 		if (player.character?.flag == null)
 		{
 			return ammo >= 32;

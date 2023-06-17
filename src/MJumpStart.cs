@@ -33,6 +33,7 @@ public class MJumpStart : MaverickState
 		{
 			maverick.vel.y = -maverick.getJumpPower() * maverick.getYMod() * 0.8f;
 			NeonTPounceState jumpState = new NeonTPounceState();
+			maverick.canUseAirRisingAttacks = false;
 			maverick.changeState(jumpState);
 			return;
 		}

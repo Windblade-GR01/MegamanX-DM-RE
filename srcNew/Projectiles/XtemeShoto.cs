@@ -144,7 +144,6 @@ public class KoryukenState : CharState {
 		base.update();
 		if (character.sprite.frameIndex >= 2 && !jumpedYet) {
 			jumpedYet = true;
-			character.dashedInAir++;
 			character.vel.y = (0f - character.getJumpPower());
 			character.playSound("Koryuken", forcePlay: false, sendRpc: true);
 		}
