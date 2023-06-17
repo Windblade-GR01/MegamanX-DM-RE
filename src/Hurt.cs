@@ -55,8 +55,9 @@ public class Hurt : CharState
 		{
 			return false;
 		}
-		if (character.mk5RideArmorPlatform != null)
-		{
+		if (character.mk5RideArmorPlatform != null && (
+			character.mk5RideArmorPlatform.raNum >= 4 || baseFlinchFrames <= 6
+		)) {
 			return false;
 		}
 		return base.canEnter(character);

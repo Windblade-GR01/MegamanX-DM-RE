@@ -180,7 +180,7 @@ public class VulcanShootState : CharState {
 			player.vileAmmo <= weapon.vileAmmoUsage - 0.1f
 		) {
 			weapon.shootTime = 0.6f;
-			if (character.grounded && player.input.isHeld("down", player)) {
+			if (character.grounded && player.isCrouchHeld()) {
 				character.changeToCrouchOrFall();
 				return;
 			}
@@ -194,7 +194,7 @@ public class VulcanShootState : CharState {
 			character.playSound("land", forcePlay: false, sendRpc: true);
 		}
 		if (character.grounded) {
-			if (player.input.isHeld("down", player)) {
+			if (player.isCrouchHeld()) {
 				if (sprite != "crouch_shoot") {
 					sprite = "crouch_shoot";
 					character.changeSpriteFromName(sprite, resetFrame: true);
@@ -216,7 +216,7 @@ public class VulcanShootState : CharState {
 
 		if (grounded) {
 			sprite = "shoot";
-			if (player.input.isHeld("down", player)) {
+			if (player.isCrouchHeld()) {
 				sprite = "crouch_shoot";
 			}
 		} else {

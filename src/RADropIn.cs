@@ -46,7 +46,11 @@ public class RADropIn : RideArmorState
 			rideArmor.shakeCamera(sendRpc: true);
 			rideArmor.playCrashSound();
 			rideArmor.changePos(new Point(rideArmor.pos.x, spawnPos.y));
-			rideArmor.changeState(new RAIdle("ridearmor_land"), forceChange: true);
+			if (character != null) {
+				rideArmor.changeState(new RAIdle("ridearmor_land"), forceChange: true);
+			} else {
+				rideArmor.changeState(new RADeactive(), forceChange: true);
+			}
 		}
 	}
 

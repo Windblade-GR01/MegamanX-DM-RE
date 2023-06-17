@@ -11,7 +11,12 @@ public class RAIdle : RideArmorState {
 
 	public override void update() {
 		base.update();
-		if ((inTransition() && (!(transitionSprite == "frog_land") || rideArmor.frameIndex <= 1)) || base.character == null || (!(base.character.charState is InRideArmor) && !base.character.isVileMK5)) {
+		if ((inTransition() && (!(transitionSprite == "frog_land") || rideArmor.frameIndex <= 1)) ||
+			character == null ||
+			(character.charState is not InRideArmor && !character.isVileMK5 &&
+				!rideArmor.checkMK1Platform(character)
+			)
+		) {
 			return;
 		}
 		Helpers.decrementTime(ref attackCooldown);

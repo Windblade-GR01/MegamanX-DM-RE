@@ -29,7 +29,7 @@ public class FlamethrowerState : CharState
 		{
 			if (!character.tryUseVileAmmo(2f))
 			{
-				character.changeToIdleOrFall();
+				character.changeToCrouchOrFall();
 				return;
 			}
 			shootTime = 0f;
@@ -50,7 +50,7 @@ public class FlamethrowerState : CharState
 				proj.useGravity = true;
 			}
 		}
-		if (character.loopCount > 4 || base.player.input.isPressed(attackButton, base.player))
+		if (character.loopCount > 4 || stateTime > 0.24f && !player.input.isHeld(attackButton, base.player))
 		{
 			character.changeToCrouchOrFall();
 		}

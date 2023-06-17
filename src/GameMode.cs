@@ -1408,6 +1408,15 @@ public class GameMode
 				) {
 					renderHealth(player, position, true, true);
 				}
+				if (player.character.isVileMK1 &&
+					player.isPilotVile() &&
+					player.character.vileStartRideArmor != null &&
+					player.character.vileStartRideArmor.isPilotRide &&
+					player.character.vileStartRideArmor == player.character.rideArmor
+				) {
+					weaponBarType = (int)EnergyBarType.Second;
+					baseX = getHUDHealthPosition(position, (int)EnergyBarType.Third).x;
+				}
 			}
 			else if (player.character?.isVileMK5 == true && player.character?.vileStartRideArmor != null) {
 				targetRide = player.character.vileStartRideArmor;
