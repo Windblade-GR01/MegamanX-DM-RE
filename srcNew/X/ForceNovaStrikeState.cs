@@ -3,21 +3,12 @@ namespace MMXOnline;
 public class ForceNovaStrikeState : CharState
 {
     private int leftOrRight = 1;
-    private int powerLevel;
     private float speedMultiplier = 1f;
 
-    public ForceNovaStrikeState(int powerLevel)
+    public ForceNovaStrikeState()
 		: base("force_nova_start", "", "", "")
 	{
-        this.powerLevel = powerLevel;
-		if (powerLevel == 0) {
-			speedMultiplier = 0.4f;
-		}
-
-		if (powerLevel >= 2) {
-			superArmor = true;
-			immuneToWind = true;
-		}
+		immuneToWind = true;
     }
 
 	public override void update()
@@ -30,19 +21,10 @@ public class ForceNovaStrikeState : CharState
 			if (character.isAnimOver())
 			{
 				sprite = "force_nova";
-				
-				if (powerLevel == 0) {
-				character.playSound("NovaStrikeX4", forcePlay: false, sendRpc: true);
-				}
-				if (powerLevel == 1) {
 				character.playSound("NovaStrikeX4", forcePlay: false, sendRpc: true);
 				character.playSound("speedBurnerCharged", forcePlay: false, sendRpc: true);
-				}
+				
 				character.changeSpriteFromName(sprite, resetFrame: true);
-				if (powerLevel == 2) {
-					character.trailActive = true;
-					character.playSound("NovaStrikeX6", forcePlay: false, sendRpc: true);
-				}
 			}
 		}
 		else if (!character.tryMove(
@@ -71,6 +53,7 @@ public class ForceNovaStrikeState : CharState
 		base.player.character.useGravity = false;
 		base.player.character.vel.y = 0f;
 		base.player.character.stopCharge();
+		character.specialState = (int)SpecialStateIds.ForceNovaStrike;
 	}
 
 	public override void onExit(CharState newState)
@@ -78,6 +61,6 @@ public class ForceNovaStrikeState : CharState
 		base.onExit(newState);
 		base.player.character.yDir = 1;
 		base.player.character.useGravity = true;
-		character.trailActive = false;
+		character.specialState = (int)SpecialStateIds.None;
 	}
 }

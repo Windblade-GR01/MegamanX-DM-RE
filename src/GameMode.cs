@@ -1813,12 +1813,6 @@ public class GameMode
 				) {
 					spriteIndex = 39;
 				}
-				if (weapon is ForceNovaStrike
-					&& i >= ForceNovaStrike.exAmmo * ammoDisplayMultiplier
-					&& weapon.ammo >= ForceNovaStrike.exAmmo
-				) {
-					spriteIndex = 39;
-				}
 				Global.sprites["hud_weapon_full"].drawToHUD(spriteIndex, baseX, baseY);
 			}
 			else
@@ -2272,10 +2266,8 @@ public class GameMode
 			}
 		}
 		if (weapon is ForceNovaStrike && weapon.shootTime <= 0) {
-			if (weapon.ammo < ForceNovaStrike.minimumAmmo) {
+			if (weapon.ammo < ForceNovaStrike.ammoUsage) {
 				drawWeaponInactiveState(x, y, false);
-			} else if (weapon.ammo >= ForceNovaStrike.exAmmo) {
-				drawWeaponExState(x, y);
 			}
 		}
 		if (weapon.ammo < weapon.maxAmmo && !(weapon is UndisguiseWeapon) && !(weapon is MechMenuWeapon))
