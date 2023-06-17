@@ -10180,6 +10180,10 @@ public partial class Character : Actor, IDamagable
 		{
 			changePos(iceSled.pos.addxy(0f, -16.1f));
 		}
+
+		if (!player.hasArmArmor((int)ArmorId.Force)) {
+			stockBusterCount = 0;
+		}
 	}
 
 	public void chargeControls()
