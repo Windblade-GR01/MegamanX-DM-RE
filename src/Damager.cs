@@ -75,7 +75,7 @@ public class Damager
 		{ (int)ProjIds.PlasmaGun, 2f },
 		{ (int)ProjIds.PlasmaGun2, 1.25f },
 		{ (int)ProjIds.PlasmaGun2Hyper, 0.6f },
-		{ (int)ProjIds.Sigma2Claw, 1.75f },
+		{ (int)ProjIds.Sigma2Claw2, 1.75f },
 		{ (int)ProjIds.BusterUnpo, 0.5f },
 		{ (int)ProjIds.Sigma3KaiserMissile, 1f },
 		{ (int)ProjIds.ZSabercrouch, 0.75f },

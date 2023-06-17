@@ -8580,15 +8580,15 @@ public partial class Character : Actor, IDamagable
 		}
 		else if (sprite.name == "sigma2_attack")
 		{
-			proj = new GenericMeleeProj(player.sigmaClawWeapon, centerPoint, ProjIds.Sigma2Claw, player, 2f, 0, 0.2f);
+			proj = new GenericMeleeProj(player.sigmaClawWeapon, centerPoint, ProjIds.Sigma2Claw, player, 2f, 0, 0.25f);
 		}
 		else if (sprite.name == "sigma2_attack2")
 		{
-			proj = new GenericMeleeProj(player.sigmaClawWeapon, centerPoint, ProjIds.Sigma2Claw2, player, 2f, 0, 0.5f);
+			proj = new GenericMeleeProj(player.sigmaClawWeapon, centerPoint, ProjIds.Sigma2Claw2, player, 2f, 4, 0.5f);
 		}
 		else if (sprite.name == "sigma2_attack_air")
 		{
-			proj = new GenericMeleeProj(player.sigmaClawWeapon, centerPoint, ProjIds.Sigma2Claw, player, 2f, 4, 0.375f);
+			proj = new GenericMeleeProj(player.sigmaClawWeapon, centerPoint, ProjIds.Sigma2Claw, player, 2f, 0, 0.375f);
 		}
 		else if (sprite.name == "sigma2_attack_dash")
 		{

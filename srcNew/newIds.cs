@@ -2,7 +2,7 @@ namespace MMXOnline;
 
 public enum ArmorId {
 	None = 0,
-	Ligth = 1,
+	Light = 1,
 	Giga = 2,
 	Max = 3,
 	Xtreme = 14

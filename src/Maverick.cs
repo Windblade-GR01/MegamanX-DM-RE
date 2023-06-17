@@ -131,7 +131,7 @@ public class Maverick : Actor, IDamagable
 	public Input input { get {
 		if (aiBehavior == MaverickAIBehavior.Control && (
 				commandMode == (int)MaverickModeId.TagTeam ||
-				commandMode != (int)MaverickModeId.Puppeteer && !isPuppeteerTooFar()
+				commandMode == (int)MaverickModeId.Puppeteer && !isPuppeteerTooFar()
 			) &&
 			maverickCanControl()
 		) {

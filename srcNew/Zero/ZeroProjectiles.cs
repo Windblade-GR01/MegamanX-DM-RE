@@ -268,3 +268,97 @@ public class ZeroPunch2 : ZeroGroundPunches {
 	}
 }
 
+
+public class MaverickGigaAttack : CharState {
+	public bool playedSound;
+	public bool hasShot;
+
+	public MaverickGigaAttack() : base("rekkoha") {
+	}
+
+	public override void update() {
+		base.update();
+		if (character.frameIndex == 5 && !playedSound) {
+			playedSound = true;
+			character.playSound("crashX2", forcePlay: false, sendRpc: true);
+			character.shakeCamera(sendRpc: true);
+		}
+		if (character.frameIndex == 6 && !hasShot) {
+			hasShot = true;
+			Point currentPos = character.pos;
+			int currentXDir = character.xDir;
+			float rockVel = 450;
+			float rockVel2 = 440;
+			float rockVel3 = 430;
+			float rockOfsset = 15;
+			float rockOfsset2 = 35;
+			float rockOfsset3 = 55;
+
+			new MaverickZeroRockProj(
+				rockVel, player.zSaberWeapon, currentPos.addxy(-rockOfsset, 0f),
+				currentXDir, player, player.getNextActorNetId(), rpc: true
+			);
+			new MaverickZeroRockProj(
+				rockVel, player.zSaberWeapon, currentPos.addxy(rockOfsset, 0f),
+				currentXDir, player, player.getNextActorNetId(), rpc: true
+			);
+			Global.level.delayedActions.Add(new DelayedAction(delegate {
+				new MaverickZeroRockProj(
+					rockVel2, player.zSaberWeapon, currentPos.addxy(-rockOfsset2, 0f),
+					currentXDir, player, player.getNextActorNetId(), rpc: true
+				);
+				new MaverickZeroRockProj(
+					rockVel2, player.zSaberWeapon, currentPos.addxy(rockOfsset2, 0f),
+					currentXDir, player, player.getNextActorNetId(), rpc: true
+				);
+			}, 0.1f));
+			Global.level.delayedActions.Add(new DelayedAction(delegate {
+				new MaverickZeroRockProj(
+					rockVel3, player.zSaberWeapon, currentPos.addxy(-rockOfsset3, 0f),
+					currentXDir, player, player.getNextActorNetId(), rpc: true
+				);
+				new MaverickZeroRockProj(
+					rockVel3, player.zSaberWeapon, currentPos.addxy(rockOfsset3, 0f),
+					currentXDir, player, player.getNextActorNetId(), rpc: true
+				);
+			}, 0.2f));
+		}
+		if (character.isAnimOver()) {
+			character.changeToIdleOrFall();
+		}
+	}
+
+	public override void onExit(CharState newState) {
+		base.onExit(newState);
+		player.zeroGigaAttackWeapon.shootTime = 1.5f;
+	}
+}
+
+public class MaverickZeroRockProj : Projectile {
+	public MaverickZeroRockProj(
+		float jumpForce, Weapon weapon, Point pos, int xDir,
+		Player player, ushort netProjId, bool rpc = false)
+	: base(
+		weapon, pos, xDir, 0f, 2f, player, "fakezero_rock", 4, 0.2f, netProjId, player.ownedByLocalPlayer
+	) {
+		projId = 335;
+		maxTime = 1.25f;
+		useGravity = true;
+		vel = new Point(0f, -jumpForce);
+		fadeOnAutoDestroy = true;
+		fadeSprite = "dust";
+		if (rpc) {
+			rpcCreate(pos, player, netProjId, xDir);
+		}
+	}
+
+	public override void update() {
+		base.update();
+		if (!ownedByLocalPlayer) { 
+			return;
+		}
+		if (time > Global.spf2) {
+			destroyOnHitWall = true;
+		}
+	}
+}
