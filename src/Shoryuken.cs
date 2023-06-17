@@ -56,7 +56,6 @@ public class Shoryuken : CharState {
 			}
 		}
 		if (character.isAnimOver()) {
-			character.addDamageText(stateTime);
 			character.changeState(new Fall());
 		}
 	}
