@@ -55,7 +55,7 @@ public class X2ChargeShot : CharState
 		}
 		if (character.isAnimOver())
 		{
-			character.changeState(new Idle(), forceChange: true);
+			character.changeToIdleOrFall();
 		}
 	}
 

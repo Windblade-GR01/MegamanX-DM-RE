@@ -73,10 +73,8 @@ public class X3ChargeShot : CharState {
 			landSprite = "x3_shot2";
 			state = 1;
 			fired = false;
-		} else if (character.grounded) {
-			character.changeState(new Idle(), forceChange: true);
 		} else {
-			character.changeState(new Fall(), forceChange: true);
+			character.changeToIdleOrFall();
 		}
 	}
 

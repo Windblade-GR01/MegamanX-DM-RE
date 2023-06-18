@@ -383,7 +383,7 @@ public class XtremeChargeShot : CharState {
 			}
 		}
 		if (character.isAnimOver()) {
-			character.changeState(new Idle(), forceChange: true);
+			character.changeToIdleOrFall();
 		}
 	}
 
