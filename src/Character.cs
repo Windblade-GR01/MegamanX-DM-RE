@@ -1067,10 +1067,10 @@ public partial class Character : Actor, IDamagable
 				0, player.getNextActorNetId(),
 				sendRpc: true, ownedByLocalPlayer: true, isPilotRide: true
 			);
-			if (!isVileMK5) {
+			if (isVileMK1) {
 				rideArmor = vileStartRideArmor;
-				changeState(new InRideArmor(), true);
-				vileStartRideArmor.character = this;
+				vileStartRideArmor.character = null;
+				rideArmor = null;
 			} else {
 				vileStartRideArmor.character = this;
 				vileStartRideArmor.ownedByMK5 = true;
@@ -3003,7 +3003,7 @@ public partial class Character : Actor, IDamagable
 		}
 		Point charPos = mk5RideArmorPlatform.currentFrame.POIs[0];
 		charPos.x *= xDir;
-		return charPos;
+		return charPos.addxy(0, 1);
 	}
 
 	public bool isSpriteDash(string spriteName)
@@ -8947,11 +8947,11 @@ public partial class Character : Actor, IDamagable
 
 		if (mk5RideArmorPlatform != null && mk5RideArmorPlatform.destroyed)
 		{
-			mk5RideArmorPlatform = null;
+			getOffMK5Platform();
 		}
 		if (mk5RideArmorPlatform != null)
 		{
-			changePos(mk5RideArmorPlatform.getMK5Pos());
+			changePos(mk5RideArmorPlatform.getMK5Pos().addxy(0, 1));
 			xDir = mk5RideArmorPlatform.xDir;
 			grounded = true;
 		}
@@ -9361,11 +9361,24 @@ public partial class Character : Actor, IDamagable
 		return false;
 	}
 
-	public void getOffMK5Platform()
+	public void getOffMK5Platform(bool isFlinch = false)
 	{
 		if (mk5RideArmorPlatform != null)
 		{
 			mk5RideArmorPlatform.character = null;
+			if (!isVileMK5) {
+				mk5RideArmorPlatform.character = null;
+				mk5RideArmorPlatform.mk5Rider = null;
+				mk5RideArmorPlatform.enterCooldown = 0.5f;
+				if (isFlinch) {
+					mk5RideArmorPlatform.enterCooldown = 1;
+				}
+				if (!mk5RideArmorPlatform.destroyed && mk5RideArmorPlatform.rideArmorState is not RADeactive) {
+					mk5RideArmorPlatform.changeState(new RADeactive(), forceChange: true);
+				}
+				mk5RideArmorPlatform.claimed = false;
+				rideArmor = null;
+			}
 			mk5RideArmorPlatform = null;
 		}
 	}
@@ -9822,8 +9835,7 @@ public partial class Character : Actor, IDamagable
 					int oldSlot3 = player.weaponSlot;
 					int novaStrikeSlot = player.weapons.FindIndex((Weapon w) => w is NovaStrike || w is ForceNovaStrike);
 					player.changeWeaponSlot(novaStrikeSlot);
-					if (player.weapon.shootTime <= 0f)
-					{
+					if (player.weapon.shootTime <= 0f) {
 						shoot(doCharge: false);
 					}
 					player.weaponSlot = oldSlot3;

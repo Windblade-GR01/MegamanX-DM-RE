@@ -378,7 +378,6 @@ public class RPC_CreateEffect : RPC {
 	public override void invoke(params byte[] arguments) {
 		int effectId = arguments[0];
 		Player player = Global.level.getPlayerById(arguments[1]);
-
 		byte[] extraArgs;
 		if (arguments.Length > 2) {
 			extraArgs = arguments[2..];

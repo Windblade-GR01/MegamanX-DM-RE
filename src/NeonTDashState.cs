@@ -33,8 +33,7 @@ public class NeonTDashState : MaverickState {
 		maverick.move(move);
 		if (base.input.isPressed("shoot", base.player) || base.isAI) {
 			maverick.changeState(new NeonTDashClawState());
-		} else if (isHoldStateOver(0.1f, 0.6f, 0.4f, "dash"))
-		{
+		} else if (isHoldStateOver(0.1f, 0.6f, 0.4f, "dash")) {
 			maverick.changeToIdleOrFall();
 		}
 	}

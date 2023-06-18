@@ -16,8 +16,7 @@ public class GigaCrush : Weapon
 		killFeedIndex = 13;
 	}
 
-	public override void getProjectile(Point pos, int xDir, Player player, float chargeLevel, ushort netProjId)
-	{
+	public override void getProjectile(Point pos, int xDir, Player player, float chargeLevel, ushort netProjId) {
 		setAttackState(player);
 	}
 
@@ -37,8 +36,7 @@ public class GigaCrush : Weapon
 	}
 
 	public override bool canShoot(int chargeLevel, Player player) {
-		if (player.character?.flag == null)
-		{
+		if (player.character?.flag == null) {
 			return ammo >= 32;
 		}
 		return false;

@@ -1663,9 +1663,11 @@ public class Player
 		if (character != null && character.reversedGravity) {
 			crouchKey = "up";
 		}
-
 		if (isControllingPuppet())
 		{
+			return true;
+		}
+		if (character.mk5RideArmorPlatform != null) {
 			return true;
 		}
 		if (character != null && !character.canCrouch())

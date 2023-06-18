@@ -382,7 +382,7 @@ public class RideArmor : Actor, IDamagable
 		Point mk5Pos = getMK5Pos();
 		if (raNum != 5) {
 			mk5Pos = mk5Pos.addxy(0, 20);
-		} 
+		}
 		foreach (CollideData trigger in Global.level.getTriggerList(this, 0f, -2f, null))
 		{
 			if (trigger.gameObject is Character chr &&
@@ -405,16 +405,10 @@ public class RideArmor : Actor, IDamagable
 				}
 			}
 		}
-		if (raNum != 5) {
-			return;
-		}
-		if (mk5Rider != null)
-		{
-			mk5Rider.changePos(mk5Pos);
-		}
-		if (mk5Rider?.mk5RideArmorPlatform == null)
-		{
-			mk5Rider = null;
+		if (mk5Rider != null) {
+			if (mk5Rider?.mk5RideArmorPlatform == null) {
+				mk5Rider = null;
+			}
 		}
 	}
 
@@ -713,7 +707,8 @@ public class RideArmor : Actor, IDamagable
 			changeSprite(rideArmorState.defaultSprite, resetFrame: true);
 		}
 		if (character != null &&
-			(!character.isVileMK5 || character.ownedByLocalPlayer && character.vileStartRideArmor != this) &&
+			(!character.isVileMK5 && !checkMK1Platform(character)
+				|| character.ownedByLocalPlayer && character.vileStartRideArmor != this) &&
 			(character.destroyed || character.charState is not InRideArmor) &&
 			rideArmorState is not RACalldown && rideArmorState is not RADropIn
 		) {
@@ -734,7 +729,7 @@ public class RideArmor : Actor, IDamagable
 		{
 			rideArmorState.update();
 		}
-		if (character != null && (!character.isVileMK5 || isMkvPiloting()))
+		if (character != null && (!character.isVileMK5 && !checkMK1Platform(character) || isMkvPiloting()))
 		{
 			Point charPos = character.getCharRideArmorPos();
 			character.xDir = xDir;
@@ -867,6 +862,16 @@ public class RideArmor : Actor, IDamagable
 		}
 		else if (!isNeutral && chr.player != netOwner)
 		{
+			return;
+		}
+		if (checkMK1Platform(chr)) {
+			mk5Rider = chr;
+			addCharacter(chr);
+			chr.rideArmor = this;
+			chr.mk5RideArmorPlatform = this;
+			if (rideArmorState is RADeactive) {
+				changeState(new RAIdle("ridearmor_activating"), forceChange: true);
+			}
 			return;
 		}
 		putCharInRideArmor(chr);
@@ -1510,10 +1515,11 @@ public class RideArmor : Actor, IDamagable
 			{
 				player.weapons.RemoveAll((Weapon w) => w is MechMenuWeapon);
 			}
-			if (!character.isVileMK5 || isMkvPiloting())
-			{
+			if (!character.isVileMK5 || isMkvPiloting()) {
 				character.changeState(new Fall(), forceChange: true);
-				character.changePos(pos.addxy(0f, -10f));
+				if (!checkMK1Platform(character)) {
+					character.changePos(pos.addxy(0f, -10f));
+				}
 			}
 			removeCharacter();
 		}
@@ -1553,6 +1559,15 @@ public class RideArmor : Actor, IDamagable
 			character.rideArmor == this && 
 			(!checkOwnership || character.vileStartRideArmor == this) &&
 			character.charState is InRideArmor
+		) {
+			return true;
+		}
+		return false;
+	}
+
+	public bool checkMK1Platform(Character character) {
+		if (!isNeutral && isPilotRide && character != null &&
+			character.isVileMK1 && character.player.isPilotVile()
 		) {
 			return true;
 		}

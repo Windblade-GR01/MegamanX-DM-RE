@@ -134,9 +134,13 @@ public class CharState
 		{
 			character.iceSled = null;
 		}
-		if (newState is Hurt || newState is Die || newState is CallDownMech || (newState != null && newState.isGrabbedState))
-		{
-			character.mk5RideArmorPlatform = null;
+		if (character.mk5RideArmorPlatform != null && character.mk5RideArmorPlatform.raNum <= 3 &&
+			(newState is Hurt ||
+			newState is Die ||
+			newState is CallDownMech ||
+			(newState != null && newState.isGrabbedState)
+		)) {
+			character.getOffMK5Platform(true);
 		}
 		if (string.IsNullOrEmpty(newState?.shootSprite))
 		{

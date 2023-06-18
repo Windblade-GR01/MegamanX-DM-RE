@@ -17,12 +17,12 @@ public class NovaStrikeState : CharState
 		if (powerLevel == 0) {
 			speedMultiplier = 0.5f;
 		}
-		if (powerLevel == 1) {
+		if (powerLevel >= 1) {
+
 			superArmor = true;
 			immuneToWind = true;
 		}
 		if (powerLevel >= 2) {
-			
 			invincible = true;
 		}
 	}
@@ -66,7 +66,6 @@ public class NovaStrikeState : CharState
 				character.changeSpriteFromName(sprite, resetFrame: true);
 				if (powerLevel == 2) {
 					character.playSound("NovaStrikeX6", forcePlay: false, sendRpc: true);
-
 				}
 			}
 		}

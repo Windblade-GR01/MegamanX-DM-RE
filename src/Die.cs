@@ -188,14 +188,17 @@ public class Die : CharState
 	}
 
 	public void destroyRideArmor() {
-		if (character.vileStartRideArmor != null && character.ownedByLocalPlayer) {
+		if (!character.ownedByLocalPlayer) {
+			return;
+		}
+		if (character.vileStartRideArmor != null && character.vileStartRideArmor.isPilotRide) {
 			character.vileStartRideArmor.damageHistory = rideDeathHistory;
 			if (character.ownedByLocalPlayer) {
 				character.vileStartRideArmor.rideDeathAward(null);
 			}
 			character.vileStartRideArmor.explode();
-			character.vileStartRideArmor = null;
 		}
+		character.vileStartRideArmor = null;
 	}
 
 	public void saveRideArmorKill() {

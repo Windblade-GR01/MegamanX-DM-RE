@@ -10,7 +10,7 @@ public class X3ChargeShot : CharState {
 	private bool isWall;
 
 	public X3ChargeShot() : base("x3_shot", "", "", "") {
-	
+
 	}
 
 	public override void update() {
@@ -20,11 +20,11 @@ public class X3ChargeShot : CharState {
 		}
 		if (!character.grounded) {
 			airCode();
-			if (base.player.input.isHeld("dash", base.player)) {
+			if (player.input.isHeld("dash", player)) {
 				character.isDashing = true;
 			}
 		} else {
-			character.turnToInput(base.player.input, base.player);
+			character.turnToInput(player.input, player);
 		}
 		if (!fired && character.currentFrame.getBusterOffset().HasValue) {
 			fired = true;
@@ -99,8 +99,7 @@ public class X3ChargeShot : CharState {
 		}
 	}
 
-	public override void onExit(CharState newState)
-	{
+	public override void onExit(CharState newState) {
 		base.onExit(newState);
 		if (!sprite.EndsWith("wall_slide_shoot")) {
 			character.shootAnimTime = 0;

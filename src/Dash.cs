@@ -80,15 +80,21 @@ public class Dash : CharState
 			changeToIdle();
 			return;
 		}
+		// Comment this if Wavedash is enabled.
+		if (dashTime <= Global.spf * 8 && player.isAxl && Options.main.axlAimMode != 2) {
+			character.turnToInput(player.input, player);
+		}
 		// Wavedash.
-		if (dashTime <= Global.spf * 10) {
-			//character.turnToInput(player.input, player);
+		/*
+		if (dashTime <= Global.spf * 8) {
+			character.turnToInput(player.input, player);
 			if (character.xDir != initialDashDir && !player.isAxl) {
 				character.backDashVel = (float)character.xDir * 160;
 				character.xDir *= -1;
 				character.changeToIdleOrFall();
 			}
 		}
+		*/
 		if (player.isSigma &&
 			player.input.isPressed("special1", player) &&
 			character.flag == null &&

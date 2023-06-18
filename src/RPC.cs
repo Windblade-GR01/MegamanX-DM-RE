@@ -248,6 +248,8 @@ public class RPC
 	public static RPC_maverickGrabMaverick grabMaverick = new RPC_maverickGrabMaverick();
 
 	public static RPC_ShootTriad shootTriad = new RPC_ShootTriad();
+	
+	public static RPC_CreateEffect createEffect = new RPC_CreateEffect();
 
 	public static RPC_CreateEffect createEffect = new RPC_CreateEffect();
 
