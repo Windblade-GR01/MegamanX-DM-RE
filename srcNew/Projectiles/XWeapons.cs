@@ -89,7 +89,7 @@ public class ForceNovaStrike : Weapon {
 
 	public ForceNovaStrike(Player player)
 	{
-		damager = new Damager(player, 3f, 0, 0.5f);
+		damager = new Damager(player, 3f, 13, 0.5f);
 		rateOfFire = 1.5f;
 		index = (int)NewWeaponIds.ForceNovaStrike;
 		weaponBarBaseIndex = 42;
@@ -99,13 +99,15 @@ public class ForceNovaStrike : Weapon {
 		ammo = 0f;
 		maxAmmo = 32f;
 	}
+	public override void getProjectile(Point pos, int xDir, Player player, float chargeLevel, ushort netProjId) {
+		setAttackState(player);
+	}
 
-	public override void getProjectile(Point pos, int xDir, Player player, float chargeLevel, ushort netProjId)
-	{
-		if (player.character.ownedByLocalPlayer)
-		{
-			player.character.changeState(new ForceNovaStrikeState(), forceChange: true);
+	public void setAttackState(Player player) {
+		if (!player.character.ownedByLocalPlayer) {
+			return;
 		}
+		player.character.changeState(new ForceNovaStrikeState(), forceChange: true);
 	}
 
 	public override float getAmmoUsage(int chargeLevel)

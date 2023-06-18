@@ -4691,7 +4691,7 @@ public partial class Character : Actor, IDamagable
 		{
 			statusIndex = 4;
 			totalMashTime = 3f;
-			statusProgress = 1f - parasiteMashTime / 3f;
+			statusProgress = 1f - parasiteMashTime / 2f;
 		}
 		else if (charState is UPGrabbed upGrabbed)
 		{
@@ -5501,7 +5501,7 @@ public partial class Character : Actor, IDamagable
 		{
 			parasiteMashTime += mashValue;
 		}
-		if (parasiteMashTime > 3f)
+		if (parasiteMashTime > 2f)
 		{
 			removeParasite(ejected: true, carried: false);
 		}
@@ -9658,25 +9658,32 @@ public partial class Character : Actor, IDamagable
 			return false;
 		}
 		if ((player.isSpecialBuster() && !Buster.isNormalBuster(player.weapon) && 
-			!isInvisibleBS.getValue() && player.armorFlag == 0) || // Naked S.Buster
-			(player.hasAllArmor(ArmorId.Force) && !isInvisibleBS.getValue()) || // Stock S.Buster
-			(player.hasHelmetArmor((int)ArmorId.Force) && player.hasBodyArmor((int)ArmorId.Force) &&
-			player.hasArmArmor((int)ArmorId.ForcePlasma) && player.hasBootsArmor((int)ArmorId.Force))) // Plasma S.Buster
+			player.armorFlag == 0) || // Naked S.Buster
+			(player.hasAllArmor(ArmorId.Force)) || // Stock S.Buster
+			(player.hasHelmetArmor((int)ArmorId.Force) && player.hasBodyArmor((int)ArmorId.Force) && // Plasma S.Buster
+			player.hasArmArmor((int)ArmorId.ForcePlasma) && player.hasBootsArmor((int)ArmorId.Force))
+		) 
 		{
-			return streamCooldown == 0f;
+			if (chargedRollingShieldProj == null && !isInvisibleBS.getValue()) {
+				return streamCooldown == 0f;
+			}
 		}
 		return false;
 	}
 
 	public bool canShootSpecialBusterOnBuster()
 	{
-		if ((player.isSpecialBuster() && !isInvisibleBS.getValue() && player.armorFlag == 0) ||
-			(player.hasAllArmor(ArmorId.Force) && !isInvisibleBS.getValue()) || // Same order as above
+		if ((player.isSpecialBuster() && player.armorFlag == 0) ||
+			(player.hasAllArmor(ArmorId.Force)) || // Same order as above
 			(player.hasHelmetArmor((int)ArmorId.Force) && player.hasBodyArmor((int)ArmorId.Force) &&
-			player.hasArmArmor((int)ArmorId.ForcePlasma) && player.hasBootsArmor((int)ArmorId.Force)))
+			player.hasArmArmor((int)ArmorId.ForcePlasma) && player.hasBootsArmor((int)ArmorId.Force))
+		)
 		{
-			return true;
+			if (chargedRollingShieldProj == null && !isInvisibleBS.getValue()) {
+				return true;
+			}
 		}
+			
 		return false;
 	}
 
@@ -9828,7 +9835,7 @@ public partial class Character : Actor, IDamagable
 				}
 				else if (!isHyperX && Options.main.novaStrikeSpecial
 					&& player.input.isPressed("special1", player)
-					&& player.weapons.Any((Weapon w) => w is NovaStrike nova && nova.shootTime <= 0f || w is ForceNovaStrike)
+					&& player.weapons.Any((Weapon w) => w is NovaStrike nova && nova.shootTime <= 0f)
 					&& !inputDir.isZero())
 				{
 					/*
@@ -9845,6 +9852,15 @@ public partial class Character : Actor, IDamagable
 					novaStrike.setAttackState(player);
 					novaStrike.ammo -= (novaStrike.getAmmoUsage(0));
 					if (novaStrike.ammo <= 0) { novaStrike.ammo = 0; }
+				} else if (!isHyperX && Options.main.novaStrikeSpecial
+					&& player.input.isPressed("special1", player)
+					&& player.weapons.Any((Weapon w) => w is ForceNovaStrike nova && nova.shootTime <= 0f)
+					&& !inputDir.isZero())
+				{
+					ForceNovaStrike forceNovaStrike = player.weapons.Find((Weapon w) => w is ForceNovaStrike) as ForceNovaStrike;
+					if (forceNovaStrike.ammo >= ForceNovaStrike.ammoUsage) {
+						forceNovaStrike.setAttackState(player);
+					}
 				}
 			}
 		}
@@ -9942,7 +9958,11 @@ public partial class Character : Actor, IDamagable
 			changeState(new XSaberState(grounded), forceChange: true);
 			return;
 		}
-		if (player.isSpecialSaber() && canShoot() && canChangeWeapons() && player.armorFlag == 0 && player.input.isPressed("special1", player) && !isAttacking() && !isInvisible() && !charState.isGrabbing && !isHyperX && (charState is Idle || charState is Run || charState is Fall || charState is Jump || charState is Dash) && xSaberCooldown == 0f)
+		if (player.isSpecialSaber() && canShoot() && canChangeWeapons() && 
+			player.armorFlag == 0 && player.input.isPressed("special1", player) && !isAttacking() && 
+			!isInvisible() && chargedRollingShieldProj == null && !charState.isGrabbing && !isHyperX &&
+			(charState is Idle || charState is Run || charState is Fall || charState is Jump ||
+			charState is Dash) && xSaberCooldown == 0f)
 		{
 			xSaberCooldown = xSaberCooldownMax;
 			changeState(new X6SaberState(grounded, player.hasUltimateArmor()), forceChange: true);
@@ -10013,10 +10033,12 @@ public partial class Character : Actor, IDamagable
 				if (!lastFrameSpecialHeld)
 				{
 					lastFrameSpecialHeld = true;
+					/*
 					if (isCharging())
 					{
 						stopCharge();
 					}
+					*/
 				}
 			}
 			else

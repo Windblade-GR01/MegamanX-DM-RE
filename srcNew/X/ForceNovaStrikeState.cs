@@ -18,6 +18,9 @@ public class ForceNovaStrikeState : CharState
 		CollideData hit;
 		if (sprite == "force_nova_start")
 		{
+			if (stateTime < 0.266f) {
+				character.move(new Point(character.xDir * 50, character.pos.y * -0.35f));
+			}
 			if (character.isAnimOver())
 			{
 				sprite = "force_nova";
@@ -41,15 +44,18 @@ public class ForceNovaStrikeState : CharState
 		{
 			base.player.character.changeState(new Idle(), forceChange: true);
 		}
-		else if (stateTime > 0.6f/speedMultiplier)
+		else if (stateTime > 0.73f/speedMultiplier)
 		{
 			base.player.character.changeState(new Idle(), forceChange: true);
+			character.dashedInAir++;
 		}
 	}
 
 	public override void onEnter(CharState oldState)
 	{
 		base.onEnter(oldState);
+		character.playSound("wallkick");
+		character.grounded = false;
 		base.player.character.useGravity = false;
 		base.player.character.vel.y = 0f;
 		base.player.character.stopCharge();

@@ -2753,6 +2753,10 @@ public class Player
 			}
 			if (hasHelmetArmor((int)ArmorId.Force) && character != null && health > 0) {
 				foreach (Weapon weapon in weapons) {
+					if (weapon is HyperBuster || weapon is GigaCrush ||
+						weapon is MegaCrush || weapon is ForceNovaStrike) {
+							continue;
+					}
 					weapon.addAmmo(2, this);
 				}
 			} else {
@@ -3888,7 +3892,7 @@ public class Player
 				mashCount = ((Helpers.randomRange(0, 3) == 0) ? 1 : 0);
 			}
 		}
-		float mashAmount = (Global.spf * mashCount);
+		float mashAmount = ((Global.spf * mashCount) * 1.25f);
 		/*
 		if (Global.frameCount - lastMashAmountSetFrame > 10) {
 			lastMashAmount = 0f;
