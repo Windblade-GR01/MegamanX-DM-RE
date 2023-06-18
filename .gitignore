@@ -1,5 +1,6 @@
 # VSCode
 .vscode/*
+!.vscode/settings.json
 
 # C-Sharp
 [Bb]in/*
