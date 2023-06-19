@@ -19,7 +19,7 @@ public class ForceNovaStrikeState : CharState
 		if (sprite == "force_nova_start")
 		{
 			if (stateTime < 0.266f) {
-				character.move(new Point(character.xDir * 50, character.pos.y * -0.35f));
+				character.move(new Point(character.xDir * 50, character.yDir * -65));
 			}
 			if (character.isAnimOver())
 			{

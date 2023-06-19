@@ -9854,11 +9854,13 @@ public partial class Character : Actor, IDamagable
 					if (novaStrike.ammo <= 0) { novaStrike.ammo = 0; }
 				} else if (!isHyperX && Options.main.novaStrikeSpecial
 					&& player.input.isPressed("special1", player)
-					&& player.weapons.Any((Weapon w) => w is ForceNovaStrike nova && nova.shootTime <= 0f)
-					&& !inputDir.isZero())
+					&& player.weapons.Any((Weapon w) => w is ForceNovaStrike forceNova 
+					&& forceNova.shootTime <= 0f
+					&& !inputDir.isZero()))
 				{
 					ForceNovaStrike forceNovaStrike = player.weapons.Find((Weapon w) => w is ForceNovaStrike) as ForceNovaStrike;
 					if (forceNovaStrike.ammo >= ForceNovaStrike.ammoUsage) {
+						forceNovaStrike.ammo -= ForceNovaStrike.ammoUsage;
 						forceNovaStrike.setAttackState(player);
 					}
 				}

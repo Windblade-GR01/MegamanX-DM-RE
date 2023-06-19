@@ -124,11 +124,11 @@ public class Buster : Weapon
 			shootSound = chargeLevel switch {
 				0 when (
 					player.character.stockBusterCount >= 1
-				) => "buster2X2",
-				1 => "buster2X2",
-				2 => "buster2X2",
-				3 => "buster2X2",
-				4 => "buster2X2",
+				) => "stockBuster",
+				1 => "stockBuster",
+				2 => "stockBuster",
+				3 => "stockBuster",
+				4 => "stockBuster",
 				_ => shootSound
 			};
 		}
@@ -155,7 +155,7 @@ public class Buster : Weapon
 			if (player.hasArmArmor((int)ArmorId.Xtreme)) {
 				new Buster3Proj(this, pos, xDir, 5, player, netProjId);
 			}
-			else if (hasUltArmor) {
+			else if (hasUltArmor || player.hasArmArmor((int)ArmorId.ForcePlasma)) {
 				new Buster3Proj(this, pos.addxy(character.xDir + 4, 0), xDir, 8, player, netProjId);
 				new Anim(pos.addxy(character.xDir + 2, 0), "buster4_x3_muzzle", xDir, null, destroyOnEnd: true);
 			}
