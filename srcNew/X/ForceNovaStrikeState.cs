@@ -25,7 +25,6 @@ public class ForceNovaStrikeState : CharState
 			{
 				sprite = "force_nova";
 				character.playSound("NovaStrikeX4", forcePlay: false, sendRpc: true);
-				character.playSound("speedBurnerCharged", forcePlay: false, sendRpc: true);
 				
 				character.changeSpriteFromName(sprite, resetFrame: true);
 			}
