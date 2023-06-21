@@ -8976,7 +8976,11 @@ public partial class Character : Actor, IDamagable
 				} else if (isVileMK2) {
 					player.vileAmmo += Global.spf * 10f;
 				} else {
-					player.vileAmmo += Global.spf * 15f;
+					if (mk5RideArmorPlatform != null) {
+						player.vileAmmo += Global.spf * 15f;
+					} else {
+						player.vileAmmo += Global.spf * 10f;
+					}
 				}
 			}
 			else if (player.isGunner()) {

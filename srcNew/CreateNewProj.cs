@@ -204,5 +204,13 @@ public static class CreateNewProj {
 				Point.createFromAngle(arg.angle), arg.netID
 			);
 		}},
+		// ----------------------------------------
+		{(int)NewProjIds.MaverickZeroRock,
+		delegate(projParameters arg) {
+			return new MaverickZeroRockProj(
+				arg.extraData[0], new ZSaber(arg.player), arg.pos,
+				arg.xDir, arg.player, arg.netID
+			);
+		}},
 	};
 }

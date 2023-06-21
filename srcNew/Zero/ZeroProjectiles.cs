@@ -342,7 +342,7 @@ public class MaverickZeroRockProj : Projectile {
 	: base(
 		weapon, pos, xDir, 0f, 2f, player, "fakezero_rock", 4, 0.2f, netProjId, player.ownedByLocalPlayer
 	) {
-		projId = 335;
+		projId = (int)NewProjIds.MaverickZeroRock;
 		maxTime = 1.25f;
 		useGravity = true;
 		vel = new Point(0f, -jumpForce);
