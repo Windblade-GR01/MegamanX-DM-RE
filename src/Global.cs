@@ -315,7 +315,7 @@ public static class Global
 		set { prChecksum = value.Replace(exeModName, ""); }
 	}
 
-	public static string prProdChecksum  = "BF7FC0DB7142E3C79A0527C9B27224B6";
+	public static string prProdChecksum  = "3E25B6949AE97E556A849E1E4F2BD77B";
 
 	public static string prodChecksum {
 		get { return  exeModName + prProdChecksum;}
@@ -623,7 +623,8 @@ public static class Global
 				{
 					_regions = new List<Region>
 					{
-						new Region("LAN", LANIPHelper.GetLocalIPAddress())
+						new Region("LAN", LANIPHelper.GetLocalIPAddress()),
+						new Region("Ruben(BR)", "26.219.221.98")
 					};
 
 					string text = Helpers.ReadFromFile("./region.txt");

@@ -154,6 +154,16 @@ public class CharState
 		{
 			player.delaySubtank();
 		}
+		if (newState is NovaStrikeState)
+		{
+			character.airNova = true;
+		}
+		if (newState is WallSlide || 
+			newState is Crouch ||
+			newState is Dash)
+		{
+			character.airNova = false;
+		}
 	}
 
 	public static bool isVileNormalState(CharState charState) {
@@ -323,6 +333,7 @@ public class CharState
 			if (character.charState is MegaCrushCharState
 				|| character.charState is GigaCrushCharState
 				|| character.charState is NovaStrikeState
+				|| character.charState is ForceNovaStrikeState
 				|| character.charState is Hadouken
 				|| character.charState is Shoryuken
 				|| (character.charState is KoryukenState koryuSt && !koryuSt.jumpedYet)
@@ -338,15 +349,21 @@ public class CharState
 					character.canUseFgMove(true) &&
 					usedQCF
 				) {
-					character.fgMoveAmmo -= 8f;
-					player.scrap -= 1;
-					if (character.fgMoveAmmo < 0) { character.fgMoveAmmo = 0; }
+					if (!(Global.level.isTraining()))
+					{
+						character.fgMoveAmmo -= 8f;
+						player.scrap -= 1;
+						if (character.fgMoveAmmo < 0) { character.fgMoveAmmo = 0; }
+					}
 					character.changeState(new Hadouken(), forceChange: true);
 				}
 				else if (player.isX && character.hasShoryukenEquipped() && character.canUseFgMove(false) && usedDP) {
-					character.fgMove2Ammo -= 8f;
-					player.scrap -= 1;
-					if (character.fgMove2Ammo < 0) { character.fgMove2Ammo = 0; }
+					if (!(Global.level.isTraining()))
+					{
+						character.fgMove2Ammo -= 8f;
+						player.scrap -= 1;
+						if (character.fgMove2Ammo < 0) { character.fgMove2Ammo = 0; }
+					}
 					character.changeState(new Shoryuken(character.isUnderwater()), forceChange: true);
 				} 
 				else if (usedQCF &&
@@ -504,10 +521,32 @@ public class CharState
 			character.dashedInAir++;
 			character.changeState(new Hover(), forceChange: true);
 		}
-		if (player.isX && !player.isAI && player.hasUltimateArmor() && player.input.isPressed("jump", player) && character.canJump() && !character.isDashing && character.canAirDash() && character.flag == null)
+		if (player.isX && 
+			!player.isAI && 
+			player.hasUltimateArmor() && 
+			player.input.isPressed("jump", player) && 
+			character.canJump() && 
+			!character.isDashing && 
+			character.canAirDash() && 
+			character.flag == null &&
+			character.canXHover()
+		)
 		{
 			character.dashedInAir++;
 			character.changeState(new XHover(), forceChange: true);
+		}
+		if (player.isX && 
+			!player.isAI && 
+			player.hasBootsArmor((int)ArmorId.Force) && 
+			player.input.isPressed("jump", player) && 
+			character.canJump() && 
+			!character.isDashing && 
+			character.canAirDash() && 
+			character.flag == null
+		)
+		{
+			character.dashedInAir++;
+			character.changeState(new ForceHover(), forceChange: true);
 		}
 		if (character.gravityWellModifier > 0f)
 		{

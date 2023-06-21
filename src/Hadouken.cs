@@ -16,10 +16,10 @@ public class Hadouken : CharState {
 			HadoukenWeapon weapon = new HadoukenWeapon(base.player);
 			float x = character.pos.x;
 			new HadoukenProj(
-				weapon,
-				new Point(y: character.pos.y - 20f, x: x + (float)(20 * character.xDir)),
-				character.xDir, base.player, base.player.getNextActorNetId(), rpc: true
-			);
+					weapon, 
+					new Point(y: character.pos.y - 20f, x: x + (float)(20 * character.xDir)), 
+					character.xDir, base.player, base.player.getNextActorNetId(), rpc: true
+				);
 			character.playSound("hadouken", forcePlay: false, sendRpc: true);
 		}
 		if (character.isAnimOver()) {

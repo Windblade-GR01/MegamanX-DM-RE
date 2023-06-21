@@ -21,7 +21,9 @@ public class MegaCrush : Weapon {
 	}
 
 	public override void getProjectile(Point pos, int xDir, Player player, float chargeLevel, ushort netProjId) {
-		setAttackState(player);
+		if (player.character.ownedByLocalPlayer) {
+			setAttackState(player);
+		}
 	}
 
 	public void setAttackState(Player player) {

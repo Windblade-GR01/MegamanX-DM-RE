@@ -97,6 +97,7 @@ public class Weapon
 		list.Add(new MegaCrush());
 		list.Add(new HyperBuster());
 		list.Add(new NovaStrike(null));
+		list.Add(new ForceNovaStrike(null));
 		list.Add(new DoubleBullet());
 		list.Add(new DNACore(null));
 		list.Add(new VileMissile(VileMissileType.StunShot));
@@ -114,6 +115,7 @@ public class Weapon
 		list.Add(new MegaCrush());
 		list.Add(new HyperBuster());
 		list.Add(new NovaStrike(null));
+		list.Add(new ForceNovaStrike(null));
 		list.Add(new DoubleBullet());
 		list.Add(new DNACore(null));
 		list.AddRange(getAllXWeapons());

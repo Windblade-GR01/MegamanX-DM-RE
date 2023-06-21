@@ -18,6 +18,7 @@ public class NovaStrikeState : CharState
 			speedMultiplier = 0.5f;
 		}
 		if (powerLevel >= 1) {
+
 			superArmor = true;
 			immuneToWind = true;
 		}

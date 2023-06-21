@@ -767,6 +767,28 @@ public class GameMode
 					Global.sprites["hud_killfeed_weapon"].drawToHUD(180, x + 13, y + 11);
 				}
 			}
+			if (mainPlayer.character != null && mainPlayer.character.stockBusterCount > 0)
+			{
+				int x = 10;
+				int y = 156;
+				int stockBusterCount = mainPlayer.character.stockBusterCount;
+				if (stockBusterCount >= 1)
+				{
+					Global.sprites["hud_killfeed_weapon"].drawToHUD(180, x, y);
+				}
+				if (stockBusterCount >= 2)
+				{
+					Global.sprites["hud_killfeed_weapon"].drawToHUD(180, x + 13, y);
+				}
+				if (stockBusterCount >= 3)
+				{
+					Global.sprites["hud_killfeed_weapon"].drawToHUD(180, x, y + 11);
+				}
+				if (stockBusterCount >= 4)
+				{
+					Global.sprites["hud_killfeed_weapon"].drawToHUD(180, x + 13, y + 11);
+				}
+			}
 			if (level.mainPlayer.weapons.Count > 1)
 			{
 				drawWeaponSwitchHUD();
@@ -1773,7 +1795,7 @@ public class GameMode
 		for (int i = 0; i < MathF.Ceiling(weapon.maxAmmo * ammoDisplayMultiplier); i++)
 		{
 			double floorOrCeiling = Math.Ceiling(weapon.ammo * ammoDisplayMultiplier);
-			if (weapon is RekkohaWeapon || weapon is GigaCrush || weapon is MegaCrush || weapon is NovaStrike)
+			if (weapon is RekkohaWeapon || weapon is GigaCrush || weapon is MegaCrush || weapon is NovaStrike || weapon is ForceNovaStrike)
 			{
 				floorOrCeiling = Math.Floor(weapon.ammo * ammoDisplayMultiplier);
 			}
@@ -1787,6 +1809,7 @@ public class GameMode
 					|| (weapon is DarkHoldWeapon && weapon.ammo < 16f)
 					|| (weapon is GigaCrush && !weapon.canShoot(0, player))
 					|| (weapon is NovaStrike && !weapon.canShoot(0, player))
+					|| (weapon is ForceNovaStrike && !weapon.canShoot(0, player))
 					|| (weapon is HyperBuster hb && !hb.canShootIncludeCooldown(level.mainPlayer, 0))
 					|| (weapon is MegaCrush && weapon.ammo < 16f)
 				) {
@@ -2249,6 +2272,11 @@ public class GameMode
 				drawWeaponInactiveState(x, y, false);
 			} else if (weapon.ammo >= NovaStrike.exAmmo) {
 				drawWeaponExState(x, y);
+			}
+		}
+		if (weapon is ForceNovaStrike && weapon.shootTime <= 0) {
+			if (weapon.ammo < ForceNovaStrike.ammoUsage) {
+				drawWeaponInactiveState(x, y, false);
 			}
 		}
 		if (weapon.ammo < weapon.maxAmmo && !(weapon is UndisguiseWeapon) && !(weapon is MechMenuWeapon))
@@ -3436,14 +3464,16 @@ public class GameMode
 			if (level.mainPlayer.canEnterLastStand())
 			{
 				Helpers.drawTextStd(TCat.HUD, respawnStr, 149f, 102f, Alignment.Center);
-				string reviveText = Helpers.controlText("Press [DASH] to enter last stand (5 scrap)");
+				string reviveText = Helpers.controlText("Press [DASH] to enter last stand (" +
+				Character.lastStandCost + " scrap)");
 				Helpers.drawTextStd(TCat.HUD, reviveText, 149f, 122f, Alignment.Center, outline: true, 24u);
 			}
 		}
 		else if (level.mainPlayer.canEnterLastStand())
 		{
 			Helpers.drawTextStd(TCat.HUD, respawnStr, 149f, 102f, Alignment.Center);
-			string reviveText = Helpers.controlText("Press [CMD] to enter last stand (5 scrap)");
+			string reviveText = Helpers.controlText("Press [CMD] to enter last stand (" + 
+			Character.lastStandCost + " scrap)");
 			Helpers.drawTextStd(TCat.HUD, reviveText, 149f, 122f, Alignment.Center, outline: true, 24u);
 		}
 		else if (level.mainPlayer.canReviveSigma(out spawnPoint))
@@ -3498,6 +3528,9 @@ public class GameMode
 	{
 		if (level.mainPlayer != null && playerWon(level.mainPlayer))
 		{
+			// For future character based winThemes only.
+
+			//Global.changeMusic(Global.level.levelData.getWinTheme(isTeamMode, level.mainPlayer));
 			Global.changeMusic(Global.level.levelData.getWinTheme());
 		}
 		else if (level.mainPlayer != null && !playerWon(level.mainPlayer))
