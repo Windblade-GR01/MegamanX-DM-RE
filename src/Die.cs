@@ -191,12 +191,16 @@ public class Die : CharState
 		if (!character.ownedByLocalPlayer) {
 			return;
 		}
-		if (character.vileStartRideArmor != null && character.vileStartRideArmor.isPilotRide) {
-			character.vileStartRideArmor.damageHistory = rideDeathHistory;
-			if (character.ownedByLocalPlayer) {
-				character.vileStartRideArmor.rideDeathAward(null);
+		if (character.vileStartRideArmor != null) {
+			if (character.vileStartRideArmor.isPilotRide) {
+				character.vileStartRideArmor.damageHistory = rideDeathHistory;
+				if (character.ownedByLocalPlayer) {
+					character.vileStartRideArmor.rideDeathAward(null);
+				}
+				character.vileStartRideArmor.explode();
+			} else if (character.vileStartRideArmor.raNum == 5) {
+				character.vileStartRideArmor.explode();
 			}
-			character.vileStartRideArmor.explode();
 		}
 		character.vileStartRideArmor = null;
 	}

@@ -406,6 +406,7 @@ public class RideArmor : Actor, IDamagable
 			}
 		}
 		if (mk5Rider != null) {
+			mk5Rider.changePos(mk5Pos.addxy(0, 1));
 			if (mk5Rider?.mk5RideArmorPlatform == null) {
 				mk5Rider = null;
 			}

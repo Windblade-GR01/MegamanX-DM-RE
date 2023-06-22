@@ -64,6 +64,7 @@ public class VileMissile : Weapon
 		}
 		if (character.charState is VileHover
 			|| character.charState is Idle
+			|| character.charState is Crouch
 			|| character.charState is Run
 			|| character.charState is Dash
 			|| character.charState is Jump

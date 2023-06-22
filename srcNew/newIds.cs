@@ -74,6 +74,7 @@ public enum NewProjIds {
 	ZBuster1k,
 	ZBuster2k,
 	ZBuster3k,
+	MaverickZeroRock,
 	VoltTornadoMK2,
 	DoubleBullet,
 	CurseBullet,
