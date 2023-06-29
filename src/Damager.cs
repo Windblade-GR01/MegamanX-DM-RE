@@ -356,7 +356,7 @@ public class Damager
 				damagerMessage = onStunShotDamage(1f, false, damagable, owner);
 				break;
 			case (int)ProjIds.Raijingeki2:
-				damagerMessage = onStunShotDamage(0.75f, false, damagable, owner);
+				damagerMessage = onStunShotDamage(0.5f, false, damagable, owner);
 				break;
 			case (int)NewProjIds.SpreadShot:
 				damagerMessage = onStunShotDamage(damagable, owner);
@@ -370,13 +370,19 @@ public class Damager
 			{
 				damage = damagerMessage.damage.Value;
 			}
-			/*
-			if (projId == (int)ProjIds.CrystalHunter && weakness) {
+			if (projId == (int)ProjIds.ParasiticBomb && weakness) {
 				damage = 1;
 				weakness = false;
-				flinch = 0;
-				victim?.playSound("hurt");
+				flinch = 13;
+				victim?.playSound("weakness");
 			}
+			if (projId == (int)ProjIds.ParasiticBombExplode && weakness) {
+				damage = 3;
+				weakness = false;
+				flinch = 26;
+				victim?.playSound("weakness");
+			}
+			/*
 			if (projId == (int)ProjIds.StrikeChain && weakness) {
 				damage += 1f;
 				weakness = false;

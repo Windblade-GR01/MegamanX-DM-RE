@@ -4,7 +4,7 @@ public class DarkHoldState : CharState
 {
 	public float stunTime = totalStunTime;
 
-	public const float totalStunTime = 3.5f;
+	public const float totalStunTime = 1.5f;
 
 	private int frameIndex;
 

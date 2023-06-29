@@ -18,7 +18,7 @@ public class CrystalHunterCharged : Actor
 
 	public bool isSnails;
 
-	private float maxTime = 6f;
+	private float maxTime = 4f;
 
 	private float soundTime;
 
@@ -50,15 +50,12 @@ public class CrystalHunterCharged : Actor
 		base.update();
 		Point screenCoords = new Point(pos.x - Global.level.camX, pos.y - Global.level.camY);
 		Point normalizedCoords = new Point(screenCoords.x / (float)Global.viewScreenW, 1f - screenCoords.y / (float)Global.viewScreenH);
-		if (isSnails)
-		{
 			Helpers.decrementTime(ref soundTime);
 			if (soundTime == 0f)
 			{
 				playSound("csnailSlowLoop");
-				soundTime = 1.09f;
+				soundTime = 1.3f;
 			}
-		}
 		if (timeSlowShader != null)
 		{
 			timeSlowShader.SetUniform("x", normalizedCoords.x);

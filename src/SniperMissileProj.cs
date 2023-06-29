@@ -4,9 +4,9 @@ public class SniperMissileProj : Projectile, IDamagable
 {
 	public Character target;
 
-	public float health = 6f;
+	public float health = 3f;
 
-	public float maxHealth = 6f;
+	public float maxHealth = 3f;
 
 	public float blinkTime;
 
@@ -26,7 +26,7 @@ public class SniperMissileProj : Projectile, IDamagable
 		if (character != null && character.isWhiteAxl())
 		{
 			maxTime = 10f;
-			if (!Global.level.isHyperDM()) health = 12f;
+			if (!Global.level.isHyperDM()) health = 6f;
 			speed *= 1.5f;
 			turnSpeed = 2f;
 		}
