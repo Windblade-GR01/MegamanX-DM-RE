@@ -117,7 +117,7 @@ public class TornadoProj : Projectile
 			}
 			if (character.isDashing)
 			{
-				modifier = 0.25f;
+				modifier = 0.45f;
 			}
 			character.move(new Point(maxSpeed * 1.2f * (float)xDir * modifier * blowModifier, 0f));
 			character.pushedByTornadoInFrame = true;
