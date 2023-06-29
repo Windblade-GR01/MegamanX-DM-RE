@@ -21,7 +21,7 @@ public class SigmaLoadout
 
 	private int startMaverick => 38;
 
-	private int endMaverick => 27;
+	private int endMaverick => 26;
 
 	public List<int> getWeaponIndices()
 	{
