@@ -127,7 +127,7 @@ public class Damager
 			else if (owner.character.isNightshadeZero()) { newFlinch = 36; }
 		}
 		if (victim is Character chr) {
-			if (chr.player.isAxl && newFlinch > 0) {
+			if (chr.player.isAxl && newFlinch > 0 && !chr.player.darknessTrigger) {
 				bool allowFrail = true;
 				if (actor is GenericMeleeProj gmp && gmp.owningActor is RideArmor || actor is RideStompProj) {
 					allowFrail = false;
@@ -1516,6 +1516,7 @@ public class Damager
 
 	public static bool alwaysFlinch(int projId) {
 		if (projId == (int)NewProjIds.VoltTornadoMK2 ||
+			projId == (int)NewProjIds.BusterForcePlasmaHit ||
 			projId >= (int)NewProjIds.VileSharpnel && projId < (int)NewProjIds.SelfDmg
 		) {
 			return true;

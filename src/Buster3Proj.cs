@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 
 namespace MMXOnline;
@@ -69,8 +70,8 @@ public class Buster3Proj : Projectile
 		}
 		if (type == 8) {
 			damager.flinch = 13;
-			vel.x = 0f;
-			maxTime = 0.95f;
+			vel.x = 240 * Math.Sign(vel.x);
+			maxTime = 0.6f;
 			changeSprite("buster3_x4", resetFrame: true);
 			fadeSprite = "buster2_fade";
 		}

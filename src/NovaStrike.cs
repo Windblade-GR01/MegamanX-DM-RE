@@ -1,6 +1,6 @@
 namespace MMXOnline;
 
-public class NovaStrike : Weapon
+public class NovaStrikeSeraph : Weapon
 {
 	public static int exAmmo = 28;
 	public static int minimumAmmo = 16;
@@ -9,7 +9,7 @@ public class NovaStrike : Weapon
 		get { return getAmmoUsage(0); }
 	}
 
-	public NovaStrike(Player player)
+	public NovaStrikeSeraph(Player player)
 	{
 		damager = new Damager(player, 2, 4, 0.5f);
 		if (player?.character != null) {
@@ -41,9 +41,9 @@ public class NovaStrike : Weapon
 			return;
 		}
 		int novaPower = 1;
-		if (ammo >= NovaStrike.exAmmo) { novaPower = 2; }
-		if (ammo < NovaStrike.minimumAmmo) {novaPower = 0; }
-		player.character.changeState(new NovaStrikeState(novaPower), forceChange: true);
+		if (ammo >= NovaStrikeSeraph.exAmmo) { novaPower = 2; }
+		if (ammo < NovaStrikeSeraph.minimumAmmo) {novaPower = 0; }
+		player.character.changeState(new NovaStrikeSeraphState(novaPower), forceChange: true);
 	}
 
 	public override float getAmmoUsage(int chargeLevel)

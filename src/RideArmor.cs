@@ -1344,23 +1344,10 @@ public class RideArmor : Actor, IDamagable
 
 	public float getJumpPower()
 	{
-		/*
-		if (isNeutral)
-		{
-			if (raNum == 0)
-			{
-				return 316.25f;
-			}
-			if (raNum == 1)
-			{
-				return 295.625f;
-			}
-		}
-		*/
 		if (isHiding()) {
-			return 275f * 0.8f;
+			return Physics.JumpPower * 0.8f;
 		}
-		return 275f;
+		return Physics.JumpPower;
 	}
 
 	public bool canDash()

@@ -10,7 +10,7 @@ public class CurseBulletProj : Projectile {
 	) : base(
 		weapon, pos, 1, 300f, 2f,
 		player, "cursebullet_proj",
-		4, 0.1f,
+		4, 0.2f,
 		netProjId, player.ownedByLocalPlayer
 	) {
 		// Default sprite and propieties.
@@ -44,7 +44,7 @@ public class CurseBulletProj : Projectile {
 			speed *= 2f;
 			maxTime = 0.6f;
 			xScale = 1.5f;
-			yScale = 1.5f;
+			yScale = 1.5f; 
 			forceDeflect = true;
 		}
 
@@ -52,5 +52,50 @@ public class CurseBulletProj : Projectile {
 		if (sendRpc) {
 			rpcCreateAngle(pos, player, netProjId, (int)vel.angle, new byte[] { (byte)chargeLevel });
 		}
+	}
+
+	public override void onHitDamagable(IDamagable damagable) {
+		if (damagable is not Actor actor || !actor.ownedByLocalPlayer) {
+			return;
+		}
+		if (damagable is Character character &&
+			!character.charState.invincible &&
+			!character.charState.immuneToWind &&
+			!character.isCCImmune()
+		) {
+			if (character.isClimbingLadder()) {
+				character.setFall();
+				return;
+			}
+			float modifier = 1.33f;
+			Point pushVel = getPushVel();
+			character.vel.y = pushVel.y * modifier;
+			character.xFlinchPushVel = pushVel.x * modifier;
+		}
+		if (damagable is Maverick maverick && !maverick.state.superArmor &&
+			!maverick.isInvincible(damager.owner, projId)
+		) {
+			float modifier = 1.33f;
+			Point pushVel = getPushVel();
+			maverick.vel.y = pushVel.y * modifier;
+			maverick.xFlinchPushVel = pushVel.x * modifier;
+		}
+		if (damagable is RideArmor rideArmor && !rideArmor.isInvincible(damager.owner, projId)) {
+			float modifier = 1.33f;
+			Point pushVel = getPushVel();
+			rideArmor.vel.y = pushVel.y * modifier;
+			rideArmor.xFlinchPushVel = pushVel.x * modifier;
+		}
+		if (damagable is Hunter hunter && !hunter.isInvincible(damager.owner, projId)) {
+			float modifier = 1.33f;
+			Point pushVel = getPushVel();
+			hunter.vel.y = pushVel.y * modifier;
+			hunter.xFlinchPushVel = pushVel.x * modifier;
+		}
+		base.onHitDamagable(damagable);
+	}
+
+	public Point getPushVel() {
+		return deltaPos.normalize().times(200f);
 	}
 }

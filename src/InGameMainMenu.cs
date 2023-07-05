@@ -161,6 +161,9 @@ public class InGameMainMenu : IMainMenu
 		{
 			return true;
 		}
+		if (mainPlayer.darknessTrigger) {
+			return true;
+		}
 		Server server = Global.level.server;
 		if (server != null && server.customMatchSettings?.redSameCharNum > -1 && Global.level.gameMode.isTeamMode && Global.level.mainPlayer.alliance == 1)
 		{

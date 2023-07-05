@@ -739,6 +739,22 @@ public class GameMode
 		}
 		if (!Global.level.mainPlayer.isSpectator)
 		{
+			if (Global.level.mainPlayer.darknessTrigger) {
+				float multipler = Global.level.mainPlayer.darknessTriggerStacks * 0.75f;
+				if (multipler > 4) {
+					multipler = 4;
+				}
+				if (multipler < 1) {
+					multipler = 1;
+				}
+				float transparecy = (Global.level.time * multipler) % 4f / 2;
+
+				if (transparecy > 1) {
+					transparecy = 2 - transparecy;
+				}
+				Global.sprites["hud_darkness_border"].drawToHUD(0, 0, 0, transparecy);
+			}
+
 			renderHealthAndWeapons();
 			if (!Global.level.is1v1())
 			{
@@ -1501,7 +1517,8 @@ public class GameMode
 				int barIndex = 0;
 				Character character = player.character;
 				if (character != null && !renderMech) {
-					if (character.isHyperX || character.isLastStand  ||
+					if (character.isHyperX || character.isLastStand ||
+						character.player.isAxl && character.player.darknessTrigger ||
 						character.charState is XRevive ||
 						character.charState is ResistDeathVile
 					) {
@@ -1612,7 +1629,7 @@ public class GameMode
 		{
 			return false;
 		}
-		if (weapon is NovaStrike && level.isHyper1v1())
+		if (weapon is NovaStrikeSeraph && level.isHyper1v1())
 		{
 			return false;
 		}
@@ -1795,7 +1812,7 @@ public class GameMode
 		for (int i = 0; i < MathF.Ceiling(weapon.maxAmmo * ammoDisplayMultiplier); i++)
 		{
 			double floorOrCeiling = Math.Ceiling(weapon.ammo * ammoDisplayMultiplier);
-			if (weapon is RekkohaWeapon || weapon is GigaCrush || weapon is MegaCrush || weapon is NovaStrike || weapon is ForceNovaStrike)
+			if (weapon is RekkohaWeapon || weapon is GigaCrush || weapon is MegaCrush || weapon is NovaStrikeSeraph || weapon is ForceNovaStrike)
 			{
 				floorOrCeiling = Math.Floor(weapon.ammo * ammoDisplayMultiplier);
 			}
@@ -1808,7 +1825,7 @@ public class GameMode
 					|| (weapon is ShinMessenkou && weapon.ammo < 16f)
 					|| (weapon is DarkHoldWeapon && weapon.ammo < 16f)
 					|| (weapon is GigaCrush && !weapon.canShoot(0, player))
-					|| (weapon is NovaStrike && !weapon.canShoot(0, player))
+					|| (weapon is NovaStrikeSeraph && !weapon.canShoot(0, player))
 					|| (weapon is ForceNovaStrike && !weapon.canShoot(0, player))
 					|| (weapon is HyperBuster hb && !hb.canShootIncludeCooldown(level.mainPlayer, 0))
 					|| (weapon is MegaCrush && weapon.ammo < 16f)
@@ -1816,9 +1833,9 @@ public class GameMode
 					spriteIndex = 30;
 				}
 
-				if (weapon is NovaStrike
-					&& i >= NovaStrike.exAmmo * ammoDisplayMultiplier
-					&& weapon.ammo >= NovaStrike.exAmmo
+				if (weapon is NovaStrikeSeraph
+					&& i >= NovaStrikeSeraph.exAmmo * ammoDisplayMultiplier
+					&& weapon.ammo >= NovaStrikeSeraph.exAmmo
 				) {
 					spriteIndex = 39;
 				}
@@ -2267,10 +2284,10 @@ public class GameMode
 				);
 			}
 		}
-		if (weapon is NovaStrike && weapon.shootTime <= 0) {
-			if (weapon.ammo < NovaStrike.minimumAmmo) {
+		if (weapon is NovaStrikeSeraph && weapon.shootTime <= 0) {
+			if (weapon.ammo < NovaStrikeSeraph.minimumAmmo) {
 				drawWeaponInactiveState(x, y, false);
-			} else if (weapon.ammo >= NovaStrike.exAmmo) {
+			} else if (weapon.ammo >= NovaStrikeSeraph.exAmmo) {
 				drawWeaponExState(x, y);
 			}
 		}

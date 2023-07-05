@@ -36,6 +36,8 @@ public class Sprite
 
 	public Texture[][]xArmorBitmap;
 
+	public Texture[][]xArmorBitmapAlt;
+
 	public Texture axlArmBitmap;
 
 	public bool isXSprite;
@@ -93,11 +95,16 @@ public class Sprite
 
 			throw;
 		}
-		if (textureName == "XDefault")
-		{
+		if (textureName == "XDefault") {
 			isXSprite = true;
 
 			xArmorBitmap = new Texture[][]{
+				new Texture[14],
+				new Texture[14],
+				new Texture[14],
+				new Texture[14]
+			};
+			xArmorBitmapAlt = new Texture[][]{
 				new Texture[14],
 				new Texture[14],
 				new Texture[14],
@@ -128,8 +135,8 @@ public class Sprite
 			xArmorBitmap[(int)ArmorP.Body][3] = Global.textures["XBody4"];
 			xArmorBitmap[(int)ArmorP.Helm][3] = Global.textures["XHelmet4"];
 			xArmorBitmap[(int)ArmorP.Arm][3] = Global.textures["XArm4"];
-			// Force Plasma
-			xArmorBitmap[(int)ArmorP.Arm][4] = Global.textures["XArm5"];
+			// Force Armor alt
+			//xArmorBitmapAlt[(int)ArmorP.Arm][3] = Global.textures["XArm4Alt"];
 		}
 		if (textureName == "axl")
 		{
