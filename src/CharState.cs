@@ -154,7 +154,7 @@ public class CharState
 		{
 			player.delaySubtank();
 		}
-		if (newState is NovaStrikeState)
+		if (newState is NovaStrikeSeraphState)
 		{
 			character.airNova = true;
 		}
@@ -332,7 +332,7 @@ public class CharState
 
 			if (character.charState is MegaCrushCharState
 				|| character.charState is GigaCrushCharState
-				|| character.charState is NovaStrikeState
+				|| character.charState is NovaStrikeSeraphState
 				|| character.charState is ForceNovaStrikeState
 				|| character.charState is Hadouken
 				|| character.charState is Shoryuken
@@ -522,22 +522,8 @@ public class CharState
 			character.changeState(new Hover(), forceChange: true);
 		}
 		if (player.isX && 
-			!player.isAI && 
-			player.hasUltimateArmor() && 
-			player.input.isPressed("jump", player) && 
-			character.canJump() && 
-			!character.isDashing && 
-			character.canAirDash() && 
-			character.flag == null &&
-			character.canXHover()
-		)
-		{
-			character.dashedInAir++;
-			character.changeState(new XHover(), forceChange: true);
-		}
-		if (player.isX && 
-			!player.isAI && 
-			player.hasBootsArmor((int)ArmorId.Force) && 
+			!player.isAI &&
+			character.canXHover() &&
 			player.input.isPressed("jump", player) && 
 			character.canJump() && 
 			!character.isDashing && 
@@ -546,7 +532,7 @@ public class CharState
 		)
 		{
 			character.dashedInAir++;
-			character.changeState(new ForceHover(), forceChange: true);
+			character.changeState(new XHover(), forceChange: true);
 		}
 		if (character.gravityWellModifier > 0f)
 		{
@@ -730,8 +716,11 @@ public class CharState
 			{
 				return;
 			}
-			if (!Options.main.disableDoubleDash && player.input.isPressed("dash", player) && player.input.checkDoubleTap("dash") && character.canDash() && character.dodgeRollCooldown == 0f && player.isAxl && player.canControl)
-			{
+			if (!Options.main.disableDoubleDash &&
+				player.input.isPressed("dash", player) &&
+				player.input.checkDoubleTap("dash") && character.canDash() && character.dodgeRollCooldown == 0f &&
+				player.isAxl && player.canControl && !player.darknessTriggerDebuff
+			) {
 				character.changeState(new DodgeRoll(), forceChange: true);
 				return;
 			}

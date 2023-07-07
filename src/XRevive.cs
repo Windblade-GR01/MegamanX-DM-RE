@@ -52,7 +52,7 @@ public class XRevive : CharState
 					megaCrush.ammo = megaCrush.maxAmmo;
 					megaCrush.weaponSlotIndex = 110;
 				}
-				NovaStrike novaWP = new NovaStrike(player);
+				NovaStrikeSeraph novaWP = new NovaStrikeSeraph(player);
 				novaWP.ammo = novaWP.maxAmmo;
 				player.weapons.Add(novaWP);
 			}

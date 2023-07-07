@@ -564,11 +564,30 @@ public class UpgradeArmorMenu : IMainMenu
 
 	public static bool updateHyperArmorUpgrades(Player mainPlayer)
 	{
+		if (mainPlayer.isAxl) {
+			if (Global.input.isPressedMenu("special1")) {
+				if (!mainPlayer.darknessTrigger) {
+					if (mainPlayer.character != null && mainPlayer.health > 0) {
+						mainPlayer.character.applyDamage(null, null, 9999, (int)NewProjIds.SelfDmg);
+					}
+					mainPlayer.darknessTriggerStacks = 1;
+					return true;
+				} else if (mainPlayer.scrap >= 10 && mainPlayer.darknessTriggerStacks > 1) {
+					mainPlayer.scrap -= 10;
+					mainPlayer.darknessTriggerStacks = 0;
+					if (mainPlayer.character != null && mainPlayer.health > 0) {
+						mainPlayer.character.applyDamage(null, null, 9999, (int)NewProjIds.SelfDmg);
+					}
+					return true;
+				}
+			}
+			return false;
+		}
 		if (mainPlayer.character == null)
 		{
 			return false;
 		}
-		if (mainPlayer.character.charState is NovaStrikeState)
+		if (mainPlayer.character.charState is NovaStrikeSeraphState)
 		{
 			return false;
 		}
@@ -615,8 +634,10 @@ public class UpgradeArmorMenu : IMainMenu
 
 	public static void drawHyperArmorUpgrades(Player mainPlayer, int offY)
 	{
-		if (mainPlayer.character != null && !(mainPlayer.character.charState is NovaStrikeState))
-		{
+		if (mainPlayer.isX &&
+			mainPlayer.character != null &&
+			!(mainPlayer.character.charState is NovaStrikeSeraphState)
+		) {
 			string specialText = "";
 			if (mainPlayer.canUpgradeUltimateX() && mainPlayer.isX && !mainPlayer.isDisguisedAxl)
 			{
@@ -645,6 +666,29 @@ public class UpgradeArmorMenu : IMainMenu
 				DrawWrappers.DrawRect(5f, yPos + (float)offY, 293f, yPos + 30f + (float)offY, filled: true, Helpers.MenuBgColor, 0f, 1000200L, isWorldPos: false);
 				Helpers.drawTextStd(TCat.OptionNoSplit, Helpers.controlText(specialText).ToUpperInvariant(), Global.halfScreenW, yPos + 11f + yOff + (float)offY, Alignment.Center, outline: true, 24u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected: true);
 			}
+		}
+		else if (mainPlayer.isAxl) {
+			string specialText = "";
+			if (!mainPlayer.darknessTrigger) {
+				specialText = "[D] : Activate darkness mode (No scrap cost)";
+			} else if (mainPlayer.darknessTriggerStacks > 1) {
+				specialText = "[D] : Break out of darkness mode (10 scrap)";
+			}
+
+			if (string.IsNullOrEmpty(specialText)) {
+				return;
+			}
+			float yPos = Global.halfScreenH + 25;
+			DrawWrappers.DrawRect(
+				5f, yPos + (float)offY, 293f, yPos + 30f + (float)offY,
+				filled: true, Helpers.MenuBgColor, 0f, 1000200L, isWorldPos: false
+			);
+			Helpers.drawTextStd(
+				TCat.OptionNoSplit, Helpers.controlText(specialText).ToUpperInvariant(),
+				Global.halfScreenW, yPos + 11f + (float)offY,
+				Alignment.Center, outline: true, 24u, null, null,
+				Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected: true
+			);
 		}
 	}
 

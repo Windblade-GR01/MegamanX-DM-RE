@@ -31,7 +31,7 @@ public partial class Character : Actor, IDamagable
 
 	public const float charge3Time = 3f;
 
-	public const float charge4Time = 4f;
+	public const float charge4Time = 4.25f;
 
 	public float fgMoveAmmo = 8f;
 	
@@ -587,6 +587,8 @@ public partial class Character : Actor, IDamagable
 	public float[] overclockTime = new float[4];
 
 	public byte overclockBlink = 0;
+
+	public float darknessDamageCooldown = 0;
 
 	public MusicWrapper charMusicSource = null;
 
@@ -1705,8 +1707,7 @@ public partial class Character : Actor, IDamagable
 
 	public bool canXHover()
 	{
-		if ((!player.isX && !player.hasUltimateArmor()))
-		{
+		if (!player.isX || !player.hasBootsArmor(ArmorId.Force)) {
 			return false;
 		}
 		if (airNova)
@@ -2000,10 +2001,13 @@ public partial class Character : Actor, IDamagable
 			else if (isBlackZero() || isBlackZero2()) { runSpeed += 14; }
 		}
 		if (player.isAxl) {
-			if (shootTime > 0) {
+			if (player.darknessTriggerDebuff) {
+				runSpeed = 75f;
+			}
+			else if (shootTime > 0) {
 				runSpeed = (100f - getAimBackwardsAmount() * 25f);
 			}
-			if (stealthAxlTime > 0) {
+			else if (stealthAxlTime > 0) {
 				runSpeed *= 0.85f;
 			}
 		}
@@ -2048,7 +2052,7 @@ public partial class Character : Actor, IDamagable
 
 	public float getJumpPower()
 	{
-		float jp = 275f;
+		float jp = Physics.JumpPower;
 		jp += (float)chargedBubbles.Count / 6f * 50f;
 		if (slowdownTime > 0f)
 		{
@@ -3248,6 +3252,34 @@ public partial class Character : Actor, IDamagable
 		return false;
 	}
 
+	public bool affectedByHpLoss() {
+		if (isWarpIn()) {
+			return false;
+		}
+		if (isInvulnBS.getValue()) {
+			return false;
+		}
+		if (isDeathOrReviveSprite()) {
+			return false;
+		}
+		if (Global.level.gameMode.setupTime > 0f) {
+			return false;
+		}
+		if (sprite.name.Contains("viral_exit")) {
+			return false;
+		}
+		if (charState is WarpOut) {
+			return false;
+		}
+		if (charState is WolfSigmaRevive || charState is ViralSigmaRevive || charState is KaiserSigmaRevive) {
+			return false;
+		}
+		if (charState is PlayerLimboState || player.isHunters) {
+			return false;
+		}
+		return true;
+	}
+
 	public bool isWarpIn()
 	{
 		if (!(charState is WarpIn))
@@ -3811,7 +3843,7 @@ public partial class Character : Actor, IDamagable
 		{
 			clampTo3 = false;
 		}
-		if (player.isX && (player.hasArmArmor(2) || player.hasArmArmor(3) || player.hasArmArmor((int)ArmorId.Force) || isHyperX))
+		if (player.isX && (player.hasArmArmor(2) || player.hasArmArmor(3) || isHyperX))
 		{
 			clampTo3 = false;
 		}
@@ -4044,6 +4076,7 @@ public partial class Character : Actor, IDamagable
 			);
 			updateOmegaAura();
 		}
+
 		if (visible && player.isVile && isLastStand) {
 			float auraSize = 1 + ((omegaAura.twitch - 0.05f) * 0.77f) + (omegaAura.grow * 0.025f);
 			float drawX = pos.x + x + (float)xDir * currentFrame.offset.x * auraSize;
@@ -4058,6 +4091,45 @@ public partial class Character : Actor, IDamagable
 				auraSize,
 				zIndex + 1
 			);
+			updateOmegaAura();
+		}
+
+		if (visible && player.isAxl && player.darknessTrigger) {
+			float auraSize = 1 + ((omegaAura.twitch - 0.05f) * 0.5f) + (omegaAura.grow * 0.25f);
+			float drawX = pos.x + x + (float)xDir * currentFrame.offset.x * auraSize;
+			float drawY = pos.y + y + (float)yDir * currentFrame.offset.y * auraSize + 1;
+
+			float auraSize2 = 1 + omegaAura.twitch + omegaAura.grow;
+			float drawX2 = pos.x + x + (float)xDir * currentFrame.offset.x * auraSize2;
+			float drawY2 = pos.y + y + (float)yDir * currentFrame.offset.y * auraSize2 + 1;
+
+			var shaders = new List<ShaderWrapper> { Global.shaderWrappers["darknessmode"] };
+
+			Global.sprites[sprite.name].draw(
+				sprite.frameIndex, 
+				drawX, drawY,
+				xDir, 1,
+				null, 1,
+				auraSize,
+				auraSize,
+				zIndex + 1,
+				shaders
+			);
+
+			Global.sprites[sprite.name].draw(
+				sprite.frameIndex, 
+				drawX, drawY,
+				xDir, 1,
+				null, 1,
+				auraSize2,
+				auraSize2,
+				zIndex - 1,
+				shaders
+			);
+			if (shouldDrawArm()) {
+				drawArm(netArmAngle, shaders, true);
+			}
+
 			updateOmegaAura();
 		}
 
@@ -4410,7 +4482,7 @@ public partial class Character : Actor, IDamagable
 			if (player.isX && !Global.shaderWrappers.ContainsKey("palette") && player != Global.level.mainPlayer && !isWarpIn() && !(charState is Die) && player.weapon.index != 0)
 			{
 				int overrideIndex = player.weapon.index;
-				if (player.weapon is NovaStrike || player.weapon is ForceNovaStrike)
+				if (player.weapon is NovaStrikeSeraph || player.weapon is ForceNovaStrike)
 				{
 					overrideIndex = 95;
 				}
@@ -5063,7 +5135,7 @@ public partial class Character : Actor, IDamagable
 				player.weapons.FirstOrDefault((Weapon w) => w is GigaCrush)?.addAmmo(gigaAmmoToAdd, player);
 				player.weapons.FirstOrDefault((Weapon w) => w is MegaCrush)?.addAmmo(gigaAmmoToAdd, player);
 				player.weapons.FirstOrDefault((Weapon w) => w is HyperBuster)?.addAmmo(gigaAmmoToAdd, player);
-				player.weapons.FirstOrDefault((Weapon w) => w is NovaStrike)?.addAmmo(gigaAmmoToAdd, player);
+				player.weapons.FirstOrDefault((Weapon w) => w is NovaStrikeSeraph)?.addAmmo(gigaAmmoToAdd, player);
 				player.weapons.FirstOrDefault((Weapon w) => w is ForceNovaStrike)?.addAmmo(gigaAmmoToAdd, player);
 			}
 			if (player.isSigma && player.isSigma2() && !player.isViralSigma() && ownedByLocalPlayer)
@@ -6121,6 +6193,53 @@ public partial class Character : Actor, IDamagable
 				}
 			}
 		}
+
+		if (player.darknessTrigger && ownedByLocalPlayer) {
+			float multiplier = 1f + ((player.darknessTriggerStacks - 1f) / 2f);
+			float damageTimer = 10f / (20f * multiplier);
+
+			darknessDamageCooldown += Global.spf;
+			if (player.health <= 1 || !affectedByHpLoss()) {
+				darknessDamageCooldown = 0;
+			} else {
+				foreach (Weapon weapon in player.weapons) {
+					if (weapon is not AxlWeapon axlWp) {
+						continue;
+					}
+					if (weapon is AxlBullet ||
+						weapon is DoubleBullet
+					) {
+						continue;
+					}
+					bool canRecharge = false;
+					if (weapon.shootTime <= 0 &&
+						weapon.altShootTime <= 0
+					) {
+						canRecharge = true;
+						axlWp.darknessRecharge = false;
+					}
+					else if (axlWp.darknessRecharge) {
+						canRecharge = true;
+					}
+					if (canRecharge) {
+						if (weapon.ammo == 0) {
+							weapon.shootTime = weapon.rateOfFire * 1.5f;
+							weapon.altShootTime = weapon.rateOfFire * 1.5f;
+							axlWp.darknessRecharge = true;
+						}
+						weapon.addAmmo(0.15f, player);
+					}
+				}
+			}
+			if (darknessDamageCooldown > damageTimer) {
+				darknessDamageCooldown = -damageTimer;
+				applyDamage(null, null, 1f, (int)NewProjIds.SelfDmg);
+				// To prevent the HP begin 0.5 or some other float number.
+				if (player.health < 1) {
+					player.health = 1;
+				}
+			}
+		}
 	}
 
 	public void shootAssassinShot(bool isAltFire = false)
@@ -6348,25 +6467,36 @@ public partial class Character : Actor, IDamagable
 			stopCharge();
 		}
 		chargeLogic();
-		if (undisguiseTime == 0f && assassinTime == 0f && !isCharging())
-		{
-			if (player.weapon is AxlBullet && charState.canShoot() && !player.weapon.noAmmo())
+		if (undisguiseTime == 0f && assassinTime == 0f && !isCharging()) {
+			if (player.weapon is AxlBullet axlBllt && charState.canShoot() && !axlBllt.noAmmo())
 			{
-				if (shootHeld && shootTime == 0f && player.weapon.altShootTime == 0f)
-				{
+				if (shootHeld &&
+					shootTime == 0f &&
+					axlBllt.altShootTime == 0f &&
+					axlBllt.ammo >= axlBllt.getMainAmmoUsage(0)
+				) {
 					recoilTime = 0.2f;
 					player.axlWeapon.axlShoot(player);
 				}
-				else if ((altShootPressed || altShootRecentlyPressed) && shootTime == 0f && player.weapon.altShootTime == 0f && player.weapon.ammo >= 4f)
+				else if (
+					(altShootPressed || altShootRecentlyPressed) &&
+					shootTime == 0f &&
+					axlBllt.altShootTime == 0f &&
+					axlBllt.ammo >= axlBllt.getMainAmmoUsage(getChargeLevel() + 1))
 				{
 					recoilTime = 0.2f;
 					player.axlWeapon.axlShoot(player, AxlBulletType.AltFire);
 				}
 			}
-			if (player.weapon is DoubleBullet && charState.canShoot() && !(charState is LadderClimb) && !player.weapon.noAmmo())
-			{
-				if (shootHeld && shootTime == 0f)
-				{
+			if (player.weapon is DoubleBullet &&
+				charState.canShoot() && !(charState is LadderClimb) &&
+				!player.weapon.noAmmo()
+			) {
+				if (shootHeld && shootTime == 0f &&
+					shootTime == 0f &&
+					player.weapon.altShootTime == 0f &&
+					player.weapon.ammo >= player.weapon.getAmmoUsage(0) * 2
+				) {
 					recoilTime = 0.2f;
 					player.axlWeapon.axlShoot(player);
 					if (bothHeld)
@@ -6374,17 +6504,11 @@ public partial class Character : Actor, IDamagable
 						player.axlWeapon.shootTime *= 2f;
 					}
 				}
-				if (bothHeld && player.weapon.altShootTime == 0f)
-				{
-					recoilTime = 0.2f;
-					player.axlWeapon.axlShoot(player, AxlBulletType.AltFire);
-					if (bothHeld)
-					{
-						player.axlWeapon.altShootTime *= 2f;
-					}
-				}
-				else if ((altShootPressed || altShootRecentlyPressed) && shootTime == 0f && player.weapon.altShootTime == 0f && player.weapon.ammo >= 4f)
-				{
+				else if ((altShootPressed || altShootRecentlyPressed) &&
+					shootTime == 0f &&
+					player.weapon.altShootTime == 0f &&
+					player.weapon.ammo >= player.weapon.getAmmoUsage(getChargeLevel() + 1) * 2
+				) {
 					recoilTime = 0.2f;
 					player.axlWeapon.axlShoot(player, AxlBulletType.AltFire);
 				}
@@ -6487,7 +6611,7 @@ public partial class Character : Actor, IDamagable
 			}
 			if (player.weapon is BoundBlaster bblaster && charState.canShoot() && !player.weapon.noAmmo())
 			{
-				if (shootHeld && shootTime == 0f && bblaster.projNumCheck())
+				if (shootHeld && shootTime == 0f && bblaster.projNumCheck(player.darknessTriggerBuffs))
 				{
 					recoilTime = 0.2f;
 					player.axlWeapon.axlShoot(player);
@@ -7430,11 +7554,16 @@ public partial class Character : Actor, IDamagable
 		Global.sprites["axl_cursor_dot"].draw(0, player.axlCursorWorldPos.x, player.axlCursorWorldPos.y, 1, 1, null, 1f, 1f, 1f, 1L);
 	}
 
-	public void drawArm(float angle)
+	public void drawArm(float angle, List<ShaderWrapper> shaders = null, bool drawOver = false)
 	{
 		long zIndex = base.zIndex - 1;
+		bool twoHanded = false;
 		Point gunArmOrigin;
-		float num2;
+		float localAngle;
+		if (shaders == null) {
+			shaders = getShaders();
+		}
+
 		if (charState is Assassinate)
 		{
 			gunArmOrigin = getAxlGunArmOrigin();
@@ -7443,14 +7572,21 @@ public partial class Character : Actor, IDamagable
 			float y = gunArmOrigin.y;
 			int flipX = axlXDir;
 			HashSet<RenderEffectType> renderEffectSet = getRenderEffectSet();
-			long num = zIndex;
-			num2 = angle;
-			axlArmSprite.draw(0, x, y, flipX, 1, renderEffectSet, 1f, 1f, 1f, num, getShaders(), num2);
+			long zOff = zIndex;
+			if (drawOver) {
+				zOff += 1;
+			}
+			localAngle = angle;
+			axlArmSprite.draw(0, x, y, flipX, 1, renderEffectSet, 1f, 1f, 1f, zOff, shaders, localAngle);
 			return;
 		}
-		if (player.axlWeapon != null && player.axlWeapon.isTwoHanded(includeDoubleBullet: false))
-		{
-			zIndex = base.zIndex + 1;
+		if (player.axlWeapon != null &&
+			player.axlWeapon.isTwoHanded(includeDoubleBullet: false)
+		) {
+			if (!drawOver) {
+				zIndex = base.zIndex + 1;
+			}
+			twoHanded = true;
 		}
 		gunArmOrigin = getAxlGunArmOrigin();
 		if (player.axlWeapon is DoubleBullet)
@@ -7463,9 +7599,17 @@ public partial class Character : Actor, IDamagable
 				float y2 = gunArmOrigin.y + armPos.y;
 				int flipX2 = axlXDir;
 				HashSet<RenderEffectType> renderEffectSet2 = getRenderEffectSet();
-				long num3 = base.zIndex + 100;
-				num2 = angle;
-				obj.draw(0, x2, y2, flipX2, 1, renderEffectSet2, 1f, 1f, 1f, num3, getShaders(), num2, this);
+				long zOff = zIndex + 100;
+				if (drawOver) {
+					zOff += 1;
+				}
+				localAngle = angle;
+				obj.draw(
+					0, x2, y2, flipX2, 1, renderEffectSet2,
+					1f, 1f, 1f, zOff,
+					shaders,
+					localAngle, this
+				);
 			}
 		}
 		if (!shouldDraw())
@@ -7508,9 +7652,20 @@ public partial class Character : Actor, IDamagable
 		float y3 = gunArmOrigin.y;
 		int flipX3 = axlXDir;
 		HashSet<RenderEffectType> renderEffectSet3 = getRenderEffectSet();
-		long num5 = zIndex;
-		num2 = angle;
-		axlArmSprite2.draw(num4, x3, y3, flipX3, 1, renderEffectSet3, 1f, 1f, 1f, num5, getShaders(), num2, this);
+		long zOff2 = zIndex;
+		if (drawOver) {
+			zOff2 += 1;
+			if (twoHanded) {
+				zOff2 += 2;
+			}
+		}
+		localAngle = angle;
+		axlArmSprite2.draw(
+			num4, x3, y3, flipX3, 1, renderEffectSet3,
+			1f, 1f, 1f, zOff2,
+			shaders,
+			localAngle, this
+		);
 	}
 
 	public bool shouldDrawArm()
@@ -8986,7 +9141,7 @@ public partial class Character : Actor, IDamagable
 		else if (
 			!isShootingLongshotGizmo &&
 			!isShootingVulcan &&
-			((!isVileMK2 && !player.isPilotVile()) || !charState.isVileAttack)
+			(player.isGrapplerVile() || !charState.isVileAttack)
 		) {
 			if (isLastStand) {
 				player.vileAmmo += Global.spf * 15f;
@@ -9661,11 +9816,7 @@ public partial class Character : Actor, IDamagable
 		{
 			return false;
 		}
-		if ((player.isSpecialBuster() && !Buster.isNormalBuster(player.weapon) && 
-			player.armorFlag == 0) || // Naked S.Buster
-			(player.hasAllArmor(ArmorId.Force)) || // Stock S.Buster
-			(player.hasHelmetArmor((int)ArmorId.Force) && player.hasBodyArmor((int)ArmorId.Force) && // Plasma S.Buster
-			player.hasArmArmor((int)ArmorId.ForcePlasma) && player.hasBootsArmor((int)ArmorId.Force))
+		if ((player.isSpecialBuster() && !Buster.isNormalBuster(player.weapon) && player.armorFlag == 0)
 		) 
 		{
 			if (chargedRollingShieldProj == null && !isInvisibleBS.getValue()) {
@@ -9677,12 +9828,7 @@ public partial class Character : Actor, IDamagable
 
 	public bool canShootSpecialBusterOnBuster()
 	{
-		if ((player.isSpecialBuster() && player.armorFlag == 0) ||
-			(player.hasAllArmor(ArmorId.Force)) || // Same order as above
-			(player.hasHelmetArmor((int)ArmorId.Force) && player.hasBodyArmor((int)ArmorId.Force) &&
-			player.hasArmArmor((int)ArmorId.ForcePlasma) && player.hasBootsArmor((int)ArmorId.Force))
-		)
-		{
+		if ((player.isSpecialBuster() && player.armorFlag == 0)) {
 			if (chargedRollingShieldProj == null && !isInvisibleBS.getValue()) {
 				return true;
 			}
@@ -9839,7 +9985,7 @@ public partial class Character : Actor, IDamagable
 				}
 				else if (!isHyperX && Options.main.novaStrikeSpecial
 					&& player.input.isPressed("special1", player)
-					&& player.weapons.Any((Weapon w) => w is NovaStrike nova && nova.shootTime <= 0f)
+					&& player.weapons.Any((Weapon w) => w is NovaStrikeSeraph nova && nova.shootTime <= 0f)
 					&& !inputDir.isZero())
 				{
 					/*
@@ -9852,7 +9998,7 @@ public partial class Character : Actor, IDamagable
 					player.weaponSlot = oldSlot3;
 					player.changeWeaponSlot(oldSlot3);
 					*/
-					NovaStrike novaStrike = player.weapons.Find((Weapon w) => w is NovaStrike) as NovaStrike;
+					NovaStrikeSeraph novaStrike = player.weapons.Find((Weapon w) => w is NovaStrikeSeraph) as NovaStrikeSeraph;
 					novaStrike.setAttackState(player);
 					novaStrike.ammo -= (novaStrike.getAmmoUsage(0));
 					if (novaStrike.ammo <= 0) { novaStrike.ammo = 0; }
@@ -9915,9 +10061,9 @@ public partial class Character : Actor, IDamagable
 				charState.isGrabbing = true;
 				changeSpriteFromName("unpo_grab_dash", resetFrame: true);
 			}
-			else if (player.input.isPressed("weaponleft", player) && player.weapons.Any((Weapon w) => w is NovaStrike || w is ForceNovaStrike)) {
+			else if (player.input.isPressed("weaponleft", player) && player.weapons.Any((Weapon w) => w is NovaStrikeSeraph || w is ForceNovaStrike)) {
 				int oldSlot = player.weaponSlot;
-				int novaStrikeSlot = player.weapons.FindIndex((Weapon w) => w is NovaStrike || w is ForceNovaStrike);
+				int novaStrikeSlot = player.weapons.FindIndex((Weapon w) => w is NovaStrikeSeraph || w is ForceNovaStrike);
 				player.changeWeaponSlot(novaStrikeSlot);
 				if (player.weapon.shootTime <= 0f) {
 					player.weapon.shootTime = player.weapon.rateOfFire;
@@ -9953,7 +10099,7 @@ public partial class Character : Actor, IDamagable
 			charState is not XSaberState &&
 			charState is not GigaCrushCharState &&
 			charState is not MegaCrushCharState &&
-			charState is not NovaStrikeState &&
+			charState is not NovaStrikeSeraphState &&
 			charState is not GadokenState &&
 			charState is not KoryukenState &&
 			charState is not Hadouken &&
@@ -10232,34 +10378,18 @@ public partial class Character : Actor, IDamagable
 			changePos(iceSled.pos.addxy(0f, -16.1f));
 		}
 
-		if (!player.hasArmArmor((int)ArmorId.Force)) {
+		if (!player.hasArmArmor((int)ArmorId.Force) || !player.hasAltArmor(ArmorP.Arm)) {
 			stockBusterCount = 0;
 		}
 	}
 
 	public void chargeControls()
 	{
-		if (player.chargeButtonHeld() && canCharge())
-		{
-			increaseCharge();
-			if (player.hasArmArmor((int)ArmorId.Force)) {
-				if (getChargeLevel() == 1)
-				{
-					stockBusterCount = Math.Max(stockBusterCount, 1);
-				}
-				if (getChargeLevel() == 2)
-				{
-					stockBusterCount = Math.Max(stockBusterCount, 2);
-				}
-				if (getChargeLevel() == 3)
-				{
-					stockBusterCount = Math.Max(stockBusterCount, 3);
-				}
-				if (getChargeLevel() == 4)
-				{
-					stockBusterCount = Math.Max(stockBusterCount, 4);
-				}
+		if (player.chargeButtonHeld() && canCharge()) {
+			if (player.hasArmArmor((int)ArmorId.Force) && player.hasAltArmor(ArmorP.Arm)) {
+				// Add stock charge code here.
 			}
+			increaseCharge();
 			if (player.weapon is ParasiticBomb && getChargeLevel() == 3)
 			{
 				shoot(doCharge: true);
@@ -10593,11 +10723,12 @@ public partial class Character : Actor, IDamagable
 				unpoShotCount = 0;
 			}
 		}
-		if (player.hasArmArmor((int)ArmorId.Force) && player.weapon is Buster)
-		{
+		if (player.hasArmArmor((int)ArmorId.Force) &&
+			player.hasAltArmor(ArmorP.Arm) &&
+			player.weapon is Buster
+		) {
 			stockBusterCount--;
-			if (stockBusterCount < 0) 
-			{
+			if (stockBusterCount < 0) {
 				stockBusterCount = 0;
 			}
 		}
@@ -10970,11 +11101,11 @@ public partial class Character : Actor, IDamagable
 		}
 		else if (sprite.name.Contains("nova_strike"))
 		{
-			proj = new GenericMeleeProj(new NovaStrike(player), centerPoint, ProjIds.NovaStrike, player);
-		}
-		else if (sprite.name.Contains("force_nova"))
-		{
-			proj = new GenericMeleeProj(new ForceNovaStrike(player), centerPoint, NewProjIds.ForceNovaStrike, player);
+			if (specialState != (int)SpecialStateIds.ForceNovaStrike) {
+				proj = new GenericMeleeProj(new NovaStrikeSeraph(player), centerPoint, ProjIds.NovaStrike, player);
+			} else {
+				proj = new GenericMeleeProj(new ForceNovaStrike(player), centerPoint, NewProjIds.ForceNovaStrike, player);
+			}
 		}
 		else if (sprite.name.Contains("speedburner"))
 		{

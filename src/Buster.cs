@@ -120,16 +120,10 @@ public class Buster : Weapon
 				4 => "buster4X2",
 				_ => shootSound
 			};
-		} else if (player.hasArmArmor((int)ArmorId.Force)) {
+		} else if (player.hasArmArmor((int)ArmorId.Force) && player.hasAltArmor(ArmorP.Arm)) {
 			shootSound = chargeLevel switch {
-				0 when (
-					player.character.stockBusterCount >= 1
-				) => "stockBuster",
-				1 => "stockBuster",
-				2 => "stockBuster",
-				3 => "stockBuster",
-				4 => "stockBuster",
-				_ => shootSound
+				0 => shootSound,
+				_ => "stockBuster"
 			};
 		}
 
@@ -142,20 +136,35 @@ public class Buster : Weapon
 			shootSound = "buster2";
 		}
 		else if (player.character.stockedCharge > 0 && chargeLevel >= 4) {
+			shootTime = 0;
 			player.character.changeState(new X2ChargeShot(1), forceChange: true);
 		}
-		else if (chargeLevel == 0f && player.character.stockBusterCount <= 0)
-		{
+		// Stock buster fire code.
+		else if (!player.isRaidBoss &&
+			player.hasArmArmor((int)ArmorId.Force) &&
+			player.hasAltArmor(ArmorP.Arm)
+		) {
+			if (chargeLevel < 1) {
+				if (player.character.stockBusterCount >= 1) {
+					new BusterStockProj(this, pos, xDir, player, netProjId);
+				} else {
+					lemonsOnField.Add(new BusterProj(this, pos, xDir, 0, player, netProjId));
+				}
+			} else {
+				new Buster2Proj(this, pos, xDir, player, netProjId);
+			}
+		}
+		else if (chargeLevel == 0f && player.character.stockBusterCount <= 0) {
 			lemonsOnField.Add(new BusterProj(this, pos, xDir, 0, player, netProjId));
 		}
-		else if (chargeLevel == 1f && !player.hasArmArmor((int)ArmorId.Force)) {
-			var tempProj = new Buster2Proj(this, pos, xDir, player, netProjId);
+		else if (chargeLevel == 1f) {
+			new Buster2Proj(this, pos, xDir, player, netProjId);
 		}
-		else if (chargeLevel == 2f && !player.hasArmArmor((int)ArmorId.Force)) {
+		else if (chargeLevel == 2f) {
 			if (player.hasArmArmor((int)ArmorId.Xtreme)) {
 				new Buster3Proj(this, pos, xDir, 5, player, netProjId);
 			}
-			else if (hasUltArmor || player.hasArmArmor((int)ArmorId.ForcePlasma)) {
+			else if (player.hasArmArmor((int)ArmorId.Force) && !player.hasAltArmor(ArmorP.Arm)) {
 				new Buster3Proj(this, pos.addxy(character.xDir + 4, 0), xDir, 8, player, netProjId);
 				new Anim(pos.addxy(character.xDir + 2, 0), "buster4_x3_muzzle", xDir, null, destroyOnEnd: true);
 			}
@@ -181,10 +190,6 @@ public class Buster : Weapon
 					new BusterX3Proj2(player.weapon, character.getShootPos(), character.getShootXDir(), 3, player, player.getNextActorNetId(), rpc: true);
 				}
 			}
-		}
-		else if (!player.isRaidBoss && player.hasArmArmor((int)ArmorId.Force) && player.character.stockBusterCount >= 1)
-		{
-			new BusterStockProj(this, pos, xDir, player, netProjId);
 		}
 		else if (chargeLevel >= 3f)
 		{
@@ -239,15 +244,21 @@ public class Buster : Weapon
 				}, 5.8f/60f));
 			}
 			else if (player.hasArmArmor(2)) {
+				if (player.character.charState is not WallSlide) {
+					shootTime = 0;
+				}
 				player.character.changeState(new X2ChargeShot(0), forceChange: true);
 			}
 			else if (player.hasArmArmor(3)) {
 				player.character.changeState(new X3ChargeShot(), forceChange: true);
 			}
 			else if (player.hasArmArmor((int)ArmorId.Xtreme)) {
+				if (player.character.charState is not WallSlide) {
+					shootTime = 0;
+				}
 				player.character.changeState(new XtremeChargeShot(0), forceChange: true);
 			}
-			else if (player.hasArmArmor((int)ArmorId.ForcePlasma))
+			else if (player.hasArmArmor((int)ArmorId.Force) && !player.hasAltArmor(ArmorP.Arm))
 			{
 				new BusterForcePlasmaProj(this, pos, xDir, player, netProjId);
 				new Anim(pos.clone(), "buster_plasma_muzzle", xDir, null, destroyOnEnd: true);

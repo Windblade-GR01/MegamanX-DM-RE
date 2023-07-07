@@ -18,6 +18,8 @@ public class AxlWeapon : Weapon
 
 	public float axlRechargeTime;
 
+	public bool darknessRecharge;
+
 	public AxlWeapon(int altFire)
 	{
 		this.altFire = altFire;
@@ -64,6 +66,7 @@ public class AxlWeapon : Weapon
 
 	public virtual void axlShoot(Player player, AxlBulletType axlBulletType = AxlBulletType.Normal, int? overrideChargeLevel = null)
 	{
+		darknessRecharge = false;
 		bool isWhiteAxlCopyShot = axlBulletType == AxlBulletType.WhiteAxlCopyShot2;
 		if (axlBulletType == AxlBulletType.WhiteAxlCopyShot2)
 		{
@@ -184,6 +187,14 @@ public class AxlWeapon : Weapon
 			chr.playSound((!isCharged) ? shootSounds[0] : shootSounds[3]);
 		}
 		float rateOfFireMode = (chr.isWhiteAxl() ? whiteAxlFireRateMod() : 1f);
+
+		if (player.darknessTrigger) {
+			if (player.darknessTriggerDebuff) {
+				rateOfFireMode *= 0.75f;
+			} else {
+				rateOfFireMode *= 2;
+			}
+		}
 		shootTime = rateOfFire / rateOfFireMode;
 		if (axlBulletType == AxlBulletType.AltFire)
 		{
@@ -230,39 +241,21 @@ public class AxlWeapon : Weapon
 		if (ammo < maxAmmo && this is AxlBullet axlBlt && axlBlt.type == (int)AxlBulletWeaponType.AncientGun) {
 			isAG = true;
 		}
-		if (!isAG && (shootTime != 0f || chr.shootAnimTime != 0f || shootHeld) || ammo >= base.maxAmmo) {
-			return;
+		if (!isAG) {
+			if (ammo >= maxAmmo ||
+				shootTime != 0f ||
+				altShootTime != 0 ||
+				chr.shootAnimTime != 0f
+			) {
+				return;
+			}
 		}
-		float waMod = ((!chr.isWhiteAxl()) ? 1 : 0.8f);
+		float waMod = (!chr.isWhiteAxl() ? 1 : 0.8f);
 		axlRechargeTime += Global.spf;
-
-		if (!(axlRechargeTime > 0.1f * modifier * waMod))
-		{
+		if (axlRechargeTime <= 0.1f * modifier * waMod) {
 			return;
 		}
 		axlRechargeTime = 0f;
-		bool canAddAmmo = true;
-		/*if (type > 0)
-		{
-			int lastAmmoUsage = 1;
-			if (chr.ammoUsages.Count > 0)
-			{
-				lastAmmoUsage = chr.ammoUsages.Pop();
-			}
-			if (lastAmmoUsage > 0)
-			{
-				float maxAmmo = player.axlBulletTypeAmmo[type];
-				maxAmmo = Helpers.clampMin0(maxAmmo - 1f);
-				player.axlBulletTypeAmmo[type] = maxAmmo;
-				if (maxAmmo <= 0f)
-				{
-					canAddAmmo = false;
-				}
-			}
-		}*/
-		if (canAddAmmo)
-		{
-			addAmmo(1f, player);
-		}
+		addAmmo(1f, player);
 	}
 }

@@ -7,8 +7,8 @@ public class AncientGunProj : Projectile {
 		Weapon weapon, Point pos, Player player,
 		Point bulletDir, ushort netProjId, bool sendRpc = false
 	) : base(
-		weapon, pos, 1, 600f, 4, player, "ancientgun_proj",
-		4, 0.075f, netProjId, player.ownedByLocalPlayer
+		weapon, pos, 1, 600f, 3, player, "ancientgun_proj",
+		4, 0.15f, netProjId, player.ownedByLocalPlayer
 	) {
 		fadeSprite = "ancientgun_proj_fade";
 		fadeSound = "ancientGunFade";

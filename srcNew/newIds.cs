@@ -6,9 +6,7 @@ public enum ArmorId {
 	Giga = 2,
 	Max = 3,
 	Force = 4,
-	ForcePlasma = 5,
 	Xtreme = 14
-	
 }
 
 public enum ArmorP {

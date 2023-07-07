@@ -1,12 +1,12 @@
 namespace MMXOnline;
 
-public static class Physics
-{
-	public const float jumpPower = 275f;
+public static class Physics {
+	public const float JumpPower = 305;
 
-	public const float gravity = 800f;
+	public const float Gravity = 900;
 
-	public const float maxFallSpeed = 1000f;
+	// MMX is 345 but for gameplay purposes here is faster.
+	public const float MaxFallSpeed = 345*2;
 
-	public const float maxUnderwaterFallSpeed = 200f;
+	public const float MaxUnderwaterFallSpeed = 172.5f;
 }

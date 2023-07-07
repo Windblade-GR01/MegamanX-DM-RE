@@ -706,19 +706,58 @@ public class Actor : GameObject
 		}
 	}
 
-	public void addGravity(ref float yVar)
-	{
-		float maxVelY = 1000f;
-		float gravity = 800f;
-		if (isUnderwater())
-		{
-			maxVelY = 200f;
+	public void addGravity(ref float yVar) {
+		float maxVelY = Physics.MaxFallSpeed;
+		float gravity = Physics.Gravity;
+		bool underwater = isUnderwater();
+
+		if (underwater) {
+			maxVelY = Physics.MaxUnderwaterFallSpeed;
 			gravity *= 0.5f;
 		}
-		yVar += Global.spf * gravity;
-		if (yVar > maxVelY)
-		{
-			yVar = maxVelY;
+
+		if (underwater || yVar < maxVelY) {
+			yVar += Global.spf * gravity;
+			if (yVar >= maxVelY) {
+				yVar = maxVelY;
+			}
+		}
+	}
+
+	public void addGravityEX(float maxSpeedDown = Physics.MaxFallSpeed) {
+		float maxSpeedUp = -Physics.MaxFallSpeed;
+		float gravity = Global.level.gravity * gravityModifier * gravityWellModifier;
+		bool underwater = isUnderwater();
+
+		if (underwater) {
+			maxSpeedDown = Physics.MaxUnderwaterFallSpeed;
+			gravity *= 0.5f;
+		}
+
+		if (this is Character chara && chara.player.isX) {
+			float bubbleCount = chara.chargedBubbles.Count;
+			float modifier = 1f;
+			if (!underwater) {
+				modifier = (1f - 0.05f * bubbleCount);
+			} else {
+				modifier = (1f - 0.01f * bubbleCount);
+			}
+			gravity *= modifier;
+		}
+		if (gravity >= 0) {
+			if (underwater || vel.y < maxSpeedDown) {
+				vel.y += Global.spf * gravity;
+				if (vel.y >= maxSpeedDown) {
+					vel.y = maxSpeedDown;
+				}
+			}
+		} else {
+			if (underwater || vel.y > maxSpeedUp) {
+				vel.y += Global.spf * gravity;
+				if (vel.y <= maxSpeedUp) {
+					vel.y = maxSpeedUp;
+				}
+			}
 		}
 	}
 
@@ -782,70 +821,65 @@ public class Actor : GameObject
 		}
 		bool wading = isWading();
 		bool underwater = isUnderwater();
-		float terminalVelUp = 1000f;
-		float terminalVelDown = 1000f;
-		if (underwater) {
-			terminalVelDown = 200f;
-		}
-		if (ownedByLocalPlayer &&
-			this is Character chara1 &&
-			chara1.isNightshadeZero() &&
-			chara1.isBlackZero2() &&
-			chara1.player.input.isHeld("up", chara1.player)
-		) {
-			terminalVelDown = 100f;
-		}
+
+
 		Character chr = this as Character;
 		RideArmor ra = this as RideArmor;
 		float grav = Global.level.gravity * gravityModifier * gravityWellModifier;
-		if (ownedByLocalPlayer)
-		{
-			if (useGravity && !grounded)
-			{
-				if (underwater)
-				{
-					grav *= 0.5f;
-				}
-				if (this is Character)
-				{
-					int bubbleCount = (this as Character).chargedBubbles.Count;
-					float modifier = 1f;
-					modifier = ((!underwater) ? (1f - 0.05f * (float)bubbleCount) : (1f - 0.01f * (float)bubbleCount));
-					grav *= modifier;
-				}
-				vel.y += grav * Global.spf;
-				if (vel.y > terminalVelDown)
-				{
-					vel.y = terminalVelDown;
-				}
-				else if (vel.y < 0f - terminalVelUp)
-				{
-					vel.y = 0f - terminalVelUp;
-				}
+		if (ownedByLocalPlayer) {
+			float maxSpeedDown = Physics.MaxFallSpeed;
+			if (this is Character chara1 &&
+				chara1.isNightshadeZero() &&
+				chara1.isBlackZero2() &&
+				chara1.player.input.isHeld("up", chara1.player)
+			) {
+				maxSpeedDown = 100f;
 			}
-			if (Math.Abs(xPushVel) > 5f)
-			{
+			if (useGravity && !grounded) {
+				addGravityEX(maxSpeedDown);
+			}
+
+			// Move zone push.
+			if (Math.Abs(xPushVel) > 5f) {
 				xPushVel = Helpers.lerp(xPushVel, 0f, Global.spf * 5f);
 				CollideData wall3 = Global.level.checkCollisionActor(this, xPushVel * Global.spf, 0f);
-				if (wall3 != null && wall3.gameObject is Wall)
-				{
+				if (wall3 != null && wall3.gameObject is Wall) {
 					xPushVel = 0f;
 				}
-			}
-			else if (xPushVel != 0f)
-			{
+			} else if (xPushVel != 0f) {
 				xPushVel = 0f;
 			}
 
-			// Heavy Flinch Push
+			// Heavy flinch push.
 			if (Math.Abs(xFlinchPushVel) > 5) {
 				xFlinchPushVel = Helpers.lerp(xFlinchPushVel, 0f, Global.spf * 5);
+				if (chr != null && Math.Abs(xFlinchPushVel) > 120) {
+					CollideData wall3 = Global.level.checkCollisionActor(this, Math.Sign(xFlinchPushVel), 0f);
+					if (wall3 != null && wall3.gameObject is Wall) {
+						chr.applyDamage(null, null, 1, (int)NewProjIds.SelfDmg);
+						chr.playSound("hurt");
+						chr.addDamageText(1);
+						xFlinchPushVel = -xFlinchPushVel;
+						if (chr.charState is Hurt hurtState) {
+							hurtState.flinchTime = 26 * (1f / 60f);
+							hurtState.stateTime = 0;
+							hurtState.miniFlinchTime = 0;
+						} else {
+							chr.setHurt(Math.Sign(xFlinchPushVel), 26, 0, true, new Point(0, 0));
+						}
+					}
+				}
 			} else if (xFlinchPushVel != 0f) {
 				xFlinchPushVel = 0f;
 			}
 
+			// Vertical move zone.
 			if (Math.Abs(yPushVel) > 5) {
 				yPushVel = Helpers.lerp(yPushVel, 0f, Global.spf * 5);
+				CollideData wall = Global.level.checkCollisionActor(this, 0, yPushVel * Global.spf);
+				if (wall != null && wall.gameObject is Wall) {
+					yPushVel = 0f;
+				}
 			} else if (yPushVel != 0f) {
 				yPushVel = 0f;
 			}

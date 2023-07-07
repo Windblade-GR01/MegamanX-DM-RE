@@ -96,7 +96,7 @@ public class Weapon
 		list.Add(new GigaCrush());
 		list.Add(new MegaCrush());
 		list.Add(new HyperBuster());
-		list.Add(new NovaStrike(null));
+		list.Add(new NovaStrikeSeraph(null));
 		list.Add(new ForceNovaStrike(null));
 		list.Add(new DoubleBullet());
 		list.Add(new DNACore(null));
@@ -114,7 +114,7 @@ public class Weapon
 		list.Add(new GigaCrush());
 		list.Add(new MegaCrush());
 		list.Add(new HyperBuster());
-		list.Add(new NovaStrike(null));
+		list.Add(new NovaStrikeSeraph(null));
 		list.Add(new ForceNovaStrike(null));
 		list.Add(new DoubleBullet());
 		list.Add(new DNACore(null));
@@ -461,8 +461,14 @@ public class Weapon
 		if (player.character.stockedCharge > 0 && useXtremeBuster && chargeLevel < 3) {
 			if (player.isX) {
 				if (player.character.hasOverclock(ArmorP.Arm) && player.character.stockedCharge % 2 == 1) {
+					if (player.character.charState is not WallSlide) {
+						shootTime = 0;
+					}
 					player.character.changeState(new XtremeChargeShot(2), forceChange: true);
 				} else {
+					if (player.character.charState is not WallSlide) {
+						shootTime = 0;
+					}
 					player.character.changeState(new XtremeChargeShot(1), forceChange: true);
 				}
 				if (player != null && player.character?.ownedByLocalPlayer == true)

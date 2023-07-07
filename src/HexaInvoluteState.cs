@@ -1,7 +1,6 @@
 namespace MMXOnline;
 
-public class HexaInvoluteState : CharState
-{
+public class HexaInvoluteState : CharState {
 	private HexaInvoluteProj proj;
 
 	private bool startGrounded;
@@ -9,39 +8,35 @@ public class HexaInvoluteState : CharState
 	private float ammoTime;
 
 	public HexaInvoluteState()
-		: base("super", "", "", "")
-	{
+		: base("super", "", "", "") {
 		superArmor = true;
 		immuneToWind = false;
 		invincible = true;
 		isVileAttack = true;
 	}
 
-	public override void update()
-	{
+	public override void update() {
 		character.subTankCooldown = Character.subTankCooldownMax;
 		base.update();
-		if (startGrounded)
-		{
+		if (startGrounded) {
 			_ = once;
 		}
-		if (!once && character.frameIndex >= 2)
-		{
+		if (!once && character.frameIndex >= 2) {
 			once = true;
-			proj = new HexaInvoluteProj(new HexaInvoluteWeapon(), character.getFirstPOIOrDefault(), 1, base.player, base.player.getNextActorNetId(), rpc: true);
+			proj = new HexaInvoluteProj(
+				new HexaInvoluteWeapon(), character.getFirstPOIOrDefault(), 1,
+				player, player.getNextActorNetId(), rpc: true
+			);
 		}
-		if (proj != null)
-		{
+		if (proj != null) {
 			character.usedAmmoLastFrame = true;
 			Helpers.decrementTime(ref ammoTime);
-			if (ammoTime == 0f)
-			{
+			if (ammoTime == 0f) {
 				ammoTime = 0.1f;
-				base.player.vileAmmo -= 1f;
+				player.vileAmmo -= 1f;
 			}
 		}
-		if (base.player.vileAmmo <= 0f || (base.player.input.isPressed("special1", base.player) && stateTime > 1f))
-		{
+		if (player.vileAmmo <= 0f || (player.input.isPressed("special1", player) && stateTime > 1f)) {
 			character.changeToIdleOrFall();
 		}
 	}
@@ -49,8 +44,7 @@ public class HexaInvoluteState : CharState
 	public override void onEnter(CharState oldState) {
 		character.shiningSparkStacks = 0;
 		base.onEnter(oldState);
-		if (character.grounded)
-		{
+		if (character.grounded) {
 			startGrounded = true;
 		}
 		character.useGravity = false;
@@ -60,9 +54,10 @@ public class HexaInvoluteState : CharState
 		character.getOffMK5Platform();
 	}
 
-	public override void onExit(CharState newState)
-	{
+	public override void onExit(CharState newState) {
 		character.shiningSparkStacks = 0;
+		player.vileAmmo = 0;
+		character.vileHoverTime = character.vileMaxHoverTime;
 		base.onExit(newState);
 		proj?.destroySelf();
 		character.useGravity = true;

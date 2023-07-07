@@ -312,6 +312,8 @@ public class Player
 
 	public bool oldUltimateArmor;
 
+	public bool[] altArmor = new bool[] {false, false, false, false};
+
 	public bool frozenCastle {
 		get{
 			if (!isVile) {
@@ -565,6 +567,14 @@ public class Player
 	public bool[] vileModulesPucrashed = new bool[(int)VileModuleIds.MaxValue];
 
 	public Weapon[] vileRideWeapon = { null, null };
+
+	public int darknessTriggerStacks = 0;
+
+	public bool darknessTrigger => (darknessTriggerStacks > 0);
+
+	public bool darknessTriggerBuffs => (darknessTriggerStacks > 0 && health > 1);
+
+	public bool darknessTriggerDebuff => (darknessTriggerStacks > 0 && health <= 1);
 
 	public bool gridModeHeld;
 
@@ -3516,6 +3526,10 @@ public class Player
 		return armArmorNum == xGame;
 	}
 
+	public bool hasAltArmor(ArmorP armorP) {
+		return altArmor[(int)armorP];
+	}
+
 	public bool hasArmArmor(ArmorId xGame) {
 		if (isRaidBoss) { return true; }
 		return armArmorNum == (int)xGame;
@@ -4568,7 +4582,7 @@ public class Player
 				}
 			}
 			if ((!(weapons.ElementAtOrDefault(ws) is GigaCrush) || !Options.main.gigaCrushSpecial) && 
-			(!(weapons.ElementAtOrDefault(ws) is NovaStrike) || !Options.main.novaStrikeSpecial) &&
+			(!(weapons.ElementAtOrDefault(ws) is NovaStrikeSeraph) || !Options.main.novaStrikeSpecial) &&
 			(!(weapons.ElementAtOrDefault(ws) is ForceNovaStrike) || !Options.main.novaStrikeSpecial) &&
 			(!(weapons.ElementAtOrDefault(ws) is MegaCrush) || !Options.main.megaCrushSpecial) &&
 			(!(weapons.ElementAtOrDefault(ws) is UndisguiseWeapon) || !Options.main.blockUndesigueSlot) &&
@@ -4596,7 +4610,7 @@ public class Player
 				ws = 0;
 			}
 			if ((!(weapons.ElementAtOrDefault(ws) is GigaCrush) || !Options.main.gigaCrushSpecial) && 
-			(!(weapons.ElementAtOrDefault(ws) is NovaStrike) || !Options.main.novaStrikeSpecial) &&
+			(!(weapons.ElementAtOrDefault(ws) is NovaStrikeSeraph) || !Options.main.novaStrikeSpecial) &&
 			(!(weapons.ElementAtOrDefault(ws) is ForceNovaStrike) || !Options.main.novaStrikeSpecial) &&
 			(!(weapons.ElementAtOrDefault(ws) is MegaCrush) || !Options.main.megaCrushSpecial) &&
 			(!(weapons.ElementAtOrDefault(ws) is UndisguiseWeapon) || !Options.main.blockUndesigueSlot) &&
@@ -4636,7 +4650,7 @@ public class Player
 					var buster = new Buster();
 					var gigaCrush = new GigaCrush();
 					var megaCrush = new MegaCrush();
-					var novaStrike = new NovaStrike(this); 
+					var novaStrike = new NovaStrikeSeraph(this); 
 					weapons.Add(buster);
 					weapons.Add(gigaCrush);
 					weapons.Add(megaCrush);
@@ -4660,7 +4674,7 @@ public class Player
 						weapons.Add(new MegaCrush());
 					}
 					if (hasUltimateArmor()) {
-						weapons.Add(new NovaStrike(this));
+						weapons.Add(new NovaStrikeSeraph(this));
 					}
 					if (hasBodyArmor((int)ArmorId.Force)) {
 						weapons.Add(new ForceNovaStrike(this));
@@ -5022,7 +5036,7 @@ public class Player
 		{
 			miscSlots++;
 		}
-		if (weapons.Any((Weapon w) => w is NovaStrike))
+		if (weapons.Any((Weapon w) => w is NovaStrikeSeraph))
 		{
 			miscSlots++;
 		}
@@ -5072,9 +5086,9 @@ public class Player
 
 	public void addNovaStrike()
 	{
-		if (!weapons.Any((Weapon w) => w is NovaStrike))
+		if (!weapons.Any((Weapon w) => w is NovaStrikeSeraph))
 		{
-			weapons.Add(new NovaStrike(this));
+			weapons.Add(new NovaStrikeSeraph(this));
 		}
 	}
 
@@ -5088,11 +5102,11 @@ public class Player
 
 	public void removeNovaStrike()
 	{
-		if (weapon is NovaStrike)
+		if (weapon is NovaStrikeSeraph)
 		{
 			weaponSlot = 0;
 		}
-		weapons.RemoveAll((Weapon w) => w is NovaStrike);
+		weapons.RemoveAll((Weapon w) => w is NovaStrikeSeraph);
 	}
 
 	public void removeForceNovaStrike()

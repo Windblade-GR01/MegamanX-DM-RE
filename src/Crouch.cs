@@ -31,7 +31,8 @@ public class Crouch : CharState
 			return;
 		}
 		if (player.isAxl && player.input.isHeld("dash", player)
-			&& character.canDash() && character.dodgeRollCooldown == 0f
+			&& character.canDash() && character.dodgeRollCooldown == 0f &&
+			!player.darknessTriggerDebuff
 		) {
 			character.changeState(new DodgeRoll());
 		}
