@@ -77,6 +77,12 @@ public class RPCCreateProj : RPC
 			case 7:
 				proj = new BusterPlasmaHitProj(new Buster(), pos, xDir, player, netProjByte);
 				break;
+			case 1114:
+				proj = new BusterForcePlasmaProj(new Buster(), pos, xDir, player, netProjByte);
+				break;
+			case 1115:
+				proj = new BusterForcePlasmaHit(new Buster(), pos, xDir, player, netProjByte);
+				break;
 			case 91:
 				proj = new BusterProj(new ZeroBuster(), pos, xDir, 1, player, netProjByte);
 				break;

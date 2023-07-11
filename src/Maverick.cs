@@ -1478,7 +1478,7 @@ public class Maverick : Actor, IDamagable
 
 	public virtual float getJumpPower()
 	{
-		return 5.325f * 60f;
+		return Physics.JumpPower;
 	}
 
 	public bool canDash()

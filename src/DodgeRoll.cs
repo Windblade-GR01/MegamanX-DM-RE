@@ -54,7 +54,7 @@ public class DodgeRoll : CharState
 		{
 			dashTime += Global.spf;
 			Point move = new Point(0f, 0f);
-			move.x = 125 * (float)initialDashDir;
+			move.x = 150f * (float)initialDashDir;
 			character.move(move);
 			if ((double)stateTime > 0.1)
 			{

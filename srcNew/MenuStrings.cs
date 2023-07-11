@@ -28,6 +28,11 @@ public static class XMenuStr {
 		armorText[3,2] = new string[] { "Gives the Cross Shot buster.", "Reduces ammo usage by 25%." };
 		armorText[3,3] = new string[] { "Gain a midair upward dash." };
 
+		armorText[4,0] = new string[] { "Killing enemies refills ammo." };
+		armorText[4,1] = new string[] { "Grants the Nova Strike.", "Reduces damage received by 12.5%."};
+		armorText[4,2] = new string[] { "Gives the Stock Shot Buster.", "Press Special for Plasma Shot." };
+		armorText[4,3] = new string[] { "Gain a Hover ability." };
+
 		armorText[14,0] = new string[] {
 			"Grants a 1 dmg headbutt attack on jump.",
 			"Grants the enemy tracer. That when hit,",

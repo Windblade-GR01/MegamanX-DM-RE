@@ -59,14 +59,9 @@ public class XTriadMK2 : Projectile {
 
 	public override void update() {
 		base.update();
-		if (ownedByLocalPlayer && !electrified && (
-				time > 0.6f ||
-				time > Global.spf2 && character != null &&
-				character.player.input.isPressed("shoot", character.player)
-			)
-		) {
+		if (ownedByLocalPlayer && !electrified && time > 0.6f) {
 			stopMoving();
-			updateDamager(2, 13);
+			updateDamager(2, 4);
 			changeSprite("voltc_proj_triadt_electricity", resetFrame: true);
 			electrified = true;
 		}
@@ -81,5 +76,39 @@ public class XTriadMK2 : Projectile {
 				vel = Point.zero;
 			}
 		}
+	}
+}
+
+public class ForceNovaStrike : Weapon {
+	public const float ammoUsage = 16;
+
+	public ForceNovaStrike(Player player) {
+		damager = new Damager(player, 3f, 13, 0.5f);
+		rateOfFire = 1.5f;
+		index = (int)NewWeaponIds.ForceNovaStrike;
+		weaponBarBaseIndex = 42;
+		weaponBarIndex = 36;
+		weaponSlotIndex = 95;
+		killFeedIndex = 104;
+		ammo = 0f;
+		maxAmmo = 32f;
+	}
+	public override void getProjectile(Point pos, int xDir, Player player, float chargeLevel, ushort netProjId) {
+		setAttackState(player);
+	}
+
+	public void setAttackState(Player player) {
+		if (!player.character.ownedByLocalPlayer) {
+			return;
+		}
+		player.character.changeState(new ForceNovaStrikeState(), forceChange: true);
+	}
+
+	public override float getAmmoUsage(int chargeLevel) {
+		return ammoUsage;
+	}
+
+	public override bool canShoot(int chargeLevel, Player player) {
+		return player.character?.flag == null && ammo >= ammoUsage;
 	}
 }

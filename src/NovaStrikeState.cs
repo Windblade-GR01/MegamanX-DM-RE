@@ -1,6 +1,6 @@
 namespace MMXOnline;
 
-public class NovaStrikeState : CharState
+public class NovaStrikeSeraphState : CharState
 {
 	private int leftOrRight;
 
@@ -10,14 +10,13 @@ public class NovaStrikeState : CharState
 	
 	private float speedMultiplier = 1f;
 
-	public NovaStrikeState(int powerLevel)
-		: base("nova_strike_start", "", "", "")
-	{
+	public NovaStrikeSeraphState(int powerLevel) : base("nova_strike_start", "", "", "") {
 		this.powerLevel = powerLevel;
 		if (powerLevel == 0) {
 			speedMultiplier = 0.5f;
 		}
 		if (powerLevel >= 1) {
+
 			superArmor = true;
 			immuneToWind = true;
 		}

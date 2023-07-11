@@ -18,8 +18,8 @@ public class AxlBullet : AxlWeapon {
 			sprite = "axl_arm_pistol";
 			flashSprite = "axl_pistol_flash";
 			chargedFlashSprite = "axl_pistol_flash_charged";
-			altFireCooldown = 0.3f;
-			rateOfFire = 0.165f;
+			rateOfFire = 0.16f;
+			altFireCooldown = 0.32f;
 			displayName = "Axl Bullets";
 			break;
 		case AxlBulletWeaponType.MetteurCrash:
@@ -31,9 +31,9 @@ public class AxlBullet : AxlWeapon {
 			sprite = "axl_arm_metteurcrash";
 			flashSprite = "axl_pistol_flash";
 			chargedFlashSprite = "axl_pistol_flash_charged";
-			altFireCooldown = 0.3f;
 			displayName = "Auto Bullets";
-			rateOfFire = 0.19f;
+			rateOfFire = 0.175f;
+			altFireCooldown = 0.3f;
 			shootSounds = new List<string> { "mettaurCrash", "axlBullet", "axlBullet", "axlBulletCharged" };
 			break;
 		case AxlBulletWeaponType.BeastKiller:
@@ -97,6 +97,13 @@ public class AxlBullet : AxlWeapon {
 	}
 
 	public override float getAmmoUsage(int chargeLevel) {
+		if (type == (int)AxlBulletWeaponType.AncientGun) {
+			if (chargeLevel == 0) {
+				return 12f;
+			} else {
+				return chargeLevel * 4 + 12f;
+			}
+		}
 		if (chargeLevel == 1) {
 			return 4f;
 		}
@@ -110,19 +117,23 @@ public class AxlBullet : AxlWeapon {
 			return 10f;
 		}
 		if (type == (int)AxlBulletWeaponType.RevolverBarrel) {
-			return 2f;
+			return 1.5f;
 		}
 		if (type == (int)AxlBulletWeaponType.BeastKiller) {
 			return 6f;
 		}
-		if (type == (int)AxlBulletWeaponType.AncientGun) {
-			if (chargeLevel == 0) {
-				return 12f;
-			} else {
-				return 8f;
-			}
-		}
 		return 1f;
+	}
+
+	public float getMainAmmoUsage(int chargeLevel) {
+		if (index == 141) {
+			if (chargeLevel == 0) {
+				return getAmmoUsage(chargeLevel) * 4;
+			}
+			return getAmmoUsage(chargeLevel);
+		}
+
+		return getAmmoUsage(chargeLevel);
 	}
 
 	public override void axlGetProjectile(
@@ -213,11 +224,13 @@ public class AxlBullet : AxlWeapon {
 
 		if (type == 6 && player.character != null && player.character.ownedByLocalPlayer) {
 			Character character = player.character;
-			Point dir = new Point(Helpers.cosd(angle), Helpers.sind(angle));
-			dir *= 750;
-
-			character.setHurt(-character.axlXDir, 10, 0, true, new Point(0, -dir.y/2));
-			character.xFlinchPushVel = -dir.x;
+			if (character.charState is not WallSlide) {
+				Point dir = new Point(Helpers.cosd(angle), Helpers.sind(angle));
+				dir *= 375;
+				float flinchDir = (character.axlXDir == character.xDir) ? 1 : -1;
+				character.xFlinchPushVel = -dir.x;
+				character.setHurt(-character.axlXDir, 12, 0, true, new Point(100 * flinchDir, -dir.y));
+			}
 		}
 	}
 
@@ -248,7 +261,7 @@ public class AxlBullet : AxlWeapon {
 		if (isSecond) {
 			if (player.axlBulletAmmo[5] <= 0) { return; }
 			player.character.recoilTime = 0.2f;
-			addAmmo(-1, player);
+			addAmmo(-getAmmoUsage(0), player);
 			player.axlBulletAmmo[5]--;
 			if (player.axlBulletAmmo[5] < 0) { player.axlBulletAmmo[5] = 0; }
 			player.character.playSound("machineBullets");

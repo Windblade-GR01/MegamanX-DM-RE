@@ -78,7 +78,7 @@ public class BoundBlaster : AxlWeapon
 		}
 	}
 
-	public bool projNumCheck() {
+	public bool projNumCheck(bool isDarkness) {
 		if (lemons.Count == 0) {
 			return true;
 		}
@@ -87,9 +87,9 @@ public class BoundBlaster : AxlWeapon
 				lemons.RemoveAt(i);
 			}
 		}
-		if (lemons.Count >= 3) {
-			return false;
+		if (lemons.Count < 3 || isDarkness && lemons.Count < 6) {
+			return true;
 		}
-		return true;
+		return false;
 	}
 }

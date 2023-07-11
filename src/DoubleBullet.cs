@@ -15,21 +15,21 @@ public class DoubleBullet : AxlWeapon {
 		weaponBarIndex = 28;
 		weaponSlotIndex = 35;
 		killFeedIndex = 34;
-		altFireCooldown = 0.3f;
-		rateOfFire = 0.22f;
+		rateOfFire = 0.25f;
+		altFireCooldown = 0.5f;
 		displayName = "Double Bullets";
 		type = 4;
 	}
 
 	public override float getAmmoUsage(int chargeLevel) {
 		if (chargeLevel == 1) {
-			return 3f;
-		}
-		if (chargeLevel == 2) {
 			return 4f;
 		}
+		if (chargeLevel == 2) {
+			return 6f;
+		}
 		if (chargeLevel >= 3) {
-			return 5f;
+			return 8f;
 		}
 		return 2f;
 	}
@@ -43,6 +43,7 @@ public class DoubleBullet : AxlWeapon {
 			return;
 		}
 		if (chargeLevel > 0) {
+			shootTime = altFireCooldown;
 			ShootCharge(player, chargeLevel, false, netId);
 			Global.level.delayedActions.Add(new DelayedAction(
 				delegate { ShootCharge(player, chargeLevel, true, player.getNextActorNetId()); },
@@ -65,19 +66,20 @@ public class DoubleBullet : AxlWeapon {
 	}
 
 	public override void rechargeAxlBulletAmmo(Player player, Character chr, bool shootHeld, float modifier) {
-		if (shootTime != 0f || chr.shootAnimTime != 0f || shootHeld || !(ammo < maxAmmo)) {
+		if (shootTime != 0f ||
+			altShootTime != 0 ||
+			chr.shootAnimTime != 0f ||
+			ammo >= maxAmmo
+		) {
 			return;
 		}
-		float waMod = ((!chr.isWhiteAxl()) ? 1 : 0.8f);
+		float waMod = (!chr.isWhiteAxl() ? 1 : 0.8f);
 		axlRechargeTime += Global.spf * 2f;
 		if (axlRechargeTime <= 0.1f * modifier * waMod) {
 			return;
 		}
 		axlRechargeTime = 0f;
-		bool canAddAmmo = true;
-		if (canAddAmmo) {
-			addAmmo(1, player);
-		}
+		addAmmo(1, player);
 	}
 
 	public void shootBullet(
@@ -88,7 +90,7 @@ public class DoubleBullet : AxlWeapon {
 		}
 		if (isSecond) {
 			player.character.recoilTime = 0.2f;
-			addAmmo(-1, player);
+			addAmmo(-getAmmoUsage(0), player);
 			player.axlBulletAmmo[4]--;
 			if (player.axlBulletAmmo[4] < 0) { player.axlBulletAmmo[4] = 0; }
 		}
@@ -118,9 +120,13 @@ public class DoubleBullet : AxlWeapon {
 		if (player.axlBulletAmmo[4] <= 0) { return; }
 		if (isSecond) {
 			player.character.recoilTime = 0.2f;
-			addAmmo(getAmmoUsage(chargeLevel), player);
+			addAmmo(-getAmmoUsage(chargeLevel), player);
 			player.axlBulletAmmo[4]--;
 			if (player.axlBulletAmmo[4] < 0) { player.axlBulletAmmo[4] = 0; }
+			chargeLevel -= 1;
+			if (chargeLevel < 1) {
+				chargeLevel = 1;
+			}
 		}
 		float angle = player.character.getShootAngle(true);
 		float precisionLoss = 15;

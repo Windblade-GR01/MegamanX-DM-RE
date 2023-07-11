@@ -22,6 +22,18 @@ public class Die : CharState
 		if (character.ownedByLocalPlayer) {
 			isLastStand = character.isLastStand;
 			saveRideArmorKill();
+
+			if (player.isAxl && player.darknessTrigger) {
+				player.darknessTriggerStacks++;
+				float multiplier = MathF.Round((1f + ((player.darknessTriggerStacks - 1f) / 2f)) * 100);
+
+				Global.level.gameMode.setHUDErrorMessage(
+					player,
+					"HP loss increased to " + multiplier + "%",
+					playSound: false, resetCooldown: true
+				);
+				Global.level.gameMode.hudErrorMsgTime = 5f;
+			}
 		}
 
 		character.useGravity = false;

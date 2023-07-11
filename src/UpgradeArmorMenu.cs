@@ -89,7 +89,7 @@ public class UpgradeArmorMenu : IMainMenu
 		if (Global.input.isPressedMenu("menuleft"))
 		{
 			xGame--;
-			if (xGame >= 4 && xGame < 14) xGame = 3;
+			if (xGame >= 5 && xGame < 14) xGame = 4;
 			if (xGame < 1)
 			{
 				xGame = 1;
@@ -103,7 +103,7 @@ public class UpgradeArmorMenu : IMainMenu
 		else if (Global.input.isPressedMenu("menuright"))
 		{
 			xGame++;
-			if (xGame == 4) xGame = 14;
+			if (xGame == 5) xGame = 14;
 			if (xGame > 14)
 			{
 				xGame = 14;
@@ -239,6 +239,32 @@ public class UpgradeArmorMenu : IMainMenu
 					EquipUpgrade(ArmorP.Boots);
 				}
 				extraArmorChecks(mainPlayer, xGame);
+			} else if (Global.input.isPressedMenu("special1"))
+			{
+				if (selectArrowPosY == 2)
+				{
+					if (mainPlayer.armArmorNum != xGame + 1 && xGame == 4)
+					{
+						if (!mainPlayer.isArmArmorPurchased(xGame + 1))
+						{
+							if (mainPlayer.scrap >= armsPrice())
+							{
+								purchaseArmArmor(mainPlayer, xGame + 1);
+								Global.playSound("ching");
+								if (mainPlayer.armArmorNum == 0)
+								{
+									upgradeArmArmor(mainPlayer, xGame + 1);
+								}
+							}
+						}
+						else
+						{
+							upgradeArmArmor(mainPlayer, 0);
+							upgradeArmArmor(mainPlayer, xGame + 1);
+							Global.playSound("ching");
+						}
+					}
+				}
 			}
 			else
 			{
@@ -278,6 +304,10 @@ public class UpgradeArmorMenu : IMainMenu
 					{
 						upgradeArmArmor(mainPlayer, 0);
 					}
+				}
+				if (selectArrowPosY == 2 && mainPlayer.armArmorNum == xGame + 1 && xGame == 4)
+				{
+					upgradeArmArmor(mainPlayer, 0);
 				}
 				if (selectArrowPosY == 3 && mainPlayer.bootsArmorNum == xGame)
 				{
@@ -322,10 +352,15 @@ public class UpgradeArmorMenu : IMainMenu
 		{
 			player.addMegaCrush();
 		}
+		if (type == (int)ArmorId.Force)
+		{
+			player.addForceNovaStrike();
+		}
 		if (type == 0)
 		{
 			player.removeGigaCrush();
 			player.removeMegaCrush();
+			player.removeForceNovaStrike();
 		}
 		if (type == 3 && player?.character != null && player.character.chipPucrashed[(int)ArmorP.Body]) {
 			player.setChipNum((int)ArmorP.Body, remove: false);
@@ -371,6 +406,11 @@ public class UpgradeArmorMenu : IMainMenu
 
 	public static void extraArmorChecks(Player player, int type) {
 		if (player == null) return;
+		if (!player.hasBodyArmor(ArmorId.Force)) {
+			player.removeForceNovaStrike();
+		} else {
+			player.addForceNovaStrike();
+		}
 		if (!player.hasUltimateArmor()) {
 			player.removeNovaStrike();
 		} else {
@@ -399,6 +439,8 @@ public class UpgradeArmorMenu : IMainMenu
 			titleText = "Upgrade Giga Armor";
 		} else if (xGame == 3) {
 			titleText = "Upgrade Max Armor";
+		} else if (xGame == 4) {
+			titleText = "Upgrade Force Armor";
 		} else if (xGame == 14) {
 			titleText = "Upgrade Xtreme Armor";
 		}
@@ -417,9 +459,12 @@ public class UpgradeArmorMenu : IMainMenu
 				rigthText = "X3";
 			} else if (xGame == 3) {
 				leftText = "X2";
+				rigthText = "X4";
+			} else if (xGame == 4) {
+				leftText = "X3";
 				rigthText = "XTR";
 			} else if (xGame == 14) {
-				leftText = "X3";
+				leftText = "X4";
 				rigthText = "Items" + "  ";
 			}
 
@@ -519,11 +564,30 @@ public class UpgradeArmorMenu : IMainMenu
 
 	public static bool updateHyperArmorUpgrades(Player mainPlayer)
 	{
+		if (mainPlayer.isAxl) {
+			if (Global.input.isPressedMenu("special1")) {
+				if (!mainPlayer.darknessTrigger) {
+					if (mainPlayer.character != null && mainPlayer.health > 0) {
+						mainPlayer.character.applyDamage(null, null, 9999, (int)NewProjIds.SelfDmg);
+					}
+					mainPlayer.darknessTriggerStacks = 1;
+					return true;
+				} else if (mainPlayer.scrap >= 10 && mainPlayer.darknessTriggerStacks > 1) {
+					mainPlayer.scrap -= 10;
+					mainPlayer.darknessTriggerStacks = 0;
+					if (mainPlayer.character != null && mainPlayer.health > 0) {
+						mainPlayer.character.applyDamage(null, null, 9999, (int)NewProjIds.SelfDmg);
+					}
+					return true;
+				}
+			}
+			return false;
+		}
 		if (mainPlayer.character == null)
 		{
 			return false;
 		}
-		if (mainPlayer.character.charState is NovaStrikeState)
+		if (mainPlayer.character.charState is NovaStrikeSeraphState)
 		{
 			return false;
 		}
@@ -570,8 +634,10 @@ public class UpgradeArmorMenu : IMainMenu
 
 	public static void drawHyperArmorUpgrades(Player mainPlayer, int offY)
 	{
-		if (mainPlayer.character != null && !(mainPlayer.character.charState is NovaStrikeState))
-		{
+		if (mainPlayer.isX &&
+			mainPlayer.character != null &&
+			!(mainPlayer.character.charState is NovaStrikeSeraphState)
+		) {
 			string specialText = "";
 			if (mainPlayer.canUpgradeUltimateX() && mainPlayer.isX && !mainPlayer.isDisguisedAxl)
 			{
@@ -600,6 +666,29 @@ public class UpgradeArmorMenu : IMainMenu
 				DrawWrappers.DrawRect(5f, yPos + (float)offY, 293f, yPos + 30f + (float)offY, filled: true, Helpers.MenuBgColor, 0f, 1000200L, isWorldPos: false);
 				Helpers.drawTextStd(TCat.OptionNoSplit, Helpers.controlText(specialText).ToUpperInvariant(), Global.halfScreenW, yPos + 11f + yOff + (float)offY, Alignment.Center, outline: true, 24u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected: true);
 			}
+		}
+		else if (mainPlayer.isAxl) {
+			string specialText = "";
+			if (!mainPlayer.darknessTrigger) {
+				specialText = "[D] : Activate darkness mode (No scrap cost)";
+			} else if (mainPlayer.darknessTriggerStacks > 1) {
+				specialText = "[D] : Break out of darkness mode (10 scrap)";
+			}
+
+			if (string.IsNullOrEmpty(specialText)) {
+				return;
+			}
+			float yPos = Global.halfScreenH + 25;
+			DrawWrappers.DrawRect(
+				5f, yPos + (float)offY, 293f, yPos + 30f + (float)offY,
+				filled: true, Helpers.MenuBgColor, 0f, 1000200L, isWorldPos: false
+			);
+			Helpers.drawTextStd(
+				TCat.OptionNoSplit, Helpers.controlText(specialText).ToUpperInvariant(),
+				Global.halfScreenW, yPos + 11f + (float)offY,
+				Alignment.Center, outline: true, 24u, null, null,
+				Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected: true
+			);
 		}
 	}
 

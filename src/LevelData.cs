@@ -105,6 +105,9 @@ public class LevelData
 		GameMode.RaidBossStr
 	};
 
+	// Part of character based win themes.
+	public GameMode gamemode;
+
 	public LevelData()
 	{
 	}
@@ -671,6 +674,53 @@ public class LevelData
 		return Helpers.removeMapSuffix(name);
 	}
 
+	// This code is for character based win themes, very old, can be improved, uses placeholder names.
+
+	/*
+	public string getWinTheme(bool isTeamMode, Player player)
+	{
+		String winTheme = "win";
+
+		// General win themes used only for team modes.
+
+		if (isTeamMode) 
+		{
+			if (name.Contains("xhunter1") || name.Contains("deepseabase") || name.Contains("maverickfactory") || name.Contains("robotjunkyard") || name.Contains("volcaniczone") || name.Contains("dinosaurtank") || name.Contains("centralcomputer") || name.Contains("crystalmine") || name.Contains("desertbase") || name.Contains("weathercontrol"))
+			{
+				winTheme = "win_x2";
+			}
+			if (name.Contains("hunterbase") || name.Contains("giantdam") || name.Contains("weaponsfactory") || name.Contains("frozentown") || name.Contains("aircraftcarrier") || name.Contains("powercenter") || name.Contains("shipyard") || name.Contains("quarry") || name.Contains("safaripark") || name.Contains("dopplerlab"))
+			{
+				winTheme = "win_x3";
+			}
+		}
+		else 
+		{
+			if (player.isX) 
+			{
+				winTheme = "win_x";
+			}
+			else if (player.isZero) 
+			{
+				winTheme = "win_zero";
+			}
+			else if (player.isVile) 
+			{
+				winTheme = "win_vile";
+			}
+			else if (player.isAxl) 
+			{
+				winTheme = "win_axl";
+			}
+			else if (player.isSigma) 
+			{
+				winTheme = "win_sigma";
+			}
+		}
+		return winTheme;
+	}
+	*/
+
 	public string getWinTheme()
 	{
 		if (name.Contains("xhunter1") || name.Contains("deepseabase") || name.Contains("maverickfactory") || name.Contains("robotjunkyard") || name.Contains("volcaniczone") || name.Contains("dinosaurtank") || name.Contains("centralcomputer") || name.Contains("crystalmine") || name.Contains("desertbase") || name.Contains("weathercontrol"))
@@ -681,6 +731,7 @@ public class LevelData
 		{
 			return "win_x3";
 		}
+
 		return "win";
 	}
 

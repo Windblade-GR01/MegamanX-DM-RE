@@ -66,6 +66,9 @@ public class XLoadout
 		if (player.hasBodyArmor((byte)ArmorId.Xtreme)) {
 			indices.Add((byte)NewWeaponIds.MegaCrush);
 		}
+		if (player.hasBodyArmor((byte)ArmorId.Force)) {
+			indices.Add((byte)NewWeaponIds.ForceNovaStrike);
+		}
 		if (player.hasUltimateArmor()) {
 			indices.Add((byte)WeaponIds.NovaStrike);
 		}
