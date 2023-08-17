@@ -6577,17 +6577,17 @@ public partial class Character : Actor, IDamagable
 			}
 			if (player.weapon is BlackArrow && charState.canShoot() && !player.weapon.noAmmo())
 			{
-				if (shootHeld && shootTime == 0f)
-				{
+				if (shootHeld && shootTime == 0f && player.weapon.altShootTime == 0f) {
 					recoilTime = 0.2f;
 					player.axlWeapon.axlShoot(player);
 					player.weapon.altShootTime = player.axlWeapon.rateOfFire;
+					player.axlWeapon.shootTime = player.axlWeapon.rateOfFire;
 				}
-				else if (altShootHeld && shootTime == 0f && player.weapon.altShootTime == 0f)
-				{
+				else if (altShootHeld && shootTime == 0f && player.weapon.altShootTime == 0f) {
 					recoilTime = 0.2f;
 					player.axlWeapon.axlShoot(player, AxlBulletType.AltFire);
-					player.axlWeapon.shootTime = player.axlWeapon.rateOfFire;
+					player.axlWeapon.shootTime = player.axlWeapon.altFireCooldown;
+					player.weapon.altShootTime = player.axlWeapon.altFireCooldown;
 				}
 			}
 			if (player.weapon is SpiralMagnum && charState.canShoot())
@@ -10014,16 +10014,18 @@ public partial class Character : Actor, IDamagable
 					novaStrike.setAttackState(player);
 					novaStrike.ammo -= (novaStrike.getAmmoUsage(0));
 					if (novaStrike.ammo <= 0) { novaStrike.ammo = 0; }
-				} else if (!isHyperX && Options.main.novaStrikeSpecial
-					&& player.input.isPressed("special1", player)
-					&& player.weapons.Any((Weapon w) => w is ForceNovaStrike forceNova 
-					&& forceNova.shootTime <= 0f
-					&& !inputDir.isZero()))
-				{
-					ForceNovaStrike forceNovaStrike = player.weapons.Find((Weapon w) => w is ForceNovaStrike) as ForceNovaStrike;
+				} else if (
+					player.input.isPressed("special1", player) &&
+					player.input.isHeld("down", player) &&
+					player.weapons.Any((Weapon wpn) => (
+						wpn is ForceNovaStrike forceNova && wpn.canShoot(0, player)
+					))
+				) {
+					var forceNovaStrike = player.weapons.Find((Weapon w) => w is ForceNovaStrike) as ForceNovaStrike;
 					if (forceNovaStrike.ammo >= ForceNovaStrike.ammoUsage) {
 						forceNovaStrike.ammo -= ForceNovaStrike.ammoUsage;
 						forceNovaStrike.setAttackState(player);
+						forceNovaStrike.shootTime = forceNovaStrike.rateOfFire;
 					}
 				}
 			}
