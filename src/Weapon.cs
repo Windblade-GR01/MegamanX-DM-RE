@@ -442,42 +442,6 @@ public class Weapon
 		{
 			return;
 		}
-		bool useXtremeBuster = (!player.isRaidBoss && player.character.stockedChargeLv == 0);
-
-		if (player.character.stockedCharge > 0 && !useXtremeBuster) {
-			player.character.stockedChargeLv = 0;
-			if (player.ownedByLocalPlayer) {
-				Global.serverClient?.rpc(
-					RPC.playerToggle, (byte)player.id,
-					(int)RPCToggleType.StockSetLv1
-				);
-			}
-			if (this is Buster) {
-				chargeLevel = 4;
-			} else {
-				chargeLevel = 3;
-			}
-		}
-		if (player.character.stockedCharge > 0 && useXtremeBuster && chargeLevel < 3) {
-			if (player.isX) {
-				if (player.character.hasOverclock(ArmorP.Arm) && player.character.stockedCharge % 2 == 1) {
-					if (player.character.charState is not WallSlide) {
-						shootTime = 0;
-					}
-					player.character.changeState(new XtremeChargeShot(2), forceChange: true);
-				} else {
-					if (player.character.charState is not WallSlide) {
-						shootTime = 0;
-					}
-					player.character.changeState(new XtremeChargeShot(1), forceChange: true);
-				}
-				if (player != null && player.character?.ownedByLocalPlayer == true)
-				{
-					player.character.playSound("buster2X3", forcePlay: false, sendRpc: true);
-				}
-				return;
-			}
-		}
 		getProjectile(pos, xDir, player, chargeLevel, netProjId);
 		if (chargeLevel > 3) {
 			chargeLevel = 3;
@@ -515,12 +479,7 @@ public class Weapon
 				ammo -= hb.getChipFactoredAmmoUsage(player, chargeLevel);
 				if (ammo < 0) { ammo = 0; }
 				return;
-			} else if (this is RollingShield 
-			&& player.character.chargedRollingShieldProj != null 
-			&& chargeLevel != 3) {
-				ammoUsage = 3;
-			}
-			else {
+			} else {
 				ammoUsage = getAmmoUsage(chargeLevel);
 			}
 			addAmmo(0f - ammoUsage, player);

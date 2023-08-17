@@ -70,6 +70,9 @@ public class MagnetMineProjCharged : Projectile
 		{
 			return;
 		}
+		if (destroyed) {
+			return;
+		}
 		GameObject go = other.gameObject;
 		if (!(go is Projectile))
 		{
@@ -78,15 +81,19 @@ public class MagnetMineProjCharged : Projectile
 		Projectile proj = go as Projectile;
 		if (proj.shouldVortexSuck && (!(proj is MagnetMineProj magnetMine) || magnetMine.canBeSucked(damager.owner.alliance)))
 		{
-			size += proj.damager.damage;
+			if (proj is MagnetMineProjCharged) {
+				size += 10;
+			} else {
+				size += proj.damager.damage;
+			}
 			proj.destroySelfNoEffect(disableRpc: false, doRpcEvenIfNotOwned: true);
-			if (size > 10f)
+			if (size >= 8)
 			{
 				changeSprite("magnetmine_charged3", resetFrame: true);
 				damager.damage = 4f;
 				damager.flinch = 26;
 			}
-			else if (size > 5f)
+			else if (size >= 4)
 			{
 				changeSprite("magnetmine_charged2", resetFrame: true);
 				damager.damage = 2f;

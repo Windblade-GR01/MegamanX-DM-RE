@@ -1094,7 +1094,7 @@ public class Player
 		if (core < 0 || core > 2) {
 			return 2;
 		}
-		int maxWeight = 20;
+		int maxWeight = 18;
 		if (core == 1) {
 			maxWeight -= 2;
 			if (body != 0) {
@@ -2857,8 +2857,12 @@ public class Player
 	public bool canReviveVile()
 	{
 		return false;
-		if (!Global.level.isElimination() && limboChar != null && lastDeathCanRevive && isVile && newCharNum == 2 && scrap >= 5 && !lastDeathWasVileMK5)
-		{
+		if (!Global.level.isElimination() &&
+			limboChar != null &&
+			lastDeathCanRevive &&
+			isVile && newCharNum == 2 &&
+			scrap >= 5 && !lastDeathWasVileMK5
+		) {
 			return true;
 		}
 		return false;

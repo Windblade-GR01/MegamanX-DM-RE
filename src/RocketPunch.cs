@@ -32,11 +32,11 @@ public class RocketPunch : Weapon
 		case RocketPunchType.SpoiledBrat:
 			rateOfFire = 0.75f;
 			displayName = "Spoiled Brat";
-			vileAmmoUsage = 8f;
+			vileAmmoUsage = 6f;
 			projSprite = "rocket_punch_sb_proj";
 			description = new string[2] { "Though lacking in power, this", "rocket punch offers intense speed." };
 			killFeedIndex = 77;
-			vileWeight = 3;
+			vileWeight = 2;
 			break;
 		}
 		if (rocketPunchType == RocketPunchType.InfinityGig)

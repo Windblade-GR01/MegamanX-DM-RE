@@ -183,6 +183,8 @@ public partial class Character : Actor, IDamagable
 
 	public float acidTime;
 
+	public float acidStackTime = 1.5f;
+
 	public float acidHurtCooldown;
 
 	public Damager acidDamager;
@@ -698,6 +700,11 @@ public partial class Character : Actor, IDamagable
 	public const int bootsArmorCost = 2;
 
 	public RollingShieldProjCharged chargedRollingShieldProj;
+	
+	public bool isRShieldActive => (
+		chargedRollingShieldProj != null &&
+		chargedRollingShieldProj.shieldCooldown <= 0
+	);
 
 	public ShotgunIceProjSled iceSled;
 
@@ -1163,7 +1170,7 @@ public partial class Character : Actor, IDamagable
 
 	public void addAcidTime(Player attacker, float time)
 	{
-		if (ownedByLocalPlayer && chargedRollingShieldProj == null && !isInvulnerable() && !isVaccinated())
+		if (ownedByLocalPlayer && !isRShieldActive && !isInvulnerable() && !isVaccinated())
 		{
 			Damager damager = new Damager(attacker, 0f, 0, 0f);
 			if (acidTime == 0f || acidDamager == null) {
@@ -1172,20 +1179,21 @@ public partial class Character : Actor, IDamagable
 			else if (acidDamager.owner != damager.owner) {
 				return;
 			}
-			if (acidHurtCooldown <= 0) {
-				acidHurtCooldown = 0.5f;
-			}
 			acidTime += time;
 			//oilTime = 0f;
-			if (acidTime > 4f) {
-				acidTime = 2f;
+			if (acidHurtCooldown > 0 && acidTime + acidHurtCooldown < 6) {
+				acidHurtCooldown = 0f;
+				acidTime += acidHurtCooldown;
+			}
+			if (acidTime > acidStackTime * 6) {
+				acidTime = acidStackTime * 6;
 			}
 		}
 	}
 
 	public void addOilTime(Player attacker, float time)
 	{
-		if (ownedByLocalPlayer && chargedRollingShieldProj == null && !isInvulnerable() && !isVaccinated())
+		if (ownedByLocalPlayer && !isRShieldActive && !isInvulnerable() && !isVaccinated())
 		{
 			Damager damager = new Damager(attacker, 0f, 0, 0f);
 			if (oilTime == 0f || oilDamager == null)
@@ -1213,7 +1221,7 @@ public partial class Character : Actor, IDamagable
 
 	public void addBurnTime(Player attacker, Weapon weapon, float time, float maxBurn = 8)
 	{
-		if (ownedByLocalPlayer && chargedRollingShieldProj == null && !isInvulnerable() && !isVaccinated())
+		if (ownedByLocalPlayer && !isRShieldActive && !isInvulnerable() && !isVaccinated())
 		{
 			Damager damager = new Damager(attacker, 0f, 0, 0f);
 			if (burnTime == 0f || burnDamager == null)
@@ -1767,10 +1775,6 @@ public partial class Character : Actor, IDamagable
 			return false;
 		}
 		Weapon weapon = player.weapon;
-		if (weapon is RollingShield && chargedRollingShieldProj != null)
-		{
-			return false;
-		}
 		if (isInvisibleBS.getValue())
 		{
 			return false;
@@ -2494,12 +2498,12 @@ public partial class Character : Actor, IDamagable
 		{
 			acidTime -= Global.spf;
 			acidHurtCooldown += Global.spf;
-			if (acidHurtCooldown > 1f)
+			if (acidHurtCooldown > acidStackTime)
 			{
 				acidHurtCooldown = 0f;
 				acidDamager?.applyDamage(
 					this, player.weapon is TunnelFang, new AcidBurst(),
-					this, (int)ProjIds.AcidBurstPoison, 0f
+					this, (int)ProjIds.AcidBurstPoison, 1f
 				);
 				new Anim(getCenterPos().addxy(0f, -20f), "torpedo_smoke", 1, null, destroyOnEnd: true).vel = new Point(0f, -50f);
 			}
@@ -3064,15 +3068,14 @@ public partial class Character : Actor, IDamagable
 
 	public void freeze(float timeToFreeze)
 	{
-		if (chargedRollingShieldProj == null && !(charState is SwordBlock) && !(charState is Frozen))
-		{
+		if (!isRShieldActive && !(charState is SwordBlock) && !(charState is Frozen)) {
 			changeState(new Frozen(timeToFreeze), forceChange: true);
 		}
 	}
 
 	public bool canCrystalize()
 	{
-		if (chargedRollingShieldProj != null)
+		if (isRShieldActive)
 		{
 			return false;
 		}
@@ -5022,6 +5025,22 @@ public partial class Character : Actor, IDamagable
 			}
 			inRideArmor.checkCrystalizeTime();
 		}
+		if (acidTime > 0 && damage > 0 &&
+			projId != (int)ProjIds.AcidBurst &&
+			projId != (int)ProjIds.AcidBurstSmall &&
+			projId != (int)ProjIds.AcidBurstCharged &&
+			projId != (int)ProjIds.TSeahorseAcid1 &&
+			projId != (int)ProjIds.QuickHomesick &&
+			projId != (int)ProjIds.AcidBurstPoison &&
+			projId != (int)ProjIds.Burn &&
+			projId != (int)NewProjIds.SelfDmg
+		) {
+			damage += 1;
+			acidTime -= acidStackTime;
+			if (acidTime <= 0) {
+				removeAcid();
+			}
+		}
 		if (!num)
 		{
 			if (charState is SwordBlock)
@@ -5031,10 +5050,6 @@ public partial class Character : Actor, IDamagable
 				}/*else {
 					damageSavings += damage * 0.25f;
 				}*/
-			}
-			if (acidTime > 0f) {
-				float extraDamage = 0.25f + 0.25f * (acidTime / 8f);
-				damageDebt += damage * extraDamage;
 			}
 			if (hasBarrier(isOrange: false)) {
 				damageSavings += damage * 0.3f;
@@ -5810,7 +5825,7 @@ public partial class Character : Actor, IDamagable
 
 	public bool canUseFgMove(bool isHadoken)
 	{
-		if (!isInvulnerableAttack() && chargedRollingShieldProj == null && !isInvisibleBS.getValue() && canAffordFgMove()) {
+		if (!isInvulnerableAttack() && !isInvisibleBS.getValue() && canAffordFgMove()) {
 			if (!isHadoken) {
 				return fgMove2Ammo >= 8;
 			}
@@ -5821,7 +5836,7 @@ public partial class Character : Actor, IDamagable
 
 	public bool shouldDrawFgCooldown()
 	{
-		if (!isInvulnerableAttack() && chargedRollingShieldProj == null && !isInvisibleBS.getValue() && canAffordFgMove())
+		if (!isInvulnerableAttack() && !isInvisibleBS.getValue() && canAffordFgMove())
 		{
 			return hadoukenCooldownTime == 0f && shoryukenCooldownTime == 0f ;
 		}
@@ -9816,10 +9831,8 @@ public partial class Character : Actor, IDamagable
 		{
 			return false;
 		}
-		if ((player.isSpecialBuster() && !Buster.isNormalBuster(player.weapon) && player.armorFlag == 0)
-		) 
-		{
-			if (chargedRollingShieldProj == null && !isInvisibleBS.getValue()) {
+		if ((player.isSpecialBuster() && !Buster.isNormalBuster(player.weapon) && player.armorFlag == 0)) {
+			if (!isInvisibleBS.getValue()) {
 				return streamCooldown == 0f;
 			}
 		}
@@ -9829,11 +9842,10 @@ public partial class Character : Actor, IDamagable
 	public bool canShootSpecialBusterOnBuster()
 	{
 		if ((player.isSpecialBuster() && player.armorFlag == 0)) {
-			if (chargedRollingShieldProj == null && !isInvisibleBS.getValue()) {
+			if (!isInvisibleBS.getValue()) {
 				return true;
 			}
 		}
-			
 		return false;
 	}
 
@@ -10112,7 +10124,7 @@ public partial class Character : Actor, IDamagable
 		}
 		if (player.isSpecialSaber() && canShoot() && canChangeWeapons() && 
 			player.armorFlag == 0 && player.input.isPressed("special1", player) && !isAttacking() && 
-			!isInvisible() && chargedRollingShieldProj == null && !charState.isGrabbing && !isHyperX &&
+			!isInvisible() && !charState.isGrabbing && !isHyperX &&
 			(charState is Idle || charState is Run || charState is Fall || charState is Jump ||
 			charState is Dash) && xSaberCooldown == 0f)
 		{
@@ -10538,7 +10550,6 @@ public partial class Character : Actor, IDamagable
 			chargeLevel = 3;
 			lv4Charge = true;
 		}
-
 		if ((!doCharge && !player.isRaidBoss && chargeLevel == 3) || (!player.isRaidBoss && isHyperX && unpoShotCount <= 0) || !player.weapon.canShoot(chargeLevel, player) || player.weapon is AssassinBullet || player.weapon is UndisguiseWeapon)
 		{
 			return;
@@ -10587,10 +10598,8 @@ public partial class Character : Actor, IDamagable
 			return;
 		}
 		bool hasShootSprite = !string.IsNullOrEmpty(charState.shootSprite);
-		if (shootAnimTime == 0f)
-		{
-			if (hasShootSprite)
-			{
+		if (shootAnimTime == 0f) {
+			if (hasShootSprite) {
 				changeSprite(getSprite(charState.shootSprite), resetFrame: false);
 			}
 		}
@@ -10624,20 +10633,50 @@ public partial class Character : Actor, IDamagable
 		}
 		int xDir = getShootXDir();
 		int cl = (doCharge ? chargeLevel : 0);
-		if (player.weapon is GigaCrush)
-		{
-			cl = ((!(player.weapon.ammo < 16f)) ? ((player.weapon.ammo >= 16f && player.weapon.ammo < 24f) ? 1 : ((!(player.weapon.ammo >= 24f) || !(player.weapon.ammo < 32f)) ? 3 : 2)) : 0);
+		if (player.weapon is GigaCrush) {
+			cl = 0;
 		}
-		if (Buster.isWeaponUnpoBuster(player.weapon))
-		{
+		if (Buster.isWeaponUnpoBuster(player.weapon)) {
 			cl = 2;
 		}
 		int rpcChargeLevel = cl;
 		if (player.weapon is Buster && doCharge) {
 			rpcChargeLevel = baseChargeLevel;
 		}
-		shootRpc(getShootPos(), player.weapon.index, xDir, rpcChargeLevel, player.getNextActorNetId(), sendRpc: true);
-
+		bool useXtremeBuster = (!player.isRaidBoss && rpcChargeLevel < 3 && player.character.stockedChargeLv == 0);
+		if (player.character.stockedCharge > 0 && !useXtremeBuster) {
+			player.character.stockedChargeLv = 0;
+			if (player.ownedByLocalPlayer) {
+				Global.serverClient?.rpc(
+					RPC.playerToggle, (byte)player.id,
+					(int)RPCToggleType.StockSetLv1
+				);
+			}
+			rpcChargeLevel = 4;
+		}
+		if (player.character.stockedCharge > 0 && useXtremeBuster && rpcChargeLevel < 3) {
+			if (player.character.hasOverclock(ArmorP.Arm) && player.character.stockedCharge % 2 == 1) {
+				if (player.character.charState is not WallSlide) {
+					shootTime = 0;
+				}
+				player.character.changeState(new XtremeChargeShot(2), forceChange: true);
+			} else {
+				if (player.character.charState is not WallSlide) {
+					shootTime = 0;
+				}
+				player.character.changeState(new XtremeChargeShot(1), forceChange: true);
+			}
+			if (player != null && player.character?.ownedByLocalPlayer == true) {
+				player.character.playSound("buster2X3", forcePlay: false, sendRpc: true);
+			}
+		} else if (player.weapon is not Buster && rpcChargeLevel >= 3) {
+			changeState(new X2ChargeShot(stockedCharge % 2 == 1 ? 1 : 0));
+		} else {
+			shootRpc(
+				getShootPos(), player.weapon.index, xDir,
+				rpcChargeLevel, player.getNextActorNetId(), sendRpc: true
+			);
+		}
 		if (!skipCharge && baseChargeLevel >= 3 && lv4Charge && player.hasAllX3Armor()) {
 			stockSaberNonStack(true);
 			xSaberCooldown = 0.2f;
@@ -10663,7 +10702,7 @@ public partial class Character : Actor, IDamagable
 				Global.serverClient?.rpc(RPC.playerToggle, (byte)player.id, (int)RPCToggleType.StockCharge);
 
 				if (player.isRaidBoss) {
-					if	(lv4Charge) {
+					if(lv4Charge) {
 						stockedChargeLv = 1;
 						stockedCharge = 4;
 						Global.serverClient?.rpc(

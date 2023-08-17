@@ -30,7 +30,7 @@ public class VileCutter : Weapon
 			vileAmmoUsage = 8f;
 			description = new string[2] { "This cutter travels in an arc like a", "boomerang. Use it to pick up items!" };
 			killFeedIndex = 114;
-			vileWeight = 3;
+			vileWeight = 2;
 			break;
 		case VileCutterType.ParasiteSword:
 			displayName = "Parasite Sword";
@@ -39,7 +39,7 @@ public class VileCutter : Weapon
 			vileAmmoUsage = 12f;
 			description = new string[2] { "Fires cutters that grow as they fly", "and can pierce enemies." };
 			killFeedIndex = 115;
-			vileWeight = 3;
+			vileWeight = 2;
 			break;
 		case VileCutterType.MaroonedTomahawk:
 			displayName = "Marooned Tomahawk";

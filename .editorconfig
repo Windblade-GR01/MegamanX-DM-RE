@@ -1,0 +1,66 @@
+###############################
+# Core EditorConfig Options   #
+###############################
+root = true
+# All files
+[*]
+indent_style = tab
+insert_final_newline = true
+charset = utf-8-bom
+###############################
+# .NET Coding Conventions     #
+###############################
+[*.{cs,vb}]
+# Naming rules
+dotnet_naming_rule.interface_should_be_begins_with_i.severity = none
+dotnet_naming_rule.interface_should_be_begins_with_i.symbols = interface
+dotnet_naming_rule.interface_should_be_begins_with_i.style = begins_with_i
+
+dotnet_naming_rule.types_should_be_pascal_case.severity = none
+dotnet_naming_rule.types_should_be_pascal_case.symbols = types
+dotnet_naming_rule.types_should_be_pascal_case.style = pascal_case
+
+dotnet_naming_rule.private_method_should_be_camelcasestyle.severity = none
+dotnet_naming_rule.private_method_should_be_camelcasestyle.symbols = private_method
+dotnet_naming_rule.private_method_should_be_camelcasestyle.style = camelcasestyle
+
+dotnet_naming_rule.non_field_members_should_be_pascal_case.severity = none
+dotnet_naming_rule.non_field_members_should_be_pascal_case.symbols = non_field_members
+dotnet_naming_rule.non_field_members_should_be_pascal_case.style = camelcasestyle
+
+###############################
+# C# Coding Conventions       #
+###############################
+[*.cs]
+dotnet_naming_rule.interface_should_be_begins_with_i.severity = none
+dotnet_naming_rule.interface_should_be_begins_with_i.symbols = interface
+dotnet_naming_rule.interface_should_be_begins_with_i.style = begins_with_i
+
+dotnet_naming_rule.types_should_be_pascal_case.severity = none
+dotnet_naming_rule.types_should_be_pascal_case.symbols = types
+dotnet_naming_rule.types_should_be_pascal_case.style = pascal_case
+
+dotnet_naming_rule.private_method_should_be_camelcasestyle.severity = none
+dotnet_naming_rule.private_method_should_be_camelcasestyle.symbols = private_method
+dotnet_naming_rule.private_method_should_be_camelcasestyle.style = camelcasestyle
+
+dotnet_naming_rule.non_field_members_should_be_pascal_case.severity = none
+dotnet_naming_rule.non_field_members_should_be_pascal_case.symbols = non_field_members
+dotnet_naming_rule.non_field_members_should_be_pascal_case.style = camelcasestyle
+
+# New line preferences
+csharp_new_line_before_open_brace = none
+csharp_new_line_before_else = false
+csharp_new_line_before_catch = false
+csharp_new_line_before_finally = false
+csharp_new_line_before_members_in_object_initializers = false
+csharp_new_line_before_members_in_anonymous_types = false
+csharp_new_line_between_query_expression_clauses = false
+# Indentation preferences
+csharp_indent_case_contents = true
+csharp_indent_switch_labels = true
+csharp_indent_labels = flush_left
+# Wrapping preferences
+csharp_preserve_single_line_statements = true
+csharp_preserve_single_line_blocks = true
+

@@ -192,7 +192,7 @@ public class Damager
 		{
 			return false;
 		}
-
+		float acidTime = 0;
 		bool canHit = false;
 		for (int i = 0; i < multiHitNum && !canHit; i++) {
 			if (!damagable.projectileCooldown.ContainsKey(key[i])){
@@ -309,19 +309,22 @@ public class Damager
 				damagerMessage = onCrystalDamage(damagable, owner, 1);
 				break;
 			case (int)ProjIds.AcidBurst:
-				damagerMessage = onAcidDamage(damagable, owner, 0.5f);
+				acidTime = 1;
 				break;
 			case (int)ProjIds.AcidBurstSmall:
-				damagerMessage = onAcidDamage(damagable, owner, 0.5f);
+				acidTime = 1;
 				break;
 			case (int)ProjIds.AcidBurstCharged:
-				damagerMessage = onAcidDamage(damagable, owner, 1f);
+				acidTime = 2;
 				break;
 			case (int)ProjIds.TSeahorseAcid1:
-				damagerMessage = onAcidDamage(damagable, owner, 0.5f);
+				acidTime = 1;
 				break;
 			case (int)ProjIds.TSeahorseAcid2:
-				damagerMessage = onAcidDamage(damagable, owner, 1f);
+				acidTime = 2;
+				break;
+			case (int)ProjIds.QuickHomesick:
+				acidTime = 2;
 				break;
 			case 52:
 				damagerMessage = onParasiticBombDamage(damagable, owner);
@@ -629,10 +632,13 @@ public class Damager
 				break;
 			case (int)ProjIds.Hyouretsuzan2:
 				if (character.freezeInvulnTime <= 0f && character.charState is not Frozen
-					&& !character.isCCImmuneHyperMode() && !character.isInvulnerable()
+					&& !character.isCCImmuneHyperMode() && !character.isInvulnerable() &&
+					!character.grounded
 				) {
 					character.freeze(1);
 					flinch = 0;
+				} else {
+					character.addIgFreezeProgress(2f, 1, 0.5f);
 				}
 				break;
 			case (int)ProjIds.VelGIce:
@@ -1093,6 +1099,9 @@ public class Damager
 			return true;
 		}
 		damagable.applyDamage(owner, weaponKillFeedIndex, finalDamage, projId);
+		if (acidTime > 0 && character != null) {
+			onAcidDamage(damagable, owner, acidTime);
+		}
 		return true;
 	}
 
@@ -1338,7 +1347,9 @@ public class Damager
 
 	public static DamagerMessage onAcidDamage(IDamagable damagable, Player attacker, float acidTime)
 	{
-		(damagable as Character)?.addAcidTime(attacker, acidTime);
+		if (damagable is Character chara) {
+			chara.addAcidTime(attacker, acidTime);
+		}
 		return null;
 	}
 

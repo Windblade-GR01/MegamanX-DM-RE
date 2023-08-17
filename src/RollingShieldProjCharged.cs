@@ -6,7 +6,9 @@ public class RollingShieldProjCharged : Projectile
 
 	public LoopingSound rollingShieldSound;
 
-	public float ammoDecCooldown;
+	public float shieldCooldown;
+
+	public float shieldHP = 6;
 
 	public RollingShieldProjCharged(Weapon weapon, Point pos, int xDir, Player player, ushort netProjId)
 		: base(weapon, pos, xDir, 0f, 1f, player, "rolling_shield_charge_flash", 0, 0.55f, netProjId, player.ownedByLocalPlayer)
@@ -26,55 +28,51 @@ public class RollingShieldProjCharged : Projectile
 	public override void update()
 	{
 		base.update();
-		if (!ownedByLocalPlayer)
-		{
-			if (rollingShieldSound != null)
-			{
+		if (shieldCooldown > 0f) {
+			shieldCooldown -= Global.spf;
+			if (shieldCooldown < 0) {
+				shieldCooldown = 0f;
+			}
+		}
+		if (!ownedByLocalPlayer) {
+			if (rollingShieldSound != null && shieldCooldown <= 0f) {
 				rollingShieldSound.play();
 			}
 			return;
 		}
-		if (isAnimOver() && sprite.name == "rolling_shield_charge_flash")
-		{
+		if (isAnimOver() && sprite.name == "rolling_shield_charge_flash") {
 			changeSprite("rolling_shield_charge", resetFrame: true);
 		}
-		if (character == null || character.charState is Die || !(character.player.weapon is RollingShield))
-		{
+		if (character == null || character.charState is Die) {
 			destroySelf();
 			return;
 		}
-		if (character.player.weapon.ammo <= 0f)
-		{
-			destroySelf();
-		}
-		if (rollingShieldSound != null)
-		{
+		if (rollingShieldSound != null && shieldCooldown <= 0f) {
 			rollingShieldSound.play();
 		}
 		changePos(character.getCenterPos());
-		if (ammoDecCooldown > 0f) {
-			ammoDecCooldown -= Global.spf;
-			if (ammoDecCooldown < 0) {
-				ammoDecCooldown = 0f;
-			}
-		}
 	}
 
 	public override void onHitDamagable(IDamagable damagable)
 	{
 		base.onHitDamagable(character);
 		if (damagable is not Projectile) {
-			decAmmo();
+			DecAmmo();
 		}
 	}
 
-	public void decAmmo(float amount = 2.5f)
-	{
-		if (ammoDecCooldown == 0f)
-		{
-			ammoDecCooldown = damager.hitCooldown;
-			damager.owner.weapon.ammo -= amount;
+	public void DecAmmo(float amount = 2.5f) {
+		shieldHP -= amount;
+		if (shieldHP <= 0) {
+			destroySelf();
 		}
+	}
+
+	public override void render(float x, float y) {
+		if (shieldCooldown > 0) {
+			return;
+		}
+		base.render(x, y);
 	}
 
 	public override void onDestroy()

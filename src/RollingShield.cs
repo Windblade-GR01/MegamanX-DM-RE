@@ -16,14 +16,10 @@ public class RollingShield : Weapon
 		rateOfFire = 0.75f;
 	}
 
-	public override void getProjectile(Point pos, int xDir, Player player, float chargeLevel, ushort netProjId)
-	{
-		if (chargeLevel != 3f || player.character.chargedRollingShieldProj != null)
-		{
+	public override void getProjectile(Point pos, int xDir, Player player, float chargeLevel, ushort netProjId) {
+		if (chargeLevel != 3f || player.character.chargedRollingShieldProj != null) {
 			new RollingShieldProj(this, pos, xDir, player, netProjId);
-		}
-		else
-		{
+		} else {
 			new RollingShieldProjCharged(this, pos, xDir, player, netProjId);
 		}
 	}

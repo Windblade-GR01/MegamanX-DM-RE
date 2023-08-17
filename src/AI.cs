@@ -592,7 +592,7 @@ public class AI
 				jumpTime = Helpers.randomRange(0.25f, 0.75f);
 			}
 		}
-		if (aiState.randomlyChangeWeapon && (player.isX || player.isAxl || player.isVile) && !player.lockWeapon && !character.isInvisibleBS.getValue() && character.chargedRollingShieldProj == null)
+		if (aiState.randomlyChangeWeapon && (player.isX || player.isAxl || player.isVile) && !player.lockWeapon && !character.isInvisibleBS.getValue())
 		{
 			weaponTime += Global.spf;
 			if (weaponTime > 5f)
