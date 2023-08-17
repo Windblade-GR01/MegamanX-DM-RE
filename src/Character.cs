@@ -9982,7 +9982,9 @@ public partial class Character : Actor, IDamagable
 				}
 				else if (player.input.isPressed("special1", player)
 					&& player.input.isHeld("down", player)
-					&& player.weapons.Any((Weapon w) => w is MegaCrush mCrushSlot && mCrushSlot.canShoot(0, player))
+					&& player.weapons.Any((Weapon w) => (
+						w is MegaCrush mCrushSlot && mCrushSlot.canShoot(0, player)
+					))
 				) {
 					/*
 					int oldSlot3 = player.weaponSlot;
@@ -9995,26 +9997,7 @@ public partial class Character : Actor, IDamagable
 					MegaCrush megaCrush = player.weapons.Find((Weapon w) => w is MegaCrush) as MegaCrush;
 					megaCrush.setAttackState(player);
 				}
-				else if (!isHyperX && Options.main.novaStrikeSpecial
-					&& player.input.isPressed("special1", player)
-					&& player.weapons.Any((Weapon w) => w is NovaStrikeSeraph nova && nova.shootTime <= 0f)
-					&& !inputDir.isZero())
-				{
-					/*
-					int oldSlot3 = player.weaponSlot;
-					int novaStrikeSlot = player.weapons.FindIndex((Weapon w) => w is NovaStrike || w is ForceNovaStrike);
-					player.changeWeaponSlot(novaStrikeSlot);
-					if (player.weapon.shootTime <= 0f) {
-						shoot(doCharge: false);
-					}
-					player.weaponSlot = oldSlot3;
-					player.changeWeaponSlot(oldSlot3);
-					*/
-					NovaStrikeSeraph novaStrike = player.weapons.Find((Weapon w) => w is NovaStrikeSeraph) as NovaStrikeSeraph;
-					novaStrike.setAttackState(player);
-					novaStrike.ammo -= (novaStrike.getAmmoUsage(0));
-					if (novaStrike.ammo <= 0) { novaStrike.ammo = 0; }
-				} else if (
+				else if (
 					player.input.isPressed("special1", player) &&
 					player.input.isHeld("down", player) &&
 					player.weapons.Any((Weapon wpn) => (
@@ -10027,6 +10010,18 @@ public partial class Character : Actor, IDamagable
 						forceNovaStrike.setAttackState(player);
 						forceNovaStrike.shootTime = forceNovaStrike.rateOfFire;
 					}
+				}
+				else if (!isHyperX && Options.main.novaStrikeSpecial
+					&& player.input.isPressed("special1", player)
+					&& !inputDir.isZero()
+					&& player.weapons.Any((Weapon wpn) => (
+						wpn is NovaStrikeSeraph nova && wpn.shootTime <= 0f
+					))
+				) {
+					var novaStrike = player.weapons.Find((Weapon w) => w is NovaStrikeSeraph) as NovaStrikeSeraph;
+					novaStrike.setAttackState(player);
+					novaStrike.ammo -= (novaStrike.getAmmoUsage(0));
+					if (novaStrike.ammo <= 0) { novaStrike.ammo = 0; }
 				}
 			}
 		}
