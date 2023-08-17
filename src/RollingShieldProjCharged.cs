@@ -14,7 +14,7 @@ public class RollingShieldProjCharged : Projectile
 	public float shieldHP = 8;
 
 	public RollingShieldProjCharged(Weapon weapon, Point pos, int xDir, Player player, ushort netProjId)
-		: base(weapon, pos, xDir, 0f, 1f, player, "rolling_shield_charge_flash", 0, 0.6f, netProjId, player.ownedByLocalPlayer)
+		: base(weapon, pos, xDir, 0f, 1f, player, "rolling_shield_charge_flash", 0, 0.75f, netProjId, player.ownedByLocalPlayer)
 	{
 		projId = 14;
 		fadeSprite = "rolling_shield_charge_break";
