@@ -463,6 +463,41 @@ public class Damager
 		bool playHurtSound = false;
 		if (character != null)
 		{
+			if (character.isRShieldActive &&
+				damagingActor is Projectile proj &&
+				damagingActor is not GenericMeleeProj
+			) {
+				bool isEfective = false;
+				bool damageBlocked = false;
+				float decAmount = damage;
+				if (proj is ElectricSparkProj || proj is ElectricSparkProjCharged ||
+					proj is PlasmaGunProj || projId == (int)ProjIds.SparkMSpark
+				) {
+					isEfective = true;
+				}
+				if (isEfective) {
+					damageBlocked = true;
+					 decAmount = damage * 1.5f;
+				} else if (Damager.isArmorPiercing(projId)) {
+					decAmount = damage * 0.5f;
+				} else {
+					damageBlocked = true;
+					 decAmount = damage;
+				}
+				character.chargedRollingShieldProj.DecAmmo(decAmount, hitCooldown, projId + "_" + owner.id);
+				RPC.decShieldAmmo.sendRpc(
+					(byte)character.player.id,
+					decAmount, hitCooldown,
+					(byte)owner.id, (short)projId
+				);
+				if (owner.ownedByLocalPlayer && proj.shouldShieldBlock && damageBlocked) {
+					proj.destroySelf();
+					return false;
+				}
+				if (damageBlocked) {
+					return false;
+				}
+			}
 			if (!character.player.isZero &&
 				(damagingActor as Projectile)?.flinchOnGuard == false &&
 				character.sprite.name.Contains("block")

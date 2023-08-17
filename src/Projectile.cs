@@ -549,36 +549,6 @@ public class Projectile : Actor
 			{
 				return;
 			}
-			RollingShieldProj otherRs = other.gameObject as RollingShieldProj;
-			RollingShieldProjCharged otherRsc = other.gameObject as RollingShieldProjCharged;
-			if ((otherRs != null || otherRsc != null) && damager.owner.alliance != otherProj.damager.owner.alliance)
-			{
-				float dmgMultiplier = 1;
-				bool damageBlocked = false;
-				if (this is ElectricSparkProj || this is ElectricSparkProjCharged || this is PlasmaGunProj || projId == 248) {
-					dmgMultiplier = 2;
-				}
-				if (otherRsc != null && otherRsc.shieldCooldown <= 0) {
-					float decAmount = 0;
-					if (!Damager.isArmorPiercing(projId)) {
-						damageBlocked = true;
-						decAmount = damager.damage * dmgMultiplier;
-					}
-					otherRsc.DecAmmo(decAmount);
-					byte[] bytes = BitConverter.GetBytes(decAmount);
-					Global.serverClient?.rpc(
-						RPC.decShieldAmmo, (byte)otherProj.damager.owner.id,
-						bytes[0], bytes[1], bytes[2], bytes[3]
-					);
-				}
-				if (shouldShieldBlock && damageBlocked) {
-					destroySelf(fadeSprite, fadeSound);
-					return;
-				}
-				if (damageBlocked) {
-					return;
-				}
-			}
 			if (otherProj != null && otherProj.isReflectShield && reflectable && damager.owner.alliance != otherProj.damager.owner.alliance && deltaPos.x != 0f && Math.Sign(deltaPos.x) != otherProj.xDir)
 			{
 				if (!forceDeflect) {

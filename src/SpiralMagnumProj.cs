@@ -141,26 +141,10 @@ public class SpiralMagnumProj : Projectile
 					changePos(hitPoint.Value);
 				}
 			}
-			if (hitChar?.isRShieldActive == true) {
-				float decAmount = 0;
-				hitChar.chargedRollingShieldProj.DecAmmo(decAmount);
-				byte[] bytes = BitConverter.GetBytes(decAmount);
-				Global.serverClient?.rpc(
-					RPC.decShieldAmmo, (byte)hitChar.player.id,
-					bytes[0], bytes[1], bytes[2], bytes[3]
-				);
-			} else {
-				float overrideDamage = (weakness ? (damager.damage * 1.5f) : damager.damage);
-				/*
-				if (weapon is AssassinBullet && weakness)
-				{
-					overrideDamage = 500f;
-				}
-				*/
-				damager.applyDamage(victim, weakness: false, weapon, this, projId, overrideDamage);
-				if (hitChar != null && weakness) {
-					playSound("headShot");
-				}
+			float overrideDamage = (weakness ? (damager.damage * 1.5f) : damager.damage);
+			damager.applyDamage(victim, weakness: false, weapon, this, projId, overrideDamage);
+			if (hitChar != null && weakness) {
+				playSound("headShot");
 			}
 		}
 		dist += deltaPos.magnitude;
