@@ -40,7 +40,7 @@ public class NavMeshNeighbor
 		movingPlatXDist = neighborJson.movingPlatXDist ?? ((object)60);
 		dash = neighborJson.dash ?? ((object)false);
 	}
-
+ 
 	public bool isJumpZoneExcluded(string jumpZoneName)
 	{
 		if (includeJumpZones == null)

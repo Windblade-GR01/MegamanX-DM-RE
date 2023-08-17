@@ -31,7 +31,7 @@ public class Napalm : Weapon
 			vileAmmoUsage = 8f;
 			rateOfFire = 1.75f;
 			description = new string[2] { "This napalm sports a wide horizontal", "range but cannot attack upward." };
-			vileWeight = 3;
+			vileWeight = 2;
 			break;
 		}
 		if (napalmType == NapalmType.FireGrenade)

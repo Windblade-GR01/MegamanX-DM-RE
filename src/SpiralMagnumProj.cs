@@ -99,88 +99,75 @@ public class SpiralMagnumProj : Projectile
 		}
 		if (!ownedByLocalPlayer) {
 			base.update();
+			return;
 		}
-		else {
-			if (destroyed)
-			{
+		if (destroyed) {
+			return;
+		}
+		bool weakness = false;
+		Global.level.checkCollisionPoint(pos, new List<GameObject> { player.character });
+		IDamagable victim = null;
+		Point? hitPoint = null;
+		float distPerFrame = speed * Global.spf;
+		distTraveled += distPerFrame;
+		if (distTraveled <= maxTime * speed) {
+			weakness = getHeadshotVictim(player, out victim, out hitPoint);
+		}
+		if (victim != null) {
+			Character hitChar = victim as Character;
+			bool canBlock = reflectable && !weakness && hitChar != null && hitChar.player.isZero && (hitChar.sprite.name == "zero_block" || (hitChar.sprite.name.Contains("zero_attack") && hitChar.sprite.getCurrentFrame().hitboxes.Count > 0));
+			if (canBlock && hitChar.sprite.name != "zero_attack_air2") {
+				canBlock = canBlock && hitChar.xDir == -MathF.Sign(vel.x);
+				if (player.character.pos.distanceTo(hitChar.pos) < 50f) {
+					canBlock = false;
+				}
+			}
+			if (hitChar != null && canBlock) {
+				player = hitChar.player;
+				damager.owner = hitChar.player;
+				vel.x *= -1f;
+				vel.y *= -1f;
+				weakness = false;
+				time = 0f;
+				playSound("spiralMagnumShell");
+				Global.serverClient?.rpc(RPC.playerToggle, (byte)damager.owner.id, 1);
 				return;
 			}
-			bool weakness = false;
-			Global.level.checkCollisionPoint(pos, new List<GameObject> { player.character });
-			IDamagable victim = null;
-			Point? hitPoint = null;
-			float distPerFrame = speed * Global.spf;
-			distTraveled += distPerFrame;
-			if (distTraveled <= maxTime * speed) {
-				weakness = getHeadshotVictim(player, out victim, out hitPoint);
-			}
-			if (victim != null)
-			{
-				Character hitChar = victim as Character;
-				bool canBlock = reflectable && !weakness && hitChar != null && hitChar.player.isZero && (hitChar.sprite.name == "zero_block" || (hitChar.sprite.name.Contains("zero_attack") && hitChar.sprite.getCurrentFrame().hitboxes.Count > 0));
-				if (canBlock && hitChar.sprite.name != "zero_attack_air2")
-				{
-					canBlock = canBlock && hitChar.xDir == -MathF.Sign(vel.x);
-					if (player.character.pos.distanceTo(hitChar.pos) < 50f)
-					{
-						canBlock = false;
-					}
+			if (hitChar != null && !hitChar.isInvulnerable()) {
+				if (hitChar.isAlwaysHeadshot()) {
+					weakness = true;
 				}
-				if (hitChar != null && canBlock)
-				{
-					player = hitChar.player;
-					damager.owner = hitChar.player;
-					vel.x *= -1f;
-					vel.y *= -1f;
-					weakness = false;
-					time = 0f;
-					playSound("spiralMagnumShell");
-					Global.serverClient?.rpc(RPC.playerToggle, (byte)damager.owner.id, 1);
-					return;
-				}
-				if (hitChar != null && !hitChar.isInvulnerable())
-				{
-					if (hitChar.isAlwaysHeadshot())
-					{
-						weakness = true;
-					}
-					if (hitPoint.HasValue)
-					{
-						changePos(hitPoint.Value);
-					}
-				}
-				if (hitChar?.chargedRollingShieldProj != null)
-				{
-					float decAmount = damager.damage * 2f;
-					hitChar.chargedRollingShieldProj.decAmmo(decAmount);
-					byte[] bytes = BitConverter.GetBytes(decAmount);
-					Global.serverClient?.rpc(RPC.decShieldAmmo, (byte)hitChar.player.id, bytes[0], bytes[1], bytes[2], bytes[3]);
-				}
-				else
-				{
-					float overrideDamage = (weakness ? (damager.damage * 1.5f) : damager.damage);
-					/*
-					if (weapon is AssassinBullet && weakness)
-					{
-						overrideDamage = 500f;
-					}
-					*/
-					damager.applyDamage(victim, weakness: false, weapon, this, projId, overrideDamage);
-					if (hitChar != null && weakness)
-					{
-						playSound("headShot");
-					}
+				if (hitPoint.HasValue) {
+					changePos(hitPoint.Value);
 				}
 			}
-			dist += deltaPos.magnitude;
-			if (dist >= maxDist)
-			{
-				destroySelf();
+			if (hitChar?.isRShieldActive == true) {
+				float decAmount = 0;
+				hitChar.chargedRollingShieldProj.DecAmmo(decAmount);
+				byte[] bytes = BitConverter.GetBytes(decAmount);
+				Global.serverClient?.rpc(
+					RPC.decShieldAmmo, (byte)hitChar.player.id,
+					bytes[0], bytes[1], bytes[2], bytes[3]
+				);
+			} else {
+				float overrideDamage = (weakness ? (damager.damage * 1.5f) : damager.damage);
+				/*
+				if (weapon is AssassinBullet && weakness)
+				{
+					overrideDamage = 500f;
+				}
+				*/
+				damager.applyDamage(victim, weakness: false, weapon, this, projId, overrideDamage);
+				if (hitChar != null && weakness) {
+					playSound("headShot");
+				}
 			}
-			else
-			{
-				base.update();
-			}
+		}
+		dist += deltaPos.magnitude;
+		if (dist >= maxDist) {
+			destroySelf();
+		} else {
+			base.update();
 		}
 	}
 

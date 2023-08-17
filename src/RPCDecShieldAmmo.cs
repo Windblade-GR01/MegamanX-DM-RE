@@ -23,7 +23,7 @@ public class RPCDecShieldAmmo : RPC
 		Player player = Global.level.getPlayerById(playerId);
 		if (player?.character?.chargedRollingShieldProj != null)
 		{
-			player.character.chargedRollingShieldProj.decAmmo(decAmmoAmount);
+			player.character.chargedRollingShieldProj.DecAmmo(decAmmoAmount);
 		}
 	}
 }

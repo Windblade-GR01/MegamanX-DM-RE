@@ -1,3 +1,4 @@
 {
-	"omnisharp.enableEditorConfigSupport": false,
+	"csharp.maxProjectFileCountForDiagnosticAnalysis": 5000000,
+	"omnisharp.enableEditorConfigSupport": false
 }

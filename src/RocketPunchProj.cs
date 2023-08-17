@@ -33,7 +33,7 @@ public class RocketPunchProj : Projectile
 	}
 
 	public RocketPunchProj(RocketPunch weapon, Point pos, int xDir, Player player, ushort netProjId, bool rpc = false)
-		: base(weapon, pos, xDir, getSpeed(weapon.type), 3f, player, weapon.projSprite, 26, 0.5f, netProjId, player.ownedByLocalPlayer)
+		: base(weapon, pos, xDir, getSpeed(weapon.type), 3, player, weapon.projSprite, 13, 0.5f, netProjId, player.ownedByLocalPlayer)
 	{
 		projId = (int)ProjIds.RocketPunch;
 		this.player = player;
@@ -52,13 +52,15 @@ public class RocketPunchProj : Projectile
 		maxReverseTime = 0.4f;
 		if (weapon.type == 0)
 		{
+			maxTime = 0.4f;
 			maxReverseTime = 0.3f;
 		}
 		rocketPunchWeapon = weapon;
 		damager.flinch = 13;
 		if (weapon.type == 1)
 		{
-			damager.damage = 2f;
+			damager.damage = 2;
+			damager.flinch = 4;
 			//damager.hitCooldown = 0.1f;
 			maxTime = 0.5f;
 			maxReverseTime = 0.25f;
@@ -66,8 +68,10 @@ public class RocketPunchProj : Projectile
 		}
 		else if (weapon.type == 2)
 		{
-			maxTime = 0.3f;
-			maxReverseTime = 0.4f;
+			damager.damage = 1;
+			damager.flinch = 0;
+			maxTime = 0.35f;
+			maxReverseTime = 0.35f;
 		    destroyOnHit = false;
 			projId = (int)ProjIds.InfinityGig;
 		}

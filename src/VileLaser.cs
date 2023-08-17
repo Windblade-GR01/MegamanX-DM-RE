@@ -30,7 +30,7 @@ public class VileLaser : Weapon
 			vileAmmoUsage = 5f;
 			description = new string[2] { "Use up all your energy at once to", "unleash a powerful energy burst." };
 			killFeedIndex = 75;
-			vileWeight = 2;
+			vileWeight = 3;
 			moduleId = (int)VileModuleIds.NecroBurst;
 			break;
 		case VileLaserType.StraightNightmare:

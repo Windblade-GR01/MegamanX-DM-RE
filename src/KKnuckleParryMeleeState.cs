@@ -31,16 +31,16 @@ public class KKnuckleParryMeleeState : CharState
 		}
 
 		if (!calcOnce && character.frameIndex >= 2) {
-			float dist = currentPos.distanceTo(counterAttackPos);
+			//float dist = currentPos.distanceTo(counterAttackPos);
 			enemyAttackPos = counterAttackTarget.pos;
 			character.turnToPos(counterAttackTarget.pos);
 			initialFacingPos = character.xDir;
 			counterAttackPos = counterAttackTarget.pos.addxy(character.xDir * 35, 0f);
-			float dist2 = currentPos.distanceTo(enemyAttackPos);
+			//float dist2 = currentPos.distanceTo(enemyAttackPos);
 
-			if (dist < 350f || dist2 < 350) {
+			//if (dist < 350f || dist2 < 350) {
 				canCounterDash = true;
-			}
+			//}
 			calcOnce = true;
 		}
 		if (canCounterDash) {

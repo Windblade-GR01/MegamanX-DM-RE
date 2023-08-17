@@ -285,9 +285,9 @@ public class VileGrabWeapon : Weapon {
 }
 
 public static class VileWeaponData {
-	public static readonly float shootTime = 14f/60f;
+	public static readonly float shootTime = 12f/60f;
 
-	public static readonly float minPunchTime = 16f/60f;
+	public static readonly float minPunchTime = 14f/60f;
 
-	public static readonly float maxPunchTime = 32f/60f;
+	public static readonly float maxPunchTime = 26f/60f;
 }

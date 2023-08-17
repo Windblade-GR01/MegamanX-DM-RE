@@ -32,18 +32,18 @@ public class VileCannon : Weapon
 			projSprite = "vile_mk2_proj";
 			fadeSprite = "vile_mk2_proj_fade";
 			description = new string[2] { "This cannon not only offers power,", "but can be aimed up and down." };
-			vileWeight = 2;
+			vileWeight = 3;
 			break;
 		case VileCannonType.FatBoy:
 			rateOfFire = 1f;
-			vileAmmoUsage = 22f;
+			vileAmmoUsage = 10f;
 			displayName = "Fat Boy";
 			projSprite = "vile_mk2_fb_proj";
 			fadeSprite = "vile_mk2_fb_proj_fade";
 			killFeedIndex = 90;
 			weaponSlotIndex = 61;
 			description = new string[2] { "The most powerful cannon around,", "it consumes a lot of energy." };
-			vileWeight = 3;
+			vileWeight = 2;
 			break;
 		}
 		if (vileCannonType == VileCannonType.LongshotGizmo)
