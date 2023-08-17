@@ -66,7 +66,7 @@ public class RollingShieldProjCharged : Projectile
 		if (shieldCooldown > 0 || projectileCooldown.GetValueOrDefault(id) > 0) {
 			return;
 		}
-		shieldCooldown = 0.25f;
+		shieldCooldown = 0.1f;
 		if (projId == (int)ProjIds.SparkMSpark || projId == (int)ProjIds.PlasmaGun ||
 			projId == (int)ProjIds.ElectricSpark || projId == (int)ProjIds.ElectricSparkCharged
 		) {
