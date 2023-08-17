@@ -56,7 +56,7 @@ public class Crystalized : CharState
 
 	public override void onExit(CharState newState)
 	{
-		character.crystalizeInvulnTime = 2f;
+		character.crystalizeInvulnTime = 3f;
 		character.crystalizeEnd();
 		character.frameSpeed = 1f;
 		Global.serverClient?.rpc(RPC.playerToggle, (byte)character.player.id, 3);

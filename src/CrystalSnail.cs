@@ -67,7 +67,7 @@ public class CrystalSnail : Maverick
 			if (ammoTime == 0f)
 			{
 				ammoTime = 0.5f;
-				ammo -= 1f;
+				ammo -= 3f;
 				if (ammo <= 0f)
 				{
 					ammo = 32f;
@@ -178,7 +178,7 @@ public class CrystalSnail : Maverick
 		{
 			proj = new GenericMeleeProj(
 				weapon, centerPoint, ProjIds.CSnailMelee,
-				player, 3f, 26, 0.5f,
+				player, 3f, 13, 0.5f,
 				owningActor: this
 			);
 		}
@@ -197,7 +197,7 @@ public class CrystalSnail : Maverick
 			Character character = other.gameObject as Character;
 			if (state is CSnailDashState && character != null && character.isCrystalized && character.player.alliance != player.alliance)
 			{
-				Damager.applyDamage(player, 3f, 1f, 26, character, weakness: false, 9, 20, player.character, 28);
+				Damager.applyDamage(player, 3f, 1f, 13, character, weakness: false, 9, 20, player.character, 28);
 			}
 		}
 	}

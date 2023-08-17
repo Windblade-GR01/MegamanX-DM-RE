@@ -5,7 +5,7 @@ public class RakuhouhaProj : Projectile
 	private bool isCFlasher;
 
 	public RakuhouhaProj(Weapon weapon, Point pos, bool isCFlasher, float xVel, float yVel, Player player, ushort netProjId, int angle, bool rpc = false)
-		: base(weapon, pos, (xVel >= 0f) ? 1 : (-1), 275f, 4f, player, isCFlasher ? "cflasher" : "rakuhouha", 26, 0.5f, netProjId, player.ownedByLocalPlayer)
+		: base(weapon, pos, (xVel >= 0f) ? 1 : (-1), 300f, 3f, player, isCFlasher ? "cflasher" : "rakuhouha", 26, 0.5f, netProjId, player.ownedByLocalPlayer)
 	{
 		this.isCFlasher = isCFlasher;
 		switch (angle)
@@ -54,14 +54,13 @@ public class RakuhouhaProj : Projectile
 		{
 			projId = 118;
 		}
-		vel.x = xVel * 300f;
-		vel.y = yVel * 300f;
+		vel.x = xVel * 270f;
+		vel.y = yVel * 270f;
 		if (rpc)
 		{
 			rpcCreate(pos, player, netProjId, xDir);
 		}
 		destroyOnHit = !isCFlasher;
-		netcodeOverride = NetcodeModel.FavorDefender;
 	}
 
 	public override void update()

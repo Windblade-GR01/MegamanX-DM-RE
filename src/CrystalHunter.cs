@@ -41,9 +41,9 @@ public class CrystalHunter : Weapon
 		else
 		{
 		int amount = Global.level.chargedCrystalHunters.Count((CrystalHunterCharged c) => c.owner == player);
-		if (amount >= 1)
+		if (amount >= 2)
 		{
-			for (int i = Global.level.chargedCrystalHunters.Count - 1; i >= 0; i--)
+			for (int i = Global.level.chargedCrystalHunters.Count - 2; i >= 0; i--)
 			{
 				CrystalHunterCharged cch = Global.level.chargedCrystalHunters[i];
 				if (cch.owner == player)

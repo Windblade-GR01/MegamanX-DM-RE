@@ -339,7 +339,7 @@ public partial class Character : Actor, IDamagable
 
 	public float dodgeRollCooldown;
 
-	public const float maxDodgeRollCooldown = 1.5f;
+	public const float maxDodgeRollCooldown = 2f;
 
 	public bool disguiseCoverBlown;
 
@@ -844,6 +844,9 @@ public partial class Character : Actor, IDamagable
 			}
 			if (player.zeroHyperMode == 1) {
 				return 6;
+			}
+			if (player.zeroHyperMode == 0) {
+				return 7;
 			}
 			return 8;
 		}
@@ -4533,7 +4536,7 @@ public partial class Character : Actor, IDamagable
 				}
 				else if (Options.main.showRollCooldown && dodgeRollCooldown > 0f)
 				{
-					drawSpinner(Helpers.progress(dodgeRollCooldown, 1.5f));
+					drawSpinner(Helpers.progress(dodgeRollCooldown, 2f));
 				}
 			}
 			if (!num && !drewSubtankHealing && player.isZero && Options.main.showGigaAttackCooldown && player.zeroGigaAttackWeapon.shootTime > 0f)
@@ -4765,8 +4768,8 @@ public partial class Character : Actor, IDamagable
 		else if (parasiteTime > 0f)
 		{
 			statusIndex = 4;
-			totalMashTime = 3f;
-			statusProgress = 1f - parasiteMashTime / 2f;
+			totalMashTime = 1.5f;
+			statusProgress = 1f - parasiteMashTime / 1.5f;
 		}
 		else if (charState is UPGrabbed upGrabbed)
 		{
@@ -5588,7 +5591,7 @@ public partial class Character : Actor, IDamagable
 		{
 			parasiteMashTime += mashValue;
 		}
-		if (parasiteMashTime > 2f)
+		if (parasiteMashTime > 1.5f)
 		{
 			removeParasite(ejected: true, carried: false);
 		}
@@ -5620,7 +5623,7 @@ public partial class Character : Actor, IDamagable
 			playSound("explosion", forcePlay: false, sendRpc: true);
 			if (!carried)
 			{
-				parasiteDamager.applyDamage(this, player.weapon is FrostShield, new ParasiticBomb(), this, 53, 3f, 0);
+				parasiteDamager.applyDamage(this, player.weapon is FrostShield, new ParasiticBomb(), this, 53, 3f, 4);
 			}
 		}
 		parasiteTime = 0f;

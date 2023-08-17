@@ -7,7 +7,7 @@ public class RekkohaProj : Projectile {
 	private bool updatedDamager = false;
 
 	public RekkohaProj(Weapon weapon, Point pos, Player player, ushort netProjId, bool rpc = false)
-		: base(weapon, pos, 1, 0f, 4f, player, "rekkoha_proj", 26, 1.5f, netProjId, player.ownedByLocalPlayer) {
+		: base(weapon, pos, 1, 0f, 3f, player, "rekkoha_proj", 26, 1.5f, netProjId, player.ownedByLocalPlayer) {
 		projId = (int)ProjIds.Rekkoha;
 		vel.y = 400f;
 		maxTime = 1.6f;

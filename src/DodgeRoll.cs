@@ -18,7 +18,7 @@ public class DodgeRoll : CharState
 		character.isDashing = true;
 		character.burnTime -= 2f;
 		// just to test
-		invincible = true;
+		//invincible = true;
 		if (character.burnTime < 0f)
 		{
 			character.burnTime = 0f;
@@ -38,7 +38,7 @@ public class DodgeRoll : CharState
 	public override void onExit(CharState newState)
 	{
 		base.onExit(newState);
-		character.dodgeRollCooldown = 1.5f;
+		character.dodgeRollCooldown = 2f;
 		character.specialState = (int)SpecialStateIds.None;
 	}
 

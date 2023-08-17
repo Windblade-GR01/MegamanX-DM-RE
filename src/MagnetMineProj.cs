@@ -71,7 +71,6 @@ public class MagnetMineProj : Projectile, IDamagable
 		if (ownedByLocalPlayer && !landed && other.gameObject is Wall)
 		{
 			landed = true;
-			damager.damage *= 2f;
 			if (player.isMainPlayer)
 			{
 				removeRenderEffect(RenderEffectType.BlueShadow);
