@@ -10669,7 +10669,7 @@ public partial class Character : Actor, IDamagable
 			if (player != null && player.character?.ownedByLocalPlayer == true) {
 				player.character.playSound("buster2X3", forcePlay: false, sendRpc: true);
 			}
-		} else if (player.weapon is not Buster && rpcChargeLevel >= 3) {
+		} else if (player.weapon is not Buster && rpcChargeLevel >= 3 && player.hasArmArmor(ArmorId.Giga)) {
 			changeState(new X2ChargeShot(stockedCharge % 2 == 1 ? 1 : 0));
 		} else {
 			shootRpc(
