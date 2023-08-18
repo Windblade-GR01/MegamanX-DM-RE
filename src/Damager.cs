@@ -492,10 +492,10 @@ public class Damager
 				);
 				if (owner.ownedByLocalPlayer && proj.shouldShieldBlock && damageBlocked) {
 					proj.destroySelf();
-					return false;
+					return true;
 				}
 				if (damageBlocked) {
-					return false;
+					return true;
 				}
 			}
 			if (!character.player.isZero &&

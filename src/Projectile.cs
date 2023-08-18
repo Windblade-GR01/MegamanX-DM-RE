@@ -573,11 +573,13 @@ public class Projectile : Actor
 					return;
 				}
 			}
-			if (other.gameObject is BubbleSplashProjCharged otherBsc && damager.owner.alliance != otherProj.damager.owner.alliance)
-			{
+			if (other.gameObject is BubbleSplashProjCharged otherBsc &&
+				damager.owner.alliance != otherProj.damager.owner.alliance
+			) {
 				otherBsc.destroySelf(null, null, disableRpc: false, doRpcEvenIfNotOwned: true);
-				if (shouldShieldBlock && !(this is SpinWheelProj) && !(this is SpinWheelProjCharged) && !(this is SpinWheelProjCharged))
-				{
+				if (shouldShieldBlock && !(this is SpinWheelProj) &&
+					!(this is SpinWheelProjCharged) && !(this is SpinWheelProjCharged)
+				) {
 					destroySelf(fadeSprite, fadeSound);
 					return;
 				}
@@ -648,20 +650,17 @@ public class Projectile : Actor
 				) {
 					owner.copyShotDamageEvents.Add(new CopyShotDamageEvent(character));
 				}
-				if (shouldDealDamage(damagable))
-				{
-					if (!isDefenderFavored())
-					{
-						if (ownedByLocalPlayer)
-						{
-							damager.applyDamage(damagable, weakness, weapon, this, projId);
+				bool didDealDamage = false;
+				if (shouldDealDamage(damagable)) {
+					if (!isDefenderFavored()) {
+						if (ownedByLocalPlayer) {
+							didDealDamage = damager.applyDamage(damagable, weakness, weapon, this, projId);
 						}
-					}
-					else if (damagable.actor().ownedByLocalPlayer)
-					{
-						damager.applyDamage(damagable, weakness, weapon, this, projId);
+					} else if (damagable.actor().ownedByLocalPlayer) {
+						didDealDamage = damager.applyDamage(damagable, weakness, weapon, this, projId);
 					}
 				}
+				onDamageHit(damagable, didDealDamage);
 				onHitDamagable(damagable);
 			}
 			bool isMaverickHealProj = projId == 319 || projId == 315;
@@ -678,6 +677,7 @@ public class Projectile : Actor
 				{
 					RPC.heal.sendRpc(owner, damagableActor.netId.Value, healAmount);
 				}
+				onHealingHit(damagable);
 				onHitDamagable(damagable);
 			}
 			if (projId == 381 && ownedByLocalPlayer && damagable is Character damagableChr && damagableChr.player.alliance == damager.owner.alliance)
@@ -707,6 +707,15 @@ public class Projectile : Actor
 			destroySelf(fadeSprite, fadeSound, disableRpc: false, doRpcEvenIfNotOwned: false, isDefenderFavoredAndOwner());
 		}
 	}
+
+	public virtual void onDamageHit(IDamagable damagable, bool didDamage) {
+		return;
+	}
+
+	public virtual void onHealingHit(IDamagable damagable) {
+		return;
+	}
+
 
 	public virtual DamagerMessage onDamage(IDamagable damagable, Player attacker)
 	{

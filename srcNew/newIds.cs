@@ -53,6 +53,7 @@ public enum NewProjIds {
 	SelfDmg = 1100,
 	FireWaveWater,
 	FireWaveWaterCharged,
+	BubbleSplashShield,
 	MegaCrush,
 	MegaCrushOverclock,
 	ForceNovaStrike,

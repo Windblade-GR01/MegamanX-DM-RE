@@ -2060,7 +2060,11 @@ public partial class Character : Actor, IDamagable
 	public float getJumpPower()
 	{
 		float jp = Physics.JumpPower;
-		jp += (float)chargedBubbles.Count / 6f * 50f;
+		int bubbleCount = chargedBubbles.Count;
+		if (bubbleCount > 4) {
+			bubbleCount = 4;
+		}
+		jp += (float)chargedBubbles.Count / 4f * 50f;
 		if (slowdownTime > 0f)
 		{
 			jp *= 0.75f;
@@ -5143,10 +5147,8 @@ public partial class Character : Actor, IDamagable
 		}
 		if (player.health > 0f && damage > 0f)
 		{
-			float modifier = ((player.maxHealth > 0f) ? (16f / player.maxHealth) : 1f);
-			float gigaAmmoToAdd = 1f + damage * 2f * modifier;
-			if (player.isZero && ownedByLocalPlayer)
-			{
+			float gigaAmmoToAdd = damage * 2.25f;
+			if (player.isZero && ownedByLocalPlayer) {
 				player.zeroGigaAttackWeapon.addAmmo(gigaAmmoToAdd, player);
 			}
 			if (player.isX && ownedByLocalPlayer) {
@@ -5156,8 +5158,7 @@ public partial class Character : Actor, IDamagable
 				player.weapons.FirstOrDefault((Weapon w) => w is NovaStrikeSeraph)?.addAmmo(gigaAmmoToAdd, player);
 				player.weapons.FirstOrDefault((Weapon w) => w is ForceNovaStrike)?.addAmmo(gigaAmmoToAdd, player);
 			}
-			if (player.isSigma && player.isSigma2() && !player.isViralSigma() && ownedByLocalPlayer)
-			{
+			if (player.isSigma && player.isSigma2() && !player.isViralSigma() && ownedByLocalPlayer) {
 				player.sigmaAmmo = Helpers.clampMax(player.sigmaAmmo + gigaAmmoToAdd, player.sigmaMaxAmmo);
 			}
 		}
@@ -5401,18 +5402,24 @@ public partial class Character : Actor, IDamagable
 		{
 			chargedRollingShieldProj.destroySelf();
 		}
-		popAllBubbles();
+		popNonGreenBubbles();
 		if (player.isDisguisedAxl && player.ownedByLocalPlayer)
 		{
 			player.revertToAxl();
 		}
 	}
 
-	public void popAllBubbles()
-	{
-		for (int i = chargedBubbles.Count - 1; i >= 0; i--)
-		{
+	public void popAllBubbles() {
+		for (int i = chargedBubbles.Count - 1; i >= 0; i--) {
 			chargedBubbles[i].destroySelf();
+		}
+	}
+
+	public void popNonGreenBubbles() {
+		for (int i = chargedBubbles.Count - 1; i >= 0; i--) {
+			if (chargedBubbles[i].type != 0) {
+				chargedBubbles[i].destroySelf();
+			}
 		}
 	}
 
