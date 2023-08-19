@@ -83,12 +83,26 @@ public class BubbleSplash : Weapon
 		{
 			player.setNextActorNetId(netProjId);
 			player.character.popAllBubbles();
-			player.character.chargedBubbles.Add(new BubbleSplashProjCharged(this, pos, xDir, player, 0f, player.getNextActorNetId(allowNonMainPlayer: true)));
-			player.character.chargedBubbles.Add(new BubbleSplashProjCharged(this, pos, xDir, player, 0.2f, player.getNextActorNetId(allowNonMainPlayer: true)));
-			player.character.chargedBubbles.Add(new BubbleSplashProjCharged(this, pos, xDir, player, 0.4f, player.getNextActorNetId(allowNonMainPlayer: true)));
-			player.character.chargedBubbles.Add(new BubbleSplashProjCharged(this, pos, xDir, player, 0.6f, player.getNextActorNetId(allowNonMainPlayer: true)));
-			player.character.chargedBubbles.Add(new BubbleSplashProjCharged(this, pos, xDir, player, 0.8f, player.getNextActorNetId(allowNonMainPlayer: true)));
-			player.character.chargedBubbles.Add(new BubbleSplashProjCharged(this, pos, xDir, player, 1f, player.getNextActorNetId(allowNonMainPlayer: true)));
+			player.character.chargedBubbles.Add(new BubbleSplashProjCharged(
+				1, this, pos, xDir, player, 0f, player.getNextActorNetId(allowNonMainPlayer: true
+			)));
+			player.character.chargedBubbles.Add(new BubbleSplashProjCharged(
+				0, this, pos, xDir, player, 0.2f, player.getNextActorNetId(allowNonMainPlayer: true)
+			));
+			player.character.chargedBubbles.Add(new BubbleSplashProjCharged(
+				2, this, pos, xDir, player, 0.4f,
+				player.getNextActorNetId(allowNonMainPlayer: true)
+			));
+			player.character.chargedBubbles.Add(new BubbleSplashProjCharged(
+				1, this, pos, xDir, player, 0.6f,
+				player.getNextActorNetId(allowNonMainPlayer: true)
+			));
+			player.character.chargedBubbles.Add(new BubbleSplashProjCharged(
+				0, this, pos, xDir, player, 0.8f, player.getNextActorNetId(allowNonMainPlayer: true)
+			));
+			player.character.chargedBubbles.Add(new BubbleSplashProjCharged(
+				2, this, pos, xDir, player, 1f, player.getNextActorNetId(allowNonMainPlayer: true)
+			));
 		}
 	}
 }

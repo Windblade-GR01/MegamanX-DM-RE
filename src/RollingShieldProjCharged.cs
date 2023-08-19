@@ -26,6 +26,7 @@ public class RollingShieldProjCharged : Projectile
 		destroyOnHit = false;
 		shouldShieldBlock = false;
 		shouldVortexSuck = false;
+		alpha = 0.65f;
 	}
 
 	public override void update()
@@ -99,7 +100,7 @@ public class RollingShieldProjCharged : Projectile
 		float healthPct = Helpers.clamp01(shieldHP/8);
 		float maxHP = 8;
 		float sy = (28 - (maxHP * 2)) / 2;
-		float sx = -22f;
+		float sx = -22f * character.xDir;
 		var color = Color.Green;
 
 		if ((double)healthPct <= 0.66 && (double)healthPct >= 0.33) {
@@ -109,7 +110,7 @@ public class RollingShieldProjCharged : Projectile
 		}
 
 		DrawWrappers.DrawRect(
-			pos.x + sx - 6, pos.y + sy - (maxHP * 2), pos.x + sx + 2, pos.y + sy + 3,
+			pos.x + sx - 4, pos.y + sy - (maxHP * 2), pos.x + sx + 4, pos.y + sy + 3,
 			true, Color.White, 1, ZIndex.HUD - 1, true, Color.Black
 		);
 
@@ -119,7 +120,7 @@ public class RollingShieldProjCharged : Projectile
 				curColor = Color.Black;
 			}
 			DrawWrappers.DrawRect(
-				pos.x + sx - 4, pos.y + sy, pos.x + sx, pos.y + sy + 1,
+				pos.x + sx - 2, pos.y + sy, pos.x + sx + 2, pos.y + sy + 1,
 				true, curColor, 1, ZIndex.HUD - 1, true, Color.Black
 			);
 			sy -= 2;

@@ -79,7 +79,7 @@ public class Buster : Weapon
 		if (minimumCharge >= 1) {
 			return hyperLemonsOnField.Count < 3;
 		}
-		return lemonsOnField.Count < 3;
+		return lemonsOnField.Count < 2;
 	}
 
 	public override void getProjectile(Point pos, int xDir, Player player, float chargeLevel, ushort netProjId)
