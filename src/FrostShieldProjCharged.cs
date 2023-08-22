@@ -5,7 +5,7 @@ public class FrostShieldProjCharged : Projectile
 	public Character character;
 
 	public FrostShieldProjCharged(Weapon weapon, Point pos, int xDir, Player player, ushort netProjId, bool rpc = false)
-		: base(weapon, pos, xDir, 300f, 3f, player, "frostshield_charged_start", 26, 1f, netProjId, player.ownedByLocalPlayer)
+		: base(weapon, pos, xDir, 300f, 2f, player, "frostshield_charged_start", 26, 1f, netProjId, player.ownedByLocalPlayer)
 	{
 		maxTime = 5f;
 		projId = 68;
@@ -32,7 +32,7 @@ public class FrostShieldProjCharged : Projectile
 			{
 				if (damager.damage != 3f)
 				{
-					updateDamager(3f);
+					updateDamager(2f);
 				}
 			}
 			else if (damager.damage != 0f)

@@ -40,4 +40,10 @@ public class StrikeChain : Weapon
 			}
 		}
 	}
+
+	public override float getAmmoUsage(int chargeLevel)
+	{
+		if (chargeLevel != 3) return 2;
+		else return 8;
+	}
 }

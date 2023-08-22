@@ -8,7 +8,7 @@ public class SpeedBurner : Weapon
 	{
 		damager = new Damager(player, 3f, 26, 1f);
 		shootSounds = new List<string> { "speedBurner", "speedBurner", "speedBurner", "speedBurnerCharged" };
-		rateOfFire = 0.75f;
+		rateOfFire = 1f;
 		index = 16;
 		weaponBarBaseIndex = 16;
 		weaponBarIndex = weaponBarBaseIndex;

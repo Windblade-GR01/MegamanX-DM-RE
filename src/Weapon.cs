@@ -70,6 +70,8 @@ public class Weapon
 	
 	public bool isTemp = false;
 
+	Weapon hyperChargeWeapon;
+
 	public Weapon()
 	{
 		ammo = 32f;
@@ -490,8 +492,9 @@ public class Weapon
 	{
 		if (player.isX && player.armArmorNum == 3 && amount < 0f)
 		{
-			amount *= 0.75f;
+			if (player.weapon is not HyperBuster && hyperChargeWeapon is not Buster) amount *= 0.75f;
 		}
+
 		ammo += amount;
 		ammo = Helpers.clamp(ammo, 0f, maxAmmo);
 	}
@@ -503,6 +506,19 @@ public class Weapon
 
 	public virtual bool canShoot(int chargeLevel, Player player)
 	{
+
+		if (player.isX)
+		{
+			if (chargeLevel >= 3)
+			{
+				if (ammo >= 4) return true;
+				else return false;
+			}
+
+			if (ammo > 0) return true;
+			else return false;
+		}
+		
 		return ammo > 0f;
 	}
 

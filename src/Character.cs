@@ -5347,10 +5347,10 @@ public partial class Character : Actor, IDamagable
 		}
 		if (player.isX && player.hasArmArmor(1))
 		{
-			factor = 1.5f;
+			factor = 1.375f;
 		}
 		if (player.isX && player.hasArmArmor((int)ArmorId.Xtreme)) {
-			factor = 1.25f;
+			factor = 1.1875f;
 		}
 		if (player.isVile && isLastStand) {
 			factor = 2f;

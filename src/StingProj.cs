@@ -62,8 +62,8 @@ public class StingProj : Projectile
 			if (type == 0 && isAnimOver())
 			{
 				new StingProj(weapon, pos.addxy(15 * xDir, 0f), xDir, damager.owner, 1, Global.level.mainPlayer.getNextActorNetId(), origVel, rpc: true);
-				new StingProj(weapon, pos.addxy(15 * xDir, -8f), xDir, damager.owner, 2, Global.level.mainPlayer.getNextActorNetId(), origVel.addxy(0f, -150f), rpc: true);
-				new StingProj(weapon, pos.addxy(15 * xDir, 8f), xDir, damager.owner, 3, Global.level.mainPlayer.getNextActorNetId(), origVel.addxy(0f, 150f), rpc: true);
+				//new StingProj(weapon, pos.addxy(15 * xDir, -8f), xDir, damager.owner, 2, Global.level.mainPlayer.getNextActorNetId(), origVel.addxy(0f, -150f), rpc: true);
+				//new StingProj(weapon, pos.addxy(15 * xDir, 8f), xDir, damager.owner, 3, Global.level.mainPlayer.getNextActorNetId(), origVel.addxy(0f, 150f), rpc: true);
 				destroySelfNoEffect();
 			}
 		}

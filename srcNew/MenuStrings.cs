@@ -15,7 +15,7 @@ public static class XMenuStr {
 			"Reduces flinch received by 25%.",
 			"And reduces damage received by 12.5%."
 		};
-		armorText[1,2] = new string[] { "Charge shots 50% faster." };
+		armorText[1,2] = new string[] { "Charge shots 37.5% faster." };
 		armorText[1,3] = new string[] { "Ground dash 15% faster.", "(Does not increase jump-dash speed)" };
 
 		armorText[2,0] = new string[] { "Scan and tag enemies with SPECIAL." };
@@ -43,7 +43,7 @@ public static class XMenuStr {
 			"Reduces flinch received by 15%.",
 			"Reduces damage received by 12.5%."
 		};
-		armorText[14,2] = new string[] { "Store a extra level 2 buster.", "Charge shots 25% faster."};
+		armorText[14,2] = new string[] { "Store a extra level 2 buster.", "Charge shots 18,75% faster."};
 		armorText[14,3] = new string[] { "Ground dash 8% faster.", "Air dash 8% faster." };
 
 		return armorText;

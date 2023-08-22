@@ -16,15 +16,7 @@ public class Torpedo : Weapon
 		rateOfFire = 0.625f;
 	}
 
-	public override float getAmmoUsage(int chargeLevel)
-	{
-		if (chargeLevel < 3)
-		{
-			return 1.5f;
-		}
-		return base.getAmmoUsage(chargeLevel);
-	}
-
+	
 	public override void getProjectile(Point pos, int xDir, Player player, float chargeLevel, ushort netProjId)
 	{
 		if (chargeLevel != 3f)
@@ -39,4 +31,11 @@ public class Torpedo : Weapon
 		new TorpedoProj(this, pos.addxy(0f, -1f), xDir, player, 1, player.getNextActorNetId(allowNonMainPlayer: true), -15f);
 		new TorpedoProj(this, pos.addxy(0f, -2f), xDir, player, 1, player.getNextActorNetId(allowNonMainPlayer: true), -30f);
 	}
+
+
+    public override float getAmmoUsage(int chargeLevel) {
+        
+		if (chargeLevel != 3) return 1.5f;
+		else return 8;
+    }
 }

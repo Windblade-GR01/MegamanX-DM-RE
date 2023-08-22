@@ -8,7 +8,7 @@ public class FireWaveWaterProj : Projectile {
 		Player player, ushort netProjId
 	) : base(
 		weapon, pos, xDir, 360, 1,
-		player, "dust", 0, 0.18f,
+		player, "dust", 0, 0.33f,
 		netProjId, player.ownedByLocalPlayer
 	) {
 		projId = (int)NewProjIds.FireWaveWater;

@@ -57,14 +57,14 @@ public class UpgradeArmorMenu : IMainMenu
 	}
 
 	private int helmetPrice() {
-		int price = 2;
+		int price = 3;
 		if (Global.level.isHyperDM())
 			price = 0;
 		return price;
 	}
 
 	private int bootsPrice() {
-		int price = 2;
+		int price = 3;
 		if (Global.level.isHyperDM())
 			price = 0;
 		return price;

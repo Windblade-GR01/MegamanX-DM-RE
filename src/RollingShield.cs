@@ -13,7 +13,7 @@ public class RollingShield : Weapon
 		weaponSlotIndex = 3;
 		weaknessIndex = 6;
 		shootSounds = new List<string> { "rollingShield", "rollingShield", "rollingShield", "" };
-		rateOfFire = 0.75f;
+		rateOfFire = 1f;
 	}
 
 	public override void getProjectile(Point pos, int xDir, Player player, float chargeLevel, ushort netProjId) {
@@ -22,5 +22,12 @@ public class RollingShield : Weapon
 		} else {
 			new RollingShieldProjCharged(this, pos, xDir, player, netProjId);
 		}
+	}
+
+	public override float getAmmoUsage (int chargeLevel) 
+	{
+		if (chargeLevel != 3) return 1.5f;
+		else return 8;
+		
 	}
 }

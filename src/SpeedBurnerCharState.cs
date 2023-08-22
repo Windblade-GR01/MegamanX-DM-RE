@@ -7,7 +7,7 @@ public class SpeedBurnerCharState : CharState
 	public SpeedBurnerCharState()
 		: base("speedburner", "", "", "")
 	{
-		superArmor = true;
+		superArmor = false;
 		immuneToWind = false;
 	}
 

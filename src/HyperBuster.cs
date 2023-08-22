@@ -59,11 +59,11 @@ public class HyperBuster : Weapon
 
 	public override bool canShoot(int chargeLevel, Player player)
 	{
-		if (chargeLevel >= 3 && player.weapons[player.hyperChargeSlot].ammo > 0f && shootTime == 0f) {
+		if (chargeLevel >= 3 && player.weapons[player.hyperChargeSlot].ammo > 0 && shootTime == 0f) {
 			return true;
 		}
 		if (ammo >= getChipFactoredAmmoUsage(player, chargeLevel) &&
-			player.weapons[player.hyperChargeSlot].ammo > 0f && shootTime == 0f
+			player.weapons[player.hyperChargeSlot].ammo >= 4f && shootTime == 0f
 		) {
 			return player.character?.flag == null;
 		}

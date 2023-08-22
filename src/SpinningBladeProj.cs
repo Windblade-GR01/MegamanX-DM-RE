@@ -9,9 +9,9 @@ public class SpinningBladeProj : Projectile
 	private bool once;
 
 	public SpinningBladeProj(Weapon weapon, Point pos, int xDir, int type, Player player, ushort netProjId, bool rpc = false)
-		: base(weapon, pos, xDir, 250f, 2f, player, "spinningblade_proj", 0, 0f, netProjId, player.ownedByLocalPlayer)
+		: base(weapon, pos, xDir, 250f, 1f, player, "spinningblade_proj", 0, 0f, netProjId, player.ownedByLocalPlayer)
 	{
-		maxTime = 2f;
+		maxTime = 1.375f;
 		projId = 60;
 		fadeSprite = "explosion";
 		fadeSound = "crush";
@@ -35,6 +35,7 @@ public class SpinningBladeProj : Projectile
 		{
 			spinSound.Play();
 			once = true;
+			
 		}
 		if (spinSound != null)
 		{
@@ -44,6 +45,10 @@ public class SpinningBladeProj : Projectile
 		{
 			vel.x -= Global.spf * 450f * (float)xDir;
 		}
+
+		if (vel.x < 0 * xDir) damager.damage = 2;
+		if (time >= 1) damager.damage = 3;
+		
 	}
 
 	public override void onDestroy()
