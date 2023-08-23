@@ -6,6 +6,6 @@ public class SparkMPunchWeapon : Weapon
 	{
 		index = 153;
 		killFeedIndex = 94;
-		damager = new Damager(player, 4f, 26, 0.75f);
+		damager = new Damager(player, 3f, 13, 0.75f);
 	}
 }

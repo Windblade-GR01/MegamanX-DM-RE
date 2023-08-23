@@ -72,6 +72,7 @@ public class Damager
 		{ (int)ProjIds.ZSaber2, 1.5f },
 		{ (int)ProjIds.ZSaber3, 1.6f },
 		// New HDM stuff.
+		{ (int)ProjIds.FlameMOilFire, 2f },
 		{ (int)ProjIds.PlasmaGun, 2f },
 		{ (int)ProjIds.PlasmaGun2, 1.25f },
 		{ (int)ProjIds.PlasmaGun2Hyper, 0.6f },
@@ -356,7 +357,7 @@ public class Damager
 				}
 				break;
 			case (int)ProjIds.Raijingeki:
-				damagerMessage = onStunShotDamage(1f, false, damagable, owner);
+				damagerMessage = onStunShotDamage(0.85f, false, damagable, owner);
 				break;
 			case (int)ProjIds.Raijingeki2:
 				damagerMessage = onStunShotDamage(0.5f, false, damagable, owner);
@@ -699,7 +700,7 @@ public class Damager
 				character.addIgFreezeProgress(2.75f, 1, 1.75f);
 				break;
 			case (int)ProjIds.ChillPIceBlow:
-				character.addIgFreezeProgress(2.75f, 1, 1.75f);
+				character.addIgFreezeProgress(3f, 1, 1.75f);
 				break;
 			case (int)ProjIds.HyorogaProj:
 				character.addIgFreezeProgress(1.5f, 1);
@@ -774,7 +775,7 @@ public class Damager
 					character.playSound("flamemOil");
 					break;
 				case (int)ProjIds.DarkHold:
-					character.addDarkHoldTime(owner, 1.75f);
+					character.addDarkHoldTime(owner, 1.5f);
 					break;
 				case 324:
 					character.addInfectedTime(owner, 4f);

@@ -54,7 +54,7 @@ public class LaunchOShoot : MaverickState
 			{
 				new LaunchOMissile(lo.missileWeapon, shootPos.Value.addxy(0f, 5f), lo.xDir, base.player, new Point(1f, 0.25f), base.player.getNextActorNetId(), rpc: true);
 			}
-			maverick.ammo -= 3f;
+			maverick.ammo -= 2f;
 			if (maverick.ammo < 0f)
 			{
 				maverick.ammo = 0f;
@@ -88,7 +88,7 @@ public class LaunchOShoot : MaverickState
 				{
 					new LaunchOMissile(lo.missileWeapon, shootPos.Value.addxy(0f, 5f), lo.xDir, base.player, new Point(1f, 0.25f), base.player.getNextActorNetId(), rpc: true);
 				}
-				maverick.ammo -= 3f;
+				maverick.ammo -= 2f;
 				if (maverick.ammo < 0f)
 				{
 					maverick.ammo = 0f;

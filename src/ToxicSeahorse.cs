@@ -49,7 +49,7 @@ public class ToxicSeahorse : Maverick
 		}
 		else
 		{
-			drainAmmo(3f);
+			drainAmmo(5f);
 		}
 
 		bool isJumping = state is MJump || state is MFall;
@@ -118,7 +118,7 @@ public class ToxicSeahorse : Maverick
 		if (sprite.name.Contains("teleport2")) {
 			return new GenericMeleeProj(
 				weapon, centerPoint, ProjIds.TSeahorseEmerge,
-				player, 2f, 26, 0.5f,
+				player, 2f, 0, 0.5f,
 				owningActor: this
 			);
 		}
