@@ -436,11 +436,39 @@ public class AI
 							framesChargeHeld = 0;
 						}
 					}
-					else
+				if (player.isZBusterZero()&& !(character.charState is LadderClimb))
+				{
+					switch (Helpers.randomRange(0, 4))
 					{
-						if (player.isZero && !(character.charState is LadderClimb))
+					case 0:
+					player.press("shoot");
+					break;
+					case 1:
+					player.release("shoot");
+					break;
+					case 2:
+					player.press("special1");
+					break;
+					case 3:
+					if(player.scrap >= 8)
+					{
+				     player.press("special2");
+					}
+				    break;
+					case 4:
+					if (isTargetInAir)
+							{
+								player.press("jump");
+								player.press("special1");
+							}
+					break;
+					}
+				}
+					else
+					{						
+						if (player.isZero && !(character.charState is LadderClimb) && !player.isZBusterZero())
 						{
-							int attack = Helpers.randomRange(0, 10);
+							int attack = Helpers.randomRange(0, 6);
 							if (isTargetInAir)
 							{
 								attack = 1;
@@ -448,14 +476,14 @@ public class AI
 							switch (attack)
 							{
 							case 0:
-								player.press("special1");
+								player.press("shoot");
 								break;
 							case 1:
 								player.press("special1");
 								player.press("up");
 								break;
 							case 2:
-								if (!character.grounded || player.zeroGigaAttackWeapon.ammo >= 16f)
+								if (!character.grounded || player.zeroGigaAttackWeapon.ammo >= 8f)
 								{
 									player.press("special1");
 									player.press("down");
@@ -465,9 +493,23 @@ public class AI
 									player.press("shoot");
 								}
 								break;
-							default:
-								player.press("shoot");
-								break;
+							case 3:
+							player.press("special1");
+							break;
+							case 4:
+							player.press("down");
+							player.press("shoot");
+							break;
+							case 5:
+							player.press("special1");
+							player.press("down");
+							break;
+							case 6:
+							if(player.scrap >= 6)
+							{
+						    player.press("special2");
+							}
+							break;
 							}
 						}
 						if (player.isSigma && player.currentMaverick != null)
@@ -529,13 +571,15 @@ public class AI
 					}
 				}
 			}
+			if(!player.isZero && (player.isX || player.isZBusterZero())){
 			shootTime += Global.spf;
-			if ((double)shootTime > 0.1)
+			if ((double)shootTime > 0.01)
 			{
 				shootTime = 0f;
 			}
+			}
 		}
-		if (aiState.shouldDodge)
+		if (aiState.shouldDodge && !player.isZero && target != null)
 		{
 			foreach (GameObject proj in Global.level.gameObjects)
 			{
@@ -549,15 +593,54 @@ public class AI
 				}
 			}
 		}
-		if (aiState.randomlyChargeWeapon && player.isX && framesChargeHeld == 0 && player.character.canCharge() && Helpers.randomRange(0, 300) < 1)
+		if (aiState.shouldDodge && player.isZero && target != null)
+        {
+            foreach (GameObject proj in Global.level.gameObjects)
+            {
+                if (proj is Projectile && !(proj is BusterProj))
+                {
+                    Projectile projProj = proj as Projectile;
+                    if (projProj.isFacing(character) && character.withinX(projProj, 150f) && character.withinY(projProj, 30f) && projProj.damager.owner.alliance != player.alliance)
+                    {
+                        if (Global.time > 0.3f){
+                        player.press("weaponleft");
+                        }
+
+                    }
+                }
+            }
+        }
+		if (aiState.shouldDodge && player.isZero && !player.hasKnuckle() && target!= null)
+        {
+            foreach (GameObject proj in Global.level.gameObjects)
+            {
+                if (proj is Projectile && !(proj is BusterProj))
+                {
+                    Projectile projProj = proj as Projectile;
+                    if (projProj.isFacing(character) && character.withinX(projProj, 150f) && character.withinY(projProj, 30f) && projProj.damager.owner.alliance != player.alliance && player.zeroGigaAttackWeapon.ammo >= 8f)
+                    {
+
+                        player.press("special1");
+                        player.press("down");
+
+                    }
+                }
+            }
+        }
+
+		if (aiState.randomlyChargeWeapon && (player.isX || player.isZBusterZero()) && framesChargeHeld == 0 && player.character.canCharge() && Helpers.randomRange(0, 300) < 1)
 		{
 			if (player.weapon is Buster)
 			{
-				maxChargeTime = Helpers.randomRange(0.75f, 3f);
+				maxChargeTime = Helpers.randomRange(0.75f, 4f);
+			}
+			else if (player.hasArmArmor(ArmorId.Giga) && player.isZBusterZero())
+			{
+				maxChargeTime = 5f;
 			}
 			else
 			{
-				maxChargeTime = 3.5f;
+				maxChargeTime = 4f;
 			}
 			framesChargeHeld = 1;
 			player.press("shoot");
@@ -644,7 +727,7 @@ public class AI
 		uint maxDist = 149u;
 		if (player.isZero || player.isSigma)
 		{
-			return 70f;
+			return 80u;
 		}
 		int? raNum = player.character?.rideArmor?.raNum;
 		if (raNum.HasValue && raNum != 2)

@@ -51,7 +51,9 @@ public class HyperZeroStart : CharState
 			if (character.ownedByLocalPlayer) {
 				character.useAllSubTanks();
 			}
-			//character.fillHealthToMax();
+			if(player.isAI){
+			character.fillHealthToMax();
+			}
 		}
 		else
 		{

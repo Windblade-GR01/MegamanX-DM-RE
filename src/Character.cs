@@ -1773,6 +1773,10 @@ public partial class Character : Actor, IDamagable
 
 	public bool canCharge()
 	{
+		if((player.isZero) && player.isAI)
+		{
+			return true;
+		}
 		if (beeSwarm != null)
 		{
 			return false;
@@ -12016,7 +12020,7 @@ public partial class Character : Actor, IDamagable
 					break;
 				}
 				case 1:
-					if (type == 0) {
+					if (type == 0 && !player.isAI) {
 						player.scrap--;
 					}
 					zeroLemonCooldown = 0.375f;
@@ -12035,7 +12039,7 @@ public partial class Character : Actor, IDamagable
 					);
 					break;
 				case 2:
-					if (type == 0) {
+					if (type == 0 && !player.isAI) {
 						player.scrap--;
 					}
 					zeroLemonCooldown = 0.375f;
@@ -12064,7 +12068,7 @@ public partial class Character : Actor, IDamagable
 					break;
 				case 3:
 				case 4:
-					if (type == 0) {
+					if (type == 0 && !player.isAI) {
 						player.scrap--;
 					}
 					if (chargeLevel == 3 && type == 1)
