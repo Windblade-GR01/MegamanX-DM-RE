@@ -1823,6 +1823,12 @@ public partial class Character : Actor, IDamagable
 		{
 			return false;
 		}
+		// Adrian: maybe this is not the best way to fix it but hey, as long as it works :derp:
+
+		if (player.hasArmArmor(ArmorId.Giga) && player.weapon is not Buster && player.weapon.ammo < 4)
+		{
+			return false;
+		}
 		return true;
 	}
 
