@@ -697,7 +697,7 @@ public class Damager
 				character.addIgFreezeProgress(2f, 0.5f, 1.75f);
 				break;
 			case (int)ProjIds.ShotgunIceCharged:
-				character.addIgFreezeProgress(2.75f, 1, 1.75f);
+				character.addIgFreezeProgress(3.25f, 1.25f, 0.25f);
 				break;
 			case (int)ProjIds.ChillPIceBlow:
 				character.addIgFreezeProgress(3f, 1, 1.75f);
