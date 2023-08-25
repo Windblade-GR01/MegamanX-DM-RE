@@ -2514,11 +2514,11 @@ public partial class Character : Actor, IDamagable
 			if (acidHurtCooldown > acidStackTime)
 			{
 				acidHurtCooldown = 0f;
-				acidDamager?.applyDamage(
+				/*acidDamager?.applyDamage(
 					this, player.weapon is TunnelFang, new AcidBurst(),
 					this, (int)ProjIds.AcidBurstPoison, 1f
 				);
-				new Anim(getCenterPos().addxy(0f, -20f), "torpedo_smoke", 1, null, destroyOnEnd: true).vel = new Point(0f, -50f);
+				new Anim(getCenterPos().addxy(0f, -20f), "torpedo_smoke", 1, null, destroyOnEnd: true).vel = new Point(0f, -50f); */
 			}
 			/*
 			if (isUnderwater() || charState.invincible || isCCImmune())
@@ -5013,6 +5013,7 @@ public partial class Character : Actor, IDamagable
 
 	public void applyDamage(Player attacker, int? weaponIndex, float damage, int? projId)
 	{
+
 		if (!ownedByLocalPlayer)
 		{
 			return;
@@ -5048,7 +5049,7 @@ public partial class Character : Actor, IDamagable
 			projId != (int)ProjIds.Burn &&
 			projId != (int)NewProjIds.SelfDmg
 		) {
-			damage += 1;
+			damage += damage / 2;
 			acidTime -= acidStackTime;
 			if (acidTime <= 0) {
 				removeAcid();
