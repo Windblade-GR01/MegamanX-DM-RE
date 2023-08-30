@@ -46,7 +46,7 @@ public class SpinningBladeProj : Projectile
 			vel.x -= Global.spf * 450f * (float)xDir;
 		}
 
-		if (vel.x < 0 * xDir) damager.damage = 2;
+		if ((xDir == 1 && vel.x < 0f) || (xDir == -1 && vel.x > 0)) damager.damage = 2;
 		if (time >= 1) damager.damage = 3;
 		
 	}
