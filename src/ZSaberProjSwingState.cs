@@ -34,10 +34,20 @@ public class ZSaberProjSwingState : CharState
 		if (character.frameIndex >= 4 && !fired)
 		{
 			fired = true;
-			character.playSound("ZeroSaberX3", forcePlay: false, sendRpc: true);
+			if (!shootProj)
+			{
+			character.playSound("ZeroSaberX3", forcePlay: false, sendRpc: true);	
+			}
 			if (shootProj)
 			{
+				if(!character.isNightmareZeroBS.getValue()){
 				new ZSaberProj(new ZSaber(base.player), character.pos.addxy(30 * character.xDir, -20f), character.xDir, base.player, base.player.getNextActorNetId(), rpc: true);
+				character.playSound("ZeroSaberX3", forcePlay: false, sendRpc: true);
+				}
+			    else {
+				character.playSound("NZSaber", forcePlay: false, sendRpc: true);
+				new ZSaberProj(new ZSaber(base.player), character.pos.addxy(30 * character.xDir, -20f), character.xDir, base.player, base.player.getNextActorNetId(), rpc: true);	
+				}		
 			}
 		}
 		if (character.isAnimOver())
