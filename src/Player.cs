@@ -1488,6 +1488,10 @@ public class Player
 
 	public float getMaxHealth()
 	{
+		if (isAxl && disguise == null) {
+			return 14 * getHealthModifier();
+		}
+
 		if (isRaidBoss) {
 			return 32 * getHealthModifier();
 		}
