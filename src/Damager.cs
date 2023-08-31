@@ -83,6 +83,7 @@ public class Damager
 		{ (int)ProjIds.MechFrogGroundPound, 1f },
 		{ (int)ProjIds.AcidBurstCharged, 1f },
 		{ (int)ProjIds.TSeahorseAcid2, 1f },
+		{ (int)NewProjIds.VoltTornadoMK2, 1f },
 		// Punchy Zero Stuff
 		{ (int)ProjIds.KKnuckle2, 1 },
 		{ (int)NewProjIds.ZBuster1k, 1 },
