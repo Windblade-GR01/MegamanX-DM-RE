@@ -44,10 +44,10 @@ public class VileCutterProj : Projectile
 		else if (vileCutterType == VileCutterType.MaroonedTomahawk)
 		{
 			destroyOnHit = false;
-			maxAngleDist = 45f;
+			maxAngleDist = 30f;
 			returnTime = 0f;
 			damager.damage = 1f;
-			damager.hitCooldown = 0.33f;
+			damager.hitCooldown = 1f;
 		}
 		base.vel.y = 50f;
 		angle2 = 0f;
@@ -154,12 +154,12 @@ public class VileCutterProj : Projectile
 			}
 			else if (vileCutterType == VileCutterType.MaroonedTomahawk)
 			{
-				maxTime = 3f;
+				maxTime = 5f;
 				vel = Point.zero;
 			}
 			else if (vileCutterType == VileCutterType.ParasiteSword)
 			{
-				maxTime = 1f;
+				maxTime = 0.4f;
 			}
 			else if (damager.owner.character != null)
 			{

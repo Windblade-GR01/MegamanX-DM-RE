@@ -14,7 +14,6 @@ public class VileCutter : Weapon
 	{
 		index = 118;
 		type = (int)vileCutterType;
-		rateOfFire = 1f;
 		if (vileCutterType == VileCutterType.None)
 		{
 			displayName = "None(MISSILE)";
@@ -24,31 +23,34 @@ public class VileCutter : Weapon
 		switch (vileCutterType)
 		{
 		case VileCutterType.QuickHomesick:
+			rateOfFire = 1f;
 			displayName = "Quick Homesick";
 			projId = ProjIds.QuickHomesick;
 			projSprite = "cutter_qh";
-			vileAmmoUsage = 8f;
+			vileAmmoUsage = 6f;
 			description = new string[2] { "This cutter travels in an arc like a", "boomerang. Use it to pick up items!" };
 			killFeedIndex = 114;
 			vileWeight = 2;
 			break;
 		case VileCutterType.ParasiteSword:
+			rateOfFire = 2f;
 			displayName = "Parasite Sword";
 			projId = ProjIds.ParasiteSword;
 			projSprite = "cutter_ps";
 			vileAmmoUsage = 12f;
 			description = new string[2] { "Fires cutters that grow as they fly", "and can pierce enemies." };
 			killFeedIndex = 115;
-			vileWeight = 2;
+			vileWeight = 3;
 			break;
 		case VileCutterType.MaroonedTomahawk:
+			rateOfFire = 5f;
 			displayName = "Marooned Tomahawk";
 			projId = ProjIds.MaroonedTomahawk;
 			projSprite = "cutter_mt";
-			vileAmmoUsage = 11f;
+			vileAmmoUsage = 10f;
 			description = new string[2] { "This long-lasting weapon spins", "in place and goes through objects." };
 			killFeedIndex = 116;
-			vileWeight = 3;
+			vileWeight = 2;
 			break;
 		}
 		vileShootStyle = 1;

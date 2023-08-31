@@ -605,9 +605,6 @@ public class Damager
 			case 180:
 				character.addBurnTime(owner, new Napalm(NapalmType.FireGrenade), 1f);
 				break;
-			case 181:
-				character.addBurnTime(owner, new Napalm(NapalmType.FireGrenade), 0.5f);
-				break;
 			case 104:
 				character.addBurnTime(owner, new RyuenjinWeapon(owner), 2f);
 				break;

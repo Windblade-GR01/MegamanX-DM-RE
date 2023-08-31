@@ -17,7 +17,7 @@ public class VileBombProj : Projectile
 		if (type == 1)
 		{
 			maxTime = 0.3f;
-			damager.damage = 2;
+			damager.damage = 1;
 		}
 		destroyOnHit = true;
 		this.type = type;

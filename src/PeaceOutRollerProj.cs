@@ -17,6 +17,8 @@ public class PeaceOutRollerProj : Projectile
 		maxTime = 0.525f;
 		if (type == 1)
 		{
+			damager.damage = 2f;
+			damager.flinch = 0;
 			maxTime = 0.4f;
 		} else {
 			floorHitbox = new Collider(new Rect(0, 0, 4, 4).getPoints(), false, this, false, false, 0, new Point(0, 0));
