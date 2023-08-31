@@ -48,11 +48,11 @@ public class RocketPunchProj : Projectile
 		{
 			setzIndex(player.character.zIndex - 100);
 		}
-		minTime = 0.2f;
+		minTime = 0.27f;
 		maxReverseTime = 0.4f;
 		if (weapon.type == 0)
 		{
-			maxTime = 0.4f;
+			maxTime = 0.5f;
 			maxReverseTime = 0.3f;
 		}
 		rocketPunchWeapon = weapon;
