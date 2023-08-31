@@ -25,13 +25,8 @@ public class FlamethrowerState : CharState
 		base.update();
 		character.turnToInput(base.player.input, base.player);
 		shootTime += Global.spf;
-		if (shootTime > 0.06f)
+		if (shootTime > 0.16f && weapon.projId == (int)ProjIds.SeaDragonRage)
 		{
-			if (!character.tryUseVileAmmo(2f))
-			{
-				character.changeToCrouchOrFall();
-				return;
-			}
 			shootTime = 0f;
 			character.playSound("flamethrower");
 			var proj = new FlamethrowerProj(
@@ -40,17 +35,52 @@ public class FlamethrowerState : CharState
 				player, player.getNextActorNetId(),
 				sendRpc: true
 			);
-			if (isGroundAttack && weapon.projId != (int)ProjIds.DragonsWrath) {
+			if (isGroundAttack && proj.projId == (int)ProjIds.SeaDragonRage) {
+				proj.maxTimeMul = 3;
 				proj.vel.y = -200;
 				proj.vel.x *= 2f;
-				proj.maxTimeMul = 2.125f;
-				if (proj.projId == (int)ProjIds.SeaDragonRage) {
-					proj.maxTimeMul = 3;
-				}
+				proj.maxTimeMul = 2.3f;
 				proj.useGravity = true;
-			}
+				}
 		}
-		if (character.loopCount > 4 || stateTime > 0.24f && !player.input.isHeld(attackButton, base.player))
+		if (shootTime > 0.1f && weapon.projId == (int)ProjIds.WildHorseKick)
+		{
+			shootTime = 0f;
+			character.playSound("flamethrower");
+			var proj = new FlamethrowerProj(
+				weapon, character.getPOIPos(shootPOI),
+				character.xDir, napalmInput: false,
+				player, player.getNextActorNetId(),
+				sendRpc: true
+			);
+			if (isGroundAttack && proj.projId == (int)ProjIds.WildHorseKick) {
+				proj.maxTimeMul = 3;
+				proj.vel.y = -200;
+				proj.vel.x *= 2f;
+				proj.maxTimeMul = 2.3f;
+				proj.useGravity = true;
+				}
+		}
+		if (shootTime > 0.06f && weapon.projId == (int)ProjIds.DragonsWrath)
+		{
+			shootTime = 0f;
+			character.playSound("flamethrower");
+			var proj = new FlamethrowerProj(
+				weapon, character.getPOIPos(shootPOI),
+				character.xDir, napalmInput: false,
+				player, player.getNextActorNetId(),
+				sendRpc: true
+			);
+		}
+		if (character.loopCount > 3 || stateTime > 1.2f && !player.input.isHeld(attackButton, base.player) && weapon.projId == (int)ProjIds.SeaDragonRage)
+		{
+			character.changeToCrouchOrFall();
+		}
+		if (character.loopCount > 7 || stateTime > 0.24f && !player.input.isHeld(attackButton, base.player) && weapon.projId == (int)ProjIds.DragonsWrath)
+		{
+			character.changeToCrouchOrFall();
+		}
+		if (character.loopCount > 7 || stateTime > 0.48f && !player.input.isHeld(attackButton, base.player) && weapon.projId == (int)ProjIds.WildHorseKick)
 		{
 			character.changeToCrouchOrFall();
 		}

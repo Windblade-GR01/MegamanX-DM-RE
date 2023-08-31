@@ -84,6 +84,7 @@ public class Damager
 		{ (int)ProjIds.MechFrogGroundPound, 1f },
 		{ (int)ProjIds.AcidBurstCharged, 1f },
 		{ (int)ProjIds.TSeahorseAcid2, 1f },
+		{ (int)ProjIds.WildHorseKick, 2f },
 		// Punchy Zero Stuff
 		{ (int)ProjIds.KKnuckle2, 1 },
 		{ (int)NewProjIds.ZBuster1k, 1 },
@@ -706,7 +707,7 @@ public class Damager
 				character.addIgFreezeProgress(4f, 1);
 				break;
 			case (int)ProjIds.SeaDragonRage:
-				character.addIgFreezeProgress(1f, 1);
+				character.addIgFreezeProgress(1.5f, 1f, 0.25f);
 				break;
 			case 209:
 				if (damagingActor != null)

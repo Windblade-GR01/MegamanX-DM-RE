@@ -18,7 +18,6 @@ public class VileFlamethrower : Weapon
 	public VileFlamethrower(VileFlamethrowerType vileFlamethrowerType, string attackButton = "none")
 	{
 		this.attackButton = attackButton;
-		rateOfFire = 1f;
 		index = 123;
 		type = (int)vileFlamethrowerType;
 		switch (vileFlamethrowerType)
@@ -34,30 +33,33 @@ public class VileFlamethrower : Weapon
 			killFeedIndex = 126;
 			break;
 		case VileFlamethrowerType.WildHorseKick:
+			rateOfFire = 2f;
 			displayName = "Wild Horse Kick";
 			projSprite = "flamethrower_whk";
 			projFadeSprite = "flamethrower_whk_fade";
-			vileAmmoUsage = 8f;
+			vileAmmoUsage = 12f;
 			projId = 191;
 			description = new string[2] { "Shoot jets of flame from your leg.", "Strong, but not energy efficient." };
 			killFeedIndex = 117;
 			vileWeight = 3;
 			break;
 		case VileFlamethrowerType.SeaDragonRage:
+			rateOfFire = 3f;
 			displayName = "Sea Dragon's Rage";
 			projSprite = "flamethrower_sdr";
 			projFadeSprite = "flamethrower_sdr_fade";
-			vileAmmoUsage = 5f;
+			vileAmmoUsage = 12f;
 			projId = 192;
 			description = new string[2] { "This powerful flamethrower can freeze", "enemies and even be used underwater." };
 			killFeedIndex = 119;
 			vileWeight = 3;
 			break;
 		case VileFlamethrowerType.DragonsWrath:
+			rateOfFire = 2f;
 			displayName = "Dragon's Wrath";
 			projSprite = "flamethrower_dw";
 			projFadeSprite = "flamethrower_dw_fade";
-			vileAmmoUsage = 24f;
+			vileAmmoUsage = 10f;
 			description = new string[2] { "A long arching flamethrower,", "useful against faraway enemies." };
 			killFeedIndex = 118;
 			projId = 193;
@@ -73,7 +75,7 @@ public class VileFlamethrower : Weapon
 
 	public override void vileShoot(Character character)
 	{
-		if (shootTime == 0f && character.player.vileAmmo > 0f)
+		if (shootTime == 0f && character.tryUseVileAmmo(vileAmmoUsage))
 		{
 			character.setVileShootTime(this);
 			character.vileShootThisFrame = true;
