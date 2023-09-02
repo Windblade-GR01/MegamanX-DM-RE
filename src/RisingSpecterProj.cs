@@ -18,7 +18,7 @@ public class RisingSpecterProj : Projectile
 	public Point destOffset = new Point(0, 0);
 
 	public RisingSpecterProj(Weapon weapon, Point poi, int xDir, Player player, ushort netProjId, bool rpc = false)
-		: base(weapon, poi, xDir, 0f, 4f, player, "empty", 26, 0.5f, netProjId, player.ownedByLocalPlayer)
+		: base(weapon, poi, xDir, 0f, 3f, player, "empty", 13, 0.5f, netProjId, player.ownedByLocalPlayer)
 	{
 		maxTime = 0.5f;
 		destroyOnHit = false;

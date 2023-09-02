@@ -40,14 +40,14 @@ public class NecroBurstProj : Projectile
 				} else if (dist > 125) {
 					dist = 125;
 				}
-				float overrideDamage = MathF.Round(1f + 8f * (1f - dist / 125f));
-				if (overrideDamage > 8) { overrideDamage = 8; }
+				float overrideDamage = MathF.Round(1f + 5f * (1f - dist / 125f));
+				if (overrideDamage > 5) { overrideDamage = 5; }
 
 				int overrideFlinch = 26;
-				if (overrideDamage <= 2f) { overrideFlinch = 0; }
-				else if (overrideDamage <= 3f) { overrideFlinch = 4; }
-				else if (overrideDamage <= 4f) { overrideFlinch = 13; }
-				else if (overrideDamage <= 5f) { overrideFlinch = 19; }
+				if (overrideDamage <= 1f) { overrideFlinch = 0; }
+				else if (overrideDamage <= 2f) { overrideFlinch = 4; }
+				else if (overrideDamage <= 3f) { overrideFlinch = 13; }
+				else if (overrideDamage <= 4f) { overrideFlinch = 19; }
 				damager.applyDamage(damagable, weakness: false, weapon, this, projId, overrideDamage, overrideFlinch);
 			}
 		}

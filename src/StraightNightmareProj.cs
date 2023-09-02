@@ -20,7 +20,7 @@ public class StraightNightmareProj : Projectile
 	public float soundTime;
 
 	public StraightNightmareProj(Weapon weapon, Point pos, int xDir, Player player, ushort netProjId, bool sendRpc = false)
-		: base(weapon, pos, xDir, 150f, 1f, player, "straightnightmare_proj", 0, 0.15f, netProjId, player.ownedByLocalPlayer)
+		: base(weapon, pos, xDir, 150f, 1f, player, "straightnightmare_proj", 0, 0.2f, netProjId, player.ownedByLocalPlayer)
 	{
 		projId = 186;
 		maxTime = 2f;
