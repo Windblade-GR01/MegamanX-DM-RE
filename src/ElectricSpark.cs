@@ -27,4 +27,22 @@ public class ElectricSpark : Weapon
 			new ElectricSparkProjChargedStart(this, pos, xDir, player, netProjId);
 		}
 	}
+
+    public override float getAmmoUsage(int chargeLevel) {
+        
+		if (chargeLevel != 3) return 1.5f;
+		else return 8;
+    }
+
+	/*public override bool canShoot(int chargeLevel, Player player)
+	{
+		if (chargeLevel >= 3)
+		{
+			if (ammo >= 4) return true;
+			else return false;
+		}
+
+		if (ammo > 0) return true;
+		else return false;
+	} */
 }

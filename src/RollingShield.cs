@@ -32,4 +32,11 @@ public class RollingShield : Weapon
 			new RollingShieldProjCharged(this, pos, xDir, player, netProjId);
 		}
 	}
+
+	public override float getAmmoUsage (int chargeLevel) 
+	{
+		if (chargeLevel != 3) return 1.5f;
+		else return 8;
+		
+	}
 }

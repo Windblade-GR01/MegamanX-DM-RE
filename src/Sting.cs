@@ -27,13 +27,17 @@ public class Sting : Weapon
 
 	public override void getProjectile(Point pos, int xDir, Player player, float chargeLevel, ushort netProjId)
 	{
-		if (chargeLevel != 3f)
+		if (chargeLevel == 3f && player.input.isHeld(Control.Up, player))
 		{
-			new StingProj(this, pos, xDir, player, 0, netProjId);
-		}
-		else
-		{
+			addAmmo(-5, player);
 			player.character.stingChargeTime = 8f;
 		}
+		
+		else if (chargeLevel == 1) new StingProjLvl2 (this, pos, xDir, player, 0, netProjId);
+
+		else if (chargeLevel == 2) new StingProjLvl3 (this, pos, xDir, player, 0, netProjId);
+
+		else new StingProj (this, pos, xDir, player, 0, netProjId);
+		
 	}
 }

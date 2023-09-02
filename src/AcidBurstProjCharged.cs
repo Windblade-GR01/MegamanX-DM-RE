@@ -7,7 +7,7 @@ public class AcidBurstProjCharged : Projectile
 	private bool acidSplashOnce;
 
 	public AcidBurstProjCharged(Weapon weapon, Point pos, int xDir, int type, Player player, ushort netProjId, bool rpc = false)
-		: base(weapon, pos, xDir, 300f, 1f, player, "acidburst_charged_start", 13, 0.01f, netProjId, player.ownedByLocalPlayer)
+		: base(weapon, pos, xDir, 300f, 1f, player, "acidburst_charged_start", 0, 0.01f, netProjId, player.ownedByLocalPlayer)
 	{
 		maxTime = 4f;
 		projId = 50;

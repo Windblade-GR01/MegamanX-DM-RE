@@ -39,4 +39,11 @@ public class Torpedo : Weapon
 		new TorpedoProj(this, pos.addxy(0f, -1f), xDir, player, 1, player.getNextActorNetId(allowNonMainPlayer: true), -15f);
 		new TorpedoProj(this, pos.addxy(0f, -2f), xDir, player, 1, player.getNextActorNetId(allowNonMainPlayer: true), -30f);
 	}
+
+
+    public override float getAmmoUsage(int chargeLevel) {
+        
+		if (chargeLevel != 3) return 1.5f;
+		else return 8;
+    }
 }

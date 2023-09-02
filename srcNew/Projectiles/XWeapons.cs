@@ -35,11 +35,11 @@ public class XTriadMK2 : Projectile {
 		Weapon weapon, int type, Point pos, int xDir,
 		Player player, ushort netProjId, bool rpc = false
 	) : base(
-		weapon, pos, xDir, 0, 2, player, "voltc_proj_triadt_deactivated",
-		0, 0.5f, netProjId, player.ownedByLocalPlayer
+		weapon, pos, xDir, 0, 1, player, "voltc_proj_triadt_deactivated",
+		4, 0.25f, netProjId, player.ownedByLocalPlayer
 	) {
 		projId = (int)ProjIds.TriadThunderBall;
-		maxTime = 1.8f;
+		maxTime = 0.6f;
 		collider.wallOnly = true;
 		destroyOnHit = false;
 		shouldShieldBlock = false;
@@ -59,12 +59,12 @@ public class XTriadMK2 : Projectile {
 
 	public override void update() {
 		base.update();
-		if (ownedByLocalPlayer && !electrified && time > 0.6f) {
+		/*if (ownedByLocalPlayer && !electrified && time > 0.6f) {
 			stopMoving();
 			updateDamager(2, 4);
 			changeSprite("voltc_proj_triadt_electricity", resetFrame: true);
 			electrified = true;
-		}
+		}*/
 	}
 
 	public override void onHitWall(CollideData other) {

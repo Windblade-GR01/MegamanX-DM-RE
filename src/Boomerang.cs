@@ -4,6 +4,8 @@ namespace MMXOnline;
 
 public class Boomerang : Weapon
 {
+	public List<BoomerangProj> boomerangsOnField = new List<BoomerangProj>();
+
 	public Boomerang()
 	{
 		index = 7;
@@ -16,11 +18,40 @@ public class Boomerang : Weapon
 		rateOfFire = 0.5f;
 	}
 
+
+    public override float getAmmoUsage(int chargeLevel) {
+       
+	   if (chargeLevel != 3) return 1.25f;
+	   else return 8;
+    }
+
+
+
+    
+
+	
+
+	public override bool canShoot(int chargeLevel, Player player){
+		if (!base.canShoot(chargeLevel, player)) {
+			return false;
+		}
+
+		for (int i = boomerangsOnField.Count - 1; i >= 0; i--)	{
+			if (boomerangsOnField[i].destroyed){
+				boomerangsOnField.RemoveAt(i);
+				continue;
+			}
+		}
+
+	return boomerangsOnField.Count < 4;
+	 
+	}
+
 	public override void getProjectile(Point pos, int xDir, Player player, float chargeLevel, ushort netProjId)
 	{
 		if (chargeLevel != 3f)
 		{
-			new BoomerangProj(this, pos, xDir, player, netProjId);
+			boomerangsOnField.Add(new BoomerangProj(this, pos, xDir, player, netProjId));
 			return;
 		}
 		player.setNextActorNetId(netProjId);

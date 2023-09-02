@@ -3,10 +3,10 @@ namespace MMXOnline;
 public class SpinWheelProjCharged : Projectile
 {
 	public SpinWheelProjCharged(Weapon weapon, Point pos, int xDir, int yDir, Player player, ushort netProjId, bool rpc = false)
-		: base(weapon, pos, xDir, 200f, 1f, player, "spinwheel_charged", 26, 0f, netProjId, player.ownedByLocalPlayer)
+		: base(weapon, pos, xDir, 200f, 3f, player, "spinwheel_charged", 26, 0.5f, netProjId, player.ownedByLocalPlayer)
 	{
 		projId = 36;
-		maxTime = 0.75f;
+		maxTime = 0.45f;
 		base.xDir = ((xDir == 0) ? 1 : xDir);
 		base.yDir = ((yDir == 0) ? 1 : yDir);
 		if (xDir == 0)
