@@ -72,15 +72,15 @@ public class FlamethrowerState : CharState
 				sendRpc: true
 			);
 		}
-		if (character.loopCount > 3 || stateTime > 1.2f && !player.input.isHeld(attackButton, base.player) && weapon.projId == (int)ProjIds.SeaDragonRage)
+		if (stateTime > 48f/60f && weapon.projId == (int)ProjIds.SeaDragonRage)
 		{
 			character.changeToCrouchOrFall();
 		}
-		if (character.loopCount > 7 || stateTime > 0.24f && !player.input.isHeld(attackButton, base.player) && weapon.projId == (int)ProjIds.DragonsWrath)
+		if (stateTime > 40f/60f  && weapon.projId == (int)ProjIds.DragonsWrath)
 		{
 			character.changeToCrouchOrFall();
 		}
-		if (character.loopCount > 7 || stateTime > 0.48f && !player.input.isHeld(attackButton, base.player) && weapon.projId == (int)ProjIds.WildHorseKick)
+		if (stateTime > 48f/60f &&  weapon.projId == (int)ProjIds.WildHorseKick)
 		{
 			character.changeToCrouchOrFall();
 		}
