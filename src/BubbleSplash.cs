@@ -21,18 +21,19 @@ public class BubbleSplash : Weapon
 		weaponSlotIndex = 10;
 		killFeedIndex = 21;
 		weaknessIndex = 12;
-		maxStreams = 7;
+		maxStreams = 4;
 		streamCooldown = 1f;
 		switchCooldown = 0.25f;
+		maxAmmo = 28;
+		ammo = maxAmmo;
 	}
 
 	public override float getAmmoUsage(int chargeLevel)
 	{
-		if (chargeLevel >= 3)
-		{
-			return base.getAmmoUsage(chargeLevel);
+		if (chargeLevel >= 3) {
+			return 6;
 		}
-		return 0.5f;
+		return 1;
 	}
 
 	public override bool canShoot(int chargeLevel, Player player)
@@ -45,7 +46,7 @@ public class BubbleSplash : Weapon
 		{
 			return false;
 		}
-		return bubblesOnField.Count + bubbleAfterlifeTimes.Count < 7;
+		return bubblesOnField.Count + bubbleAfterlifeTimes.Count < maxStreams;
 	}
 
 	public override void update()

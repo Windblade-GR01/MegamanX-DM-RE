@@ -14,6 +14,15 @@ public class SilkShot : Weapon
 		weaponSlotIndex = 11;
 		killFeedIndex = 20 + (index - 9);
 		weaknessIndex = 16;
+		maxAmmo = 22;
+		ammo = maxAmmo;
+	}
+
+	public override float getAmmoUsage(int chargeLevel) {
+		if (chargeLevel >= 3) {
+			return 5;
+		}
+		return 1;
 	}
 
 	public override void getProjectile(Point pos, int xDir, Player player, float chargeLevel, ushort netProjId)

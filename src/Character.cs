@@ -5059,7 +5059,7 @@ public partial class Character : Actor, IDamagable
 				}*/
 			}
 			if (hasBarrier(isOrange: false)) {
-				damageSavings += damage * 0.3f;
+				damageSavings += damage * 0.375f;
 			} else if (hasBarrier(isOrange: true)) {
 				damageSavings += damage * 0.25f;
 			}
@@ -5147,7 +5147,7 @@ public partial class Character : Actor, IDamagable
 		}
 		if (player.health > 0f && damage > 0f)
 		{
-			float gigaAmmoToAdd = damage * 2.25f;
+			float gigaAmmoToAdd = damage * 2;
 			if (player.isZero && ownedByLocalPlayer) {
 				player.zeroGigaAttackWeapon.addAmmo(gigaAmmoToAdd, player);
 			}
@@ -10284,7 +10284,10 @@ public partial class Character : Actor, IDamagable
 				}
 			}
 
-			bool shootCondition = shootPressed || (framesSinceLastShootPressed < Global.normalizeFrames(6) && framesSinceLastShootReleased > Global.normalizeFrames(30)) || (shootHeld && player.weapon.isStream && chargeTime < 0.75f);
+			bool shootCondition = shootPressed || (
+				framesSinceLastShootPressed < Global.normalizeFrames(6) &&
+				framesSinceLastShootReleased > Global.normalizeFrames(30)) ||
+				(shootHeld && player.weapon.isStream && chargeTime < charge2Time);
 
 			/*if (shootPressed && stockedXSaber >= 1 && xSaberCooldown <= 0f) {
 				shoot(doCharge: false);
@@ -10361,7 +10364,7 @@ public partial class Character : Actor, IDamagable
 				Point busterPos = getShootPos();
 				if (raySplasherCooldown2 == 0f)
 				{
-					player.weapon.addAmmo(-0.15f, player);
+					//player.weapon.addAmmo(-player.weapon.getAmmoUsage(0), player);
 					raySplasherCooldown2 = 0.03f;
 					new RaySplasherProj(player.weapon, busterPos, getShootXDir(), raySplasherMod % 3, raySplasherMod / 3 % 3, isTurret: false, player, player.getNextActorNetId(), rpc: true);
 					raySplasherMod++;

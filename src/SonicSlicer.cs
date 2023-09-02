@@ -14,15 +14,16 @@ public class SonicSlicer : Weapon
 		weaponSlotIndex = 13;
 		killFeedIndex = 24;
 		weaknessIndex = 9;
+		maxAmmo = 16;
+		ammo = maxAmmo;
 	}
-	public override float getAmmoUsage(int chargeLevel)
-{
-    if (chargeLevel < 3)
-    {
-        return 2f;
-    }
-    return base.getAmmoUsage(chargeLevel);
-}
+
+	public override float getAmmoUsage(int chargeLevel) {
+		if (chargeLevel >= 3) {
+			return 4;
+		}
+		return 1;
+	}
 
 	public override void getProjectile(Point pos, int xDir, Player player, float chargeLevel, ushort netProjId)
 	{

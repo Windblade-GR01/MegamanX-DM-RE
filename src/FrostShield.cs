@@ -14,15 +14,15 @@ public class FrostShield : Weapon
 		weaponSlotIndex = 23;
 		killFeedIndex = 46;
 		weaknessIndex = 18;
+		maxAmmo = 10;
+		ammo = maxAmmo;
 	}
 
-	public override float getAmmoUsage(int chargeLevel)
-	{
-		if (chargeLevel != 3)
-		{
-			return 3f;
+	public override float getAmmoUsage(int chargeLevel) {
+		if (chargeLevel >= 3) {
+			return 2.5f;
 		}
-		return 8f;
+		return 1;
 	}
 
 	public override void getProjectile(Point pos, int xDir, Player player, float chargeLevel, ushort netProjId)

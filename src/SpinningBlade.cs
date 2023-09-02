@@ -14,6 +14,15 @@ public class SpinningBlade : Weapon
 		weaponSlotIndex = 20;
 		killFeedIndex = 43;
 		weaknessIndex = 19;
+		maxAmmo = 16;
+		ammo = maxAmmo;
+	}
+
+	public override float getAmmoUsage(int chargeLevel) {
+		if (chargeLevel >= 3) {
+			return 4;
+		}
+		return 1;
 	}
 
 	public override void getProjectile(Point pos, int xDir, Player player, float chargeLevel, ushort netProjId)
@@ -32,14 +41,5 @@ public class SpinningBlade : Weapon
 				player.character.chargedSpinningBlade = csb;
 			}
 		}
-	}
-
-	public override float getAmmoUsage(int chargeLevel)
-	{
-		if (chargeLevel != 3)
-		{
-			return 2f;
-		}
-		return base.getAmmoUsage(chargeLevel);
 	}
 }

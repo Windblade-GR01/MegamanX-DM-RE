@@ -14,15 +14,17 @@ public class AcidBurst : Weapon
 		weaponSlotIndex = 17;
 		killFeedIndex = 40;
 		weaknessIndex = 23;
+		maxAmmo = 16;
+		ammo = maxAmmo;
 	}
-    public override float getAmmoUsage(int chargeLevel)
-	{
-		if (chargeLevel < 3)
-		{
-			return 2f;
+
+	public override float getAmmoUsage(int chargeLevel) {
+		if (chargeLevel >= 3) {
+			return 4;
 		}
-		return base.getAmmoUsage(chargeLevel);
+		return 1;
 	}
+
 	public override void getProjectile(Point pos, int xDir, Player player, float chargeLevel, ushort netProjId)
 	{
 		if (chargeLevel != 3f)

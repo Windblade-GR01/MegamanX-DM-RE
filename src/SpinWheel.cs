@@ -14,15 +14,15 @@ public class SpinWheel : Weapon
 		weaponSlotIndex = 12;
 		killFeedIndex = 20 + (index - 9);
 		weaknessIndex = 14;
+		maxAmmo = 16;
+		ammo = maxAmmo;
 	}
 
-	public override float getAmmoUsage(int chargeLevel)
-	{
-		if (chargeLevel != 3)
-		{
-			return 2f;
+	public override float getAmmoUsage(int chargeLevel) {
+		if (chargeLevel >= 3) {
+			return 4;
 		}
-		return 8f;
+		return 1;
 	}
 
 	public override void getProjectile(Point pos, int xDir, Player player, float chargeLevel, ushort netProjId)

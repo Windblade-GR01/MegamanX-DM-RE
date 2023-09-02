@@ -1819,16 +1819,16 @@ public class GameMode
 			if ((double)i < floorOrCeiling)
 			{
 				int spriteIndex = weapon.weaponBarIndex;
-				if ((weapon is RakuhouhaWeapon && weapon.ammo < 16f)
-					|| (weapon is RekkohaWeapon && weapon.ammo < 32f)
-					|| (weapon is CFlasher && weapon.ammo < 8f)
-					|| (weapon is ShinMessenkou && weapon.ammo < 16f)
-					|| (weapon is DarkHoldWeapon && weapon.ammo < 16f)
+				if ((weapon is RakuhouhaWeapon && weapon.ammo < 14)
+					|| (weapon is RekkohaWeapon && weapon.ammo < 28)
+					|| (weapon is CFlasher && weapon.ammo < 7)
+					|| (weapon is ShinMessenkou && weapon.ammo < 14)
+					|| (weapon is DarkHoldWeapon && weapon.ammo < 14)
 					|| (weapon is GigaCrush && !weapon.canShoot(0, player))
 					|| (weapon is NovaStrikeSeraph && !weapon.canShoot(0, player))
 					|| (weapon is ForceNovaStrike && !weapon.canShoot(0, player))
 					|| (weapon is HyperBuster hb && !hb.canShootIncludeCooldown(level.mainPlayer, 0))
-					|| (weapon is MegaCrush && weapon.ammo < 16f)
+					|| (weapon is MegaCrush && weapon.ammo < 14)
 				) {
 					spriteIndex = 30;
 				}

@@ -80,7 +80,7 @@ public class XTriadMK2 : Projectile {
 }
 
 public class ForceNovaStrike : Weapon {
-	public const float ammoUsage = 16;
+	public const float ammoUsage = 14;
 
 	public ForceNovaStrike(Player player) {
 		damager = new Damager(player, 3f, 13, 0.5f);
@@ -91,7 +91,7 @@ public class ForceNovaStrike : Weapon {
 		weaponSlotIndex = 95;
 		killFeedIndex = 104;
 		ammo = 0f;
-		maxAmmo = 32f;
+		maxAmmo = 28;
 	}
 	public override void getProjectile(Point pos, int xDir, Player player, float chargeLevel, ushort netProjId) {
 		setAttackState(player);

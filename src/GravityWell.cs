@@ -14,15 +14,15 @@ public class GravityWell : Weapon
 		weaponSlotIndex = 22;
 		killFeedIndex = 45;
 		weaknessIndex = 21;
+		maxAmmo = 8f;
+		ammo = maxAmmo;
 	}
 
-	public override float getAmmoUsage(int chargeLevel)
-	{
-		if (chargeLevel != 3)
-		{
-			return 4f;
+	public override float getAmmoUsage(int chargeLevel) {
+		if (chargeLevel >= 3) {
+			return 2;
 		}
-		return 8f;
+		return 1;
 	}
 
 	public override void getProjectile(Point pos, int xDir, Player player, float chargeLevel, ushort netProjId)

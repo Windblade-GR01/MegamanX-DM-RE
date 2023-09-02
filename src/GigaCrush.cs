@@ -2,10 +2,8 @@ using System.Collections.Generic;
 
 namespace MMXOnline;
 
-public class GigaCrush : Weapon
-{
-	public GigaCrush()
-	{
+public class GigaCrush : Weapon {
+	public GigaCrush() {
 		shootSounds = new List<string> { "", "", "", "" };
 		rateOfFire = 1f;
 		ammo = 0f;
@@ -14,6 +12,11 @@ public class GigaCrush : Weapon
 		weaponBarIndex = weaponBarBaseIndex;
 		weaponSlotIndex = 25;
 		killFeedIndex = 13;
+		maxAmmo = 28;
+	}
+
+	public override float getAmmoUsage(int chargeLevel) {
+		return 28;
 	}
 
 	public override void getProjectile(Point pos, int xDir, Player player, float chargeLevel, ushort netProjId) {
@@ -30,14 +33,9 @@ public class GigaCrush : Weapon
 		player.character.playSound("GigaCrushX2", sendRpc: true);
 	}
 
-	public override float getAmmoUsage(int chargeLevel)
-	{
-		return 32f;
-	}
-
 	public override bool canShoot(int chargeLevel, Player player) {
 		if (player.character?.flag == null) {
-			return ammo >= 32;
+			return ammo >= 28;
 		}
 		return false;
 	}

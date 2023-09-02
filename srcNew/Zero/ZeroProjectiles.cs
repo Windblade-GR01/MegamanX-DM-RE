@@ -37,31 +37,28 @@ public abstract class ZeroGroundAttackState : CharState {
 	private int attackNum;
 
 	private int projFrame = Int32.MaxValue;
-	private float projMaxTime = 0.2f;
+	private float projMaxTime = 0.1f;
 	private int projId = (int)ProjIds.ZSaber1;
 	private int comboFrame = Int32.MaxValue;
 
 	public ZeroGroundAttackState(int attackNum) : base(getSpr(attackNum)) {
 		if (attackNum == 0) {
 			sound = "saber1";
-			projMaxTime = 0.2f;
 			projId = (int)ProjIds.ZSaber1;
 			comboFrame = 6;
 			projFrame = 5;
 		} else if (attackNum == 1) {
 			sound = "saber2";
-			projMaxTime = 0.2f;
 			projId = (int)ProjIds.ZSaber2;
 			comboFrame = 5;
 			projFrame = 4;
 		} else if (attackNum == 2) {
 			sound = "saber3";
-			projMaxTime = 0.5f;
+			projMaxTime = 0.15f;
 			projId = (int)ProjIds.ZSaber3;
 			projFrame = 5;
 		} else if (attackNum == 3 || attackNum == 4) {
 			sound = "saber1";
-			projMaxTime = 0.2f;
 			projId = (int)ProjIds.ZSabercrouch;
 			projFrame = 4;
 			if (attackNum == 4) {
@@ -70,7 +67,6 @@ public abstract class ZeroGroundAttackState : CharState {
 			}
 		} else if (attackNum == 5) {
 			sound = "saber3";
-			projMaxTime = 0.25f;
 			projId = (int)ProjIds.Shippuuga;
 			projFrame = 4;
 		}

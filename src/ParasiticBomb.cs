@@ -18,6 +18,15 @@ public class ParasiticBomb : Weapon
 		weaponSlotIndex = 18;
 		killFeedIndex = 41;
 		weaknessIndex = 22;
+		maxAmmo = 16;
+		ammo = maxAmmo;
+	}
+
+	public override float getAmmoUsage(int chargeLevel) {
+		if (chargeLevel >= 3) {
+			return 1;
+		}
+		return 1;
 	}
 
 	public override void getProjectile(Point pos, int xDir, Player player, float chargeLevel, ushort netProjId)
@@ -31,14 +40,5 @@ public class ParasiticBomb : Weapon
 		{
 			player.character.beeSwarm = new BeeSwarm(player.character);
 		}
-	}
-
-	public override float getAmmoUsage(int chargeLevel)
-	{
-		if (chargeLevel != 3)
-		{
-			return 2f;
-		}
-		return 2f;
 	}
 }

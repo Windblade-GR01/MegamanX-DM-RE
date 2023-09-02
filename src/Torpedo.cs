@@ -14,15 +14,15 @@ public class Torpedo : Weapon
 		weaknessIndex = 3;
 		shootSounds = new List<string> { "torpedo", "torpedo", "torpedo", "buster3" };
 		rateOfFire = 0.625f;
+		maxAmmo = 22;
+		ammo = maxAmmo;
 	}
 
-	public override float getAmmoUsage(int chargeLevel)
-	{
-		if (chargeLevel < 3)
-		{
-			return 1.5f;
+	public override float getAmmoUsage(int chargeLevel) {
+		if (chargeLevel >= 3) {
+			return 5;
 		}
-		return base.getAmmoUsage(chargeLevel);
+		return 1;
 	}
 
 	public override void getProjectile(Point pos, int xDir, Player player, float chargeLevel, ushort netProjId)

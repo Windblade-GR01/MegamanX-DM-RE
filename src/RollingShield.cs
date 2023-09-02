@@ -14,6 +14,15 @@ public class RollingShield : Weapon
 		weaknessIndex = 6;
 		shootSounds = new List<string> { "rollingShield", "rollingShield", "rollingShield", "" };
 		rateOfFire = 0.75f;
+		maxAmmo = 22;
+		ammo = maxAmmo;
+	}
+
+	public override float getAmmoUsage(int chargeLevel) {
+		if (chargeLevel >= 3) {
+			return 5;
+		}
+		return 1;
 	}
 
 	public override void getProjectile(Point pos, int xDir, Player player, float chargeLevel, ushort netProjId) {

@@ -16,12 +16,9 @@ public class TunnelFang : Weapon
 		weaknessIndex = 17;
 	}
 
-	public override float getAmmoUsage(int chargeLevel)
-	{
-		if (chargeLevel != 3)
-		{
-			if (timeSinceLastShoot.HasValue && timeSinceLastShoot < rateOfFire)
-			{
+	public override float getAmmoUsage(int chargeLevel) {
+		if (chargeLevel != 3) {
+			if (timeSinceLastShoot.HasValue && timeSinceLastShoot < rateOfFire) {
 				return 1f;
 			}
 			return 2f;
