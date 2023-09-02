@@ -5,12 +5,12 @@ public class MoveTowardsTarget : AIState
 	public MoveTowardsTarget(Character character)
 		: base(character)
 	{
-		facePlayer = false;
+		facePlayer = true;
 		shouldAttack = false;
-		shouldDodge = false;
+		shouldDodge = true;
 		randomlyChangeState = false;
 		randomlyDash = true;
-		randomlyJump = false;
+		randomlyJump = true;
 		randomlyChangeWeapon = false;
 		randomlyChargeWeapon = true;
 	}

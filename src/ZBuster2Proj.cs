@@ -25,15 +25,25 @@ public class ZBuster2Proj : Projectile
 			damager.damage = 2;
 			damager.flinch = 13;
 			fadeOnAutoDestroy = true;
-		} else {
+		}
+		else if (type == 3) {
+			maxTime = 0.5f;
+			projId = (int)NewProjIds.AZBuster;
+			changeSprite("azbuster", resetFrame: true);
+			damager.damage = 2;
+			damager.flinch = 13;
+			fadeSprite = "buster3_fade";
+			fadeOnAutoDestroy = true; 
+		}else {
 			projId = (int)ProjIds.ZBuster2b;
 		}
+		
 		Character character = player.character;
 		if (character != null && character.isBlackZero2()) {
 			if (character.isNightshadeZero()) {
 				damager.flinch = 4;
 			} else {
-				damager.flinch = 13;
+				damager.flinch = 0;
 			}
 		}
 		hyorogaCode(this, player);
@@ -68,6 +78,24 @@ public class ZBuster1KProj : Projectile {
 		fadeOnAutoDestroy = true;
 		Character character = player.character;
 		if (rpc) {
+			rpcCreate(pos, player, netProjId, xDir);
+		}
+	}
+}
+public class AZBusterProj : Projectile
+{
+	public AZBusterProj(Weapon weapon, Point pos, int xDir, int type, Player player, ushort netProjId, bool rpc = false)
+		: base(weapon, pos, xDir, 350f, 2f, player, "azbuster", 13, 0f, netProjId, player.ownedByLocalPlayer)
+	{
+		fadeSprite = "buster3_fade";
+		projId = (int)NewProjIds.AZBuster;
+		reflectable = true;
+		Character character = player.character;
+		nonReflectableByFlameBurner = true;
+		maxTime = 0.5f;
+		fadeOnAutoDestroy = true;
+		if (rpc)
+		{
 			rpcCreate(pos, player, netProjId, xDir);
 		}
 	}

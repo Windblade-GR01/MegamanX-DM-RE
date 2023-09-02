@@ -12,6 +12,7 @@ public class TriadThunderProjCharged : Projectile
 			maxTime = 1f;
 			projId = 248;
 			changeSprite("sparkm_proj_spark", resetFrame: true);
+			netcodeOverride = NetcodeModel.FavorDefender;
 			break;
 		case 2:
 			projId = 351;

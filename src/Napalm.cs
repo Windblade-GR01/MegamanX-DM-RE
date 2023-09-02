@@ -28,8 +28,8 @@ public class Napalm : Weapon
 			break;
 		case NapalmType.RumblingBang:
 			displayName = "Rumbling Bang";
-			vileAmmoUsage = 8f;
-			rateOfFire = 1.75f;
+			vileAmmoUsage = 12f;
+			rateOfFire = 2f;
 			description = new string[2] { "This napalm sports a wide horizontal", "range but cannot attack upward." };
 			vileWeight = 2;
 			break;
@@ -37,8 +37,8 @@ public class Napalm : Weapon
 		if (napalmType == NapalmType.FireGrenade)
 		{
 			displayName = "Flame Round";
-			vileAmmoUsage = 16f;
-			rateOfFire = 1.8f;
+			vileAmmoUsage = 12f;
+			rateOfFire = 2.5f;
 			description = new string[2] { "This napalm travels along the", "ground, laying a path of fire." };
 			killFeedIndex = 54;
 			vileWeight = 3;
@@ -46,8 +46,8 @@ public class Napalm : Weapon
 		if (napalmType == NapalmType.SplashHit)
 		{
 			displayName = "Splash Hit";
-			vileAmmoUsage = 16f;
-			rateOfFire = 1.5f;
+			vileAmmoUsage = 12f;
+			rateOfFire = 2.2f;
 			description = new string[2] { "This napalm can attack foes above,", "but has a narrow horizontal range." };
 			killFeedIndex = 79;
 			vileWeight = 3;

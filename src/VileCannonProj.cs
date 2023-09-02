@@ -8,21 +8,25 @@ public class VileCannonProj : Projectile
 		fadeSprite = weapon.fadeSprite;
 		projId = 162;
 		maxTime = 0.5f;
+		reflectable = true;
 		destroyOnHit = true;
 		if (weapon.type == (int)VileCannonType.FrontRunner) {
 			xScale = 1f * (float)xDir;
 			yScale = 1f;
+			speed = 250f;
 		} else if (weapon.type == (int)VileCannonType.FatBoy) {
 			xScale = xDir;
 			damager.damage = 2;
-			damager.flinch = 26;
+			damager.flinch = 13;
+			speed = 325f;
 			projId = 164;
 			maxTime = 0.35f;
 			fadeOnAutoDestroy = true;
 		} else if (weapon.type == (int)VileCannonType.LongshotGizmo) {
 			xScale = 1f * (float)xDir;
 			yScale = 1f;
-			damager.damage = 1f;
+			speed = 275f;
+			damager.damage = 2f;
 			projId = 163;
 		}
 		if (vel.HasValue)

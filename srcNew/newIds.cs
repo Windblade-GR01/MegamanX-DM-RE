@@ -49,6 +49,7 @@ public enum NewWeaponIds {
 }
 
 public enum NewProjIds {
+	AZBuster,
 	VileSharpnel = 1000,
 	SelfDmg = 1100,
 	FireWaveWater,

@@ -33,10 +33,27 @@ public class LaunchOHomingTorpedoState : MaverickState
 				maverick.playSound("torpedo", forcePlay: false, sendRpc: true);
 				List<Point> pois = maverick.currentFrame.POIs;
 				LaunchOctopus lo = maverick as LaunchOctopus;
+			if (maverick.ammo >= 4f)
+			{
 				new TorpedoProj(lo.homingTorpedoWeapon, lo.pos.add(pois[0]), 1, base.player, 3, base.player.getNextActorNetId(), 0f, rpc: true);
+			}
+			if (maverick.ammo >= 8f)
+			{
 				new TorpedoProj(lo.homingTorpedoWeapon, lo.pos.add(pois[1]), 1, base.player, 3, base.player.getNextActorNetId(), 0f, rpc: true);
+			}
+			if (maverick.ammo >= 12f)
+			{
 				new TorpedoProj(lo.homingTorpedoWeapon, lo.pos.add(pois[2]), 1, base.player, 3, base.player.getNextActorNetId(), 180f, rpc: true);
+			}
+			if (maverick.ammo >= 16f)
+			{
 				new TorpedoProj(lo.homingTorpedoWeapon, lo.pos.add(pois[3]), 1, base.player, 3, base.player.getNextActorNetId(), 180f, rpc: true);
+			}
+			maverick.ammo -= 12f;
+			if (maverick.ammo < 0f)
+			{
+				maverick.ammo = 0f;
+			}
 			}
 			if (maverick.isAnimOver())
 			{

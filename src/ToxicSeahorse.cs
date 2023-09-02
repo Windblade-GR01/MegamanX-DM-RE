@@ -49,7 +49,7 @@ public class ToxicSeahorse : Maverick
 		}
 		else
 		{
-			drainAmmo(3f);
+			drainAmmo(5f);
 		}
 
 		bool isJumping = state is MJump || state is MFall;

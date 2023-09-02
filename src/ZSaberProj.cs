@@ -16,6 +16,11 @@ public class ZSaberProj : Projectile
 				destroyOnHit = false;
 			}
 		}
+		if (player?.character != null && player.character.isNightmareZeroBS.getValue()) {
+			genericShader = player.zeroPaletteShader;
+			damager.damage =2;
+			
+		}
 		if (rpc) {
 			rpcCreate(pos, player, netProjId, xDir);
 		}

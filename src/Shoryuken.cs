@@ -23,7 +23,7 @@ public class Shoryuken : CharState {
 
 		if (character.sprite.frameIndex >= 2 && !jumpedYet) {
 			jumpedYet = true;
-			character.vel.y = (0f - character.getJumpPower()) * 1.75f;
+			character.vel.y = (0f - character.getJumpPower()) * 1.55f;
 			character.playSound("shoryukenV", forcePlay: false, sendRpc: true);
 		}
 		if (character.currentFrame.POIs.Count > 0) {

@@ -72,6 +72,7 @@ public class Damager
 		{ (int)ProjIds.ZSaber2, 1.5f },
 		{ (int)ProjIds.ZSaber3, 1.6f },
 		// New HDM stuff.
+		{ (int)ProjIds.FlameMOilFire, 2f },
 		{ (int)ProjIds.PlasmaGun, 2f },
 		{ (int)ProjIds.PlasmaGun2, 1.25f },
 		{ (int)ProjIds.PlasmaGun2Hyper, 0.6f },
@@ -83,6 +84,7 @@ public class Damager
 		{ (int)ProjIds.MechFrogGroundPound, 1f },
 		{ (int)ProjIds.AcidBurstCharged, 1f },
 		{ (int)ProjIds.TSeahorseAcid2, 1f },
+		{ (int)ProjIds.WildHorseKick, 2f },
 		// Punchy Zero Stuff
 		{ (int)ProjIds.KKnuckle2, 1 },
 		{ (int)NewProjIds.ZBuster1k, 1 },
@@ -356,7 +358,7 @@ public class Damager
 				}
 				break;
 			case (int)ProjIds.Raijingeki:
-				damagerMessage = onStunShotDamage(1f, false, damagable, owner);
+				damagerMessage = onStunShotDamage(0.85f, false, damagable, owner);
 				break;
 			case (int)ProjIds.Raijingeki2:
 				damagerMessage = onStunShotDamage(0.5f, false, damagable, owner);
@@ -604,9 +606,6 @@ public class Damager
 			case 180:
 				character.addBurnTime(owner, new Napalm(NapalmType.FireGrenade), 1f);
 				break;
-			case 181:
-				character.addBurnTime(owner, new Napalm(NapalmType.FireGrenade), 0.5f);
-				break;
 			case 104:
 				character.addBurnTime(owner, new RyuenjinWeapon(owner), 2f);
 				break;
@@ -696,10 +695,10 @@ public class Damager
 				character.addIgFreezeProgress(2f, 0.5f, 1.75f);
 				break;
 			case (int)ProjIds.ShotgunIceCharged:
-				character.addIgFreezeProgress(2.75f, 1, 1.75f);
+				character.addIgFreezeProgress(3.25f, 1.25f, 0.25f);
 				break;
 			case (int)ProjIds.ChillPIceBlow:
-				character.addIgFreezeProgress(2.75f, 1, 1.75f);
+				character.addIgFreezeProgress(3f, 1, 1.75f);
 				break;
 			case (int)ProjIds.HyorogaProj:
 				character.addIgFreezeProgress(1.5f, 1);
@@ -708,7 +707,7 @@ public class Damager
 				character.addIgFreezeProgress(4f, 1);
 				break;
 			case (int)ProjIds.SeaDragonRage:
-				character.addIgFreezeProgress(1f, 1);
+				character.addIgFreezeProgress(1.5f, 1f, 0.25f);
 				break;
 			case 209:
 				if (damagingActor != null)
@@ -774,7 +773,7 @@ public class Damager
 					character.playSound("flamemOil");
 					break;
 				case (int)ProjIds.DarkHold:
-					character.addDarkHoldTime(owner, 1.75f);
+					character.addDarkHoldTime(owner, 1.5f);
 					break;
 				case 324:
 					character.addInfectedTime(owner, 4f);

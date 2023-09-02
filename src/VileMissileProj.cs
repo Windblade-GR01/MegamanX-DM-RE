@@ -37,7 +37,7 @@ public class VileMissileProj : Projectile
 			base.xDir = 1;
 			base.vel = vel.Value.times(speed);
 			base.angle = base.vel.angle;
-			damager.damage = 2f;
+			damager.damage = 1f;
 			damager.hitCooldown = 0f;
 		}
 		if (rpc)

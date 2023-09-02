@@ -72,7 +72,7 @@ public class CannonAttack : CharState
 				if (player.vileAmmo < 0f) {
 					player.vileAmmo = 0f;
 				}
-				if (character.longshotGizmoCount >= 5 || player.vileAmmo <= weapon.vileAmmoUsage) {
+				if (character.longshotGizmoCount >= 2 || player.vileAmmo <= weapon.vileAmmoUsage) {
 					character.longshotGizmoCount = 0;
 					character.isShootingLongshotGizmo = false;
 				} else {

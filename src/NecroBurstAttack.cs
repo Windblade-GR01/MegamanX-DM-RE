@@ -46,7 +46,7 @@ public class NecroBurstAttack : CharState
 			character.playSound("necroburst", forcePlay: false, sendRpc: true);
 
 			if (!inRideArmor) {
-				float selfDmg = 6;
+				float selfDmg = 5;
 				if (character.player.health < 7) {
 					selfDmg = 5;
 				}

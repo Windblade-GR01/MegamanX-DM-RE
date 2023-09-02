@@ -1773,6 +1773,10 @@ public partial class Character : Actor, IDamagable
 
 	public bool canCharge()
 	{
+		if((player.isZero) && player.isAI)
+		{
+			return true;
+		}
 		if (beeSwarm != null)
 		{
 			return false;
@@ -11958,34 +11962,89 @@ public partial class Character : Actor, IDamagable
 		}
 		Point shootPos = getShootPos();
 		int xDir = getShootXDir();
-		if (isAwakenedZero() && chargeLevel >= 1)
+		if (isAwakenedZero() && !player.isZBusterZero())
 		{
-			new ShingetsurinProj(new Shingetsurin(player), shootPos, xDir, 0f, player, player.getNextActorNetId(), rpc: true);
-			playSound("ShingetsurinX5", forcePlay: false, sendRpc: true);
-			if (!player.isZBusterZero()) {
-				player.scrap--;
-			}
-			if (player.scrap < 0)
+			if (chargeLevel == 1)
 			{
-				player.scrap = 0;
+				new ShingetsurinProj(new Shingetsurin(player), getShootPos(), xDir, 0, player, player.getNextActorNetId(), rpc: true);
+				playSound("ShingetsurinX5", forcePlay: false, sendRpc: true);
 			}
-			if (chargeLevel >= 2)
+			if (chargeLevel == 2)
 			{
+				playSound("ShingetsurinX5", forcePlay: false, sendRpc: true);
+				new ShingetsurinProj(new Shingetsurin(player), getShootPos(), xDir, 0, player, player.getNextActorNetId(), rpc: true);
 				Global.level.delayedActions.Add(new DelayedAction(delegate
 				{
 					new ShingetsurinProj(new Shingetsurin(player), getShootPos(), xDir, 0.15f, player, player.getNextActorNetId(), rpc: true);
 					playSound("ShingetsurinX5", forcePlay: false, sendRpc: true);
 				}, 0.15f));
 			}
-			if (chargeLevel >= 3)
+			if (chargeLevel == 3)
 			{
+				playSound("ShingetsurinX5", forcePlay: false, sendRpc: true);
+				new ShingetsurinProj(new Shingetsurin(player), getShootPos(), xDir, 0, player, player.getNextActorNetId(), rpc: true);
+				Global.level.delayedActions.Add(new DelayedAction(delegate
+				{
+					new ShingetsurinProj(new Shingetsurin(player), getShootPos(), xDir, 0.15f, player, player.getNextActorNetId(), rpc: true);
+					playSound("ShingetsurinX5", forcePlay: false, sendRpc: true);
+				}, 0.15f));
 				Global.level.delayedActions.Add(new DelayedAction(delegate
 				{
 					new ShingetsurinProj(new Shingetsurin(player), getShootPos(), xDir, 0.3f, player, player.getNextActorNetId(), rpc: true);
 					playSound("ShingetsurinX5", forcePlay: false, sendRpc: true);
 				}, 0.3f));
 			}
-		} else {
+			if (chargeLevel == 4)
+			{
+				playSound("ShingetsurinX5", forcePlay: false, sendRpc: true);
+				new ShingetsurinProj(new Shingetsurin(player), getShootPos(), xDir, 0, player, player.getNextActorNetId(), rpc: true);
+				Global.level.delayedActions.Add(new DelayedAction(delegate
+				{
+					new ShingetsurinProj(new Shingetsurin(player), getShootPos(), xDir, 0.15f, player, player.getNextActorNetId(), rpc: true);
+					playSound("ShingetsurinX5", forcePlay: false, sendRpc: true);
+				}, 0.15f));
+				Global.level.delayedActions.Add(new DelayedAction(delegate
+				{
+					new ShingetsurinProj(new Shingetsurin(player), getShootPos(), xDir, 0.3f, player, player.getNextActorNetId(), rpc: true);
+					playSound("ShingetsurinX5", forcePlay: false, sendRpc: true);
+				}, 0.3f));
+			}
+			if (!player.isZBusterZero() || !player.isAI) {
+				player.scrap--;
+			}
+			if (player.scrap < 0)
+			{
+				player.scrap = 0;
+			}
+		} 
+		else if(isNightmareZeroBS.getValue() && (!player.hasKnuckle() && !player.isRaidBoss))
+		{
+			if (chargeLevel == 1)
+			{
+			changeState(new ZSaberProjSwingState(grounded, shootProj: true), forceChange: true);
+			}
+			if (chargeLevel == 2)
+			{
+			playSound("NZBuster", forcePlay: false, sendRpc: true);
+			new AZBusterProj(player.zeroBusterWeapon, shootPos, xDir, 0, player, player.getNextActorNetId(), rpc: true);
+			}
+			if (chargeLevel == 3)
+			{
+			changeState(new ZeroNightmareDoubleBuster(isSecond: false, isPinkCharge: true), forceChange: true);
+			}
+			if (chargeLevel == 4)
+			{
+			changeState(new ZeroNightmareDoubleBuster(isSecond: false, isPinkCharge: false), forceChange: true);
+			}
+			if (!player.isZBusterZero() || !player.isAI) {
+				player.scrap--;
+			}
+			if (player.scrap < 0)
+			{
+				player.scrap = 0;
+			}
+		}
+		 else {
 			int type = 0;
 			if (player.isZBusterZero()) {
 				type = 1;
@@ -12019,7 +12078,7 @@ public partial class Character : Actor, IDamagable
 					break;
 				}
 				case 1:
-					if (type == 0) {
+					if (type == 0 && !player.isAI) {
 						player.scrap--;
 					}
 					zeroLemonCooldown = 0.375f;
@@ -12038,7 +12097,7 @@ public partial class Character : Actor, IDamagable
 					);
 					break;
 				case 2:
-					if (type == 0) {
+					if (type == 0 && !player.isAI) {
 						player.scrap--;
 					}
 					zeroLemonCooldown = 0.375f;
@@ -12067,7 +12126,7 @@ public partial class Character : Actor, IDamagable
 					break;
 				case 3:
 				case 4:
-					if (type == 0) {
+					if (type == 0 && !player.isAI) {
 						player.scrap--;
 					}
 					if (chargeLevel == 3 && type == 1)
@@ -12105,7 +12164,13 @@ public partial class Character : Actor, IDamagable
 		{
 			return true;
 		}
-		if (awakenedZeroTime > 0) {
+		if (awakenedZeroTime > 0 && player.isAI) {
+			return true;
+		}
+		//if (blackZeroTime > 0 && player.isAI) {
+		//	return true;
+		//}
+		if (isNightmareZeroBS.getValue() && !player.hasKnuckle()) {
 			return true;
 		}
 		return false;

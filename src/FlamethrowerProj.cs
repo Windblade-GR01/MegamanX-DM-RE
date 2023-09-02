@@ -16,9 +16,22 @@ public class FlamethrowerProj : Projectile
 		destroyOnHit = true;
 		this.napalmInput = napalmInput;
 		destroyTime = 0.3f;
-		if (weapon.type == 1)
+		if (weapon.type == 1) //ice
 		{
 			destroyTime = 0.2f;
+			damager.hitCooldown = 0.11f;
+		}
+		if (weapon.type == 0) //fire
+		{
+			destroyTime = 0.25f;
+			damager.hitCooldown = 0.2f;
+			damager.flinch = 4;
+		}
+		if (weapon.type == 2) //green
+		{
+			destroyTime = 0.42f;
+			damager.damage = 1f;
+			damager.hitCooldown = 0.15f;
 		}
 		if (!napalmInput)
 		{
@@ -66,12 +79,13 @@ public class FlamethrowerProj : Projectile
 		}
 		if (!napalmInput)
 		{
-			if (weapon.type == 2)
+			if (weapon.type == 2) //green
 			{
 				vel.y -= Global.spf * 800f;
 			}
 			else
 			{
+				//ice
 				vel.x *= 0.9f;
 			}
 		}

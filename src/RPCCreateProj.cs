@@ -104,6 +104,9 @@ public class RPCCreateProj : RPC
 			case 125:
 				proj = new ZBuster4Proj(new ZeroBuster(), pos, xDir, 1, player, netProjByte);
 				break;
+			case 6969:
+				proj = new AZBusterProj(new ZeroBuster(), pos, xDir, 0, player, netProjByte);
+				break;
 			case 11:
 			case 12:
 				proj = new StingProj(new Sting(), pos, xDir, player, 1, netProjByte);

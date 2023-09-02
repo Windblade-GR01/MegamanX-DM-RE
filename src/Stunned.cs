@@ -2,9 +2,9 @@ namespace MMXOnline;
 
 public class Stunned : CharState
 {
-	public float stunTime = 2f;
+	public float stunTime = 1.25f;
 
-	public float maxStunTime = 2f;
+	public float maxStunTime = 1.25f;
 
 	public bool mashEnabled = true;
 
@@ -56,6 +56,7 @@ public class Stunned : CharState
 	public override void onEnter(CharState oldState)
 	{
 		base.onEnter(oldState);
+		character.stopCharge();
 		if (character.ownedByLocalPlayer)
 		{
 			stunAnim = new Anim(character.getCenterPos(), "vile_stun_static", 1, character.player.getNextActorNetId(), destroyOnEnd: false, sendRpc: true);
@@ -66,6 +67,7 @@ public class Stunned : CharState
 			}
 			character.stopMovingWeak();
 			character.useGravity = false;
+			character.playSound("hurt");
 		}
 	}
 
@@ -75,7 +77,7 @@ public class Stunned : CharState
 		if (character.ownedByLocalPlayer)
 		{
 			stunAnim?.destroySelf();
-			character.stunInvulnTime = 2f;
+			character.stunInvulnTime = 3f;
 			character.useGravity = true;
 		}
 	}

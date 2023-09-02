@@ -102,10 +102,10 @@ public class GenericGrabbedState : CharState
 	{
 		base.onEnter(oldState);
 		character.stopMoving();
-		character.stopCharge();
 		character.useGravity = false;
 		character.grounded = false;
 		savedZIndex = character.zIndex;
+		character.playSound("hurt");
 		if (!reverseZIndex)
 		{
 			character.setzIndex(grabber.zIndex - 100);

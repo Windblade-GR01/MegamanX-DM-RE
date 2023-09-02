@@ -8,7 +8,7 @@ public class VileCannon : Weapon
 
 	public float vileAmmoUsage;
 
-	public float gizmoFireRate = 0.1f;
+	public float gizmoFireRate = 0.215f;
 
 	public VileCannon(VileCannonType vileCannonType)
 	{
@@ -36,21 +36,21 @@ public class VileCannon : Weapon
 			break;
 		case VileCannonType.FatBoy:
 			rateOfFire = 1f;
-			vileAmmoUsage = 10f;
+			vileAmmoUsage = 12f;
 			displayName = "Fat Boy";
 			projSprite = "vile_mk2_fb_proj";
 			fadeSprite = "vile_mk2_fb_proj_fade";
 			killFeedIndex = 90;
 			weaponSlotIndex = 61;
 			description = new string[2] { "The most powerful cannon around,", "it consumes a lot of energy." };
-			vileWeight = 2;
+			vileWeight = 3;
 			break;
 		}
 		if (vileCannonType == VileCannonType.LongshotGizmo)
 		{
-			rateOfFire = 1f;
-			vileAmmoUsage = 3f;
-			displayName = "Longshot Gizmo";
+			rateOfFire = 3f;
+			vileAmmoUsage = 7f;
+			displayName = "Trident Line beta";
 			projSprite = "vile_mk2_lg_proj";
 			fadeSprite = "vile_mk2_lg_proj_fade";
 			killFeedIndex = 91;
