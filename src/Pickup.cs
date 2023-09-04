@@ -59,6 +59,15 @@ public class Pickup : Actor
 				}
 				else if (chr.player.isZero) {
 					if (chr.player.zeroGigaAttackWeapon.ammo >= chr.player.zeroGigaAttackWeapon.maxAmmo) { return; }
+					if (chr.player.isZBusterZero()) { return; }
+
+					if (chr.player.hasKnuckle() &&
+						!chr.isNightmareZero &&
+						!chr.isAwakenedZero() &&
+						!chr.isBlackZero()
+					) {
+						return;
+					}
 				}
 				else if (chr.player.isX) {
 					if (chr.player.weapon == null) { return; }

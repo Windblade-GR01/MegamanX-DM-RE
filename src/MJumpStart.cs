@@ -16,6 +16,7 @@ public class MJumpStart : MaverickState
 		: base("jump_start", "")
 	{
 		this.additionalJumpPower = additionalJumpPower;
+		canActAir = true;
 	}
 
 	public override void update()

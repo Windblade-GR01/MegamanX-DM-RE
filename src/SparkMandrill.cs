@@ -128,10 +128,8 @@ public class SparkMandrill : Maverick
 		return aiAttackStates().GetRandomItem();
 	}
 
-	public override Projectile getProjFromHitbox(Collider hitbox, Point centerPoint)
-	{
-		if (sprite.name.Contains("dash_punch"))
-		{
+	public override Projectile getProjFromHitbox(Collider hitbox, Point centerPoint) {
+		if (sprite.name.Contains("dash_punch")) {
 			if (grounded) {
 				return new GenericMeleeProj(
 					punchWeapon, centerPoint, ProjIds.SparkMPunch,
@@ -149,36 +147,11 @@ public class SparkMandrill : Maverick
 				player, owningActor: this
 			);
 		}
-		if (sprite.name.Contains("shoot"))
-		{
+		if (sprite.name.Contains("shoot")) {
 			return new GenericMeleeProj(
 				sparkWeapon, centerPoint, ProjIds.SparkMSpark,
 				player, owningActor: this
 			);
-		}
-		if (sprite.name.Contains("fall"))
-		{
-			float damagePercent = 0f;
-			if (deltaPos.y > 100f * Global.spf)
-			{
-				damagePercent = 0.5f;
-			}
-			if (deltaPos.y > 200f * Global.spf)
-			{
-				damagePercent = 0.75f;
-			}
-			if (deltaPos.y > 300f * Global.spf)
-			{
-				damagePercent = 1f;
-			}
-			if (damagePercent > 0f)
-			{
-				return new GenericMeleeProj(
-					stompWeapon, centerPoint, ProjIds.GBeetleStomp,
-					player, stompWeapon.damager.damage * damagePercent,
-					owningActor: this
-				);
-			}
 		}
 		return null;
 	}

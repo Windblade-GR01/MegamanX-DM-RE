@@ -9,6 +9,7 @@ public class MRun : MaverickState
 	public MRun()
 		: base("run", "")
 	{
+		canActGround = true;
 	}
 
 	public override void update()

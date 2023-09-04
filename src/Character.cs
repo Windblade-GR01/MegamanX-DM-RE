@@ -5349,7 +5349,11 @@ public partial class Character : Actor, IDamagable
 			}
 			if (targetWeapon != null) {
 				playSound("subtankFill");
-				targetWeapon.ammo = MathF.Clamp(targetWeapon.ammo + amount, 0, targetWeapon.maxAmmo);
+				targetWeapon.ammo = MathF.Clamp(
+					targetWeapon.ammo + (targetWeapon.maxAmmo * amount  / 100),
+					0,
+					targetWeapon.maxAmmo
+				);
 				return;
 			}
 		}
@@ -11916,7 +11920,7 @@ public partial class Character : Actor, IDamagable
 					zeroLemonsOnField.RemoveAt(i);
 				}
 			}
-			if (zeroLemonsOnField.Count >= 3)
+			if (zeroLemonsOnField.Count >= 2)
 			{
 				return;
 			}

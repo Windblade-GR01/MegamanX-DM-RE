@@ -110,6 +110,8 @@ public class FakeZeroShoot1State : MaverickState {
 	public int shootFramesHeld;
 
 	private bool shootReleased;
+	
+	private bool shootPressedAgain;
 
 	public int busterType = 1;
 
@@ -170,8 +172,11 @@ public class FakeZeroShoot1State : MaverickState {
 			}
 			maverick.sprite.frameSpeed = 1;
 		}
-		if (busterType == 0 && shootCount < 3 && maverick.frameIndex >= 2 &&
-			(input.isPressed("shoot", player) || isAI && maverick.commandMode == (int)MaverickModeId.Summoner)
+		if (shootReleased && input.isPressed("shoot", player)) {
+			shootPressedAgain = true;
+		}
+		if (busterType == 0 && shootCount < 2 && maverick.frameIndex >= 2 &&
+			(shootPressedAgain || isAI && maverick.commandMode == (int)MaverickModeId.Summoner)
 		) {
 			maverick.sprite.frameIndex = 0;
 			maverick.sprite.frameTime = 0;

@@ -7,6 +7,7 @@ public class MIdle : MaverickState
 	public MIdle(string transitionSprite = "")
 		: base("idle", transitionSprite)
 	{
+		canActGround = true;
 	}
 
 	public override void update()

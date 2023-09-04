@@ -548,18 +548,16 @@ public class Damager
 				projId == (int)ProjIds.GBeetleStomp ||
 				projId == (int)ProjIds.TunnelRStomp ||
 				projId == (int)ProjIds.Sigma3KaiserStomp ||
-				projId == (int)ProjIds.BBuffaloStomp
+				projId == (int)ProjIds.BBuffaloStomp ||
+				projId == (int)NewProjIds.GatorStomp
 			) {
 				isStompWeapon = true;
 			}
-			if (projId == (int)NewProjIds.RideStomp
-				|| projId == (int)NewProjIds.GatorStomp
-			) {
+			if (projId == (int)NewProjIds.RideStomp) {
 				isStompWeapon = true;
 			}
-			if (isStompWeapon)
-			{
-				character.flattenedTime = flinch / 30f;
+			if (isStompWeapon) {
+				character.flattenedTime = flinch / 26f;
 				playHurtSound = true;
 				if (projId != (int)ProjIds.TBreaker && weaponKillFeedIndex != 59) {
 					flinch = 0;

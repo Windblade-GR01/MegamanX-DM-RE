@@ -1798,9 +1798,17 @@ public class GameMode
 			return;
 		}
 		Weapon weapon = player.weapon;
-		if (player.isZero && player.isSaberZero())
-		{
-			weapon = player.zeroGigaAttackWeapon;
+		if (player.isZero && !player.isZBusterZero()) {
+			bool shouldDraw = player.isSaberZero() || (
+				player.character != null && (
+					player.character.isBlackZero() ||
+					player.character.isAwakenedZero() ||
+					player.character.isNightmareZero
+				)
+			);
+			if (shouldDraw) {
+				weapon = player.zeroGigaAttackWeapon;
+			}
 		}
 		if (!shouldDrawWeaponAmmo(player, weapon))
 		{

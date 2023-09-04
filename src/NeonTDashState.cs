@@ -3,8 +3,7 @@ namespace MMXOnline;
 public class NeonTDashState : MaverickState {
 	private float dustTime;
 
-	public NeonTDashState()
-		: base("dash", "") {
+	public NeonTDashState() : base("dash", "") {
 		triggerAiCooldown = false;
 	}
 

@@ -5,6 +5,7 @@ public class MFall : MaverickState
 	public MFall(string transitionSprite = "")
 		: base("fall", transitionSprite)
 	{
+		canActAir = true;
 	}
 
 	public override void update()

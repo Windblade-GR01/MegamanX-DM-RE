@@ -135,36 +135,14 @@ public class GravityBeetle : Maverick
 		return damagePercent;
 	}
 
-	public override Projectile getProjFromHitbox(Collider hitbox, Point centerPoint)
-	{
-		if (sprite.name.Contains("gbeetle_dash") && grounded)
-		{
+	public override Projectile getProjFromHitbox(Collider hitbox, Point centerPoint) {
+		if (sprite.name.Contains("gbeetle_dash") && grounded) {
 			return new GenericMeleeProj(weapon, centerPoint, ProjIds.GBeetleLift, player, 0f, 0, 0f, this);
-		}
-		if (sprite.name.Contains("fall"))
-		{
-			float damagePercent = getStompDamage();
-			if (damagePercent > 0f)
-			{
-				return new GenericMeleeProj(
-					weapon, centerPoint, ProjIds.GBeetleStomp,
-					player, 4f * damagePercent, 26, 0.5f,
-					owningActor: this
-				);
-			}
 		}
 		return null;
 	}
 
-	public override void updateProjFromHitbox(Projectile proj)
-	{
-		if (sprite.name.EndsWith("fall"))
-		{
-			float damagePercent = getStompDamage();
-			if (damagePercent > 0f)
-			{
-				proj.damager.damage = 4f * damagePercent;
-			}
-		}
+	public override void updateProjFromHitbox(Projectile proj) {
+
 	}
 }

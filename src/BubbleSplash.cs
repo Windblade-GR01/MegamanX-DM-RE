@@ -12,7 +12,7 @@ public class BubbleSplash : Weapon {
 
 	public BubbleSplash() {
 		shootSounds = new List<string> { "bubbleSplash", "bubbleSplash", "bubbleSplash", "bubbleSplashCharged" };
-		rateOfFire = 0.075f;
+		rateOfFire = 0.1f;
 		isStream = true;
 		index = 10;
 		weaponBarBaseIndex = 10;
@@ -20,7 +20,7 @@ public class BubbleSplash : Weapon {
 		weaponSlotIndex = 10;
 		killFeedIndex = 21;
 		weaknessIndex = 12;
-		maxStreams = 8;
+		maxStreams = 3;
 		streamCooldown = 0.125f;
 		switchCooldown = 0.125f;
 		maxAmmo = 56;
@@ -52,9 +52,10 @@ public class BubbleSplash : Weapon {
 		Helpers.decrementTime(ref hyperChargeDelay);
 		for (int i = bubblesOnField.Count - 1; i >= 0; i--) {
 			if (bubblesOnField[i].destroyed) {
-				_ = bubblesOnField[i].maxTime;
-				_ = bubblesOnField[i].time;
-				bubbleAfterlifeTimes.Add(1.2f);
+				float afterLifeTime = bubblesOnField[i].maxTime - bubblesOnField[i].time;
+				if (afterLifeTime > 0.1) {
+					bubbleAfterlifeTimes.Add(afterLifeTime);
+				}
 				bubblesOnField.RemoveAt(i);
 			}
 		}

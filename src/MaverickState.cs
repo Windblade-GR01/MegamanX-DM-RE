@@ -72,6 +72,10 @@ public class MaverickState
 
 	public bool canAiAttack = false;
 
+	public bool canActGround = false;
+	
+	public bool canActAir = false;
+
 	public MaverickState(string sprite, string transitionSprite = null)
 	{
 		this.sprite = (string.IsNullOrEmpty(transitionSprite) ? sprite : transitionSprite);
@@ -157,7 +161,7 @@ public class MaverickState
 			&& this is not MNull
 			&& this is not MJumpStart
 			&& this is not MLand)
-			|| maverick is WheelGator
+			|| maverick.isHeavy && !maverick.hasSuperStomp
 		)) {
 			canLandCustom = true;
 		}
@@ -327,15 +331,23 @@ public class MaverickState
 
 	public void landingCode()
 	{
-		if (maverick.isHeavy && maverick is not WheelGator)
-		{
+		if (maverick.hasSuperStomp && maverick.deltaPos.y >= 3.5f) {
 			maverick.shakeCamera(sendRpc: true);
 			maverick.playSound("crash", forcePlay: false, sendRpc: true);
+			Weapon stompWeapon = null;
+			if (maverick is FlameMammoth fm) {
+				stompWeapon = fm.stompWeapon;
+			}
+			if (maverick is BlizzardBuffalo bb) {
+				stompWeapon = bb.meleeWeapon;
+			}
+			if (stompWeapon != null) {
+				new FlameMStompShockwave(
+					stompWeapon, maverick.pos, maverick.xDir, player, player.getNextActorNetId(), rpc: true
+				);
+			}
 		}
-		if (maverick is FlameMammoth fm)
-		{
-			new FlameMStompShockwave(fm.stompWeapon, fm.pos, fm.xDir, player, player.getNextActorNetId(), rpc: true);
-		}
+
 		if (maverick is VoltCatfish vc)
 		{
 			if (!vc.bouncedOnce)
@@ -372,15 +384,21 @@ public class MaverickState
 			} else if (maverick is GravityBeetle) {
 				type = MvrkStompWpId.Beetle;
 			}
+			bool isHeavy = true;
+			if (maverick.deltaPos.y >= 3.5) {
+				maverick.shakeCamera(sendRpc: true);
+				maverick.playSound("crash", forcePlay: false, sendRpc: true);
+			} else {
+				maverick.playSound("land", forcePlay: false, sendRpc: true);
+				isHeavy = false;
+			}
+
 			new GatorStomp(
-				type, maverick.weapon,
+				isHeavy, type, maverick.weapon,
 				maverick.pos.clone(),
 				maverick.xDir, player,
 				player.getNextActorNetId(), true
 			);
-
-			maverick.shakeCamera(sendRpc: true);
-			maverick.playSound("crash", forcePlay: false, sendRpc: true);
 		}
 		if (maverick is FlameMammoth fm) {
 			new FlameMStompShockwave(fm.stompWeapon, fm.pos, fm.xDir, player, player.getNextActorNetId(), rpc: true);
