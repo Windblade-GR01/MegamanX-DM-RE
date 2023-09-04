@@ -22,7 +22,7 @@ public class CrystalHunter : Weapon {
 
 	public override float getAmmoUsage(int chargeLevel) {
 		if (chargeLevel >= 3) {
-			return 2.5f;
+			return 2;
 		}
 		return 1;
 	}

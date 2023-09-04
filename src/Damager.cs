@@ -67,7 +67,7 @@ public class Damager
 		{ (int)ProjIds.NeonTClawAir, 1f },
 		{ (int)ProjIds.NeonTClawDash, 1f },
 		{ (int)ProjIds.VoltCTriadThunder, 1f },
-		{ (int)ProjIds.Rekkoha, 1f },
+		//{ (int)ProjIds.Rekkoha, 1f },
 		//{ (int)ProjIds.HexaInvolute, 1f },
 		{ (int)ProjIds.ZSaber2, 1.5f },
 		{ (int)ProjIds.ZSaber3, 1.6f },

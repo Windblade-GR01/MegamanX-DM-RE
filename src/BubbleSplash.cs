@@ -20,17 +20,19 @@ public class BubbleSplash : Weapon {
 		weaponSlotIndex = 10;
 		killFeedIndex = 21;
 		weaknessIndex = 12;
-		maxStreams = 4;
-		streamCooldown = 1f;
-		switchCooldown = 0.25f;
-		maxAmmo = 28;
+		maxStreams = 8;
+		streamCooldown = 0.125f;
+		switchCooldown = 0.125f;
+		maxAmmo = 56;
 		ammo = maxAmmo;
 		allowSmallBar = false;
+		ammoDisplayScale = 2;
+		ammoDisplayScaleSmall = 4;
 	}
 
 	public override float getAmmoUsage(int chargeLevel) {
 		if (chargeLevel >= 3) {
-			return 4;
+			return 8;
 		}
 		return 1;
 	}

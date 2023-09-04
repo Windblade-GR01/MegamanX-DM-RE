@@ -13,16 +13,16 @@ public class RaySplasher : Weapon {
 		weaponSlotIndex = 21;
 		killFeedIndex = 44;
 		weaknessIndex = 20;
-		maxAmmo = 8;
+		maxAmmo = 16;
 		ammo = maxAmmo;
 		allowSmallBar = false;
 	}
 
 	public override float getAmmoUsage(int chargeLevel) {
 		if (chargeLevel >= 3) {
-			return 2;
+			return 4;
 		}
-		return 1;
+		return 2;
 	}
 
 	public override void getProjectile(Point pos, int xDir, Player player, float chargeLevel, ushort netProjId) {
