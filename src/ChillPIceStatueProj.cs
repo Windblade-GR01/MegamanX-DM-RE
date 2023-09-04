@@ -27,7 +27,7 @@ public class ChillPIceStatueProj : Projectile, IDamagable
 		{
 			if (sprite.frameIndex == sprite.frames.Count - 1)
 			{
-				damager.damage = 4f;
+				damager.damage = 3f;
 			}
 		}
 		else if (sprite.isAnimOver())
@@ -35,7 +35,7 @@ public class ChillPIceStatueProj : Projectile, IDamagable
 			useGravity = true;
 			base.collider.wallOnly = true;
 			//damager.flinch = 26;
-			damager.damage = 4f;
+			damager.damage = 3f;
 		}
 	}
 

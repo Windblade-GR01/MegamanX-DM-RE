@@ -9,7 +9,7 @@ public class WheelGSpinWheelProj : Projectile
 	private int bounces;
 
 	public WheelGSpinWheelProj(Weapon weapon, Point pos, int xDir, Player player, ushort netProjId, bool rpc = false)
-		: base(weapon, pos, xDir, 250f, 1f, player, "wheelg_proj_wheel", 26, 0.2f, netProjId, player.ownedByLocalPlayer)
+		: base(weapon, pos, xDir, 250f, 1f, player, "wheelg_proj_wheel", 13, 0.25f, netProjId, player.ownedByLocalPlayer)
 	{
 		projId = 296;
 		maxTime = 2f;

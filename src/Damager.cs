@@ -59,7 +59,7 @@ public class Damager
 		{ (int)ProjIds.SpeedBurnerCharged, 0.5f },
 		{ (int)ProjIds.VelGMelee, 1f },
 		{ (int)ProjIds.OverdriveOMelee, 1f },
-		{ (int)ProjIds.WheelGSpinWheel, 1f },
+		{ (int)ProjIds.WheelGSpinWheel, 2.5f },
 		{ (int)ProjIds.Sigma3KaiserStomp, 1f },
 		{ (int)ProjIds.Sigma3KaiserBeam, 1f },
 		{ (int)ProjIds.UPPunch, 1f },
@@ -646,7 +646,7 @@ public class Damager
 				character.addBurnTime(owner, FlameStag.getWeapon(), 1f);
 				break;
 			case 309:
-				character.addBurnTime(owner, FlameStag.getUppercutWeapon(null), 2f);
+				character.addBurnTime(owner, FlameStag.getUppercutWeapon(null), 0.5f);
 				break;
 			case 382:
 				character.addBurnTime(owner, new Weapon(WeaponIds.DrDopplerGeneric, 156), 1f);

@@ -6,6 +6,6 @@ public class VelGMeleeWeapon : Weapon
 	{
 		index = 180;
 		killFeedIndex = 101;
-		damager = new Damager(player, 3f, 26, 1f);
+		damager = new Damager(player, 2f, 13, 1f);
 	}
 }

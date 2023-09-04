@@ -31,7 +31,7 @@ public class MagnaCentipede : Maverick
 		player, pos, destPos, xDir,
 		netId, ownedByLocalPlayer, commandModeArg
 	) {
-		stateCooldowns.Add(typeof(MagnaCShootState), new MaverickStateCooldown(isGlobal: false, startOnEnter: true, 0.5f));
+		stateCooldowns.Add(typeof(MagnaCShootState), new MaverickStateCooldown(isGlobal: false, startOnEnter: true, 0.75f));
 		stateCooldowns.Add(typeof(MagnaCMagnetPullState), new MaverickStateCooldown(isGlobal: true, startOnEnter: false, 2f));
 		stateCooldowns.Add(typeof(MagnaCDrainState), new MaverickStateCooldown(isGlobal: true, startOnEnter: false, 2f));
 		weapon = getWeapon();
@@ -45,6 +45,7 @@ public class MagnaCentipede : Maverick
 			createActorRpc(player.id);
 		}
 		height = 40;
+		canDoubleJump = true;
 	}
 
 	public override void update()

@@ -13,7 +13,7 @@ public class GravityBeetle : Maverick
 
 	public static Weapon getMeleeWeapon(Player player)
 	{
-		return new Weapon(WeaponIds.GravityBeetle, 157, new Damager(player, 6f, 26, 0.5f));
+		return new Weapon(WeaponIds.GravityBeetle, 157, new Damager(player, 4f, 26, 0.5f));
 	}
 
 	public GravityBeetle(
