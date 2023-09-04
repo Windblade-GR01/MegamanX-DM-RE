@@ -2,10 +2,9 @@ using System.Collections.Generic;
 
 namespace MMXOnline;
 
-public class FrostShield : Weapon
-{
-	public FrostShield()
-	{
+// TAG: X Weapon
+public class FrostShield : Weapon {
+	public FrostShield() {
 		shootSounds = new List<string> { "frostShield", "frostShield", "frostShield", "frostShieldCharged" };
 		rateOfFire = 1f;
 		index = 23;
@@ -14,29 +13,25 @@ public class FrostShield : Weapon
 		weaponSlotIndex = 23;
 		killFeedIndex = 46;
 		weaknessIndex = 18;
-		maxAmmo = 10;
+		maxAmmo = 16;
 		ammo = maxAmmo;
+		allowSmallBar = false;
 	}
 
 	public override float getAmmoUsage(int chargeLevel) {
 		if (chargeLevel >= 3) {
-			return 2.5f;
+			return 4;
 		}
 		return 1;
 	}
 
-	public override void getProjectile(Point pos, int xDir, Player player, float chargeLevel, ushort netProjId)
-	{
-		if (chargeLevel != 3f)
-		{
+	public override void getProjectile(Point pos, int xDir, Player player, float chargeLevel, ushort netProjId) {
+		if (chargeLevel != 3f) {
 			new FrostShieldProj(this, pos, xDir, player, netProjId);
 			int yDir = 0;
-			if (player.input.isHeld("down", player))
-			{
+			if (player.input.isHeld("down", player)) {
 				yDir = 1;
-			}
-			else if (player.input.isHeld("up", player))
-			{
+			} else if (player.input.isHeld("up", player)) {
 				yDir = -1;
 			}
 			return;
@@ -44,14 +39,12 @@ public class FrostShield : Weapon
 			return;
 		}
 		Character character = player.character;
-		if (character != null && player.input.isHeld("up", player))
-		{
+		if (character != null && player.input.isHeld("up", player)) {
 			new FrostShieldProjPlatform(this, pos, xDir, player, netProjId, true);
 			return;
 		}
 		FrostShieldProjCharged cfs = new FrostShieldProjCharged(this, pos, xDir, player, netProjId, true);
-		if (player.character.ownedByLocalPlayer)
-		{
+		if (player.character.ownedByLocalPlayer) {
 			player.character.chargedFrostShield = cfs;
 		}
 	}

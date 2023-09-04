@@ -2814,12 +2814,7 @@ public partial class Character : Actor, IDamagable
 			if (player.isX)
 			{
 				stingChargeTime -= Global.spf;
-				player.weapon.ammo -= Global.spf * 3f * (player.armArmorNum == 3 ? 0.5f : 1f);
-				if (player.weapon.ammo < 0f)
-				{
-					player.weapon.ammo = 0f;
-				}
-				stingChargeTime = player.weapon.ammo;
+				subTankCooldown = subTankCooldownMax;
 			}
 			else
 			{
@@ -5332,21 +5327,36 @@ public partial class Character : Actor, IDamagable
 		healAmount += player.maxHealth;
 	}
 
-	public void addAmmo(float amount)
-	{
-		if (player.isX && player.weapon.ammo >= player.weapon.maxAmmo)
-		{
-			foreach (Weapon weapon in player.weapons)
-			{
-				if (weapon != player.weapon && weapon.ammo != weapon.maxAmmo)
-				{
-					weapon.ammo = MathF.Clamp(weapon.ammo + amount, 0f, weapon.maxAmmo);
-					break;
-				}
-			}
+	public void addPercentAmmo(float amount) {
+		if (player.isSigma || player.isVile) {
+			weaponHealAmount += MathF.Ceiling(amount * 0.32f);
 			return;
 		}
-		weaponHealAmount += amount;
+		if (player.isZero) {
+			player.zeroGigaAttackWeapon.addAmmoHeal(amount);
+			return;
+		}
+		if (player.weapon.ammo >= player.weapon.maxAmmo || player.weapon.reloadLast) {
+			Weapon targetWeapon = null;
+			int targetAmmo = Int32.MaxValue;
+			foreach (Weapon weapon in player.weapons) {
+				if (weapon.reloadLast) {
+					continue;
+				}
+				if (weapon != player.weapon && weapon.ammo < weapon.maxAmmo && weapon.ammo < targetAmmo) {
+					targetWeapon = weapon;
+				}
+			}
+			if (targetWeapon != null) {
+				playSound("subtankFill");
+				targetWeapon.ammo = MathF.Clamp(targetWeapon.ammo + amount, 0, targetWeapon.maxAmmo);
+				return;
+			}
+		}
+		if (player.weapon.ammo >= player.weapon.maxAmmo) {
+			return;
+		}
+		player.weapon.addAmmoHeal(amount);
 	}
 
 	public void increaseCharge()
@@ -11220,6 +11230,7 @@ public partial class Character : Actor, IDamagable
 		player.zeroDownThrustWeaponA.update();
 		player.zeroDownThrustWeaponS.update();
 		player.zeroGigaAttackWeapon.update();
+		player.zeroGigaAttackWeapon.charLinkedUpdate(this, true);
 		if (dashAttackCooldown > 0f)
 		{
 			dashAttackCooldown = Helpers.clampMin0(dashAttackCooldown - Global.spf);

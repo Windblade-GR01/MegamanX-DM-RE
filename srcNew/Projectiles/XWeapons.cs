@@ -29,6 +29,7 @@ public class X3SaberProj : Projectile {
 
 public class XTriadMK2 : Projectile {
 	public bool electrified;
+	public bool disabled;
 	public Character character;
 
 	public XTriadMK2(
@@ -36,10 +37,9 @@ public class XTriadMK2 : Projectile {
 		Player player, ushort netProjId, bool rpc = false
 	) : base(
 		weapon, pos, xDir, 0, 1, player, "voltc_proj_triadt_deactivated",
-		4, 0.25f, netProjId, player.ownedByLocalPlayer
+		0, 0.4f, netProjId, player.ownedByLocalPlayer
 	) {
 		projId = (int)ProjIds.TriadThunderBall;
-		maxTime = 0.6f;
 		collider.wallOnly = true;
 		destroyOnHit = false;
 		shouldShieldBlock = false;
@@ -59,21 +59,30 @@ public class XTriadMK2 : Projectile {
 
 	public override void update() {
 		base.update();
-		/*if (ownedByLocalPlayer && !electrified && time > 0.6f) {
+		if (!electrified && time > 0.5f) {
 			stopMoving();
-			updateDamager(2, 4);
+			updateDamager(2, 0);
 			changeSprite("voltc_proj_triadt_electricity", resetFrame: true);
 			electrified = true;
-		}*/
+		}
+		if (!disabled && time > 1) {
+			changeSprite("triadthunder_ball_drop", resetFrame: true);
+			useGravity = true;
+			maxTime = time + 1;
+			disabled = true;
+			vel = new Point(0, 0);
+			grounded = false;
+		}
 	}
 
 	public override void onHitWall(CollideData other) {
 		base.onHitWall(other);
-		if (ownedByLocalPlayer) {
+		if (ownedByLocalPlayer && !disabled) {
 			if (other.isGroundHit() || other.isCeilingHit()) {
 				vel.y = 0f;
 			} else {
-				vel = Point.zero;
+				vel.y = 0;
+				vel.x = 0;
 			}
 		}
 	}

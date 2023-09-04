@@ -2,6 +2,7 @@ using System.Collections.Generic;
 
 namespace MMXOnline;
 
+// TAG: X Weapon
 public class AcidBurst : Weapon
 {
 	public AcidBurst()
@@ -16,6 +17,7 @@ public class AcidBurst : Weapon
 		weaknessIndex = 23;
 		maxAmmo = 16;
 		ammo = maxAmmo;
+		allowSmallBar = false;
 	}
 
 	public override float getAmmoUsage(int chargeLevel) {

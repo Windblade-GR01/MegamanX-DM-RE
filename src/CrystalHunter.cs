@@ -3,6 +3,7 @@ using System.Linq;
 
 namespace MMXOnline;
 
+// TAG: X Weapon
 public class CrystalHunter : Weapon {
 	public CrystalHunter() {
 		shootSounds = new List<string> { "crystalHunter", "crystalHunter", "crystalHunter", "crystalHunterCharged" };
@@ -16,6 +17,7 @@ public class CrystalHunter : Weapon {
 		switchCooldown = 0.5f;
 		maxAmmo = 10;
 		ammo = maxAmmo;
+		allowSmallBar = false;
 	}
 
 	public override float getAmmoUsage(int chargeLevel) {

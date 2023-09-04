@@ -2,10 +2,9 @@ using System.Collections.Generic;
 
 namespace MMXOnline;
 
-public class SpinWheel : Weapon
-{
-	public SpinWheel()
-	{
+// TAG: X Weapon
+public class SpinWheel : Weapon {
+	public SpinWheel() {
 		shootSounds = new List<string> { "spinWheel", "spinWheel", "spinWheel", "spinWheelCharged" };
 		rateOfFire = 1f;
 		index = 12;
@@ -16,6 +15,7 @@ public class SpinWheel : Weapon
 		weaknessIndex = 14;
 		maxAmmo = 16;
 		ammo = maxAmmo;
+		allowSmallBar = false;
 	}
 
 	public override float getAmmoUsage(int chargeLevel) {
@@ -25,14 +25,10 @@ public class SpinWheel : Weapon
 		return 1;
 	}
 
-	public override void getProjectile(Point pos, int xDir, Player player, float chargeLevel, ushort netProjId)
-	{
-		if (chargeLevel != 3f)
-		{
+	public override void getProjectile(Point pos, int xDir, Player player, float chargeLevel, ushort netProjId) {
+		if (chargeLevel != 3f) {
 			new SpinWheelProj(this, pos, xDir, player, netProjId);
-		}
-		else
-		{
+		} else {
 			new SpinWheelProjChargedStart(this, pos, xDir, player, netProjId);
 		}
 	}

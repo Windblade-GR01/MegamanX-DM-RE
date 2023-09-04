@@ -12,6 +12,20 @@ public class Buster : Weapon
 
 	public const float shootCooldown = 0.15f;
 
+	public Buster() {
+		index = 0;
+		killFeedIndex = 0;
+		weaponBarBaseIndex = 0;
+		weaponBarIndex = weaponBarBaseIndex;
+		weaponSlotIndex = 0;
+		shootSounds = new List<string> { "", "", "", "", "" };
+		rateOfFire = 0.15f;
+	}
+
+	public override float getAmmoUsage(int chargeLevel) {
+		return 0;
+	}
+
 	public void setUnpoBuster()
 	{
 		isUnpoBuster = true;
@@ -38,17 +52,6 @@ public class Buster : Weapon
 			return buster.isUnpoBuster;
 		}
 		return false;
-	}
-
-	public Buster()
-	{
-		index = 0;
-		killFeedIndex = 0;
-		weaponBarBaseIndex = 0;
-		weaponBarIndex = weaponBarBaseIndex;
-		weaponSlotIndex = 0;
-		shootSounds = new List<string> { "", "", "", "" , "" };
-		rateOfFire = 0.15f;
 	}
 
 	public override bool canShoot(int chargeLevel, Player player) {

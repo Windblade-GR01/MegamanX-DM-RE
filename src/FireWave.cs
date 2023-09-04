@@ -2,10 +2,9 @@ using System.Collections.Generic;
 
 namespace MMXOnline;
 
-public class FireWave : Weapon
-{
-	public FireWave()
-	{
+// TAG: X Weapon
+public class FireWave : Weapon {
+	public FireWave() {
 		index = 4;
 		killFeedIndex = 4;
 		weaponBarBaseIndex = 4;
@@ -16,10 +15,21 @@ public class FireWave : Weapon
 		rateOfFire = 0.06f;
 		isStream = true;
 		switchCooldown = 0.25f;
+		maxAmmo = 192;
+		ammo = maxAmmo;
+		allowSmallBar = true;
+		ammoDisplayScale = 8;
+		ammoDisplayScaleSmall = 12;
 	}
 
-	public override void getProjectile(Point pos, int xDir, Player player, float chargeLevel, ushort netProjId)
-	{
+	public override float getAmmoUsage(int chargeLevel) {
+		if (chargeLevel >= 3) {
+			return 48;
+		}
+		return 1;
+	}
+
+	public override void getProjectile(Point pos, int xDir, Player player, float chargeLevel, ushort netProjId) {
 		if (player.character == null) {
 			return;
 		}

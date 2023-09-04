@@ -5149,6 +5149,9 @@ public class Player
 		foreach (Weapon weapon in weapons)
 		{
 			weapon.update();
+			if (health > 0 && character != null) {
+				weapon.charLinkedUpdate(character, false);
+			}
 		}
 	}
 

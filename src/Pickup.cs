@@ -32,32 +32,52 @@ public class Pickup : Actor
 	public override void onCollision(CollideData other)
 	{
 		base.onCollision(other);
-		if (other.otherCollider.flag == 0)
-		{
+		if (other.otherCollider.flag == 0) {
 			return;
 		}
 		if (other.gameObject is Character)
 		{
 			Character chr = other.gameObject as Character;
-			if (!chr.ownedByLocalPlayer || chr.isHyperSigmaBS.getValue())
-			{
+			if (!chr.ownedByLocalPlayer || chr.isHyperSigmaBS.getValue()) {
 				return;
 			}
 			if (chr.charState is HexaInvoluteState) {
 				return;
 			}
-			if (pickupType == PickupType.Health)
-			{
-				if (!(chr.player.health >= chr.player.maxHealth) || chr.player.hasSubtankCapacity())
-				{
+			if (pickupType == PickupType.Health) {
+				if (!(chr.player.health >= chr.player.maxHealth) || chr.player.hasSubtankCapacity()) {
 					chr.addHealth(healAmount);
 					destroySelf(null, null, disableRpc: false, doRpcEvenIfNotOwned: true);
 				}
 			}
-			else if (pickupType == PickupType.Ammo && !chr.player.isZBusterZero() && (chr.player.isZero || chr.player.isVile || chr.player.isSigma || (chr.player.weapon != null && !(chr.player.weapon.ammo >= chr.player.weapon.maxAmmo))) && (!chr.player.isVile || !(chr.player.vileAmmo >= chr.player.vileMaxAmmo)) && !chr.isHyperSigmaBS.getValue() && (!chr.player.isSigma || !(chr.player.sigmaAmmo >= chr.player.sigmaMaxAmmo)))
-			{
-				chr.addAmmo(healAmount);
-				destroySelf(null, null, disableRpc: false, doRpcEvenIfNotOwned: true);
+			else if (pickupType == PickupType.Ammo) {
+				if (chr.player.isZBusterZero() || chr.player.isVile || chr.isHyperSigmaBS.getValue()) {
+					return;
+				}
+				else if (chr.player.isSigma) {
+					if (chr.player.sigmaAmmo >= chr.player.sigmaMaxAmmo) { return; }
+				}
+				else if (chr.player.isZero) {
+					if (chr.player.zeroGigaAttackWeapon.ammo >= chr.player.zeroGigaAttackWeapon.maxAmmo) { return; }
+				}
+				else if (chr.player.isX) {
+					if (chr.player.weapon == null) { return; }
+					bool hasEmptyAmmo = false;
+					foreach (Weapon weapon in chr.player.weapons) {
+						if (weapon.ammo < weapon.maxAmmo) {
+							hasEmptyAmmo = true;
+							break;
+						}
+					}
+					if (hasEmptyAmmo == false) {
+						return;
+					}
+				}
+				else if (chr.player.weapon == null || chr.player.weapon.ammo >= chr.player.weapon.maxAmmo) {
+					return;
+				}
+				chr.addPercentAmmo(healAmount);
+				destroySelf(doRpcEvenIfNotOwned: true);
 			}
 		}
 		else if (other.gameObject is RideArmor)

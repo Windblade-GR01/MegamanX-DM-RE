@@ -1648,12 +1648,12 @@ public class GameMode
 		bool forceSmallBarsOff = false;
 
 		// Small bars option.
-		float ammoDisplayMultiplier = 1;
-		if (Options.main.smallBars && !forceSmallBarsOff) {
-			ammoDisplayMultiplier = 0.5f;
+		float ammoDisplayMultiplier = 1 / player.weapon.ammoDisplayScale;
+		if (!player.weapon.allowSmallBar) {
+			forceSmallBarsOff = true;
 		}
-		if (player.isX && (player.weapon is MegaCrush || player.weapon is HyperBuster)) {
-			ammoDisplayMultiplier = 1f;
+		if (Options.main.smallBars && !forceSmallBarsOff) {
+			ammoDisplayMultiplier = 1 / player.weapon.ammoDisplayScaleSmall;
 		}
 
 		if (player.isSigma)

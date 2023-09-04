@@ -2,10 +2,9 @@ using System.Collections.Generic;
 
 namespace MMXOnline;
 
-public class RaySplasher : Weapon
-{
-	public RaySplasher()
-	{
+// TAG: X Weapon
+public class RaySplasher : Weapon {
+	public RaySplasher() {
 		shootSounds = new List<string> { "raySplasher", "raySplasher", "raySplasher", "warpIn" };
 		rateOfFire = 1f;
 		index = 21;
@@ -16,6 +15,7 @@ public class RaySplasher : Weapon
 		weaknessIndex = 20;
 		maxAmmo = 8;
 		ammo = maxAmmo;
+		allowSmallBar = false;
 	}
 
 	public override float getAmmoUsage(int chargeLevel) {
@@ -25,14 +25,10 @@ public class RaySplasher : Weapon
 		return 1;
 	}
 
-	public override void getProjectile(Point pos, int xDir, Player player, float chargeLevel, ushort netProjId)
-	{
-		if (chargeLevel != 3f)
-		{
+	public override void getProjectile(Point pos, int xDir, Player player, float chargeLevel, ushort netProjId) {
+		if (chargeLevel != 3f) {
 			player.character.setShootRaySplasher(isShooting: true);
-		}
-		else if (player.character.ownedByLocalPlayer)
-		{
+		} else if (player.character.ownedByLocalPlayer) {
 			player.character.changeState(new RaySplasherChargedState(), forceChange: true);
 		}
 	}

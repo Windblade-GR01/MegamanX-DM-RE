@@ -2,6 +2,7 @@ using System.Collections.Generic;
 
 namespace MMXOnline;
 
+// TAG: X Weapon
 public class SpeedBurner : Weapon
 {
 	public SpeedBurner(Player player)
@@ -17,6 +18,7 @@ public class SpeedBurner : Weapon
 		weaknessIndex = 10;
 		maxAmmo = 16;
 		ammo = maxAmmo;
+		allowSmallBar = false;
 	}
 
 	public override float getAmmoUsage(int chargeLevel) {

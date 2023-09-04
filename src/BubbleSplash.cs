@@ -2,16 +2,15 @@ using System.Collections.Generic;
 
 namespace MMXOnline;
 
-public class BubbleSplash : Weapon
-{
+// TAG: X Weapon
+public class BubbleSplash : Weapon {
 	public List<BubbleSplashProj> bubblesOnField = new List<BubbleSplashProj>();
 
 	public List<float> bubbleAfterlifeTimes = new List<float>();
 
 	public float hyperChargeDelay;
 
-	public BubbleSplash()
-	{
+	public BubbleSplash() {
 		shootSounds = new List<string> { "bubbleSplash", "bubbleSplash", "bubbleSplash", "bubbleSplashCharged" };
 		rateOfFire = 0.075f;
 		isStream = true;
@@ -26,62 +25,50 @@ public class BubbleSplash : Weapon
 		switchCooldown = 0.25f;
 		maxAmmo = 28;
 		ammo = maxAmmo;
+		allowSmallBar = false;
 	}
 
-	public override float getAmmoUsage(int chargeLevel)
-	{
+	public override float getAmmoUsage(int chargeLevel) {
 		if (chargeLevel >= 3) {
-			return 6;
+			return 4;
 		}
 		return 1;
 	}
 
-	public override bool canShoot(int chargeLevel, Player player)
-	{
-		if (!base.canShoot(chargeLevel, player))
-		{
+	public override bool canShoot(int chargeLevel, Player player) {
+		if (!base.canShoot(chargeLevel, player)) {
 			return false;
 		}
-		if (hyperChargeDelay > 0f)
-		{
+		if (hyperChargeDelay > 0f) {
 			return false;
 		}
 		return bubblesOnField.Count + bubbleAfterlifeTimes.Count < maxStreams;
 	}
 
-	public override void update()
-	{
+	public override void update() {
 		base.update();
 		Helpers.decrementTime(ref hyperChargeDelay);
-		for (int i = bubblesOnField.Count - 1; i >= 0; i--)
-		{
-			if (bubblesOnField[i].destroyed)
-			{
+		for (int i = bubblesOnField.Count - 1; i >= 0; i--) {
+			if (bubblesOnField[i].destroyed) {
 				_ = bubblesOnField[i].maxTime;
 				_ = bubblesOnField[i].time;
 				bubbleAfterlifeTimes.Add(1.2f);
 				bubblesOnField.RemoveAt(i);
 			}
 		}
-		for (int j = bubbleAfterlifeTimes.Count - 1; j >= 0; j--)
-		{
+		for (int j = bubbleAfterlifeTimes.Count - 1; j >= 0; j--) {
 			bubbleAfterlifeTimes[j] -= Global.spf;
-			if (bubbleAfterlifeTimes[j] <= 0f)
-			{
+			if (bubbleAfterlifeTimes[j] <= 0f) {
 				bubbleAfterlifeTimes.RemoveAt(j);
 			}
 		}
 	}
 
-	public override void getProjectile(Point pos, int xDir, Player player, float chargeLevel, ushort netProjId)
-	{
-		if (chargeLevel != 3f)
-		{
+	public override void getProjectile(Point pos, int xDir, Player player, float chargeLevel, ushort netProjId) {
+		if (chargeLevel != 3f) {
 			BubbleSplashProj proj = new BubbleSplashProj(this, pos, xDir, player, netProjId);
 			bubblesOnField.Add(proj);
-		}
-		else if (chargeLevel == 3f)
-		{
+		} else if (chargeLevel == 3f) {
 			player.setNextActorNetId(netProjId);
 			player.character.popAllBubbles();
 			player.character.chargedBubbles.Add(new BubbleSplashProjCharged(

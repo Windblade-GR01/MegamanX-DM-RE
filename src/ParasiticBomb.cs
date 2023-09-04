@@ -2,6 +2,7 @@ using System.Collections.Generic;
 
 namespace MMXOnline;
 
+// TAG: X Weapon
 public class ParasiticBomb : Weapon
 {
 	public static float carryRange = 120f;
@@ -20,6 +21,7 @@ public class ParasiticBomb : Weapon
 		weaknessIndex = 22;
 		maxAmmo = 16;
 		ammo = maxAmmo;
+		allowSmallBar = false;
 	}
 
 	public override float getAmmoUsage(int chargeLevel) {
