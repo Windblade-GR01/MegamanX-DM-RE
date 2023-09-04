@@ -58,6 +58,7 @@ public static class CreateNewProj {
 		{(int)ProjIds.WheelGStomp,
 		delegate(projParameters arg) {
 			return new GatorStomp(
+				(arg.extraData[0] == 1),
 				MvrkStompWpId.Gator, new WheelGatorWeapon(arg.player),
 				arg.pos, arg.xDir, arg.player, arg.netID
 			);
@@ -66,6 +67,7 @@ public static class CreateNewProj {
 		{(int)ProjIds.SparkMStomp,
 		delegate(projParameters arg) {
 			return new GatorStomp(
+				(arg.extraData[0] == 1),
 				MvrkStompWpId.Mandrill, new SparkMandrillWeapon(arg.player),
 				arg.pos, arg.xDir, arg.player, arg.netID
 			);
@@ -74,6 +76,7 @@ public static class CreateNewProj {
 		{(int)ProjIds.FlameMStomp,
 		delegate(projParameters arg) {
 			return new GatorStomp(
+				(arg.extraData[0] == 1),
 				MvrkStompWpId.Mammoth, new FlameMammothWeapon(arg.player),
 				arg.pos, arg.xDir, arg.player, arg.netID
 			);
@@ -82,6 +85,7 @@ public static class CreateNewProj {
 		{(int)ProjIds.BBuffaloStomp,
 		delegate(projParameters arg) {
 			return new GatorStomp(
+				(arg.extraData[0] == 1),
 				MvrkStompWpId.Buffalo, new BlizzardBuffaloWeapon(arg.player),
 				arg.pos, arg.xDir, arg.player, arg.netID
 			);
@@ -90,6 +94,7 @@ public static class CreateNewProj {
 		{(int)ProjIds.TunnelRStomp,
 		delegate(projParameters arg) {
 			return new GatorStomp(
+				(arg.extraData[0] == 1),
 				MvrkStompWpId.Rhino, new TunnelRhinoWeapon(arg.player),
 				arg.pos, arg.xDir, arg.player, arg.netID
 			);
@@ -98,6 +103,7 @@ public static class CreateNewProj {
 		{(int)ProjIds.GBeetleStomp,
 		delegate(projParameters arg) {
 			return new GatorStomp(
+				(arg.extraData[0] == 1),
 				MvrkStompWpId.Beetle, new GravityBeetleWeapon(arg.player),
 				arg.pos, arg.xDir, arg.player, arg.netID
 			);

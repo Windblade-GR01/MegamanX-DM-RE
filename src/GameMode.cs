@@ -1648,12 +1648,12 @@ public class GameMode
 		bool forceSmallBarsOff = false;
 
 		// Small bars option.
-		float ammoDisplayMultiplier = 1;
-		if (Options.main.smallBars && !forceSmallBarsOff) {
-			ammoDisplayMultiplier = 0.5f;
+		float ammoDisplayMultiplier = 1 / player.weapon.ammoDisplayScale;
+		if (!player.weapon.allowSmallBar) {
+			forceSmallBarsOff = true;
 		}
-		if (player.isX && (player.weapon is MegaCrush || player.weapon is HyperBuster)) {
-			ammoDisplayMultiplier = 1f;
+		if (Options.main.smallBars && !forceSmallBarsOff) {
+			ammoDisplayMultiplier = 1 / player.weapon.ammoDisplayScaleSmall;
 		}
 
 		if (player.isSigma)
@@ -1798,9 +1798,17 @@ public class GameMode
 			return;
 		}
 		Weapon weapon = player.weapon;
-		if (player.isZero && player.isSaberZero())
-		{
-			weapon = player.zeroGigaAttackWeapon;
+		if (player.isZero && !player.isZBusterZero()) {
+			bool shouldDraw = player.isSaberZero() || (
+				player.character != null && (
+					player.character.isBlackZero() ||
+					player.character.isAwakenedZero() ||
+					player.character.isNightmareZero
+				)
+			);
+			if (shouldDraw) {
+				weapon = player.zeroGigaAttackWeapon;
+			}
 		}
 		if (!shouldDrawWeaponAmmo(player, weapon))
 		{
@@ -1819,16 +1827,16 @@ public class GameMode
 			if ((double)i < floorOrCeiling)
 			{
 				int spriteIndex = weapon.weaponBarIndex;
-				if ((weapon is RakuhouhaWeapon && weapon.ammo < 16f)
-					|| (weapon is RekkohaWeapon && weapon.ammo < 32f)
-					|| (weapon is CFlasher && weapon.ammo < 8f)
-					|| (weapon is ShinMessenkou && weapon.ammo < 16f)
-					|| (weapon is DarkHoldWeapon && weapon.ammo < 16f)
+				if ((weapon is RakuhouhaWeapon && weapon.ammo < 14)
+					|| (weapon is RekkohaWeapon && weapon.ammo < 28)
+					|| (weapon is CFlasher && weapon.ammo < 7)
+					|| (weapon is ShinMessenkou && weapon.ammo < 14)
+					|| (weapon is DarkHoldWeapon && weapon.ammo < 14)
 					|| (weapon is GigaCrush && !weapon.canShoot(0, player))
 					|| (weapon is NovaStrikeSeraph && !weapon.canShoot(0, player))
 					|| (weapon is ForceNovaStrike && !weapon.canShoot(0, player))
 					|| (weapon is HyperBuster hb && !hb.canShootIncludeCooldown(level.mainPlayer, 0))
-					|| (weapon is MegaCrush && weapon.ammo < 16f)
+					|| (weapon is MegaCrush && weapon.ammo < 14)
 				) {
 					spriteIndex = 30;
 				}

@@ -10,6 +10,7 @@ public class MLand : MaverickState
 		: base("land", "")
 	{
 		this.landingVelY = landingVelY;
+		canActGround = true;
 	}
 
 	public override void onEnter(MaverickState oldState)
@@ -31,19 +32,20 @@ public class MLand : MaverickState
 	public override void update()
 	{
 		base.update();
-		if (base.player == null)
-		{
+		if (base.player == null) {
 			return;
+		}
+		if (maverick.grounded) {
+			groundCode();
 		}
 		float landTime = 6;
 
+		float xDir = maverick.checkXDir();
+		if (xDir != 0) {
+			maverick.xDir = (int)xDir;
+			maverick.move(new Point(xDir * maverick.getRunSpeed(), 0));
+		}
 		if (!maverick.isHeavy) {
-			float xDir = maverick.checkXDir();
-			if (xDir != 0) {
-				maverick.xDir = (int)xDir;
-				maverick.move(new Point(xDir * maverick.getRunSpeed(), 0));
-			}
-		} else {
 			landTime = 16;
 		}
 
@@ -62,10 +64,12 @@ public class MLand : MaverickState
 				if (base.input.isHeld("left", base.player) || base.input.isHeld("right", base.player))
 				{
 					maverick.changeState(new MRun());
+					return;
 				}
 				else
 				{
 					maverick.changeState(new MIdle());
+					return;
 				}
 			}
 		}
@@ -84,16 +88,19 @@ public class MLand : MaverickState
 				{
 					float additionalJumpPower = 1f + (landingVelY / 400) * 0.25f;
 					bc.changeState(new MJumpStart(additionalJumpPower));
+					return;
 				}
 				else
 				{
 					maverick.changeState(new MIdle());
+					return;
 				}
 			}
 		}
 		else if (maverick.isAnimOver() || stateTime > Global.spf * landTime)
 		{
 			maverick.changeState(new MIdle());
+			return;
 		}
 	}
 }

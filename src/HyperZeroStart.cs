@@ -11,7 +11,7 @@ public class HyperZeroStart : CharState
 	private Anim drWilyAnim;
 
 	public HyperZeroStart(int type)
-		: base((type == 2) ? "hyper_start3" : (type == 1) ? "hyper_start2" : "hyper_start", "", "", "")
+		: base((type == 2) ? "hyper_start" : (type == 1) ? "hyper_start2" : "hyper_start", "", "", "")
 	{
 		invincible = true;
 	}
@@ -106,8 +106,8 @@ public class HyperZeroStart : CharState
 			character.playSound("AwakenedZeroEntry", forcePlay: false, sendRpc: true);
 		} else if (base.player.zeroHyperMode == 2) {
 			drWilyAnim = new Anim(
-				character.pos.addxy(30 * character.xDir, -30f),
-				"gate", -character.xDir, player.getNextActorNetId(),
+				character.pos.addxy(0 * character.xDir, 6),
+				"zero_viruseffectx5", -character.xDir, player.getNextActorNetId(),
 				destroyOnEnd: false, sendRpc: true
 			);
 			drWilyAnim.fadeIn = true;

@@ -4,9 +4,9 @@ namespace MMXOnline;
 
 public class HyperBuster : Weapon
 {
-	public const float ammoUsage = 8f;
+	public const float ammoUsage = 7;
 
-	public const float weaponAmmoUsage = 8f;
+	public const float weaponAmmoUsage = 7;
 
 	public HyperBuster()
 	{
@@ -16,10 +16,10 @@ public class HyperBuster : Weapon
 		weaponBarIndex = 31;
 		weaponSlotIndex = 36;
 		shootSounds = new List<string> { "buster3X3", "buster3X3", "buster3X3", "buster3X3" };
-		rateOfFire = 2f;
+		rateOfFire = 1.5f;
 		switchCooldown = 0.25f;
 		ammo = 0f;
-		maxAmmo = 16f;
+		maxAmmo = 14;
 	}
 
 	public override void update()
@@ -31,24 +31,17 @@ public class HyperBuster : Weapon
 		if (chargeLevel >= 3) {
 			return 0f;
 		}
-		return 8f;
+		return 7;
 	}
 
 	public float getChipFactoredAmmoUsage(Player player, int chargeLevel) {
 		if (chargeLevel >= 3) {
 			return 0f;
 		}
-		if (player.weapons[player.hyperChargeSlot] is Buster && !player.hasUltimateArmor()) {
-			return 4f;
-		}
-		return 8f;
+		return 7;
 	}
 
-	public static float getRateofFireMod(Player player)
-	{
-		if (player.weapons[player.hyperChargeSlot] is Buster && !player.hasUltimateArmor()) {
-			return 0.75f;
-		}
+	public static float getRateofFireMod(Player player) {
 		return 1f;
 	}
 
@@ -59,11 +52,11 @@ public class HyperBuster : Weapon
 
 	public override bool canShoot(int chargeLevel, Player player)
 	{
-		if (chargeLevel >= 3 && player.weapons[player.hyperChargeSlot].ammo > 0f && shootTime == 0f) {
+		if (chargeLevel >= 3 && player.weapons[player.hyperChargeSlot].ammo > 0 && shootTime == 0f) {
 			return true;
 		}
 		if (ammo >= getChipFactoredAmmoUsage(player, chargeLevel) &&
-			player.weapons[player.hyperChargeSlot].ammo > 0f && shootTime == 0f
+			player.weapons[player.hyperChargeSlot].ammo >= 4f && shootTime == 0f
 		) {
 			return player.character?.flag == null;
 		}

@@ -2,6 +2,7 @@ using System.Collections.Generic;
 
 namespace MMXOnline;
 
+// TAG: X Weapon
 public class ParasiticBomb : Weapon
 {
 	public static float carryRange = 120f;
@@ -18,6 +19,16 @@ public class ParasiticBomb : Weapon
 		weaponSlotIndex = 18;
 		killFeedIndex = 41;
 		weaknessIndex = 22;
+		maxAmmo = 16;
+		ammo = maxAmmo;
+		allowSmallBar = false;
+	}
+
+	public override float getAmmoUsage(int chargeLevel) {
+		if (chargeLevel >= 3) {
+			return 1;
+		}
+		return 1;
 	}
 
 	public override void getProjectile(Point pos, int xDir, Player player, float chargeLevel, ushort netProjId)
@@ -31,14 +42,5 @@ public class ParasiticBomb : Weapon
 		{
 			player.character.beeSwarm = new BeeSwarm(player.character);
 		}
-	}
-
-	public override float getAmmoUsage(int chargeLevel)
-	{
-		if (chargeLevel != 3)
-		{
-			return 2f;
-		}
-		return 2f;
 	}
 }

@@ -250,7 +250,7 @@ public class SelectZeroWeaponMenu : IMainMenu
 		{
 			Color? color7 = color;
 			selected = selCursorIndex == 8;
-			Helpers.drawTextStd(TCat.Option, "Nightmare Zero", wepTextX, hyperModeYPos, Alignment.Left, outline: true, 24u, color7, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected);
+			Helpers.drawTextStd(TCat.Option, "Viral Zero", wepTextX, hyperModeYPos, Alignment.Left, outline: true, 24u, color7, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected);
 			Global.sprites["hud_killfeed_weapon"].drawToHUD(173, wepPosX, hyperModeYPos + 3f, alpha);
 		}
 		int wsy = 167;

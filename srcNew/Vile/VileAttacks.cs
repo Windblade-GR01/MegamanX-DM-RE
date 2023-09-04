@@ -21,7 +21,8 @@ public class CrimsonPhantomState : CharState {
 			character.addRenderEffect(RenderEffectType.StockedChargeLv2, 0.05f, 0.1f);
 		}
 		if (stateTime > 0.2f && stateTime < 0.35f) {
-			character.move(new Point(character.xDir * 600f, 0));
+			character.specialState = (int)SpecialStateIds.VileDodge;
+			character.move(new Point(character.xDir * 500f, 0));
 		}
 		if (stateTime >= 0.35) {
 			character.specialState = (int)SpecialStateIds.None;
@@ -36,7 +37,6 @@ public class CrimsonPhantomState : CharState {
 		base.onEnter(oldState);
 		character.stopMovingWeak();
 		character.useGravity = false;
-		character.specialState = (int)SpecialStateIds.VileDodge;
 	}
 
 	public override void onExit(CharState newState) {

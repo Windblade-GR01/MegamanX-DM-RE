@@ -27,7 +27,7 @@ public class VoltTornadoProj : Projectile
 		shouldShieldBlock = false;
 		shouldVortexSuck = false;
 		destroyOnHit = false;
-		maxTime = 1.7f;
+		maxTime = 4f;
 		this.player = player;
 		xScale = 0.5f;
 		yScale = 0.4f;
@@ -67,10 +67,10 @@ public class VoltTornadoProj : Projectile
 		}
 		if (time >= 0.3f) {
 			vel.x = xDir * speedCounter;
-			if (speedCounter < 200) {
-				speedCounter += Global.spf * 200;
-				if (speedCounter > 200) {
-					speedCounter = 200;
+			if (speedCounter < 50) {
+				speedCounter += Global.spf * 50;
+				if (speedCounter > 50) {
+					speedCounter = 50;
 				}
 			}
 		} else {

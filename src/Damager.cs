@@ -67,7 +67,7 @@ public class Damager
 		{ (int)ProjIds.NeonTClawAir, 1f },
 		{ (int)ProjIds.NeonTClawDash, 1f },
 		{ (int)ProjIds.VoltCTriadThunder, 1f },
-		{ (int)ProjIds.Rekkoha, 1f },
+		//{ (int)ProjIds.Rekkoha, 1f },
 		//{ (int)ProjIds.HexaInvolute, 1f },
 		{ (int)ProjIds.ZSaber2, 1.5f },
 		{ (int)ProjIds.ZSaber3, 1.6f },
@@ -85,6 +85,7 @@ public class Damager
 		{ (int)ProjIds.AcidBurstCharged, 1f },
 		{ (int)ProjIds.TSeahorseAcid2, 1f },
 		{ (int)ProjIds.WildHorseKick, 2f },
+		{ (int)NewProjIds.VoltTornadoMK2, 1f },
 		// Punchy Zero Stuff
 		{ (int)ProjIds.KKnuckle2, 1 },
 		{ (int)NewProjIds.ZBuster1k, 1 },
@@ -547,18 +548,16 @@ public class Damager
 				projId == (int)ProjIds.GBeetleStomp ||
 				projId == (int)ProjIds.TunnelRStomp ||
 				projId == (int)ProjIds.Sigma3KaiserStomp ||
-				projId == (int)ProjIds.BBuffaloStomp
+				projId == (int)ProjIds.BBuffaloStomp ||
+				projId == (int)NewProjIds.GatorStomp
 			) {
 				isStompWeapon = true;
 			}
-			if (projId == (int)NewProjIds.RideStomp
-				|| projId == (int)NewProjIds.GatorStomp
-			) {
+			if (projId == (int)NewProjIds.RideStomp) {
 				isStompWeapon = true;
 			}
-			if (isStompWeapon)
-			{
-				character.flattenedTime = flinch / 30f;
+			if (isStompWeapon) {
+				character.flattenedTime = flinch / 26f;
 				playHurtSound = true;
 				if (projId != (int)ProjIds.TBreaker && weaponKillFeedIndex != 59) {
 					flinch = 0;

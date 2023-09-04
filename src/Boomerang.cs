@@ -2,10 +2,11 @@ using System.Collections.Generic;
 
 namespace MMXOnline;
 
-public class Boomerang : Weapon
-{
-	public Boomerang()
-	{
+// TAG: X Weapon
+public class Boomerang : Weapon {
+	public List<BoomerangProj> boomerangsOnField = new List<BoomerangProj>();
+
+	public Boomerang() {
 		index = 7;
 		killFeedIndex = 7;
 		weaponBarBaseIndex = 7;
@@ -14,13 +15,37 @@ public class Boomerang : Weapon
 		weaknessIndex = 1;
 		shootSounds = new List<string> { "boomerang", "boomerang", "boomerang", "buster3" };
 		rateOfFire = 0.5f;
+		maxAmmo = 28;
+		ammo = maxAmmo;
+		allowSmallBar = false;
 	}
 
-	public override void getProjectile(Point pos, int xDir, Player player, float chargeLevel, ushort netProjId)
-	{
-		if (chargeLevel != 3f)
-		{
-			new BoomerangProj(this, pos, xDir, player, netProjId);
+	public override float getAmmoUsage(int chargeLevel) {
+		if (chargeLevel >= 3) {
+			return 7;
+		}
+		return 1;
+	}
+
+	public override bool canShoot(int chargeLevel, Player player) {
+		if (!base.canShoot(chargeLevel, player)) {
+			return false;
+		}
+
+		for (int i = boomerangsOnField.Count - 1; i >= 0; i--) {
+			if (boomerangsOnField[i].destroyed) {
+				boomerangsOnField.RemoveAt(i);
+				continue;
+			}
+		}
+
+		return boomerangsOnField.Count < 4;
+
+	}
+
+	public override void getProjectile(Point pos, int xDir, Player player, float chargeLevel, ushort netProjId) {
+		if (chargeLevel != 3f) {
+			boomerangsOnField.Add(new BoomerangProj(this, pos, xDir, player, netProjId));
 			return;
 		}
 		player.setNextActorNetId(netProjId);

@@ -29,7 +29,7 @@ public class FlameMammoth : Maverick
 		}
 		height = 58;
 		isTough = true;
-		canDoubleJump = true;
+		hasSuperStomp = true;
 	}
 
 	public override void update()
@@ -52,7 +52,7 @@ public class FlameMammoth : Maverick
 				changeState(new FlameMOilState());
 			}
 		}
-		if ((state is MJump || state is MFall) && base.input.isPressed("dash", player) && getDistFromGround() > 75f)
+		if ((state is MJump || state is MFall) && base.input.isPressed("dash", player) && getDistFromGround() > 40f)
 		{
 			changeState(new FlameMJumpPressState());
 		}
@@ -106,32 +106,43 @@ public class FlameMammoth : Maverick
 		return aiAttackStates().GetRandomItem();
 	}
 
-	public override Projectile getProjFromHitbox(Collider hitbox, Point centerPoint)
-	{
-		if (sprite.name.Contains("fall"))
-		{
-			float damage = 0f;
-			if (deltaPos.y > 100f * Global.spf)
-			{
-				damage = 2f;
-			}
-			if (deltaPos.y > 200f * Global.spf)
-			{
-				damage = 4f;
-			}
-			if (deltaPos.y > 300f * Global.spf)
-			{
-				damage = 5f;
-			}
-			if (damage > 0f)
-			{
+	public override Projectile getProjFromHitbox(Collider hitbox, Point centerPoint) {
+		if (sprite.name.Contains("fall")) {
+			float damage = getStompDamage() ;
+			if (damage > 0f) {
 				return new GenericMeleeProj(
 					stompWeapon, centerPoint, ProjIds.FlameMStomp,
-					player, damage,
+					player, damage, 26, 1.25f,
 					owningActor: this
 				);
 			}
 		}
 		return null;
+	}
+
+	public override void updateProjFromHitbox(Projectile proj) {
+		if (sprite.name.EndsWith("fall")) {
+			float damagePercent = getStompDamage();
+			if (damagePercent > 0f) {
+				proj.damager.damage = damagePercent;
+			}
+		}
+	}
+
+	public float getStompDamage() {
+		float damagePercent = 0f;
+		if (deltaPos.y > 0) {
+			damagePercent = 1;
+		}
+		if (deltaPos.y > 150 * Global.spf) {
+			damagePercent = 2;
+		}
+		if (deltaPos.y > 235 * Global.spf) {
+			damagePercent = 3;
+		}
+		if (deltaPos.y > 300 * Global.spf) {
+			damagePercent = 4;
+		}
+		return damagePercent;
 	}
 }

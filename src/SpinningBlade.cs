@@ -2,10 +2,9 @@ using System.Collections.Generic;
 
 namespace MMXOnline;
 
-public class SpinningBlade : Weapon
-{
-	public SpinningBlade()
-	{
+// TAG: X Weapon
+public class SpinningBlade : Weapon {
+	public SpinningBlade() {
 		shootSounds = new List<string> { "", "", "", "spinningBladeCharged" };
 		rateOfFire = 1.25f;
 		index = 20;
@@ -14,32 +13,28 @@ public class SpinningBlade : Weapon
 		weaponSlotIndex = 20;
 		killFeedIndex = 43;
 		weaknessIndex = 19;
+		maxAmmo = 16;
+		ammo = maxAmmo;
+		allowSmallBar = false;
 	}
 
-	public override void getProjectile(Point pos, int xDir, Player player, float chargeLevel, ushort netProjId)
-	{
-		if (chargeLevel != 3f)
-		{
+	public override float getAmmoUsage(int chargeLevel) {
+		if (chargeLevel >= 3) {
+			return 4;
+		}
+		return 1;
+	}
+
+	public override void getProjectile(Point pos, int xDir, Player player, float chargeLevel, ushort netProjId) {
+		if (chargeLevel != 3f) {
 			player.setNextActorNetId(netProjId);
 			new SpinningBladeProj(this, pos, xDir, 0, player, player.getNextActorNetId(allowNonMainPlayer: true));
 			new SpinningBladeProj(this, pos, xDir, 1, player, player.getNextActorNetId(allowNonMainPlayer: true));
-		}
-		else if (player.character != null)
-		{
+		} else if (player.character != null) {
 			SpinningBladeProjCharged csb = new SpinningBladeProjCharged(this, pos, xDir, player, netProjId);
-			if (player.character.ownedByLocalPlayer)
-			{
+			if (player.character.ownedByLocalPlayer) {
 				player.character.chargedSpinningBlade = csb;
 			}
 		}
-	}
-
-	public override float getAmmoUsage(int chargeLevel)
-	{
-		if (chargeLevel != 3)
-		{
-			return 2f;
-		}
-		return base.getAmmoUsage(chargeLevel);
 	}
 }

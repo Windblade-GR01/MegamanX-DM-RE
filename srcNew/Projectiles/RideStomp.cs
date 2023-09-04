@@ -7,7 +7,7 @@ public class RideStompProj : Projectile {
 		pos, xDir, 0,
 		0, player,
 		"ridegeneric_proj_stomp",
-		0, 12f / 60f, netProjId, player.ownedByLocalPlayer)
+		26, 12f / 60f, netProjId, player.ownedByLocalPlayer)
 	{
 		damager = weapon.damager;
 		maxTime = 10f / 60f;
@@ -33,13 +33,14 @@ public class RideStompProj : Projectile {
 }
 
 public class GatorStomp : Projectile {
-	public GatorStomp(MvrkStompWpId type, Weapon weapon, Point pos, int xDir, Player player, ushort netProjId, bool sendRpc = false)
-	: base(
-		weapon,
-		pos, xDir, 0,
-		2, player,
+	public GatorStomp(
+		bool isHeavy, MvrkStompWpId type, Weapon weapon,
+		Point pos, int xDir, Player player, ushort netProjId, bool sendRpc = false
+	) : base(
+		weapon, pos, xDir,
+		0, 2, player,
 		"wheelg_proj_stomp",
-		26, 1, netProjId, player.ownedByLocalPlayer)
+		26, 1.25f, netProjId, player.ownedByLocalPlayer)
 	{
 		maxTime = 10f / 60f;
 		projId = (int)ProjIds.WheelGStomp;
@@ -60,8 +61,12 @@ public class GatorStomp : Projectile {
 			projId = (int)ProjIds.GBeetleStomp;
 		}
 
+		if (!isHeavy) {
+			damager.damage = 1;
+		}
+
 		if (sendRpc) {
-			rpcCreate(pos, player, netId.Value, xDir);
+			rpcCreate(pos, player, netId.Value, xDir, new byte[] { isHeavy ? (byte)1 : (byte)0 });
 		}
 	}
 }

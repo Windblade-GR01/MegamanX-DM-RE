@@ -17,7 +17,7 @@ public class MegaCrush : Weapon {
 		weaponBarIndex = weaponBarBaseIndex;
 		weaponSlotIndex = 25;
 		killFeedIndex = 13;
-		maxAmmo = 16f;
+		maxAmmo = 14;
 	}
 
 	public override void getProjectile(Point pos, int xDir, Player player, float chargeLevel, ushort netProjId) {
@@ -37,11 +37,11 @@ public class MegaCrush : Weapon {
 	}
 
 	public override float getAmmoUsage(int chargeLevel) {
-		return 16f;
+		return 14;
 	}
 
 	public override bool canShoot(int chargeLevel, Player player) {
-		return ammo >= 16;
+		return ammo >= 14;
 	}
 }
 

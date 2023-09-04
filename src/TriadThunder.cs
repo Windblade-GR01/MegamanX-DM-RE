@@ -2,6 +2,7 @@ using System.Collections.Generic;
 
 namespace MMXOnline;
 
+// TAG: X Weapon
 public class TriadThunder : Weapon {
 	public bool triadLock = false;
 
@@ -15,6 +16,16 @@ public class TriadThunder : Weapon {
 		weaponSlotIndex = 19;
 		killFeedIndex = 42;
 		weaknessIndex = 24;
+		maxAmmo = 16;
+		ammo = maxAmmo;
+		allowSmallBar = false;
+	}
+
+	public override float getAmmoUsage(int chargeLevel) {
+		if (chargeLevel >= 2) {
+			return 2;
+		}
+		return 1;
 	}
 
 	public override void update() {
@@ -22,15 +33,6 @@ public class TriadThunder : Weapon {
 		if (shootTime <= 0.75f) {
 			triadLock = false;
 		}
-	}
-
-	public override float getAmmoUsage(int chargeLevel)
-	{
-		if (chargeLevel < 2)
-		{
-			return 2f;
-		}
-		return 3f;
 	}
 
 	public override void getProjectile(Point pos, int xDir, Player player, float chargeLevel, ushort netProjId) {
@@ -46,7 +48,7 @@ public class TriadThunder : Weapon {
 		}
 		else if (player.character.ownedByLocalPlayer) {
 			if (chargeLevel >= 3 && player.input.isHeld("down", player)) {
-				addAmmo(-5, player);
+				addAmmo(-2f, player);
 				player.character.changeState(new TriadThunderChargedState(player.character.grounded), forceChange: true);
 			} else {
 				int type;

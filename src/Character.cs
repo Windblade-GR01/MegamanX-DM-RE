@@ -1827,6 +1827,12 @@ public partial class Character : Actor, IDamagable
 		{
 			return false;
 		}
+		// Adrian: maybe this is not the best way to fix it but hey, as long as it works :derp:
+
+		if (player.hasArmArmor(ArmorId.Giga) && player.weapon is not Buster && player.weapon.ammo < 4)
+		{
+			return false;
+		}
 		return true;
 	}
 
@@ -2512,11 +2518,11 @@ public partial class Character : Actor, IDamagable
 			if (acidHurtCooldown > acidStackTime)
 			{
 				acidHurtCooldown = 0f;
-				acidDamager?.applyDamage(
+				/*acidDamager?.applyDamage(
 					this, player.weapon is TunnelFang, new AcidBurst(),
 					this, (int)ProjIds.AcidBurstPoison, 1f
 				);
-				new Anim(getCenterPos().addxy(0f, -20f), "torpedo_smoke", 1, null, destroyOnEnd: true).vel = new Point(0f, -50f);
+				new Anim(getCenterPos().addxy(0f, -20f), "torpedo_smoke", 1, null, destroyOnEnd: true).vel = new Point(0f, -50f); */
 			}
 			/*
 			if (isUnderwater() || charState.invincible || isCCImmune())
@@ -2808,12 +2814,7 @@ public partial class Character : Actor, IDamagable
 			if (player.isX)
 			{
 				stingChargeTime -= Global.spf;
-				player.weapon.ammo -= Global.spf * 3f * (player.armArmorNum == 3 ? 0.5f : 1f);
-				if (player.weapon.ammo < 0f)
-				{
-					player.weapon.ammo = 0f;
-				}
-				stingChargeTime = player.weapon.ammo;
+				subTankCooldown = subTankCooldownMax;
 			}
 			else
 			{
@@ -5011,6 +5012,7 @@ public partial class Character : Actor, IDamagable
 
 	public void applyDamage(Player attacker, int? weaponIndex, float damage, int? projId)
 	{
+
 		if (!ownedByLocalPlayer)
 		{
 			return;
@@ -5046,7 +5048,7 @@ public partial class Character : Actor, IDamagable
 			projId != (int)ProjIds.Burn &&
 			projId != (int)NewProjIds.SelfDmg
 		) {
-			damage += 1;
+			damage += damage / 2;
 			acidTime -= acidStackTime;
 			if (acidTime <= 0) {
 				removeAcid();
@@ -5063,7 +5065,7 @@ public partial class Character : Actor, IDamagable
 				}*/
 			}
 			if (hasBarrier(isOrange: false)) {
-				damageSavings += damage * 0.3f;
+				damageSavings += damage * 0.375f;
 			} else if (hasBarrier(isOrange: true)) {
 				damageSavings += damage * 0.25f;
 			}
@@ -5151,7 +5153,7 @@ public partial class Character : Actor, IDamagable
 		}
 		if (player.health > 0f && damage > 0f)
 		{
-			float gigaAmmoToAdd = damage * 2.25f;
+			float gigaAmmoToAdd = damage * 2;
 			if (player.isZero && ownedByLocalPlayer) {
 				player.zeroGigaAttackWeapon.addAmmo(gigaAmmoToAdd, player);
 			}
@@ -5325,21 +5327,40 @@ public partial class Character : Actor, IDamagable
 		healAmount += player.maxHealth;
 	}
 
-	public void addAmmo(float amount)
-	{
-		if (player.isX && player.weapon.ammo >= player.weapon.maxAmmo)
-		{
-			foreach (Weapon weapon in player.weapons)
-			{
-				if (weapon != player.weapon && weapon.ammo != weapon.maxAmmo)
-				{
-					weapon.ammo = MathF.Clamp(weapon.ammo + amount, 0f, weapon.maxAmmo);
-					break;
-				}
-			}
+	public void addPercentAmmo(float amount) {
+		if (player.isSigma || player.isVile) {
+			weaponHealAmount += MathF.Ceiling(amount * 0.32f);
 			return;
 		}
-		weaponHealAmount += amount;
+		if (player.isZero) {
+			player.zeroGigaAttackWeapon.addAmmoHeal(amount);
+			return;
+		}
+		if (player.weapon.ammo >= player.weapon.maxAmmo || player.weapon.reloadLast) {
+			Weapon targetWeapon = null;
+			int targetAmmo = Int32.MaxValue;
+			foreach (Weapon weapon in player.weapons) {
+				if (weapon.reloadLast) {
+					continue;
+				}
+				if (weapon != player.weapon && weapon.ammo < weapon.maxAmmo && weapon.ammo < targetAmmo) {
+					targetWeapon = weapon;
+				}
+			}
+			if (targetWeapon != null) {
+				playSound("subtankFill");
+				targetWeapon.ammo = MathF.Clamp(
+					targetWeapon.ammo + (targetWeapon.maxAmmo * amount  / 100),
+					0,
+					targetWeapon.maxAmmo
+				);
+				return;
+			}
+		}
+		if (player.weapon.ammo >= player.weapon.maxAmmo) {
+			return;
+		}
+		player.weapon.addAmmoHeal(amount);
 	}
 
 	public void increaseCharge()
@@ -5351,10 +5372,10 @@ public partial class Character : Actor, IDamagable
 		}
 		if (player.isX && player.hasArmArmor(1))
 		{
-			factor = 1.5f;
+			factor = 1.375f;
 		}
 		if (player.isX && player.hasArmArmor((int)ArmorId.Xtreme)) {
-			factor = 1.25f;
+			factor = 1.1875f;
 		}
 		if (player.isVile && isLastStand) {
 			factor = 2f;
@@ -10288,7 +10309,10 @@ public partial class Character : Actor, IDamagable
 				}
 			}
 
-			bool shootCondition = shootPressed || (framesSinceLastShootPressed < Global.normalizeFrames(6) && framesSinceLastShootReleased > Global.normalizeFrames(30)) || (shootHeld && player.weapon.isStream && chargeTime < 0.75f);
+			bool shootCondition = shootPressed || (
+				framesSinceLastShootPressed < Global.normalizeFrames(6) &&
+				framesSinceLastShootReleased > Global.normalizeFrames(30)) ||
+				(shootHeld && player.weapon.isStream && chargeTime < charge2Time);
 
 			/*if (shootPressed && stockedXSaber >= 1 && xSaberCooldown <= 0f) {
 				shoot(doCharge: false);
@@ -10365,7 +10389,7 @@ public partial class Character : Actor, IDamagable
 				Point busterPos = getShootPos();
 				if (raySplasherCooldown2 == 0f)
 				{
-					player.weapon.addAmmo(-0.15f, player);
+					//player.weapon.addAmmo(-player.weapon.getAmmoUsage(0), player);
 					raySplasherCooldown2 = 0.03f;
 					new RaySplasherProj(player.weapon, busterPos, getShootXDir(), raySplasherMod % 3, raySplasherMod / 3 % 3, isTurret: false, player, player.getNextActorNetId(), rpc: true);
 					raySplasherMod++;
@@ -11210,6 +11234,7 @@ public partial class Character : Actor, IDamagable
 		player.zeroDownThrustWeaponA.update();
 		player.zeroDownThrustWeaponS.update();
 		player.zeroGigaAttackWeapon.update();
+		player.zeroGigaAttackWeapon.charLinkedUpdate(this, true);
 		if (dashAttackCooldown > 0f)
 		{
 			dashAttackCooldown = Helpers.clampMin0(dashAttackCooldown - Global.spf);
@@ -11895,7 +11920,7 @@ public partial class Character : Actor, IDamagable
 					zeroLemonsOnField.RemoveAt(i);
 				}
 			}
-			if (zeroLemonsOnField.Count >= 3)
+			if (zeroLemonsOnField.Count >= 2)
 			{
 				return;
 			}

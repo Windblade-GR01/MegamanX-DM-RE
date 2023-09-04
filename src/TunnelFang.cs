@@ -2,6 +2,7 @@ using System.Collections.Generic;
 
 namespace MMXOnline;
 
+// TAG: X Weapon
 public class TunnelFang : Weapon
 {
 	public TunnelFang()
@@ -14,19 +15,19 @@ public class TunnelFang : Weapon
 		weaponSlotIndex = 24;
 		killFeedIndex = 47;
 		weaknessIndex = 17;
+		maxAmmo = 28;
+		ammo = maxAmmo;
+		allowSmallBar = false;
 	}
 
-	public override float getAmmoUsage(int chargeLevel)
-	{
-		if (chargeLevel != 3)
-		{
-			if (timeSinceLastShoot.HasValue && timeSinceLastShoot < rateOfFire)
-			{
+	public override float getAmmoUsage(int chargeLevel) {
+		if (chargeLevel != 3) {
+			if (timeSinceLastShoot.HasValue && timeSinceLastShoot < rateOfFire) {
 				return 1f;
 			}
 			return 2f;
 		}
-		return 8f;
+		return 7;
 	}
 
 	public override void getProjectile(Point pos, int xDir, Player player, float chargeLevel, ushort netProjId)

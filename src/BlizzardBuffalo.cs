@@ -42,6 +42,7 @@ public class BlizzardBuffalo : Maverick
 		}
 		isTough = true;
 		canDoubleJump = true;
+		hasSuperStomp = true;
 	}
 
 	public override void update()
@@ -132,20 +133,19 @@ public class BlizzardBuffalo : Maverick
 		return mshoot;
 	}
 
-	public float getStompDamage()
-	{
+	public float getStompDamage() {
 		float damagePercent = 0f;
-		if (deltaPos.y > 150f * Global.spf)
-		{
-			damagePercent = 0.5f;
+		if (deltaPos.y > 0) {
+			damagePercent = 1;
 		}
-		if (deltaPos.y > 225f * Global.spf)
-		{
-			damagePercent = 0.75f;
+		if (deltaPos.y > 150f * Global.spf) {
+			damagePercent = 2;
 		}
-		if (deltaPos.y > 300f * Global.spf)
-		{
-			damagePercent = 1f;
+		if (deltaPos.y > 235f * Global.spf) {
+			damagePercent = 3;
+		}
+		if (deltaPos.y > 300f * Global.spf) {
+			damagePercent = 4;
 		}
 		return damagePercent;
 	}
@@ -163,7 +163,7 @@ public class BlizzardBuffalo : Maverick
 			{
 				return new GenericMeleeProj(
 					weapon, centerPoint, ProjIds.BBuffaloStomp, player,
-					4f * damagePercent, 26, 0.5f,
+					damagePercent, 26, 1.25f,
 					owningActor: this
 				);
 			}
@@ -171,14 +171,11 @@ public class BlizzardBuffalo : Maverick
 		return null;
 	}
 
-	public override void updateProjFromHitbox(Projectile proj)
-	{
-		if (sprite.name.EndsWith("fall"))
-		{
+	public override void updateProjFromHitbox(Projectile proj) {
+		if (sprite.name.EndsWith("fall")) {
 			float damagePercent = getStompDamage();
-			if (damagePercent > 0f)
-			{
-				proj.damager.damage = 4f * damagePercent;
+			if (damagePercent > 0f) {
+				proj.damager.damage = damagePercent;
 			}
 		}
 	}

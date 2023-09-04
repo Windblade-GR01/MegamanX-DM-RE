@@ -1,9 +1,7 @@
 namespace MMXOnline;
 
-public class ShinMessenkou : Weapon
-{
-	public ShinMessenkou(Player player)
-	{
+public class ShinMessenkou : Weapon {
+	public ShinMessenkou(Player player) {
 		damager = new Damager(player, 4f, 26, 0.5f);
 		ammo = 0f;
 		rateOfFire = 1f;
@@ -12,10 +10,10 @@ public class ShinMessenkou : Weapon
 		type = 3;
 		weaponBarBaseIndex = 43;
 		weaponBarIndex = 37;
+		maxAmmo = 28;
 	}
 
-	public override float getAmmoUsage(int chargeLevel)
-	{
-		return 16f;
+	public override float getAmmoUsage(int chargeLevel) {
+		return 14;
 	}
 }

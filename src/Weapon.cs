@@ -67,8 +67,21 @@ public class Weapon
 	public int vileShootStyle = 0;
 
 	public int moduleId = -1;
-	
+
 	public bool isTemp = false;
+
+	public bool allowSmallBar = true;
+
+	public float ammoDisplayScale = 1;
+	public float ammoDisplayScaleSmall = 2;
+
+	public float weaponHealAmount = 0;
+	public float weaponHealTime = 0;
+	public float weaponHealCount = 0;
+	
+	public bool reloadLast = false;
+
+	Weapon hyperChargeWeapon;
 
 	public Weapon()
 	{
@@ -347,6 +360,34 @@ public class Weapon
 		}
 	}
 
+	public void charLinkedUpdate(Character character, bool isAlwaysOn) {
+		if (ammo >= maxAmmo) {
+			weaponHealAmount = 0f;
+		}
+		if (weaponHealAmount > 0f) {
+			weaponHealTime += 1;
+			if (weaponHealTime >= 4) {
+				weaponHealCount += ammoDisplayScale;
+				weaponHealTime = 0;
+				weaponHealAmount -= ammoDisplayScale;
+				ammo = Helpers.clampMax(ammo + ammoDisplayScale, maxAmmo);
+				if (weaponHealCount >= 1) {
+					weaponHealCount = 0;
+					if (isAlwaysOn || character.player.weapon == this) {
+						character.playSound("heal", forcePlay: true);
+					}
+				}
+			}
+		}
+	}
+
+	public void addAmmoHeal(float ammoAdd) {
+		if (ammo >= maxAmmo) {
+			return;
+		}
+		weaponHealAmount += MathF.Ceiling(maxAmmo * ammoAdd / 100);
+	}
+
 	public float getDamage(float currentDamage)
 	{
 		if (currentDamage == 1f)
@@ -457,11 +498,31 @@ public class Weapon
 				soundTime = 0.25f;
 			}
 		}
-		if (player.character.ownedByLocalPlayer)
-		{
-			float ammoUsage;
-			if (this is Sting && player.character.isInvisibleBS.getValue() && chargeLevel != 3) {
-				ammoUsage = 4;
+		if (player.character.ownedByLocalPlayer) {
+			float ammoUsage = 0;
+			if (this is Sting sting && player.character.isInvisibleBS.getValue()) {
+				ammoUsage = sting.getAltAmmoUsage(chargeLevel);
+			} else if (this is HyperBuster hb) {
+				ammo -= hb.getChipFactoredAmmoUsage(player, chargeLevel);
+				if (ammo < 0) { ammo = 0; }
+				return;
+			} else {
+				ammoUsage = getAmmoUsage(chargeLevel);
+			}
+			if (ammoUsage != 0) {
+				addAmmo(0f - ammoUsage, player);
+			}
+		}
+	}
+
+	public void getNeededAmmo(Point pos, int xDir, Player player, int chargeLevel, ushort netProjId) {
+		if (player.character == null) {
+			return;
+		}
+		if (player.character.ownedByLocalPlayer) {
+			float ammoUsage = 0;
+			if (this is Sting sting && player.character.isInvisibleBS.getValue()) {
+				ammoUsage = sting.getAltAmmoUsage(chargeLevel);
 			} else if (this is FireWave) {
 				if (chargeLevel == 3) {
 					ammoUsage = 8;
@@ -472,9 +533,6 @@ public class Weapon
 						ammoUsage = Global.spf * 10f;
 					}
 				}
-			} else if (this is Buster) {
-				ammoUsage = 0;
-				return;
 			} else if (this is HyperBuster hb) {
 				ammo -= hb.getChipFactoredAmmoUsage(player, chargeLevel);
 				if (ammo < 0) { ammo = 0; }
@@ -482,7 +540,9 @@ public class Weapon
 			} else {
 				ammoUsage = getAmmoUsage(chargeLevel);
 			}
-			addAmmo(0f - ammoUsage, player);
+			if (ammoUsage != 0) {
+				addAmmo(0f - ammoUsage, player);
+			}
 		}
 	}
 
@@ -490,8 +550,9 @@ public class Weapon
 	{
 		if (player.isX && player.armArmorNum == 3 && amount < 0f)
 		{
-			amount *= 0.75f;
+			if (player.weapon is not HyperBuster && hyperChargeWeapon is not Buster) amount *= 0.75f;
 		}
+
 		ammo += amount;
 		ammo = Helpers.clamp(ammo, 0f, maxAmmo);
 	}
@@ -503,6 +564,19 @@ public class Weapon
 
 	public virtual bool canShoot(int chargeLevel, Player player)
 	{
+
+		if (player.isX)
+		{
+			if (chargeLevel >= 3)
+			{
+				if (ammo >= 4) return true;
+				else return false;
+			}
+
+			if (ammo > 0) return true;
+			else return false;
+		}
+		
 		return ammo > 0f;
 	}
 

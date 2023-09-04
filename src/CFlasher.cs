@@ -14,11 +14,11 @@ public class CFlasher : Weapon
 		weaponSlotIndex = 64;
 		type = 1;
 		displayName = "Messenkou";
-		description = new string[2] { "A less damaging blast that can pierce enemies.", "Energy cost: 8" };
+		description = new string[2] { "A less damaging blast that can pierce enemies.", "Energy cost: 7" };
+		maxAmmo = 28;
 	}
 
-	public override float getAmmoUsage(int chargeLevel)
-	{
-		return 8f;
+	public override float getAmmoUsage(int chargeLevel) {
+		return 7;
 	}
 }

@@ -100,54 +100,14 @@ public class TunnelRhino : Maverick
 		};
 	}
 
-	public float getStompDamage()
-	{
-		float damagePercent = 0f;
-		if (deltaPos.y > 150f * Global.spf)
-		{
-			damagePercent = 0.5f;
-		}
-		if (deltaPos.y > 225f * Global.spf)
-		{
-			damagePercent = 0.75f;
-		}
-		if (deltaPos.y > 300f * Global.spf)
-		{
-			damagePercent = 1f;
-		}
-		return damagePercent;
-	}
-
-	public override Projectile getProjFromHitbox(Collider hitbox, Point centerPoint)
-	{
-		if (sprite.name.EndsWith("_dash") && grounded)
-		{
+	public override Projectile getProjFromHitbox(Collider hitbox, Point centerPoint) {
+		if (sprite.name.EndsWith("_dash") && grounded) {
 			return new GenericMeleeProj(weapon, centerPoint, ProjIds.TunnelRDash, player, 4f, 26, 0.5f, this);
-		}
-		if (sprite.name.Contains("fall"))
-		{
-			float damagePercent = getStompDamage();
-			if (damagePercent > 0f)
-			{
-				return new GenericMeleeProj(
-					weapon, centerPoint, ProjIds.TunnelRStomp,
-					player, 4f * damagePercent, 26, 0.5f,
-					owningActor: this
-				);
-			}
 		}
 		return null;
 	}
 
-	public override void updateProjFromHitbox(Projectile proj)
-	{
-		if (sprite.name.EndsWith("fall"))
-		{
-			float damagePercent = getStompDamage();
-			if (damagePercent > 0f)
-			{
-				proj.damager.damage = 4f * damagePercent;
-			}
-		}
+	public override void updateProjFromHitbox(Projectile proj) {
+
 	}
 }

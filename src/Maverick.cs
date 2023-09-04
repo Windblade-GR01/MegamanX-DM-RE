@@ -58,6 +58,8 @@ public class Maverick : Actor, IDamagable
 
 	public bool isHeavy;
 
+	public bool hasSuperStomp;
+
 	public bool isTough;
 
 	public int airJumpNum = 0;
@@ -842,14 +844,22 @@ public class Maverick : Actor, IDamagable
 		);
 	}
 
-	public override Collider getGlobalCollider()
-	{
-		if (reversedGravity && this is MagnaCentipede) {
-			return new Collider(
-				new Rect(0f, 0f, width, height).getPoints(),
-				isTrigger: false, this, isClimbable: false,
-				isStatic: false, HitboxFlag.Hurtbox, new Point(0f, -50 + height)
-			);
+	public override Collider getGlobalCollider() {
+		if (this is MagnaCentipede) {
+			if (sprite.name.Contains("teleport_out") || sprite.name.Contains("gravity_shift")) {
+				return new Collider( 
+					new Rect(0f, 0f, width, 50).getPoints(),
+					isTrigger: false, this, isClimbable: false,
+					isStatic: false, HitboxFlag.Hurtbox, new Point(0f, 0)
+				);
+			}
+			else if (reversedGravity && this is MagnaCentipede) {
+				return new Collider( 
+					new Rect(0f, 0f, width, height).getPoints(),
+					isTrigger: false, this, isClimbable: false,
+					isStatic: false, HitboxFlag.Hurtbox, new Point(0f, -50 + height)
+				);
+			}
 		}
 		return new Collider(
 			new Rect(0f, 0f, width, height).getPoints(),

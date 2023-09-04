@@ -88,10 +88,8 @@ public class ArmoredArmadillo : Maverick
 		if (aiBehavior == MaverickAIBehavior.Control)
 		{
 			if (state is not ArmoredAGuardState &&
-				state is not MIdle &&
-				state is not MRun &&
-				state is not MFall &&
-				state is not MJump
+				!state.canActAir &&
+				!state.canActGround
 			) {
 				return;
 			}

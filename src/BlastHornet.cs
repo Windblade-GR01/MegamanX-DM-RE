@@ -45,52 +45,33 @@ public class BlastHornet : Maverick
 	{
 		base.update();
 		wings.update();
-		if (!ownedByLocalPlayer)
-		{
+		if (!ownedByLocalPlayer) {
 			return;
 		}
-		if (cursor != null && cursor.destroyed)
-		{
+		if (cursor != null && cursor.destroyed) {
 			cursor = null;
 		}
-		if (aiBehavior != MaverickAIBehavior.Control)
-		{
+		if (aiBehavior != MaverickAIBehavior.Control) {
 			return;
 		}
-		if (state is MIdle || state is MRun)
-		{
-			if (base.input.isPressed("shoot", player))
-			{
+		if (state.canActGround) {
+			if (base.input.isPressed("shoot", player)) {
 				changeState(new BHornetShootState(isGrounded: true));
-			}
-			else if (base.input.isPressed("special1", player))
-			{
+			} else if (base.input.isPressed("special1", player)) {
 				MaverickState specialState = getSpecialState();
 				if (specialState != null) {
 					changeState(specialState);
 				}
 			}
-		}
-		else
-		{
-			if (!(state is MJump) && !(state is MFall) && !(state is MFly))
-			{
-				return;
-			}
-			if (base.input.isPressed("shoot", player))
-			{
+		} else if (state.canActAir) {
+			if (base.input.isPressed("shoot", player)) {
 				changeState(new BHornetShootState(isGrounded: false));
-			}
-			else if (base.input.isPressed("special1", player))
-			{
+			} else if (base.input.isPressed("special1", player)) {
 				MaverickState specialState = getSpecialState();
-				if (specialState != null)
-				{
+				if (specialState != null) {
 					changeState(specialState);
 				}
-			}
-			else if (base.input.isPressed("dash", player))
-			{
+			} else if (base.input.isPressed("dash", player)) {
 				changeState(new BHornetStingState());
 			}
 		}

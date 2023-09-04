@@ -143,52 +143,21 @@ public class WheelGator : Maverick
 		return new List<ShaderWrapper>();
 	}
 
-	public override Projectile getProjFromHitbox(Collider hitbox, Point centerPoint)
-	{
-		if (sprite.name.Contains("drill_loop"))
-		{
+	public override Projectile getProjFromHitbox(Collider hitbox, Point centerPoint) {
+		if (sprite.name.Contains("drill_loop")) {
 			return new GenericMeleeProj(weapon, centerPoint, ProjIds.WheelGSpin, player, 1f, 26, 0.1f, this);
 		}
-		if (sprite.name.Contains("eat_start") && sprite.frameIndex > 4)
-		{
+		if (sprite.name.Contains("eat_start") && sprite.frameIndex > 4) {
 			/*
-			if (hitbox.name == "eat")
-			{
+			if (hitbox.name == "eat") {
 				return new GenericMeleeProj(weapon, centerPoint, ProjIds.WheelGEat, player, 0f, 0, 0.5f, this);
 			}
 			*/
 			return new GenericMeleeProj(weapon, centerPoint, ProjIds.WheelGBite, player, 4f, 26, 0.5f, this);
 		}
-		if (sprite.name.Contains("grab_start") && deltaPos.y <= 0f)
-		{
+		if (sprite.name.Contains("grab_start") && deltaPos.y <= 0f) {
 			return new GenericMeleeProj(weapon, centerPoint, ProjIds.WheelGGrab, player, 0f, 0, 0.5f, this);
 		}
-		/*
-		if (sprite.name.Contains("fall"))
-		{
-			float damagePercent = 0f;
-			if (deltaPos.y > 100f * Global.spf)
-			{
-				damagePercent = 0.5f;
-			}
-			if (deltaPos.y > 200f * Global.spf)
-			{
-				damagePercent = 0.75f;
-			}
-			if (deltaPos.y > 300f * Global.spf)
-			{
-				damagePercent = 1f;
-			}
-			if (damagePercent > 0f)
-			{
-				return new GenericMeleeProj(
-					weapon, centerPoint, ProjIds.WheelGStomp,
-					player, 4f * damagePercent, 26, 1f,
-					owningActor: this
-				);
-			}
-		}
-		*/
 		return null;
 	}
 

@@ -11,6 +11,7 @@ public class MFly : MaverickState
 	public MFly(string transitionSprite = "")
 		: base("fly", transitionSprite)
 	{
+		canActAir = true;
 	}
 
 	public override void update()

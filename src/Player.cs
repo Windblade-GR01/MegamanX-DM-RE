@@ -1488,6 +1488,10 @@ public class Player
 
 	public float getMaxHealth()
 	{
+		if (isAxl && disguise == null) {
+			return 14 * getHealthModifier();
+		}
+
 		if (isRaidBoss) {
 			return 32 * getHealthModifier();
 		}
@@ -5145,6 +5149,9 @@ public class Player
 		foreach (Weapon weapon in weapons)
 		{
 			weapon.update();
+			if (health > 0 && character != null) {
+				weapon.charLinkedUpdate(character, false);
+			}
 		}
 	}
 

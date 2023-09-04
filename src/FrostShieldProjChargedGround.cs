@@ -7,7 +7,7 @@ public class FrostShieldProjChargedGround : Projectile
 	public Character character;
 
 	public FrostShieldProjChargedGround(Weapon weapon, Point pos, int xDir, Player player, ushort netProjId, bool rpc = false)
-		: base(weapon, pos, xDir, 0f, 3f, player, "frostshield_charged_ground", 13, 1f, netProjId, player.ownedByLocalPlayer)
+		: base(weapon, pos, xDir, 0f, 2f, player, "frostshield_charged_ground", 13, 1f, netProjId, player.ownedByLocalPlayer)
 	{
 		maxTime = 4f;
 		projId = 71;

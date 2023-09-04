@@ -1,25 +1,26 @@
 namespace MMXOnline;
 
-public class FlameMJumpPressState : MaverickState
-{
+public class FlameMJumpPressState : MaverickState {
+	bool startFall;
+
 	public FlameMJumpPressState()
-		: base("fall")
-	{
+		: base("fall") {
 	}
 
-	public override void update()
-	{
+	public override void update() {
 		base.update();
-		if (base.player != null && maverick.grounded)
-		{
+		if (!startFall && stateTime > 0.125) {
+			maverick.vel.y = 300;
+			startFall = true;
+		}
+		if (player != null && maverick.grounded) {
 			landingCode();
 		}
 	}
 
-	public override void onEnter(MaverickState oldState)
-	{
+	public override void onEnter(MaverickState oldState) {
 		base.onEnter(oldState);
-		maverick.vel = new Point(0f, 300f);
+		maverick.vel.y = -350;
 		canLandCustom = false;
 	}
 }

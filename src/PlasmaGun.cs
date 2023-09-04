@@ -9,7 +9,7 @@ public class PlasmaGun : AxlWeapon
 	{
 		shootSounds = new List<string> { "plasmaGun", "plasmaGun", "plasmaGun", "plasmaGun" };
 		rateOfFire = 0.75f;
-		altFireCooldown = 2f;
+		altFireCooldown = 3f;
 		index = 135;
 		weaponBarBaseIndex = 36;
 		weaponSlotIndex = 56;

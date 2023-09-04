@@ -2,10 +2,9 @@ using System.Collections.Generic;
 
 namespace MMXOnline;
 
-public class RollingShield : Weapon
-{
-	public RollingShield()
-	{
+// TAG: X Weapon
+public class RollingShield : Weapon {
+	public RollingShield() {
 		index = 3;
 		killFeedIndex = 3;
 		weaponBarBaseIndex = 3;
@@ -14,6 +13,16 @@ public class RollingShield : Weapon
 		weaknessIndex = 6;
 		shootSounds = new List<string> { "rollingShield", "rollingShield", "rollingShield", "" };
 		rateOfFire = 0.75f;
+		maxAmmo = 22;
+		ammo = maxAmmo;
+		allowSmallBar = false;
+	}
+
+	public override float getAmmoUsage(int chargeLevel) {
+		if (chargeLevel >= 3) {
+			return 5;
+		}
+		return 1;
 	}
 
 	public override void getProjectile(Point pos, int xDir, Player player, float chargeLevel, ushort netProjId) {

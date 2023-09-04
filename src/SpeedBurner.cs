@@ -2,25 +2,30 @@ using System.Collections.Generic;
 
 namespace MMXOnline;
 
+// TAG: X Weapon
 public class SpeedBurner : Weapon
 {
 	public SpeedBurner(Player player)
 	{
 		damager = new Damager(player, 3f, 26, 1f);
 		shootSounds = new List<string> { "speedBurner", "speedBurner", "speedBurner", "speedBurnerCharged" };
-		rateOfFire = 0.75f;
+		rateOfFire = 1f;
 		index = 16;
 		weaponBarBaseIndex = 16;
 		weaponBarIndex = weaponBarBaseIndex;
 		weaponSlotIndex = 16;
 		killFeedIndex = 27;
 		weaknessIndex = 10;
+		maxAmmo = 16;
+		ammo = maxAmmo;
+		allowSmallBar = false;
 	}
+
 	public override float getAmmoUsage(int chargeLevel) {
-    	if (chargeLevel < 3) {
-    	    return 2f;
-    	}
-    	return base.getAmmoUsage(chargeLevel);
+		if (chargeLevel >= 3) {
+			return 4;
+		}
+		return 1;
 	}
 
 	public override void getProjectile(Point pos, int xDir, Player player, float chargeLevel, ushort netProjId)

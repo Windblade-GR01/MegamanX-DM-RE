@@ -86,7 +86,7 @@ public class RaySplasherTurret : Actor, IDamagable
 		}
 		if (state == 1 || state == 2) {
 			drainTime += Global.spf;
-			if (drainTime >= 6f)
+			if (drainTime >= 10)
 			{
 				destroySelf();
 				return;

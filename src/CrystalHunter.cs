@@ -3,10 +3,9 @@ using System.Linq;
 
 namespace MMXOnline;
 
-public class CrystalHunter : Weapon
-{
-	public CrystalHunter()
-	{
+// TAG: X Weapon
+public class CrystalHunter : Weapon {
+	public CrystalHunter() {
 		shootSounds = new List<string> { "crystalHunter", "crystalHunter", "crystalHunter", "crystalHunterCharged" };
 		rateOfFire = 1.25f; // Changes to this are pointless as it has a per-character cooldown.
 		index = 9;
@@ -16,48 +15,40 @@ public class CrystalHunter : Weapon
 		killFeedIndex = 20;
 		weaknessIndex = 15;
 		switchCooldown = 0.5f;
+		maxAmmo = 10;
+		ammo = maxAmmo;
+		allowSmallBar = false;
 	}
 
-	public override float getAmmoUsage(int chargeLevel)
-	{
-		if (chargeLevel != 3)
-		{
-			return 3f;
+	public override float getAmmoUsage(int chargeLevel) {
+		if (chargeLevel >= 3) {
+			return 2;
 		}
-		return 8f;
+		return 1;
 	}
 
-	
-	public override void getProjectile(Point pos, int xDir, Player player, float chargeLevel, ushort netProjId)
-	{
-		if (chargeLevel != 3f)
-		{
-			if (player.input.isHeld("up", player))
-			{
-				pos = pos.addxy(5,-10);
+
+	public override void getProjectile(Point pos, int xDir, Player player, float chargeLevel, ushort netProjId) {
+		if (chargeLevel != 3f) {
+			if (player.input.isHeld("up", player)) {
+				pos = pos.addxy(5, -10);
 			}
 			new CrystalHunterProj(this, pos, xDir, player, 0, netProjId);
-		}
-		else
-		{
-		int amount = Global.level.chargedCrystalHunters.Count((CrystalHunterCharged c) => c.owner == player);
-		if (amount >= 2)
-		{
-			for (int i = Global.level.chargedCrystalHunters.Count - 2; i >= 0; i--)
-			{
-				CrystalHunterCharged cch = Global.level.chargedCrystalHunters[i];
-				if (cch.owner == player)
-				{
-					cch.destroySelf();
-					amount--;
-					if (amount < 2)
-					{
-						break;
+		} else {
+			int amount = Global.level.chargedCrystalHunters.Count((CrystalHunterCharged c) => c.owner == player);
+			if (amount >= 2) {
+				for (int i = Global.level.chargedCrystalHunters.Count - 2; i >= 0; i--) {
+					CrystalHunterCharged cch = Global.level.chargedCrystalHunters[i];
+					if (cch.owner == player) {
+						cch.destroySelf();
+						amount--;
+						if (amount < 2) {
+							break;
+						}
 					}
 				}
 			}
-		}
-		new CrystalHunterCharged(pos, player, netProjId, player.ownedByLocalPlayer);
+			new CrystalHunterCharged(pos, player, netProjId, player.ownedByLocalPlayer);
 		}
 	}
 }

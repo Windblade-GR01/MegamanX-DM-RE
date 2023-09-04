@@ -2,10 +2,9 @@ using System.Collections.Generic;
 
 namespace MMXOnline;
 
-public class Torpedo : Weapon
-{
-	public Torpedo()
-	{
+// TAG: X Weapon
+public class Torpedo : Weapon {
+	public Torpedo() {
 		index = 1;
 		killFeedIndex = 1;
 		weaponBarBaseIndex = 1;
@@ -14,21 +13,20 @@ public class Torpedo : Weapon
 		weaknessIndex = 3;
 		shootSounds = new List<string> { "torpedo", "torpedo", "torpedo", "buster3" };
 		rateOfFire = 0.625f;
+		maxAmmo = 22;
+		ammo = maxAmmo;
+		allowSmallBar = false;
 	}
 
-	public override float getAmmoUsage(int chargeLevel)
-	{
-		if (chargeLevel < 3)
-		{
-			return 1.5f;
+	public override float getAmmoUsage(int chargeLevel) {
+		if (chargeLevel >= 3) {
+			return 5;
 		}
-		return base.getAmmoUsage(chargeLevel);
+		return 1;
 	}
 
-	public override void getProjectile(Point pos, int xDir, Player player, float chargeLevel, ushort netProjId)
-	{
-		if (chargeLevel != 3f)
-		{
+	public override void getProjectile(Point pos, int xDir, Player player, float chargeLevel, ushort netProjId) {
+		if (chargeLevel != 3f) {
 			new TorpedoProj(this, pos, xDir, player, 0, netProjId);
 			return;
 		}

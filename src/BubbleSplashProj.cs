@@ -3,7 +3,7 @@ namespace MMXOnline;
 public class BubbleSplashProj : Projectile
 {
 	public BubbleSplashProj(Weapon weapon, Point pos, int xDir, Player player, ushort netProjId, bool rpc = false)
-		: base(weapon, pos, xDir, 75f, 0.6f, player, "bubblesplash_proj_start", 0, 0f, netProjId, player.ownedByLocalPlayer)
+		: base(weapon, pos, xDir, 75f, 1, player, "bubblesplash_proj_start", 0, 0f, netProjId, player.ownedByLocalPlayer)
 	{
 		maxTime = 0.75f;
 		useGravity = false;

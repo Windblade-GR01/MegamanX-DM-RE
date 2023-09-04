@@ -11,12 +11,16 @@ public class MJump : MaverickState {
 
 	bool releasedJump = false;
 
-	public MJump(MaverickState followUpAiState = null, bool isWallKick = false)
-		: base("jump", "") {
+	public MJump(
+		MaverickState followUpAiState = null, bool isWallKick = false
+	) : base(
+		"jump", ""
+	) {
 		this.followUpAiState = followUpAiState;
 		if (!isWallKick) {
 			wallKickMultiplier = 1;
 		}
+		canActAir = true;
 	}
 
 	public override void update() {

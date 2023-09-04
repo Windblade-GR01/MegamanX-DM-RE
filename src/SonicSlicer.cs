@@ -2,10 +2,9 @@ using System.Collections.Generic;
 
 namespace MMXOnline;
 
-public class SonicSlicer : Weapon
-{
-	public SonicSlicer()
-	{
+// TAG: X Weapon
+public class SonicSlicer : Weapon {
+	public SonicSlicer() {
 		shootSounds = new List<string> { "sonicSlicer", "sonicSlicer", "sonicSlicer", "sonicSlicerCharged" };
 		rateOfFire = 0.85f;
 		index = 13;
@@ -14,20 +13,20 @@ public class SonicSlicer : Weapon
 		weaponSlotIndex = 13;
 		killFeedIndex = 24;
 		weaknessIndex = 9;
+		maxAmmo = 16;
+		ammo = maxAmmo;
+		allowSmallBar = false;
 	}
-	public override float getAmmoUsage(int chargeLevel)
-{
-    if (chargeLevel < 3)
-    {
-        return 2f;
-    }
-    return base.getAmmoUsage(chargeLevel);
-}
 
-	public override void getProjectile(Point pos, int xDir, Player player, float chargeLevel, ushort netProjId)
-	{
-		if (chargeLevel != 3f)
-		{
+	public override float getAmmoUsage(int chargeLevel) {
+		if (chargeLevel >= 3) {
+			return 4;
+		}
+		return 1;
+	}
+
+	public override void getProjectile(Point pos, int xDir, Player player, float chargeLevel, ushort netProjId) {
+		if (chargeLevel != 3f) {
 			new SonicSlicerStart(this, pos, xDir, player, netProjId);
 			return;
 		}
