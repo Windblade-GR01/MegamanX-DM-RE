@@ -106,7 +106,7 @@ public class XUPGrabState : CharState
 		base.onExit(newState);
 		character.useGravity = true;
 		character.grabCooldown = 1f;
-		victim.grabHitCooldown[player.id + "_" + (int)ProjIds.UPGrab] = 2f;
+		victim.grabHitCooldown[player.id + "_" + (int)ProjIds.UPGrab] = GenericGrabbedState.grabHitCooldown;
 		victim?.releaseGrab(character);
 	}
 }

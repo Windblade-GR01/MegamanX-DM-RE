@@ -130,7 +130,7 @@ public class VileMK2GrabState : CharState
 		base.onExit(newState);
 		character.grabCooldown = 1f;
 		character.useGravity = true;
-		victim.grabHitCooldown[player.id + "_" + (int)ProjIds.VileMK2Grab] = 2f;
+		victim.grabHitCooldown[player.id + "_" + (int)ProjIds.VileMK2Grab] = GenericGrabbedState.grabHitCooldown;
 		victim?.releaseGrab(character);
 	}
 }

@@ -26,6 +26,8 @@ public class GenericGrabbedState : CharState
 
 	public int grabId;
 
+	public const float grabHitCooldown = 3;
+
 	public GenericGrabbedState(
 		Actor grabber, float maxGrabTime, string grabSpriteSuffix, int projId,
 		bool reverseZIndex = false, bool freeOnHitWall = true,
@@ -120,9 +122,9 @@ public class GenericGrabbedState : CharState
 	{
 		base.onExit(newState);
 		if (grabber is Character chara) {
-			character.grabHitCooldown[chara.player.id + "_" + grabId] = 3f;
+			character.grabHitCooldown[chara.player.id + "_" + grabId] = GenericGrabbedState.grabHitCooldown;
 		} else if (grabber is Maverick maverick) {
-			character.grabHitCooldown[maverick.player.id + "_" + grabId] = 2f;
+			character.grabHitCooldown[maverick.player.id + "_" + grabId] = GenericGrabbedState.grabHitCooldown;
 		}
 		character.useGravity = true;
 		character.setzIndex(savedZIndex);

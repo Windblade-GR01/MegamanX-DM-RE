@@ -94,7 +94,7 @@ public abstract class MGrabbed : MaverickState {
 		base.onExit(newState);
 		maverick.useGravity = true;
 		maverick.setzIndex(savedZIndex);
-		maverick.grabHitCooldown[player.id + "_" + grabId] = 2f;
+		maverick.grabHitCooldown[player.id + "_" + grabId] = GenericGrabbedState.grabHitCooldown;
 		maverick.isInGrabState = false;
 	}
 
