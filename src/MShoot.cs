@@ -28,9 +28,9 @@ public class MShoot : MaverickState
 		{
 			return;
 		}
-		if (!maverick.grounded && !maverick.isFlying) {
+		if (!maverick.isFlying) {
 			airMove();
-			maverick.stopOnCeilingHit();
+			attackJump();
 		}
 		if (base.input.isHeld("shoot", base.player))
 		{

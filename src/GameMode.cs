@@ -461,7 +461,10 @@ public class GameMode
 				remainingTime -= Global.spf;
 			}
 		}
-		bool isWarpIn = level.mainPlayer.character != null && level.mainPlayer.character.isWarpIn();
+		bool isWarpIn = (
+			level.mainPlayer.character != null &&
+			level.mainPlayer.character.isWarpIn()
+		);
 		Helpers.decrementTime(ref UpgradeMenu.subtankDelay);
 		if (!isOver)
 		{

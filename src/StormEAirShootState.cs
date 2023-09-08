@@ -16,8 +16,9 @@ public class StormEAirShootState : MaverickState
 
 		if (base.player != null)
 		{
-			if (!maverick.isFlying && !maverick.grounded) {
-				base.airMove();
+			if (!maverick.isFlying) {
+				airMove();
+				attackJump();
 			}
 
 			Point? shootPos = maverick.getFirstPOI();

@@ -68,9 +68,8 @@ public class Velguarder : Maverick
 		return "velg";
 	}
 
-	public override float getRunSpeed()
-	{
-		return 135f;
+	public override float getRunSpeed() {
+		return 150;
 	}
 
 	public MaverickState getShootState()

@@ -12,6 +12,8 @@ public class VoltCUpBeamState : MaverickState
 	{
 		base.update();
 		airMove();
+		attackJump();
+
 		Point? shootPos = maverick.getFirstPOI();
 		Point? shootPos2 = maverick.getFirstPOI(1);
 		if (once || !shootPos.HasValue)

@@ -82,9 +82,7 @@ public class MagnaCentipede : Maverick
 		}
 		if (aiBehavior == MaverickAIBehavior.Control)
 		{
-			bool isJumping = state is MFall || state is MJump;
-
-			if (state is MIdle || state is MRun)
+			if (state.canActGround)
 			{
 				if (shootHeldTime > 0.2f && magnetMineParent == null && !noTail)
 				{
@@ -99,13 +97,13 @@ public class MagnaCentipede : Maverick
 				{
 					changeState(new MagnaCMagnetPullState());
 				}
-				else if (base.input.isPressed("dash", player) && ammo >= 8f && teleportCooldown == 0f && !isJumping)
+				else if (base.input.isPressed("dash", player) && ammo >= 8f && teleportCooldown == 0f)
 				{
 					deductAmmo(8);
 					changeState(new MagnaCTeleportState());
 				}
 			}
-			if (isJumping) {
+			if (state.canActAir) {
 				if (base.input.isPressed("shoot", player)) {
 					changeState(new MagnaCShootState());
 				} else if (base.input.isPressed("dash", player) && ammo >= 8f && teleportCooldown == 0f) {
@@ -114,7 +112,7 @@ public class MagnaCentipede : Maverick
 				}
 			}
 
-			if ((state is MJump || state is MFall) && base.input.isPressed("special1", player))
+			if (state.canActAir && base.input.isPressed("special1", player))
 			{
 				if (reversedGravity)
 				{
@@ -132,7 +130,7 @@ public class MagnaCentipede : Maverick
 				}
 			}
 		}
-		if (state is MIdle || state is MRun)
+		if (state.canActGround)
 		{
 			shootHeldLastFrame = base.input.isHeld("shoot", player);
 			if (shootHeldLastFrame)
@@ -151,9 +149,8 @@ public class MagnaCentipede : Maverick
 		}
 	}
 
-	public override float getRunSpeed()
-	{
-		return 200f;
+	public override float getRunSpeed() {
+		return 198;
 	}
 
 	public override float getDashSpeed()

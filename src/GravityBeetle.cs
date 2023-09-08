@@ -82,9 +82,8 @@ public class GravityBeetle : Maverick
 		}
 	}
 
-	public override float getRunSpeed()
-	{
-		return 90;
+	public override float getRunSpeed() {
+		return 96; // 90
 	}
 
 	public override string getMaverickPrefix()

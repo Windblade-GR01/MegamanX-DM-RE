@@ -104,9 +104,8 @@ public class NeonTiger : Maverick
 		return "neont";
 	}
 
-	public override float getRunSpeed()
-	{
-		return 200f;
+	public override float getRunSpeed() {
+		return 198;
 	}
 
 	public override float getDashSpeed()

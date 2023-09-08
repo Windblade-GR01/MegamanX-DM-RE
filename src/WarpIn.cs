@@ -1,3 +1,6 @@
+using System.Collections.Generic;
+using System.Linq;
+
 namespace MMXOnline;
 
 public class WarpIn : CharState
@@ -37,6 +40,7 @@ public class WarpIn : CharState
 
 	public override void update()
 	{
+		stateTime += Global.spf;
 		if (!character.ownedByLocalPlayer || !Global.level.mainPlayer.readyTextOver)
 		{
 			return;
@@ -44,7 +48,16 @@ public class WarpIn : CharState
 		if (warpAnim == null && !warpAnimOnce)
 		{
 			warpAnimOnce = true;
-			warpAnim = new Anim(character.pos.addxy(0f, -200f), character.getSprite("warp_beam"), character.xDir, base.player.getNextActorNetId(), destroyOnEnd: false, sendRpc: true);
+			float yPos = -200;
+			string sprite = character.getSprite("warp_beam");
+			if (tagWrap) {
+				yPos = -112f;
+				sprite = character.getSprite("fall");
+			}
+			warpAnim = new Anim(
+				character.pos.addxy(0f, yPos), sprite,
+				character.xDir, base.player.getNextActorNetId(), destroyOnEnd: false, sendRpc: true
+			);
 			warpAnim.splashable = false;
 		}
 		if (warpAnim == null)
@@ -66,28 +79,41 @@ public class WarpIn : CharState
 					character.playSound("sigma2start", forcePlay: false, sendRpc: true);
 				}
 			}
-			if (character.isAnimOver())
-			{
-				character.changeState(new Idle());
+			if (character.isAnimOver()) {
+				if (tagWrap) {
+					sigmaStateChange();
+					character.vel.y = 255;
+				} else {
+					character.changeState(new Idle());
+				}
 			}
 			return;
 		}
-		if (character.player == Global.level.mainPlayer && !warpSoundPlayed)
-		{
+		if (character.player == Global.level.mainPlayer && !warpSoundPlayed) {
 			warpSoundPlayed = true;
 			if (!tagWrap) {
 				character.playSound("warpIn", forcePlay: false, sendRpc: true);
 			}
 		}
-		float yInc = Global.spf * 450f * getSigmaRoundsMod(sigmaRounds);
-		warpAnim.incPos(new Point(0f, yInc));
-		if (isSigma && !landOnce && warpAnim.pos.y >= destY - 1f)
-		{
+		float yInc = 0;
+		if (!tagWrap) {
+			yInc = Global.spf * 450f * getSigmaRoundsMod(sigmaRounds);
+			warpAnim.incPos(new Point(0f, yInc));
+		} else {
+			if (warpAnim.pos.y < destY - 0.25) {
+				warpAnim.incPos(new Point(0f, 2 * warpAnim.vel.y * Global.spf));
+				warpAnim.vel.y = warpAnim.vel.y + 800f * Global.spf;
+				warpAnim.alpha = Helpers.clamp01(stateTime * 2f);
+			} else {
+				warpAnim.pos.y = destY;
+				warpAnim.vel.y = 0;
+			}
+		}
+		if (isSigma && !landOnce && warpAnim.pos.y >= destY - 1f) {
 			landOnce = true;
 			warpAnim.changePos(new Point(warpAnim.pos.x, destY - 1f));
 		}
-		if (warpAnim.pos.y >= destY)
-		{
+		if (warpAnim.pos.y >= destY) {
 			if (!isSigma || sigmaRounds > 6)
 			{
 				warpAnim.destroySelf();
@@ -100,8 +126,27 @@ public class WarpIn : CharState
 				warpAnim.changePos(new Point(warpAnim.pos.x, destY - getSigmaYOffset(sigmaRounds)));
 			}
 			if (player.isSigma && player.isTagTeam() && tagWrap) {
-				character.changeToIdleOrFall();
+				sigmaStateChange();
+				character.vel.y = 255;
 			}
+		}
+	}
+
+	public void sigmaStateChange() {
+		List<Point> points = new List<Point>();
+		points.Add(character.pos.addxy(-5, -5));
+		points.Add(character.pos.addxy(5, -5));
+		points.Add(character.pos.addxy(5, 5));
+		points.Add(character.pos.addxy(-5, 5));
+		Shape shape = new Shape(points);
+		List<CollideData> colideDatas = Global.level.checkCollisionsShape(shape, null);
+
+		if (colideDatas.Any((CollideData cs) => cs.isGroundHit())) {
+			character.grounded = true;
+			character.changeState(new Idle());
+		} else {
+			character.grounded = false;
+			character.changeState(new Fall());
 		}
 	}
 

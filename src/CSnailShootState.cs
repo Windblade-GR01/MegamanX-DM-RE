@@ -13,6 +13,7 @@ public class CSnailShootState : MaverickState
 	{
 		base.update();
 		airMove();
+		attackJump();
 		maverick.stopOnCeilingHit();
 
 		if (base.player != null)

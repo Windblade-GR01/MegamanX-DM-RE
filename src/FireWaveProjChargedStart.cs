@@ -1,59 +1,53 @@
 namespace MMXOnline;
 
-public class FireWaveProjChargedStart : Projectile
-{
+public class FireWaveProjChargedStart : Projectile {
 	public FireWaveProjChargedStart(Weapon weapon, Point pos, int xDir, Player player, ushort netProjId)
-		: base(weapon, pos, xDir, 150f, 2f, player, "fire_wave_charge", 0, 1f, netProjId, player.ownedByLocalPlayer)
-	{
-		projId = 16;
+		: base(weapon, pos, xDir, 150f, 2f, player, "fire_wave_charge", 0, 1f, netProjId, player.ownedByLocalPlayer) {
+		projId = (int)ProjIds.FireWaveChargedStart;
+		maxTime = 60;
 		base.collider.wallOnly = true;
 		destroyOnHit = false;
 		shouldShieldBlock = false;
 	}
 
-	public override void update()
-	{
+	public override void update() {
 		base.update();
-		if (!ownedByLocalPlayer)
-		{
+		if (!ownedByLocalPlayer) {
 			return;
 		}
-		if (isUnderwater())
-		{
+		if (isUnderwater()) {
 			destroySelf();
 			return;
 		}
 		incPos(new Point(0f, Global.spf * 100f));
-		if (grounded)
-		{
+		if (grounded) {
 			destroySelf();
-			new FireWaveProjCharged(weapon, pos, xDir, damager.owner, 0f, Global.level.mainPlayer.getNextActorNetId(), 0, rpc: true);
+			new FireWaveProjCharged(
+				weapon, pos, xDir, damager.owner, 0f,
+				Global.level.mainPlayer.getNextActorNetId(), 0, rpc: true
+			);
 			playSound("fireWave");
 		}
 	}
 
-	public override void onHitDamagable(IDamagable damagable)
-	{
+	public override void onHitDamagable(IDamagable damagable) {
 		base.onHitDamagable(damagable);
 		(damagable as Character)?.unfreezeIfFrozen();
 	}
+
 	// Handles wall bouncing
-	public override void onHitWall(CollideData other)
-	{
-		if (!ownedByLocalPlayer)
-		{
+	public override void onHitWall(CollideData other) {
+		if (!ownedByLocalPlayer) {
 			return;
 		}
-		if ((other.hitData.normal ?? new Point(0f, -1f)).isSideways())
-		{
+		if ((other.hitData.normal ?? new Point(0f, -1f)).isSideways()) {
 			vel.x *= -1f;
 			xDir *= -1;
 			incPos(new Point(5 * MathF.Sign(vel.x), 0f));
 		}
-		playSound("fireWave");
 	}
-	public void putOutFire()
-	{
+
+	public void putOutFire() {
 		destroySelf(null, null, disableRpc: false, doRpcEvenIfNotOwned: true);
 	}
 }

@@ -71,8 +71,7 @@ public class WheelGator : Maverick
 		if (!ownedByLocalPlayer || aiBehavior != MaverickAIBehavior.Control) {
 			return;
 		}
-		bool isJumping = state is MFall || state is MJump;
-		if (state is MIdle || state is MRun || isJumping)
+		if (state.canActAir || state.canActGround)
 		{
 			if (base.input.isPressed("shoot", player))
 			{
@@ -109,6 +108,7 @@ public class WheelGator : Maverick
 				vel.y = -getJumpPower() * 0.35f * getYMod();
 				if (state is MFall) {
 					changeState(new MJump());
+					playSound("jump", sendRpc: true);
 				}
 			}
 		}
@@ -125,9 +125,8 @@ public class WheelGator : Maverick
 		return "wheelg";
 	}
 
-	public override float getRunSpeed()
-	{
-		return 85f;
+	public override float getRunSpeed() {
+		return 96; // 85
 	}
 
 	public override List<ShaderWrapper> getShaders()

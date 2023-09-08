@@ -18,11 +18,8 @@ public class GBeetleGravityWellState : MaverickState
 	{
 		base.update();
 		airMove();
-		if (maverick.grounded && maverick.input.isPressed("jump", base.player)) {
-			maverick.grounded = false;
-			canLandCustom = true;
-			maverick.vel.y = -maverick.getJumpPower() * maverick.getYMod();
-		}
+		attackJump();
+
 		if (state == 0)
 		{
 			Helpers.decrementTime(ref partTime);

@@ -38,7 +38,8 @@ public class StormEEggState : MaverickState
 		if (base.player != null)
 		{
 			if (!isGrounded && !maverick.isFlying && !maverick.grounded) {
-				base.airMove();
+				airMove();
+				attackJump();
 			}
 
 			if (maverick.frameIndex == 3 && !once)

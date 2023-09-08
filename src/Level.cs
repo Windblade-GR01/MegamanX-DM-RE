@@ -2317,71 +2317,49 @@ public class Level
 			camY += deltaY;
 		}
 		Shape camRectShape = new Rect(camX, camY, camX + (float)scaledCanvasW, camY + (float)scaledCanvasH).getShape();
-		if (!ignoreNoScrolls())
-		{
-			foreach (NoScroll noScroll in noScrolls)
-			{
-				if (!noScroll.snap)
-				{
-					if (camRectShape.maxY > noScroll.shape.minY && camRectShape.minY < noScroll.shape.maxY)
-					{
-						if ((noScroll.freeDir == ScrollFreeDir.Left || noScroll.freeDir == ScrollFreeDir.None) && prevCamX + 298f <= noScroll.shape.minX && camX + 298f > noScroll.shape.minX)
-						{
+		if (!ignoreNoScrolls()) {
+			foreach (NoScroll noScroll in noScrolls) {
+				if (!noScroll.snap) {
+					if (camRectShape.maxY > noScroll.shape.minY && camRectShape.minY < noScroll.shape.maxY) {
+						if ((noScroll.freeDir == ScrollFreeDir.Left || noScroll.freeDir == ScrollFreeDir.None) && prevCamX + 298f <= noScroll.shape.minX && camX + 298f > noScroll.shape.minX) {
 							camX = noScroll.shape.minX - 298f;
 						}
-						if ((noScroll.freeDir == ScrollFreeDir.Right || noScroll.freeDir == ScrollFreeDir.None) && prevCamX >= noScroll.shape.maxX && camX < noScroll.shape.maxX)
-						{
+						if ((noScroll.freeDir == ScrollFreeDir.Right || noScroll.freeDir == ScrollFreeDir.None) && prevCamX >= noScroll.shape.maxX && camX < noScroll.shape.maxX) {
 							camX = noScroll.shape.maxX;
 						}
 					}
-					if (camRectShape.maxX > noScroll.shape.minX && camRectShape.minX < noScroll.shape.maxX)
-					{
-						if ((noScroll.freeDir == ScrollFreeDir.Up || noScroll.freeDir == ScrollFreeDir.None) && prevCamY + 224f <= noScroll.shape.minY && camY + 224f > noScroll.shape.minY)
-						{
+					if (camRectShape.maxX > noScroll.shape.minX && camRectShape.minX < noScroll.shape.maxX) {
+						if ((noScroll.freeDir == ScrollFreeDir.Up || noScroll.freeDir == ScrollFreeDir.None) && prevCamY + 224f <= noScroll.shape.minY && camY + 224f > noScroll.shape.minY) {
 							camY = noScroll.shape.minY - 224f;
 						}
-						if ((noScroll.freeDir == ScrollFreeDir.Down || noScroll.freeDir == ScrollFreeDir.None) && prevCamY >= noScroll.shape.maxY && camY < noScroll.shape.maxY)
-						{
+						if ((noScroll.freeDir == ScrollFreeDir.Down || noScroll.freeDir == ScrollFreeDir.None) && prevCamY >= noScroll.shape.maxY && camY < noScroll.shape.maxY) {
 							camY = noScroll.shape.maxY;
 						}
 					}
-				}
-				else
-				{
-					if (noScroll.shape.intersectsShape(camRectShape) == null)
-					{
+				} else {
+					if (noScroll.shape.intersectsShape(camRectShape) == null) {
 						continue;
 					}
-					if (noScroll.freeDir == ScrollFreeDir.Left)
-					{
+					if (noScroll.freeDir == ScrollFreeDir.Left) {
 						Point? mtv4 = camRectShape.getMinTransVectorDir(noScroll.shape, new Point(-1f, 0f));
-						if (mtv4.HasValue)
-						{
-							camX += mtv4.Value.x;
+						if (mtv4.HasValue) {
+							camX += MathF.Round(mtv4.Value.x);
 						}
-					}
-					else if (noScroll.freeDir == ScrollFreeDir.Right)
-					{
+					} else if (noScroll.freeDir == ScrollFreeDir.Right) {
 						Point? mtv3 = camRectShape.getMinTransVectorDir(noScroll.shape, new Point(1f, 0f));
-						if (mtv3.HasValue)
-						{
-							camX += mtv3.Value.x;
+						if (mtv3.HasValue) {
+							camX += MathF.Round(mtv3.Value.x);
 						}
 					}
-					if (noScroll.freeDir == ScrollFreeDir.Up)
-					{
+					if (noScroll.freeDir == ScrollFreeDir.Up) {
 						Point? mtv2 = camRectShape.getMinTransVectorDir(noScroll.shape, new Point(0f, -1f));
-						if (mtv2.HasValue)
-						{
-							camY += mtv2.Value.y;
+						if (mtv2.HasValue) {
+							camY += MathF.Round(mtv2.Value.y);
 						}
-					}
-					else if (noScroll.freeDir == ScrollFreeDir.Down)
-					{
+					} else if (noScroll.freeDir == ScrollFreeDir.Down) {
 						Point? mtv = camRectShape.getMinTransVectorDir(noScroll.shape, new Point(0f, 1f));
-						if (mtv.HasValue)
-						{
-							camY += mtv.Value.y;
+						if (mtv.HasValue) {
+							camY += MathF.Round(mtv.Value.y);
 						}
 					}
 				}

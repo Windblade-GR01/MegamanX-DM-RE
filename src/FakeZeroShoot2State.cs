@@ -131,10 +131,9 @@ public class FakeZeroShoot1State : MaverickState {
 		if (base.player == null) {
 			return;
 		}
-		if (!maverick.grounded && !maverick.isFlying) {
-			airMove();
-			maverick.stopOnCeilingHit();
-		}
+		airMove();
+		attackJump();
+
 		if (base.input.isHeld("shoot", base.player)) {
 			if (!shootReleased) {
 				shootFramesHeld++;

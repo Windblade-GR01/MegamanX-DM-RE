@@ -594,13 +594,11 @@ public class Projectile : Actor
 				otherPenguinSled.destroySelf(null, null, disableRpc: false, doRpcEvenIfNotOwned: true);
 			}
 			FireWaveProjCharged otherFireWaveCharged = other.gameObject as FireWaveProjCharged;
-			if ((this is TornadoProj || this is TornadoProjCharged) && otherFireWaveCharged != null && damager.owner.alliance != otherFireWaveCharged.damager.owner.alliance)
-			{
+			if ((this is TornadoProj || this is TornadoProjCharged) && otherFireWaveCharged != null && damager.owner.alliance != otherFireWaveCharged.damager.owner.alliance) {
 				otherFireWaveCharged.putOutFire();
 			}
 			FireWaveProjChargedStart otherFireWaveChargedStart = other.gameObject as FireWaveProjChargedStart;
-			if ((this is TornadoProj || this is TornadoProjCharged) && otherFireWaveChargedStart != null && damager.owner.alliance != otherFireWaveChargedStart.damager.owner.alliance)
-			{
+			if ((this is TornadoProj || this is TornadoProjCharged) && otherFireWaveChargedStart != null && damager.owner.alliance != otherFireWaveChargedStart.damager.owner.alliance) {
 				otherFireWaveChargedStart.putOutFire();
 			}
 			FlameMBigFireProj otherFlameMBigFire = other.gameObject as FlameMBigFireProj;

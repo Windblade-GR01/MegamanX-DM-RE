@@ -12,6 +12,8 @@ public class VoltCTriadThunderState : MaverickState
 	{
 		base.update();
 		airMove();
+		attackJump();
+
 		Point? shootPos = maverick.getFirstPOI();
 		VoltCatfish vc = maverick as VoltCatfish;
 		if (!once && shootPos.HasValue)

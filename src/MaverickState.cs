@@ -12,6 +12,13 @@ public class MaverickState
 
 	public string transitionSprite;
 
+	// For air-ground transitions.
+	public string jumpSprite = null;
+	public string landSprite = null;
+	public bool landJumpFrameReset = true;
+	public bool wasGrounded;
+	public bool releasedJumpOnce;
+
 	public float stateTime;
 
 	public int stateFrame;
@@ -43,7 +50,7 @@ public class MaverickState
 	public Collider lastLeftWallCollider;
 
 	public Collider lastRightWallCollider;
-
+ 
 	public Wall lastLeftWall;
 
 	public Wall lastRightWall;
@@ -88,13 +95,22 @@ public class MaverickState
 	{
 		inAttackLandingCode();
 
-		if (inTransition())
-		{
+		if (inTransition()) {
 			maverick.frameSpeed = 1f;
-			if (maverick.isAnimOver() && !Global.level.gameMode.isOver)
-			{
+			if (maverick.isAnimOver() && !Global.level.gameMode.isOver) {
 				sprite = defaultSprite;
 				maverick.changeSpriteFromName(sprite, resetFrame: true);
+			}
+		} else {
+			if (wasGrounded) {
+				if (!maverick.grounded) {
+					maverick.changeSpriteFromName(jumpSprite, landJumpFrameReset);
+				}
+			}
+			else {
+				if (maverick.grounded) {
+					maverick.changeSpriteFromName(landSprite, landJumpFrameReset);
+				}
 			}
 		}
 		stateTime += Global.spf;
@@ -137,6 +153,7 @@ public class MaverickState
 		{
 			maverick.changeToIdleOrFall();
 		}
+		wasGrounded = maverick.grounded;
 	}
 
 	public virtual bool canEnter(Maverick maverick)
@@ -148,8 +165,9 @@ public class MaverickState
 		return true;
 	}
 
-	public virtual void onEnter(MaverickState oldState)
-	{
+	public virtual void onEnter(MaverickState oldState) {
+		wasGrounded = maverick.grounded;
+
 		if (!maverick.grounded
 			&& ((this is not MIdle
 			&& this is not MFall
@@ -558,6 +576,7 @@ public class MaverickState
 			maverick.wallKickSpeed = maverick.wallKickSpeed = -maverick.xDir * maverick.maxWallKickSpeed;
 			maverick.vel.y = -0.9f * maverick.getJumpPower() * maverick.getYMod();
 			maverick.changeState(new MJump(isWallKick: true));
+			maverick.playSound("jump", sendRpc: true);
 		}
 	}
 
@@ -713,8 +732,11 @@ public class MaverickState
 
 	public void airMove() {
 		if (player == null || maverick.grounded) {
+			releasedJumpOnce = false;
 			return;
 		}
+		maverick.stopOnCeilingHit();
+
 		Point amount = new Point(0f, 0f);
 		float dPadDirX = maverick.checkXDir();
 
@@ -728,10 +750,31 @@ public class MaverickState
 			amount.x = maverick.getRunSpeed() * maverick.getDashSpeed();
 			maverick.xDir = 1;
 		}
+		if (!isAI && !releasedJumpOnce &&
+			!maverick.input.isHeld("jump", player) &&
+			maverick.vel.y * maverick.getYMod() < 1
+		) {
+			maverick.vel.y *= 0.5f;
+			releasedJumpOnce = true; 
+		}
 
 		if (amount.magnitude > 0f)
 		{
 			maverick.move(amount);
+		}
+	}
+
+	public void attackJump() {
+		if (maverick.grounded && maverick.input.isPressed("jump", player)) {
+			maverick.grounded = false;
+			if (maverick.isHeavy) {
+				canLandCustom = true;
+			}
+			maverick.vel.y = -maverick.getJumpPower() * maverick.getYMod();
+			if (jumpSprite != null) {
+				maverick.changeSpriteFromName(jumpSprite, landJumpFrameReset);
+			}
+			maverick.playSound("jump", sendRpc: true);
 		}
 	}
 

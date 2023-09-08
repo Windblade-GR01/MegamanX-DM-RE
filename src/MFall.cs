@@ -18,6 +18,7 @@ public class MFall : MaverickState
 			maverick.airJumpNum++;
 			maverick.vel.y = -maverick.getJumpPower() * maverick.getYMod();
 			maverick.changeState(new MJump());
+			maverick.playSound("jump", sendRpc: true);
 		}
 	}
 }

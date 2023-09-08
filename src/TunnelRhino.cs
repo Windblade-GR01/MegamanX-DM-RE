@@ -29,7 +29,7 @@ public class TunnelRhino : Maverick
 		weapon = getWeapon();
 		meleeWeapon = getMeleeWeapon(player);
 		spriteFrameToSounds["tunnelr_run/3"] = "walkStomp";
-		spriteFrameToSounds["tunnelr_run/11"] = "walkStomp";
+		spriteFrameToSounds["tunnelr_run/7"] = "walkStomp";
 		isHeavy = true;
 		awardWeaponId = WeaponIds.TunnelFang;
 		weakWeaponId = WeaponIds.AcidBurst;
@@ -65,9 +65,8 @@ public class TunnelRhino : Maverick
 		}
 	}
 
-	public override float getRunSpeed()
-	{
-		return 84; // 75f;
+	public override float getRunSpeed() {
+		return 96; // 75f;
 	}
 
 	public override string getMaverickPrefix()

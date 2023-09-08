@@ -69,9 +69,8 @@ public class BlizzardBuffalo : Maverick
 		}
 	}
 
-	public override float getRunSpeed()
-	{
-		return 84; // 75;
+	public override float getRunSpeed() {
+		return 96; // 75;
 	}
 
 	public override string getMaverickPrefix()

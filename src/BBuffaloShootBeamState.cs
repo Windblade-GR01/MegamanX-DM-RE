@@ -8,9 +8,7 @@ public class BBuffaloShootBeamState : MaverickState
 
 	public BBuffaloBeamProj proj;
 
-	public BBuffaloShootBeamState()
-		: base("shoot_beam", "shoot_beam_start")
-	{
+	public BBuffaloShootBeamState() : base("shoot_beam", "shoot_beam_start") {
 	}
 
 	public override void update()

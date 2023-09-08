@@ -19,7 +19,7 @@ public class NeonTDashState : MaverickState {
 			maverick.canUseAirRisingAttacks = false;
 			return;
 		}
-		Point move = new Point(250 * maverick.xDir, 0f);
+		Point move = new Point(255 * maverick.xDir, 0f);
 		if (Global.level.checkCollisionActor(maverick, move.x * Global.spf * 5f, 20f) == null) {
 			maverick.changeToIdleOrFall();
 			return;
@@ -54,7 +54,7 @@ public class NeonTAirDashState : MaverickState {
 
 	public override void update() {
 		base.update();
-		Point move = new Point(250 * maverick.xDir, 0f);
+		Point move = new Point(255 * maverick.xDir, 0f);
 		maverick.move(move);
 		if (base.input.isPressed("shoot", base.player) || base.isAI) {
 			maverick.changeState(new NeonTDashClawState(true));

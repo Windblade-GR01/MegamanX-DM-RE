@@ -131,9 +131,8 @@ public class CrystalSnail : Maverick
 		return "csnail";
 	}
 
-	public override float getRunSpeed()
-	{
-		return noShell ? 100 : 75;
+	public override float getRunSpeed() {
+		return noShell ? 120 : 84;
 	}
 
 	public override MaverickState[] summonerStates() {

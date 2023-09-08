@@ -10,6 +10,7 @@ public class BoomerKDashState : MaverickState
 		: base("dash")
 	{
 		this.initialDashButton = initialDashButton;
+		canActGround = true;
 	}
 
 	public override void onEnter(MaverickState oldState)

@@ -23,7 +23,9 @@ public class MExit : MaverickState
 		base.update();
 		maverick.alpha = Helpers.clamp01(1f - stateTime * 2f);
 		maverick.incPos(new Point(0f, maverick.vel.y * Global.spf));
-		maverick.vel.y += 800f * Global.spf * maverick.getYMod();
+		if (maverick.vel.y < -100 / 60) {
+			maverick.vel.y += 800f * Global.spf * maverick.getYMod();
+		}
 		if ((maverick.getYMod() == 1f && maverick.pos.y < destY) || (maverick.getYMod() == -1f && maverick.pos.y > destY))
 		{
 			maverick.changePos(destPos.addxy(0f, -164f * maverick.getYMod()));

@@ -173,9 +173,8 @@ public class FlameStag : Maverick
 		return null;
 	}
 
-	public override float getRunSpeed()
-	{
-		return 200f;
+	public override float getRunSpeed() {
+		return 198;
 	}
 
 	public override float getDashSpeed()

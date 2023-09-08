@@ -37,7 +37,7 @@ public class RekkohaProj : Projectile {
 			}
 			vel.y = 100;
 		}
-		Rect newRect = new Rect(0, 0, 16, 63 + len - reverseLen);
+		Rect newRect = new Rect(0, 0, 16, 48 + len - reverseLen);
 		globalCollider = new Collider(newRect.getPoints(), true, this, false, false, 0, new Point(0, 0));
 	}
 

@@ -3578,50 +3578,39 @@ public partial class Character : Actor, IDamagable
 		{
 			return mk5RideArmorPlatform.pos.addxy(0f, -70f);
 		}
-		if (player.isSigma)
-		{
+		if (player.isSigma) {
 			Maverick maverick = player.currentMaverick;
-			if (maverick != null && player.isTagTeam())
-			{
-				if (maverick.state is MEnter me)
-				{
+			if (maverick != null && player.isTagTeam()) {
+				if (maverick.state is MEnter me) {
 					return me.getDestPos().addxy(camOffsetX, -24f);
 				}
-				if (maverick.state is MorphMCHangState)
-				{
+				if (maverick.state is MorphMCHangState) {
 					return maverick.pos.addxy(camOffsetX, -7f);
 				}
 				return maverick.pos.addxy(camOffsetX, -24f);
 			}
-			if (player.isViralSigma())
-			{
+			if (player.isViralSigma()) {
 				return pos.addxy(camOffsetX, 25f);
 			}
-			if (player.isKaiserSigma())
-			{
-				if (sprite.name.StartsWith("sigma3_kaiser_virus"))
-				{
+			if (player.isKaiserSigma()) {
+				if (sprite.name.StartsWith("sigma3_kaiser_virus")) {
 					return pos.addxy(camOffsetX, -12f);
 				}
 				return pos.addxy(camOffsetX, -55f);
 			}
-			if (player.weapon is WolfSigmaHandWeapon handWeapon && handWeapon.hand.isControlling)
-			{
+			if (player.weapon is WolfSigmaHandWeapon handWeapon && handWeapon.hand.isControlling) {
 				WolfSigmaHand hand = handWeapon.hand;
 				Point camCenter = sigmaHeadGroundCamCenterPos.Value;
-				if (hand.pos.x > camCenter.x + (float)Global.halfScreenW || hand.pos.x < camCenter.x - (float)Global.halfScreenW || hand.pos.y > camCenter.y + (float)Global.halfScreenH || hand.pos.y < camCenter.y - (float)Global.halfScreenH)
-				{
+				if (hand.pos.x > camCenter.x + (float)Global.halfScreenW || hand.pos.x < camCenter.x - (float)Global.halfScreenW || hand.pos.y > camCenter.y + (float)Global.halfScreenH || hand.pos.y < camCenter.y - (float)Global.halfScreenH) {
 					float overFactorX = MathF.Abs(hand.pos.x - camCenter.x) - (float)Global.halfScreenW;
-					if (overFactorX > 0f)
-					{
+					if (overFactorX > 0f) {
 						float remainder2 = overFactorX - (float)Global.halfScreenW;
 						int sign2 = MathF.Sign(hand.pos.x - camCenter.x);
 						camCenter.x += Math.Min(overFactorX, Global.halfScreenW) * (float)sign2 * 2f;
 						camCenter.x += Math.Max(remainder2, 0f) * (float)sign2;
 					}
 					float overFactorY = MathF.Abs(hand.pos.y - camCenter.y) - (float)Global.halfScreenH;
-					if (overFactorY > 0f)
-					{
+					if (overFactorY > 0f) {
 						float remainder = overFactorY - (float)Global.halfScreenH;
 						int sign = MathF.Sign(hand.pos.y - camCenter.y);
 						camCenter.y += Math.Min(overFactorY, Global.halfScreenH) * (float)sign * 2f;
@@ -3630,8 +3619,7 @@ public partial class Character : Actor, IDamagable
 					return camCenter;
 				}
 			}
-			if (sigmaHeadGroundCamCenterPos.HasValue)
-			{
+			if (sigmaHeadGroundCamCenterPos.HasValue) {
 				return sigmaHeadGroundCamCenterPos.Value;
 			}
 		}
@@ -8823,27 +8811,27 @@ public partial class Character : Actor, IDamagable
 
 	public void becomeSigma(Point pos, int xDir)
 	{
-		Point prevCamPos = getCamCenterPos();
-		if (player.isPuppeteer())
-		{
+		//Point prevCamPos = getCamCenterPos();
+		if (player.isPuppeteer()) {
 			resetMaverickBehavior();
 			return;
 		}
 		resetMaverickBehavior();
+		/*
 		stopCamUpdate = true;
 		Point raycastPos = pos.addxy(0f, -1f);
 		Point? warpInPos = Global.level.getGroundPosNoKillzone(raycastPos, 224f);
-		if (!warpInPos.HasValue)
-		{
+		if (!warpInPos.HasValue) {
 			SpawnPoint nearestSpawnPoint = Global.level.getClosestSpawnPoint(pos);
 			warpInPos = Global.level.getGroundPos(nearestSpawnPoint.pos);
+			Global.level.snapCamPos(getCamCenterPos(), prevCamPos);
 		}
 		changePos(warpInPos.Value);
+		*/
 		base.xDir = xDir;
 		if (charState is WarpOut) {
 			changeState(new WarpIn(addInvulnFrames: false, tagWrap: true), forceChange: true);
 		}
-		Global.level.snapCamPos(getCamCenterPos(), prevCamPos);
 	}
 
 	public void becomeMaverick(Maverick maverick)

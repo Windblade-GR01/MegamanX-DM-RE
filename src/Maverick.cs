@@ -1483,7 +1483,7 @@ public class Maverick : Actor, IDamagable
 	}
 
 	public virtual float getRunSpeed() {
-		return 100f;
+		return 120;
 	}
 
 	public virtual float getJumpPower()

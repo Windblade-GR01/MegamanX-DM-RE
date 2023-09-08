@@ -16,7 +16,6 @@ public class ArmoredAGuardState : MaverickState
 			}
 			return;
 		}
-		airMove();
 		maverick.stopOnCeilingHit();
 
 		if (base.player != null)

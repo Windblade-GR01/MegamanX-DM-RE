@@ -26,6 +26,7 @@ public class WarpOut : CharState
 
 	public override void update()
 	{
+		stateTime += Global.spf;
 		if (isSigma && finished && player.currentMaverick != null) {
 			character.pos = player.currentMaverick.pos;
 		}
@@ -36,7 +37,12 @@ public class WarpOut : CharState
 				warpSoundPlayed = true;
 				//character.playSound("warpIn");
 			}
-			warpAnim.pos.y -= Global.spf * 1000f;
+			//warpAnim.pos.y -= Global.spf * 1000f;
+			warpAnim.alpha = Helpers.clamp01(1f - stateTime * 2f);
+			warpAnim.incPos(new Point(0f, warpAnim.vel.y * Global.spf));
+			if (warpAnim.vel.y < -100 / 60) {
+				warpAnim.vel.y += 800f * Global.spf;
+			}
 			if (character.pos.y <= destY)
 			{
 				warpAnim.destroySelf();
@@ -58,6 +64,7 @@ public class WarpOut : CharState
 		{
 			warpAnim = new Anim(character.pos, character.getSprite("warp_beam"), character.xDir, base.player.getNextActorNetId(), destroyOnEnd: false, sendRpc: true);
 			warpAnim.splashable = false;
+			warpAnim.vel.y = -400f;
 		}
 	}
 

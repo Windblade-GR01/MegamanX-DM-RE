@@ -19,10 +19,13 @@ public class MEnter : MaverickState
 	{
 		base.update();
 		maverick.alpha = Helpers.clamp01(stateTime * 2f);
-		maverick.incPos(new Point(0f, maverick.vel.y * Global.spf));
+		maverick.incPos(new Point(0f, 2 * maverick.vel.y * Global.spf));
 		maverick.vel.y += 800f * Global.spf;
 		if (maverick.pos.y >= destY)
 		{
+			if (maverick.vel.y > 255) {
+				maverick.vel.y = 255;
+			}
 			maverick.changePos(new Point(maverick.pos.x, MathF.Ceiling(destY)));
 
 			if (maverick.commandMode == (int)MaverickModeId.TagTeam) {
@@ -34,11 +37,12 @@ public class MEnter : MaverickState
 				Shape shape = new Shape(points);
 				List<CollideData> colideDatas = Global.level.checkCollisionsShape(shape, null);
 
-				if (colideDatas.Any((CollideData cs) => cs.isTrigger)) {
-					maverick.changeToIdleFallOrFly();
-				} else {
+				if (colideDatas.Any((CollideData cs) => cs.isGroundHit())) {
 					maverick.grounded = true;
 					maverick.changeState(new MIdle(), true);
+				} else {
+					maverick.grounded = false;
+					maverick.changeToIdleFallOrFly();
 				}
 			}
 			else if (maverick is DrDoppler) {

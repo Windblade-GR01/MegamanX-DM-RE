@@ -14,6 +14,7 @@ public class CrushCShootArmState : MaverickState
 	{
 		base.update();
 		airMove();
+		attackJump();
 		Point? shootPos = maverick.getFirstPOI();
 		if (!once && shootPos.HasValue)
 		{

@@ -4,10 +4,11 @@ public class BHornetShootState : MaverickState
 {
 	private bool shotOnce;
 
-	public BHornetShootState(bool isGrounded)
-		: base(isGrounded ? "attack" : "fly_attack", "")
-	{
+	public BHornetShootState(bool isGrounded) : base(isGrounded ? "attack" : "fly_attack", "") {
 		superArmor = false;
+		landSprite = "attack";
+		jumpSprite = "fly_attack";
+		landJumpFrameReset = false;
 	}
 
 	public override void update()
@@ -15,6 +16,7 @@ public class BHornetShootState : MaverickState
 		base.update();
 		if (!wasFlying) {
 			airMove();
+			attackJump();
 		}
 		if (maverick.grounded && maverick.sprite.name.EndsWith("fly_attack")) {
 			maverick.changeSpriteFromName("attack", false);

@@ -12,42 +12,34 @@ public class BBuffaloDashState : MaverickState
 		superArmor = true;
 	}
 
-	public override void update()
-	{
+	public override void update() {
 		base.update();
-		if (inTransition())
-		{
+		if (!player.ownedByLocalPlayer) {
 			return;
 		}
+
 		Helpers.decrementTime(ref dustTime);
-		if (dustTime == 0f && maverick.grounded)
-		{
+		if (dustTime == 0f && maverick.grounded) {
 			new Anim(maverick.pos.addxy(-maverick.xDir * 30, 0f), "dust", maverick.xDir, null, destroyOnEnd: true).vel = new Point(0f, -25f);
 			dustTime = 0.1f;
 		}
-		if (!base.player.ownedByLocalPlayer)
-		{
-			return;
+		Point move = new Point(200 * maverick.xDir, 0f);
+		if (inTransition()) {
+			move.x = (48 * maverick.xDir);
 		}
-		Point move = new Point(150 * maverick.xDir, 0f);
-		if (maverick.grounded && Global.level.checkCollisionActor(maverick, move.x * Global.spf * 5f, 20f) == null)
-		{
+		if (maverick.grounded && Global.level.checkCollisionActor(maverick, move.x * Global.spf * 5f, 20f) == null) {
 			maverick.changeToIdleOrFall();
 			return;
 		}
 		CollideData collideData = Global.level.checkCollisionActor(maverick, maverick.xDir * 20, -5f);
-		if (collideData != null && collideData.isSideWallHit())
-		{
+		if (collideData != null && collideData.isSideWallHit()) {
 			crashAndDamage();
 			maverick.playSound("crash", forcePlay: false, sendRpc: true);
 			maverick.shakeCamera(sendRpc: true);
 			maverick.changeState(new MIdle());
-		}
-		else
-		{
+		} else {
 			maverick.move(move);
-			if (isHoldStateOver(1f, 4f, 2f, "dash"))
-			{
+			if (!inTransition() && isHoldStateOver(1f, 4f, 2f, "dash")) {
 				maverick.changeToIdleOrFall();
 			}
 		}

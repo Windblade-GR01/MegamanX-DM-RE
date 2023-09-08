@@ -181,7 +181,7 @@ public class FakeZero : Maverick
 	}
 
 	public override float getRunSpeed() {
-		return 200;
+		return 198;
 	}
 
 	public override string getMaverickPrefix()

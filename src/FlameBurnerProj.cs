@@ -47,8 +47,7 @@ public class FlameBurnerProj : Projectile
 		}
 	}
 
-	public override void onHitDamagable(IDamagable damagable)
-	{
+	public override void onHitDamagable(IDamagable damagable) {
 		if (!hitEnemy) {
 			(damagable as Character)?.unfreezeIfFrozen();
 			hitEnemy = true;

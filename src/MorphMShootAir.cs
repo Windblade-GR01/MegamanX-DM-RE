@@ -33,7 +33,7 @@ public class MorphMShootAir : MaverickState
 		}
 		if (!wasFlying) {
 			airMove();
-			maverick.stopOnCeilingHit();
+			attackJump();
 		}
 	}
 

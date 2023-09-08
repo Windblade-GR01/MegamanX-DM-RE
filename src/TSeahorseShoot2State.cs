@@ -14,6 +14,7 @@ public class TSeahorseShoot2State : MaverickState
 	{
 		base.update();
 		airMove();
+		attackJump();
 		Point? shootPos = maverick.getFirstPOI();
 		if (!shotOnce && shootPos.HasValue)
 		{

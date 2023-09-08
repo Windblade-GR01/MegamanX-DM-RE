@@ -16,7 +16,6 @@ public class WheelGSpitState : MaverickState
 	{
 		base.update();
 		airMove();
-		maverick.stopOnCeilingHit();
 
 		Point? shootPos = maverick.getFirstPOI();
 		if (!shotOnce && shootPos.HasValue)

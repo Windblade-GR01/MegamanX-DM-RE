@@ -20,6 +20,7 @@ public class BHornetShoot2State : MaverickState
 		base.update();
 		if (!wasFlying) {
 			airMove();
+			attackJump();
 		}
 		if (isAIRise)
 		{

@@ -81,9 +81,9 @@ public class BoomerKuwanger : Maverick
 		}
 		if (aiBehavior == MaverickAIBehavior.Control)
 		{
-			bool isJumping = state is MFall || state is MJump;
+			bool isJumping = state.canActAir;
 
-			if (state is MIdle || state is MRun || state is BoomerKDashState || isJumping)
+			if (state.canActGround || isJumping)
 			{
 				if (!(state is BoomerKDashState) && !isJumping)
 				{
@@ -109,7 +109,7 @@ public class BoomerKuwanger : Maverick
 				{
 					changeState(new BoomerKDeadLiftState());
 				}
-				else if (player.dashPressed(out dashControl) && teleportCooldown == 0f && !bald && ammo >= 8f && !isJumping)
+				else if (player.dashPressed(out dashControl) && teleportCooldown == 0f && !bald && ammo >= 8f)
 				{
 					deductAmmo(8);
 					changeState(new BoomerKTeleportState());
@@ -138,9 +138,8 @@ public class BoomerKuwanger : Maverick
 		}*/
 	}
 
-	public override float getRunSpeed()
-	{
-		return 175f;
+	public override float getRunSpeed() {
+		return 180;
 	}
 
 	public override string getMaverickPrefix()

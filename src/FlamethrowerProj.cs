@@ -1,16 +1,18 @@
 namespace MMXOnline;
 
-public class FlamethrowerProj : Projectile
-{
+public class FlamethrowerProj : Projectile {
 	public float maxTimeMul = 1;
 
 	private bool napalmInput;
 
 	private float destroyTime;
 
-	public FlamethrowerProj(VileFlamethrower weapon, Point pos, int xDir, bool napalmInput, Player player, ushort netProjId, bool sendRpc = false)
-		: base(weapon, pos, xDir, 0f, 1f, player, weapon.projSprite, 0, 0.1f, netProjId, player.ownedByLocalPlayer)
-	{
+	public FlamethrowerProj(
+		VileFlamethrower weapon, Point pos, int xDir, bool napalmInput,
+		Player player, ushort netProjId, bool sendRpc = false
+	) : base(
+		weapon, pos, xDir, 0f, 1f, player, weapon.projSprite, 0, 0.1f, netProjId, player.ownedByLocalPlayer
+	) {
 		projId = weapon.projId;
 		fadeSprite = weapon.projFadeSprite;
 		destroyOnHit = true;
@@ -33,30 +35,24 @@ public class FlamethrowerProj : Projectile
 			damager.damage = 1f;
 			damager.hitCooldown = 0.15f;
 		}
-		if (!napalmInput)
-		{
+		if (!napalmInput) {
 			vel = new Point(xDir, 2f);
 			vel = vel.normalize().times(350f);
-			if (weapon.type == 2)
-			{
+			if (weapon.type == 2) {
 				vel.x = xDir * 350;
 				vel.y = 225f;
 			}
-		}
-		else
-		{
+		} else {
 			vel = new Point(xDir, -0.5f);
 			vel = vel.normalize().times(350f);
-			if (weapon.type == 2)
-			{
+			if (weapon.type == 2) {
 				vel.x = xDir * 350;
 				vel.y = -250f;
 				destroyTime = 0.4f;
 			}
 		}
 		base.angle = vel.angle;
-		if (sendRpc)
-		{
+		if (sendRpc) {
 			rpcCreate(pos, player, netProjId, xDir);
 		}
 
@@ -65,61 +61,44 @@ public class FlamethrowerProj : Projectile
 		}
 	}
 
-	public override void update()
-	{
+	public override void update() {
 		base.update();
-		if (!ownedByLocalPlayer)
-		{
+		if (!ownedByLocalPlayer) {
 			return;
 		}
-		if (weapon.type != 1 && isUnderwater())
-		{
+		if (weapon.type != 1 && isUnderwater()) {
 			destroySelf();
 			return;
 		}
-		if (!napalmInput)
-		{
+		if (!napalmInput) {
 			if (weapon.type == 2) //green
 			{
 				vel.y -= Global.spf * 800f;
-			}
-			else
-			{
+			} else {
 				//ice
 				vel.x *= 0.9f;
 			}
-		}
-		else if (weapon.type == 2)
-		{
+		} else if (weapon.type == 2) {
 			vel.x -= (float)xDir * Global.spf * 800f;
-		}
-		else
-		{
+		} else {
 			vel.y *= 0.9f;
 		}
-		if (time > destroyTime * maxTimeMul)
-		{
+		if (time > destroyTime * maxTimeMul) {
 			destroySelf(fadeSprite);
 		}
 	}
 
-	public override void onHitWall(CollideData other)
-	{
-		if (weapon.type != 2)
-		{
+	public override void onHitWall(CollideData other) {
+		if (weapon.type != 2) {
 			destroySelf(fadeSprite);
-		}
-		else if (vel.y > 0f)
-		{
+		} else if (vel.y > 0f) {
 			vel.y = 0f;
 		}
 	}
 
-	public override void onHitDamagable(IDamagable damagable)
-	{
+	public override void onHitDamagable(IDamagable damagable) {
 		base.onHitDamagable(damagable);
-		if (weapon.type == 0)
-		{
+		if (weapon.type == 0) {
 			(damagable as Character)?.unfreezeIfFrozen();
 		}
 	}

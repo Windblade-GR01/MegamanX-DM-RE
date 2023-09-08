@@ -42,6 +42,5 @@ public class MJump : MaverickState {
 
 	public override void onEnter(MaverickState oldState) {
 		base.onEnter(oldState);
-		maverick.playSound("jump", sendRpc: true);
 	}
 }

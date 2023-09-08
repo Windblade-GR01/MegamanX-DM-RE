@@ -13,7 +13,6 @@ public class SparkMPunchState : MaverickState
 	{
 		base.update();
 		airMove();
-		maverick.stopOnCeilingHit();
 
 		if (base.player != null && maverick.isAnimOver()) {
 			maverick.changeToIdleOrFall();

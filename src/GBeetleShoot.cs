@@ -17,6 +17,8 @@ public class GBeetleShoot : MaverickState
 	public override void update()
 	{
 		airMove();
+		attackJump();
+
 		base.update();
 		Point? shootPos = maverick.getFirstPOI();
 		if (!shotOnce && shootPos.HasValue)

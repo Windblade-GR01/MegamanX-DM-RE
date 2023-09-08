@@ -12,6 +12,9 @@ public class LaunchOShoot : MaverickState
 		: base(isGrounded ? "shoot" : "air_shoot", "")
 	{
 		this.isGrounded = isGrounded;
+		landSprite = "shoot";
+		jumpSprite = "air_shoot";
+		landJumpFrameReset = false;
 	}
 
 	public override void update()
@@ -36,6 +39,7 @@ public class LaunchOShoot : MaverickState
 		{
 			airCode();
 		}
+		attackJump();
 		LaunchOctopus lo = maverick as LaunchOctopus;
 		Point? shootPos = lo.getFirstPOI();
 		if (shootState == 0 && shootPos.HasValue)
