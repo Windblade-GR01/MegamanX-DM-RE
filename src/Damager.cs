@@ -415,11 +415,11 @@ public class Damager
 			}*/
 			if (character != null && damage > 0 && character.player != owner) {
 				if (projId == (int)ProjIds.Shoryuken) {
-					damage = (float)Math.Floor((decimal)character.player.maxHealth * 0.5625m);
+					damage = (float)Math.Floor((decimal)character.player.maxHealth * 0.25m);
 				}
 				if (projId == (int)ProjIds.Hadouken) {
-					damage = (float)Math.Floor((decimal)character.player.maxHealth * 0.4375m);
-				}
+					damage = (float)Math.Floor((decimal)character.player.maxHealth * 0.25m);
+				} 
 
 				if (character.scannerDamageStacks > 0) {
 					character.scannerDamageStacks -= 1;
@@ -431,10 +431,10 @@ public class Damager
 			}
 			if (maverick != null && damage > 0 && maverick.player != owner) {
 				if (projId == (int)ProjIds.Shoryuken) {
-					damage = (float)Math.Floor((decimal)maverick.maxHealth * 0.5625m);
+					damage = (float)Math.Floor((decimal)maverick.maxHealth * 0.25m);
 				}
 				if (projId == (int)ProjIds.Hadouken) {
-					damage = (float)Math.Floor((decimal)maverick.maxHealth * 0.4375m);
+					damage = (float)Math.Floor((decimal)maverick.maxHealth * 0.25m);
 				}
 
 				if (maverick.scannerDamageStacks > 0) {
@@ -447,10 +447,10 @@ public class Damager
 			}
 			if (rideArmor != null && damage > 0 && rideArmor.player != owner) {
 				if (projId == (int)ProjIds.Shoryuken) {
-					damage = (float)Math.Floor((decimal)rideArmor.maxHealth * 0.5625m);
+					damage = (float)Math.Floor((decimal)rideArmor.maxHealth * 0.25m);
 				}
 				if (projId == (int)ProjIds.Hadouken) {
-					damage = (float)Math.Floor((decimal)rideArmor.maxHealth * 0.4375m);
+					damage = (float)Math.Floor((decimal)rideArmor.maxHealth * 0.25m);
 				}
 
 				if (rideArmor.scannerDamageStacks > 0) {
@@ -1211,6 +1211,8 @@ public class Damager
 
 	private static int[] getFlinchKeyFromProjId(int projId)
 	{
+		
+
 		if (projId == (int)ProjIds.TriadThunder ||
 			projId == (int)ProjIds.TriadThunderBall ||
 			projId == (int)ProjIds.TriadThunderBeam

@@ -14,7 +14,7 @@ public class Shoryuken : CharState {
 	public Shoryuken(bool isUnderwater)
 		: base("shoryuken", "", "") {
 		this.isUnderwater = isUnderwater;
-		superArmor = true;
+		superArmor = false;
 	}
 
 	public override void update() {

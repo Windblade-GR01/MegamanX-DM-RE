@@ -5838,10 +5838,10 @@ public partial class Character : Actor, IDamagable
 	public bool canAffordFgMove()
 	{
 		
-		if (player.scrap < 1)
+		 if (player.scrap < 1)
 		{
 			return false;
-		}
+		} 
 		
 		return true;
 	}
@@ -11154,7 +11154,7 @@ public partial class Character : Actor, IDamagable
 				proj.damager.flinch = 0;
 			}
 			else if (player.hasGoldenArmor()) {
-				proj.damager.damage = 2; 
+				proj.damager.damage = 3; 
 			}
 			if (hasUltimateArmorBS.getValue()) {
 				proj.damager.damage = 2;

@@ -357,7 +357,7 @@ public class CharState
 					}
 					character.changeState(new Hadouken(), forceChange: true);
 				}
-				else if (player.isX && character.hasShoryukenEquipped() && character.canUseFgMove(false) && usedDP) {
+				else if (player.isX && character.hasShoryukenEquipped() && character.canUseFgMove(true) && usedDP) {
 					if (!(Global.level.isTraining()))
 					{
 						character.fgMove2Ammo -= 8f;
@@ -382,6 +382,7 @@ public class CharState
 				}
 				else if (player.isX && character.hasShoryukenEquipped() && character.canUseFgMove(false) && usedDP) {
 					character.fgMove2Ammo -= 8f;
+					player.scrap -= 1;
 					if (character.fgMove2Ammo < 0) { character.fgMove2Ammo = 0; }
 					character.changeState(new Shoryuken(character.isUnderwater()), forceChange: true);
 				}
