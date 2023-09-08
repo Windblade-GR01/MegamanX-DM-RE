@@ -22,7 +22,7 @@ public class GadokenState : CharState {
 
 	public GadokenState(bool isRaidBoss)
 		: base(!isRaidBoss ? "gadoken" : "hadouken", "", "", "") {
-		superArmor = true;
+		superArmor = false;
 	}
 
 	public override void update() {
@@ -65,16 +65,17 @@ public class GadokenProj : Projectile {
 	public static readonly float stunTime = 0.75f;
 
 	public GadokenProj(bool overclock, Weapon weapon, Point pos, int xDir, Player player, ushort netProjId, bool rpc = false)
-		: base(weapon, pos, xDir, 200f, 2, player, "proj_gadoken", 0, 0.5f, netProjId, player.ownedByLocalPlayer) {
+		: base(weapon, pos, xDir, 200f, 1, player, "proj_gadoken", 0, 0.5f, netProjId, player.ownedByLocalPlayer) {
 		fadeSprite = "proj_gadoken_fade";
 		reflectable = true;
 		nonReflectableByFlameBurner = true;
-		forceDeflect = true;
 		destroyOnHit = false;
+		forceDeflect = true;
 		projId = (int)NewProjIds.Gadoken;
 		if (overclock) {
 			projId = (int)NewProjIds.GadokenOverclock;
 			isFire = true;
+			
 			damager.damage = 1;
 			changeSprite("proj_gadoken_red", resetFrame: true);
 			fadeSprite = "proj_gadoken_fade_red";
@@ -106,9 +107,9 @@ public class GadokenProj : Projectile {
 
 public class KoryukennWeapon : Weapon {
 	public KoryukennWeapon(Player player) {
-		damager = new Damager(player, 4f, 26, 0.5f);
+		damager = new Damager(player, 2f, 26, 0.5f);
 		if (player.character != null && player.character.hasFullOverclock()) {
-			damager.damage = 3f;
+			damager.damage = 2f;
 		}
 		ammo = 0f;
 		index = 30;
@@ -137,7 +138,7 @@ public class KoryukenState : CharState {
 	private float flameCreateTime;
 
 	public KoryukenState() : base("shoryuken", "", "") {
-		superArmor = true;
+		superArmor = false;
 	}
 
 	public override void update() {

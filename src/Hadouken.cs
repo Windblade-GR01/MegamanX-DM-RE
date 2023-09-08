@@ -5,7 +5,7 @@ public class Hadouken : CharState {
 
 	public Hadouken()
 		: base("hadouken", "", "", "") {
-		superArmor = true;
+		superArmor = false;
 	}
 
 	public override void update() {
