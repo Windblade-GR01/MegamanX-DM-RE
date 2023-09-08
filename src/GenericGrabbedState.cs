@@ -120,7 +120,7 @@ public class GenericGrabbedState : CharState
 	{
 		base.onExit(newState);
 		if (grabber is Character chara) {
-			character.grabHitCooldown[chara.player.id + "_" + grabId] = 2f;
+			character.grabHitCooldown[chara.player.id + "_" + grabId] = 3f;
 		} else if (grabber is Maverick maverick) {
 			character.grabHitCooldown[maverick.player.id + "_" + grabId] = 2f;
 		}

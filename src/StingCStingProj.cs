@@ -17,10 +17,12 @@ public class StingCStingProj : Projectile
 		case 1:
 			base.frameIndex = 1;
 			vel = new Point(125 * xDir, 250f);
+				damager.damage = 1f;
 			break;
 		case 2:
 			base.frameIndex = 2;
 			vel = new Point(250 * xDir, 250f);
+				damager.damage = 1f;
 			break;
 		case 3:
 			base.frameIndex = 3;
@@ -29,10 +31,12 @@ public class StingCStingProj : Projectile
 		case 4:
 			base.frameIndex = 4;
 			vel = new Point(250 * xDir, 0f);
+				damager.damage = 1f;
 			break;
 		case 5:
 			base.frameIndex = 5;
 			vel = new Point(250 * xDir, -100f);
+				damager.damage = 1f;
 			break;
 		}
 		if (rpc)

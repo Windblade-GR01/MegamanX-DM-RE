@@ -46,6 +46,7 @@ public class OverdriveOstrich : Maverick
 		weakMaverickWeaponId = WeaponIds.CrystalSnail;
 		netActorCreateId = NetActorCreateId.OverdriveOstrich;
 		netOwner = player;
+		canDoubleJump = true;
 		if (sendRpc)
 		{
 			createActorRpc(player.id);

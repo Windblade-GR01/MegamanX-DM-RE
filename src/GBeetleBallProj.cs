@@ -59,7 +59,7 @@ public class GBeetleBallProj : Projectile
 			{
 				flinch = 26;
 			}
-			updateDamager((size + 1) * 2, flinch);
+			updateDamager((size + 1) * 1.5f, flinch);
 			size++;
 		}
 	}

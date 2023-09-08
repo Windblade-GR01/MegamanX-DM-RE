@@ -5,9 +5,10 @@ public class CrushCProj : Projectile
 	private bool once;
 
 	public CrushCProj(Weapon weapon, Point pos, int xDir, Player player, ushort netProjId, bool sendRpc = false)
-		: base(weapon, pos, xDir, 200f, 3f, player, "crushc_proj", 0, 0.01f, netProjId, player.ownedByLocalPlayer)
+		: base(weapon, pos, xDir, 200f, 2f, player, "crushc_proj", 0, 0.01f, netProjId, player.ownedByLocalPlayer)
 	{
 		projId = 360;
+		reflectable = true;
 		maxDistance = 150f;
 		if (sendRpc)
 		{
@@ -21,7 +22,7 @@ public class CrushCProj : Projectile
 		if (damagable is Character chr)
 		{
 			chr.vel = Point.lerp(chr.vel, Point.zero, Global.spf * 10f);
-			chr.slowdownTime = 0.25f;
+			chr.slowdownTime = 1.25f;
 		}
 	}
 

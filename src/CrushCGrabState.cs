@@ -31,7 +31,7 @@ public class CrushCGrabState : MaverickState
 				Helpers.decrementTime(ref hurtTime);
 				if (hurtTime == 0f)
 				{
-					hurtTime = 0.16666f;
+					hurtTime = 0.2f;
 					if (victim is IDamagable damagable) {
 						(maverick as CrushCrawfish).meleeWeapon.applyDamage(
 							damagable, weakness: false,
