@@ -11,8 +11,7 @@ public class Shoryuken : CharState {
 
 	private float projTime;
 
-	public Shoryuken(bool isUnderwater)
-		: base("shoryuken", "", "") {
+	public Shoryuken(bool isUnderwater) : base("shoryuken", "", "") {
 		this.isUnderwater = isUnderwater;
 		superArmor = false;
 	}
@@ -25,6 +24,8 @@ public class Shoryuken : CharState {
 			jumpedYet = true;
 			character.vel.y = (0f - character.getJumpPower()) * 1.55f;
 			character.playSound("shoryukenV", forcePlay: false, sendRpc: true);
+			player.scrap -= 1;
+			superArmor = false;
 		}
 		if (character.currentFrame.POIs.Count > 0) {
 			Point poi = character.currentFrame.POIs[0];

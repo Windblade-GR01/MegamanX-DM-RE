@@ -5815,11 +5815,11 @@ public partial class Character : Actor, IDamagable
 	public bool hasShoryukenEquipped()
 	{
 		if (!Global.level.is1v1() && 
-		player.hasArmArmor(2) && 
-		player.hasBootsArmor(2) && 
-		player.hasHelmetArmor(2) && 
-		player.hasBodyArmor(2) &&
-		player.isX)
+			player.hasArmArmor(2) && 
+			player.hasBootsArmor(2) && 
+			player.hasHelmetArmor(2) && 
+			player.hasBodyArmor(2) &&
+			player.isX)
 		{
 			return player.weapons.Any();
 		}
@@ -5835,14 +5835,12 @@ public partial class Character : Actor, IDamagable
 		return true;
 	}
 
-	public bool canAffordFgMove()
-	{
-		
-		 if (player.scrap < 1)
-		{
+	public bool canAffordFgMove() {
+
+		if (player.scrap < 1) {
 			return false;
-		} 
-		
+		}
+
 		return true;
 	}
 
@@ -11137,24 +11135,22 @@ public partial class Character : Actor, IDamagable
 	public Projectile getXProjFromHitbox(Point centerPoint)
 	{
 		Projectile proj = null;
-		if (sprite.name.Contains("beam_saber") && sprite.name.Contains("2"))
-		{
+		if (sprite.name.Contains("beam_saber") && sprite.name.Contains("2")) {
 			float overrideDamage = 2f;
-			if (!grounded)
-			{
+			if (!grounded) {
 				overrideDamage = 2f;
 			}
 			proj = new GenericMeleeProj(new XSaber(player), centerPoint, ProjIds.X6Saber, player, overrideDamage, 0);
-		}
-		else if (sprite.name.Contains("beam_saber"))
-		{
-			proj = new GenericMeleeProj(new XSaber(player), centerPoint, ProjIds.XSaber, player);
-			if (!player.hasAllArmor(ArmorId.Max)) {
+		} else if (sprite.name.Contains("beam_saber")) {
+			proj = new GenericMeleeProj(
+				new XSaber(player), centerPoint, ProjIds.XSaber, player,
+				3, 26
+			);
+			if (!player.hasAnyArmor()) {
 				proj.damager.damage = 2;
 				proj.damager.flinch = 0;
-			}
-			else if (player.hasGoldenArmor()) {
-				proj.damager.damage = 3; 
+			} else if (player.hasGoldenArmor()) {
+				proj.damager.damage = 3;
 			}
 			if (hasUltimateArmorBS.getValue()) {
 				proj.damager.damage = 2;

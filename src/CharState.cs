@@ -349,28 +349,22 @@ public class CharState
 					character.canUseFgMove(true) &&
 					usedQCF
 				) {
-					if (!(Global.level.isTraining()))
-					{
+					if (!(Global.level.isTraining())) {
 						character.fgMoveAmmo -= 8f;
-						player.scrap -= 1;
 						if (character.fgMoveAmmo < 0) { character.fgMoveAmmo = 0; }
 					}
 					character.changeState(new Hadouken(), forceChange: true);
-				}
-				else if (player.isX && character.hasShoryukenEquipped() && character.canUseFgMove(true) && usedDP) {
-					if (!(Global.level.isTraining()))
-					{
+				} else if (player.isX && character.hasShoryukenEquipped() && character.canUseFgMove(true) && usedDP) {
+					if (!(Global.level.isTraining())) {
 						character.fgMove2Ammo -= 8f;
-						player.scrap -= 1;
 						if (character.fgMove2Ammo < 0) { character.fgMove2Ammo = 0; }
 					}
 					character.changeState(new Shoryuken(character.isUnderwater()), forceChange: true);
-				} 
-				else if (usedQCF &&
-					character.hadoukenCooldownTime == 0f
-					&& player.hasAllArmor(ArmorId.Xtreme)
-					&& !character.isInvisibleBS.getValue()
-				) {
+				} else if (usedQCF &&
+					  character.hadoukenCooldownTime == 0f
+					  && player.hasAllArmor(ArmorId.Xtreme)
+					  && !character.isInvisibleBS.getValue()
+				  ) {
 					character.changeState(new GadokenState(player.isRaidBoss), true);
 				}
 			} else {

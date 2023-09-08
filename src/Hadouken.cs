@@ -3,8 +3,7 @@ namespace MMXOnline;
 public class Hadouken : CharState {
 	private bool fired;
 
-	public Hadouken()
-		: base("hadouken", "", "", "") {
+	public Hadouken() : base("hadouken", "", "", "") {
 		superArmor = false;
 	}
 
@@ -13,6 +12,7 @@ public class Hadouken : CharState {
 		character.hadoukenCooldownTime = character.maxHadoukenCooldownTime;
 		if (character.frameIndex >= 2 && !fired) {
 			fired = true;
+			player.scrap -= 1;
 			HadoukenWeapon weapon = new HadoukenWeapon(base.player);
 			float x = character.pos.x;
 			new HadoukenProj(
