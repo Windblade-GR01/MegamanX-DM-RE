@@ -78,6 +78,8 @@ public class Weapon
 	public float weaponHealAmount = 0;
 	public float weaponHealTime = 0;
 	public float weaponHealCount = 0;
+
+	public float ammoGainMultiplier = 1;
 	
 	public bool reloadLast = false;
 
@@ -385,7 +387,7 @@ public class Weapon
 		if (ammo >= maxAmmo) {
 			return;
 		}
-		weaponHealAmount += MathF.Ceiling(maxAmmo * ammoAdd / 100);
+		weaponHealAmount += MathF.Ceiling(maxAmmo * ammoAdd * ammoGainMultiplier / 100f);
 	}
 
 	public float getDamage(float currentDamage)

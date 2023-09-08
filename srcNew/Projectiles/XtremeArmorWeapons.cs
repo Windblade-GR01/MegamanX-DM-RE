@@ -18,6 +18,8 @@ public class MegaCrush : Weapon {
 		weaponSlotIndex = 25;
 		killFeedIndex = 13;
 		maxAmmo = 14;
+		allowSmallBar = false;
+		ammoGainMultiplier = 2;
 	}
 
 	public override void getProjectile(Point pos, int xDir, Player player, float chargeLevel, ushort netProjId) {

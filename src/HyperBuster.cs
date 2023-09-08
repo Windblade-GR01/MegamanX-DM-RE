@@ -20,6 +20,8 @@ public class HyperBuster : Weapon
 		switchCooldown = 0.25f;
 		ammo = 0f;
 		maxAmmo = 14;
+		allowSmallBar = false;
+		ammoGainMultiplier = 2;
 	}
 
 	public override void update()
