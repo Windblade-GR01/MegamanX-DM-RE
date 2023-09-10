@@ -12,8 +12,7 @@ public class CSnailWeaknessState : MaverickState
 		: base(wasMagnetMine ? "weakness" : "hurt", "")
 	{
 		this.wasMagnetMine = wasMagnetMine;
-		if (!wasMagnetMine)
-		{
+		if (!wasMagnetMine) {
 			once = true;
 			stateTime = 1f;
 		}

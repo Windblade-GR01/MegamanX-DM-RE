@@ -39,9 +39,8 @@ public class FlameMammoth : Maverick
 		{
 			return;
 		}
-		bool isJumping = state is MFall || state is MJump;
 
-		if (state is MIdle || state is MRun || isJumping)
+		if (state.canActGround || state.canActAir)
 		{
 			if (shootPressed())
 			{
@@ -52,7 +51,7 @@ public class FlameMammoth : Maverick
 				changeState(new FlameMOilState());
 			}
 		}
-		if ((state is MJump || state is MFall) && base.input.isPressed("dash", player) && getDistFromGround() > 40f)
+		if (state.canActAir && base.input.isPressed("dash", player) && getDistFromGround() > 40f && flag == null)
 		{
 			changeState(new FlameMJumpPressState());
 		}

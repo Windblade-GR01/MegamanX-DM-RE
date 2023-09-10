@@ -141,6 +141,7 @@ public class MorphMCHangState : MaverickState
 	public override void onEnter(MaverickState oldState)
 	{
 		base.onEnter(oldState);
+		swingVel = new Point(0, maverick.xSwingVel * 2);
 		maverick.stopMoving();
 		maverick.angle = 0f;
 		mmCocoon = maverick as MorphMothCocoon;

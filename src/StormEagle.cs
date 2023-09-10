@@ -33,51 +33,39 @@ public class StormEagle : Maverick
 			createActorRpc(player.id);
 		}
 		height = 50;
+		usesAmmo = true;
+		barIndexes = (44, 38);
+		maxAmmo = 16;
+		ammo = maxAmmo;
 	}
 
-	public override void update()
-	{
+	public override void update() {
 		base.update();
-		if (!isUnderwater())
-		{
+		if (!isUnderwater()) {
 			spriteFrameToSounds["storme_fly/1"] = "stormeFlap";
 			spriteFrameToSounds["storme_fly_fall/1"] = "stormeFlap";
-		}
-		else
-		{
+		} else {
 			spriteFrameToSounds.Clear();
 		}
-		if (aiBehavior != MaverickAIBehavior.Control)
-		{
+		if (aiBehavior != MaverickAIBehavior.Control) {
 			return;
 		}
-		if (state is MIdle || state is MRun)
-		{
-			if (shootPressed())
-			{
+		if (state.canActGround) {
+			if (shootPressed()) {
 				changeState(getShootState());
 			}
-			if (specialPressed())
-			{
+			if (specialPressed()) {
 				changeState(new StormEEggState(isGrounded: true));
-			}
-			else if (base.input.isPressed("dash", player))
-			{
+			} else if (base.input.isPressed("dash", player)) {
 				changeState(new StormEGustState());
 			}
-		}
-		else if (state is MJump || state is MFall || state is MFly)
-		{
-			if (shootPressed())
-			{
+		} else if (state.canActAir) {
+			if (shootPressed()) {
 				changeState(new StormEAirShootState());
 			}
-			if (specialPressed())
-			{
+			if (specialPressed()) {
 				changeState(new StormEEggState(isGrounded: false));
-			}
-			else if (base.input.isPressed("dash", player))
-			{
+			} else if (base.input.isPressed("dash", player) && flag == null) {
 				changeState(new StormEDiveState());
 			}
 		}

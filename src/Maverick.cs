@@ -130,6 +130,17 @@ public class Maverick : Actor, IDamagable
 
 	public float cancelCooldown = 0;
 
+	public float? ammoHealMaxOverride = null;
+
+	public bool canHealAmmo = false;
+
+	public bool usesAmmo = false;
+
+	public float grayAmmoLevel = 0;
+
+	public (int icon, int units) barIndexes = (0, 0);
+
+
 	public Input input { get {
 		if (aiBehavior == MaverickAIBehavior.Control && (
 				commandMode == (int)MaverickModeId.TagTeam ||
@@ -300,9 +311,16 @@ public class Maverick : Actor, IDamagable
 		health = lastHealth;
 	}
 
-	public void addAmmo(float amount)
-	{
+	public void addFixedAmmo(float amount) {
 		weaponHealAmount += amount;
+	}
+
+	public void addPercentAmmo(float amount) {
+		float ammoHealScale = maxAmmo;
+		if (ammoHealMaxOverride != null) {
+			ammoHealScale = ammoHealMaxOverride.Value;
+		} 
+		weaponHealAmount += MathF.Ceiling(ammoHealScale * amount  / 100);
 	}
 
 	public void deductAmmo(int v)
@@ -317,6 +335,13 @@ public class Maverick : Actor, IDamagable
 	public override void update()
 	{
 		base.update();
+		if (flag != null && flag.ownedByLocalPlayer) {
+			flag.changePos(getCenterPos());
+			if (!canPickupFlag()) {
+				flag.dropFlag();
+				player.character.dropFlagCooldown = 1;
+			}
+		}
 		Helpers.decrementTime(ref invulnTime);
 		Helpers.decrementTime(ref subTankCooldown);
 		//Helpers.decrementTime(ref grabInvulnTime);
@@ -325,7 +350,7 @@ public class Maverick : Actor, IDamagable
 			airJumpNum = 0;
 		}
 
-		if (commandMode == (int)MaverickModeId.TagTeam) {
+		if (commandMode == (int)MaverickModeId.TagTeam && ownedByLocalPlayer) {
 			tagUpdate();
 		}
 
@@ -351,8 +376,8 @@ public class Maverick : Actor, IDamagable
 			} else if (!isFlying) {
 				ammo += Global.spf * 2.5f;
 			}
-			if (ammo > 32f) {
-				ammo = 32f;
+			if (ammo > maxAmmo) {
+				ammo = maxAmmo;
 			}
 		}
 		if (weaponHealAmount > 0f && health > 0f)
@@ -988,8 +1013,17 @@ public class Maverick : Actor, IDamagable
 		changeSprite(spriteName, resetFrame);
 	}
 
-	public void applyDamage(Player owner, int? weaponIndex, float damage, int? projId)
-	{
+	public void applyDamage(Player owner, int? weaponIndex, float damage, int? projId) {
+		if (this is CrystalSnail snail && snail.isShieldGuard && damage < 100) {
+			ammo -= damage;
+			subTankCooldown = subTankCooldownMax;
+			if (ammo <= 0) {
+				ammo = 0;
+				changeState(new CSnailWeaknessState(wasMagnetMine: false));
+				snail.ammoTime = 1.5f;
+			}
+			return;
+		}
 		if (damage > 0 && damage <= 100 && this is FakeZero fz && fz.state is FakeZeroGuardState) {
 			ammo += damage;
 			if (ammo > 32f) {
@@ -1030,8 +1064,7 @@ public class Maverick : Actor, IDamagable
 		{
 			damageHistory.Add(new DamageEvent(owner, weaponIndex.Value, projId, envKillOnly: false, Global.time));
 		}
-		if (ownedByLocalPlayer && damage > 0f && owner != null)
-		{
+		if (ownedByLocalPlayer && damage > 0f && owner != null) {
 			netOwner.delaySubtank();
 			addDamageTextHelper(owner, damage, maxHealth, sendRpc: true);
 		}
@@ -1052,7 +1085,10 @@ public class Maverick : Actor, IDamagable
 				int? assisterWeaponId = null;
 				Player killer = null;
 				Player assister = null;
-				getKillerAndAssister(player, ref killer, ref assister, ref weaponIndex, ref assisterProjId, ref assisterWeaponId);
+				getKillerAndAssister(
+					player, ref killer, ref assister, ref weaponIndex,
+					ref assisterProjId, ref assisterWeaponId
+				);
 				creditMaverickKill(0, player, this, killer, assister, weaponIndex);
 			}
 		}
@@ -1324,6 +1360,7 @@ public class Maverick : Actor, IDamagable
 		{
 			if (ownedByLocalPlayer && !cs.noShell) {
 				newState = new CSnailWeaknessState(wasMagnetMine: true);
+				cs.ammoTime = 1.5f;
 			}
 			return true;
 		}
@@ -1388,22 +1425,17 @@ public class Maverick : Actor, IDamagable
 		return true;
 	}
 
-	public bool canBeDamaged(int damagerAlliance, int? damagerPlayerId, int? projId)
-	{
-		if (Global.level.isRace())
-		{
+	public bool canBeDamaged(int damagerAlliance, int? damagerPlayerId, int? projId) {
+		if (Global.level.isRace()) {
 			return false;
 		}
-		if (this is BoomerKuwanger bk && bk.sprite.name.Contains("teleport"))
-		{
+		if (this is BoomerKuwanger bk && bk.sprite.name.Contains("teleport")) {
 			return false;
 		}
-		if (this is StingChameleon sc && sc.isInvisible && !Damager.isBoomerang(projId))
-		{
+		if (this is StingChameleon sc && sc.isInvisible && !Damager.isBoomerang(projId)) {
 			return false;
 		}
-		if (this is MorphMothCocoon mmc && mmc.selfDestructTime > 0f)
-		{
+		if (this is MorphMothCocoon mmc && mmc.selfDestructTime > 0f) {
 			return false;
 		}
 		if (sprite.name.EndsWith("enter") ||
@@ -1411,30 +1443,26 @@ public class Maverick : Actor, IDamagable
 		) {
 			return false;
 		}
-		if (this is MagnaCentipede ms && ms.sprite.name.Contains("teleport"))
-		{
+		if (this is MagnaCentipede ms && ms.sprite.name.Contains("teleport")) {
 			return false;
 		}
-		if (this is ToxicSeahorse ts && ts.sprite.name.Contains("teleport"))
-		{
+		if (this is ToxicSeahorse ts && ts.sprite.name.Contains("teleport")) {
 			return false;
 		}
-		if (sprite.name == "drdoppler_uncoat")
-		{
+		if (sprite.name == "drdoppler_uncoat") {
 			return false;
 		}
-		if (invulnTime > 0f)
-		{
+		if (invulnTime > 0f) {
 			return false;
 		}
 		return damagerAlliance != player.alliance;
 	}
 
-	public bool isInvincible(Player attacker, int? projId)
-	{
+	public bool isInvincible(Player attacker, int? projId) {
 		if (sprite.name == "armoreda_charge"
 			|| sprite.name == "armoreda_release"
-			|| sprite.name.Contains("_shell")
+			|| sprite.name == "drdoppler_dash_charge"
+			//|| sprite.name.Contains("_shell")
 			|| (this is WheelGator wg && wg.damageEaten > 0)
 		) {
 			return true;
@@ -1483,6 +1511,9 @@ public class Maverick : Actor, IDamagable
 	}
 
 	public virtual float getRunSpeed() {
+		if (flag != null) {
+			return 96;
+		}
 		return 120;
 	}
 
@@ -1634,50 +1665,44 @@ public class Maverick : Actor, IDamagable
 
 	public void changeToIdleOrFall(string transitionSprite = "")
 	{
-		if (grounded)
-		{
-			if (!(state is MIdle))
-			{
+		if (grounded) {
+			if (transitionSprite == "" && input.getInputDir(player).x != 0f) {
+				changeState(new MRun());
+			}
+			else if (state is not MIdle) {
 				changeState(new MIdle(transitionSprite));
 			}
-		}
-		else if (!(state is MFall))
-		{
+		} else if (state is not MFall) {
 			changeState(new MFall(transitionSprite));
 		}
 	}
 
-	public void changeToIdleRunOrFall()
-	{
-		if (grounded)
-		{
-			if (input.getInputDir(player).x != 0f)
-			{
+	public void changeToIdleRunOrFall() {
+		if (grounded) {
+			if (input.getInputDir(player).x != 0f) {
 				changeState(new MRun());
 			}
-			if (!(state is MIdle))
-			{
+			if (state is not MIdle) {
 				changeState(new MIdle());
 			}
-		}
-		else if (!(state is MFall))
-		{
+		} else if (state is not MFall) {
 			changeState(new MFall());
 		}
 	}
 
 	public void changeToIdleFallOrFly(string transitionSprite = "")
 	{
-		if (grounded)
-		{
-			if (!(state is MIdle))
-			{
+		if (grounded) {
+			if (transitionSprite == "" && input.getInputDir(player).x != 0f) {
+				changeState(new MRun());
+			}
+			if (state is not MIdle) {
 				changeState(new MIdle(transitionSprite));
 			}
 			return;
 		}
 		MaverickState maverickState = state;
-		if (maverickState != null && maverickState.wasFlying)
+		if (maverickState != null && maverickState.wasFlying && flag == null)
 		{
 			changeState(new MFly(transitionSprite));
 		}
@@ -1768,5 +1793,30 @@ public class Maverick : Actor, IDamagable
 				grabber.netId, netId, CommandGrabScenario.Release, grabber.isDefenderFavored(), 0
 			);
 		}
+	}
+
+	public bool canPickupFlag() {
+		if (player.character.dropFlagCooldown > 0f) {
+			return false;
+		}
+		if (commandMode != (int)MaverickModeId.TagTeam) {
+			return false;
+		}
+		if (this is CrystalSnail snail && snail.isShieldGuard) {
+			return false;
+		}
+		if (state is MFly ||
+			!canBeDamaged(-1, null, null) ||
+			isInvincible(null, null) ||
+			sprite.name.Contains("fly") ||
+			sprite.name.EndsWith("exit")
+		) {
+			return false;
+		}
+		return true;
+	}
+
+	public void onFlagPickup(Flag flag) {
+		this.flag = flag;
 	}
 }

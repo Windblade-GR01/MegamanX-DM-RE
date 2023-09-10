@@ -9,7 +9,7 @@ public class FlameStag : Maverick
 	public Sprite antlerDown;
 
 	public Sprite antlerSide;
-	
+
 	public int summonerShotNum = 0;
 
 	public static Weapon getWeapon()
@@ -74,19 +74,17 @@ public class FlameStag : Maverick
 			return;
 		}
 
-		bool isJumping = state is MFall || state is MJump;
-
-		if (state is MIdle || state is MRun || isJumping)
+		if (state.canActAir || state.canActGround)
 		{
 			if (base.input.isPressed("shoot", player))
 			{
-				changeState(new FStagShoot(isSecond: false));
+				changeState(new FStagShoot(isSecond: summonerShotNum == 0));
 			}
-			else if (base.input.isPressed("special1", player) && !isJumping)
+			else if (base.input.isPressed("special1", player) && !state.canActAir)
 			{
 				changeState(new FStagGrabState(fromDash: false));
 			}
-			else if (base.input.isPressed("dash", player))
+			else if (base.input.isPressed("dash", player) && flag == null)
 			{
 				changeState(new FStagDashChargeState());
 			}
@@ -174,12 +172,17 @@ public class FlameStag : Maverick
 	}
 
 	public override float getRunSpeed() {
+		if (flag != null) {
+			return 96;
+		}
 		return 198;
 	}
 
-	public override float getDashSpeed()
-	{
-		return 1.5f;
+	public override float getDashSpeed() {
+		if (flag != null) {
+			return 1;
+		}
+		return 1.375f;
 	}
 
 	public Point? getAttackPOI()

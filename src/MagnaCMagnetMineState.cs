@@ -16,6 +16,7 @@ public class MagnaCMagnetMineState : MaverickState
 	public override void update()
 	{
 		base.update();
+		airControl();
 		Point? shootPos = maverick.getFirstPOI();
 		bool aiOnly = (
 			maverick.commandMode == (int)MaverickModeId.Summoner ||

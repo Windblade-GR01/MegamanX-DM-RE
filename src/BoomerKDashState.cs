@@ -11,6 +11,7 @@ public class BoomerKDashState : MaverickState
 	{
 		this.initialDashButton = initialDashButton;
 		canActGround = true;
+		usesDefaultLand = true;
 	}
 
 	public override void onEnter(MaverickState oldState)

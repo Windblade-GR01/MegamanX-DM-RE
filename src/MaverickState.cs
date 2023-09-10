@@ -18,6 +18,8 @@ public class MaverickState
 	public bool landJumpFrameReset = true;
 	public bool wasGrounded;
 	public bool releasedJumpOnce;
+	public bool usesDefaultLand = false;
+	public bool canStompLand = true;
 
 	public float stateTime;
 
@@ -80,7 +82,7 @@ public class MaverickState
 	public bool canAiAttack = false;
 
 	public bool canActGround = false;
-	
+
 	public bool canActAir = false;
 
 	public MaverickState(string sprite, string transitionSprite = null)
@@ -91,8 +93,7 @@ public class MaverickState
 		stateTime = 0f;
 	}
 
-	public virtual void update()
-	{
+	public virtual void update() {
 		inAttackLandingCode();
 
 		if (inTransition()) {
@@ -168,19 +169,7 @@ public class MaverickState
 	public virtual void onEnter(MaverickState oldState) {
 		wasGrounded = maverick.grounded;
 
-		if (!maverick.grounded
-			&& ((this is not MIdle
-			&& this is not MFall
-			&& this is not MJump
-			&& this is not MRun
-			&& this is not MDie
-			&& this is not MHurt
-			&& this is not MEnter
-			&& this is not MNull
-			&& this is not MJumpStart
-			&& this is not MLand)
-			|| maverick.isHeavy && !maverick.hasSuperStomp
-		)) {
+		if (!maverick.grounded && !usesDefaultLand) {
 			canLandCustom = true;
 		}
 		if (oldState is MFly)
@@ -320,13 +309,32 @@ public class MaverickState
 	}
 
 	public void genericJumpCode() {
-		if (!maverick.grounded || maverick.canDoubleJump && maverick.airJumpNum == 0) {
-			return;
-		}
+		bool canJump = (
+			maverick.grounded ||
+			maverick.canDoubleJump && maverick.airJumpNum > 0
+		);
 		bool jumpPressed = input.isPressed("jump", player);
-		if (jumpPressed) {
+		if (canJump && jumpPressed) {
 			maverick.vel.y = -maverick.getJumpPower();
-			jumpFramesHeld = 0;
+			maverick.playSound("jump", sendRpc: true);
+		}
+	}
+
+	public void attackJump() {
+		bool canJump = (
+			maverick.grounded ||
+			maverick.canDoubleJump && maverick.airJumpNum > 0
+		);
+		if (canJump && maverick.input.isPressed("jump", player)) {
+			maverick.grounded = false;
+			if (maverick.isHeavy) {
+				canLandCustom = true;
+			}
+			maverick.vel.y = -maverick.getJumpPower() * maverick.getYMod();
+			if (jumpSprite != null) {
+				maverick.changeSpriteFromName(jumpSprite, landJumpFrameReset);
+			}
+			maverick.playSound("jump", sendRpc: true);
 		}
 	}
 
@@ -347,30 +355,11 @@ public class MaverickState
 		}
 	}
 
-	public void landingCode()
-	{
-		if (maverick.hasSuperStomp && maverick.deltaPos.y >= 3.5f) {
-			maverick.shakeCamera(sendRpc: true);
-			maverick.playSound("crash", forcePlay: false, sendRpc: true);
-			Weapon stompWeapon = null;
-			if (maverick is FlameMammoth fm) {
-				stompWeapon = fm.stompWeapon;
-			}
-			if (maverick is BlizzardBuffalo bb) {
-				stompWeapon = bb.meleeWeapon;
-			}
-			if (stompWeapon != null) {
-				new FlameMStompShockwave(
-					stompWeapon, maverick.pos, maverick.xDir, player, player.getNextActorNetId(), rpc: true
-				);
-			}
-		}
-
-		if (maverick is VoltCatfish vc)
-		{
-			if (!vc.bouncedOnce)
-			{
+	public void landingCode() {
+		if (maverick is VoltCatfish vc) {
+			if (!vc.bouncedOnce) {
 				vc.bouncedOnce = true;
+				vc.playSound("jump", forcePlay: false, sendRpc: true);
 				maverick.changeState(new VoltCBounce(), ignoreCooldown: true);
 				return;
 			}
@@ -384,10 +373,31 @@ public class MaverickState
 	}
 
 	public void inAttackLandingCode() {
-		if (!maverick.grounded || !canLandCustom || !player.ownedByLocalPlayer) {
+		if (usesDefaultLand && !canStompLand || !player.ownedByLocalPlayer) {
+			return;
+		}
+		if (maverick.grounded && !wasGrounded) {
+			canLandCustom = true;
+		}
+		if (!maverick.grounded || !canLandCustom) {
 			return;
 		}
 		canLandCustom = false;
+		if (maverick.hasSuperStomp && maverick.deltaPos.y >= 3.5f) {
+			Weapon stompWeapon = null;
+			if (maverick is FlameMammoth fm) {
+				stompWeapon = fm.stompWeapon;
+			}
+			if (maverick is BlizzardBuffalo bb) {
+				stompWeapon = bb.meleeWeapon;
+			}
+			if (stompWeapon != null) {
+				new FlameMStompShockwave(
+					stompWeapon, maverick.pos, maverick.xDir,
+					player, player.getNextActorNetId(), rpc: true
+				);
+			}
+		}
 		if (maverick.isHeavy) {
 			MvrkStompWpId type = MvrkStompWpId.Gator;
 
@@ -410,16 +420,19 @@ public class MaverickState
 				maverick.playSound("land", forcePlay: false, sendRpc: true);
 				isHeavy = false;
 			}
-
 			new GatorStomp(
 				isHeavy, type, maverick.weapon,
 				maverick.pos.clone(),
 				maverick.xDir, player,
 				player.getNextActorNetId(), true
 			);
-		}
-		if (maverick is FlameMammoth fm) {
-			new FlameMStompShockwave(fm.stompWeapon, fm.pos, fm.xDir, player, player.getNextActorNetId(), rpc: true);
+		} else if (usesDefaultLand) {
+			return;
+		} else if (maverick is BubbleCrab crab && crab.shield != null) {
+			crab.shield.startShieldBounceY();
+			crab.playSound("bcrabBounce", forcePlay: false, sendRpc: true);
+		} else {
+			maverick.playSound("land", forcePlay: false, sendRpc: true);
 		}
 		if (maverick.isFlying && maverick.canFly) {
 			maverick.isFlying = false;
@@ -427,19 +440,15 @@ public class MaverickState
 		maverick.dashSpeed = 1;
 	}
 
-	public void airCode(bool canMove = true)
-	{
-		if (player == null || maverick == null)
-		{
+	public void airCode(bool canMove = true) {
+		if (player == null || maverick == null) {
 			return;
 		}
-		if (maverick.grounded)
-		{
+		if (maverick.grounded) {
 			landingCode();
 			return;
 		}
-		if (Global.level.checkCollisionActor(maverick, 0f, 0f - maverick.getYMod()) != null && maverick.vel.y * maverick.getYMod() < 0f)
-		{
+		if (Global.level.checkCollisionActor(maverick, 0f, 0f - maverick.getYMod()) != null && maverick.vel.y * maverick.getYMod() < 0f) {
 			maverick.vel.y = 0f;
 		}
 		Point move = new Point(0f, 0f);
@@ -448,28 +457,24 @@ public class MaverickState
 			float dPadDirX = maverick.checkXDir();
 
 			if (dPadDirX == -1) {
-				if (wallKick == null || wallKick.kickSpeed <= 0f)
-				{
+				if (wallKick == null || wallKick.kickSpeed <= 0f) {
 					move.x = (0f - maverick.getRunSpeed()) * maverick.getDashSpeed() * maverick.getAirSpeed();
 					maverick.xDir = -1;
 				}
 			}
-			if (dPadDirX == 1 && (wallKick == null || wallKick.kickSpeed >= 0f))
-{
+			if (dPadDirX == 1 && (wallKick == null || wallKick.kickSpeed >= 0f)) {
 				move.x = maverick.getRunSpeed() * maverick.getDashSpeed() * maverick.getAirSpeed();
 				maverick.xDir = 1;
 			}
 		}
-		if (maverick.canFly && (input.isPressed("jump", player) && !isAI)) {
+		if (maverick.canFly && (input.isPressed("jump", player) && !isAI) && maverick.flag == null) {
 			maverick.changeState(new MFly());
 			return;
 		}
-		if (maverick.canClimb)
-		{
+		if (maverick.canClimb) {
 			climbIfCheckClimbTrue();
 		}
-		if (move.magnitude > 0f)
-		{
+		if (move.magnitude > 0f) {
 			maverick.move(move);
 		}
 		wallClimbCode();
@@ -618,7 +623,7 @@ public class MaverickState
 		{
 			maverick.changeState(new MJumpStart());
 		}
-		else if (input.isPressed("up", player) && maverick.canFly)
+		else if (input.isPressed("up", player) && maverick.canFly && maverick.flag == null)
 		{
 			maverick.dashSpeed = 1;
 			maverick.stopMoving();
@@ -729,52 +734,41 @@ public class MaverickState
 		}
 		return hitWall;
 	}
-
-	public void airMove() {
+	
+	public void airControl() {
 		if (player == null || maverick.grounded) {
 			releasedJumpOnce = false;
 			return;
-		}
-		maverick.stopOnCeilingHit();
-
-		Point amount = new Point(0f, 0f);
-		float dPadDirX = maverick.checkXDir();
-
-		if (dPadDirX == -1)
-		{
-				amount.x = (0f - maverick.getRunSpeed()) * maverick.getDashSpeed();
-				maverick.xDir = -1;
-		}
-		else if (dPadDirX == 1)
-		{
-			amount.x = maverick.getRunSpeed() * maverick.getDashSpeed();
-			maverick.xDir = 1;
 		}
 		if (!isAI && !releasedJumpOnce &&
 			!maverick.input.isHeld("jump", player) &&
 			maverick.vel.y * maverick.getYMod() < 1
 		) {
 			maverick.vel.y *= 0.5f;
-			releasedJumpOnce = true; 
+			releasedJumpOnce = true;
 		}
-
-		if (amount.magnitude > 0f)
-		{
-			maverick.move(amount);
-		}
+		maverick.stopOnCeilingHit();
 	}
 
-	public void attackJump() {
-		if (maverick.grounded && maverick.input.isPressed("jump", player)) {
-			maverick.grounded = false;
-			if (maverick.isHeavy) {
-				canLandCustom = true;
-			}
-			maverick.vel.y = -maverick.getJumpPower() * maverick.getYMod();
-			if (jumpSprite != null) {
-				maverick.changeSpriteFromName(jumpSprite, landJumpFrameReset);
-			}
-			maverick.playSound("jump", sendRpc: true);
+	public void airMove() {
+		if (player == null || maverick.grounded) {
+			releasedJumpOnce = false;
+			return;
+		}
+		airControl();
+
+		Point amount = new Point(0f, 0f);
+		float dPadDirX = maverick.checkXDir();
+
+		if (dPadDirX == -1) {
+			amount.x = (0f - maverick.getRunSpeed()) * maverick.getDashSpeed();
+			maverick.xDir = -1;
+		} else if (dPadDirX == 1) {
+			amount.x = maverick.getRunSpeed() * maverick.getDashSpeed();
+			maverick.xDir = 1;
+		}
+		if (amount.magnitude > 0f) {
+			maverick.move(amount);
 		}
 	}
 

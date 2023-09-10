@@ -14,12 +14,11 @@ public class CSnailShellState : MaverickState
 
 	private int aiChoice;
 
-	public CSnailShellState(bool isFirstTime, int aiAttack = 0)
-		: base("shell", isFirstTime ? "shell_enter" : "")
-	{
+	public CSnailShellState(bool isFirstTime, int aiAttack = 0) : base("shell", isFirstTime ? "shell_enter" : "") {
 		this.isFirstTime = isFirstTime;
 		triggerAiCooldown = false;
 		aiChoice = aiAttack;
+		superArmor = true;
 	}
 
 	public override void update()
@@ -36,8 +35,7 @@ public class CSnailShellState : MaverickState
 			maverick.changeState(new CSnailShellSpinSlowState());
 			return;
 		}
-		if ((aiChoice == 2 || base.input.isHeld("shoot", base.player)) && maverick.ammo >= 8f)
-		{
+		if ((aiChoice == 2 || base.input.isHeld("shoot", base.player)) && maverick.ammo >= 1) {
 			maverick.changeState(new CSnailShellSpinDashState());
 			return;
 		}
@@ -93,6 +91,7 @@ public class CSnailShellState : MaverickState
 	public override void onEnter(MaverickState oldState)
 	{
 		base.onEnter(oldState);
+		(maverick as CrystalSnail).isShieldGuard = true;
 		if (!isFirstTime)
 		{
 			jumpDist = maxJumpDist;
@@ -112,8 +111,8 @@ public class CSnailShellState : MaverickState
 		}
 	}
 
-	public override void onExit(MaverickState newState)
-	{
+	public override void onExit(MaverickState newState) {
+		(maverick as CrystalSnail).isShieldGuard = false;
 		base.onExit(newState);
 		maverick.useGravity = true;
 	}

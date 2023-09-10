@@ -14,6 +14,8 @@ public class CrushCDashState : MaverickState
 	public override void update()
 	{
 		base.update();
+		attackJump();
+		airControl();
 		if (inTransition())
 		{
 			return;
@@ -33,7 +35,7 @@ public class CrushCDashState : MaverickState
 		{
 			return;
 		}
-		Point move = new Point(150 * maverick.xDir, 0f);
+		Point move = new Point(204 * maverick.xDir, 0f);
 		if (maverick.grounded && Global.level.checkCollisionActor(maverick, move.x * Global.spf * 5f, 20f) == null) {
 			tryChangeToIdleOrFall();
 			return;

@@ -67,7 +67,7 @@ public class VoltCTriadThunderProj : Projectile
 			}
 			else if (other.gameObject is VoltCatfish vc && vc.state is VoltCSuckState && vc.ownedByLocalPlayer && vc == this.vc)
 			{
-				vc.addAmmo(electrified ? 8 : 4);
+				vc.addFixedAmmo(electrified ? 8 : 4);
 				destroySelf();
 			}
 		}

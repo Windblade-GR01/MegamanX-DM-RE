@@ -25,6 +25,7 @@ public class LaunchOHomingTorpedoState : MaverickState
 	public override void update()
 	{
 		base.update();
+		airMove();
 		if (base.player != null)
 		{
 			if (maverick.frameIndex == 3 && !shootOnce)

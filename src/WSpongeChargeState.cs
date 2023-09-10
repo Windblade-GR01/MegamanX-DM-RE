@@ -17,6 +17,7 @@ public class WSpongeChargeState : MaverickState
 	public override void update()
 	{
 		base.update();
+		airControl();
 		if (base.player == null)
 		{
 			return;

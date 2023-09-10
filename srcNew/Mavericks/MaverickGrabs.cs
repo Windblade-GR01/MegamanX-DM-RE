@@ -41,6 +41,8 @@ public abstract class MGrabbed : MaverickState {
 		this.additionalGrabSprite = additionalGrabSprite;
 		this.maxNotGrabbedTime = maxNotGrabbedTime;
 		this.grabId = projId;
+		canStompLand = false;
+		usesDefaultLand = true;
 	}
  
 	public override void update() {
@@ -86,7 +88,6 @@ public abstract class MGrabbed : MaverickState {
 		} else {
 			maverick.setzIndex(grabber.zIndex + 100);
 		}
-		canLandCustom = false;
 		maverick.isInGrabState = true;
 	}
 
@@ -390,7 +391,8 @@ public class MvrkWhirlpoolGrabbed : MGrabbed {
 
 public class MvrkGrabRelease : MaverickState {
 	public MvrkGrabRelease() : base("hurt") {
-
+		canStompLand = true;
+		usesDefaultLand = false;
 	}
 
 	public override void update() {
@@ -406,12 +408,10 @@ public class MvrkGrabRelease : MaverickState {
 			maverick.changeSpriteFromName("die", resetFrame: true);
 		}
 		maverick.useGravity = true;
-		canLandCustom = false;
 	}
 
 	public override void onExit(MaverickState newState) {
 		base.onExit(newState);
-
 	}
 }
 

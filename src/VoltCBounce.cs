@@ -2,9 +2,8 @@ namespace MMXOnline;
 
 public class VoltCBounce : MaverickState
 {
-	public VoltCBounce()
-		: base("jump", "")
-	{
+	public VoltCBounce() : base("jump", "") {
+		canActAir = true;
 	}
 
 	public override void update()
@@ -23,6 +22,6 @@ public class VoltCBounce : MaverickState
 	public override void onEnter(MaverickState oldState)
 	{
 		base.onEnter(oldState);
-		maverick.vel.y = (0f - maverick.getJumpPower()) * 0.4f;
+		maverick.vel.y = (0f - maverick.getJumpPower()) * 0.6f;
 	}
 }

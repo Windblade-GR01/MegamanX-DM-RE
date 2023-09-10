@@ -46,6 +46,9 @@ public class MagnaCentipede : Maverick
 		}
 		height = 40;
 		canDoubleJump = true;
+		usesAmmo = true;
+		barIndexes = (59, 48);
+		grayAmmoLevel = 8;
 	}
 
 	public override void update()
@@ -97,7 +100,7 @@ public class MagnaCentipede : Maverick
 				{
 					changeState(new MagnaCMagnetPullState());
 				}
-				else if (base.input.isPressed("dash", player) && ammo >= 8f && teleportCooldown == 0f)
+				else if (base.input.isPressed("dash", player) && ammo >= 8f && teleportCooldown == 0f && flag == null)
 				{
 					deductAmmo(8);
 					changeState(new MagnaCTeleportState());
@@ -150,6 +153,9 @@ public class MagnaCentipede : Maverick
 	}
 
 	public override float getRunSpeed() {
+		if (flag != null) {
+			return 96;
+		}
 		return 198;
 	}
 

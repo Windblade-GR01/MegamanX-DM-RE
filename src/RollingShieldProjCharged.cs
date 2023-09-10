@@ -3,8 +3,7 @@ using SFML.Graphics;
 
 namespace MMXOnline;
 
-public class RollingShieldProjCharged : Projectile
-{
+public class RollingShieldProjCharged : Projectile {
 	public Character character;
 
 	public LoopingSound rollingShieldSound;
@@ -14,8 +13,7 @@ public class RollingShieldProjCharged : Projectile
 	public float shieldHP = 8;
 
 	public RollingShieldProjCharged(Weapon weapon, Point pos, int xDir, Player player, ushort netProjId)
-		: base(weapon, pos, xDir, 0f, 1f, player, "rolling_shield_charge_flash", 0, 0.75f, netProjId, player.ownedByLocalPlayer)
-	{
+		: base(weapon, pos, xDir, 0f, 1f, player, "rolling_shield_charge_flash", 0, 0.75f, netProjId, player.ownedByLocalPlayer) {
 		projId = 14;
 		fadeSprite = "rolling_shield_charge_break";
 		fadeSound = "hit";
@@ -29,8 +27,7 @@ public class RollingShieldProjCharged : Projectile
 		alpha = 0.65f;
 	}
 
-	public override void update()
-	{
+	public override void update() {
 		base.update();
 		updateProjectileCooldown();
 		if (shieldCooldown > 0f) {
@@ -58,8 +55,7 @@ public class RollingShieldProjCharged : Projectile
 		changePos(character.getCenterPos());
 	}
 
-	public override void onHitDamagable(IDamagable damagable)
-	{
+	public override void onHitDamagable(IDamagable damagable) {
 		base.onHitDamagable(character);
 	}
 
@@ -97,7 +93,7 @@ public class RollingShieldProjCharged : Projectile
 	}
 
 	public void renderShieldHP() {
-		float healthPct = Helpers.clamp01(shieldHP/8);
+		float healthPct = Helpers.clamp01(shieldHP / 8);
 		float maxHP = 8;
 		float sy = (28 - (maxHP * 2)) / 2;
 		float sx = -22f * character.xDir;
@@ -127,14 +123,11 @@ public class RollingShieldProjCharged : Projectile
 		}
 	}
 
-	public override void onDestroy()
-	{
-		if (damager.owner.character != null)
-		{
+	public override void onDestroy() {
+		if (damager.owner.character != null) {
 			damager.owner.character.chargedRollingShieldProj = null;
 		}
-		if (rollingShieldSound != null)
-		{
+		if (rollingShieldSound != null) {
 			rollingShieldSound.destroy();
 			rollingShieldSound = null;
 		}

@@ -6,11 +6,10 @@ public class MLand : MaverickState
 
 	private bool jumpHeldOnce;
 
-	public MLand(float landingVelY)
-		: base("land", "")
-	{
+	public MLand(float landingVelY) : base("land", "") {
 		this.landingVelY = landingVelY;
 		canActGround = true;
+		usesDefaultLand = true;
 	}
 
 	public override void onEnter(MaverickState oldState)
@@ -72,26 +71,19 @@ public class MLand : MaverickState
 					return;
 				}
 			}
-		}
-		else if (maverick is BubbleCrab bc && bc.shield != null)
-		{
+		} else if (maverick is BubbleCrab bc && bc.shield != null) {
 			jumpHeldOnce = jumpHeldOnce || base.input.isHeld("jump", base.player);
-			if (!once)
-			{
+			if (!once) {
 				once = true;
 				bc.shield.startShieldBounceY();
 				bc.playSound("bcrabBounce", forcePlay: false, sendRpc: true);
 			}
-			if (bc.isAnimOver() || bc.shield.shieldBounceTimeY > bc.shield.halfShieldBounceMaxTime)
-			{
-				if (jumpHeldOnce)
-				{
+			if (bc.isAnimOver() || bc.shield.shieldBounceTimeY > bc.shield.halfShieldBounceMaxTime) {
+				if (jumpHeldOnce) {
 					float additionalJumpPower = 1f + (landingVelY / 400) * 0.25f;
 					bc.changeState(new MJumpStart(additionalJumpPower));
 					return;
-				}
-				else
-				{
+				} else {
 					maverick.changeState(new MIdle());
 					return;
 				}

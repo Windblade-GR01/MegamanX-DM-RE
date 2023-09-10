@@ -20,15 +20,15 @@ public class StingCTongueState : MaverickState
 	public override void onEnter(MaverickState oldState)
 	{
 		base.onEnter(oldState);
-		maverick.stopMovingWeak();
 	}
 
 	public override void update()
 	{
 		base.update();
+		airControl();
 		if (base.player != null && maverick.isAnimOver())
 		{
-			maverick.changeState(new MIdle());
+			maverick.changeToIdleOrFall();
 		}
 	}
 }

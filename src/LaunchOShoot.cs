@@ -20,25 +20,10 @@ public class LaunchOShoot : MaverickState
 	public override void update()
 	{
 		base.update();
-		if (base.player == null)
-		{
+		if (base.player == null) {
 			return;
 		}
-		if (isGrounded && !maverick.grounded)
-		{
-			sprite = "air_shoot";
-			maverick.changeSpriteFromName(sprite, resetFrame: true);
-			isGrounded = false;
-		}
-		else if (!isGrounded && maverick.grounded)
-		{
-			maverick.changeState(new MIdle());
-			return;
-		}
-		if (!isGrounded)
-		{
-			airCode();
-		}
+		airMove();
 		attackJump();
 		LaunchOctopus lo = maverick as LaunchOctopus;
 		Point? shootPos = lo.getFirstPOI();

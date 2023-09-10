@@ -37,6 +37,7 @@ public class MFly : MaverickState
 			{
 				landingCode();
 			}
+			maverick.ammo = Helpers.clampMin0(maverick.ammo - Global.spf * 4);
 		}
 	}
 
@@ -56,7 +57,6 @@ public class MFly : MaverickState
 				flyVel = flyVel.normalize().times(flyVelMaxSpeed);
 			}
 		}
-		Helpers.decrementTime(ref maverick.ammo);
 		if (maverick.ammo <= 0f || maverick.gravityWellModifier > 1f)
 		{
 			flyVel.y = 100f;
@@ -86,7 +86,6 @@ public class MFly : MaverickState
 			move.x = maverick.getRunSpeed() * maverick.getDashSpeed() * maverick.getAirSpeed();
 			maverick.xDir = 1;
 		}
-		Helpers.decrementTime(ref maverick.ammo);
 		if (maverick.ammo > 0f && maverick.gravityWellModifier <= 1f)
 		{
 			if (dPadDirY == -1)

@@ -14,6 +14,8 @@ public class VoltCSuckState : MaverickState
 	public override void update()
 	{
 		base.update();
+		airMove();
+		attackJump();
 		partTime += Global.spf;
 		if (partTime > 0.1f)
 		{

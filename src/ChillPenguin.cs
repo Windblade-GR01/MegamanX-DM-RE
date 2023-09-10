@@ -43,63 +43,44 @@ public class ChillPenguin : Maverick
 		canDoubleJump = true;
 	}
 
-	public override void update()
-	{
+	public override void update() {
 		base.update();
-		if (aiBehavior != MaverickAIBehavior.Control)
-		{
+		if (aiBehavior != MaverickAIBehavior.Control) {
 			return;
 		}
-		if (state is MTaunt && base.input.isHeld("taunt", player))
-		{
-			if (base.input.isPressed("down", player) || base.input.isPressed("up", player))
-			{
+		if (state is MTaunt && base.input.isHeld("taunt", player)) {
+			if (base.input.isPressed("down", player) || base.input.isPressed("up", player)) {
 				player.removeOwnedIceStatues();
-			}
-			else if (base.input.isPressed("left", player) || base.input.isPressed("right", player))
-			{
-				if (player.iceStatues.Count <= 1)
-				{
+			} else if (base.input.isPressed("left", player) || base.input.isPressed("right", player)) {
+				if (player.iceStatues.Count <= 1) {
 					player.removeOwnedIceStatues();
-				}
-				else
-				{
+				} else {
 					List<ChillPIceStatueProj> list = player.iceStatues.OrderBy((ChillPIceStatueProj ic) => ic.pos.x).ToList();
 					ChillPIceStatueProj leftStatue = list[0];
 					ChillPIceStatueProj rightStatue = list[1];
-					if (base.input.isPressed("left", player))
-					{
+					if (base.input.isPressed("left", player)) {
 						leftStatue.destroySelf();
-					}
-					else
-					{
+					} else {
 						rightStatue.destroySelf();
 					}
 				}
 			}
 		}
-		bool isJumping = state is MFall || state is MJump;
-		if (isJumping && base.input.isHeld("special1", player) && base.input.isHeld("up", player)) {
+		bool isJumping = state.canActAir;
+		if (isJumping && base.input.isPressed("shoot", player) && base.input.isHeld("up", player)) {
 			CollideData hit = Global.level.checkCollisionActor(this, 0f, -65f);
-			if (vel.y < 0f && hit?.gameObject is Wall wall && !wall.topWall)
-			{
+			if (hit?.gameObject is Wall wall && !wall.topWall) {
 				changeState(new ChillPBlizzardState(isAI: false));
 				return;
 			}
 		}
 
-		if (state is MIdle || state is MRun || isJumping)
-		{
-			if (shootPressed())
-			{
+		if (state.canActAir || state.canActGround) {
+			if (shootPressed()) {
 				changeState(getShootState(isAI: false));
-			}
-			else if (specialPressed())
-			{
+			} else if (specialPressed()) {
 				changeState(new ChillPIceBlowState());
-			}
-			else if (base.input.isPressed("dash", player))
-			{
+			} else if (base.input.isPressed("dash", player) && flag == null) {
 				changeState(new ChillPSlideState(isAI: false));
 			}
 		}

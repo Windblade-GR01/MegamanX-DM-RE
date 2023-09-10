@@ -21,6 +21,7 @@ public class MJump : MaverickState {
 			wallKickMultiplier = 1;
 		}
 		canActAir = true;
+		usesDefaultLand = true;
 	}
 
 	public override void update() {

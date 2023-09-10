@@ -2,10 +2,9 @@ namespace MMXOnline;
 
 public class MFall : MaverickState
 {
-	public MFall(string transitionSprite = "")
-		: base("fall", transitionSprite)
-	{
+	public MFall(string transitionSprite = "") : base("fall", transitionSprite) {
 		canActAir = true;
+		usesDefaultLand = true;
 	}
 
 	public override void update()

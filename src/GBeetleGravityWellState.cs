@@ -8,9 +8,7 @@ public class GBeetleGravityWellState : MaverickState
 
 	private float chargeTime;
 
-	public GBeetleGravityWellState()
-		: base("blackhole_start", "")
-	{
+	public GBeetleGravityWellState() : base("blackhole_start", "") {
 		superArmor = true;
 	}
 
@@ -77,13 +75,9 @@ public class GBeetleGravityWellState : MaverickState
 
 	public override void onEnter(MaverickState oldState) {
 		base.onEnter(oldState);
-		if (!maverick.grounded) {
-			canLandCustom = true;
-		}
 	}
 
 	public override void onExit(MaverickState newState) {
-		canLandCustom = false;
 		base.onExit(newState);
 	}
 }

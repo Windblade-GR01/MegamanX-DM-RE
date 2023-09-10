@@ -12,13 +12,13 @@ public class CrystalHunterCharged : Actor
 
 	public const int radius = 120;
 
-	public float drawRadius = 120f;
+	public float drawRadius = 10;
 
 	public float drawAlpha = 64f;
 
 	public bool isSnails;
 
-	private float maxTime = 4f;
+	private float maxTime = 7;
 
 	private float soundTime;
 
@@ -48,6 +48,20 @@ public class CrystalHunterCharged : Actor
 	public override void update()
 	{
 		base.update();
+		if (maxTime - time <= 1) {
+			drawRadius = (120f) * (maxTime - time);
+			if (drawRadius <= 2) {
+				drawRadius = 2;
+			}
+		}
+		else if (drawRadius < 120) {
+			drawRadius += 120f * Global.spf;
+			if (drawRadius >= 120) {
+				drawRadius = 120;
+			}
+		}
+		
+
 		Point screenCoords = new Point(pos.x - Global.level.camX, pos.y - Global.level.camY);
 		Point normalizedCoords = new Point(screenCoords.x / (float)Global.viewScreenW, 1f - screenCoords.y / (float)Global.viewScreenH);
 			Helpers.decrementTime(ref soundTime);
@@ -63,11 +77,11 @@ public class CrystalHunterCharged : Actor
 			timeSlowShader.SetUniform("t", Global.time);
 			if (Global.viewSize == 2)
 			{
-				timeSlowShader.SetUniform("r", 0.25f);
+				timeSlowShader.SetUniform("r", 0.25f * (drawRadius / 120f));
 			}
 			else
 			{
-				timeSlowShader.SetUniform("r", 0.5f);
+				timeSlowShader.SetUniform("r", 0.5f * (drawRadius / 120f));
 			}
 		}
 		if (timeSlowShader == null)
@@ -91,33 +105,30 @@ public class CrystalHunterCharged : Actor
 		Global.level.chargedCrystalHunters.Remove(this);
 	}
 
-	public override void render(float x, float y)
-	{
+	public override void render(float x, float y) {
 		base.render(x, y);
-		if (timeSlowShader != null)
-		{
-			return;
-		}
-		Color fillColor = new Color(96, 80, 240, Helpers.toByte(drawAlpha));
-		Color lineColor = new Color(208, 200, 240, Helpers.toByte(drawAlpha));
-		if (owner.alliance == 1)
-		{
+
+		Color fillColor = new Color(96, 80, 240, 48);
+		Color lineColor = new Color(208, 200, 240, 128);
+		if (owner.alliance == 1) {
 			Level level = Global.level;
-			if (level != null && level.gameMode?.isTeamMode == true)
-			{
-				fillColor = new Color(240, 80, 96, Helpers.toByte(drawAlpha));
+			if (level != null && level.gameMode?.isTeamMode == true) {
+				fillColor = new Color(240, 80, 96, 48);
 			}
 		}
-		float x2 = pos.x;
-		float y2 = pos.y;
-		float num = drawRadius;
+		float lineRadius = drawRadius - 8;
 		Color color = fillColor;
-		long depth = -2000001L;
-		uint? pointCount = 50u;
-		DrawWrappers.DrawCircle(x2, y2, num, filled: true, color, 0f, depth, isWorldPos: true, null, pointCount);
+		long depth = ZIndex.Backwall + 10;
+		uint? pointCount = 25;
+		DrawWrappers.DrawCircle(
+			 pos.x + x, pos.y + y, lineRadius, filled: true, color, 0f, depth, isWorldPos: true, null, pointCount
+		);
 		float randY = Helpers.randomRange(-1f, 1f);
-		float xLen = MathF.Sqrt(1f - MathF.Pow(randY, 2)) * drawRadius;
+		float xLen = MathF.Sqrt(1f - MathF.Pow(randY, 2)) * lineRadius;
 		float randThickness = Helpers.randomRange(0.5f, 2f);
-		DrawWrappers.DrawLine(pos.x - xLen, pos.y + randY * drawRadius, pos.x + xLen, pos.y + randY * drawRadius, lineColor, randThickness, -2000001L);
+		DrawWrappers.DrawLine(
+			pos.x - xLen, pos.y + randY * lineRadius, pos.x + xLen, pos.y + randY * lineRadius,
+			lineColor, randThickness, -2000001L
+		);
 	}
 }

@@ -20,6 +20,7 @@ public class WSpongeSeedThrowState : MaverickState
 	public override void update()
 	{
 		base.update();
+		airControl();
 		if (base.input.isHeld(shootControl, base.player) && !frameStopHeld)
 		{
 			framesShootHeld++;

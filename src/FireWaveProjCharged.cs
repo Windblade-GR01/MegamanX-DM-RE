@@ -66,14 +66,13 @@ public class FireWaveProjCharged : Projectile {
 		if (time >= 0.48f) {
 			destroySelf();
 		}
-		if (time >= 0.2f || child != null || parentTime >= 3f) {
+		if (time <= 0.2f || child != null || parentTime >= 3f) {
 			return;
 		}
 		if (soundCooldown == 0f) {
 			playSound("fireWave");
 			soundCooldown = 0.25f;
 		}
-		// Local player data ends here.
 		if (!ownedByLocalPlayer) {
 			return;
 		}
@@ -91,9 +90,8 @@ public class FireWaveProjCharged : Projectile {
 			destroySelf();
 		} else {
 			child = new FireWaveProjCharged(
-				weapon, pos.addxy(16 * xDir, 0f), xDir * sign,
-				damager.owner, time + parentTime, Global.level.mainPlayer.getNextActorNetId(),
-				timesReversed, rpc: true
+				weapon, pos.addxy(16 * xDir, 0f), xDir * sign, damager.owner,
+				time + parentTime, Global.level.mainPlayer.getNextActorNetId(), timesReversed, rpc: true
 			);
 		}
 	}

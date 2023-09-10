@@ -13,6 +13,7 @@ public class WheelGEatState : MaverickState
 	public override void update()
 	{
 		base.update();
+		airMove();
 		Helpers.decrementTime(ref soundTime);
 		if (soundTime == 0f)
 		{

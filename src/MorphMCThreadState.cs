@@ -4,6 +4,8 @@ public class MorphMCThreadState : MaverickState
 {
 	private MorphMCThreadProj proj;
 
+	private Point projOffset;
+
 	public MorphMCThreadState()
 		: base("idle", "")
 	{
@@ -12,17 +14,30 @@ public class MorphMCThreadState : MaverickState
 	public override void update()
 	{
 		base.update();
-		if (proj == null || proj.destroyed)
-		{
-			maverick.changeToIdleOrFall();
-			return;
+		airMove();
+		attackJump();
+
+		CollideData hit = Global.level.checkCollisionActor(maverick, 0f, -10f);
+		if (proj == null && !(hit?.gameObject is Wall wall && !wall.topWall)) {
+			proj = new MorphMCThreadProj(
+				maverick.weapon, maverick.getFirstPOIOrDefault(),
+				1, base.player, base.player.getNextActorNetId(), rpc: true
+			);
+			projOffset = maverick.getFirstPOIOrDefault() - maverick.pos;
 		}
-		if (base.input.isPressed("dash", base.player))
-		{
+		if (proj == null || proj.destroyed) {
+			if (proj != null && proj.destroyed) {
+				maverick.changeToIdleOrFall();
+				return;
+			}
+		}
+		proj.pos = (proj.pos - proj.origin) + projOffset + maverick.pos;
+		proj.origin = projOffset + maverick.pos;
+
+		if (base.input.isPressed("dash", base.player)) {
 			proj.reverse();
 		}
-		if (proj.hitCeiling)
-		{
+		if (proj.hitCeiling) {
 			Point latchPos = new Point(maverick.pos.x, proj.pos.y);
 			(maverick as MorphMothCocoon).setLatchPos(latchPos);
 			float latchDestY = (maverick.getFirstPOIOrDefault().y + latchPos.y) / 2f + 10f;
@@ -33,8 +48,6 @@ public class MorphMCThreadState : MaverickState
 	public override void onEnter(MaverickState oldState)
 	{
 		base.onEnter(oldState);
-		maverick.stopMoving();
-		proj = new MorphMCThreadProj(maverick.weapon, maverick.getFirstPOIOrDefault(), 1, base.player, base.player.getNextActorNetId(), rpc: true);
 	}
 
 	public override void onExit(MaverickState newState)

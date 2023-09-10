@@ -61,13 +61,10 @@ public class WireSponge : Maverick
 			canUseAirRisingAttacks = true;
 		}
 
-		bool isJumping = state is MFall || state is MJump;
-
-		if (state is MIdle || state is MRun || isJumping)
-		{
+		if (state.canActAir || state.canActGround) {
 			if (base.input.isPressed("shoot", player))
 			{
-				if (base.input.isHeld("up", player))
+				if (base.input.isHeld("up", player) && flag == null)
 				{
 					changeState(new WSpongeUpChainStartState());
 				}
@@ -80,7 +77,7 @@ public class WireSponge : Maverick
 			{
 				changeState(new WSpongeSeedThrowState("special1"));
 			}
-			else if (base.input.isPressed("dash", player))
+			else if (base.input.isPressed("dash", player) && flag == null)
 			{
 				changeState(new WSpongeChargeState());
 			}

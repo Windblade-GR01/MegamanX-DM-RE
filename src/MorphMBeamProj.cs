@@ -18,7 +18,7 @@ public class MorphMBeamProj : Projectile
 		Weapon weapon, Maverick ownerMaverick, Point pos, Point endPos, int xDir,
 		Player player, ushort netProjId, bool rpc = false
 	) : base(
-		weapon, pos, xDir, 0f, 4f, player, "morphm_beam",
+		weapon, pos, xDir, 0f, 3f, player, "morphm_beam",
 		26, 0.5f, netProjId, player.ownedByLocalPlayer
 	) {
 		projId = (int)ProjIds.MorphMBeam;

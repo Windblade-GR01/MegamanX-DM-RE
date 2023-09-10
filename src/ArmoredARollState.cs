@@ -14,9 +14,8 @@ public class ArmoredARollState : MaverickState
 
 	private float jumpHeldTime;
 
-	public ArmoredARollState()
-		: base("roll", "")
-	{
+	public ArmoredARollState() : base("roll", "") {
+		usesDefaultLand = true;
 	}
 
 	public override void update()

@@ -47,6 +47,7 @@ public class OverdriveOstrich : Maverick
 		netActorCreateId = NetActorCreateId.OverdriveOstrich;
 		netOwner = player;
 		canDoubleJump = true;
+		baseSpeed = 10;
 		if (sendRpc)
 		{
 			createActorRpc(player.id);
@@ -61,14 +62,21 @@ public class OverdriveOstrich : Maverick
 			return;
 		}
 		Helpers.decrementTime(ref crystalizeCooldown);
-		if (lastDirX != xDir)
-		{
+		if (lastDirX != xDir) {
 			accSpeed = 0f;
 			dashDist = 0f;
 		}
 		lastDirX = xDir;
-		if (state is MRun)
-		{
+		if (state is MRun || (
+			input.checkXDir(player) != 0 && (
+				state is MJumpStart ||
+				state is MJump || 
+				state is MFall ||
+				state is MLand ||
+				state is OverdriveOShootState ||
+				state is OverdriveOShoot2State
+			)
+		)) {
 			dashDist += accSpeed * Global.spf;
 			accSpeed += Global.spf * 800f;
 			if (accSpeed > 300f)
@@ -76,7 +84,10 @@ public class OverdriveOstrich : Maverick
 				accSpeed = 300f;
 			}
 		}
-		else if (state is not MJumpStart &&
+		else if (
+			!state.canActAir &&
+			!state.canActGround &&
+			state is not MJumpStart &&
 			state is not MJump && 
 			state is not MFall &&
 			state is not MLand &&
@@ -87,14 +98,14 @@ public class OverdriveOstrich : Maverick
 		) {
 			accSpeed = 0f;
 		}
-		if (state is OverdriveOShootState || state is OverdriveOShoot2State || state is MRun || state is MFall)
-		{
+		if (state.canActGround || state.canActAir || state is OverdriveOShootState || state is OverdriveOShoot2State) {
 			float inputDir = input.checkXDir(player);
 			if (inputDir != (float)xDir) {
 				accSpeed = Helpers.lerp(accSpeed, 0f, Global.spf * 5f);
 			}
 		}
 		if (state is OverdriveOShootState || state is OverdriveOShoot2State) {
+			bool canMove = input.checkXDir(player) == xDir;
 			Point moveAmount = new Point(getRunSpeed() * (float)xDir, 0f);
 			if (moveAmount.magnitude > 0f) {
 				move(moveAmount);
@@ -104,29 +115,18 @@ public class OverdriveOstrich : Maverick
 		{
 			return;
 		}
-		if (state is MIdle || state is MRun)
-		{
-			if (base.input.isPressed("shoot", player))
-			{
+		if (state.canActGround) {
+			if (base.input.isPressed("shoot", player)) {
 				changeState(new OverdriveOShootState());
-			}
-			else if (base.input.isPressed("special1", player))
-			{
+			} else if (base.input.isPressed("special1", player)) {
 				changeState(new OverdriveOShoot2State());
-			}
-			else if (base.input.isPressed("dash", player))
-			{
+			} else if (base.input.isPressed("dash", player) && flag == null) {
 				changeState(new OverdriveOJumpKickState());
 			}
-		}
-		else if (state is MJump || state is MFall)
-		{
-			if (base.input.isPressed("shoot", player))
-			{
+		} else if (state.canActAir) {
+			if (base.input.isPressed("shoot", player)) {
 				changeState(new OverdriveOShootState());
-			}
-			else if (base.input.isPressed("special1", player))
-			{
+			} else if (base.input.isPressed("special1", player)) {
 				changeState(new OverdriveOShoot2State());
 			}
 		}
@@ -134,12 +134,24 @@ public class OverdriveOstrich : Maverick
 
 	public override float getRunSpeed()
 	{
-		float speed = baseSpeed + accSpeed;
-		if (state is MRun || state is OverdriveOSkidState || state is OverdriveOShootState || state is OverdriveOShoot2State)
-		{
-			return speed;
+		if (flag != null) {
+			return 96;
 		}
-		return Math.Max(100f, speed);
+		float speed = baseSpeed + accSpeed;
+		if (!state.canActAir &&
+			!state.canActGround &&
+			state is not MJumpStart &&
+			state is not MJump && 
+			state is not MFall &&
+			state is not MLand &&
+			state is not OverdriveOSkidState &&
+			state is not OverdriveOJumpKickState &&
+			state is not OverdriveOShootState &&
+			state is not OverdriveOShoot2State
+		) {
+			return Math.Max(100, speed);
+		}
+		return speed;
 	}
 
 	public override float getDashSpeed()

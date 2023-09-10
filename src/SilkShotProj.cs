@@ -5,7 +5,7 @@ public class SilkShotProj : Projectile
 	private bool splitOnce;
 
 	public SilkShotProj(Weapon weapon, Point pos, int xDir, Player player, ushort netProjId, bool rpc = false)
-		: base(weapon, pos, xDir, 200f, 1f, player, "silkshot_proj", 0, 0f, netProjId, player.ownedByLocalPlayer)
+		: base(weapon, pos, xDir, 200f, 2, player, "silkshot_proj", 0, 0f, netProjId, player.ownedByLocalPlayer)
 	{
 		fadeSprite = "explosion";
 		fadeSound = "explosion";

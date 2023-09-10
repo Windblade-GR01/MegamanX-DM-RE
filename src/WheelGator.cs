@@ -47,9 +47,14 @@ public class WheelGator : Maverick
 		{
 			createActorRpc(player.id);
 		}
-		maxAmmo = 12;
-		ammo = 4;
 		isTough = true;
+
+		usesAmmo = true;
+		barIndexes = (3, 17);
+		maxAmmo = 12;
+		ammoHealMaxOverride = 16;
+		ammo = 4;
+		canHealAmmo = true;
 	}
 
 	public override void update()
@@ -90,7 +95,7 @@ public class WheelGator : Maverick
 			}
 			else if (base.input.isPressed("special1", player))
 			{
-				if (ammo >= 12 && base.input.isHeld("down", player))
+				if (ammo >= 12 && base.input.isHeld("down", player) && flag == null)
 				{
 					changeState(new WheelGEatState());
 					damageEaten = 3;
@@ -98,12 +103,12 @@ public class WheelGator : Maverick
 					changeState(new WheelGShootState());
 				}
 			}
-			else if (base.input.isPressed("dash", player))
+			else if (base.input.isPressed("dash", player) && flag == null)
 			{
 				changeState(new WheelGSpinState());
 			}
 		}
-		if (isUnderwater() && vel.y > 0f) {
+		if (isUnderwater() && vel.y > 0f && flag == null) {
 			if (base.input.isPressed("jump", player)) {
 				vel.y = -getJumpPower() * 0.35f * getYMod();
 				if (state is MFall) {
@@ -126,6 +131,9 @@ public class WheelGator : Maverick
 	}
 
 	public override float getRunSpeed() {
+		if (flag != null) {
+			return 96;
+		}
 		return 96; // 85
 	}
 

@@ -4,10 +4,9 @@ public class MIdle : MaverickState
 {
 	private float attackCooldown;
 
-	public MIdle(string transitionSprite = "")
-		: base("idle", transitionSprite)
-	{
+	public MIdle(string transitionSprite = "") : base("idle", transitionSprite) {
 		canActGround = true;
+		usesDefaultLand = true;
 	}
 
 	public override void update()

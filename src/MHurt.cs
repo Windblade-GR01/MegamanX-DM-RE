@@ -8,12 +8,11 @@ public class MHurt : MaverickState
 
 	public float hurtSpeed;
 
-	public MHurt(int dir, int flinchFrames)
-		: base("hurt")
-	{ 
+	public MHurt(int dir, int flinchFrames) : base("hurt") {
 		hurtDir = dir;
 		hurtSpeed = dir * 100;
 		flinchTime = (float)flinchFrames * (1f / 60f);
+		usesDefaultLand = true;
 	}
 
 	public override void onEnter(MaverickState oldState)

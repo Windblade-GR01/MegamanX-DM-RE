@@ -19,6 +19,7 @@ public class GBeetleDashState : MaverickState
 	public override void update()
 	{
 		base.update();
+		airControl();
 		if (inTransition())
 		{
 			return;

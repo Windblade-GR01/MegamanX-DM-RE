@@ -13,6 +13,7 @@ public class FStagDashChargeState : MaverickState
 	public override void update()
 	{
 		base.update();
+		airMove();
 		if (base.player == null)
 		{
 			return;

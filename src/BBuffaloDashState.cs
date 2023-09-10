@@ -17,6 +17,7 @@ public class BBuffaloDashState : MaverickState
 		if (!player.ownedByLocalPlayer) {
 			return;
 		}
+		airControl();
 
 		Helpers.decrementTime(ref dustTime);
 		if (dustTime == 0f && maverick.grounded) {

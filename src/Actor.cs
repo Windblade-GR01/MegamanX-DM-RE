@@ -41,6 +41,8 @@ public class Actor : GameObject
 	public float yPushVel;
 
 	public float xFlinchPushVel;
+	
+	public float xDamagerPushVel;
 
 	public float xIceVel;
 
@@ -211,6 +213,8 @@ public class Actor : GameObject
 	public HashSet<Tuple<Collider, Collider>> collidedInFrame = new HashSet<Tuple<Collider, Collider>>();
 
 	public Dictionary<string, Collider> spriteToCollider = new Dictionary<string, Collider>();
+
+	public Flag flag;
 
 	public int frameIndex
 	{
@@ -842,42 +846,53 @@ public class Actor : GameObject
 			// Move zone push.
 			if (Math.Abs(xPushVel) > 5f) {
 				xPushVel = Helpers.lerp(xPushVel, 0f, Global.spf * 5f);
-				CollideData wall3 = Global.level.checkCollisionActor(this, xPushVel * Global.spf, 0f);
-				if (wall3 != null && wall3.gameObject is Wall) {
+				CollideData wall = Global.level.checkCollisionActor(this, xPushVel * Global.spf, 0f);
+				if (wall != null && wall.gameObject is Wall && !wall.isGroundHit() && !wall.isCeilingHit()) {
 					xPushVel = 0f;
 				}
 			} else if (xPushVel != 0f) {
 				xPushVel = 0f;
 			}
 
-			// Heavy flinch push.
-			if (Math.Abs(xFlinchPushVel) > 5) {
-				xFlinchPushVel = Helpers.lerp(xFlinchPushVel, 0f, Global.spf * 5);
-				if (chr != null && Math.Abs(xFlinchPushVel) > 120) {
-					CollideData wall3 = Global.level.checkCollisionActor(this, Math.Sign(xFlinchPushVel), 0f);
-					if (wall3 != null && wall3.gameObject is Wall) {
+			if (Math.Abs(xFlinchPushVel) > 5f) {
+				xFlinchPushVel = Helpers.lerp(xFlinchPushVel, 0f, Global.spf * 5f);
+				CollideData wall = Global.level.checkCollisionActor(this, xPushVel * Global.spf, 0f);
+				if (wall != null && wall.gameObject is Wall && !wall.isGroundHit() && !wall.isCeilingHit()) {
+					xPushVel = 0f;
+				}
+			} else if (xFlinchPushVel != 0f) {
+				xFlinchPushVel = 0f;
+			}
+
+			// Heavy flinch push that can cause damage.
+			if (Math.Abs(xDamagerPushVel) > 5) {
+				xDamagerPushVel = Helpers.lerp(xDamagerPushVel, 0f, Global.spf * 5);
+				if (chr != null && Math.Abs(xDamagerPushVel) > 120) {
+					CollideData wall = Global.level.checkCollisionActor(this, Math.Sign(xDamagerPushVel), 0f);
+					if (wall != null && wall.gameObject is Wall && !wall.isGroundHit() && !wall.isCeilingHit()) {
 						chr.applyDamage(null, null, 1, (int)NewProjIds.SelfDmg);
 						chr.playSound("hurt");
 						chr.addDamageText(1);
-						xFlinchPushVel = -xFlinchPushVel;
 						if (chr.charState is Hurt hurtState) {
 							hurtState.flinchTime = 26 * (1f / 60f);
 							hurtState.stateTime = 0;
 							hurtState.miniFlinchTime = 0;
 						} else {
-							chr.setHurt(Math.Sign(xFlinchPushVel), 26, 0, true, new Point(0, 0));
+							chr.setHurt(Math.Sign(xDamagerPushVel), 26, 0, true, new Point(0, 0));
 						}
+						xFlinchPushVel += -xDamagerPushVel;
+						xDamagerPushVel = 0;
 					}
 				}
-			} else if (xFlinchPushVel != 0f) {
-				xFlinchPushVel = 0f;
+			} else if (xDamagerPushVel != 0f) {
+				xDamagerPushVel = 0f;
 			}
 
 			// Vertical move zone.
 			if (Math.Abs(yPushVel) > 5) {
 				yPushVel = Helpers.lerp(yPushVel, 0f, Global.spf * 5);
 				CollideData wall = Global.level.checkCollisionActor(this, 0, yPushVel * Global.spf);
-				if (wall != null && wall.gameObject is Wall) {
+				if (wall != null && wall.gameObject is Wall && !wall.isSideWallHit()) {
 					yPushVel = 0f;
 				}
 			} else if (yPushVel != 0f) {
@@ -970,7 +985,7 @@ public class Actor : GameObject
 					move(new Point(xIceVel, 0), useDeltaTime: true, useIce: false);
 				}
 				move(
-					vel.addxy(xFlinchPushVel + xPushVel + xSwingVel, yPushVel),
+					vel.addxy(xFlinchPushVel + xDamagerPushVel + xPushVel + xSwingVel, yPushVel),
 					useDeltaTime: true, pushIncline: false, useIce: false
 				);
 			}
@@ -979,19 +994,21 @@ public class Actor : GameObject
 					move(new Point(xIceVel, 0), useDeltaTime: true, useIce: false);
 				}
 				move(
-					vel.addxy(xFlinchPushVel + xPushVel + xSwingVel, yPushVel),
+					vel.addxy(xFlinchPushVel + xDamagerPushVel + xPushVel + xSwingVel, yPushVel),
 					useDeltaTime: true, pushIncline: false, useIce: false
 				);
 			} else if (this is RideArmor rideArmor) {
 				float pushVal = xFlinchPushVel;
+				float pushValD = xDamagerPushVel;
 				if (rideArmor.raNum == 4) {
 					pushVal *= 0.625f;
+					pushValD *= 0.625f;
 				}
 				if (xIceVel != 0) {
 					move(new Point(xIceVel, 0), useDeltaTime: true, useIce: false);
 				}
 				move(
-					vel.addxy(pushVal + xPushVel + xSwingVel, yPushVel),
+					vel.addxy(pushVal + pushValD + xPushVel + xSwingVel, yPushVel),
 					useDeltaTime: true, pushIncline: true, useIce: false
 				);
 			} else if (!isStatic)
@@ -1001,14 +1018,22 @@ public class Actor : GameObject
 						vel.addxy(
 							(vel.x * (0.4f * (float)xtremeSpeedBuffNum))
 							+ xIceVel + xFlinchPushVel + xPushVel +
-							xSwingVel, yPushVel
+							xDamagerPushVel + xSwingVel, yPushVel
 						),
 						useDeltaTime: true,
 						pushIncline: true,
 						useIce: false
 					);
 				} else {
-					move(vel.addxy(xIceVel + xFlinchPushVel + xPushVel + xSwingVel, yPushVel), useDeltaTime: true, pushIncline: true, useIce: false);
+					move(
+						vel.addxy(
+							xIceVel + xFlinchPushVel + xPushVel +
+							xDamagerPushVel + xSwingVel, yPushVel
+						),
+						useDeltaTime: true,
+						pushIncline: true,
+						useIce: false
+					);
 				}
 			}
 			float yMod = ((!reversedGravity) ? 1 : (-1));
@@ -2828,7 +2853,7 @@ public class Actor : GameObject
 		}
 		else if (this is Flag flag)
 		{
-			byte[] chrNetIdBytes = BitConverter.GetBytes((flag.chr?.netId).GetValueOrDefault());
+			byte[] chrNetIdBytes = BitConverter.GetBytes((flag.bearer?.netId).GetValueOrDefault());
 			args.AddRange(chrNetIdBytes);
 			args.Add((byte)(flag.hasUpdraft() ? 1 : 0));
 			args.Add((byte)(flag.pickedUpOnce ? 1 : 0));

@@ -38,88 +38,68 @@ public class BubbleCrab : Maverick
 			createActorRpc(player.id);
 		}
 		canDoubleJump = true;
+		usesAmmo = true;
+		barIndexes = (62, 51);
+		canHealAmmo = true;
 	}
 
-	public override void update()
-	{
+	public override void update() {
 		base.update();
 		Helpers.decrementTime(ref clawSoundTime);
-		if (sprite.name.Contains("jump_attack") && clawSoundTime == 0f)
-		{
+		if (sprite.name.Contains("jump_attack") && clawSoundTime == 0f) {
 			clawSoundTime = 0.03f;
 			playSound("bcrabClaw");
 		}
-		if (!ownedByLocalPlayer)
-		{
+		if (!ownedByLocalPlayer) {
 			return;
 		}
-		if (sprite.name.Contains("jump_attack") && shield != null)
-		{
+		if (sprite.name.Contains("jump_attack") && shield != null) {
 			shield.destroySelf();
 			shield = null;
 		}
-		if (shield != null)
-		{
-			if (shield.destroyed)
-			{
+		if (shield != null) {
+			if (shield.destroyed) {
 				shield = null;
-			}
-			else
-			{
+			} else {
 				shield.changePos(getCenterPos());
 			}
 		}
-		if (shield == null)
-		{
+		if (shield == null) {
 			rechargeAmmo(1f);
 		}
 		bool floating = false;
-		if (aiBehavior == MaverickAIBehavior.Control)
-		{
-			bool isJumping = state is MFall || state is MJump;
-
-			if (state is MIdle || state is MRun || isJumping)
-			{
-				if (base.input.isPressed("shoot", player))
-				{
+		if (aiBehavior == MaverickAIBehavior.Control) {
+			if (state.canActGround || state.canActAir) {
+				if (input.isPressed("shoot", player)) {
 					changeState(new BCrabShootState());
-				}
-				else if (base.input.isPressed("special1", player))
-				{
+				} else if (input.isPressed("special1", player)) {
 					changeState(getSpecialState());
-				}
-				else if (base.input.isPressed("dash", player) && !isJumping)
-				{
+				} else if (input.isPressed("dash", player) && !state.canActAir) {
 					changeState(new BCrabClawState());
 				}
 			}
-			if ((state is MJump || state is MFall) && base.input.isPressed("dash", player))
-			{
+			if (state.canActAir && input.isPressed("dash", player)) {
 				changeState(new BCrabClawJumpState());
 			}
 			float floatY = -150f;
-			if ((state is MJump || state is MFall) && !grounded)
-			{
-				if (isUnderwater() && shield != null)
-				{
-					if (base.input.isHeld("jump", player) && vel.y > floatY)
-					{
+			if ((state is MJump || state is MFall) && !grounded) {
+				if (isUnderwater() && shield != null) {
+					if (input.isHeld("jump", player) && vel.y > floatY) {
 						vel.y = floatY;
-						if (state is MFall)
-						{
+						if (state is MFall) {
 							floating = true;
 							changeSpriteFromName("jump", resetFrame: true);
 						}
 					}
-				}
-				else if (lastFrameWasUnderwater && base.input.isHeld("jump", player) && base.input.isHeld("up", player))
-				{
+				} else if (lastFrameWasUnderwater &&
+					input.isHeld("jump", player) &&
+					input.isHeld("up", player)
+				) {
 					vel.y = -425f;
 				}
 			}
 		}
-		if (!floating && state is MFall && vel.y > 0f)
-		{
+		if (!floating && state is MFall && vel.y > 0f) {
 			changeSpriteFromName("fall", resetFrame: true);
 		}
 		lastFrameWasUnderwater = isUnderwater() && shield != null;

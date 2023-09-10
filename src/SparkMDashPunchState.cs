@@ -12,6 +12,7 @@ public class SparkMDashPunchState : MaverickState
 	public override void update()
 	{
 		base.update();
+		airControl();
 		if (base.player == null)
 		{
 			return;

@@ -6,6 +6,7 @@ public class ArmoredARollEnterState : MaverickState
 		: base("roll_enter", "")
 	{
 		//superArmor = true;
+		usesDefaultLand = true;
 	}
 
 	public override void onEnter(MaverickState oldState)

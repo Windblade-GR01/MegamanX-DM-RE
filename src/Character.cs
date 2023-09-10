@@ -89,8 +89,6 @@ public partial class Character : Actor, IDamagable
 
 	public float backDashVel;
 
-	public Flag flag;
-
 	public float stingChargeTime;
 
 	public bool isCrystalized;
@@ -1801,36 +1799,23 @@ public partial class Character : Actor, IDamagable
 		return true;
 	}
 
-	public bool canShoot()
-	{
-		if (isInvulnerableAttack())
-		{
+	public bool canShoot() {
+		if (isInvulnerableAttack()) {
 			return false;
 		}
-		if (chargedSpinningBlade != null)
-		{
+		if (chargedSpinningBlade != null) {
 			return false;
 		}
-		if (isShootingRaySplasher)
-		{
+		if (isShootingRaySplasher) {
 			return false;
 		}
-		if (chargedFrostShield != null)
-		{
+		if (chargedFrostShield != null) {
 			return false;
 		}
-		if (chargedTunnelFang != null)
-		{
+		if (chargedTunnelFang != null) {
 			return false;
 		}
-		if (sniperMissileProj != null)
-		{
-			return false;
-		}
-		// Adrian: maybe this is not the best way to fix it but hey, as long as it works :derp:
-
-		if (player.hasArmArmor(ArmorId.Giga) && player.weapon is not Buster && player.weapon.ammo < 4)
-		{
+		if (sniperMissileProj != null) {
 			return false;
 		}
 		return true;
@@ -5395,8 +5380,7 @@ public partial class Character : Actor, IDamagable
 		}
 	}
 
-	public void onFlagPickup(Flag flag)
-	{
+	public void onFlagPickup(Flag flag) {
 		if (isCharging())
 		{
 			stopCharge();
@@ -9963,62 +9947,40 @@ public partial class Character : Actor, IDamagable
 			}
 		}
 		Point inputDir = player.input.getInputDir(player);
-		if (canShoot() && !(charState is Die) && !(charState is Hurt))
-		{
+		if (canShoot() && charState is not Die && charState is not Hurt) {
 			CharState obj = charState;
-			if (obj != null && obj.canShoot())
-			{
-				if (Global.level.is1v1() && player.weapons.Count == 10)
-				{
-					if (player.weaponSlot != 9)
-					{
+			if (obj != null && obj.canShoot()) {
+				if (Global.level.is1v1() && player.weapons.Count == 10) {
+					if (player.weaponSlot != 9) {
 						player.weapons[9].update();
 					}
-					if (player.input.isPressed("special1", player) && chargeTime == 0f)
-					{
+					if (player.input.isPressed("special1", player) && chargeTime == 0f) {
 						int oldSlot = player.weaponSlot;
 						player.changeWeaponSlot(9);
-						if (shootTime <= 0f)
-						{
+						if (shootTime <= 0f) {
 							shoot(doCharge: false);
 						}
 						player.weaponSlot = oldSlot;
 						player.changeWeaponSlot(oldSlot);
 					}
 				}
-				if (player.input.isPressed("special1", player)
-					&& player.input.isHeld("down", player)
-					&& player.weapons.Any((Weapon w) => w is GigaCrush gCrushSlot && gCrushSlot.canShoot(0, player))
-				){
-					/*
-					int oldSlot2 = player.weaponSlot;
-					int gCrushSlot = player.weapons.FindIndex((Weapon w) => w is GigaCrush);
-					player.changeWeaponSlot(gCrushSlot);
-					shoot(doCharge: false);
-					player.weaponSlot = oldSlot2;
-					player.changeWeaponSlot(oldSlot2);
-					*/
+				if (player.input.isPressed("special1", player) &&
+					player.input.isHeld("down", player) &&
+					player.weapons.Any((Weapon w) => w is GigaCrush gCrushSlot &&
+					gCrushSlot.canShoot(0, player))
+				) {
 					GigaCrush gigaCrush = player.weapons.Find((Weapon w) => w is GigaCrush) as GigaCrush;
 					gigaCrush.setAttackState(player);
-				}
-				else if (player.input.isPressed("special1", player)
-					&& player.input.isHeld("down", player)
-					&& player.weapons.Any((Weapon w) => (
+				} else if (
+					player.input.isPressed("special1", player) &&
+					player.input.isHeld("down", player) &&
+					player.weapons.Any((Weapon w) => (
 						w is MegaCrush mCrushSlot && mCrushSlot.canShoot(0, player)
 					))
 				) {
-					/*
-					int oldSlot3 = player.weaponSlot;
-					int mCrushSlot = player.weapons.FindIndex((Weapon w) => w is MegaCrush);
-					player.changeWeaponSlot(mCrushSlot);
-					shoot(doCharge: false);
-					player.weaponSlot = oldSlot3;
-					player.changeWeaponSlot(oldSlot3);
-					*/
 					MegaCrush megaCrush = player.weapons.Find((Weapon w) => w is MegaCrush) as MegaCrush;
 					megaCrush.setAttackState(player);
-				}
-				else if (
+				} else if (
 					player.input.isPressed("special1", player) &&
 					player.input.isHeld("down", player) &&
 					player.weapons.Any((Weapon wpn) => (
@@ -10031,8 +9993,8 @@ public partial class Character : Actor, IDamagable
 						forceNovaStrike.setAttackState(player);
 						forceNovaStrike.shootTime = forceNovaStrike.rateOfFire;
 					}
-				}
-				else if (!isHyperX && Options.main.novaStrikeSpecial
+				} else if (
+					!isHyperX && Options.main.novaStrikeSpecial
 					&& player.input.isPressed("special1", player)
 					&& !inputDir.isZero()
 					&& player.weapons.Any((Weapon wpn) => (
@@ -10238,8 +10200,7 @@ public partial class Character : Actor, IDamagable
 			lastShotWasSpecialBuster = false;
 			player.isShootingSpecialBuster = false;
 		}
-		if (charState.canShoot())
-		{
+		if (charState.canShoot()) {
 			bool specialBusterOnBuster = Buster.isNormalBuster(player.weapon) && player.input.isPressed("special1", player) && canShootSpecialBusterOnBuster();
 			bool shootPressed = player.input.isPressed("shoot", player) || specialBusterOnBuster;
 
@@ -10273,13 +10234,12 @@ public partial class Character : Actor, IDamagable
 			}
 			bool offCooldown = oldWeapon.shootTime == 0f && shootTime == 0f;
 			/*
-			if (player.isShootingSpecialBuster)
-			{
+			if (player.isShootingSpecialBuster) {
 				offCooldown = oldWeapon.shootTime < oldWeapon.rateOfFire * 0.5f && shootTime == 0f;
 			}
 			*/
 			bool skipCharge = false;
-			
+
 			if (player.isRaidBoss) {
 				if (!shootPressed && stockedCharge == 0 && player.input.isHeld("shoot", player)) {
 					shootPressed = true;
@@ -10306,12 +10266,10 @@ public partial class Character : Actor, IDamagable
 			if (!fgMotion && offCooldown && shootCondition) {
 				shoot(doCharge: false, skipCharge);
 			}
-			if (!isHyperX || player.isRaidBoss)
-			{
+			if (!isHyperX || player.isRaidBoss) {
 				chargeControls();
 			}
-			else
-			{
+			else {
 				unpoChargeControls();
 			}
 		}
@@ -10663,6 +10621,16 @@ public partial class Character : Actor, IDamagable
 		int rpcChargeLevel = cl;
 		if (player.weapon is Buster && doCharge) {
 			rpcChargeLevel = baseChargeLevel;
+		}
+		if (player.weapon is not Buster) {
+			float ammoUseMul = 1;
+
+			while (rpcChargeLevel > 1) {
+				if (player.weapon.ammo >= player.weapon.getAmmoUsage(rpcChargeLevel) * ammoUseMul) {
+					continue;
+				}
+				rpcChargeLevel--;
+			}
 		}
 		bool useXtremeBuster = (!player.isRaidBoss && rpcChargeLevel < 3 && player.character.stockedChargeLv == 0);
 		if (player.character.stockedCharge > 0 && !useXtremeBuster) {

@@ -46,12 +46,15 @@ public class FakeZero : Maverick
 		exhaust = new Anim(pos, "fakezero_exhaust", xDir, null, destroyOnEnd: false, sendRpc: false, ownedByLocalPlayer);
 		netActorCreateId = NetActorCreateId.FakeZero;
 		netOwner = player;
-		maxAmmo = 24;
 		if (sendRpc)
 		{
 			createActorRpc(player.id);
 		}
 		canDoubleJump = true;
+		maxAmmo = 24;
+		canHealAmmo = true;
+		usesAmmo = true;
+		barIndexes = (60, 49);
 	}
 
 	public override void preUpdate()
@@ -140,17 +143,17 @@ public class FakeZero : Maverick
 			return;
 		}
 
-		bool isJumping = state is MFall || state is MJump;
+		bool isJumping = state.canActAir;
 		bool isWalking = input.isHeld("right", player) || input.isHeld("left", player);
 		if (isJumping) {
 			isWalking = input.isHeld("down", player);
 		}
 
-		if (state is MIdle || state is MRun) {
-			if (input.isHeld("shoot", player) && isWalking) {
+		if (state.canActGround) {
+			if (input.isHeld("dash", player) && isWalking) {
 				changeState(new FakeZeroMeleeState());
 			}
-			else if (input.isPressed("shoot", player)) {
+			else if (input.isHeld("shoot", player)) {
 				changeState(new FakeZeroShoot1State());
 			}
 			else if (input.isPressed("special1", player) && ammo >= shoot2Ammo) {
@@ -181,6 +184,9 @@ public class FakeZero : Maverick
 	}
 
 	public override float getRunSpeed() {
+		if (flag != null) {
+			return 96;
+		}
 		return 198;
 	}
 
@@ -189,9 +195,9 @@ public class FakeZero : Maverick
 		return "fakezero";
 	}
 
-	public const int shoot1Ammo = 4;
-	public const int shoot2Ammo = 8;
-	public const int groundPunchAmmo = 6;
+	public static int shoot1Ammo = 1;
+	public static int shoot2Ammo = 8;
+	public static int groundPunchAmmo = 6;
 
 
 	public override MaverickState[] aiAttackStates() {

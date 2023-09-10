@@ -43,26 +43,17 @@ public class CrushCrawfish : Maverick
 		canDoubleJump = true;
 	}
 
-	public override void update()
-	{
+	public override void update() {
 		base.update();
-		if (aiBehavior != MaverickAIBehavior.Control)
-		{
+		if (aiBehavior != MaverickAIBehavior.Control) {
 			return;
 		}
-		bool isJumping = state is MJump || state is MFall;
-		if (state is MIdle || state is MRun || isJumping)
-		{
-			if (base.input.isPressed("shoot", player))
-			{
+		if (state.canActAir || state.canActGround) {
+			if (base.input.isPressed("shoot", player)) {
 				changeState(new CrushCShootArmState());
-			}
-			else if (base.input.isPressed("special1", player))
-			{
+			} else if (base.input.isPressed("special1", player)) {
 				changeState(getShootState(isAI: false));
-			}
-			else if (base.input.isPressed("dash", player))
-			{
+			} else if (base.input.isPressed("dash", player) && flag == null) {
 				changeState(new CrushCDashState());
 			}
 		}

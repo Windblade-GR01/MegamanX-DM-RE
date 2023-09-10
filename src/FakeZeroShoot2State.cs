@@ -18,7 +18,7 @@ public class FakeZeroShoot2State : MaverickState
 
 	public override void update() {
 		base.update();
-		maverick.stopOnCeilingHit();
+		airMove();
 
 		Point? shootPos = maverick.getFirstPOI();
 		if (maverick.frameIndex == 0 || maverick.frameIndex == 4 || maverick.frameIndex == 10) {
@@ -132,54 +132,18 @@ public class FakeZeroShoot1State : MaverickState {
 			return;
 		}
 		airMove();
-		attackJump();
 
-		if (base.input.isHeld("shoot", base.player)) {
-			if (!shootReleased) {
-				shootFramesHeld++;
-			}
-		} else {
-			shootReleased = true;
-			maverick.sprite.frameSpeed = 1;
-		}
 		Point? shootPos = maverick.getFirstPOI();
 		if (!shotOnce && shootPos.HasValue) {
 			shotOnce = true;
-			if (busterType == 1 && maverick.ammo >= 4
-				&& (
-					aiAttack == 2 ||
-					!isAI && !shootReleased && input.isHeld("shoot", player) ||
-					isAI && maverick.commandMode != (int)MaverickModeId.Summoner ||
-					isAI && maverick.commandMode == (int)MaverickModeId.Summoner && Helpers.randomRange(0, 2) == 0
-				)
-			) {
-				maverick.playSound("buster2X2", forcePlay: false, sendRpc: true);
+			maverick.playSound("buster2X2", forcePlay: false, sendRpc: true);
 				maverick.deductAmmo(FakeZero.shoot1Ammo);
 				new FakeZeroBusterProj(
 					maverick.weapon, shootPos.Value, maverick.xDir,
 					player, player.getNextActorNetId(), rpc: true
 				);
 				busterType = 2;
-			} else {
-				maverick.playSound("buster", forcePlay: false, sendRpc: true);
-				new BusterProj(
-					maverick.weapon, shootPos.Value.addxy(maverick.xDir * -4, 0), maverick.xDir, 1,
-					player, player.getNextActorNetId(), rpc: true
-				);
-				busterType = 0;
-				shootCount++;
-			}
 			maverick.sprite.frameSpeed = 1;
-		}
-		if (shootReleased && input.isPressed("shoot", player)) {
-			shootPressedAgain = true;
-		}
-		if (busterType == 0 && shootCount < 2 && maverick.frameIndex >= 2 &&
-			(shootPressedAgain || isAI && maverick.commandMode == (int)MaverickModeId.Summoner)
-		) {
-			maverick.sprite.frameIndex = 0;
-			maverick.sprite.frameTime = 0;
-			shotOnce = false;
 		}
 		if (maverick.isAnimOver()) {
 			if (maverick.grounded) {

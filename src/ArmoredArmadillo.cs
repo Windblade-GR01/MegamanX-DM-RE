@@ -41,6 +41,10 @@ public class ArmoredArmadillo : Maverick
 		{
 			createActorRpc(player.id);
 		}
+		usesAmmo = true;
+		barIndexes = (56, 45);
+		canHealAmmo = true;
+		grayAmmoLevel = 8;
 	}
 
 	public override void setHealth(float lastHealth)
@@ -106,7 +110,7 @@ public class ArmoredArmadillo : Maverick
 					changeState(new ArmoredAGuardState());
 				}
 			}
-			else if (base.input.isPressed("dash", player) && ammo >= 8f)
+			else if (base.input.isPressed("dash", player) && ammo >= 8f && flag == null)
 			{
 				deductAmmo(6);
 				changeState(new ArmoredARollEnterState());

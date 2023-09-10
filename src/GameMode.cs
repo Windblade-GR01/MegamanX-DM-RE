@@ -1665,51 +1665,7 @@ public class GameMode
 			{
 				return;
 			}
-			if (player.isMainPlayer && player.currentMaverick is StormEagle se && se.ammo < 32f)
-			{
-				renderAmmo(player, baseX, ref baseY, 44, 38, player.currentMaverick.ammo);
-			}
-			else if (player.isMainPlayer && player.currentMaverick is MorphMoth && player.currentMaverick.ammo < 32f)
-			{
-				renderAmmo(player, baseX, ref baseY, 53, 42, player.currentMaverick.ammo);
-			}
-			else if (player.isMainPlayer && player.currentMaverick is MorphMothCocoon)
-			{
-				renderAmmo(player, baseX, ref baseY, 52, 41, player.currentMaverick.ammo);
-			}
-			else if (player.isMainPlayer && player.currentMaverick is CrystalSnail cs && player.currentMaverick.ammo < 32f && !cs.noShell)
-			{
-				renderAmmo(player, baseX, ref baseY, 54, 43, player.currentMaverick.ammo);
-			}
-			else if (player.isMainPlayer && player.currentMaverick is ArmoredArmadillo)
-			{
-				renderAmmo(player, baseX, ref baseY, 56, 45, player.currentMaverick.ammo, 8f);
-			}
-			else if (player.isMainPlayer && player.currentMaverick is StingChameleon)
-			{
-				renderAmmo(player, baseX, ref baseY, 57, 46, player.currentMaverick.ammo, 8f);
-			}
-			else if (player.isMainPlayer && player.currentMaverick is BoomerKuwanger)
-			{
-				renderAmmo(player, baseX, ref baseY, 58, 47, player.currentMaverick.ammo, 8f);
-			}
-			else if (player.isMainPlayer && player.currentMaverick is MagnaCentipede)
-			{
-				renderAmmo(player, baseX, ref baseY, 59, 48, player.currentMaverick.ammo, 8f);
-			}
-			else if (player.isMainPlayer && player.currentMaverick is FakeZero)
-			{
-				renderAmmo(player, baseX, ref baseY, 60, 49, player.currentMaverick.ammo, 2f, player.currentMaverick.maxAmmo);
-			}
-			if (player.isSigma2() && player.character.isHyperSigmaBS.getValue() && player.currentMaverick == null)
-			{
-				renderAmmo(player, baseX, ref baseY, 61, 50, player.sigmaAmmo, player.weapon.getAmmoUsage(0));
-			}
-			else if (player.isMainPlayer && player.currentMaverick is BubbleCrab)
-			{
-				renderAmmo(player, baseX, ref baseY, 62, 51, player.currentMaverick.ammo, 8f);
-			}
-			else if (player.isMainPlayer && player.currentMaverick is WheelGator wg) {
+			if (player.isMainPlayer && player.currentMaverick is WheelGator wg) {
 				float ammoLevel = wg.ammo;
 				int ammoColor = 17;
 				if (wg.damageEaten > 0) {
@@ -1718,33 +1674,21 @@ public class GameMode
 				}
 				renderAmmo(
 					player, baseX, ref baseY,
-					3, ammoColor,
+					wg.barIndexes.icon, ammoColor,
 					ammoLevel,
 					maxAmmo: wg.maxAmmo
 				);
 			}
-			else if (player.isMainPlayer && player.currentMaverick is VoltCatfish)
-			{
-				renderAmmo(player, baseX, ref baseY, 65, 54, player.currentMaverick.ammo, 8f);
-			}
-			else if (player.isMainPlayer && player.currentMaverick is DrDoppler)
-			{
-				renderAmmo(player, baseX, ref baseY, 66, 55, player.currentMaverick.ammo, 8f);
-			}
-			else if (player.isMainPlayer && player.currentMaverick is ToxicSeahorse)
-			{
-				renderAmmo(player, baseX, ref baseY, 67, 56, player.currentMaverick.ammo, 8f);
-			}
-			else if (player.isMainPlayer && player.currentMaverick is BlastHornet bh && bh.ammo < 32f)
-			{
-				renderAmmo(player, baseX, ref baseY, 68, 57, player.currentMaverick.ammo);
-			}
-			else if (player.isMainPlayer && player.currentMaverick is LaunchOctopus)
-			{
-				renderAmmo(player, baseX, ref baseY, 71, 60, player.currentMaverick.ammo);
-			}
-			else
-			{
+			else if (player.isMainPlayer && player.currentMaverick?.usesAmmo == true) {
+				renderAmmo(
+					player, baseX, ref baseY,
+					player.currentMaverick.barIndexes.icon,
+					player.currentMaverick.barIndexes.units,
+					player.currentMaverick.ammo,
+					player.currentMaverick.grayAmmoLevel,
+					player.currentMaverick.maxAmmo
+				);
+			} else {
 				if (!player.isMainPlayer || player.currentMaverick != null)
 				{
 					return;

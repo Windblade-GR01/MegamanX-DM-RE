@@ -53,6 +53,9 @@ public class StingChameleon : Maverick
 		}
 		height = 32;
 		canDoubleJump = true;
+		usesAmmo = true;
+		barIndexes = (57, 46);
+		grayAmmoLevel = 8;
 	}
 
 	public bool isCloakTransition()
@@ -64,100 +67,69 @@ public class StingChameleon : Maverick
 		return true;
 	}
 
-	public override void update()
-	{
+	public override void update() {
 		base.update();
 		Helpers.decrementTime(ref invisibleCooldown);
-		if (isCloakTransition())
-		{
-		subTankCooldown = subTankCooldownMax;
+		if (isCloakTransition()) {
+			subTankCooldown = subTankCooldownMax;
 		}
-		if (!isCloakTransition())
-		{
-			if (isInvisible)
-			{
+		if (!isCloakTransition()) {
+			if (isInvisible) {
 				subTankCooldown = subTankCooldownMax;
 				drainAmmo(4f);
-				if (ammo <= 0f)
-				{
+				if (ammo <= 0f) {
 					uncloakTransitionTime = 1f;
 					playSound("stingcCloak", forcePlay: false, sendRpc: true);
 				}
-			}
-			else
-			{
+			} else {
 				rechargeAmmo(1f);
 			}
 		}
-		if (uncloakTransitionTime > 0f)
-		{
+		if (uncloakTransitionTime > 0f) {
 			Helpers.decrementTime(ref uncloakTransitionTime);
 			alpha = Helpers.clamp01(1f - uncloakTransitionTime);
-			if (uncloakTransitionTime == 0f)
-			{
+			if (uncloakTransitionTime == 0f) {
 				isInvisible = false;
 			}
-		}
-		else if (cloakTransitionTime > 0f)
-		{
+		} else if (cloakTransitionTime > 0f) {
 			Helpers.decrementTime(ref cloakTransitionTime);
 			alpha = Helpers.clamp01(cloakTransitionTime);
 		}
-		if (aiBehavior != MaverickAIBehavior.Control || isCloakTransition())
-		{
+		if (aiBehavior != MaverickAIBehavior.Control || isCloakTransition()) {
 			return;
 		}
-		bool isJumping = state is MFall || state is MJump;
 
-		if (state is MIdle || state is MRun || isJumping)
-		{
-			if (shootPressed() && !isInvisible)
-			{
+		if (state.canActGround || state.canActAir) {
+			if (shootPressed() && !isInvisible) {
 				Point inputDir = base.input.getInputDir(player);
 				int type = 0;
-				if (inputDir.y == -1f && inputDir.x == 0f)
-				{
+				if (inputDir.y == -1f && inputDir.x == 0f) {
 					type = 2;
 				}
-				if (inputDir.y == -1f && inputDir.x != 0f)
-				{
+				if (inputDir.y == -1f && inputDir.x != 0f) {
 					type = 1;
 				}
 				changeState(new StingCTongueState(type));
-			}
-			else if (specialPressed() && !isInvisible)
-			{
+			} else if (specialPressed() && !isInvisible) {
 				changeState(getShootState(isAI: false));
-			}
-			else if (base.input.isPressed("dash", player) && !isJumping)
-			{
+			} else if (base.input.isPressed("dash", player) && !state.canActAir && flag == null) {
 				cloakOrUncloak();
 			}
 		}
-		if (state is MJump || state is MFall)
-		{
-			if (base.input.isPressed("dash", player) && !isInvisible)
-			{
+		if (state.canActAir) {
+			if (base.input.isPressed("dash", player) && !isInvisible) {
 				CollideData hit = Global.level.raycast(pos, pos.addxy(0f, -105f), new List<Type> { typeof(Wall) });
-				if (vel.y < 100f && hit?.gameObject is Wall wall && !wall.topWall)
-				{
+				if (vel.y < 100f && hit?.gameObject is Wall wall && !wall.topWall) {
 					changeState(new StingCHangState(hit.getHitPointSafe().y));
 				}
 			}
-		}
-		else if (state is StingCClimb)
-		{
-			if (base.input.isPressed("shoot", player) && !isInvisible)
-			{
+		} else if (state is StingCClimb) {
+			if (base.input.isPressed("shoot", player) && !isInvisible) {
 				Point inputDir2 = base.input.getInputDir(player);
 				changeState(new StingCClimbTongueState(inputDir2));
-			}
-			else if (base.input.isPressed("special1", player) && !isInvisible)
-			{
+			} else if (base.input.isPressed("special1", player) && !isInvisible) {
 				changeState(new StingCClingShootState());
-			}
-			else if (base.input.isPressed("dash", player))
-			{
+			} else if (base.input.isPressed("dash", player)) {
 				cloakOrUncloak();
 			}
 		}

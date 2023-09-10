@@ -57,7 +57,7 @@ public class AncientGunProj : Projectile {
 			float modifier = 1.33f;
 			Point pushVel = getPushVel();
 			character.vel.y = pushVel.y * modifier;
-			character.xFlinchPushVel = pushVel.x * modifier;
+			character.xDamagerPushVel = pushVel.x * modifier;
 		}
 		if (damagable is Maverick maverick && !maverick.state.superArmor &&
 			!maverick.isInvincible(damager.owner, projId)
@@ -65,19 +65,19 @@ public class AncientGunProj : Projectile {
 			float modifier = 1.33f;
 			Point pushVel = getPushVel();
 			maverick.vel.y = pushVel.y * modifier;
-			maverick.xFlinchPushVel = pushVel.x * modifier;
+			maverick.xDamagerPushVel = pushVel.x * modifier;
 		}
 		if (damagable is RideArmor rideArmor && !rideArmor.isInvincible(damager.owner, projId)) {
 			float modifier = 1.33f;
 			Point pushVel = getPushVel();
 			rideArmor.vel.y = pushVel.y * modifier;
-			rideArmor.xFlinchPushVel = pushVel.x * modifier;
+			rideArmor.xDamagerPushVel = pushVel.x * modifier;
 		}
 		if (damagable is Hunter hunter && !hunter.isInvincible(damager.owner, projId)) {
 			float modifier = 1.33f;
 			Point pushVel = getPushVel();
 			hunter.vel.y = pushVel.y * modifier;
-			hunter.xFlinchPushVel = pushVel.x * modifier;
+			hunter.xDamagerPushVel = pushVel.x * modifier;
 		}
 	}
 

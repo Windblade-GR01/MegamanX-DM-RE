@@ -51,6 +51,10 @@ public class VoltCatfish : Maverick
 			createActorRpc(player.id);
 		}
 		height = 38;
+		usesAmmo = true;
+		barIndexes = (65, 54);
+		canHealAmmo = true;
+		grayAmmoLevel = 8;
 	}
 
 	public override void update()
@@ -63,10 +67,9 @@ public class VoltCatfish : Maverick
 			return;
 		}
 
-		bool isJumping = state is MJump || state is MFall;
-		if (state is MIdle || state is MRun || isJumping)
+		if (state.canActAir || state.canActGround)
 		{
-			if (base.input.isPressed("shoot", player) && !isJumping)
+			if (base.input.isPressed("shoot", player) && !state.canActAir)
 			{
 				changeState(getShootState(isAI: false));
 			}
@@ -89,7 +92,7 @@ public class VoltCatfish : Maverick
 				}
 				changeState(new VoltCSuckState());
 			}
-			else if (base.input.isPressed("dash", player))
+			else if (base.input.isPressed("dash", player) && flag == null)
 			{
 				if (ammo >= 32f)
 				{
@@ -189,31 +192,29 @@ public class VoltCatfish : Maverick
 		}, null);
 	}
 
-	public float getStompDamage()
-	{
-		float damage = 0f;
-		if (deltaPos.y > 150f * Global.spf)
-		{
-			damage = 2f;
+	public float getStompDamage() {
+		float damage = 0;
+		if (deltaPos.y > 0) {
+			damage = 1;
 		}
-		if (deltaPos.y > 225f * Global.spf)
-		{
-			damage = 2f;
+		if (deltaPos.y > 150 * Global.spf) {
+			damage = 2;
 		}
-		if (deltaPos.y > 300f * Global.spf)
-		{
-			damage = 3f;
+		if (deltaPos.y > 235 * Global.spf) {
+			damage = 3;
+		}
+		if (deltaPos.y > 300 * Global.spf) {
+			damage = 4;
 		}
 		return damage;
 	}
 
 	public override Projectile getProjFromHitbox(Collider hitbox, Point centerPoint)
 	{
-		if (sprite.name.Contains("fall") && getStompDamage() > 0f)
-		{
+		if (sprite.name.Contains("fall") && getStompDamage() > 0f) {
 			return new GenericMeleeProj(
-				weapon, centerPoint, ProjIds.VoltCStomp, player,
-				getStompDamage(), 26, 0.5f,
+				weapon, centerPoint, ProjIds.VoltCStomp, player, 
+				2, 0, 1f,
 				owningActor: this
 			);
 		}

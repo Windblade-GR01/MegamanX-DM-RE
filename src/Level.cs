@@ -1627,8 +1627,7 @@ public class Level
 		{
 			foreach (GameObject go3 in gos)
 			{
-				if (isTimeSlowed(go3, out var slowAmount3))
-				{
+				if (isTimeSlowed(go3, out var slowAmount3)) {
 					Global.crystalSlowAmount = slowAmount3;
 				}
 				go3.preUpdate();
@@ -1886,58 +1885,50 @@ public class Level
 		Global.music.updateVolume();
 	}
 
-	public bool isTimeSlowed(GameObject go, out float slowAmount)
-	{
-		slowAmount = 0.75f;
-		if (!(go is Actor actor))
-		{
-			return false;
-		}
+	public bool isTimeSlowed(GameObject go, out float slowAmount) {
+		slowAmount = 1;
+		var actor = go as Actor;
+		if (actor == null) { return false; }
+
 		bool isSlown = false;
-		if (actor is Character chr2 && chr2.infectedTime > 0f)
-		{
-			slowAmount = 1f - 0.25f * (chr2.infectedTime / 8f);
-			isSlown = true;
+
+		if (actor is Character chr2) {
+			if (chr2.infectedTime > 0) {
+				slowAmount = 1 - (0.25f * (chr2.infectedTime / 8));
+				isSlown = true;
+			}
 		}
-		if (actor is Projectile || actor is Character || actor is Anim || actor is RideArmor || actor is OverdriveOstrich)
-		{
-			foreach (CrystalHunterCharged cch in chargedCrystalHunters)
-			{
-				Character chr = go as Character;
-				if ((chr == null || chr.player.alliance != cch.owner.alliance) && (chr == null || !chr.isCCImmune()))
-				{
-					Projectile proj = go as Projectile;
-					if (proj == null || proj.damager.owner.alliance != cch.owner.alliance)
-					{
-						if (proj != null)
-						{
-							Damager damager = proj.damager;
-							if (damager != null && damager.owner?.character?.isCCImmune() == true)
-							{
-								continue;
-							}
-						}
-						if (!(go is RideArmor mech) || mech.player == null || mech.player.alliance != cch.owner.alliance)
-						{
-							OverdriveOstrich oo = actor as OverdriveOstrich;
-							if ((oo == null || oo.player == null || oo.player.alliance != cch.owner.alliance) && cch.pos.distanceTo(actor.getCenterPos()) < 120f)
-							{
-								if (cch.isSnails)
-								{
-									slowAmount = 0.5f;
-								}
-								if (oo != null && oo.ownedByLocalPlayer && !(oo.state is OverdriveOCrystalizedState) && oo.crystalizeCooldown == 0f)
-								{
-									oo.changeState(new OverdriveOCrystalizedState());
-								}
-								return true;
-							}
-						}
+
+		if (actor is Projectile || actor is Character || actor is Anim || actor is RideArmor || actor is Maverick) {
+			foreach (var cch in chargedCrystalHunters) {
+				var chr = go as Character;
+				if (chr != null && chr.player.alliance == cch.owner.alliance) { continue; }
+
+				var proj = go as Projectile;
+				if (proj != null && proj.damager.owner.alliance == cch.owner.alliance) { continue; }
+
+				var mech = go as RideArmor;
+				if (mech != null && mech.player != null && mech.player.alliance == cch.owner.alliance) { continue; }
+
+				var mvrk = actor as Maverick;
+				if (mvrk != null && mvrk.player != null && mvrk.player.alliance == cch.owner.alliance) { continue; }
+
+				if (cch.pos.distanceTo(actor.getCenterPos()) < cch.drawRadius) {
+					if (mvrk != null && mvrk is OverdriveOstrich) {
+						slowAmount *= 0.5f;
 					}
+					else if (chr != null && chr.player.isX && chr.player.weapon is CrystalHunter) {
+						slowAmount *= 0.5f;
+					}
+					else {
+						slowAmount *= 0.625f;
+					}
+					isSlown = true;
+					break;
 				}
 			}
-			return isSlown;
 		}
+
 		return isSlown;
 	}
 
@@ -2722,7 +2713,7 @@ public class Level
 			dump = text + "NetId: " + netId + "\n";
 			dump = dump + "Owned By Local Player: " + redFlag.ownedByLocalPlayer + "\n";
 			dump = dump + "Position: " + redFlag.pos.ToString() + "\n";
-			dump = dump + "Carrier: " + redFlag.chr?.player?.name + "\n";
+			dump = dump + "Carrier: " + redFlag.bearer?.getOwner()?.name + "\n";
 			if (redFlag.destroyed)
 			{
 				dump += "DESTROYED\n";
@@ -2736,7 +2727,7 @@ public class Level
 			dump = text2 + "NetId: " + netId + "\n";
 			dump = dump + "Owned By Local Player: " + blueFlag.ownedByLocalPlayer + "\n";
 			dump = dump + "Position: " + blueFlag.pos.ToString() + "\n";
-			dump = dump + "Carrier: " + blueFlag.chr?.player?.name + "\n";
+			dump = dump + "Carrier: " + blueFlag.bearer?.getOwner()?.name + "\n";
 			if (blueFlag.destroyed)
 			{
 				dump += "DESTROYED\n";

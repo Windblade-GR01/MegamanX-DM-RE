@@ -11,10 +11,10 @@ public class MJumpStart : MaverickState {
 
 	private float additionalJumpPower;
 
-	public MJumpStart(float additionalJumpPower = 1f)
-		: base("jump_start", "") {
+	public MJumpStart(float additionalJumpPower = 1f) : base("jump_start", "") {
 		this.additionalJumpPower = additionalJumpPower;
 		canActAir = true;
+		usesDefaultLand = true;
 	}
 
 	public override void update() {

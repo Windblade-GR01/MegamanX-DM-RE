@@ -34,7 +34,7 @@ public class RollingShieldProj : Projectile
 			}
 		}
 		base.update();
-		if ((double)time > 1)
+		if (time > 1.5)
 		{
 			destroySelf(fadeSprite, fadeSound);
 		}

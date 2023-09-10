@@ -147,10 +147,11 @@ public class Pickup : Actor
 				destroySelf(null, null, disableRpc: false, doRpcEvenIfNotOwned: true);
 			}
 			else if (pickupType == PickupType.Ammo &&
+				maverick.canHealAmmo &&
 				maverick.ammo < maverick.maxAmmo &&
 				!(maverick is WheelGator wg && wg.damageEaten > 0)
 			) {
-				maverick.addAmmo(healAmount);
+				maverick.addPercentAmmo(healAmount);
 				destroySelf(null, null, disableRpc: false, doRpcEvenIfNotOwned: true);
 			}
 		} else if (other.gameObject is Hunter hunter && hunter.ownedByLocalPlayer

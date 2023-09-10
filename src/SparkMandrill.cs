@@ -46,35 +46,24 @@ public class SparkMandrill : Maverick
 		canDoubleJump = true;
 	}
 
-	public override void update()
-	{
+	public override void update() {
 		base.update();
-		if (aiBehavior != MaverickAIBehavior.Control)
-		{
+		if (aiBehavior != MaverickAIBehavior.Control) {
 			return;
 		}
-		bool isJumping = state is MFall || state is MJump;
 
-		if (state is MIdle || state is MRun || isJumping)
-		{
-			if (specialPressed() && !isJumping)
-			{
+		if (state.canActGround || state.canActAir) {
+			if (specialPressed() && !state.canActAir) {
 				changeState(getShootState());
-			}
-			else if (base.input.isPressed("dash", player))
-			{
+			} else if (base.input.isPressed("dash", player) && flag == null) {
 				changeState(new SparkMDashPunchState());
-			}
-			else if (shootPressed())
-			{
+			} else if (shootPressed()) {
 				changeState(new SparkMPunchState());
 			}
 		}
-		if ((state is MJump || state is MFall) && base.input.isHeld("up", player))
-		{
+		if (state.canActAir && base.input.isHeld("up", player)) {
 			CollideData hit = Global.level.checkCollisionActor(this, 0f, -15f);
-			if (vel.y < 0f && hit?.gameObject is Wall wall && !wall.topWall)
-			{
+			if (vel.y < 0f && hit?.gameObject is Wall wall && !wall.topWall) {
 				changeState(new SparkMClimbState(hit.getHitPointSafe()));
 			}
 		}

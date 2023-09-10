@@ -38,9 +38,7 @@ public class Velguarder : Maverick
 			return;
 		}
 
-		bool isJumping = state is MFall || state is MJump;
-
-		if (state is MIdle || state is MRun || isJumping)
+		if (state.canActGround || state.canActAir)
 		{
 			if (shootPressed())
 			{
@@ -50,7 +48,7 @@ public class Velguarder : Maverick
 			{
 				changeState(getShootState2());
 			}
-			else if (base.input.isPressed("dash", player) && !isJumping)
+			else if (base.input.isPressed("dash", player) && !state.canActAir && flag == null)
 			{
 				changeState(new VelGPounceStartState());
 			}
@@ -69,6 +67,9 @@ public class Velguarder : Maverick
 	}
 
 	public override float getRunSpeed() {
+		if (flag != null) {
+			return 96;
+		}
 		return 150;
 	}
 

@@ -29,6 +29,9 @@ public class FStagShoot : MaverickState
 		}
 		if (fireball != null)
 		{
+			if (!fireball.launched) {
+				fireball.xDir = maverick.xDir;
+			}
 			if (shootPos.HasValue)
 			{
 				fireball.changePos(shootPos.Value);
@@ -50,11 +53,10 @@ public class FStagShoot : MaverickState
 			}
 		}
 		if (maverick.commandMode != (int)MaverickModeId.Summoner &&
-			!isSecond &&
 			maverick.frameIndex >= 8 &&
 			(base.isAI || base.input.isPressed("shoot", base.player))
 		) {
-			maverick.changeState(new FStagShoot(isSecond: true));
+			maverick.changeState(new FStagShoot(isSecond: !isSecond));
 		}
 		else if (maverick.isAnimOver())
 		{

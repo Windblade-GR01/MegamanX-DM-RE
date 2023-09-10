@@ -29,6 +29,7 @@ public class VoltCSpecialState : MaverickState
 	public override void update()
 	{
 		base.update();
+		airControl();
 		if (state == 0)
 		{
 			maverick.ammo -= 8f;

@@ -10,9 +10,8 @@ public class WheelGUpBiteState : MaverickState
 
 	private bool shootReleased;
 
-	public WheelGUpBiteState()
-		: base("grab_start", "jump_start")
-	{
+	public WheelGUpBiteState() : base("grab_start", "jump_start") {
+		canStompLand = false;
 	}
 
 	public override void update()
@@ -42,7 +41,7 @@ public class WheelGUpBiteState : MaverickState
 			maverick.stopOnCeilingHit();
 			if (maverick.grounded)
 			{
-				canLandCustom = true;
+				canStompLand = true;
 				inAttackLandingCode();
 				landingCode();
 			}

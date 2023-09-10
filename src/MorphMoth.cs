@@ -41,6 +41,8 @@ public class MorphMoth : Maverick
 			createActorRpc(player.id);
 		}
 		height = 44;
+		usesAmmo = true;
+		barIndexes = (53, 42);
 	}
 
 	public override void update()
@@ -63,17 +65,14 @@ public class MorphMoth : Maverick
 		{
 			return;
 		}
-		if (state is MIdle || state is MRun)
-		{
-			if (base.input.isPressed("shoot", player))
-			{
+		if (state.canActGround) {
+			if (base.input.isPressed("shoot", player)) {
 				changeState(new MorphMShoot());
 				return;
 			}
 		}
-		else if (state is MFly || state is MJump || state is MFall)
-		{
-			if (base.input.isPressed("dash", player))
+		else if (state.canActAir) {
+			if (base.input.isPressed("dash", player) && flag == null)
 			{
 				changeState(new MorphMSweepState());
 				return;
@@ -84,8 +83,8 @@ public class MorphMoth : Maverick
 				return;
 			}
 		}
-		if (state is MIdle || state is MRun || state is MJump || state is MFall || state is MFly) {
-			if (input.isPressed("special1", player)) {
+		if (state.canActAir || state.canActGround) {
+			if (input.isPressed("special1", player) && flag == null) {
 				changeForm();
 			}
 		}

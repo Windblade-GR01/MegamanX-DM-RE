@@ -14,6 +14,7 @@ public class MagnaCMagnetPullState : MaverickState
 	public override void update()
 	{
 		base.update();
+		airControl();
 		if (maverick.sprite.name.EndsWith("drain_start") && maverick.isAnimOver())
 		{
 			maverick.changeSpriteFromName("drain", resetFrame: true);

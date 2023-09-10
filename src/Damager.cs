@@ -932,8 +932,7 @@ public class Damager
 				rideArmor.playHurtAnim();
 			}
 		}
-		else if (maverick != null)
-		{
+		else if (maverick != null) {
 			if (projId == (int)ProjIds.BeastKiller) {
 				damage *= 2f;
 				if (maverick.commandMode == (int)MaverickModeId.TagTeam) {
@@ -997,8 +996,7 @@ public class Damager
 			// Always flinch check;
 			bool forceFlinch = alwaysFlinch(projId);
 			// Weakness flinch scaling.
-			if (newState == null && weakness && !maverick.state.superArmor && !maverick.isInvincible(owner, projId))
-			{
+			if (newState == null && weakness && !maverick.state.superArmor && !maverick.isInvincible(owner, projId)) {
 				if (flinch < 4) { flinch = 4; }
 				else if (flinch < 12) { flinch = 12; }
 				else if (flinch < 26) { flinch = 26; }
@@ -1065,10 +1063,10 @@ public class Damager
 				else { flinch = 24; }
 			}
 			// Flinch state.
-			if (damage > 0f || flinch > 0)
-			{
-				if (flinch > 0 && !isOnFlinchCooldown)
-				{
+			if (damage > 0f || flinch > 0) {
+				if (maverick is CrystalSnail snail && snail.isShieldGuard) {
+					victim.playSound("ding");
+				} else if (flinch > 0 && !isOnFlinchCooldown) {
 					if (weakness) {
 						victim.playSound("weakness");
 					} else {
@@ -1078,11 +1076,9 @@ public class Damager
 							victim?.playSound("hurt");
 						}
 					}
-					if (newState == null)
-					{
+					if (newState == null) {
 						int hurtDir = -maverick.xDir;
-						if (damagingActor != null)
-						{
+						if (damagingActor != null) {
 							if (hitFromFront(maverick, damagingActor, owner, projId)) {
 								hurtDir = -maverick.xDir;
 							} else {
@@ -1093,8 +1089,7 @@ public class Damager
 							maverick.changeState(new MHurt(hurtDir, flinch), ignoreCooldown: true);
 						}
 					}
-				}
-				else if (damage > 0) {
+				} else if (damage > 0) {
 					victim.playSound("hit");
 				}
 			}

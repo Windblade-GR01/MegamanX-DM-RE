@@ -16,9 +16,8 @@ public class CSnailShellSpinDashState : MaverickState
 
 	private float exhaustTime;
 
-	public CSnailShellSpinDashState()
-		: base("shell", "")
-	{
+	public CSnailShellSpinDashState() : base("shell", "") {
+		superArmor = true;
 	}
 
 	public override void update()
@@ -43,7 +42,7 @@ public class CSnailShellSpinDashState : MaverickState
 				}
 				state = 1;
 				maverick.changeSpriteFromName("shell_dash", resetFrame: true);
-				maverick.deductAmmo(8);
+				maverick.deductAmmo(1);
 			}
 		}
 		else if (state == 1)
@@ -88,17 +87,21 @@ public class CSnailShellSpinDashState : MaverickState
 		}
 	}
 
-	public override void onEnter(MaverickState oldState)
-	{
+	public override void onEnter(MaverickState oldState) {
 		base.onEnter(oldState);
+		(maverick as CrystalSnail).isShieldGuard = true;
 		maverick.useGravity = false;
 		maverick.visible = false;
 		maverick.stopMoving();
-		shell = new Anim(maverick.getCenterPos().addxy(-4 * maverick.xDir, 6f), "csnail_shell_spin", maverick.xDir, base.player.getNextActorNetId(), destroyOnEnd: false, sendRpc: true);
+		shell = new Anim(
+			maverick.getCenterPos().addxy(-4 * maverick.xDir, 6f),
+			"csnail_shell_spin", maverick.xDir, base.player.getNextActorNetId(),
+			destroyOnEnd: false, sendRpc: true
+		);
 	}
 
-	public override void onExit(MaverickState newState)
-	{
+	public override void onExit(MaverickState newState) {
+		(maverick as CrystalSnail).isShieldGuard = false;
 		base.onExit(newState);
 		maverick.useGravity = true;
 		maverick.visible = true;

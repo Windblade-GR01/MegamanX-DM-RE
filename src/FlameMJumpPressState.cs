@@ -3,8 +3,8 @@ namespace MMXOnline;
 public class FlameMJumpPressState : MaverickState {
 	bool startFall;
 
-	public FlameMJumpPressState()
-		: base("fall") {
+	public FlameMJumpPressState() : base("fall") {
+		canStompLand = false;
 	}
 
 	public override void update() {
@@ -21,6 +21,5 @@ public class FlameMJumpPressState : MaverickState {
 	public override void onEnter(MaverickState oldState) {
 		base.onEnter(oldState);
 		maverick.vel.y = -350;
-		canLandCustom = false;
 	}
 }

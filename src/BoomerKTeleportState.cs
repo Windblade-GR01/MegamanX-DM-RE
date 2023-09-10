@@ -15,9 +15,8 @@ public class BoomerKTeleportState : MaverickState
 
 	private float aiPosOffset;
 
-	public BoomerKTeleportState()
-		: base("teleport")
-	{
+	public BoomerKTeleportState() : base("teleport") {
+		usesDefaultLand = true;
 	}
 
 	public override void update()

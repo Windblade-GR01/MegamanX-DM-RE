@@ -8,11 +8,11 @@ public class MEnter : MaverickState
 	public float destY;
 	public bool isRecall;
 
-	public MEnter(Point destPos, bool isRecall = false)
-		: base("enter", "")
-	{
+	public MEnter(Point destPos, bool isRecall = false) : base("enter", "") {
 		destY = destPos.y;
 		this.isRecall = isRecall;
+		usesDefaultLand = true;
+		canStompLand = false;
 	}
 
 	public override void update()
@@ -66,7 +66,6 @@ public class MEnter : MaverickState
 		maverick.useGravity = false;
 		maverick.dashSpeed = 1;
 		maverick.alpha = 0f;
-		canLandCustom = false;
 		if (!isRecall && maverick.commandMode == (int)MaverickModeId.Summoner) {
 			maverick.aiCooldown = 1.5f;
 		}
@@ -82,6 +81,6 @@ public class MEnter : MaverickState
 
 public class MNull : MaverickState {
 	public MNull() : base("enter", "") {
-
+		usesDefaultLand = true;
 	}
 }

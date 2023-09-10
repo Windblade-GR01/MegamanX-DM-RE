@@ -42,34 +42,28 @@ public class BlizzardBuffalo : Maverick
 		}
 		isTough = true;
 		canDoubleJump = true;
-		hasSuperStomp = true;
 	}
 
-	public override void update()
-	{
+	public override void update() {
 		base.update();
-		if (aiBehavior != MaverickAIBehavior.Control)
-		{
+		if (aiBehavior != MaverickAIBehavior.Control) {
 			return;
 		}
-		if (state is MIdle || state is MRun || state is MFall || state is MJump)
-		{
-			if (base.input.isPressed("shoot", player))
-			{
+		if (state.canActAir || state.canActGround) {
+			if (base.input.isPressed("shoot", player)) {
 				changeState(getShootState(isAI: false));
-			}
-			else if (base.input.isPressed("special1", player))
-			{
+			} else if (base.input.isPressed("special1", player)) {
 				changeState(new BBuffaloShootBeamState());
-			}
-			else if (base.input.isPressed("dash", player))
-			{
+			} else if (base.input.isPressed("dash", player) && flag == null) {
 				changeState(new BBuffaloDashState());
 			}
 		}
 	}
 
 	public override float getRunSpeed() {
+		if (flag != null) {
+			return 96;
+		}
 		return 96; // 75;
 	}
 
@@ -132,50 +126,12 @@ public class BlizzardBuffalo : Maverick
 		return mshoot;
 	}
 
-	public float getStompDamage() {
-		float damagePercent = 0f;
-		if (deltaPos.y > 0) {
-			damagePercent = 1;
-		}
-		if (deltaPos.y > 150f * Global.spf) {
-			damagePercent = 2;
-		}
-		if (deltaPos.y > 235f * Global.spf) {
-			damagePercent = 3;
-		}
-		if (deltaPos.y > 300f * Global.spf) {
-			damagePercent = 4;
-		}
-		return damagePercent;
-	}
-
 	public override Projectile getProjFromHitbox(Collider hitbox, Point centerPoint)
 	{
 		if (sprite.name.EndsWith("_dash") && grounded)
 		{
 			return new GenericMeleeProj(weapon, centerPoint, ProjIds.BBuffaloDrag, player, 0f, 0, 0.5f, this);
 		}
-		if (sprite.name.Contains("fall"))
-		{
-			float damagePercent = getStompDamage();
-			if (damagePercent > 0f)
-			{
-				return new GenericMeleeProj(
-					weapon, centerPoint, ProjIds.BBuffaloStomp, player,
-					damagePercent, 26, 1.25f,
-					owningActor: this
-				);
-			}
-		}
 		return null;
-	}
-
-	public override void updateProjFromHitbox(Projectile proj) {
-		if (sprite.name.EndsWith("fall")) {
-			float damagePercent = getStompDamage();
-			if (damagePercent > 0f) {
-				proj.damager.damage = damagePercent;
-			}
-		}
 	}
 }

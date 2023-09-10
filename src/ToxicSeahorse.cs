@@ -34,6 +34,10 @@ public class ToxicSeahorse : Maverick
 		{
 			createActorRpc(player.id);
 		}
+		usesAmmo = true;
+		barIndexes = (67, 56);
+		maxAmmo = 16;
+		ammo = maxAmmo;
 	}
 
 	public override void update()
@@ -52,19 +56,12 @@ public class ToxicSeahorse : Maverick
 			drainAmmo(5f);
 		}
 
-		bool isJumping = state is MJump || state is MFall;
-		if (aiBehavior == MaverickAIBehavior.Control && (state is MIdle || state is MRun || isJumping))
-		{
-			if (base.input.isPressed("shoot", player))
-			{
+		if (aiBehavior == MaverickAIBehavior.Control && (state.canActGround || state.canActAir)) {
+			if (base.input.isPressed("shoot", player)) {
 				changeState(getShootState(isAI: false));
-			}
-			else if (base.input.isPressed("special1", player))
-			{
+			} else if (base.input.isPressed("special1", player)) {
 				changeState(new TSeahorseShoot2State());
-			}
-			else if (base.input.isPressed("dash", player) && teleportCooldown == 0f && ammo >= 8f && !isJumping)
-			{
+			} else if (base.input.isPressed("dash", player) && teleportCooldown == 0f && ammo >= 8f && !state.canActAir && flag == null) {
 				deductAmmo(8);
 				changeState(new TSeahorseTeleportState());
 			}

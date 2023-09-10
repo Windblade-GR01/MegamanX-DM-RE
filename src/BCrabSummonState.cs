@@ -10,6 +10,7 @@ public class BCrabSummonState : MaverickState
 	public override void update()
 	{
 		base.update();
+		airControl();
 		if (base.player == null)
 		{
 			return;

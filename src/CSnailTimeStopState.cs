@@ -8,10 +8,9 @@ public class CSnailTimeStopState : MaverickState
 
 	private bool soundOnce;
 
-	public CSnailTimeStopState(float spinCycles)
-		: base("timestop", "timestop_start")
-	{
+	public CSnailTimeStopState(float spinCycles) : base("timestop", "timestop_start") {
 		this.spinCycles = spinCycles;
+		superArmor = true;
 	}
 
 	public override void update()
@@ -36,7 +35,10 @@ public class CSnailTimeStopState : MaverickState
 			{
 				cs.chargedCrystalHunter.destroySelf();
 			}
-			cs.chargedCrystalHunter = new CrystalHunterCharged(shootPos.Value, base.player, base.player.getNextActorNetId(), base.player.ownedByLocalPlayer, overrideTime, sendRpc: true);
+			cs.chargedCrystalHunter = new CrystalHunterCharged(
+				new Point(cs.pos.x, shootPos.Value.y), base.player, base.player.getNextActorNetId(),
+				base.player.ownedByLocalPlayer, overrideTime, sendRpc: true
+			);
 			maverick.playSound("csnailSlowStart", forcePlay: false, sendRpc: true);
 		}
 		if (maverick.isAnimOver())

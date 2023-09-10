@@ -56,44 +56,27 @@ public class NeonTiger : Maverick
 		) {
 			canUseAirRisingAttacks = true;
 		}
-		if (state is MIdle || state is MRun)
-		{
-			if (base.input.isHeld("special1", player))
-			{
+		if (state.canActGround) {
+			if (base.input.isHeld("special1", player)) {
 				changeState(getShootState(isAI: false));
-			}
-			else if (base.input.isPressed("dash", player))
-			{
+			} else if (base.input.isPressed("dash", player) && flag == null) {
 				changeState(new NeonTDashState());
-			}
-			else if (base.input.isHeld("shoot", player))
-			{
+			} else if (base.input.isHeld("shoot", player)) {
 				changeState(new NeonTClawState(isSecond: false));
 			}
-		}
-		else if (state is MJump || state is MFall || state is MWallKick || state is NeonTPounceState)
-		{
-			if (base.input.isPressed("shoot", player))
-			{
+		} else if (state.canActAir || state is MWallKick) {
+			if (base.input.isPressed("shoot", player)) {
 				changeState(new NeonTAirClawState());
 			}
-			if (base.input.isHeld("special1", player))
-			{
+			if (base.input.isHeld("special1", player)) {
 				changeState(getShootState(isAI: false));
-			}
-			else if (canUseAirRisingAttacks && input.isPressed("dash", player))
-			{
+			} else if (canUseAirRisingAttacks && input.isPressed("dash", player) && flag == null) {
 				changeState(new NeonTAirDashState());
 			}
-		}
-		else if (state is MWallSlide wallSlide)
-		{
-			if (base.input.isHeld("shoot", player))
-			{
+		} else if (state is MWallSlide wallSlide) {
+			if (base.input.isHeld("shoot", player)) {
 				changeState(new NeonTWallClawState(wallSlide.cloneLeaveOff()));
-			}
-			else if (base.input.isHeld("special1", player))
-			{
+			} else if (base.input.isHeld("special1", player)) {
 				changeState(new NeonTWallShootState(wallSlide.cloneLeaveOff()));
 			}
 		}
@@ -105,11 +88,13 @@ public class NeonTiger : Maverick
 	}
 
 	public override float getRunSpeed() {
+		if (flag != null) {
+			return 96;
+		}
 		return 198;
 	}
 
-	public override float getDashSpeed()
-	{
+	public override float getDashSpeed() {
 		return 1f;
 	}
 

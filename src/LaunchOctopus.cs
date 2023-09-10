@@ -38,64 +38,45 @@ public class LaunchOctopus : Maverick
 			createActorRpc(player.id);
 		}
 		height = 48;
+		usesAmmo = true;
+		barIndexes = (71, 60);
+		canHealAmmo = true;
 	}
 
-	public override void update()
-	{
+	public override void update() {
 		base.update();
-		if (!(state is LaunchOShoot))
-		{
+		if (!(state is LaunchOShoot)) {
 			Helpers.decrementTime(ref timeBeforeRecharge);
-			if (timeBeforeRecharge == 0f)
-			{
+			if (timeBeforeRecharge == 0f) {
 				rechargeAmmo(4.5f);
 			}
-		}
-		else
-		{
+		} else {
 			timeBeforeRecharge = 1f;
 		}
-		if (aiBehavior == MaverickAIBehavior.Control)
-		{
-			if (state is MIdle || state is MRun)
-			{
-				if (shootPressed())
-				{
-					if (ammo > 0f)
-					{
+		if (aiBehavior == MaverickAIBehavior.Control) {
+			if (state.canActGround) {
+				if (shootPressed()) {
+					if (ammo > 0f) {
 						changeState(new LaunchOShoot(grounded));
 					}
-				}
-				else if (specialPressed())
-				{
+				} else if (specialPressed()) {
 					changeState(new LaunchOHomingTorpedoState());
 				}
-			}
-			else if (state is MJump || state is MFall)
-			{
-				if (base.input.isPressed("shoot", player))
-				{
-					if (ammo > 0f)
-					{
+			} else if (state.canActAir) {
+				if (base.input.isPressed("shoot", player)) {
+					if (ammo > 0f) {
 						changeState(new LaunchOShoot(grounded));
 					}
-				}
-				else if (base.input.isPressed("dash", player) && getDistFromGround() > 50f)
-				{
+				} else if (base.input.isPressed("dash", player) && getDistFromGround() > 50f && flag == null) {
 					changeState(new LaunchOWhirlpoolState());
 				}
 			}
-			if ((state is MJump || state is MFall) && !grounded)
-			{
-				if (isUnderwater())
-				{
-					if (base.input.isHeld("jump", player) && vel.y > -106f)
-					{
+			if (state.canActAir && !grounded) {
+				if (isUnderwater()) {
+					if (base.input.isHeld("jump", player) && vel.y > -106f) {
 						vel.y = -106f;
 					}
-				}
-				else if (lastFrameWasUnderwater && base.input.isHeld("jump", player) && base.input.isHeld("up", player))
-				{
+				} else if (lastFrameWasUnderwater && base.input.isHeld("jump", player) && base.input.isHeld("up", player)) {
 					vel.y = -425f;
 				}
 			}

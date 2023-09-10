@@ -8,11 +8,10 @@ public class MDie : MaverickState
 
 	private Point deathPos;
 
-	public MDie(bool isEnvDeath, bool isMainDeath)
-		: base("die")
-	{
+	public MDie(bool isEnvDeath, bool isMainDeath) : base("die") {
 		this.isEnvDeath = isEnvDeath;
 		this.isMainDeath = isMainDeath;
+		usesDefaultLand = true;
 	}
 
 	public override void onEnter(MaverickState oldState)

@@ -4,9 +4,7 @@ public class CSnailShootState : MaverickState
 {
 	private bool shotOnce;
 
-	public CSnailShootState()
-		: base("spit", "")
-	{
+	public CSnailShootState() : base("spit", "") {
 	}
 
 	public override void update()

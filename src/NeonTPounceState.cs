@@ -4,9 +4,8 @@ public class NeonTPounceState : MaverickState
 {
 	public bool isWallPounce;
 
-	public NeonTPounceState()
-		: base("fall")
-	{
+	public NeonTPounceState() : base("fall") {
+		canActAir = true;
 	}
 
 	public override void update()

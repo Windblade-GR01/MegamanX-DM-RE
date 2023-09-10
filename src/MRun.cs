@@ -6,10 +6,9 @@ public class MRun : MaverickState
 
 	private float runSoundTime;
 
-	public MRun()
-		: base("run", "")
-	{
+	public MRun() : base("run", "") {
 		canActGround = true;
+		usesDefaultLand = true;
 	}
 
 	public override void update()

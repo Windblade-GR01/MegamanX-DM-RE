@@ -10,6 +10,7 @@ public class WheelGSpinState : MaverickState
 		: base("drill_start", "jump_start")
 	{
 		superArmor = true;
+		canStompLand = false;
 	}
 
 	public override void update()
@@ -64,7 +65,6 @@ public class WheelGSpinState : MaverickState
 	{
 		base.onEnter(oldState);
 		maverick.stopMovingWeak();
-		canLandCustom = false;
 	}
 
 	public override void onExit(MaverickState newState)

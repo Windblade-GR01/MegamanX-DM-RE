@@ -39,6 +39,10 @@ public class BlastHornet : Maverick
 			createActorRpc(player.id);
 		}
 		isTough = true;
+		usesAmmo = true;
+		barIndexes = (68, 57);
+		maxAmmo = 16;
+		ammo = maxAmmo;
 	}
 
 	public override void update()

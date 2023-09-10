@@ -46,27 +46,23 @@ public class TunnelRhino : Maverick
 	public override void update()
 	{
 		base.update();
-		bool isJumping = state is MJump || state is MFall;
 
-		if (aiBehavior == MaverickAIBehavior.Control && (state is MIdle || state is MRun || isJumping))
-		{
-			if (base.input.isPressed("shoot", player) || base.input.isHeld("shoot", player))
-			{
+		if (aiBehavior == MaverickAIBehavior.Control && (state.canActGround || state.canActAir)) {
+			if (base.input.isPressed("shoot", player) || base.input.isHeld("shoot", player)) {
 				changeState(new TunnelRShootState(isSecond: false));
-			}
-			else if (base.input.isPressed("special1", player))
-			{
+			} else if (base.input.isPressed("special1", player)) {
 				changeState(new TunnelRShoot2State());
-			}
-			else if (base.input.isPressed("dash", player))
-			{
+			} else if (base.input.isPressed("dash", player) && flag == null) {
 				changeState(new TunnelRDashState());
 			}
 		}
 	}
 
 	public override float getRunSpeed() {
-		return 96; // 75f;
+		if (flag != null) {
+			return 96;
+		}
+		return base.getRunSpeed();
 	}
 
 	public override string getMaverickPrefix()

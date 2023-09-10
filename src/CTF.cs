@@ -13,7 +13,7 @@ public class CTF : GameMode
 	{
 		base.render();
 		drawObjectiveNavpoint("Capture", (level.mainPlayer.alliance == 1) ? level.blueFlag.pos : level.redFlag.pos);
-		if (level.mainPlayer.character?.flag != null)
+		if (level.mainPlayer.character?.flag != null && level.mainPlayer?.currentMaverick?.flag != null)
 		{
 			drawObjectiveNavpoint("Return", (level.mainPlayer.alliance == 1) ? level.redFlag.pedestal.pos : level.blueFlag.pedestal.pos);
 		}

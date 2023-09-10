@@ -14,8 +14,8 @@ public class BBuffaloShootBeamState : MaverickState
 	public override void update()
 	{
 		base.update();
-		if (inTransition())
-		{
+		airControl();
+		if (inTransition()) {
 			return;
 		}
 		Point? shootPos = maverick.getFirstPOI();

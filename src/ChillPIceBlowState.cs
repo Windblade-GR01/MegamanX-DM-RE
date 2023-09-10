@@ -16,8 +16,8 @@ public class ChillPIceBlowState : MaverickState
 	public override void update()
 	{
 		base.update();
-		if (base.player == null)
-		{
+		airControl();
+		if (base.player == null) {
 			return;
 		}
 		Helpers.decrementTime(ref shootTime);

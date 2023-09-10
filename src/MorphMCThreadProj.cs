@@ -2,7 +2,7 @@ namespace MMXOnline;
 
 public class MorphMCThreadProj : Projectile
 {
-	private Point origin;
+	public Point origin;
 
 	public bool hitCeiling;
 
@@ -16,7 +16,7 @@ public class MorphMCThreadProj : Projectile
 		: base(weapon, pos, xDir, 0f, 2f, player, "morphmc_silk_spike", 0, 0.5f, netProjId, player.ownedByLocalPlayer)
 	{
 		projId = 318;
-		vel = new Point(0f, -200f);
+		vel = new Point(0f, -400f);
 		origin = pos;
 		setIndestructableProperties();
 		if (rpc)
@@ -36,8 +36,7 @@ public class MorphMCThreadProj : Projectile
 		{
 			damager.damage = 2f;
 		}
-		if (ownedByLocalPlayer)
-		{
+		if (ownedByLocalPlayer) {
 			if (moveDistance > range && !reversed)
 			{
 				reverse();

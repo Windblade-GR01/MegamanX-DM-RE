@@ -228,7 +228,7 @@ public class AxlBullet : AxlWeapon {
 				Point dir = new Point(Helpers.cosd(angle), Helpers.sind(angle));
 				dir *= 375;
 				float flinchDir = (character.axlXDir == character.xDir) ? 1 : -1;
-				character.xFlinchPushVel = -dir.x;
+				character.xDamagerPushVel = -dir.x;
 				character.setHurt(-character.axlXDir, 12, 0, true, new Point(100 * flinchDir, -dir.y));
 			}
 		}

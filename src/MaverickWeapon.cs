@@ -326,7 +326,6 @@ public class MaverickWeapon : Weapon
 		}
 		else if (this is BoomerKuwangerWeapon ||
 			this is MagnaCentipedeWeapon ||
-			this is CrystalSnailWeapon ||
 			this is StingChameleonWeapon ||
 			this is ToxicSeahorseWeapon
 		) {
@@ -345,6 +344,9 @@ public class MaverickWeapon : Weapon
 		}
 		else if (this is FakeZeroWeapon) {
 			smd.ammo += Global.spf * 1.5f;
+		}
+		else if (this is CrystalSnailWeapon) {
+			smd.ammo += Global.spf * (1f/3f);
 		}
 		if (smd.ammo >= 32) {
 			smd.ammo = 32;

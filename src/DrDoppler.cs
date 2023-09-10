@@ -34,6 +34,10 @@ public class DrDoppler : Maverick
 		{
 			createActorRpc(player.id);
 		}
+		usesAmmo = true;
+		barIndexes = (66, 55);
+		canHealAmmo = true;
+		grayAmmoLevel = 8;
 	}
 
 	public override void update()
@@ -86,7 +90,7 @@ public class DrDoppler : Maverick
 				deductAmmo(8);
 				changeState(new DrDopplerAbsorbState());
 			}
-			else if (base.input.isPressed("dash", player))
+			else if (base.input.isPressed("dash", player) && flag == null)
 			{
 				changeState(new DrDopplerDashStartState());
 			}

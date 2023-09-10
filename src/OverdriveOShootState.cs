@@ -12,6 +12,8 @@ public class OverdriveOShootState : MaverickState
 	public override void update()
 	{
 		base.update();
+		airControl();
+		attackJump();
 		Point? shootPos = maverick.getFirstPOI();
 		if (!shotOnce && shootPos.HasValue)
 		{

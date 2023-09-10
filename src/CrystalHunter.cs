@@ -15,16 +15,16 @@ public class CrystalHunter : Weapon {
 		killFeedIndex = 20;
 		weaknessIndex = 15;
 		switchCooldown = 0.5f;
-		maxAmmo = 10;
+		maxAmmo = 20;
 		ammo = maxAmmo;
 		allowSmallBar = false;
 	}
 
 	public override float getAmmoUsage(int chargeLevel) {
 		if (chargeLevel >= 3) {
-			return 2;
+			return 4;
 		}
-		return 1;
+		return 2;
 	}
 
 

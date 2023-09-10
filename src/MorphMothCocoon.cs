@@ -56,6 +56,9 @@ public class MorphMothCocoon : Maverick
 			createActorRpc(player.id);
 		}
 		height = 14;
+		canHealAmmo = true;
+		usesAmmo = true;
+		barIndexes = (52, 41);
 	}
 
 	public override void update()
@@ -104,19 +107,13 @@ public class MorphMothCocoon : Maverick
 		if (aiBehavior != MaverickAIBehavior.Control) {
 			return;
 		}
-		if (state is MIdle || state is MRun) {
-			if (input.isPressed("dash", player) && input.isHeld("up", player)) {
+		if (state.canActGround || state.canActAir) {
+			if (input.isPressed("dash", player) && input.isHeld("up", player) && flag == null) {
 				changeState(new MorphMCThreadState());
 			}
 			else if (base.input.isPressed("dash", player) || base.input.isPressed("shoot", player)) {
 				changeState(new MorphMCSpinState());
 			}
-		} else if (
-			(state is MJump || state is MFall) &&
-			(base.input.isPressed("dash", player) ||
-			base.input.isPressed("shoot", player))
-		) {
-			changeState(new MorphMCSpinState());
 		}
 		if (selfDestructTime == 0f &&
 			input.isPressed("special1", player) && (
@@ -286,14 +283,18 @@ public class MorphMothCocoon : Maverick
 		latchLen = pos.y - latchPos.y;
 	}
 
-	public override void render(float x, float y)
-	{
+	public override void render(float x, float y) {
 		base.render(x, y);
-		if (sprite.name.Contains("latch") || sprite.name.Contains("hang"))
-		{
+		if (sprite.name.Contains("latch") || sprite.name.Contains("hang")) {
 			Point origin = getFirstPOIOrDefault();
-			DrawWrappers.DrawLine(origin.x, origin.y, latchPos.x, latchPos.y, Color.Black, 3f, -3000100L);
-			DrawWrappers.DrawLine(origin.x, origin.y, latchPos.x, latchPos.y, Color.White, 1f, -3000100L);
+			DrawWrappers.DrawLine(
+				origin.x, origin.y, latchPos.x, latchPos.y,
+				new Color(48, 40, 32), 3, -3000100L
+			);
+			DrawWrappers.DrawLine(
+				origin.x, origin.y, latchPos.x, latchPos.y,
+				new Color(240, 240, 240), 1, -3000100L
+			);
 		}
 	}
 

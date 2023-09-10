@@ -25,7 +25,11 @@ public class MorphMCLatchState : MaverickState
 	public override void onEnter(MaverickState oldState)
 	{
 		base.onEnter(oldState);
-		maverick.stopMoving();
+		if (maverick.grounded) {
+			maverick.stopMoving();
+		} else {
+			latchDestY = float.MaxValue;
+		}
 		maverick.useGravity = false;
 		maverick.grounded = false;
 		maverick.canBeGrounded = false;

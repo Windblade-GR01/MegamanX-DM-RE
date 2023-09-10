@@ -13,7 +13,6 @@ public class WSpongeChainSpinState : MaverickState
 	{
 		base.update();
 		airMove();
-		maverick.stopOnCeilingHit();
 
 		maverick.turnToInput(base.input, base.player);
 		proj.changePos(maverick.getFirstPOIOrDefault());

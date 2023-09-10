@@ -33,6 +33,9 @@ public class StormEEggState : MaverickState
 	public override void update()
 	{
 		base.update();
+		if (!wasFlying) {
+			airControl();
+		}
 		maverick.stopOnCeilingHit();
 
 		if (base.player != null)
@@ -52,7 +55,7 @@ public class StormEEggState : MaverickState
 			{
 				if (isGrounded) {
 					maverick.changeState(new MIdle());
-				} else if (maverick.isFlying) {
+				} else if (maverick.isFlying && maverick.flag == null) {
 					maverick.changeState(new MFly());
 				} else {
 					maverick.changeState(new MFall());

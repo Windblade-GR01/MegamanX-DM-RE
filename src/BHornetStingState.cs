@@ -52,6 +52,9 @@ public class BHornetStingState : MaverickState
 			return;
 		}
 		CollideData hit = checkCollisionNormal(moveVel.x * Global.spf, moveVel.y * Global.spf);
+		if (maverick.flag != null) {
+			wasFlying = false;
+		}
 		if (hit != null && !hit.getNormalSafe().isGroundNormal())
 		{
 			maverick.changeState(wasFlying ? ((MaverickState)new MFly("fly_stinger_end")) : ((MaverickState)new MFall("fly_stinger_end")));

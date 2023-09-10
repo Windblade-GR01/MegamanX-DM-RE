@@ -106,7 +106,11 @@ public class MorphMSweepState : MaverickState
 
 	public void changeBack()
 	{
-		maverick.changeState(new MFly(), ignoreCooldown: true);
+		if (maverick.flag == null) {
+			maverick.changeState(new MFly(), ignoreCooldown: true);
+		} else {
+			maverick.changeToIdleOrFall();
+		}
 	}
 
 	public override void onEnter(MaverickState oldState)

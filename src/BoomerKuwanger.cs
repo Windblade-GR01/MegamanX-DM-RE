@@ -57,16 +57,17 @@ public class BoomerKuwanger : Maverick
 			createActorRpc(player.id);
 		}
 		height = 40;
+		usesAmmo = true;
+		barIndexes = (58, 47);
+		grayAmmoLevel = 8;
 	}
 
-	public override void update()
-	{
+	public override void update() {
 		base.update();
 		Helpers.decrementTime(ref dashSoundCooldown);
 		Helpers.decrementTime(ref teleportCooldown);
 		Helpers.decrementTime(ref aiAproachCooldown);
-		if (!(state is BoomerKTeleportState))
-		{
+		if (!(state is BoomerKTeleportState)) {
 			rechargeAmmo(4f);
 		}
 		if (!ownedByLocalPlayer) {
@@ -75,48 +76,42 @@ public class BoomerKuwanger : Maverick
 		if (bald && boomerangProj == null) {
 			bald = false;
 		}
-		if (sprite.name == "boomerk_catch" && sprite.isAnimOver())
-		{
+		if (sprite.name == "boomerk_catch" && sprite.isAnimOver()) {
 			changeSpriteFromName(state.sprite, resetFrame: true);
 		}
-		if (aiBehavior == MaverickAIBehavior.Control)
-		{
-			bool isJumping = state.canActAir;
-
-			if (state.canActGround || isJumping)
-			{
-				if (!(state is BoomerKDashState) && !isJumping)
-				{
-					if (base.input.isHeld("left", player))
-					{
+		if (aiBehavior == MaverickAIBehavior.Control) {
+			if (state.canActGround || state.canActAir) {
+				if (state is not BoomerKDashState && !state.canActAir) {
+					if (base.input.isHeld("left", player)) {
 						xDir = -1;
 						changeState(new BoomerKDashState("left"));
 						return;
 					}
-					if (base.input.isHeld("right", player))
-					{
+					if (base.input.isHeld("right", player)) {
 						xDir = 1;
 						changeState(new BoomerKDashState("right"));
 						return;
 					}
 				}
 				string dashControl;
-				if (shootPressed() && !bald)
-				{
+				if (shootPressed() && !bald) {
 					changeState(getShootState());
-				}
-				else if (specialPressed() && !bald && !isJumping)
-				{
+				} else if (specialPressed() && !bald && !state.canActAir) {
 					changeState(new BoomerKDeadLiftState());
-				}
-				else if (player.dashPressed(out dashControl) && teleportCooldown == 0f && !bald && ammo >= 8f)
-				{
+				} else if (
+					player.dashPressed(out dashControl) &&
+					teleportCooldown == 0f && !bald && ammo >= 8f
+					&& flag == null
+				) {
 					deductAmmo(8);
 					changeState(new BoomerKTeleportState());
 				}
 			}
-			if (state is BoomerKTeleportState teleportState && teleportState.onceTeleportInSound && specialPressed() && !bald)
-			{
+			if (!bald &&
+				state is BoomerKTeleportState teleportState &&
+				teleportState.onceTeleportInSound &&
+				specialPressed()
+			) {
 				changeState(new BoomerKDeadLiftState());
 			}
 		}
@@ -139,6 +134,9 @@ public class BoomerKuwanger : Maverick
 	}
 
 	public override float getRunSpeed() {
+		if (flag != null) {
+			return 96;
+		}
 		return 180;
 	}
 

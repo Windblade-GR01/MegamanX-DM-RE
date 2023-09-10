@@ -1,18 +1,15 @@
 namespace MMXOnline;
 
-public class GravityBeetle : Maverick
-{
+public class GravityBeetle : Maverick {
 	public Weapon meleeWeapon;
 
 	public GBeetleGravityWellProj well;
 
-	public static Weapon getWeapon()
-	{
+	public static Weapon getWeapon() {
 		return new Weapon(WeaponIds.GravityBeetle, 157);
 	}
 
-	public static Weapon getMeleeWeapon(Player player)
-	{
+	public static Weapon getMeleeWeapon(Player player) {
 		return new Weapon(WeaponIds.GravityBeetle, 157, new Damager(player, 4f, 26, 0.5f));
 	}
 
@@ -25,9 +22,8 @@ public class GravityBeetle : Maverick
 		player, pos, destPos, xDir,
 		netId, ownedByLocalPlayer, commandModeArg
 	) {
-		stateCooldowns.Add(typeof(GBeetleShoot), new MaverickStateCooldown(isGlobal: false, startOnEnter: false, 1f));
-		stateCooldowns.Add(typeof(GBeetleShoot1), new MaverickStateCooldown(isGlobal: false, startOnEnter: false, 0.75f));
-		stateCooldowns.Add(typeof(GBeetleShoot2), new MaverickStateCooldown(isGlobal: false, startOnEnter: false, 0.75f));
+		stateCooldowns.Add(typeof(GBeetleShoot1), new MaverickStateCooldown(isGlobal: false, startOnEnter: false, 0.25f));
+		stateCooldowns.Add(typeof(GBeetleShoot2), new MaverickStateCooldown(isGlobal: false, startOnEnter: false, 0.25f));
 		stateCooldowns.Add(typeof(GBeetleGravityWellState), new MaverickStateCooldown(isGlobal: false, startOnEnter: false, 1f));
 		stateCooldowns.Add(typeof(GBeetleDashState), new MaverickStateCooldown(isGlobal: false, startOnEnter: false, 1.5f));
 		weapon = getWeapon();
@@ -38,8 +34,7 @@ public class GravityBeetle : Maverick
 		weakMaverickWeaponId = WeaponIds.NeonTGeneric;
 		netActorCreateId = NetActorCreateId.GravityBeetle;
 		netOwner = player;
-		if (sendRpc)
-		{
+		if (sendRpc) {
 			createActorRpc(player.id);
 		}
 		height = 46;
@@ -47,52 +42,43 @@ public class GravityBeetle : Maverick
 		canDoubleJump = true;
 	}
 
-	public override void update()
-	{
+	public override void update() {
 		base.update();
 		GBeetleGravityWellProj gBeetleGravityWellProj = well;
-		if (gBeetleGravityWellProj != null && gBeetleGravityWellProj.destroyed)
-		{
+		if (gBeetleGravityWellProj != null && gBeetleGravityWellProj.destroyed) {
 			well = null;
 		}
-		if (aiBehavior != MaverickAIBehavior.Control)
-		{
+		if (aiBehavior != MaverickAIBehavior.Control) {
 			return;
 		}
 
-		bool isJumping = state is MJump || state is MFall;
-		if (state is MIdle || state is MRun || isJumping)
-		{
-			if (base.input.isPressed("shoot", player))
-			{
+		if (state.canActGround || state.canActGround) {
+			if (base.input.isPressed("shoot", player)) {
 				if (base.input.isHeld("up", player)) {
 					changeState(new GBeetleShoot2());
 				} else {
 					changeState(new GBeetleShoot1());
 				}
-			}
-			else if (base.input.isPressed("special1", player) && well == null)
-			{
+			} else if (base.input.isPressed("special1", player) && well == null) {
 				changeState(new GBeetleGravityWellState());
-			}
-			else if (base.input.isPressed("dash", player))
-			{
+			} else if (base.input.isPressed("dash", player) && flag == null) {
 				changeState(new GBeetleDashState());
 			}
 		}
 	}
 
 	public override float getRunSpeed() {
+		if (flag != null) {
+			return 96;
+		}
 		return 96; // 90
 	}
 
-	public override string getMaverickPrefix()
-	{
+	public override string getMaverickPrefix() {
 		return "gbeetle";
 	}
 
-	public override MaverickState getRandomAttackState()
-	{
+	public override MaverickState getRandomAttackState() {
 		return aiAttackStates().GetRandomItem();
 	}
 
@@ -106,8 +92,7 @@ public class GravityBeetle : Maverick
 		};
 	}
 
-	public override MaverickState[] aiAttackStates()
-	{
+	public override MaverickState[] aiAttackStates() {
 		return new MaverickState[3]
 		{
 			new GBeetleShoot(isSecond: false),
@@ -116,19 +101,15 @@ public class GravityBeetle : Maverick
 		};
 	}
 
-	public float getStompDamage()
-	{
+	public float getStompDamage() {
 		float damagePercent = 0f;
-		if (deltaPos.y > 150f * Global.spf)
-		{
+		if (deltaPos.y > 150f * Global.spf) {
 			damagePercent = 0.5f;
 		}
-		if (deltaPos.y > 225f * Global.spf)
-		{
+		if (deltaPos.y > 225f * Global.spf) {
 			damagePercent = 0.75f;
 		}
-		if (deltaPos.y > 300f * Global.spf)
-		{
+		if (deltaPos.y > 300f * Global.spf) {
 			damagePercent = 1f;
 		}
 		return damagePercent;

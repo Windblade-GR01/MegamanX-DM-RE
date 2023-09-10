@@ -60,11 +60,19 @@ public class StormEDiveState : MaverickState
 		CollideData hit = checkCollisionNormal(finalDiveVel.x * Global.spf, finalDiveVel.y * Global.spf);
 		if (hit != null && !hit.getNormalSafe().isGroundNormal())
 		{
-			maverick.changeState(wasPrevStateFly ? ((MaverickState)new MFly()) : ((MaverickState)new MFall()));
+			maverick.changeState(
+				wasPrevStateFly && maverick.flag == null ?
+				((MaverickState)new MFly()) :
+				((MaverickState)new MFall())
+			);
 		}
 		else if (stateTime > 1f)
 		{
-			maverick.changeState(wasPrevStateFly ? ((MaverickState)new MFly()) : ((MaverickState)new MFall()));
+			maverick.changeState(
+				wasPrevStateFly && maverick.flag == null ?
+				((MaverickState)new MFly()) :
+				((MaverickState)new MFall())
+			);
 		}
 		else if (base.input.isHeld("up", base.player) && stateTime > 0.1f)
 		{

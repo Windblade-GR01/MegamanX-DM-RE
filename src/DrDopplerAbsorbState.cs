@@ -12,6 +12,7 @@ public class DrDopplerAbsorbState : MaverickState
 	public override void update()
 	{
 		base.update();
+		airMove();
 		if (maverick.ammo <= 0f)
 		{
 			maverick.changeToIdleOrFall();
