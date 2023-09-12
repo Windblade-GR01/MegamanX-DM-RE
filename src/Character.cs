@@ -1992,11 +1992,11 @@ public partial class Character : Actor, IDamagable
 			else if (isBlackZero() || isBlackZero2()) { runSpeed += 14; }
 		}
 		if (player.isAxl) {
+			if (!isDashing) {
+				runSpeed = 120;
+			}
 			if (player.darknessTriggerDebuff) {
 				runSpeed = 75f;
-			}
-			else if (shootTime > 0) {
-				runSpeed = (100f - getAimBackwardsAmount() * 25f);
 			}
 			else if (stealthAxlTime > 0) {
 				runSpeed *= 0.85f;
