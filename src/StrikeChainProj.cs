@@ -56,7 +56,7 @@ public class StrikeChainProj : Projectile
 			damager.damage = 4f;
 			speed *= 1.5f;
 		}
-		if (player?.character?.flag != null)
+		if (player?.character?.ctfFlag != null)
 		{
 			maxDist /= 2;
 		}
@@ -209,7 +209,7 @@ public class StrikeChainProj : Projectile
 				destroySelf();
 				float momentum = 0.25f * (distRetracted / (float)maxDist);
 				player.character.xSwingVel = toWallVel.x * (0.25f + momentum) * 0.5f;
-				if (player.character.isDashing && player.bootsArmorNum == 2 && player.character.flag == null)
+				if (player.character.isDashing && player.bootsArmorNum == 2 && player.character.ctfFlag == null)
 				{
 					player.character.xSwingVel *= 1.1f;
 				}
@@ -276,7 +276,7 @@ public class StrikeChainProj : Projectile
 			reverseDir();
 			state = 2;
 			toWallVel = chainVel;
-			if (player.character.flag != null)
+			if (player.character.ctfFlag != null)
 			{
 				toWallVel.multiply(0.5f);
 			}

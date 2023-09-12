@@ -312,7 +312,7 @@ public class Player
 
 	public bool oldUltimateArmor;
 
-	public bool[] altArmor = new bool[] {false, false, false, false};
+	public bool[] altArmor = new bool[14];
 
 	public bool frozenCastle {
 		get{
@@ -481,10 +481,7 @@ public class Player
 
 	public bool isShootingSpecialBuster;
 
-	public Buster busterWeapon = new Buster
-	{
-		rateOfFire = 0.15f
-	};
+	public Buster specialBusterWeapon = new Buster();
 
 	public ZSaber zSaberWeapon;
 
@@ -924,18 +921,13 @@ public class Player
 		}
 	}
 
-	public Weapon weapon
-	{
-		get
-		{
-			if (ownedByLocalPlayer)
-			{
-				if (isShootingSpecialBuster)
-				{
-					return weapons.FirstOrDefault((Weapon w) => w is Buster) ?? busterWeapon;
+	public Weapon weapon {
+		get {
+			if (ownedByLocalPlayer) {
+				if (isShootingSpecialBuster) {
+					return weapons.FirstOrDefault((Weapon w) => w is Buster) ?? specialBusterWeapon;
 				}
-				if (weapons.InRange(weaponSlot))
-				{
+				if (weapons.InRange(weaponSlot)) {
 					return weapons[weaponSlot];
 				}
 				return new Weapon();
@@ -2199,7 +2191,7 @@ public class Player
 		{
 			return false;
 		}
-		if (character.flag != null)
+		if (character.ctfFlag != null)
 		{
 			return false;
 		}
@@ -3534,6 +3526,11 @@ public class Player
 		return armArmorNum == xGame;
 	}
 
+	public bool hasPlasma() {
+		if (isRaidBoss) { return true; }
+		return armArmorNum == (int)ArmorId.Force && !altArmor[(int)ArmorP.Arm];
+	}
+
 	public bool hasAltArmor(ArmorP armorP) {
 		return altArmor[(int)armorP];
 	}
@@ -3737,12 +3734,12 @@ public class Player
 		return false;
 	}
 
-	public bool isSpecialBuster()
-	{
-		if (loadout.xLoadout.melee == 0)
-		{
-			if (character != null)
-			{
+	public bool isSpecialBuster() {
+		if (hasAllArmor(ArmorId.Force)) {
+			return true;
+		}
+		if (armorFlag == 0 && loadout.xLoadout.melee == 0) {
+			if (character != null) {
 				return !character.isHyperX;
 			}
 			return true;
@@ -3760,12 +3757,9 @@ public class Player
 		return true;
 	}
 
-	public bool chargeButtonHeld()
-	{
-		if (isX)
-		{
-			if (isX && isSpecialBuster() && input.isHeld("special1", this))
-			{
+	public bool chargeButtonHeld() {
+		if (isX) {
+			if (isSpecialBuster() && input.isHeld("special1", this)) {
 				return true;
 			}
 			return input.isHeld("shoot", this);
@@ -3773,8 +3767,7 @@ public class Player
 		if (isZero) {
 			return input.isHeld("shoot", this);
 		}
-		if (isAxl)
-		{
+		if (isAxl) {
 			return input.isHeld("special1", this);
 		}
 		return false;
@@ -3932,7 +3925,7 @@ public class Player
 
 	public bool showHyperBusterCharge()
 	{
-		if (character?.flag != null)
+		if (character?.ctfFlag != null)
 		{
 			return false;
 		}

@@ -84,7 +84,7 @@ public class FlameStag : Maverick
 			{
 				changeState(new FStagGrabState(fromDash: false));
 			}
-			else if (base.input.isPressed("dash", player) && flag == null)
+			else if (base.input.isPressed("dash", player) && ctfFlag == null)
 			{
 				changeState(new FStagDashChargeState());
 			}
@@ -172,14 +172,14 @@ public class FlameStag : Maverick
 	}
 
 	public override float getRunSpeed() {
-		if (flag != null) {
+		if (ctfFlag != null) {
 			return 96;
 		}
 		return 198;
 	}
 
 	public override float getDashSpeed() {
-		if (flag != null) {
+		if (ctfFlag != null) {
 			return 1;
 		}
 		return 1.375f;

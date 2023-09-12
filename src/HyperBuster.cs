@@ -60,7 +60,7 @@ public class HyperBuster : Weapon
 		if (ammo >= getChipFactoredAmmoUsage(player, chargeLevel) &&
 			player.weapons[player.hyperChargeSlot].ammo >= 4f && shootTime == 0f
 		) {
-			return player.character?.flag == null;
+			return player.character?.ctfFlag == null;
 		}
 		return false;
 	}

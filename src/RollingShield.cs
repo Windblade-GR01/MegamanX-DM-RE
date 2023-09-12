@@ -29,7 +29,10 @@ public class RollingShield : Weapon {
 		if (chargeLevel != 3f || player.character.chargedRollingShieldProj != null) {
 			new RollingShieldProj(this, pos, xDir, player, netProjId);
 		} else {
-			new RollingShieldProjCharged(this, pos, xDir, player, netProjId);
+			var proj = new RollingShieldProjCharged(this, pos, xDir, player, netProjId);
+			if (player.hasPlasma()) {
+				proj.releasePlasma = true;
+			}
 		}
 	}
 }

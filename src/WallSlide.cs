@@ -52,7 +52,7 @@ public class WallSlide : CharState
 			character.changeState(new WallKick(wallDir * -1));
 			return;
 		}
-		if (base.player.isSigma && base.player.input.isPressed("special1", base.player) && character.flag == null)
+		if (base.player.isSigma && base.player.input.isPressed("special1", base.player) && character.ctfFlag == null)
 		{
 			int yDir = (base.player.input.isHeld("down", base.player) ? 1 : (-1));
 			character.changeState(new SigmaWallDashState(yDir, fromGround: false), forceChange: true);

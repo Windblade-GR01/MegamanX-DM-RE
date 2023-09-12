@@ -30,7 +30,7 @@ public class StormEAirShootState : MaverickState
 			}
 			if (maverick.isAnimOver())
 			{
-				if (maverick.isFlying && maverick.flag == null) {
+				if (maverick.isFlying && maverick.ctfFlag == null) {
 					maverick.changeState(new MFly());
 				} else {
 					maverick.changeState(new MFall());

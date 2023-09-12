@@ -33,8 +33,15 @@ public class Torpedo : Weapon {
 		player.setNextActorNetId(netProjId);
 		new TorpedoProj(this, pos.addxy(0f, 2f), xDir, player, 1, player.getNextActorNetId(allowNonMainPlayer: true), 30f);
 		new TorpedoProj(this, pos.addxy(0f, 1f), xDir, player, 1, player.getNextActorNetId(allowNonMainPlayer: true), 15f);
-		new TorpedoProj(this, pos.addxy(0f, 0f), xDir, player, 1, player.getNextActorNetId(allowNonMainPlayer: true), 0f);
 		new TorpedoProj(this, pos.addxy(0f, -1f), xDir, player, 1, player.getNextActorNetId(allowNonMainPlayer: true), -15f);
 		new TorpedoProj(this, pos.addxy(0f, -2f), xDir, player, 1, player.getNextActorNetId(allowNonMainPlayer: true), -30f);
+
+		var proj = new TorpedoProj(
+			this, pos.addxy(0f, 0f), xDir, player, 1, player.getNextActorNetId(allowNonMainPlayer: true), 0f
+		);
+		if (player.hasPlasma()) {
+			proj.releasePlasma = true;
+		}
+		
 	}
 }

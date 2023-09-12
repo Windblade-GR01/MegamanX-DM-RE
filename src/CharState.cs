@@ -40,6 +40,8 @@ public class CharState {
 
 	public bool invincible;
 
+	public bool semiInvincible;
+
 	public bool superArmor;
 
 	public bool immuneToWind;
@@ -426,7 +428,7 @@ public class CharState {
 		}
 		if (character.canAirJump() && Global.time - lastJumpPressedTime < 0.1f &&
 			character.wallKickCooldown == 0f &&
-			character.flag == null &&
+			character.ctfFlag == null &&
 			!character.sprite.name.Contains("kick_air")
 		) {
 			character.isDashing = false;
@@ -435,12 +437,12 @@ public class CharState {
 			character.changeState(new Jump());
 			return;
 		}
-		if (player.isX && player.input.isPressed("jump", player) && character.canJump() && character.isUnderwater() && character.chargedBubbles.Count > 0 && character.flag == null) {
+		if (player.isX && player.input.isPressed("jump", player) && character.canJump() && character.isUnderwater() && character.chargedBubbles.Count > 0 && character.ctfFlag == null) {
 			character.vel.y = 0f - character.getJumpPower();
 			character.changeState(new Jump());
 			return;
 		}
-		if (player.isAxl && !player.isAI && player.input.isPressed("jump", player) && character.canJump() && character.canAirDash() && character.flag == null) {
+		if (player.isAxl && !player.isAI && player.input.isPressed("jump", player) && character.canJump() && character.canAirDash() && character.ctfFlag == null) {
 			character.dashedInAir++;
 			character.changeState(new Hover(), forceChange: true);
 		}
@@ -451,7 +453,7 @@ public class CharState {
 			character.canJump() &&
 			!character.isDashing &&
 			character.canAirDash() &&
-			character.flag == null
+			character.ctfFlag == null
 		) {
 			character.dashedInAir++;
 			character.changeState(new XHover(), forceChange: true);

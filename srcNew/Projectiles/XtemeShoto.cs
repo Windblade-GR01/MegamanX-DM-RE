@@ -45,7 +45,6 @@ public class GadokenState : CharState {
 
 	public override void onEnter(CharState oldState) {
 		base.onEnter(oldState);
-		character.stopCharge();
 		if (character.hasFullOverclock()) {
 			isOverclock = true;
 		}

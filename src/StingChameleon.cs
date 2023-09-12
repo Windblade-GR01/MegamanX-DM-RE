@@ -112,7 +112,7 @@ public class StingChameleon : Maverick
 				changeState(new StingCTongueState(type));
 			} else if (specialPressed() && !isInvisible) {
 				changeState(getShootState(isAI: false));
-			} else if (base.input.isPressed("dash", player) && !state.canActAir && flag == null) {
+			} else if (base.input.isPressed("dash", player) && !state.canActAir && ctfFlag == null) {
 				cloakOrUncloak();
 			}
 		}

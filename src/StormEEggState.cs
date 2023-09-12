@@ -55,7 +55,7 @@ public class StormEEggState : MaverickState
 			{
 				if (isGrounded) {
 					maverick.changeState(new MIdle());
-				} else if (maverick.isFlying && maverick.flag == null) {
+				} else if (maverick.isFlying && maverick.ctfFlag == null) {
 					maverick.changeState(new MFly());
 				} else {
 					maverick.changeState(new MFall());

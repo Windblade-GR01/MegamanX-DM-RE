@@ -77,7 +77,7 @@ public class NovaStrikeSeraphState : CharState
 		{
 			base.player.character.changeState(new Idle(), forceChange: true);
 		}
-		else if (character.flag != null)
+		else if (character.ctfFlag != null)
 		{
 			base.player.character.changeState(new Idle(), forceChange: true);
 		}
@@ -92,7 +92,6 @@ public class NovaStrikeSeraphState : CharState
 		base.onEnter(oldState);
 		base.player.character.useGravity = false;
 		base.player.character.vel.y = 0f;
-		base.player.character.stopCharge();
 
 		if (powerLevel == 1) {
 			character.specialState = (int)SpecialStateIds.HalfPowerNova;

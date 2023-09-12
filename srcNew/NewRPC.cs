@@ -352,18 +352,20 @@ public class RPC_ShootTriad : RPC {
 				arguments[3]
 			}, 0
 		);
+		int chargeLv = arguments[4];
 		Player player = Global.level.getPlayerById(id);
 
-		(new TriadThunder()).shootMeleeTriad(player, type, netProjId);
+		(new TriadThunder()).shootMeleeTriad(player, type, netProjId, chargeLv);
 	}
 
-	public void sendRpc(int playerId, int type, ushort netProjId) {
+	public void sendRpc(int playerId, int type, ushort netProjId, int chargeLv) {
 		byte[] projIdBytes = BitConverter.GetBytes(netProjId);
 		byte[] shootData = {
 			(byte)playerId,
 			(byte)type,
 			projIdBytes[0],
-			projIdBytes[1]
+			projIdBytes[1],
+			(byte)chargeLv
 		};
 		RPC.hdmCustomRPC.sendRpc(5, shootData);
 	}

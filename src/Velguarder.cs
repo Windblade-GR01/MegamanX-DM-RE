@@ -48,7 +48,7 @@ public class Velguarder : Maverick
 			{
 				changeState(getShootState2());
 			}
-			else if (base.input.isPressed("dash", player) && !state.canActAir && flag == null)
+			else if (base.input.isPressed("dash", player) && !state.canActAir && ctfFlag == null)
 			{
 				changeState(new VelGPounceStartState());
 			}
@@ -67,7 +67,7 @@ public class Velguarder : Maverick
 	}
 
 	public override float getRunSpeed() {
-		if (flag != null) {
+		if (ctfFlag != null) {
 			return 96;
 		}
 		return 150;

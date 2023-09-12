@@ -29,7 +29,10 @@ public class ElectricSpark : Weapon {
 		if (chargeLevel != 3f) {
 			new ElectricSparkProj(this, pos, xDir, player, 0, netProjId);
 		} else {
-			new ElectricSparkProjChargedStart(this, pos, xDir, player, netProjId);
+			var spark = new ElectricSparkProjChargedStart(this, pos, xDir, player, netProjId);
+			if (player.hasPlasma()) {
+				spark.releasePlasma = true;
+			}
 		}
 	}
 

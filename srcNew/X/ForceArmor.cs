@@ -108,7 +108,7 @@ public class ForceNovaStrikeState : CharState {
 		)) {
 			player.character.changeToIdleOrFall();
 		}
-		else if (character.flag != null) {
+		else if (character.ctfFlag != null) {
 			player.character.changeToIdleOrFall();
 		}
 		else if (stateTime > 0.73f / speedMultiplier) {
@@ -123,7 +123,6 @@ public class ForceNovaStrikeState : CharState {
 		character.grounded = false;
 		player.character.useGravity = false;
 		player.character.vel.y = 0f;
-		player.character.stopCharge();
 		character.specialState = (int)SpecialStateIds.ForceNovaStrike;
 	}
 

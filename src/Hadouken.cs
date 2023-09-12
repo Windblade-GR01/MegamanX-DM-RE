@@ -29,7 +29,6 @@ public class Hadouken : CharState {
 
 	public override void onEnter(CharState oldState) {
 		base.onEnter(oldState);
-		character.stopCharge();
 		character.hadoukenCooldownTime = character.maxHadoukenCooldownTime;
 	}
 

@@ -3,14 +3,12 @@ using System.Collections.Generic;
 namespace MMXOnline;
 
 // TAG: X Weapon
-public class ParasiticBomb : Weapon
-{
+public class ParasiticBomb : Weapon {
 	public static float carryRange = 120f;
 
 	public static float beeRange = 120f;
 
-	public ParasiticBomb()
-	{
+	public ParasiticBomb() {
 		shootSounds = new List<string> { "", "", "", "" };
 		rateOfFire = 0.75f;
 		index = 18;
@@ -31,15 +29,11 @@ public class ParasiticBomb : Weapon
 		return 1;
 	}
 
-	public override void getProjectile(Point pos, int xDir, Player player, float chargeLevel, ushort netProjId)
-	{
-		if (chargeLevel != 3f)
-		{
+	public override void getProjectile(Point pos, int xDir, Player player, float chargeLevel, ushort netProjId) {
+		if (chargeLevel != 3f) {
 			player.character.playSound("buster");
 			new ParasiticBombProj(this, pos, xDir, player, netProjId);
-		}
-		else if (player.character.ownedByLocalPlayer && player.character.beeSwarm == null)
-		{
+		} else if (player.character.ownedByLocalPlayer && player.character.beeSwarm == null) {
 			player.character.beeSwarm = new BeeSwarm(player.character);
 		}
 	}

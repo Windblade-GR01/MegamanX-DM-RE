@@ -41,9 +41,15 @@ public class FrostShield : Weapon {
 		Character character = player.character;
 		if (character != null && player.input.isHeld("up", player)) {
 			new FrostShieldProjPlatform(this, pos, xDir, player, netProjId, true);
+			if (player.hasPlasma() && player.ownedByLocalPlayer) {
+				new BusterForcePlasmaHit(2, this, pos, xDir, player, player.getNextActorNetId(), rpc: true);
+			}
 			return;
 		}
 		FrostShieldProjCharged cfs = new FrostShieldProjCharged(this, pos, xDir, player, netProjId, true);
+		if (player.hasPlasma()) {
+			cfs.releasePlasma = true;
+		}
 		if (player.character.ownedByLocalPlayer) {
 			player.character.chargedFrostShield = cfs;
 		}

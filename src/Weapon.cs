@@ -525,16 +525,6 @@ public class Weapon
 			float ammoUsage = 0;
 			if (this is Sting sting && player.character.isInvisibleBS.getValue()) {
 				ammoUsage = sting.getAltAmmoUsage(chargeLevel);
-			} else if (this is FireWave) {
-				if (chargeLevel == 3) {
-					ammoUsage = 8;
-				} else {
-					if (player.character.chargeTime >= 1f) {
-						ammoUsage = Global.spf * 20f;
-					} else {
-						ammoUsage = Global.spf * 10f;
-					}
-				}
 			} else if (this is HyperBuster hb) {
 				ammo -= hb.getChipFactoredAmmoUsage(player, chargeLevel);
 				if (ammo < 0) { ammo = 0; }
@@ -564,21 +554,7 @@ public class Weapon
 		return ammo <= 0f;
 	}
 
-	public virtual bool canShoot(int chargeLevel, Player player)
-	{
-
-		if (player.isX)
-		{
-			if (chargeLevel >= 3)
-			{
-				if (ammo >= 4) return true;
-				else return false;
-			}
-
-			if (ammo > 0) return true;
-			else return false;
-		}
-		
+	public virtual bool canShoot(int chargeLevel, Player player) {
 		return ammo > 0f;
 	}
 

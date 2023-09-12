@@ -35,7 +35,7 @@ public class RAIdle : RideArmorState {
 		if (rideArmor.isAttacking()) {
 			shootHeldTime = 0f;
 		}
-		if (base.character.flag == null &&
+		if (base.character.ctfFlag == null &&
 			base.player != null && base.player.isVile
 		) {
 			if (base.player.input.isHeld("down", base.player)) {
@@ -48,10 +48,10 @@ public class RAIdle : RideArmorState {
 		bool jumpHeld = player.input.isHeld("jump", base.player);
 		bool dashHeld = player.input.isHeld("dash", base.player) &&
 			(!rideArmor.isMkvPiloting() || rideArmor.isNeutral) &&
-			character.flag == null;
+			character.ctfFlag == null;
 
-		if (jumpHeld && rideArmor.raNum == 3 && base.character.flag == null && !rideArmor.isHiding()) {
-			if (rideArmor.consecutiveJumpTimeout > 0f && base.character.flag == null && !rideArmor.isUnderwater()) {
+		if (jumpHeld && rideArmor.raNum == 3 && base.character.ctfFlag == null && !rideArmor.isHiding()) {
+			if (rideArmor.consecutiveJumpTimeout > 0f && base.character.ctfFlag == null && !rideArmor.isUnderwater()) {
 				rideArmor.consecutiveJumpTimeout = 0f;
 				rideArmor.consecutiveJump++;
 			}

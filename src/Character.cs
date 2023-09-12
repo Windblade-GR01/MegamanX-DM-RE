@@ -1220,18 +1220,13 @@ public partial class Character : Actor, IDamagable
 		}
 	}
 
-	public void addBurnTime(Player attacker, Weapon weapon, float time, float maxBurn = 8)
-	{
-		if (ownedByLocalPlayer && !isRShieldActive && !isInvulnerable() && !isVaccinated())
-		{
+	public void addBurnTime(Player attacker, Weapon weapon, float time, float maxBurn = 8) {
+		if (ownedByLocalPlayer && !isInvulnerable() && !isVaccinated()) {
 			Damager damager = new Damager(attacker, 0f, 0, 0f);
-			if (burnTime == 0f || burnDamager == null)
-			{
+			if (burnTime == 0f || burnDamager == null) {
 				burnDamager = damager;
 				burnWeapon = weapon;
-			}
-			else if (burnDamager.owner != damager.owner)
-			{
+			} else if (burnDamager.owner != damager.owner) {
 				return;
 			}
 			burnHurtCooldown = 0.5f;
@@ -1241,15 +1236,13 @@ public partial class Character : Actor, IDamagable
 					burnTime = maxBurn;
 				}
 			}
-			if (oilTime > 0f)
-			{
+			if (oilTime > 0f) {
 				playSound("flamemOilBurn", forcePlay: false, sendRpc: true);
 				damager.applyDamage(this, weakness: false, weapon, this, 394, 1f, 26);
 				burnTime += oilTime;
 				oilTime = 0f;
 			}
-			if (burnTime > 8f)
-			{
+			if (burnTime > 8f) {
 				burnTime = 3f;
 			}
 		}
@@ -1512,6 +1505,9 @@ public partial class Character : Actor, IDamagable
 
 	public void splashLaserKnockback(Point splashDeltaPos)
 	{
+		if (ctfFlag != null) {
+			return;
+		}
 		if (charState.invincible || isImmuneToKnockback())
 		{
 			return;
@@ -1601,7 +1597,7 @@ public partial class Character : Actor, IDamagable
 
 	public bool canDash()
 	{
-		if (flag != null) {
+		if (ctfFlag != null) {
 			return false;
 		}
 		if (player.isVile && player.loadout?.vileLoadout?.hasDash != true) {
@@ -1626,7 +1622,7 @@ public partial class Character : Actor, IDamagable
 		if (player.weapon is MechMenuWeapon && isVileMK5Linked()) {
 			return false;
 		}
-		if (!isAttacking() && flag == null)
+		if (!isAttacking() && ctfFlag == null)
 		{
 			if (player.isAxl)
 			{
@@ -1664,7 +1660,7 @@ public partial class Character : Actor, IDamagable
 
 	public bool canAirDash()
 	{
-		if (flag != null) {
+		if (ctfFlag != null) {
 			return false;
 		}
 		if (player.isVile && player.loadout?.vileLoadout?.hasDash != true) {
@@ -1784,7 +1780,7 @@ public partial class Character : Actor, IDamagable
 		{
 			return false;
 		}
-		if (flag != null)
+		if (ctfFlag != null)
 		{
 			return false;
 		}
@@ -2037,7 +2033,7 @@ public partial class Character : Actor, IDamagable
 	}
 
 	public float getDashSpeed() {
-		if (flag != null) {
+		if (ctfFlag != null) {
 			return 1f;
 		}
 		if (isDashing) {
@@ -2327,7 +2323,7 @@ public partial class Character : Actor, IDamagable
 		{
 			GameObject gameObject = other.gameObject;
 			Flag flag = gameObject as Flag;
-			if (flag != null && flag.alliance != player.alliance && !Global.level.players.Any((Player p) => p != player && p.character?.flag == flag) && (charState is SpeedBurnerCharState || charState is SigmaWallDashState || charState is FSplasherState))
+			if (flag != null && flag.alliance != player.alliance && !Global.level.players.Any((Player p) => p != player && p.character?.ctfFlag == flag) && (charState is SpeedBurnerCharState || charState is SigmaWallDashState || charState is FSplasherState))
 			{
 				changeState(new Fall(), forceChange: true);
 			}
@@ -2359,7 +2355,7 @@ public partial class Character : Actor, IDamagable
 			subTankCooldown = subTankCooldownMax;
 		}
 
-		if (flag != null)
+		if (ctfFlag != null)
 		{
 			if (MathF.Abs(xPushVel) > 75f)
 			{
@@ -2520,66 +2516,52 @@ public partial class Character : Actor, IDamagable
 				removeAcid();
 			}
 		}
-		if (burnTime > 0f)
-		{
+		if (burnTime > 0f) {
 			burnTime -= Global.spf;
 			burnHurtCooldown += Global.spf;
 			burnEffectTime += Global.spf;
-			if (burnEffectTime > 0.1f)
-			{
+			if (burnEffectTime > 0.1f) {
 				burnEffectTime = 0f;
 				Point burnPos = pos.addxy(0f, -10f);
 				bool hiding = false;
-				if (charState is InRideArmor inRideArmor && inRideArmor.isHiding)
-				{
+				if (charState is InRideArmor inRideArmor && inRideArmor.isHiding) {
 					burnPos = pos.addxy(0f, 0f);
 					hiding = true;
 				}
 				Anim f1 = new Anim(burnPos.addRand(5, 10), "burn_flame", 1, null, destroyOnEnd: true, sendRpc: false, ownedByLocalPlayer: true, this);
-				if (hiding)
-				{
+				if (hiding) {
 					f1.setzIndex(zIndex - 100);
 				}
-				if (burnTime > 2f)
-				{
+				if (burnTime > 2f) {
 					Anim f2 = new Anim(burnPos.addRand(5, 10), "burn_flame", 1, null, destroyOnEnd: true, sendRpc: false, ownedByLocalPlayer: true, this);
-					if (hiding)
-					{
+					if (hiding) {
 						f2.setzIndex(zIndex - 100);
 					}
 				}
-				if (burnTime > 4f)
-				{
+				if (burnTime > 4f) {
 					Anim f3 = new Anim(burnPos.addRand(5, 10), "burn_flame", 1, null, destroyOnEnd: true, sendRpc: false, ownedByLocalPlayer: true, this);
-					if (hiding)
-					{
+					if (hiding) {
 						f3.setzIndex(zIndex - 100);
 					}
 				}
-				if (burnTime > 6f)
-				{
+				if (burnTime > 6f) {
 					Anim f4 = new Anim(burnPos.addRand(5, 10), "burn_flame", 1, null, destroyOnEnd: true, sendRpc: false, ownedByLocalPlayer: true, this);
-					if (hiding)
-					{
+					if (hiding) {
 						f4.setzIndex(zIndex - 100);
 					}
 				}
 			}
-			if (burnHurtCooldown > 1f)
-			{
+			if (burnHurtCooldown > 1f) {
 				burnHurtCooldown = 0f;
 				burnDamager?.applyDamage(this, weakness: false, burnWeapon, this, 394, 1f);
 			}
-			if (isUnderwater() || charState.invincible || isCCImmune())
-			{
+			if (isUnderwater() || isCCImmune()) {
 				burnTime = 0f;
 			}
-			if (charState is Frozen)
-			{
+			if (charState is Frozen) {
 				burnTime = 0f;
 			}
-			if (burnTime <= 0f)
-			{
+			if (burnTime <= 0f) {
 				removeBurn();
 			}
 		}
@@ -2647,9 +2629,9 @@ public partial class Character : Actor, IDamagable
 		//Helpers.decrementTime(ref grabInvulnTime);
 		Helpers.decrementTime(ref darkHoldInvulnTime);
 		Helpers.decrementTime(ref barrierCooldown);
-		if (flag != null && flag.ownedByLocalPlayer)
+		if (ctfFlag != null && ctfFlag.ownedByLocalPlayer)
 		{
-			flag.changePos(getCenterPos());
+			ctfFlag.changePos(getCenterPos());
 		}
 		if (!Global.level.hasGameObject(vileStartRideArmor))
 		{
@@ -3206,41 +3188,32 @@ public partial class Character : Actor, IDamagable
 		return false;
 	}
 
-	public bool isInvulnerable(bool ignoreRideArmorHide = false, bool factorHyperMode = false)
-	{
-		if (isWarpIn())
-		{
+	public bool isInvulnerable(bool ignoreRideArmorHide = false, bool factorHyperMode = false) {
+		if (isWarpIn()) {
 			return true;
 		}
-		if (!factorHyperMode && isInvulnBS.getValue())
-		{
+		if (!factorHyperMode && isInvulnBS.getValue()) {
 			return true;
 		}
-		if (factorHyperMode && isInvulnBS.getValue() && !isCCImmuneHyperMode())
-		{
+		if (factorHyperMode && isInvulnBS.getValue() && !isCCImmuneHyperMode()) {
 			return true;
 		}
-		if (!ignoreRideArmorHide && charState is InRideArmor && (charState as InRideArmor).isHiding)
-		{
+		if (!ignoreRideArmorHide && charState is InRideArmor && (charState as InRideArmor).isHiding) {
 			return true;
 		}
-		if (!ignoreRideArmorHide && !string.IsNullOrEmpty(sprite?.name) && sprite.name.Contains("ra_hide"))
-		{
+		if (!ignoreRideArmorHide && !string.IsNullOrEmpty(sprite?.name) && sprite.name.Contains("ra_hide")) {
 			return true;
 		}
 		if (specialState == (int)SpecialStateIds.AxlRoll) {
 			return true;
 		}
-		if (sprite.name.Contains("viral_exit"))
-		{
+		if (sprite.name.Contains("viral_exit")) {
 			return true;
 		}
-		if (charState is WarpOut)
-		{
+		if (charState is WarpOut) {
 			return true;
 		}
-		if (charState is WolfSigmaRevive || charState is ViralSigmaRevive || charState is KaiserSigmaRevive)
-		{
+		if (charState is WolfSigmaRevive || charState is ViralSigmaRevive || charState is KaiserSigmaRevive) {
 			return true;
 		}
 		if (charState is PlayerLimboState || player.isHunters) {
@@ -3395,21 +3368,24 @@ public partial class Character : Actor, IDamagable
 		return false;
 	}
 
-	public bool isInvincible(Player attacker, int? projId)
-	{
-		if (ownedByLocalPlayer)
-		{
-			if (!charState.invincible)
-			{
+	public bool isInvincible(Player attacker, int? projId) {
+		if (ownedByLocalPlayer) {
+			if (!charState.invincible) {
 				return genmuImmune(attacker);
 			}
 			return true;
 		}
-		if (!isSpriteInvulnerable())
-		{
+		if (!isSpriteInvulnerable()) {
 			return genmuImmune(attacker);
 		}
 		return true;
+	}
+
+	public bool isSemiInvincible(Player attacker, int? projId) {
+		if (ownedByLocalPlayer) {
+			return charState.invincible;
+		}
+		return false;
 	}
 
 	public int getShootXDirSynced()
@@ -5339,12 +5315,10 @@ public partial class Character : Actor, IDamagable
 	public void increaseCharge()
 	{
 		float factor = 1f;
-		if (player.isX && player.hasUltimateArmor())
-		{
+		if (player.isX && player.hasUltimateArmor()) {
 			factor = 1.25f;
 		}
-		if (player.isX && player.hasArmArmor(1))
-		{
+		if (player.isX && player.hasArmArmor((int)ArmorId.Light)) {
 			factor = 1.375f;
 		}
 		if (player.isX && player.hasArmArmor((int)ArmorId.Xtreme)) {
@@ -5373,10 +5347,10 @@ public partial class Character : Actor, IDamagable
 
 	public void dropFlag()
 	{
-		if (flag != null)
+		if (ctfFlag != null)
 		{
-			flag.dropFlag();
-			flag = null;
+			ctfFlag.dropFlag();
+			ctfFlag = null;
 		}
 	}
 
@@ -5389,7 +5363,7 @@ public partial class Character : Actor, IDamagable
 		if (!player.hasArmArmor(ArmorId.Xtreme)) {
 			stockedCharge = 0;
 		}
-		this.flag = flag;
+		this.ctfFlag = flag;
 		stingChargeTime = 0f;
 		if (beeSwarm != null)
 		{
@@ -6333,7 +6307,7 @@ public partial class Character : Actor, IDamagable
 		Helpers.decrementTime(ref voltTornadoTime);
 		Helpers.decrementTime(ref stealthRevealTime);
 
-		if (stingChargeTime > 0f && (player.isUsingSubTank() || flag != null)) {
+		if (stingChargeTime > 0f && (player.isUsingSubTank() || ctfFlag != null)) {
 			stealthRevealTime = stealthRevealTimeMax;
 		}
 
@@ -6427,7 +6401,7 @@ public partial class Character : Actor, IDamagable
 		}*/
 		if (!(player.weapon is AssassinBullet))
 		{
-			if (altShootHeld && !bothHeld && (player.weapon is AxlBullet || player.weapon is DoubleBullet) && invulnTime == 0f && flag == null)
+			if (altShootHeld && !bothHeld && (player.weapon is AxlBullet || player.weapon is DoubleBullet) && invulnTime == 0f && ctfFlag == null)
 			{
 				increaseCharge();
 			}
@@ -6734,7 +6708,7 @@ public partial class Character : Actor, IDamagable
 				charState.canShoot() && player.weapons[player.weaponSlot] is AxlWeapon realWeapon
 				&& shootPressed && shootTime == 0f
 			) {
-				if (flag != null) {
+				if (ctfFlag != null) {
 					Global.level.gameMode.setHUDErrorMessage(player, "Cannot transform with flag");
 				}
 				/*else if (player.scrap < 1) {
@@ -8178,7 +8152,7 @@ public partial class Character : Actor, IDamagable
 		}
 		bool shootPressed = player.input.isPressed("shoot", player);
 		bool spcPressed = player.input.isPressed("special1", player);
-		if (flag != null)
+		if (ctfFlag != null)
 		{
 			shootPressed = false;
 			spcPressed = false;
@@ -8588,7 +8562,7 @@ public partial class Character : Actor, IDamagable
 			{
 				if (player.isSigma2())
 				{
-					if (player.input.isHeld("up", player) && flag == null && grounded)
+					if (player.input.isHeld("up", player) && ctfFlag == null && grounded)
 					{
 						if (sigmaUpSlashCooldown == 0f)
 						{
@@ -8666,7 +8640,7 @@ public partial class Character : Actor, IDamagable
 				changeState(new SigmaBallShoot(), forceChange: true);
 				return;
 			}
-			if (player.isSigma2() && player.input.isPressed("special1", player) && player.sigmaAmmo >= 16f && flag == null)
+			if (player.isSigma2() && player.input.isPressed("special1", player) && player.sigmaAmmo >= 16f && ctfFlag == null)
 			{
 				if (player.sigmaAmmo < 32f)
 				{
@@ -9238,7 +9212,7 @@ public partial class Character : Actor, IDamagable
 		Helpers.decrementTime(ref sharedNapalmCooldown);
 		Helpers.decrementTime(ref thundergodSharpnelCooldown);
 
-		if (flag == null && player.hasModule(VileModuleIds.ShiningSpark)) {
+		if (ctfFlag == null && player.hasModule(VileModuleIds.ShiningSpark)) {
 			if (charState is not Hurt &&
 				charState is not InRideArmor && (
 				deltaPos.x != 0 ||
@@ -9318,7 +9292,7 @@ public partial class Character : Actor, IDamagable
 
 			for (int i = 0; i < 3; i++) {
 				if (player.vileModules[i] != null) {
-					if (player.input.isHeld(inputs[i], player) && invulnTime == 0f && flag == null) {
+					if (player.input.isHeld(inputs[i], player) && invulnTime == 0f && ctfFlag == null) {
 						chargeTimeEx[i] += Global.spf * (isLastStand ? 2 : 1);
 					} else if (!cannotAct) {
 						float chargeRequired = charge3Time;
@@ -9566,7 +9540,7 @@ public partial class Character : Actor, IDamagable
 	{
 		if (isVileMK5 && vileHoverTime < vileMaxHoverTime)
 		{
-			return flag == null;
+			return ctfFlag == null;
 		}
 		return false;
 	}
@@ -9830,13 +9804,14 @@ public partial class Character : Actor, IDamagable
 		}
 	}
 
-	public bool canShootSpecialBuster()
-	{
-		if (isHyperX && (charState is Dash || charState is AirDash))
-		{
+	public bool canShootSpecialBuster() {
+		if (isHyperX && (charState is Dash || charState is AirDash)) {
 			return false;
 		}
-		if ((player.isSpecialBuster() && !Buster.isNormalBuster(player.weapon) && player.armorFlag == 0)) {
+		if (player.hasAllArmor(ArmorId.Force)) {
+			return true;
+		}
+		if ((player.isSpecialBuster() && player.armorFlag == 0)) {
 			if (!isInvisibleBS.getValue()) {
 				return streamCooldown == 0f;
 			}
@@ -9844,8 +9819,17 @@ public partial class Character : Actor, IDamagable
 		return false;
 	}
 
-	public bool canShootSpecialBusterOnBuster()
-	{
+	public bool canShootSpecialBusterShot() {
+		if (player.hasAllArmor(ArmorId.Force) && getChargeLevel() > 0) {
+			return true;
+		}
+		if (player.armorFlag == 0) {
+			return canShootSpecialBuster();
+		}
+		return false;
+	}
+
+	public bool canShootSpecialBusterOnBuster() {
 		if ((player.isSpecialBuster() && player.armorFlag == 0)) {
 			if (!isInvisibleBS.getValue()) {
 				return true;
@@ -9966,8 +9950,11 @@ public partial class Character : Actor, IDamagable
 				}
 				if (player.input.isPressed("special1", player) &&
 					player.input.isHeld("down", player) &&
-					player.weapons.Any((Weapon w) => w is GigaCrush gCrushSlot &&
-					gCrushSlot.canShoot(0, player))
+					player.weapons.Any((Weapon w) => (
+						w is GigaCrush gCrushSlot &&
+						gCrushSlot.canShoot(0, player) &&
+						gCrushSlot.shootTime <= 0
+					))
 				) {
 					GigaCrush gigaCrush = player.weapons.Find((Weapon w) => w is GigaCrush) as GigaCrush;
 					gigaCrush.setAttackState(player);
@@ -9975,7 +9962,9 @@ public partial class Character : Actor, IDamagable
 					player.input.isPressed("special1", player) &&
 					player.input.isHeld("down", player) &&
 					player.weapons.Any((Weapon w) => (
-						w is MegaCrush mCrushSlot && mCrushSlot.canShoot(0, player)
+						w is MegaCrush mCrushSlot &&
+						mCrushSlot.canShoot(0, player) &&
+						mCrushSlot.shootTime <= 0
 					))
 				) {
 					MegaCrush megaCrush = player.weapons.Find((Weapon w) => w is MegaCrush) as MegaCrush;
@@ -9984,7 +9973,9 @@ public partial class Character : Actor, IDamagable
 					player.input.isPressed("special1", player) &&
 					player.input.isHeld("down", player) &&
 					player.weapons.Any((Weapon wpn) => (
-						wpn is ForceNovaStrike forceNova && wpn.canShoot(0, player)
+						wpn is ForceNovaStrike forceNova &&
+						wpn.canShoot(0, player) &&
+						wpn.shootTime <= 0
 					))
 				) {
 					var forceNovaStrike = player.weapons.Find((Weapon w) => w is ForceNovaStrike) as ForceNovaStrike;
@@ -9998,7 +9989,8 @@ public partial class Character : Actor, IDamagable
 					&& player.input.isPressed("special1", player)
 					&& !inputDir.isZero()
 					&& player.weapons.Any((Weapon wpn) => (
-						wpn is NovaStrikeSeraph nova && wpn.shootTime <= 0f
+						wpn is NovaStrikeSeraph nova &&
+						nova.shootTime <= 0f
 					))
 				) {
 					var novaStrike = player.weapons.Find((Weapon w) => w is NovaStrikeSeraph) as NovaStrikeSeraph;
@@ -10168,76 +10160,55 @@ public partial class Character : Actor, IDamagable
 			new EnemyTracer().getProjectile(scanPos, getShootXDir(), player, 0f, player.getNextActorNetId());
 		}
 
-		player.busterWeapon.update();
+		player.specialBusterWeapon.update();
 		Weapon oldWeapon = player.weapon;
-		if (canShootSpecialBuster() && oldWeapon.shootTime <= 0)
-		{
-			if (player.input.isHeld("special1", player))
-			{
-				if (!lastFrameSpecialHeld)
-				{
-					lastFrameSpecialHeld = true;
-					/*
-					if (isCharging())
-					{
-						stopCharge();
-					}
-					*/
-				}
-			}
-			else
-			{
-				if (lastFrameSpecialHeld)
-				{
-					player.isShootingSpecialBuster = true;
+		if (canShootSpecialBuster() && oldWeapon.shootTime <= 0) {
+			if (player.input.isHeld("special1", player)) {
+				lastFrameSpecialHeld = true;
+			} else {
+				if (lastFrameSpecialHeld && !player.input.isHeld(Control.Shoot, player)) {
+					lastShotWasSpecialBuster = true;
 				}
 				lastFrameSpecialHeld = false;
 			}
-		}
-		else
-		{
+		} else {
 			lastFrameSpecialHeld = false;
 			lastShotWasSpecialBuster = false;
 			player.isShootingSpecialBuster = false;
 		}
 		if (charState.canShoot()) {
-			bool specialBusterOnBuster = Buster.isNormalBuster(player.weapon) && player.input.isPressed("special1", player) && canShootSpecialBusterOnBuster();
-			bool shootPressed = player.input.isPressed("shoot", player) || specialBusterOnBuster;
+			bool shootPressed = player.input.isPressed(Control.Shoot, player);
 
-			if (shootPressed)
-			{
+			if (shootPressed) {
 				lastShotWasSpecialBuster = false;
-				if (lastFrameSpecialHeld)
-				{
+				if (lastFrameSpecialHeld) {
 					lastFrameSpecialHeld = false;
-					stopCharge();
+					shootPressed = false;
 				}
-			}
-			else if (canShootSpecialBuster() && oldWeapon.shootTime <= 0)
-			{
-				shootPressed = player.input.isPressed("special1", player);
-				if (shootPressed)
-				{
+			} else if (
+				oldWeapon.shootTime <= 0 &&
+				!player.input.isHeld(Control.Shoot, player) &&
+				canShootSpecialBusterShot()
+			) {
+				shootPressed = player.input.isPressed(Control.Special1, player);
+				if (shootPressed) {
 					lastShotWasSpecialBuster = true;
 				}
 			}
-			if (shootPressed)
-			{
+
+			if (shootPressed) {
 				lastShootPressed = Global.frameCount;
 			}
+
 			int framesSinceLastShootPressed = Global.frameCount - lastShootPressed;
 			int framesSinceLastShootReleased = Global.frameCount - lastShootReleased;
-			bool shootHeld = player.input.isHeld("shoot", player);
-			if (lastShotWasSpecialBuster)
-			{
+			var shootHeld = player.input.isHeld(Control.Shoot, player);
+
+			if (lastShotWasSpecialBuster) { 
 				player.isShootingSpecialBuster = true;
 			}
+	
 			bool offCooldown = oldWeapon.shootTime == 0f && shootTime == 0f;
-			/*
-			if (player.isShootingSpecialBuster) {
-				offCooldown = oldWeapon.shootTime < oldWeapon.rateOfFire * 0.5f && shootTime == 0f;
-			}
-			*/
 			bool skipCharge = false;
 
 			if (player.isRaidBoss) {
@@ -10255,10 +10226,14 @@ public partial class Character : Actor, IDamagable
 				}
 			}
 
-			bool shootCondition = shootPressed || (
-				framesSinceLastShootPressed < Global.normalizeFrames(6) &&
-				framesSinceLastShootReleased > Global.normalizeFrames(30)) ||
-				(shootHeld && player.weapon.isStream && chargeTime < charge2Time);
+			bool shootCondition = (
+				shootPressed || (
+					framesSinceLastShootPressed < Global.normalizeFrames(6) &&
+					framesSinceLastShootReleased > Global.normalizeFrames(30)
+				) || (
+					shootHeld && player.weapon.isStream && chargeTime < charge2Time
+				)
+			);
 
 			/*if (shootPressed && stockedXSaber >= 1 && xSaberCooldown <= 0f) {
 				shoot(doCharge: false);
@@ -10623,13 +10598,18 @@ public partial class Character : Actor, IDamagable
 			rpcChargeLevel = baseChargeLevel;
 		}
 		if (player.weapon is not Buster) {
-			float ammoUseMul = 1;
+			float ammoUseMul = 0.5f;
+			bool canShoot = false;
+			if (player.armArmorNum == (int)ArmorId.Max) {
+				ammoUseMul *= 0.75f;
+			}
 
-			while (rpcChargeLevel > 1) {
+			while (!canShoot && rpcChargeLevel > 1) {
 				if (player.weapon.ammo >= player.weapon.getAmmoUsage(rpcChargeLevel) * ammoUseMul) {
-					continue;
+					canShoot = true;
+				} else {
+					rpcChargeLevel--;
 				}
-				rpcChargeLevel--;
 			}
 		}
 		bool useXtremeBuster = (!player.isRaidBoss && rpcChargeLevel < 3 && player.character.stockedChargeLv == 0);
@@ -11244,7 +11224,7 @@ public partial class Character : Actor, IDamagable
 				framesSinceLastAttack++;
 			}
 		}
-		if (player.chargeButtonHeld() && (player.scrap > 0 || !player.isSaberZero() || player.weapon is AssassinBullet) && flag == null && rideChaser == null && rideArmor == null)
+		if (player.chargeButtonHeld() && (player.scrap > 0 || !player.isSaberZero() || player.weapon is AssassinBullet) && ctfFlag == null && rideChaser == null && rideArmor == null)
 		{
 			if (stockedXSaber <= 0 && !isInvulnerableAttack())
 			{

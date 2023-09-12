@@ -57,6 +57,9 @@ public class TunnelFang : Weapon
 			{
 				player.character.chargedTunnelFang = ct;
 			}
+			if (player.hasPlasma()) {
+				ct.releasePlasma = true;
+			}
 		}
 	}
 }

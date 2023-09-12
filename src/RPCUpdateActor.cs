@@ -364,7 +364,7 @@ public class RPCUpdateActor : RPC
 					ushort chrNetId = BitConverter.ToUInt16(new byte[2] { chrNetIdByte1, chrNetIdByte2 });
 					if (chrNetId != 0)
 					{
-						if (Global.level.getActorByNetId(chrNetId) is Character chr && chr.flag == null)
+						if (Global.level.getActorByNetId(chrNetId) is Character chr && chr.ctfFlag == null)
 						{
 							chr.onFlagPickup(flag);
 						}
@@ -373,9 +373,9 @@ public class RPCUpdateActor : RPC
 					{
 						foreach (Player player in Global.level.players)
 						{
-							if (player?.character != null && player.character.flag == flag)
+							if (player?.character != null && player.character.ctfFlag == flag)
 							{
-								player.character.flag = null;
+								player.character.ctfFlag = null;
 							}
 						}
 					}

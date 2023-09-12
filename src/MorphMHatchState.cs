@@ -21,7 +21,7 @@ public class MorphMHatchState : MaverickState
 		riseDist += Global.spf * 75f;
 		if (riseDist > 37.5f)
 		{
-			if (maverick.flag == null) {
+			if (maverick.ctfFlag == null) {
 				maverick.changeState(new MFly());
 			} else {
 				maverick.changeToIdleOrFall();

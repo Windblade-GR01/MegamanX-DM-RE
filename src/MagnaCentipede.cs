@@ -100,7 +100,7 @@ public class MagnaCentipede : Maverick
 				{
 					changeState(new MagnaCMagnetPullState());
 				}
-				else if (base.input.isPressed("dash", player) && ammo >= 8f && teleportCooldown == 0f && flag == null)
+				else if (base.input.isPressed("dash", player) && ammo >= 8f && teleportCooldown == 0f && ctfFlag == null)
 				{
 					deductAmmo(8);
 					changeState(new MagnaCTeleportState());
@@ -153,7 +153,7 @@ public class MagnaCentipede : Maverick
 	}
 
 	public override float getRunSpeed() {
-		if (flag != null) {
+		if (ctfFlag != null) {
 			return 96;
 		}
 		return 198;

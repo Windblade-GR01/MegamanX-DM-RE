@@ -1370,8 +1370,8 @@ public class Helpers
 
 	public static int compareVersions(decimal versionA, decimal versionB)
 	{
-		string text = versionA.ToString(CultureInfo.InvariantCulture);
-		string strB = versionB.ToString(CultureInfo.InvariantCulture);
+		string text = versionA.ToString(Global.getCulture());
+		string strB = versionB.ToString(Global.getCulture());
 		int rightOfDotNumA = 0;
 		string[] piecesA = text.Split('.');
 		if (piecesA.Length >= 2)

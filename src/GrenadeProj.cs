@@ -146,6 +146,10 @@ public class GrenadeProj : Projectile, IDamagable {
 		return false;
 	}
 
+	public bool isSemiInvincible(Player attacker, int? projId) {
+		return false;
+	}
+
 	public bool canBeHealed(int healerAlliance) {
 		return false;
 	}

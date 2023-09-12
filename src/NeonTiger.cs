@@ -59,7 +59,7 @@ public class NeonTiger : Maverick
 		if (state.canActGround) {
 			if (base.input.isHeld("special1", player)) {
 				changeState(getShootState(isAI: false));
-			} else if (base.input.isPressed("dash", player) && flag == null) {
+			} else if (base.input.isPressed("dash", player) && ctfFlag == null) {
 				changeState(new NeonTDashState());
 			} else if (base.input.isHeld("shoot", player)) {
 				changeState(new NeonTClawState(isSecond: false));
@@ -70,7 +70,7 @@ public class NeonTiger : Maverick
 			}
 			if (base.input.isHeld("special1", player)) {
 				changeState(getShootState(isAI: false));
-			} else if (canUseAirRisingAttacks && input.isPressed("dash", player) && flag == null) {
+			} else if (canUseAirRisingAttacks && input.isPressed("dash", player) && ctfFlag == null) {
 				changeState(new NeonTAirDashState());
 			}
 		} else if (state is MWallSlide wallSlide) {
@@ -88,7 +88,7 @@ public class NeonTiger : Maverick
 	}
 
 	public override float getRunSpeed() {
-		if (flag != null) {
+		if (ctfFlag != null) {
 			return 96;
 		}
 		return 198;

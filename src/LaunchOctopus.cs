@@ -67,7 +67,7 @@ public class LaunchOctopus : Maverick
 					if (ammo > 0f) {
 						changeState(new LaunchOShoot(grounded));
 					}
-				} else if (base.input.isPressed("dash", player) && getDistFromGround() > 50f && flag == null) {
+				} else if (base.input.isPressed("dash", player) && getDistFromGround() > 50f && ctfFlag == null) {
 					changeState(new LaunchOWhirlpoolState());
 				}
 			}

@@ -37,7 +37,10 @@ public class FireWave : Weapon {
 			if (chargeLevel < 3f) {
 				new FireWaveProj(this, pos, xDir, player, netProjId).vel.inc(player.character.vel.times(-0.5f));
 			} else {
-				new FireWaveProjChargedStart(this, pos, xDir, player, netProjId);
+				var proj = new FireWaveProjChargedStart(this, pos, xDir, player, netProjId);
+				if (player.hasPlasma()) {
+					proj.releasePlasma = true;
+				}
 			}
 		} else {
 			if (chargeLevel < 3f) {

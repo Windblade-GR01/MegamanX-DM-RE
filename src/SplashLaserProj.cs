@@ -1,12 +1,13 @@
 namespace MMXOnline;
 
-public class SplashLaserProj : Projectile
-{
+public class SplashLaserProj : Projectile {
 	public float maxSpeed = 400;
 
-	public SplashLaserProj(Weapon weapon, Point pos, Player player, Point bulletDir, ushort netProjId, bool sendRpc = false)
-		: base(weapon, pos, 1, 400, 1f, player, "splashlaser_proj", 0, 0.45f, netProjId, player.ownedByLocalPlayer)
-	{
+	public SplashLaserProj(
+		Weapon weapon, Point pos, Player player, Point bulletDir, ushort netProjId, bool sendRpc = false
+		) : base(
+			weapon, pos, 1, 400, 1f, player, "splashlaser_proj", 0, 0.45f, netProjId, player.ownedByLocalPlayer
+	) {
 		fadeSprite = "splashlaser_fade";
 		projId = 209;
 		maxTime = 0.4f;
@@ -19,20 +20,17 @@ public class SplashLaserProj : Projectile
 		destroyOnHit = true;
 		shouldShieldBlock = false;
 		updateAngle();
-		if (sendRpc)
-		{
+		if (sendRpc) {
 			rpcCreateAngle(pos, player, netProjId, getRpcAngle());
 		}
 	}
 
-	public void updateAngle()
-	{
+	public void updateAngle() {
 		base.angle = vel.angle;
 	}
 
-	public override void update()
-	{
-		if(time >= 0.2f){
+	public override void update() {
+		if (time >= 0.2f) {
 			damager.damage = 0f;
 		}
 		base.update();
@@ -40,18 +38,12 @@ public class SplashLaserProj : Projectile
 		_ = ownedByLocalPlayer;
 	}
 
-	public override void onHitWall(CollideData other)
-	{
+	public override void onHitWall(CollideData other) {
 		base.onHitWall(other);
 		destroySelf();
 	}
 
-	public override void onCollision(CollideData other)
-	{
+	public override void onCollision(CollideData other) {
 		base.onCollision(other);
-		if (other.gameObject is Character chr)
-		{
-			chr.burnTime = 0f;
-		}
 	}
 }

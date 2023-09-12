@@ -18,9 +18,21 @@ public class CrystalHunterCharged : Actor
 
 	public bool isSnails;
 
-	private float maxTime = 7;
+	private float maxTime = 6;
 
 	private float soundTime;
+
+	private Actor internalFollowActor = null;
+
+	public Actor followActor {
+		set { internalFollowActor = value; }
+		get {
+			if (internalFollowActor?.destroyed == true) {
+				internalFollowActor = null;
+			}
+			return internalFollowActor;
+		}
+	}
 
 	public CrystalHunterCharged(Point pos, Player owner, ushort? netId, bool ownedByLocalPlayer, float? overrideTime = null, bool sendRpc = false)
 		: base("empty", pos, netId, ownedByLocalPlayer, dontAddToLevel: false)
@@ -95,6 +107,9 @@ public class CrystalHunterCharged : Actor
 			if (time > maxTime)
 			{
 				destroySelf();
+			}
+			if (followActor != null) {
+				pos = followActor.pos;
 			}
 		}
 	}

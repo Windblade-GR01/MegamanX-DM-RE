@@ -158,7 +158,7 @@ public class RaySplasherTurret : Actor, IDamagable
 				return;
 			}
 			raySplasherShootTime += Global.spf;
-			if (raySplasherShootTime > 0.4f)
+			if (raySplasherShootTime > 0.6f)
 			{
 				RaySplasherProj raySplasherProj = new RaySplasherProj(new RaySplasher(), pos, (!(pos.x > target.getCenterPos().x)) ? 1 : (-1), raySplasherMod % 3, 0, isTurret: true, netOwner, netOwner.getNextActorNetId(), rpc: true);
 				float ang = pos.directionToNorm(target.getCenterPos()).angle;
@@ -201,8 +201,11 @@ public class RaySplasherTurret : Actor, IDamagable
 		return true;
 	}
 
-	public bool isInvincible(Player attacker, int? projId)
-	{
+	public bool isInvincible(Player attacker, int? projId){
+		return false;
+	}
+
+	public bool isSemiInvincible(Player attacker, int? projId) {
 		return false;
 	}
 

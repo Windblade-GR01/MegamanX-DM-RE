@@ -80,7 +80,7 @@ public class ChillPenguin : Maverick
 				changeState(getShootState(isAI: false));
 			} else if (specialPressed()) {
 				changeState(new ChillPIceBlowState());
-			} else if (base.input.isPressed("dash", player) && flag == null) {
+			} else if (base.input.isPressed("dash", player) && ctfFlag == null) {
 				changeState(new ChillPSlideState(isAI: false));
 			}
 		}

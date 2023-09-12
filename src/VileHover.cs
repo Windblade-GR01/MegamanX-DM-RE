@@ -36,7 +36,7 @@ public class VileHover : CharState
 		{
 			return;
 		}
-		if (character.flag != null)
+		if (character.ctfFlag != null)
 		{
 			character.changeToIdleOrFall();
 			return;

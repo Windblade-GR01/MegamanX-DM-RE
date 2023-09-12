@@ -11,6 +11,8 @@ public interface IDamagable
 	bool canBeDamaged(int damagerAlliance, int? damagerPlayerId, int? projId);
 
 	bool isInvincible(Player attacker, int? projId);
+	
+	bool isSemiInvincible(Player attacker, int? projId);
 
 	bool canBeHealed(int healerAlliance);
 

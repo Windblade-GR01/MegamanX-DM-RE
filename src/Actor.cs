@@ -214,7 +214,7 @@ public class Actor : GameObject
 
 	public Dictionary<string, Collider> spriteToCollider = new Dictionary<string, Collider>();
 
-	public Flag flag;
+	public Flag ctfFlag;
 
 	public int frameIndex
 	{
@@ -816,7 +816,9 @@ public class Actor : GameObject
 			sprite?.update();
 			if (sprite != null && sprite.frameIndex != oldFrameIndex)
 			{
-				string spriteFrameKey = sprite.name + "/" + sprite.frameIndex.ToString(CultureInfo.InvariantCulture);
+				string spriteFrameKey = sprite.name + "/" + sprite.frameIndex.ToString(
+					Global.getCulture()
+				);
 				if (spriteFrameToSounds.ContainsKey(spriteFrameKey))
 				{
 					playSound(spriteFrameToSounds[spriteFrameKey], forcePlay: false, sendRpc: true);
@@ -903,7 +905,7 @@ public class Actor : GameObject
 			{
 				if (chr != null)
 				{
-					if (chr.player.isX && (!chr.player.input.isHeld("dash", chr.player) || chr.flag != null))
+					if (chr.player.isX && (!chr.player.input.isHeld("dash", chr.player) || chr.ctfFlag != null))
 					{
 						xSwingVel = Helpers.lerp(xSwingVel, 0f, Global.spf * 5f);
 						if (MathF.Abs(xSwingVel) < 20f)

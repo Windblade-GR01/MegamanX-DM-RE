@@ -31,6 +31,13 @@ public class BoomerangProjCharged : Projectile
 		shouldShieldBlock = false;
 		this.twin = twin;
 		destroyOnHit = true;
+		if (twin != null) {
+			damager.damage = 0;
+			damager.flinch = 0;
+			damager.hitCooldown = 0;
+			projId = -1;
+			destroyOnHit = false;
+		}
 		if (lerpToPos.HasValue)
 		{
 			lerpOffset = lerpToPos.Value.subtract(pos);

@@ -52,14 +52,14 @@ public class TunnelRhino : Maverick
 				changeState(new TunnelRShootState(isSecond: false));
 			} else if (base.input.isPressed("special1", player)) {
 				changeState(new TunnelRShoot2State());
-			} else if (base.input.isPressed("dash", player) && flag == null) {
+			} else if (base.input.isPressed("dash", player) && ctfFlag == null) {
 				changeState(new TunnelRDashState());
 			}
 		}
 	}
 
 	public override float getRunSpeed() {
-		if (flag != null) {
+		if (ctfFlag != null) {
 			return 96;
 		}
 		return base.getRunSpeed();

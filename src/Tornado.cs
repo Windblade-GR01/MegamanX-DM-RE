@@ -30,7 +30,10 @@ public class Tornado : Weapon {
 		if (chargeLevel != 3f) {
 			new TornadoProj(this, pos, xDir, isStormE: false, player, netProjId);
 		} else {
-			new TornadoProjCharged(this, pos, xDir, player, netProjId);
+			var proj = new TornadoProjCharged(this, pos, xDir, player, netProjId);
+			if (player.hasPlasma()) {
+				proj.releasePlasma = true;
+			}
 		}
 	}
 }

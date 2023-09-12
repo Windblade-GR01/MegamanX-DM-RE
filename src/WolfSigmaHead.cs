@@ -162,9 +162,12 @@ public class WolfSigmaHead : Actor, IDamagable
 		return owner.alliance != damagerAlliance;
 	}
 
-	public bool isInvincible(Player attacker, int? projId)
-	{
+	public bool isInvincible(Player attacker, int? projId) {
 		return true;
+	}
+
+	public bool isSemiInvincible(Player attacker, int? projId) {
+		return false;
 	}
 
 	public bool canBeHealed(int healerAlliance)

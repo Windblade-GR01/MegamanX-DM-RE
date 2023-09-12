@@ -53,7 +53,7 @@ public class CrushCrawfish : Maverick
 				changeState(new CrushCShootArmState());
 			} else if (base.input.isPressed("special1", player)) {
 				changeState(getShootState(isAI: false));
-			} else if (base.input.isPressed("dash", player) && flag == null) {
+			} else if (base.input.isPressed("dash", player) && ctfFlag == null) {
 				changeState(new CrushCDashState());
 			}
 		}

@@ -67,7 +67,12 @@ public class FrostShieldProjCharged : Projectile
 		if (ownedByLocalPlayer)
 		{
 			character.removeBusterProjs();
-			new FrostShieldProjChargedGround(weapon, pos, character.xDir, base.owner, base.owner.getNextActorNetId(), rpc: true);
+			var proj = new FrostShieldProjChargedGround(
+				weapon, pos, character.xDir, base.owner, base.owner.getNextActorNetId(), rpc: true
+			);
+			if (releasePlasma && !hasReleasedPlasma) {
+				proj.releasePlasma = true;
+			}
 		}
 	}
 }

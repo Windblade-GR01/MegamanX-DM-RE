@@ -41,7 +41,10 @@ public class MagnetMine : Weapon {
 				player.magnetMines[0].destroySelf();
 			}
 		} else {
-			new MagnetMineProjCharged(this, pos, xDir, player, netProjId);
+			var proj = new MagnetMineProjCharged(this, pos, xDir, player, netProjId);
+			if (player.hasPlasma()) {
+				proj.releasePlasma = true;
+			}
 		}
 	}
 }

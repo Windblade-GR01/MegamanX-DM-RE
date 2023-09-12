@@ -55,7 +55,7 @@ public class SparkMandrill : Maverick
 		if (state.canActGround || state.canActAir) {
 			if (specialPressed() && !state.canActAir) {
 				changeState(getShootState());
-			} else if (base.input.isPressed("dash", player) && flag == null) {
+			} else if (base.input.isPressed("dash", player) && ctfFlag == null) {
 				changeState(new SparkMDashPunchState());
 			} else if (shootPressed()) {
 				changeState(new SparkMPunchState());

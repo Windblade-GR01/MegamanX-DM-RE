@@ -467,7 +467,7 @@ public class MaverickState
 				maverick.xDir = 1;
 			}
 		}
-		if (maverick.canFly && (input.isPressed("jump", player) && !isAI) && maverick.flag == null) {
+		if (maverick.canFly && (input.isPressed("jump", player) && !isAI) && maverick.ctfFlag == null) {
 			maverick.changeState(new MFly());
 			return;
 		}
@@ -623,7 +623,7 @@ public class MaverickState
 		{
 			maverick.changeState(new MJumpStart());
 		}
-		else if (input.isPressed("up", player) && maverick.canFly && maverick.flag == null)
+		else if (input.isPressed("up", player) && maverick.canFly && maverick.ctfFlag == null)
 		{
 			maverick.dashSpeed = 1;
 			maverick.stopMoving();

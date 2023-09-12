@@ -97,7 +97,7 @@ public class Dash : CharState
 		*/
 		if (player.isSigma &&
 			player.input.isPressed("special1", player) &&
-			character.flag == null &&
+			character.ctfFlag == null &&
 			character.leapSlashCooldown == 0f
 		) {
 			character.changeState(new SigmaWallDashState(-1, fromGround: true), forceChange: true);

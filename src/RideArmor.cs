@@ -1221,12 +1221,14 @@ public class RideArmor : Actor, IDamagable
 		return false;
 	}
 
-	public bool isInvincible(Player attacker, int? projId)
-	{
-		if (raNum == 5)
-		{
+	public bool isInvincible(Player attacker, int? projId) {
+		if (raNum == 5) {
 			return true;
 		}
+		return false;
+	}
+
+	public bool isSemiInvincible(Player attacker, int? projId) {
 		return false;
 	}
 
@@ -1355,7 +1357,7 @@ public class RideArmor : Actor, IDamagable
 		if (isMkvPiloting() && !isNeutral) {
 			return false;
 		}
-		if (!isAttacking() && character.flag == null && !isHiding() && raNum != 3)
+		if (!isAttacking() && character.ctfFlag == null && !isHiding() && raNum != 3)
 		{
 			return true;
 		}

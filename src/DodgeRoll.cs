@@ -16,20 +16,10 @@ public class DodgeRoll : CharState
 		character.subTankCooldown = Character.subTankCooldownMax;
 		base.onEnter(oldState);
 		character.isDashing = true;
-		character.burnTime -= 2f;
-		// just to test
-		//invincible = true;
-		if (character.burnTime < 0f)
-		{
-			character.burnTime = 0f;
-		}
 		initialDashDir = character.xDir;
-		if (base.player.input.isHeld("left", base.player))
-		{
+		if (base.player.input.isHeld("left", base.player)) {
 			initialDashDir = -1;
-		}
-		else if (base.player.input.isHeld("right", base.player))
-		{
+		} else if (base.player.input.isHeld("right", base.player)) {
 			initialDashDir = 1;
 		}
 		character.specialState = (int)SpecialStateIds.AxlRoll;

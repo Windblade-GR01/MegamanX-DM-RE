@@ -61,7 +61,7 @@ public class ToxicSeahorse : Maverick
 				changeState(getShootState(isAI: false));
 			} else if (base.input.isPressed("special1", player)) {
 				changeState(new TSeahorseShoot2State());
-			} else if (base.input.isPressed("dash", player) && teleportCooldown == 0f && ammo >= 8f && !state.canActAir && flag == null) {
+			} else if (base.input.isPressed("dash", player) && teleportCooldown == 0f && ammo >= 8f && !state.canActAir && ctfFlag == null) {
 				deductAmmo(8);
 				changeState(new TSeahorseTeleportState());
 			}

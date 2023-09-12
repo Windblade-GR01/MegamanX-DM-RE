@@ -124,8 +124,8 @@ public class PreJoinOrHostMenu : IMainMenu
 		{
 			return new string[3]
 			{
-				string.Format(CultureInfo.InvariantCulture, "Your version of the game (v{0}) is outdated.", version),
-				string.Format(CultureInfo.InvariantCulture, "Please update to the new version (v{0})", serverVersion),
+				string.Format(Global.getCulture(), "Your version of the game (v{0}) is outdated.", version),
+				string.Format(Global.getCulture(), "Please update to the new version (v{0})", serverVersion),
 				"for online play."
 			};
 		}
@@ -138,8 +138,8 @@ public class PreJoinOrHostMenu : IMainMenu
 		{
 			return new string[3]
 			{
-				string.Format(CultureInfo.InvariantCulture, "Your version of the game (v{0}) is too new.", version),
-				string.Format(CultureInfo.InvariantCulture, "Please revert to the version (v{0})", serverVersion),
+				string.Format(Global.getCulture(), "Your version of the game (v{0}) is too new.", version),
+				string.Format(Global.getCulture(), "Please revert to the version (v{0})", serverVersion),
 				"for online play."
 			};
 		}

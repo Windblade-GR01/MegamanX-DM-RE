@@ -62,6 +62,10 @@ public class FrostShieldProjGround : Projectile, IDamagable
 		*/
 	}
 
+	public bool isSemiInvincible(Player attacker, int? projId) {
+		return false;
+	}
+
 	public override void onDestroy()
 	{
 		base.onDestroy();

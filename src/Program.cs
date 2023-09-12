@@ -878,12 +878,21 @@ internal static class Program
 			int pieceIndex = 1;
 			double startPos = 0.0;
 			double endPos = 0.0;
-			if (pieceIndex < pieces.Length && double.TryParse(pieces[pieceIndex].Replace(',', '.'), NumberStyles.Any, CultureInfo.InvariantCulture, out startPos))
-			{
+			if (pieceIndex < pieces.Length &&
+				double.TryParse(
+					pieces[pieceIndex].Replace(',', '.'), NumberStyles.Any,
+					CultureInfo.InvariantCulture, out startPos
+				)
+			) {
 				pieceIndex++;
 			}
-			if (pieceIndex < pieces.Length && double.TryParse(pieces[pieceIndex].Replace(',', '.'), NumberStyles.Any, CultureInfo.InvariantCulture, out endPos))
-			{
+			if (pieceIndex < pieces.Length &&
+				double.TryParse(
+					pieces[pieceIndex].Replace(',', '.'),
+					NumberStyles.Any, CultureInfo.InvariantCulture,
+					out endPos
+				)
+			) {
 				pieceIndex++;
 			}
 			string charOverride = ((pieceIndex < pieces.Length) ? ("." + pieces[pieceIndex]) : "");

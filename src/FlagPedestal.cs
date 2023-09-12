@@ -23,13 +23,13 @@ public class FlagPedestal : Actor {
 		Collider otherCollider = other.otherCollider;
 		if (otherCollider != null && otherCollider.flag == 0 ||
 			other.gameObject is not Actor actor ||
-			actor.flag == null ||
+			actor.ctfFlag == null ||
 			actor.getOwner()?.alliance != alliance
 		) {
 			return;
 		}
-		actor.flag.returnFlag();
-		actor.flag = null;
+		actor.ctfFlag.returnFlag();
+		actor.ctfFlag = null;
 		if (actor is Character chr) {
 			if (chr.ai != null) {
 				chr.ai.changeState(new FindPlayer(chr));

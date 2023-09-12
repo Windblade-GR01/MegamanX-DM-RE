@@ -51,7 +51,7 @@ public class FlameMammoth : Maverick
 				changeState(new FlameMOilState());
 			}
 		}
-		if (state.canActAir && base.input.isPressed("dash", player) && getDistFromGround() > 40f && flag == null)
+		if (state.canActAir && base.input.isPressed("dash", player) && getDistFromGround() > 40f && ctfFlag == null)
 		{
 			changeState(new FlameMJumpPressState());
 		}

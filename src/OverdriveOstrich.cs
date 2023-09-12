@@ -120,7 +120,7 @@ public class OverdriveOstrich : Maverick
 				changeState(new OverdriveOShootState());
 			} else if (base.input.isPressed("special1", player)) {
 				changeState(new OverdriveOShoot2State());
-			} else if (base.input.isPressed("dash", player) && flag == null) {
+			} else if (base.input.isPressed("dash", player) && ctfFlag == null) {
 				changeState(new OverdriveOJumpKickState());
 			}
 		} else if (state.canActAir) {
@@ -134,7 +134,7 @@ public class OverdriveOstrich : Maverick
 
 	public override float getRunSpeed()
 	{
-		if (flag != null) {
+		if (ctfFlag != null) {
 			return 96;
 		}
 		float speed = baseSpeed + accSpeed;

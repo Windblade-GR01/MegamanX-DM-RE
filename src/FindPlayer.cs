@@ -142,7 +142,7 @@ public class FindPlayer : AIState
 		}
 		else if (Global.level.gameMode is CTF)
 		{
-			if (character.flag == null)
+			if (character.ctfFlag == null)
 			{
 				Flag targetFlag = null;
 				if (base.player.alliance == 1)

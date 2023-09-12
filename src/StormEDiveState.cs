@@ -61,7 +61,7 @@ public class StormEDiveState : MaverickState
 		if (hit != null && !hit.getNormalSafe().isGroundNormal())
 		{
 			maverick.changeState(
-				wasPrevStateFly && maverick.flag == null ?
+				wasPrevStateFly && maverick.ctfFlag == null ?
 				((MaverickState)new MFly()) :
 				((MaverickState)new MFall())
 			);
@@ -69,7 +69,7 @@ public class StormEDiveState : MaverickState
 		else if (stateTime > 1f)
 		{
 			maverick.changeState(
-				wasPrevStateFly && maverick.flag == null ?
+				wasPrevStateFly && maverick.ctfFlag == null ?
 				((MaverickState)new MFly()) :
 				((MaverickState)new MFall())
 			);

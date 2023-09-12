@@ -469,6 +469,10 @@ public class Hunter : Actor, IDamagable {
 		return (mercyFrames > 0);
 	}
 
+	public bool isSemiInvincible(Player attacker, int? projId) {
+		return false;
+	}
+
 	public bool canBeHealed(int healerAlliance) {
 		return (health > 0 && health < maxHealth);
 	}

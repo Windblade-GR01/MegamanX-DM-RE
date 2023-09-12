@@ -41,7 +41,7 @@ public class FSplasherState : CharState
 		{
 			return false;
 		}
-		return character.flag == null;
+		return character.ctfFlag == null;
 	}
 
 	public override void update()

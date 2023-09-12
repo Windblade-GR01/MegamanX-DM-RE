@@ -61,14 +61,14 @@ public class GravityBeetle : Maverick {
 				}
 			} else if (base.input.isPressed("special1", player) && well == null) {
 				changeState(new GBeetleGravityWellState());
-			} else if (base.input.isPressed("dash", player) && flag == null) {
+			} else if (base.input.isPressed("dash", player) && ctfFlag == null) {
 				changeState(new GBeetleDashState());
 			}
 		}
 	}
 
 	public override float getRunSpeed() {
-		if (flag != null) {
+		if (ctfFlag != null) {
 			return 96;
 		}
 		return 96; // 90

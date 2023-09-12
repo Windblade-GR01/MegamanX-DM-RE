@@ -7,11 +7,12 @@ public class X3SaberProj : Projectile {
 		fadeSprite = "zsaber_shot_fade";
 		fadeOnAutoDestroy = true;
 		destroyOnHit = false;
-		projId = (int)ProjIds.XSaber; //Adrián: this is for making it so it shares cooldown with the melee attack
+		projId = (int)ProjIds.XSaberProj; // Gacel: We send the real ID to the netcode first.
 		maxTime = 0.5f;
 		if (rpc) {
 			rpcCreate(pos, player, netProjId, xDir);
 		}
+		projId = (int)ProjIds.XSaber; //Adrián: this is for making it so it shares cooldown with the melee attack
 	}
 
 	/*public override void onHitDamagable(IDamagable damagable)
@@ -118,6 +119,6 @@ public class ForceNovaStrike : Weapon {
 	}
 
 	public override bool canShoot(int chargeLevel, Player player) {
-		return player.character?.flag == null && ammo >= ammoUsage;
+		return player.character?.ctfFlag == null && ammo >= ammoUsage;
 	}
 }

@@ -32,7 +32,6 @@ public class UPGrabbed : CharState
 	{
 		base.onEnter(oldState);
 		character.stopMoving();
-		character.stopCharge();
 		savedZIndex = character.zIndex;
 		character.setzIndex(grabber.zIndex - 100);
 	}

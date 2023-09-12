@@ -72,7 +72,7 @@ public class MorphMoth : Maverick
 			}
 		}
 		else if (state.canActAir) {
-			if (base.input.isPressed("dash", player) && flag == null)
+			if (base.input.isPressed("dash", player) && ctfFlag == null)
 			{
 				changeState(new MorphMSweepState());
 				return;
@@ -84,7 +84,7 @@ public class MorphMoth : Maverick
 			}
 		}
 		if (state.canActAir || state.canActGround) {
-			if (input.isPressed("special1", player) && flag == null) {
+			if (input.isPressed("special1", player) && ctfFlag == null) {
 				changeForm();
 			}
 		}

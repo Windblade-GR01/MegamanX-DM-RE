@@ -7,7 +7,7 @@ public class SonicSlicerProjCharged : Projectile
 	public bool fall;
 
 	public SonicSlicerProjCharged(Weapon weapon, Point pos, int num, Player player, ushort netProjId, bool rpc = false)
-		: base(weapon, pos, 1, 300f, 4f, player, "sonicslicer_charged", 26, 0.25f, netProjId, player.ownedByLocalPlayer)
+		: base(weapon, pos, 1, 300f, 3, player, "sonicslicer_charged", 26, 0.25f, netProjId, player.ownedByLocalPlayer)
 	{
 		fadeSprite = "sonicslicer_charged_fade";
 		maxTime = 1f;

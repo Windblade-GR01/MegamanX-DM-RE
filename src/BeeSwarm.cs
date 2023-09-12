@@ -3,8 +3,7 @@ using System.Linq;
 
 namespace MMXOnline;
 
-public class BeeSwarm
-{
+public class BeeSwarm {
 	public Character character;
 
 	public List<BeeCursorAnim> beeCursors = new List<BeeCursorAnim>();
@@ -15,111 +14,89 @@ public class BeeSwarm
 
 	private const float beeCooldown = 1f;
 
-	public BeeSwarm(Character character)
-	{
+	public int plasmaShootNum = 0;
+
+	public BeeSwarm(Character character) {
 		this.character = character;
-		beeCursors = new List<BeeCursorAnim>
-		{
-			new BeeCursorAnim(getCursorStartPos(0), character),
-			new BeeCursorAnim(getCursorStartPos(1), character),
-			new BeeCursorAnim(getCursorStartPos(2), character),
-			new BeeCursorAnim(getCursorStartPos(3), character)
+		beeCursors = new List<BeeCursorAnim> {
+			new BeeCursorAnim(getCursorStartPos(0), character, this),
+			new BeeCursorAnim(getCursorStartPos(1), character, this),
+			new BeeCursorAnim(getCursorStartPos(2), character, this),
+			new BeeCursorAnim(getCursorStartPos(3), character, this)
 		};
 	}
 
-	public Point getCursorStartPos(int index)
-	{
+	public Point getCursorStartPos(int index) {
 		Point cPos = character.getCenterPos();
-		return index switch
-		{
-			0 => cPos.addxy(-15f, -17f), 
-			1 => cPos.addxy(15f, -17f), 
-			2 => cPos.addxy(-15f, 17f), 
-			_ => cPos.addxy(15f, 17f), 
+		return index switch {
+			0 => cPos.addxy(-15f, -17f),
+			1 => cPos.addxy(15f, -17f),
+			2 => cPos.addxy(-15f, 17f),
+			_ => cPos.addxy(15f, 17f),
 		};
 	}
 
-	public Actor getAvailableTarget()
-	{
+	public Actor getAvailableTarget() {
 		Point centerPos = character.getCenterPos();
-		foreach (Actor target in Global.level.getTargets(centerPos, character.player.alliance, checkWalls: true, ParasiticBomb.beeRange))
-		{
-			if (!beeCursors.Any((BeeCursorAnim b) => b.target == target))
-			{
+		foreach (Actor target in Global.level.getTargets(centerPos, character.player.alliance, checkWalls: true, ParasiticBomb.beeRange)) {
+			if (!beeCursors.Any((BeeCursorAnim b) => b.target == target)) {
 				return target;
 			}
 		}
 		return null;
 	}
 
-	public void update()
-	{
+	public void update() {
 		currentTime -= Global.spf;
-		if (currentTime <= 0f)
-		{
+		if (currentTime <= 0f) {
 			Actor target = getAvailableTarget();
-			if (target != null)
-			{
+			if (target != null) {
 				beeCursors[currentIndex].target = target;
 				currentTime = 1f;
 				currentIndex++;
-				if (currentIndex > 3)
-				{
+				if (currentIndex > 3) {
 					currentIndex = 0;
 				}
 			}
 		}
-		for (int i = 0; i < beeCursors.Count; i++)
-		{
-			if (beeCursors[i].state < 2)
-			{
+		for (int i = 0; i < beeCursors.Count; i++) {
+			if (beeCursors[i].state < 2) {
 				beeCursors[i].pos = getCursorStartPos(i);
 			}
-			if (beeCursors[i].state == 4)
-			{
-				beeCursors[i] = new BeeCursorAnim(getCursorStartPos(i), character);
+			if (beeCursors[i].state == 4) {
+				beeCursors[i] = new BeeCursorAnim(getCursorStartPos(i), character, this);
 			}
 		}
-		if (shouldDestroy())
-		{
+		if (shouldDestroy()) {
 			destroy();
 		}
 	}
 
-	public void reset(bool isMiniFlinch)
-	{
+	public void reset(bool isMiniFlinch) {
 		currentTime = 1f;
-		if (isMiniFlinch)
-		{
+		if (isMiniFlinch) {
 			return;
 		}
-		foreach (BeeCursorAnim beeCursor in beeCursors)
-		{
+		foreach (BeeCursorAnim beeCursor in beeCursors) {
 			beeCursor.reset();
 		}
 	}
 
-	public bool shouldDestroy()
-	{
-		if (!character.player.input.isHeld("shoot", character.player))
-		{
+	public bool shouldDestroy() {
+		if (!character.player.input.isHeld("shoot", character.player)) {
 			return true;
 		}
-		if (!(character.player.weapon is ParasiticBomb))
-		{
+		if (!(character.player.weapon is ParasiticBomb)) {
 			return true;
 		}
-		if ((character.player.weapon as ParasiticBomb).ammo <= 0f)
-		{
+		if ((character.player.weapon as ParasiticBomb).ammo <= 0f) {
 			return true;
 		}
 		return false;
 	}
 
-	public void destroy()
-	{
-		foreach (BeeCursorAnim beeCursor in beeCursors)
-		{
+	public void destroy() {
+		foreach (BeeCursorAnim beeCursor in beeCursors) {
 			beeCursor.destroySelf();
 		}
 		beeCursors.Clear();

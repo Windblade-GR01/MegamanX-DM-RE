@@ -35,6 +35,9 @@ public class SpinningBlade : Weapon {
 			if (player.character.ownedByLocalPlayer) {
 				player.character.chargedSpinningBlade = csb;
 			}
+			if (player.hasPlasma()) {
+				csb.releasePlasma = true;
+			}
 		}
 	}
 }

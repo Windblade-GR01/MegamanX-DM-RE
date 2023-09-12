@@ -65,7 +65,7 @@ public class StormEagle : Maverick
 			}
 			if (specialPressed()) {
 				changeState(new StormEEggState(isGrounded: false));
-			} else if (base.input.isPressed("dash", player) && flag == null) {
+			} else if (base.input.isPressed("dash", player) && ctfFlag == null) {
 				changeState(new StormEDiveState());
 			}
 		}

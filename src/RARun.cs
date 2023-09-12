@@ -14,7 +14,7 @@ public class RARun : RideArmorState
 			rideArmor.changeState(new RAIdle());
 			return;
 		}
-		if (base.character.flag == null &&
+		if (base.character.ctfFlag == null &&
 			base.player != null && base.player.isVile
 		) {
 			if (base.player.input.isHeld("down", base.player)) {

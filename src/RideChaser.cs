@@ -330,7 +330,7 @@ public class RideChaser : Actor, IDamagable
 		}
 		float topSpeed = (isDashing ? 400 : 200);
 		float acc = (isDashing ? 600 : 300);
-		if (character.flag != null)
+		if (character.ctfFlag != null)
 		{
 			topSpeed *= 0.5f;
 		}
@@ -500,7 +500,7 @@ public class RideChaser : Actor, IDamagable
 			}
 			if (!isDashing)
 			{
-				if (player.input.isHeld("dash", player) && character.flag == null)
+				if (player.input.isHeld("dash", player) && character.ctfFlag == null)
 				{
 					isDashing = true;
 				}
@@ -683,8 +683,11 @@ public class RideChaser : Actor, IDamagable
 		return false;
 	}
 
-	public bool isInvincible(Player attacker, int? projId)
-	{
+	public bool isInvincible(Player attacker, int? projId) {
+		return false;
+	}
+
+	public bool isSemiInvincible(Player attacker, int? projId) {
 		return false;
 	}
 

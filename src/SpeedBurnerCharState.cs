@@ -57,5 +57,11 @@ public class SpeedBurnerCharState : CharState
 		{
 			proj.destroySelf();
 		}
+		if (player.hasPlasma() && player.ownedByLocalPlayer) {
+			new BusterForcePlasmaHit(
+				0, player.weapon, character.getCenterPos(), -character.xDir,
+				player, player.getNextActorNetId(), rpc: true
+			);
+		}
 	}
 }

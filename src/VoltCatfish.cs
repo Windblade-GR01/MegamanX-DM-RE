@@ -92,7 +92,7 @@ public class VoltCatfish : Maverick
 				}
 				changeState(new VoltCSuckState());
 			}
-			else if (base.input.isPressed("dash", player) && flag == null)
+			else if (base.input.isPressed("dash", player) && ctfFlag == null)
 			{
 				if (ammo >= 32f)
 				{

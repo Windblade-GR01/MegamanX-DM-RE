@@ -189,7 +189,7 @@ public class Flag : Actor {
 				);
 			}
 			useGravity = true;
-			bearer.flag = null;
+			bearer.ctfFlag = null;
 			bearer = null;
 		}
 	}
@@ -205,7 +205,7 @@ public class Flag : Actor {
 		}
 		useGravity = true;
 		if (bearer != null) {
-			bearer.flag = null;
+			bearer.ctfFlag = null;
 		}
 		bearer = null;
 		pos = pedestalPos.clone();

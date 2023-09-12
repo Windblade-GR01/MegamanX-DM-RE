@@ -48,7 +48,13 @@ public class CrystalHunter : Weapon {
 					}
 				}
 			}
-			new CrystalHunterCharged(pos, player, netProjId, player.ownedByLocalPlayer);
+			var cHunterCharge = new CrystalHunterCharged(pos, player, netProjId, player.ownedByLocalPlayer);
+			if (player.hasPlasma() && player.ownedByLocalPlayer) {
+				var plasma = new BusterForcePlasmaHit(
+					1, this, pos, xDir, player, player.getNextActorNetId(), rpc: true
+				);
+				cHunterCharge.followActor = plasma;
+			}
 		}
 	}
 }

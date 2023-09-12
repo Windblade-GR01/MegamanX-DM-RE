@@ -77,9 +77,13 @@ public class BubbleSplash : Weapon {
 			player.character.chargedBubbles.Add(new BubbleSplashProjCharged(
 				1, this, pos, xDir, player, 0f, player.getNextActorNetId(allowNonMainPlayer: true
 			)));
-			player.character.chargedBubbles.Add(new BubbleSplashProjCharged(
+			var proj = new BubbleSplashProjCharged(
 				0, this, pos, xDir, player, 0.2f, player.getNextActorNetId(allowNonMainPlayer: true)
-			));
+			);
+			player.character.chargedBubbles.Add(proj);
+			if (player.hasPlasma()) {
+				proj.releasePlasma = true;
+			}
 			player.character.chargedBubbles.Add(new BubbleSplashProjCharged(
 				2, this, pos, xDir, player, 0.4f,
 				player.getNextActorNetId(allowNonMainPlayer: true)

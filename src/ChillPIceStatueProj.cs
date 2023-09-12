@@ -81,8 +81,11 @@ public class ChillPIceStatueProj : Projectile, IDamagable
 		return base.owner.alliance != damagerAlliance;
 	}
 
-	public bool isInvincible(Player attacker, int? projId)
-	{
+	public bool isInvincible(Player attacker, int? projId) {
+		return false;
+	}
+
+	public bool isSemiInvincible(Player attacker, int? projId) {
 		return false;
 	}
 

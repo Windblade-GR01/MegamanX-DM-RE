@@ -1,6 +1,5 @@
 namespace MMXOnline;
 
-// TAG: X Weapon
 public class StingProj : Projectile {
 	public int type;
 
@@ -60,10 +59,13 @@ public class StingProj : Projectile {
 			}
 			if (type == 0 && isAnimOver()) {
 				if (chargeLv <= 0 || chargeLv >= 2) {
-					new StingProj(
+					var st1 = new StingProj(
 						weapon, pos.addxy(15 * xDir, 0f), xDir, damager.owner,
 						1, Global.level.mainPlayer.getNextActorNetId(), origVel, rpc: true
 					);
+					if (releasePlasma && !hasReleasedPlasma) {
+						st1.releasePlasma = true;
+					}
 				}
 				if (chargeLv >= 1) {
 					new StingProj(

@@ -29,7 +29,10 @@ public class SilkShot : Weapon {
 		if (chargeLevel != 3f) {
 			new SilkShotProj(this, pos, xDir, player, netProjId);
 		} else {
-			new SilkShotProjCharged(this, pos, xDir, player, netProjId);
+			var proj = new SilkShotProjCharged(this, pos, xDir, player, netProjId);
+			if (player.hasPlasma()) {
+				proj.releasePlasma = true;
+			}
 		}
 	}
 }

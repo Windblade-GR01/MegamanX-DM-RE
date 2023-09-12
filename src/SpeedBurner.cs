@@ -3,10 +3,8 @@ using System.Collections.Generic;
 namespace MMXOnline;
 
 // TAG: X Weapon
-public class SpeedBurner : Weapon
-{
-	public SpeedBurner(Player player)
-	{
+public class SpeedBurner : Weapon {
+	public SpeedBurner(Player player) {
 		damager = new Damager(player, 3f, 26, 1f);
 		shootSounds = new List<string> { "speedBurner", "speedBurner", "speedBurner", "speedBurnerCharged" };
 		rateOfFire = 0.75f;
@@ -44,6 +42,9 @@ public class SpeedBurner : Weapon
 		else if (player.character.ownedByLocalPlayer)
 		{
 			player.character.changeState(new SpeedBurnerCharState(), forceChange: true);
+			if (player.hasPlasma() && player.ownedByLocalPlayer) {
+				new BusterForcePlasmaHit(0, this, pos, -xDir, player, player.getNextActorNetId(), rpc: true);
+			}
 		}
 	}
 }

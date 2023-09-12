@@ -364,7 +364,7 @@ public class AI
 				jumpZoneTime = 0f;
 			}
 		}
-		if (character.flag != null)
+		if (character.ctfFlag != null)
 		{
 			target = null;
 		}
@@ -716,7 +716,7 @@ public class AI
 
 	public void changeState(AIState newState, bool forceChange = false)
 	{
-		if ((!(aiState is FindPlayer) || newState is FindPlayer || character.flag == null) && (!flagger || !(aiState is FindPlayer) || newState is FindPlayer || !(Global.level.gameMode is CTF)) && (!(aiState is FindPlayer) || newState is FindPlayer || !(Global.level.gameMode is Race)) && (forceChange || newState.canChangeTo()))
+		if ((!(aiState is FindPlayer) || newState is FindPlayer || character.ctfFlag == null) && (!flagger || !(aiState is FindPlayer) || newState is FindPlayer || !(Global.level.gameMode is CTF)) && (!(aiState is FindPlayer) || newState is FindPlayer || !(Global.level.gameMode is Race)) && (forceChange || newState.canChangeTo()))
 		{
 			aiState = newState;
 		}

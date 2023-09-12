@@ -335,10 +335,10 @@ public class Maverick : Actor, IDamagable
 	public override void update()
 	{
 		base.update();
-		if (flag != null && flag.ownedByLocalPlayer) {
-			flag.changePos(getCenterPos());
+		if (ctfFlag != null && ctfFlag.ownedByLocalPlayer) {
+			ctfFlag.changePos(getCenterPos());
 			if (!canPickupFlag()) {
-				flag.dropFlag();
+				ctfFlag.dropFlag();
 				player.character.dropFlagCooldown = 1;
 			}
 		}
@@ -1470,6 +1470,10 @@ public class Maverick : Actor, IDamagable
 		return false;
 	}
 
+	public bool isSemiInvincible(Player attacker, int? projId) {
+		return false;
+	}
+
 	public bool canBeHealed(int healerAlliance)
 	{
 		if (healerAlliance == player.alliance && health > 0f)
@@ -1511,7 +1515,7 @@ public class Maverick : Actor, IDamagable
 	}
 
 	public virtual float getRunSpeed() {
-		if (flag != null) {
+		if (ctfFlag != null) {
 			return 96;
 		}
 		return 120;
@@ -1702,7 +1706,7 @@ public class Maverick : Actor, IDamagable
 			return;
 		}
 		MaverickState maverickState = state;
-		if (maverickState != null && maverickState.wasFlying && flag == null)
+		if (maverickState != null && maverickState.wasFlying && ctfFlag == null)
 		{
 			changeState(new MFly(transitionSprite));
 		}
@@ -1817,6 +1821,6 @@ public class Maverick : Actor, IDamagable
 	}
 
 	public void onFlagPickup(Flag flag) {
-		this.flag = flag;
+		this.ctfFlag = flag;
 	}
 }

@@ -46,7 +46,7 @@ public class AncientGunProj : Projectile {
 			return;
 		}
 		if (damagable is Character character &&
-			!character.charState.invincible &&
+			!character.isInvincible(damager.owner, projId) &&
 			!character.charState.immuneToWind &&
 			!character.isCCImmune()
 		) {

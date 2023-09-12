@@ -37,7 +37,10 @@ public class StrikeChain : Weapon {
 			if (chargeLevel != 3f) {
 				new StrikeChainProj(this, pos, xDir, 0, upOrDown, player, netProjId, rpc: true);
 			} else {
-				new StrikeChainProj(this, pos, xDir, 1, upOrDown, player, netProjId, rpc: true);
+				var proj = new StrikeChainProj(this, pos, xDir, 1, upOrDown, player, netProjId, rpc: true);
+				if (player.hasPlasma()) {
+					proj.releasePlasma = true;
+				}
 			}
 		}
 	}

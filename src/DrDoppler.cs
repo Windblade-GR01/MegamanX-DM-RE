@@ -90,7 +90,7 @@ public class DrDoppler : Maverick
 				deductAmmo(8);
 				changeState(new DrDopplerAbsorbState());
 			}
-			else if (base.input.isPressed("dash", player) && flag == null)
+			else if (base.input.isPressed("dash", player) && ctfFlag == null)
 			{
 				changeState(new DrDopplerDashStartState());
 			}

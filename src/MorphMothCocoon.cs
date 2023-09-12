@@ -108,7 +108,7 @@ public class MorphMothCocoon : Maverick
 			return;
 		}
 		if (state.canActGround || state.canActAir) {
-			if (input.isPressed("dash", player) && input.isHeld("up", player) && flag == null) {
+			if (input.isPressed("dash", player) && input.isHeld("up", player) && ctfFlag == null) {
 				changeState(new MorphMCThreadState());
 			}
 			else if (base.input.isPressed("dash", player) || base.input.isPressed("shoot", player)) {

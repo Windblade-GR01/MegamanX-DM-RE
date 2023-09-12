@@ -214,7 +214,22 @@ public static class CreateNewProj {
 		{(int)NewProjIds.MaverickZeroRock,
 		delegate(projParameters arg) {
 			return new MaverickZeroRockProj(
-				arg.extraData[0], new ZSaber(arg.player), arg.pos,
+				0, new ZSaber(arg.player), arg.pos,
+				arg.xDir, arg.player, arg.netID
+			);
+		}},
+		{(int)NewProjIds.BusterForcePlasmaProj,
+		delegate(projParameters arg) {
+			return new BusterForcePlasmaProj(
+				new Buster(), arg.pos,
+				arg.xDir, arg.player, arg.netID
+			);
+		}},
+		{(int)NewProjIds.BusterForcePlasmaHit,
+		delegate(projParameters arg) {
+			return new BusterForcePlasmaHit(
+				arg.extraData[0],
+				new Buster(), arg.pos,
 				arg.xDir, arg.player, arg.netID
 			);
 		}},

@@ -90,7 +90,7 @@ public class CrystalSnail : Maverick
 		if (state.canActAir || state.canActGround) {
 			if (base.input.isPressed("shoot", player)) {
 				changeState(new CSnailShootState());
-			} else if (base.input.isPressed("dash", player) && flag == null) {
+			} else if (base.input.isPressed("dash", player) && ctfFlag == null) {
 				if (noShell) {
 					changeState(new CSnailDashState());
 				} else {
@@ -115,7 +115,7 @@ public class CrystalSnail : Maverick
 	}
 
 	public override float getRunSpeed() {
-		if (flag != null) {
+		if (ctfFlag != null) {
 			return 96;
 		}
 		return noShell ? 120 : 84;

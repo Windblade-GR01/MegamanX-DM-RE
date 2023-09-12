@@ -93,12 +93,18 @@ public class FireWaveProjCharged : Projectile {
 				weapon, pos.addxy(16 * xDir, 0f), xDir * sign, damager.owner,
 				time + parentTime, Global.level.mainPlayer.getNextActorNetId(), timesReversed, rpc: true
 			);
+			if (releasePlasma && !hasReleasedPlasma) {
+				child.releasePlasma = true;
+			}
 		}
 	}
 
 	public override void onHitDamagable(IDamagable damagable) {
 		base.onHitDamagable(damagable);
 		(damagable as Character)?.unfreezeIfFrozen();
+		if (child != null && hasReleasedPlasma) {
+			child.hasReleasedPlasma = true;
+		}
 	}
 
 	public override void onDestroy() {

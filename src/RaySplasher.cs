@@ -30,6 +30,12 @@ public class RaySplasher : Weapon {
 			player.character.setShootRaySplasher(isShooting: true);
 		} else if (player.character.ownedByLocalPlayer) {
 			player.character.changeState(new RaySplasherChargedState(), forceChange: true);
+			if (player.hasPlasma() && player.ownedByLocalPlayer) {
+				if (player.character != null) {
+					pos = player.character.pos.addxy(0, -40);
+				}
+				new BusterForcePlasmaHit(4, this, pos, xDir, player, player.getNextActorNetId(), rpc: true);
+			}
 		}
 	}
 }

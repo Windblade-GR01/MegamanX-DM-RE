@@ -69,7 +69,7 @@ public class Damager
 		{ (int)ProjIds.VoltCTriadThunder, 1f },
 		//{ (int)ProjIds.Rekkoha, 1f },
 		//{ (int)ProjIds.HexaInvolute, 1f },
-		{ (int)ProjIds.ZSaber2, 1.5f },
+		{ (int)ProjIds.ZSaber2, 4f },
 		{ (int)ProjIds.ZSaber3, 1.6f },
 		// New HDM stuff.
 		{ (int)ProjIds.FlameMOilFire, 2f },
@@ -191,8 +191,7 @@ public class Damager
 		Character character = victim as Character;
 		RideArmor rideArmor = victim as RideArmor;
 		Maverick maverick = victim as Maverick;
-		if (damagable == null)
-		{
+		if (damagable == null) {
 			return false;
 		}
 		float acidTime = 0;
@@ -266,8 +265,7 @@ public class Damager
 		{
 			owner.character.disguiseCoverBlown = true;
 		}
-		if (damagable.isInvincible(owner, projId) && damage > 0f)
-		{
+		if (damagable.isInvincible(owner, projId) && damage > 0f) {
 			victim.playSound("ding");
 			return true;
 		}
@@ -577,7 +575,8 @@ public class Damager
 			}
 			if (character.ownedByLocalPlayer && (
 				character.charState.superArmor ||
-				character.isInvincible(owner, projId)
+				character.isInvincible(owner, projId) ||
+				character.isSemiInvincible(owner, projId)
 			)) {
 				flinch = 0;
 			}
@@ -800,7 +799,11 @@ public class Damager
 			if (character.player.isX && (weakness || character.checkMaverickWeakness((ProjIds)projId))) {
 				weakness = true;
 				// Weakness flinch scaling.
-				if (weakness && !character.charState.superArmor && !character.isInvincible(owner, projId)) {
+				if (weakness &&
+					!character.charState.superArmor &&
+					!character.isInvincible(owner, projId) &&
+					!character.isSemiInvincible(owner, projId)
+				) {
 					if (flinch < 4) { flinch = 4; }
 					else if (flinch < 12) { flinch = 12; }
 					else if (flinch < 26) { flinch = 26; }
@@ -852,6 +855,12 @@ public class Damager
 						character.playSound("ding");
 					}
 				}
+			}
+			if (character.isSemiInvincible(owner, projId) && (damage > 0f || flinch > 0 && forceFlinch)) {
+				damage = 0;
+				flinch = 0;
+				forceFlinch = false;
+				character.playSound("ding");
 			}
 			if (damage > 0f || flinch > 0 && forceFlinch) {
 				bool isShotgunIceAndFrozen = character.sprite.name.Contains("frozen") && weaponKillFeedIndex == 8;
@@ -910,7 +919,7 @@ public class Damager
 			float rideFlinch = flinch;
 			if (projId == (int)ProjIds.BeastKiller) {
 				rideFlinch = 26;
-				damage *= 2f;
+				damage += 1;
 			}
 			float tempPush = 0;
 			if (flinch > 0 && rideArmor.ownedByLocalPlayer && owner != null) {
@@ -924,8 +933,12 @@ public class Damager
 				}
 				rideArmor.xFlinchPushVel = pushDirection * tempPush;
 			}
-			if (damage > 0f)
-			{
+			if (rideArmor.isSemiInvincible(owner, projId)) {
+				character.playSound("ding");
+				damage = 0;
+				flinch = 0;
+			}
+			if (damage > 0f) {
 				victim.playSound("hurt");
 			}
 			if (damage > 0 || flinch > 0) {
@@ -934,15 +947,19 @@ public class Damager
 		}
 		else if (maverick != null) {
 			if (projId == (int)ProjIds.BeastKiller) {
-				damage *= 2f;
 				if (maverick.commandMode == (int)MaverickModeId.TagTeam) {
 					flinch = 13;
+				} else {
+					damage += 1;
 				}
 			}
 			if (!weakness && maverick.isTough) {
 				flinch = reduceFlinch(flinch);
 			}
-			if (maverick.state.superArmor || maverick.isInvincible(owner, projId)) {
+			if (maverick.state.superArmor ||
+				maverick.isInvincible(owner, projId) ||
+				character.isSemiInvincible(owner, projId)
+			) {
 				flinch = 0;
 			}
 			bool isOnFlinchCooldown = false;
@@ -996,7 +1013,12 @@ public class Damager
 			// Always flinch check;
 			bool forceFlinch = alwaysFlinch(projId);
 			// Weakness flinch scaling.
-			if (newState == null && weakness && !maverick.state.superArmor && !maverick.isInvincible(owner, projId)) {
+			if (newState == null &&
+				weakness &&
+				!maverick.state.superArmor &&
+				!maverick.isInvincible(owner, projId) &&
+				!maverick.isSemiInvincible(owner, projId)
+			) {
 				if (flinch < 4) { flinch = 4; }
 				else if (flinch < 12) { flinch = 12; }
 				else if (flinch < 26) { flinch = 26; }
@@ -1031,10 +1053,11 @@ public class Damager
 					if (damage > 0) {
 						damage = MathF.Floor(damage * 0.5f);
 						if (damage < 1f) {
-							maverick.playSound("ding");
 							damage = 0;
 							if (flinch > 0) {
 								forceFlinch = true;
+							} else {
+								maverick.playSound("ding");
 							}
 						}
 					}
@@ -1055,15 +1078,21 @@ public class Damager
 				}
 			}
 			// Apply flinch reduction if no weakness is used.
-			if (!weakness && flinch > 4 && (
+			if (!weakness && flinch > 8 && (
 				maverick.commandMode == (int)MaverickModeId.Puppeteer
 			)) {
 				if (flinch <= 14) { flinch = 8; }
 				else if (flinch <= 28) { flinch = 16; }
 				else { flinch = 24; }
 			}
+			if (maverick.isSemiInvincible(owner, projId) && (damage > 0f || flinch > 0 && forceFlinch)) {
+				damage = 0;
+				flinch = 0;
+				forceFlinch = false;
+				character.playSound("ding");
+			}
 			// Flinch state.
-			if (damage > 0f || flinch > 0) {
+			if (damage > 0f || flinch > 0 && forceFlinch) {
 				if (maverick is CrystalSnail snail && snail.isShieldGuard) {
 					victim.playSound("ding");
 				} else if (flinch > 0 && !isOnFlinchCooldown) {
@@ -1095,7 +1124,14 @@ public class Damager
 			}
 		}
 		else if (damage > 0f) {
-			victim?.playSound("hit");
+			if (!damagable.isSemiInvincible(owner, projId)) {
+				victim?.playSound("hit");
+			} else {
+				victim.playSound("ding");
+			}
+		}
+		if (damagable.isSemiInvincible(owner, projId)) {
+			return true;
 		}
 		if (damage > 0 && !isDot(projId) && (character != null || rideArmor != null || maverick != null)) {
 			owner.activateAltStCooldown();

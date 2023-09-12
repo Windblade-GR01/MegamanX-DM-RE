@@ -39,9 +39,15 @@ public class Sting : Weapon {
 		) {
 			addAmmo(-3, player);
 			player.character.stingChargeTime = 3;
+			if (player.hasPlasma() && player.ownedByLocalPlayer) {
+				new BusterForcePlasmaHit(2, this, pos, xDir, player, player.getNextActorNetId(), rpc: true);
+			}
 			return;
 		} else {
-			new StingProj(this, pos, xDir, player, 0, netProjId, chargeLv: (int)chargeLevel, rpc: true);
+			var proj = new StingProj(this, pos, xDir, player, 0, netProjId, chargeLv: (int)chargeLevel, rpc: true);
+			if (player.hasPlasma() && chargeLevel >= 3) {
+				proj.releasePlasma = true;
+			}
 		}
 	}
 }

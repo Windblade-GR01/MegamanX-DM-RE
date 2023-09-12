@@ -89,7 +89,7 @@ public class RAFall : RideArmorState
 
 	private void hawkHoverCode()
 	{
-		if (base.player.input.isHeld("jump", base.player) && base.character?.flag == null)
+		if (base.player.input.isHeld("jump", base.player) && base.character?.ctfFlag == null)
 		{
 			if (rideArmor.pos.y > -5f)
 			{
@@ -130,7 +130,7 @@ public class RAFall : RideArmorState
 
 	private void frogHoverCode()
 	{
-		if (base.player.input.isHeld("jump", base.player) && rideArmor.isUnderwater() && base.character?.flag == null)
+		if (base.player.input.isHeld("jump", base.player) && rideArmor.isUnderwater() && base.character?.ctfFlag == null)
 		{
 			hovering = true;
 			rideArmor.isSwimming = true;

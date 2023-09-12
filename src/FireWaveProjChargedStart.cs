@@ -22,10 +22,13 @@ public class FireWaveProjChargedStart : Projectile {
 		incPos(new Point(0f, Global.spf * 100f));
 		if (grounded) {
 			destroySelf();
-			new FireWaveProjCharged(
+			var proj = new FireWaveProjCharged(
 				weapon, pos, xDir, damager.owner, 0f,
 				Global.level.mainPlayer.getNextActorNetId(), 0, rpc: true
 			);
+			if (releasePlasma && !hasReleasedPlasma) {
+				proj.releasePlasma = true;
+			}
 			playSound("fireWave");
 		}
 	}

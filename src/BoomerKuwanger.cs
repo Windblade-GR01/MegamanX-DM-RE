@@ -101,7 +101,7 @@ public class BoomerKuwanger : Maverick
 				} else if (
 					player.dashPressed(out dashControl) &&
 					teleportCooldown == 0f && !bald && ammo >= 8f
-					&& flag == null
+					&& ctfFlag == null
 				) {
 					deductAmmo(8);
 					changeState(new BoomerKTeleportState());
@@ -134,7 +134,7 @@ public class BoomerKuwanger : Maverick
 	}
 
 	public override float getRunSpeed() {
-		if (flag != null) {
+		if (ctfFlag != null) {
 			return 96;
 		}
 		return 180;

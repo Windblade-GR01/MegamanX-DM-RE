@@ -59,13 +59,13 @@ public class TriadThunder : Weapon {
 					type = 1;
 					player.character.reverseTriad = true;
 				}
-				shootMeleeTriad(player, type, netProjId);
-				RPC.shootTriad.sendRpc(player.id, type, netProjId);
+				shootMeleeTriad(player, type, netProjId, (int)chargeLevel);
+				RPC.shootTriad.sendRpc(player.id, type, netProjId, (byte)chargeLevel);
 			}
 		}
 	}
 
-	public void shootMeleeTriad(Player player, int type, ushort netProjId) {
+	public void shootMeleeTriad(Player player, int type, ushort netProjId, int chargeLv) {
 		if (type == 0) {
 			type = -1;
 		}
@@ -85,6 +85,9 @@ public class TriadThunder : Weapon {
 			new TriadThunderBall(this, pos, xDir, player, player.getNextActorNetId(true)),
 			new TriadThunderBall(this, pos, xDir, player, player.getNextActorNetId(true)),
 		};
+		if (chargeLv >= 3 && player.hasPlasma()) {
+			triadThunderProj.releasePlasma = true;
+		}
 
 		player.character.playSound("triadThunder");
 		triadLock = true;

@@ -12,7 +12,7 @@ public class SpeedBurnerProj : Projectile
 	private int groundSpawns;
 
 	public SpeedBurnerProj(Weapon weapon, Point pos, int xDir, Player player, ushort netProjId, bool rpc = false)
-		: base(weapon, pos, xDir, 275f, 2f, player, "speedburner_start", 0, 0.5f, netProjId, player.ownedByLocalPlayer)
+		: base(weapon, pos, xDir, 275f, 1f, player, "speedburner_start", 0, 0.5f, netProjId, player.ownedByLocalPlayer)
 	{
 		maxTime = 0.6f;
 		fadeSprite = "speedburner_fade";

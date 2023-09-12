@@ -343,6 +343,10 @@ public class WolfSigmaHand : Actor, IDamagable
 		return true;
 	}
 
+	public bool isSemiInvincible(Player attacker, int? projId) {
+		return true;
+	}
+
 	public bool canBeHealed(int healerAlliance)
 	{
 		return false;

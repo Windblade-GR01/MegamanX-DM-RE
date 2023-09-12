@@ -296,7 +296,7 @@ public static class Global
 
 	private static MatchmakingQuerier _matchmakingQuerier;
 
-	public static string exeModDisplayName = "hyperDm v0.20e";
+	public static string exeModDisplayName = "hyperDm v0.21";
 	public static string exeModName {
 		get { return "[" + exeModDisplayName + "] ";}
 	}
@@ -315,7 +315,7 @@ public static class Global
 		set { prChecksum = value.Replace(exeModName, ""); }
 	}
 
-	public static string prProdChecksum  = "3E25B6949AE97E556A849E1E4F2BD77B";
+	public static string prProdChecksum  = "D58516265D0CA3B5BE7C9674A110D9BD";
 
 	public static string prodChecksum {
 		get { return  exeModName + prProdChecksum;}
@@ -940,9 +940,19 @@ public static class Global
 			string response = matchmakingQuerier.send(mainRegion.ip, "GetVersion", "GetVersion", timeoutMs);
 			if (response != null)
 			{
-				officialServerVersion = decimal.Parse(response, CultureInfo.InvariantCulture);
+				
+				officialServerVersion = decimal.Parse(response, getCulture());
 			}
 		}
+	}
+
+	public static CultureInfo getCulture() {
+		CultureInfo cultureInfo = CultureInfo.InvariantCulture;
+		cultureInfo.NumberFormat.CurrencyDecimalSeparator = ".";
+		cultureInfo.NumberFormat.NumberGroupSeparator = "'";
+		cultureInfo.NumberFormat.CurrencySymbol = "$";
+
+		return cultureInfo;
 	}
 
 	public static void fetchLaunchDataFromGithub()
@@ -960,7 +970,10 @@ public static class Global
 			FastWebClient wc = new FastWebClient();
 			try
 			{
-				githubServerVersion = decimal.Parse(wc.DownloadString("http://gamemaker19.github.io/MMXOnlineDesktop/launchData.txt").Split(',')[0], CultureInfo.InvariantCulture);
+				githubServerVersion = decimal.Parse(
+					wc.DownloadString("http://gamemaker19.github.io/MMXOnlineDesktop/launchData.txt").Split(',')[0],
+					getCulture()
+				);
 			}
 			finally
 			{
