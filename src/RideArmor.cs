@@ -108,8 +108,10 @@ public class RideArmor : Actor, IDamagable
 	public bool isPilotRide = false;
 
 	private bool maxHPSet = false;
-	
+
 	public bool manualDisabled = false;
+	
+	public MechMenuWeapon parentWeapon = null;
 
 	public RideArmor(Player owner, Point pos, int raNum, int neutralId, ushort? netId, bool ownedByLocalPlayer, bool sendRpc = false, bool isPilotRide = false)
 		: base(null, pos, netId, ownedByLocalPlayer, dontAddToLevel: true)
@@ -1464,23 +1466,23 @@ public class RideArmor : Actor, IDamagable
 	{
 		if (raNum == 1)
 		{
-			return "Kangaroo Armor";
+			return "Kangaroo";
 		}
 		if (raNum == 2)
 		{
-			return "Hawk Armor";
+			return "Hawk";
 		}
 		if (raNum == 3)
 		{
-			return "Frog Armor";
+			return "Frog";
 		}
 		if (raNum == 4)
 		{
-			return "Goliath Armor";
+			return "Goliath";
 		}
 		if (raNum == 5)
 		{
-			return "Devil's Bear";
+			return "Devil Bear";
 		}
 		return "Black Bear";
 	}

@@ -92,7 +92,7 @@ public class BusterForcePlasmaHit : Projectile {
 		if (actorOwner != null) {
 			float targetPosX = (40 * -actorOwner.xDir + actorOwner.pos.x);
 			float targetPosY = (-15 + actorOwner.pos.y + (2 - (Global.time % 2)));
-			float moveSpeed = 1f * 60;
+			float moveSpeed = 1 * 60;
 
 			// X axis follow.
 			if (pos.x < targetPosX) {
@@ -104,7 +104,7 @@ public class BusterForcePlasmaHit : Projectile {
 			}
 			// Y axis follow.
 			if (pos.y < targetPosY) {
-				move(new Point(0, moveSpeed * 0.125f));
+				move(new Point(0, moveSpeed));
 				if (pos.y > targetPosY) { pos.y = targetPosY; }
 			} else if (pos.y > targetPosY) {
 				move(new Point(0, -moveSpeed));
@@ -136,7 +136,7 @@ public class BusterForcePlasmaHit : Projectile {
 		}
 		// Y axis follow.
 		if (pos.y < enemyPos.y) {
-			move(new Point(0, moveSpeed));
+			move(new Point(0, moveSpeed * 0.125f));
 			if (pos.y > enemyPos.y) { pos.y = enemyPos.y; }
 		} else if (pos.y > enemyPos.y) {
 			move(new Point(0, -moveSpeed));

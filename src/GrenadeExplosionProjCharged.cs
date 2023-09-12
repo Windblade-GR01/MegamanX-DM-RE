@@ -39,13 +39,15 @@ public class GrenadeExplosionProjCharged : Projectile
 
 	public override DamagerMessage onDamage(IDamagable damagable, Player attacker)
 	{
-		if (damagable is Character character)
-		{
+		if (damagable is Character character) {
 			bool num = directHit == character;
 			int directHitXDir = this.directHitXDir;
 			float ownAxlFactor = 1f;
 			if (character == attacker.character && !character.grounded) {
 				ownAxlFactor = 1.5f;
+				if (character.ctfFlag != null) {
+					return null;
+				}
 			}
 			Point victimCenter = character.getCenterPos();
 			Point bombCenter = pos;

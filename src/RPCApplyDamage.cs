@@ -46,12 +46,17 @@ public class RPCApplyDamage : RPC
 			arguments[17],
 			arguments[18]
 		}, 0);
+		bool noFlinchPush = (arguments[19] == 1 ? true : false);
 		Player player = Global.level.getPlayerById(ownerId);
 		Actor victim = Global.level.getActorByNetId(victimId);
 		Actor actor = ((actorId == 0) ? null : Global.level.getActorByNetId(actorId));
 		if (player != null && victim != null)
 		{
-			Damager.applyDamage(player, damage, hitCooldown, flinch, victim, weakness, weaponIndex, weaponKillFeedIndex, actor, projId, sendRpc: false);
+			Damager.applyDamage(
+				player, damage, hitCooldown, flinch, victim,
+				weakness, weaponIndex, weaponKillFeedIndex, actor,
+				projId, sendRpc: false, noFlinchPush: noFlinchPush
+			);
 		}
 	}
 

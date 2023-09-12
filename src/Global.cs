@@ -296,7 +296,7 @@ public static class Global
 
 	private static MatchmakingQuerier _matchmakingQuerier;
 
-	public static string exeModDisplayName = "hyperDm v0.21";
+	public static string exeModDisplayName = "hyperDm v0.21a";
 	public static string exeModName {
 		get { return "[" + exeModDisplayName + "] ";}
 	}
@@ -315,7 +315,7 @@ public static class Global
 		set { prChecksum = value.Replace(exeModName, ""); }
 	}
 
-	public static string prProdChecksum  = "D58516265D0CA3B5BE7C9674A110D9BD";
+	public static string prProdChecksum  = "4A3F6C27395026F8F676B3342F8901D2";
 
 	public static string prodChecksum {
 		get { return  exeModName + prProdChecksum;}
@@ -947,7 +947,7 @@ public static class Global
 	}
 
 	public static CultureInfo getCulture() {
-		CultureInfo cultureInfo = CultureInfo.InvariantCulture;
+		CultureInfo cultureInfo = new CultureInfo(CultureInfo.InvariantCulture.Name, false);
 		cultureInfo.NumberFormat.CurrencyDecimalSeparator = ".";
 		cultureInfo.NumberFormat.NumberGroupSeparator = "'";
 		cultureInfo.NumberFormat.CurrencySymbol = "$";

@@ -29,7 +29,7 @@ public class VileMissile : Weapon
 		case VileMissileType.StunShot:
 			rateOfFire = 0.75f;
 			displayName = "Electric Shock";
-			vileAmmo = 8f;
+			vileAmmo = 6f;
 			description = new string[2] { "Stops enemies in their tracks,", "but deals no damage." };
 			vileWeight = 3;
 			break;
@@ -37,7 +37,7 @@ public class VileMissile : Weapon
 			rateOfFire = 0.5f;
 			displayName = "Humerus Crush";
 			projSprite = "missile_hc_proj";
-			vileAmmo = 8f;
+			vileAmmo = 4f;
 			description = new string[2] { "This missile shoots straight", "but deals low damage." };
 			killFeedIndex = 74;
 			vileWeight = 1;
@@ -46,7 +46,7 @@ public class VileMissile : Weapon
 			rateOfFire = 0.75f;
 			displayName = "Popcorn Demon";
 			projSprite = "missile_pd_proj";
-			vileAmmo = 12f;
+			vileAmmo = 8f;
 			description = new string[2] { "This missile splits into 3", "and can cause great damage." };
 			killFeedIndex = 76;
 			vileWeight = 3;
@@ -62,17 +62,12 @@ public class VileMissile : Weapon
 		{
 			return;
 		}
-		if (character.charState is VileHover
-			|| character.charState is Idle
-			|| character.charState is Crouch
-			|| character.charState is Run
-			|| character.charState is Dash
-			|| character.charState is Jump
-			|| character.charState is Fall
-			|| character.charState is AirDash
-		) {
+		if (character.charState is not MissileAttack) {
 			if (type < 0) {
 				return;
+			}
+			if (character.charState is WallSlide) {
+				character.xDir *= -1;	
 			}
 			if (character.tryUseVileAmmo(vileAmmo))
 			{
@@ -82,7 +77,7 @@ public class VileMissile : Weapon
 					character.vileShootThisFrame = true;
 					character.changeState(new MissileAttack(this, character.grounded), forceChange: true);
 				}
-				else if (!character.charState.isGrabbing)
+				else
 				{
 					if (type == 0) {
 						character.setVileShootTime(this, 0.9f);

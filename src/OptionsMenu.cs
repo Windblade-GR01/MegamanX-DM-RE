@@ -625,12 +625,12 @@ public class OptionsMenu : IMainMenu
 					Helpers.menuLeftRightBool(ref Options.main.gigaCrushSpecial);
 				}, delegate(Point pos, int index)
 				{
-					string textStr23 = "G.CRUSH DOWN SPECIAL: " + Helpers.boolYesNo(Options.main.gigaCrushSpecial);
+					string textStr23 = "LOCK GIGA ATTACK SLOT: " + Helpers.boolYesNo(Options.main.gigaCrushSpecial);
 					float x23 = pos.x;
 					float y23 = pos.y;
 					bool selected23 = optionsMenu.selectedArrowPosY == index;
 					Helpers.drawTextStd(TCat.Option, textStr23, x23, y23, Alignment.Left, outline: true, 20u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected23, isWorldPos: false, 26);
-				}, "If Yes, you can perform Giga Crush by pressing DOWN + SPECIAL,\nbut you lose the ability to switch to Giga Crush manually."),
+				}, "Disables the ability to switch to any Giga Attack manually."),
 				new MenuOption(30, startY, delegate
 				{
 					Helpers.menuLeftRightBool(ref Options.main.novaStrikeSpecial);
@@ -642,17 +642,6 @@ public class OptionsMenu : IMainMenu
 					bool selected22 = optionsMenu.selectedArrowPosY == index;
 					Helpers.drawTextStd(TCat.Option, textStr22, x22, y22, Alignment.Left, outline: true, 20u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected22, isWorldPos: false, 26);
 				}, "If Yes, you can perform Nova Strike by pressing ARROW KEY + SPECIAL,\nbut you lose the ability to switch to Nova Strike manually."),
-				new MenuOption(30, startY, delegate
-				{
-					Helpers.menuLeftRightBool(ref Options.main.megaCrushSpecial);
-				}, delegate(Point pos, int index)
-				{
-					string textStr21 = "M.CRUSH DOWN SPECIAL: " + Helpers.boolYesNo(Options.main.megaCrushSpecial);
-					float x21 = pos.x;
-					float y21 = pos.y;
-					bool selected21 = optionsMenu.selectedArrowPosY == index;
-					Helpers.drawTextStd(TCat.Option, textStr21, x21, y21, Alignment.Left, outline: true, 20u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected21, isWorldPos: false, 26);
-				}, "If Yes, you can perform Mega Crush by pressing DOWN + SPECIAL,\nbut you lose the ability to switch to Mega Crush manually.")
 			};
 		}
 		else if (charNum == 1) // Zero Settings
@@ -689,17 +678,6 @@ public class OptionsMenu : IMainMenu
 			{
 				new MenuOption(30, startY, delegate
 				{
-					Helpers.menuLeftRightBool(ref Options.main.swapGoliathInputs);
-				}, delegate(Point pos, int index)
-				{
-					string textStr19 = "SWAP GOLIATH SHOOT: " + Helpers.boolYesNo(Options.main.swapGoliathInputs);
-					float x19 = pos.x;
-					float y19 = pos.y;
-					bool selected19 = optionsMenu.selectedArrowPosY == index;
-					Helpers.drawTextStd(TCat.Option, textStr19, x19, y19, Alignment.Left, outline: true, 20u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected19, isWorldPos: false, 26);
-				}, "You can swap the inputs for Goliath buster (default WEAPON L/R),\nand missiles (default SPECIAL)."),
-				new MenuOption(30, startY, delegate
-				{
 					Helpers.menuLeftRightBool(ref Options.main.blockMechSlotScroll);
 				}, delegate(Point pos, int index)
 				{
@@ -709,22 +687,6 @@ public class OptionsMenu : IMainMenu
 					bool selected18 = optionsMenu.selectedArrowPosY == index;
 					Helpers.drawTextStd(TCat.Option, textStr18, x18, y18, Alignment.Left, outline: true, 20u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected18, isWorldPos: false, 26);
 				}, "Prevents ability to scroll to the Ride Armor slot.\nYou will only be able to switch to it by pressing 3."),
-				new MenuOption(30, startY, delegate
-				{
-					Helpers.menuLeftRightInc(ref Options.main.weaponOrderingVile, 0, 1);
-				}, delegate(Point pos, int index)
-				{
-					string text2 = "F.Runner,Vulcan,R.Armors";
-					if (Options.main.weaponOrderingVile == 1)
-					{
-						text2 = "Vulcan,F.Runner,R.Armors";
-					}
-					string textStr17 = "WEAPON ORDER: " + text2;
-					float x17 = pos.x;
-					float y17 = pos.y;
-					bool selected17 = optionsMenu.selectedArrowPosY == index;
-					Helpers.drawTextStd(TCat.Option, textStr17, x17, y17, Alignment.Left, outline: true, 20u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected17, isWorldPos: false, 26);
-				}, "Choose the order in which Vile's weapons are arranged."),
 				new MenuOption(30, startY, delegate
 				{
 					Helpers.menuLeftRightBool(ref Options.main.mk5PuppeteerHoldOrToggle);
@@ -837,7 +799,7 @@ public class OptionsMenu : IMainMenu
 					}
 				}, delegate(Point pos, int index)
 				{
-					string textStr12 = "AUTO AIM: " + Helpers.boolYesNo(Options.main.lockOnSound);
+					string textStr12 = "AUTO AIM: " + Helpers.boolYesNo(Options.main.lockOnSound); 
 					float x12 = pos.x;
 					float y12 = pos.y;
 					bool selected12 = optionsMenu.selectedArrowPosY == index;

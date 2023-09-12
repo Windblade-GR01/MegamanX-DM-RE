@@ -1,49 +1,46 @@
 namespace MMXOnline;
 
-public class RocketPunch : Weapon
-{
+// Tag: Vile weapon.
+public class RocketPunch : Weapon {
 	public float vileAmmoUsage;
 
 	public string projSprite;
 
-	public RocketPunch(RocketPunchType rocketPunchType)
-	{
+	public RocketPunch(RocketPunchType rocketPunchType) {
 		index = 113;
 		weaponBarBaseIndex = 0;
 		weaponBarIndex = weaponBarBaseIndex;
 		killFeedIndex = 31;
 		weaponSlotIndex = 45;
 		type = (int)rocketPunchType;
-		switch (rocketPunchType)
-		{
-		case RocketPunchType.None:
-			displayName = "None";
-			description = new string[1] { "Do not equip a Rocket Punch." };
-			killFeedIndex = 126;
-			break;
-		case RocketPunchType.GoGetterRight:
-			rateOfFire = 1f;
-			displayName = "Go-Getter Right";
-			vileAmmoUsage = 8f;
-			projSprite = "rocket_punch_proj";
-			description = new string[2] { "A rocket punch sends your fist", "flying to teach enemies a lesson." };
-			vileWeight = 3;
-			break;
-		case RocketPunchType.SpoiledBrat:
-			rateOfFire = 0.75f;
-			displayName = "Spoiled Brat";
-			vileAmmoUsage = 5f;
-			projSprite = "rocket_punch_sb_proj";
-			description = new string[2] { "Though lacking in power, this", "rocket punch offers intense speed." };
-			killFeedIndex = 77;
-			vileWeight = 2;
-			break;
+		switch (rocketPunchType) {
+			case RocketPunchType.None:
+				displayName = "None";
+				description = new string[1] { "Do not equip a Rocket Punch." };
+				killFeedIndex = 126;
+				break;
+			case RocketPunchType.GoGetterRight:
+				rateOfFire = 1f;
+				displayName = "Go-Getter Right";
+				vileAmmoUsage = 6f;
+				projSprite = "rocket_punch_proj";
+				description = new string[2] { "A rocket punch sends your fist", "flying to teach enemies a lesson." };
+				vileWeight = 3;
+				break;
+			case RocketPunchType.SpoiledBrat:
+				rateOfFire = 0.75f;
+				displayName = "Spoiled Brat";
+				vileAmmoUsage = 4f;
+				projSprite = "rocket_punch_sb_proj";
+				description = new string[2] { "Though lacking in power, this", "rocket punch offers intense speed." };
+				killFeedIndex = 77;
+				vileWeight = 2;
+				break;
 		}
-		if (rocketPunchType == RocketPunchType.InfinityGig)
-		{
+		if (rocketPunchType == RocketPunchType.InfinityGig) {
 			rateOfFire = 1f;
 			displayName = "Infinity Gig";
-			vileAmmoUsage = 8f;
+			vileAmmoUsage = 6f;
 			projSprite = "rocket_punch_ig_proj";
 			description = new string[2] { "Advanced homing technology can be", "difficult to get a handle on." };
 			killFeedIndex = 78;
@@ -51,8 +48,7 @@ public class RocketPunch : Weapon
 		}
 	}
 
-	public override void vileShoot(Character character)
-	{
+	public override void vileShoot(Character character) {
 		if (character.charState is not RocketPunchAttack &&
 			shootTime == 0f &&
 			character.tryUseVileAmmo(vileAmmoUsage)

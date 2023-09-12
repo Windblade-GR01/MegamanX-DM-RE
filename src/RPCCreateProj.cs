@@ -197,14 +197,26 @@ public class RPCCreateProj : RPC
 			case 181:
 				proj = new MK2NapalmFlame(new Napalm(NapalmType.FireGrenade), pos, xDir, player, netProjByte);
 				break;
-			case 152:
-				proj = new RocketPunchProj(new RocketPunch(RocketPunchType.GoGetterRight), pos, xDir, player, netProjByte);
+			case (int)ProjIds.RocketPunch:
+				proj = new RocketPunchProj(
+					new RocketPunch(RocketPunchType.GoGetterRight),
+					pos, xDir, player, netProjByte,
+					grapplerRPC: arguments[extraDataIndex] == 1
+				);
 				break;
-			case 153:
-				proj = new RocketPunchProj(new RocketPunch(RocketPunchType.SpoiledBrat), pos, xDir, player, netProjByte);
+			case (int)ProjIds.SpoiledBrat:
+				proj = new RocketPunchProj(
+					new RocketPunch(RocketPunchType.SpoiledBrat),
+					pos, xDir, player, netProjByte,
+					grapplerRPC: arguments[extraDataIndex] == 1
+				);
 				break;
-			case 154:
-				proj = new RocketPunchProj(new RocketPunch(RocketPunchType.InfinityGig), pos, xDir, player, netProjByte);
+			case (int)ProjIds.InfinityGig:
+				proj = new RocketPunchProj(
+					new RocketPunch(RocketPunchType.InfinityGig),
+					pos, xDir, player, netProjByte,
+					grapplerRPC: arguments[extraDataIndex] == 1
+				);
 				break;
 			case 149:
 				proj = new VulcanProj(new Vulcan(VulcanType.CherryBlast), pos, xDir, player, netProjByte);

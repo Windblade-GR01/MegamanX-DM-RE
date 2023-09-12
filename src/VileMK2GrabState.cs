@@ -18,7 +18,7 @@ public class VileMK2GrabState : CharState
 		: base("grab", "", "", "")
 	{
 		this.victim = victim;
-		grabTime = 4f;
+		grabTime = 1f;
 	}
 
 	public override void update()
@@ -75,9 +75,16 @@ public class VileMK2GrabState : CharState
 					leechTime = 0f;
 					if (character.isVileMK2) {
 						character.addShield(1f);
+						if (player.shieldHealth >= player.maxHealth) {
+							character.playSound("heal", forcePlay: true);
+						}
 					} else {
 						character.addHealth(1f);
+						if (player.health >= player.maxHealth) {
+							character.playSound("heal", forcePlay: true);
+						}
 					}
+					character.addDamageText(-1);
 				}
 				return;
 			}
@@ -87,13 +94,20 @@ public class VileMK2GrabState : CharState
 			leechTime = 0f;
 			if (character.isVileMK2) {
 				character.addShield(1f);
+				if (player.shieldHealth >= player.maxHealth) {
+					character.playSound("heal", forcePlay: true);
+				}
 			} else {
 				character.addHealth(1f);
+				if (player.health >= player.maxHealth) {
+					character.playSound("heal", forcePlay: true);
+				}
 			}
+			character.addDamageText(-1);
 			if (victim is IDamagable damagable) {
-				new Damager(player, 1f, 0, 0f).applyDamage(
+				/*new Damager(player, 1f, 0, 0f).applyDamage(
 					damagable, weakness: false, new VileMK2Grab(), character, (int)NewProjIds.VileMK2GrabDrain
-				);
+				);*/
 			}
 			if (appliedDamage <= 2) { appliedDamage += 1; }
 		}

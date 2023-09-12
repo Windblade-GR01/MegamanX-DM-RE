@@ -16,6 +16,8 @@ public class Damager
 
 	public float knockback;
 
+	public bool noFlinchPush;
+
 	public const float envKillDamage = 2000f;
 
 	public const float switchKillDamage = 1000f;
@@ -148,11 +150,19 @@ public class Damager
 				weakness = false;
 			}
 		}
-		return applyDamage(owner, newDamage, hitCooldown, newFlinch, victim as Actor, weakness, weapon.index, weapon.killFeedIndex, actor, projId, sendRpc);
+		return applyDamage(
+			owner, newDamage, hitCooldown, newFlinch,
+			victim as Actor, weakness, weapon.index, weapon.killFeedIndex,
+			actor, projId, sendRpc, noFlinchPush
+		);
 	}
 
-	public static bool applyDamage(Player owner, float damage, float hitCooldown, int flinch, Actor victim, bool weakness, int weaponIndex, int weaponKillFeedIndex, Actor damagingActor, int projId, bool sendRpc = true)
-	{
+	public static bool applyDamage(
+		Player owner, float damage, float hitCooldown, int flinch,
+		Actor victim, bool weakness, int weaponIndex,
+		int weaponKillFeedIndex, Actor damagingActor, int projId,
+		bool sendRpc = true, bool noFlinchPush = false
+	) {
 		if (victim is Character chr && chr.isInvulnBS.getValue())
 		{
 			return false;
@@ -236,6 +246,7 @@ public class Damager
 				byte[] victimNetIdBytes = BitConverter.GetBytes(victim.netId.Value);
 				byte[] actorNetIdBytes = BitConverter.GetBytes((damagingActor?.netId).GetValueOrDefault());
 				byte[] projIdBytes = BitConverter.GetBytes(projId);
+				byte byteFlinchPush = noFlinchPush ? (byte)1 : (byte)0;
 				List<byte> byteParams = new List<byte>
 				{
 					(byte)owner.id,
@@ -256,7 +267,8 @@ public class Damager
 					actorNetIdBytes[0],
 					actorNetIdBytes[1],
 					projIdBytes[0],
-					projIdBytes[1]
+					projIdBytes[1],
+					byteFlinchPush
 				};
 				RPC.applyDamage.sendRpc(byteParams.ToArray());
 			}
@@ -883,7 +895,11 @@ public class Damager
 					{
 						hurtDir2 = 0;
 					}
-					character.setHurt(hurtDir2, flinch, miniFlinchTime, spiked);
+					Point? spikeSpeed = null;
+					if (noFlinchPush) {
+						spikeSpeed = new Point(0, -100);
+					}
+					character.setHurt(hurtDir2, flinch, miniFlinchTime, spiked, spikeSpeed);
 					if (weaponKillFeedIndex != 18)
 					{
 					}

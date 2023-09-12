@@ -1077,7 +1077,7 @@ public partial class Character : Actor, IDamagable
 				0, player.getNextActorNetId(),
 				sendRpc: true, ownedByLocalPlayer: true, isPilotRide: true
 			);
-			if (isVileMK1) {
+			if (!isVileMK5) {
 				rideArmor = vileStartRideArmor;
 				vileStartRideArmor.character = null;
 				rideArmor = null;
@@ -1963,13 +1963,6 @@ public partial class Character : Actor, IDamagable
 	{
 		float runSpeed = 100;
 
-		if (player.isX)
-		{
-			if (charState is XHover)
-			{
-				runSpeed = 125f;
-			}
-		}
 		if (player.isVile) {
 			if (isVileMK5 && !player.isPilotVile()) {
 				runSpeed = 110f;
@@ -2007,6 +2000,16 @@ public partial class Character : Actor, IDamagable
 			}
 			else if (stealthAxlTime > 0) {
 				runSpeed *= 0.85f;
+			}
+		}
+
+		if (ctfFlag != null) {
+			runSpeed = 100;
+		}
+
+		if (player.isX) {
+			if (charState is XHover) {
+				runSpeed = 125f;
 			}
 		}
 
@@ -6771,42 +6774,30 @@ public partial class Character : Actor, IDamagable
 		return Helpers.clamp01(Helpers.clampMin0(MathF.Abs(num - bulletAngle) - 90f) / 90f);
 	}
 
-	public void updateAxlAim()
-	{
-		if (Global.level.gameMode.isOver || isAnyZoom() || sniperMissileProj != null)
-		{
+	public void updateAxlAim() {
+		if (Global.level.gameMode.isOver || isAnyZoom() || sniperMissileProj != null) {
 			resetToggle();
 		}
-		if (Global.level.gameMode.isOver)
-		{
+		if (Global.level.gameMode.isOver) {
 			return;
 		}
-		if (isZooming())
-		{
-			if (!isZoomingIn && !isZoomingOut)
-			{
+		if (isZooming()) {
+			if (!isZoomingIn && !isZoomingOut) {
 				updateAxlScopePos();
-			}
-			else if (isZoomingIn)
-			{
+			} else if (isZoomingIn) {
 				player.axlScopeCursorWorldPos = Point.lerp(player.axlScopeCursorWorldPos, player.axlScopeCursorWorldLerpPos, Global.spf * 15f);
-				if (player.axlScopeCursorWorldPos.distanceTo(player.axlScopeCursorWorldLerpPos) < 1f)
-				{
+				if (player.axlScopeCursorWorldPos.distanceTo(player.axlScopeCursorWorldLerpPos) < 1f) {
 					player.axlScopeCursorWorldPos = player.axlScopeCursorWorldLerpPos;
 					isZoomingIn = false;
 				}
-			}
-			else if (isZoomingOut)
-			{
+			} else if (isZoomingOut) {
 				Point destPos = player.axlZoomOutCursorDestPos;
 				player.axlScopeCursorWorldPos = Point.lerp(player.axlScopeCursorWorldPos, destPos, Global.spf * 15f);
 				float num = player.axlScopeCursorWorldPos.distanceTo(destPos);
-				if (num < 50f && !isZoomOutPhase1Done)
-				{
+				if (num < 50f && !isZoomOutPhase1Done) {
 					isZoomOutPhase1Done = true;
 				}
-				if (num < 1f)
-				{
+				if (num < 1f) {
 					player.axlScopeCursorWorldPos = destPos;
 					isZoomingOut = false;
 					isZoomOutPhase1Done = false;
@@ -6814,16 +6805,12 @@ public partial class Character : Actor, IDamagable
 					hyperAxlStillZoomed = false;
 				}
 			}
-		}
-		else if (player.isAI)
-		{
+		} else if (player.isAI) {
 			updateAxlCursorPos();
-		}
-		else if (Options.main.axlAimMode == 2) {
+		} else if (Options.main.axlAimMode == 2) {
 			updateAxlCursorPos();
 			axlCursorTargetDirectional = getLockOnTarget();
-		}
-		else if (Options.main.axlAimMode == 1) {
+		} else if (Options.main.axlAimMode == 1) {
 			updateAxlAngularAim();
 			axlCursorTargetDirectional = getLockOnTarget();
 		} else {
@@ -6955,6 +6942,15 @@ public partial class Character : Actor, IDamagable
 			bool aimRight = player.input.isHeld("aimright", player);
 			bool aimUp = player.input.isHeld("aimup", player);
 			bool aimDown = player.input.isHeld("aimdown", player);
+
+			if (!aimLeft && !aimRight &&
+				!Options.main.axlSeparateAimDownAndCrouch &&
+				aimDown &&
+				(charState is Crouch || charState is Idle) &&
+				!player.input.isHeld("axlcrouch2", player)
+			) {
+				aimDown = false;
+			}
 			if (aimDir.magnitude < 10f) {
 				if (aimLeft) {
 					aimDir.x = -100f;
@@ -7033,6 +7029,31 @@ public partial class Character : Actor, IDamagable
 			// Normalize cursor pos.
 			Point dir = new Point(Helpers.cosd(aimDir.angle), Helpers.sind(aimDir.angle));
 			aimDir = new Point(dir.x * 100f, dir.y * 100f);
+			float angleDir = aimDir.angle;
+
+			// For Auto Aim.
+			if (lockOn()) {
+				Point tempAimDir = (player.axlLockOnCursorPos - getCenterPos());
+				float currentAngle = angleDir;
+
+				float newAutoAimAngle = tempAimDir.angle;
+				player.axlCursorPos = new Point(
+					pos.x + tempAimDir.x - Global.level.camX,
+					pos.y + tempAimDir.y - Global.level.camY
+				);
+
+				float anglediff = (currentAngle - newAutoAimAngle + 180) % 360 - 180;
+
+				if (anglediff > 22.5) {
+					newAutoAimAngle = (currentAngle - 22.5f) % 360f;
+				} else if (anglediff < -22.5) {
+					newAutoAimAngle = (currentAngle + 22.5f) % 360f;
+				}
+
+				Point angledir = new Point(Helpers.cosd(newAutoAimAngle), Helpers.sind(newAutoAimAngle));
+				aimDir = new Point(angledir.x * 100f, angledir.y * 100f);
+				axlCursorTarget = null;
+			}
 
 			// Aim smoothing.
 			if (!Options.main.aimAnalog && !aimSnap) {
@@ -7047,35 +7068,6 @@ public partial class Character : Actor, IDamagable
 			oldDirectionalPos = aimDir;
 			lastDirToCursor = pos.directionTo(player.axlCursorWorldPos);
 			lastAimXDir = xDir;
-
-			// For Auto Aim.
-			if (lockOn()) {
-				Point tempAimDir = (player.axlLockOnCursorPos - pos);
-				float currentAngle = getShootAngle();
-
-				float newAutoAimAngle = 0;
-				player.axlCursorPos = new Point(
-					pos.x + tempAimDir.x - Global.level.camX,
-					pos.y + tempAimDir.y - Global.level.camY
-				);
-				float anglediff = (currentAngle - getShootAngle() + 180) % 360 - 180;
-
-				if (anglediff > 22.5) {
-					newAutoAimAngle = (getShootAngle(true) + 22.5f) % 360f;
-				} else if (anglediff < -22.5) {
-					newAutoAimAngle = (getShootAngle(true) - 22.5f) % 360f;
-				}
-
-				if (newAutoAimAngle != 0) {
-					Point angledir = new Point(Helpers.cosd(newAutoAimAngle), Helpers.sind(newAutoAimAngle));
-					aimDir = new Point(angledir.x * MathF.Sign(aimDir.x) * 100f, angledir.y * 100f);
-					player.axlCursorPos = new Point(
-						pos.x + xOff * (float)xDir + (float)xDir * aimDir.x - Global.level.camX,
-						pos.y + yOff + aimDir.y - Global.level.camY
-					);
-					axlCursorTarget = null;
-				}
-			}
 		}
 	}
 
@@ -7283,71 +7275,54 @@ public partial class Character : Actor, IDamagable
 		}
 	}
 
-	public void updateAxlCursorPos()
-	{
+	public void updateAxlCursorPos() {
 		float aimThreshold = 5f;
 		bool axisXMoved = false;
 		bool axisYMoved = false;
 		float distFromNormal = Options.main.aimSensitivity - 0.5f;
 		float sensitivity = 1f;
 		sensitivity = ((!(distFromNormal > 0f)) ? (sensitivity + distFromNormal * 1.75f) : (sensitivity + distFromNormal * 7.5f));
-		if (Input.aimX > aimThreshold && Input.aimX >= Input.lastAimX)
-		{
+		if (Input.aimX > aimThreshold && Input.aimX >= Input.lastAimX) {
 			player.axlCursorPos.x += Global.spf * 298f * (Input.aimX / 100f) * sensitivity;
 			axisXMoved = true;
-		}
-		else if (Input.aimX < 0f - aimThreshold && Input.aimX <= Input.lastAimX)
-		{
+		} else if (Input.aimX < 0f - aimThreshold && Input.aimX <= Input.lastAimX) {
 			player.axlCursorPos.x -= Global.spf * 298f * (MathF.Abs(Input.aimX) / 100f) * sensitivity;
 			axisXMoved = true;
 		}
-		if (Input.aimY > aimThreshold && Input.aimY >= Input.lastAimY)
-		{
+		if (Input.aimY > aimThreshold && Input.aimY >= Input.lastAimY) {
 			player.axlCursorPos.y += Global.spf * 298f * (Input.aimY / 100f) * sensitivity;
 			axisYMoved = true;
-		}
-		else if (Input.aimY < 0f - aimThreshold && Input.aimY <= Input.lastAimY)
-		{
+		} else if (Input.aimY < 0f - aimThreshold && Input.aimY <= Input.lastAimY) {
 			player.axlCursorPos.y -= Global.spf * 298f * (MathF.Abs(Input.aimY) / 100f) * sensitivity;
 			axisYMoved = true;
 		}
-		if (!axisXMoved)
-		{
-			if (player.input.isHeld("aimleft", player))
-			{
+		if (!axisXMoved) {
+			if (player.input.isHeld("aimleft", player)) {
 				player.axlCursorPos.x -= Global.spf * 200f * sensitivity;
-			}
-			else if (player.input.isHeld("aimright", player))
-			{
+			} else if (player.input.isHeld("aimright", player)) {
 				player.axlCursorPos.x += Global.spf * 200f * sensitivity;
 			}
 		}
-		if (!axisYMoved)
-		{
-			if (player.input.isHeld("aimup", player))
-			{
+		if (!axisYMoved) {
+			if (player.input.isHeld("aimup", player)) {
 				player.axlCursorPos.y -= Global.spf * 200f * sensitivity;
-			}
-			else if (player.input.isHeld("aimdown", player))
-			{
+			} else if (player.input.isHeld("aimdown", player)) {
 				player.axlCursorPos.y += Global.spf * 200f * sensitivity;
 			}
 		}
-		if (!Menu.inMenu && !player.isAI)
-		{
-			if (Options.main.useMouseAim)
-			{
+		if (!Menu.inMenu && !player.isAI) {
+			if (Options.main.useMouseAim) {
 				player.axlCursorPos.x += Input.mouseDeltaX * 0.125f * sensitivity;
 				player.axlCursorPos.y += Input.mouseDeltaY * 0.125f * sensitivity;
 			}
 			player.axlCursorPos.x = Helpers.clamp(player.axlCursorPos.x, 0f, Global.viewScreenW);
 			player.axlCursorPos.y = Helpers.clamp(player.axlCursorPos.y, 0f, Global.viewScreenH);
 		}
-		if (isWarpIn())
-		{
-			player.axlCursorPos = getCenterPos().addxy(0f - Global.level.camX + (float)(50 * xDir), 0f - Global.level.camY);
+		if (isWarpIn()) {
+			player.axlCursorPos = getCenterPos().addxy(
+				0f - Global.level.camX + (float)(50 * xDir), 0f - Global.level.camY
+			);
 		}
-		_ = player.isAI;
 		getMouseTargets();
 	}
 
@@ -7518,7 +7493,7 @@ public partial class Character : Actor, IDamagable
 
 	public void drawAxlAimOutLine() {
 		Point bulletPos = getAxlBulletPos();
-		Point aimPos = Point.createFromAngle(getShootAngle(true));
+		Point aimPos = Point.createFromAngle(getShootAngle(true, true));
 		Point cursorPos = player.axlGenericCursorWorldPos;
 		aimPos = bulletPos + (aimPos * (MathF.Ceiling(bulletPos.distanceTo(cursorPos) - 15)));
 		aimPos.x = MathF.Ceiling(aimPos.x);
@@ -7810,28 +7785,47 @@ public partial class Character : Actor, IDamagable
 		return gunArmOrigin.addxy(angleDir.x, angleDir.y);
 	}
 
-	public float getShootAngle(bool ignoreXDir = false)
+	public float getShootAngle(bool ignoreXDir = false, bool ignoreRestrictions = false)
 	{
-		if (voltTornadoTime > 0f)
-		{
+		if (voltTornadoTime > 0f) {
 			return -90 * getAxlXDir();
 		}
 		Point gunArmOrigin = getAxlGunArmOrigin();
 		Point cursorPos = player.axlGenericCursorWorldPos;
 		float angle = gunArmOrigin.directionTo(cursorPos).angle;
-		float adjustedAngle = gunArmOrigin.add(getMuzzleOffset(angle)).directionTo(cursorPos).angle;
-		if (axlXDir == -1 && !ignoreXDir)
-		{
-			adjustedAngle += 180f;
+		decimal adjustedAngle = (decimal)gunArmOrigin.add(getMuzzleOffset(angle)).directionTo(cursorPos).angle;
+
+		if (!ignoreRestrictions && isReverseShooting() && charState is Dash) {
+			adjustedAngle += 180;
+			adjustedAngle *= -1;
+			adjustedAngle = adjustedAngle % 360;
+		}
+		if (axlXDir == -1 && !ignoreXDir) {
+			adjustedAngle += 180;
 		}
 		decimal finalAngle = 0;
 		if (player.weapon is SpiralMagnum && isZooming() && !isZoomOutPhase1Done) {
-			finalAngle = (decimal)adjustedAngle;
+			finalAngle = adjustedAngle;
 		} else {
 			finalAngle = Math.Round((decimal)adjustedAngle / 22.5m) * 22.5m;
 		}
 
-		return (float)finalAngle;
+		return (float)(finalAngle % 360m);
+	}
+
+	public bool isReverseShooting() {
+		Point cursorPos = player.axlGenericCursorWorldPos;
+		Point origin = getCenterPos();
+		decimal angle = (decimal)origin.directionTo(cursorPos).angle;
+		angle = Math.Round(angle / 22.5m) * 22.5m;
+
+		if (axlXDir == 1 && angle < 260 && angle > 100) {
+			return true;
+		}
+		if (axlXDir == -1 && (angle > 290 || angle < 80)) {
+			return true;
+		}
+		return false;
 	}
 
 	public Point getTwoHandedOffset()
@@ -9324,12 +9318,17 @@ public partial class Character : Actor, IDamagable
 		InRideArmor raState = charState as InRideArmor;
 		if (rideArmor != null && raState != null && !raState.isHiding)
 		{
-			if (rideArmor.rideArmorState is RAIdle || rideArmor.rideArmorState is RAJump || rideArmor.rideArmorState is RAFall || rideArmor.rideArmorState is RADash)
-			{
-				bool stunShotPressed = player.input.isPressed("special1", player);
-				bool goliathShotPressed = player.input.isPressed("weaponleft", player) || player.input.isPressed("weaponright", player);
-				if (goliathShotPressed && rideArmor.raNum == 4 && !rideArmor.isAttacking() && mechBusterCooldown == 0f)
-				{
+			if (rideArmor.rideArmorState is RAIdle ||
+				rideArmor.rideArmorState is RARun ||
+				rideArmor.rideArmorState is RAJump ||
+				rideArmor.rideArmorState is RAFall ||
+				rideArmor.rideArmorState is RADash
+			) {
+				bool goliathShotPressed = (
+					player.input.isPressed("weaponleft", player) ||
+					player.input.isPressed("weaponright", player)
+				);
+				if (goliathShotPressed && rideArmor.raNum == 4 && !rideArmor.isAttacking() && mechBusterCooldown == 0f) {
 					rideArmor.changeState(new RAGoliathShoot(rideArmor.grounded), forceChange: true);
 					mechBusterCooldown = 1f;
 				}

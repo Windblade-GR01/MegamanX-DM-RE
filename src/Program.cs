@@ -317,7 +317,9 @@ internal static class Program
 			{
 				Global.cheats();
 			}
-			if (Options.main.isDeveloperConsoleEnabled() && Menu.chatMenu != null && Global.input.isPressed(Keyboard.Key.Tilde))
+			if (Options.main.isDeveloperConsoleEnabled()
+				&& Menu.chatMenu != null &&
+				Global.input.isPressed(Keyboard.Key.F11))
 			{
 				DevConsole.toggleShow();
 			}

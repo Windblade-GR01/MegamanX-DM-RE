@@ -216,35 +216,40 @@ public class RideArmorState
 	public void groundCode()
 	{
 		commonGroundCode();
-		if (rideArmor.isAttacking())
-		{
+		if (rideArmor.isAttacking()) {
 			return;
 		}
 		if (rideArmor.ownedByLocalPlayer && rideArmor.character != null
 			&& rideArmor.character.player.isAI && !rideArmor.isAttacking()
 			&& Global.level.getTriggerList(rideArmor, 0f, 0f, null, typeof(JumpZone)).Count > 0
 		) {
-			rideArmor.playSound("ridejumpX3");
 			rideArmor.vel.y = 0f - rideArmor.getJumpPower();
 			rideArmor.changeState(new RAJump());
-		}
-		else if (jumpPressed())
-		{
-			if (rideArmor.raNum != 1 && rideArmor.raNum != 2 && rideArmor.raNum != 3 && rideArmor.raNum != 4)
-			{
-				rideArmor.playSound("ridejump");
-				rideArmor.vel.y = 0f - rideArmor.getJumpPower();
-				rideArmor.changeState(new RAJump());
+			if (!rideArmor.ownedByLocalPlayer) {
+				return;
 			}
-			if (rideArmor.raNum == 1 || rideArmor.raNum == 2 || rideArmor.raNum == 3 || rideArmor.raNum == 4 )
-			{
-			rideArmor.playSound("ridejumpX3");
+			if (rideArmor.raNum >= 1 && rideArmor.raNum <= 4) {
+				rideArmor.playSound("ridejumpX3", sendRpc: true);
+			} else {
+				rideArmor.playSound("ridejump", sendRpc: true);
+			}
+		}
+		else if (jumpPressed()) {
 			rideArmor.vel.y = 0f - rideArmor.getJumpPower();
 			rideArmor.changeState(new RAJump());
+			if (!rideArmor.ownedByLocalPlayer) {
+				return;
+			}
+			if (rideArmor.raNum >= 1 && rideArmor.raNum <= 4) {
+				rideArmor.playSound("ridejumpX3", sendRpc: true);
+			} else {
+				rideArmor.playSound("ridejump", sendRpc: true);
 			}
 		}
-		else if ((!player.input.isHeld("down", player) || rideArmor.isDashing) && player.input.isPressed("taunt", player))
-		{
+		else if (!player.input.isHeld("down", player) &&
+			!rideArmor.isDashing &&
+			player.input.isPressed("taunt", player)
+		) {
 			rideArmor.changeState(new RATaunt());
 		}
 	}

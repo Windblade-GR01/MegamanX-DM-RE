@@ -1680,25 +1680,24 @@ public class Player
 		{
 			return false;
 		}
-		if (!isAxl || Options.main.axlAimMode == 2)
-		{
+		if (!isAxl || Options.main.axlAimMode == 2) {
 			return input.isHeld(crouchKey, this);
 		}
 		if (input.isHeld("axlcrouch2", this))
 		{
 			return true;
 		}
-		if (Options.main.axlSeparateAimDownAndCrouch)
-		{
-			return input.isHeld(crouchKey, this);
-		}
-		if (Options.main.axlAimMode == 1)
-		{
-			if (input.isHeld(crouchKey, this))
-			{
+		if (Options.main.axlAimMode == 1) {
+			if (input.isHeld(crouchKey, this)) {
 				return !input.isHeld("aimangledown", this);
 			}
 			return false;
+		} else if (!Options.main.axlSeparateAimDownAndCrouch) {
+			return (
+				input.isHeld(crouchKey, this) &&
+				!input.isHeld(Control.AimLeft, this) &&
+				!input.isHeld(Control.AimRight, this)
+			);
 		}
 		if (input.isHeld(crouchKey, this))
 		{
@@ -2719,8 +2718,7 @@ public class Player
 		return mechaniloids.Count((Actor m) => m is Mechaniloid mechaniloid && mechaniloid.type == MechaniloidType.Fish);
 	}
 
-	public void awardScrap()
-	{
+	public void awardScrap() {
 		/*if (axlBulletType == 6 && isAxl) {
 			return;
 		}*/
@@ -2731,43 +2729,11 @@ public class Player
 			}
 		}
 		if (isHunters) {
-			fillSubtank(6f);
-		}
-		if (isVile) {
-			fillSubtank(3f);
-		}
-		if (isAxl) {
-			fillSubtank(3f);
-		}
-		if (isZero) {
-			if (isZBusterZero()){
-				fillSubtank(4f);
-			} else {
-				fillSubtank(3f);
-			}
-		}
-		if (isSigma) {
-			fillSubtank(4f);
-		}
-		if (isX) {
-			if (hasUltimateArmor() && character != null && health > 0) {
-				fillSubtank(3f);
-				if (shieldHealth < maxHealth) { shieldHealth++; }
-				foreach (Weapon weapon in weapons) {
-					weapon.addAmmo(4, this);
-				}
-			}
-			if (hasHelmetArmor((int)ArmorId.Force) && character != null && health > 0) {
-				foreach (Weapon weapon in weapons) {
-					if (weapon is HyperBuster || weapon is GigaCrush ||
-						weapon is MegaCrush || weapon is ForceNovaStrike) {
-							continue;
-					}
-					weapon.addAmmo(2, this);
-				}
-			} else {
-				fillSubtank(4f);
-			}
+			fillSubtank(6);
+		} else if (isX && hasUltimateArmor() && character != null && health > 0) {
+			fillSubtank(3);
+		} else {
+			fillSubtank(4);
 		}
 		if (isRaidBoss && shieldHealth < maxHealth * 4) {
 			shieldHealth += 6;
@@ -2778,7 +2744,26 @@ public class Player
 	// For On-Kill mechanics.
 	public void onKillEffects() {
 		if (!ownedByLocalPlayer) {
-			return;
+			return; 
+		}
+		if (isX && character != null) {
+			if (hasHelmetArmor(ArmorId.Force)) {
+				foreach (Weapon weapon in weapons) {
+					if (weapon is HyperBuster || weapon is GigaCrush ||
+						weapon is MegaCrush || weapon is ForceNovaStrike ||
+						weapon is NovaStrikeSeraph
+					) {
+						continue;
+					}
+					weapon.addAmmo(25, this);
+				}
+			}
+			if (hasUltimateArmor() && character != null && health > 0) {
+				if (shieldHealth < maxHealth) { shieldHealth++; }
+				foreach (Weapon weapon in weapons) {
+					weapon.addAmmo(25, this);
+				}
+			}
 		}
 		if (isVile && character != null) {
 			if (hasModule(VileModuleIds.SpeedDevil)) {
@@ -4584,8 +4569,8 @@ public class Player
 			}
 			if ((!(weapons.ElementAtOrDefault(ws) is GigaCrush) || !Options.main.gigaCrushSpecial) && 
 			(!(weapons.ElementAtOrDefault(ws) is NovaStrikeSeraph) || !Options.main.novaStrikeSpecial) &&
-			(!(weapons.ElementAtOrDefault(ws) is ForceNovaStrike) || !Options.main.novaStrikeSpecial) &&
-			(!(weapons.ElementAtOrDefault(ws) is MegaCrush) || !Options.main.megaCrushSpecial) &&
+			(!(weapons.ElementAtOrDefault(ws) is ForceNovaStrike) || !Options.main.gigaCrushSpecial) &&
+			(!(weapons.ElementAtOrDefault(ws) is MegaCrush) || !Options.main.gigaCrushSpecial) &&
 			(!(weapons.ElementAtOrDefault(ws) is UndisguiseWeapon) || !Options.main.blockUndesigueSlot) &&
 			(!(weapons.ElementAtOrDefault(ws) is AssassinBullet) || !Options.main.blockAssassinationSlot))
 			{
@@ -4612,8 +4597,8 @@ public class Player
 			}
 			if ((!(weapons.ElementAtOrDefault(ws) is GigaCrush) || !Options.main.gigaCrushSpecial) && 
 			(!(weapons.ElementAtOrDefault(ws) is NovaStrikeSeraph) || !Options.main.novaStrikeSpecial) &&
-			(!(weapons.ElementAtOrDefault(ws) is ForceNovaStrike) || !Options.main.novaStrikeSpecial) &&
-			(!(weapons.ElementAtOrDefault(ws) is MegaCrush) || !Options.main.megaCrushSpecial) &&
+			(!(weapons.ElementAtOrDefault(ws) is ForceNovaStrike) || !Options.main.gigaCrushSpecial) &&
+			(!(weapons.ElementAtOrDefault(ws) is MegaCrush) || !Options.main.gigaCrushSpecial) &&
 			(!(weapons.ElementAtOrDefault(ws) is UndisguiseWeapon) || !Options.main.blockUndesigueSlot) &&
 			(!(weapons.ElementAtOrDefault(ws) is AssassinBullet) || !Options.main.blockAssassinationSlot))
 			{

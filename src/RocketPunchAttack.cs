@@ -38,10 +38,6 @@ public class RocketPunchAttack : CharState
 
 		base.update();
 		Helpers.decrementTime(ref specialPressTime);
-		if (proj != null && !base.player.input.isHeld("special1", base.player) && proj.time >= proj.minTime)
-		{
-			proj.reversed = true;
-		}
 		if (!shot && character.sprite.frameIndex == 1)
 		{
 			shoot();

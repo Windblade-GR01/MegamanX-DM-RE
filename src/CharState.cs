@@ -329,7 +329,6 @@ public class CharState {
 					character.changeState(new KoryukenState(), true);
 				} else if (player.isX && character.hasShoryukenEquipped() && character.canUseFgMove(false) && usedDP) {
 					character.fgMove2Ammo -= 8f;
-					player.scrap -= 1;
 					if (character.fgMove2Ammo < 0) { character.fgMove2Ammo = 0; }
 					character.changeState(new Shoryuken(character.isUnderwater()), forceChange: true);
 				} else if (usedQCF &&

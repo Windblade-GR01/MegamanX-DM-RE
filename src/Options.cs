@@ -78,9 +78,7 @@ public class Options
 
 	public bool novaStrikeSpecial;
 
-	public bool gigaCrushSpecial;
-
-	public bool megaCrushSpecial;
+	public bool gigaCrushSpecial = true;
 
 	public bool blockAssassinationSlot;
 
@@ -122,13 +120,13 @@ public class Options
 
 	public bool backwardsAimInvert;
 
-	public bool axlSeparateAimDownAndCrouch;
+	public bool axlSeparateAimDownAndCrouch = false;
 
-	public bool moveInDiagAim;
+	public bool moveInDiagAim = true;
 
-	public int aimKeyFunction;
+	public int aimKeyFunction = 1;
 
-	public bool aimKeyToggle;
+	public bool aimKeyToggle = true;
 
 	public bool showRollCooldown;
 	
