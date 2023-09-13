@@ -93,7 +93,7 @@ public class SelectVileArmorMenu : IMainMenu
 		}
 		Global.sprites["cursor"].drawToHUD(0, optionPos1.x - 8f, optionPos1.y + 4f + (float)(selectArrowPosY * 40));
 		Helpers.drawTextStd(TCat.Title, "Vile Armor", 149f, 8f, Alignment.Center, outline: true, 48u);
-		Helpers.drawTextStd("Scrap: " + mainPlayer.scrap, 149f, 25f, Alignment.Center, outline: true, 24u);
+		Helpers.drawTextStd("Metal: " + mainPlayer.scrap, 149f, 25f, Alignment.Center, outline: true, 24u);
 		float x = optionPos1.x;
 		float y = optionPos1.y;
 		Color? color = (mainPlayer.frozenCastle ? Helpers.Gray : Color.White);

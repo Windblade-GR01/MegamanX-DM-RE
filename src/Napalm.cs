@@ -3,6 +3,7 @@ using System.Collections.Generic;
 
 namespace MMXOnline;
 
+// Tag: Vile weapon.
 public class Napalm : Weapon
 {
 	public float vileAmmoUsage;
@@ -28,7 +29,7 @@ public class Napalm : Weapon
 			break;
 		case NapalmType.RumblingBang:
 			displayName = "Rumbling Bang";
-			vileAmmoUsage = 12f;
+			vileAmmoUsage = 10f;
 			rateOfFire = 2f;
 			description = new string[2] { "This napalm sports a wide horizontal", "range but cannot attack upward." };
 			vileWeight = 2;
@@ -46,7 +47,7 @@ public class Napalm : Weapon
 		if (napalmType == NapalmType.SplashHit)
 		{
 			displayName = "Splash Hit";
-			vileAmmoUsage = 12f;
+			vileAmmoUsage = 10f;
 			rateOfFire = 2.2f;
 			description = new string[2] { "This napalm can attack foes above,", "but has a narrow horizontal range." };
 			killFeedIndex = 79;

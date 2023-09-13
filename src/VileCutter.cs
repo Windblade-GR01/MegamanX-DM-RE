@@ -1,5 +1,6 @@
 namespace MMXOnline;
 
+// Tag: Vile weapon.
 public class VileCutter : Weapon
 {
 	public float vileAmmoUsage;
@@ -27,7 +28,7 @@ public class VileCutter : Weapon
 			displayName = "Quick Homesick";
 			projId = ProjIds.QuickHomesick;
 			projSprite = "cutter_qh";
-			vileAmmoUsage = 6f;
+			vileAmmoUsage = 4f;
 			description = new string[2] { "This cutter travels in an arc like a", "boomerang. Use it to pick up items!" };
 			killFeedIndex = 114;
 			vileWeight = 2;
@@ -37,7 +38,7 @@ public class VileCutter : Weapon
 			displayName = "Parasite Sword";
 			projId = ProjIds.ParasiteSword;
 			projSprite = "cutter_ps";
-			vileAmmoUsage = 12f;
+			vileAmmoUsage = 8f;
 			description = new string[2] { "Fires cutters that grow as they fly", "and can pierce enemies." };
 			killFeedIndex = 115;
 			vileWeight = 3;
@@ -47,7 +48,7 @@ public class VileCutter : Weapon
 			displayName = "Marooned Tomahawk";
 			projId = ProjIds.MaroonedTomahawk;
 			projSprite = "cutter_mt";
-			vileAmmoUsage = 10f;
+			vileAmmoUsage = 6f;
 			description = new string[2] { "This long-lasting weapon spins", "in place and goes through objects." };
 			killFeedIndex = 116;
 			vileWeight = 2;

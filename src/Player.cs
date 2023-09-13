@@ -1086,7 +1086,7 @@ public class Player
 		if (core < 0 || core > 2) {
 			return 2;
 		}
-		int maxWeight = 18;
+		int maxWeight = 16;
 		if (core == 1) {
 			maxWeight -= 2;
 			if (body != 0) {

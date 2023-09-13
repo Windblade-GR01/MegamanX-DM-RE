@@ -21,37 +21,41 @@ public class X2ChargeShot : CharState {
 			}
 		}
 		if (!fired && character.currentFrame.getBusterOffset().HasValue) {
-			fired = true;
-			if (player.weapon is Buster) {
-				if (type == 0) {
-					new Buster3Proj(
-						base.player.weapon, character.getShootPos(), character.getShootXDir() * dirMul,
-						1, base.player, base.player.getNextActorNetId(), rpc: true
-					);
-				} else if (type == 1) {
-					new Buster3Proj(
-						player.weapon, character.getShootPos(), character.getShootXDir() * dirMul,
-						2, player, player.getNextActorNetId(), rpc: true
-					);
-				} else if (type >= 2) {
-					new Anim(
-						character.getShootPos(), "buster4_muzzle_flash", character.getShootXDir() * dirMul,
-						player.getNextActorNetId(), destroyOnEnd: true, sendRpc: true
-					);
-					new BusterPlasmaProj(
-						player.weapon, character.getShootPos(), character.getShootXDir() * dirMul,
-						player, player.getNextActorNetId(), rpc: true
-					);
-				}
-			} else {
-				character.shootRpc(
-					character.getShootPos(), player.weapon.index, character.getShootXDir() * dirMul,
-					4, player.getNextActorNetId(), sendRpc: true
-				);
-			}
+			fireProj();
 		}
 		if (character.isAnimOver()) {
 			character.changeToIdleOrFall();
+		}
+	}
+
+	public void fireProj() {
+		fired = true;
+		if (player.weapon is Buster) {
+			if (type == 0) {
+				new Buster3Proj(
+					base.player.weapon, character.getShootPos(), character.getShootXDir() * dirMul,
+					1, base.player, base.player.getNextActorNetId(), rpc: true
+				);
+			} else if (type == 1) {
+				new Buster3Proj(
+					player.weapon, character.getShootPos(), character.getShootXDir() * dirMul,
+					2, player, player.getNextActorNetId(), rpc: true
+				);
+			} else if (type >= 2) {
+				new Anim(
+					character.getShootPos(), "buster4_muzzle_flash", character.getShootXDir() * dirMul,
+					player.getNextActorNetId(), destroyOnEnd: true, sendRpc: true
+				);
+				new BusterPlasmaProj(
+					player.weapon, character.getShootPos(), character.getShootXDir() * dirMul,
+					player, player.getNextActorNetId(), rpc: true
+				);
+			}
+		} else {
+			character.shootRpc(
+				character.getShootPos(), player.weapon.index, character.getShootXDir() * dirMul,
+				4, player.getNextActorNetId(), sendRpc: true
+			);
 		}
 	}
 
@@ -87,5 +91,12 @@ public class X2ChargeShot : CharState {
 	public override void onExit(CharState newState) {
 		base.onExit(newState);
 		character.shootAnimTime = 0;
+
+		if (!fired &&
+			newState is not Hurt &&
+			!newState.isGrabbedState
+		) {
+			fireProj();
+		}
 	}
 }

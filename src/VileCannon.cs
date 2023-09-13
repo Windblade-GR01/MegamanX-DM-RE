@@ -1,5 +1,6 @@
 namespace MMXOnline;
 
+// Tag: Vile weapon.
 public class VileCannon : Weapon
 {
 	public string projSprite;
@@ -27,7 +28,7 @@ public class VileCannon : Weapon
 			break;
 		case VileCannonType.FrontRunner:
 			rateOfFire = 0.75f;
-			vileAmmoUsage = 8f;
+			vileAmmoUsage = 6f;
 			displayName = "Front Runner";
 			projSprite = "vile_mk2_proj";
 			fadeSprite = "vile_mk2_proj_fade";
@@ -36,7 +37,7 @@ public class VileCannon : Weapon
 			break;
 		case VileCannonType.FatBoy:
 			rateOfFire = 1f;
-			vileAmmoUsage = 12f;
+			vileAmmoUsage = 8f;
 			displayName = "Fat Boy";
 			projSprite = "vile_mk2_fb_proj";
 			fadeSprite = "vile_mk2_fb_proj_fade";

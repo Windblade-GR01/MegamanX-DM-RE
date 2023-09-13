@@ -957,7 +957,26 @@ public class OptionsMenu : IMainMenu
                     Helpers.drawTextStd(TCat.Option, textStr3, x3, y3, Alignment.Left, outline: true, 20u, null, null, Text.Styles.Regular, null, 1f, 2f, VAlignment.Top, selected3, isWorldPos: false, 26);
                 },
                 "If enabled, it will block the undisguise slot\nto avoid accidental undesigue."
-                )
+                ),
+				// ----------------------------------------
+				new MenuOption(
+					30, startY,
+					delegate { Helpers.menuLeftRightBool(ref Options.main.axlHoverHeld); },
+					delegate(Point pos, int index) {
+						Helpers.drawTextStd(
+							TCat.Option,
+							"AXL HOVER MODE: "
+							+ (Options.main.axlHoverHeld ? "HOLD" : "PRESS"),
+							pos.x, pos.y,
+							Alignment.Left, outline: true, 22u,
+							null, null, Text.Styles.Regular,
+							null, 1f, 2f, VAlignment.Top,
+							optionsMenu.selectedArrowPosY == index,
+							isWorldPos: false, 32
+						);
+					},
+					"Change whether hover is single press or is need to be held."
+				),
 			};
 		}
 		else if (charNum == 4) // Sigma Settings

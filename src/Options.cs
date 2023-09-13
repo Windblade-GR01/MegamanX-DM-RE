@@ -154,6 +154,8 @@ public class Options
 
 	public bool tagScroll;
 
+	public bool axlHoverHeld;
+
 	private static Options _main;
 
 	public static Options main

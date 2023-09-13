@@ -1,5 +1,6 @@
 namespace MMXOnline;
 
+// Tag: Vile weapon.
 public class Vulcan : Weapon
 {
 	public float vileAmmoUsage;

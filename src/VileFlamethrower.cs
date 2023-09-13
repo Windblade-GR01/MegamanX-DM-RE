@@ -3,6 +3,7 @@ using System.Collections.Generic;
 
 namespace MMXOnline;
 
+// Tag: Vile weapon.
 public class VileFlamethrower : Weapon
 {
 	public float vileAmmoUsage;
@@ -37,7 +38,7 @@ public class VileFlamethrower : Weapon
 			displayName = "Wild Horse Kick";
 			projSprite = "flamethrower_whk";
 			projFadeSprite = "flamethrower_whk_fade";
-			vileAmmoUsage = 12f;
+			vileAmmoUsage = 8f;
 			projId = 191;
 			description = new string[2] { "Shoot jets of flame from your leg.", "Strong, but not energy efficient." };
 			killFeedIndex = 117;
@@ -59,7 +60,7 @@ public class VileFlamethrower : Weapon
 			displayName = "Dragon's Wrath";
 			projSprite = "flamethrower_dw";
 			projFadeSprite = "flamethrower_dw_fade";
-			vileAmmoUsage = 10f;
+			vileAmmoUsage = 6f;
 			description = new string[2] { "A long arching flamethrower,", "useful against faraway enemies." };
 			killFeedIndex = 118;
 			projId = 193;

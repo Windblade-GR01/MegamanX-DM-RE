@@ -201,7 +201,7 @@ public class UpgradeMenu : IMainMenu
 		//DrawWrappers.DrawRect(5f, 5f, 293f, 219f, filled: true, Helpers.MenuBgColor, 0f, 1000200L, isWorldPos: false);
 		Global.sprites["cursor"].drawToHUD(0, optionPositions[0].x - 8f, optionPositions[selectArrowPosY].y + 4f);
 		Helpers.drawTextStd(TCat.Title, "Upgrade Menu", 149f, 8f, Alignment.Center, outline: true, 48u);
-		Helpers.drawTextStd("Scrap: " + mainPlayer.scrap, 149f, 25f, Alignment.Center, outline: true, 24u);
+		Helpers.drawTextStd("Metal: " + mainPlayer.scrap, 149f, 25f, Alignment.Center, outline: true, 24u);
 		int maxHeartTanks = getMaxHeartTanks();
 		for (int i = 0; i < maxHeartTanks; i++)
 		{

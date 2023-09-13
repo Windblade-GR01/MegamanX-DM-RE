@@ -39,7 +39,10 @@ public class Hover : CharState
 		hoverExhaust.xDir = character.getAxlXDir();
 
 		if ((hoverTime > 2f && !character.isWhiteAxl()) ||
-			hoverTime > 0.1 && character.player.input.isPressed("jump", character.player)
+			hoverTime > 0.1 && (
+				!Options.main.axlHoverHeld && character.player.input.isPressed("jump", character.player) ||
+				Options.main.axlHoverHeld && !character.player.input.isHeld("jump", character.player)
+			)
 		) {
 			character.changeState(new Fall(), forceChange: true);
 		}

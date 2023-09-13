@@ -445,7 +445,7 @@ public class UpgradeArmorMenu : IMainMenu
 			titleText = "Upgrade Xtreme Armor";
 		}
 		Helpers.drawTextStd(TCat.Title, titleText, 149f, 8f, Alignment.Center, outline: true, 48u);
-		Helpers.drawTextStd("Scrap: " + mainPlayer.scrap, 149f, 25f, Alignment.Center, outline: true, 24u);
+		Helpers.drawTextStd("Metal: " + mainPlayer.scrap, 149f, 25f, Alignment.Center, outline: true, 24u);
 		
 		if (Global.frameCount % 60 < 30) {
 			string leftText = " ";

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 
 namespace MMXOnline;
 
+// Tag: Vile weapon.
 public class VileBall : Weapon
 {
 	public float vileAmmoUsage;
@@ -32,13 +33,13 @@ public class VileBall : Weapon
 			break;
 		case VileBallType.AirBombs:
 			displayName = "Explosive Round";
-			vileAmmoUsage = 4;
+			vileAmmoUsage = 6;
 			description = new string[2] { "These bombs split into two", "upon contact with the ground." };
 			vileWeight = 2;
 			break;
 		case VileBallType.StunBalls:
 			displayName = "Spread Shot";
-			vileAmmoUsage = 5;
+			vileAmmoUsage = 3;
 			description = new string[2] { "Unleash a fan of energy balls", "that stun enemies in their tracks." };
 			killFeedIndex = 55;
 			vileWeight = 2;

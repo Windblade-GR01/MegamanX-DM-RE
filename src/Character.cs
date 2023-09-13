@@ -6147,7 +6147,7 @@ public partial class Character : Actor, IDamagable
 				shootAssassinShot(isAltFire: true);
 				return;
 			}
-			Global.level.gameMode.setHUDErrorMessage(player, "Quick assassinate requires 1 scrap");
+			Global.level.gameMode.setHUDErrorMessage(player, "Quick assassinate requires 1 metal");
 		}
 		if (!(player.weapon is AssassinBullet) || (!player.isVile && !player.isSigma))
 		{
@@ -6445,7 +6445,7 @@ public partial class Character : Actor, IDamagable
 					}
 				} else {
 					Global.level.gameMode.setHUDErrorMessage(
-						player, hyperAxlCost + " scrap needed to enter hypermode.",
+						player, hyperAxlCost + " metal needed to enter hypermode.",
 						playSound: false, resetCooldown: true
 					);
 				}
@@ -6715,7 +6715,7 @@ public partial class Character : Actor, IDamagable
 					Global.level.gameMode.setHUDErrorMessage(player, "Cannot transform with flag");
 				}
 				/*else if (player.scrap < 1) {
-					Global.level.gameMode.setHUDErrorMessage(player, "Transformation requires 1 scrap");
+					Global.level.gameMode.setHUDErrorMessage(player, "Transformation requires 1 metal");
 				} else if (isStealthMode() && !Global.level.isHyperDM()) {
 					Global.level.gameMode.setHUDErrorMessage(player, "Cannot transform as Hyper Axl");
 				}*/
@@ -8834,7 +8834,7 @@ public partial class Character : Actor, IDamagable
 
 	private void cantAffordMaverickMessage()
 	{
-		Global.level.gameMode.setHUDErrorMessage(player, "Maverick requires " + getMaverickCost() + " scrap");
+		Global.level.gameMode.setHUDErrorMessage(player, "Maverick requires " + getMaverickCost() + " metal");
 	}
 
 	private bool canAffordMaverick(MaverickWeapon mw)
@@ -9132,30 +9132,34 @@ public partial class Character : Actor, IDamagable
 			(player.isGrapplerVile() || !charState.isVileAttack)
 		) {
 			if (isLastStand) {
-				player.vileAmmo += Global.spf * 15f;
+				player.vileAmmo += Global.spf * 20f;
 			}
 			else if (player.isPilotVile() && !isLastStand) {
 				if (isVileMK5) {
-					player.vileAmmo += Global.spf * 12f;
+					player.vileAmmo += Global.spf * 16f;
 				} else if (isVileMK2) {
-					player.vileAmmo += Global.spf * 10f;
+					player.vileAmmo += Global.spf * 12f;
 				} else {
 					if (mk5RideArmorPlatform != null) {
-						player.vileAmmo += Global.spf * 15f;
+						player.vileAmmo += Global.spf * 20f;
 					} else {
-						player.vileAmmo += Global.spf * 10f;
+						player.vileAmmo += Global.spf * 12f;
 					}
 				}
 			}
 			else if (player.isGunner()) {
 				if (isVileMK1) {
-					player.vileAmmo += Global.spf * 15f;
+					player.vileAmmo += Global.spf * 20f;
 				} else {
-					player.vileAmmo += Global.spf * 12f;
+					player.vileAmmo += Global.spf * 16f;
 				}
 			}
 			else {
-				player.vileAmmo += Global.spf * 15f;
+				if (charState.isVileAttack) {
+					player.vileAmmo += Global.spf * 5f;
+				} else {
+					player.vileAmmo += Global.spf * 20f;
+				}
 			}
 			if (isLastStand) {
 				player.vileAmmo += Global.spf * 2;
@@ -9562,9 +9566,9 @@ public partial class Character : Actor, IDamagable
 				}
 				if (player.selectedRAIndex == 4 && player.scrap < 10) {
 					if (isVileMK2 || !isVileMK5) {
-						Global.level.gameMode.setHUDErrorMessage(player, "Goliath armor requires 10 scrap");
+						Global.level.gameMode.setHUDErrorMessage(player, "Goliath armor requires 10 metal");
 					} else {
-						Global.level.gameMode.setHUDErrorMessage(player, "Devil Bear armor requires 10 scrap");
+						Global.level.gameMode.setHUDErrorMessage(player, "Devil Bear armor requires 10 metal");
 					}
 					return;
 				}
@@ -9596,9 +9600,9 @@ public partial class Character : Actor, IDamagable
 				changeState(new CallDownMech(vileStartRideArmor, isNew: true, player.isVile), forceChange: true);
 			} else if (player.selectedRAIndex == 4 && player.scrap < 10) {
 				if (isVileMK2 || !isVileMK5) {
-					Global.level.gameMode.setHUDErrorMessage(player, "Goliath armor requires 10 scrap");
+					Global.level.gameMode.setHUDErrorMessage(player, "Goliath armor requires 10 metal");
 				} else {
-					Global.level.gameMode.setHUDErrorMessage(player, "Devil Bear armor requires 10 scrap");
+					Global.level.gameMode.setHUDErrorMessage(player, "Devil Bear armor requires 10 metal");
 				}
 			} else {
 				cantAffordRideArmorMessage();
@@ -9655,7 +9659,7 @@ public partial class Character : Actor, IDamagable
 		}
 		else
 		{
-			Global.level.gameMode.setHUDErrorMessage(player, "Ride Armor requires " + getRideArmorCost() + " scrap");
+			Global.level.gameMode.setHUDErrorMessage(player, "Ride Armor requires " + getRideArmorCost() + " metal");
 		}
 	}
 
@@ -11339,7 +11343,7 @@ public partial class Character : Actor, IDamagable
 				else
 				{
 					Global.level.gameMode.setHUDErrorMessage(
-						player, hyperZeroCost + " scrap needed to enter hypermode.",
+						player, hyperZeroCost + " metal needed to enter hypermode.",
 						playSound: false, resetCooldown: true
 				);
 				}

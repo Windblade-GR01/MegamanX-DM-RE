@@ -118,7 +118,7 @@ public class VileModuleMenu : IMainMenu {
 			Global.sprites["menu_vilefrozencastle"].drawToHUD(0, 232f, 115f);
 		}
 		Helpers.drawTextStd(TCat.Title, "Vile Modules", 149, 8, Alignment.Center, outline: true, 32);
-		Helpers.drawTextStd("Scrap: " + mainPlayer.scrap, 149, 19, Alignment.Center, outline: true, 32);
+		Helpers.drawTextStd("Metal: " + mainPlayer.scrap, 149, 19, Alignment.Center, outline: true, 32);
 
 		// Draw the rest.
 		drawWeaponDescription();
