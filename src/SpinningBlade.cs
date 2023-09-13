@@ -16,6 +16,7 @@ public class SpinningBlade : Weapon {
 		maxAmmo = 16;
 		ammo = maxAmmo;
 		allowSmallBar = false;
+		forceDefaultXShot = true;
 	}
 
 	public override float getAmmoUsage(int chargeLevel) {

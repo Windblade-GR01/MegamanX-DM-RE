@@ -18,6 +18,7 @@ public class TunnelFang : Weapon
 		maxAmmo = 28;
 		ammo = maxAmmo;
 		allowSmallBar = false;
+		forceDefaultXShot = true;
 	}
 
 	public override float getAmmoUsage(int chargeLevel) {

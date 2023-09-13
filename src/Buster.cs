@@ -2,6 +2,7 @@ using System.Collections.Generic;
 
 namespace MMXOnline;
 
+// TAG: X Weapon
 public class Buster : Weapon
 {
 	public List<BusterProj> lemonsOnField = new List<BusterProj>();
@@ -20,6 +21,7 @@ public class Buster : Weapon
 		weaponSlotIndex = 0;
 		shootSounds = new List<string> { "", "", "", "", "" };
 		rateOfFire = 0.15f;
+		forceDefaultXShot = true;
 	}
 
 	public override float getAmmoUsage(int chargeLevel) {

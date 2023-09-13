@@ -16,6 +16,7 @@ public class ShotgunIce : Weapon {
 		maxAmmo = 32;
 		ammo = maxAmmo;
 		allowSmallBar = false;
+		forceDefaultXShot = true;
 	}
 
 	public override float getAmmoUsage(int chargeLevel) {
