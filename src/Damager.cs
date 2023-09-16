@@ -273,9 +273,9 @@ public class Damager
 				RPC.applyDamage.sendRpc(byteParams.ToArray());
 			}
 		}
-		if (owner.isDisguisedAxl && owner.character != null)
-		{
+		if (owner.isDisguisedAxl && owner.character != null) {
 			owner.character.disguiseCoverBlown = true;
+			owner.disguiseRevealTime = 2;
 		}
 		if (damagable.isInvincible(owner, projId) && damage > 0f) {
 			victim.playSound("ding");
@@ -974,7 +974,7 @@ public class Damager
 			}
 			if (maverick.state.superArmor ||
 				maverick.isInvincible(owner, projId) ||
-				character.isSemiInvincible(owner, projId)
+				maverick.isSemiInvincible(owner, projId)
 			) {
 				flinch = 0;
 			}
@@ -1105,7 +1105,7 @@ public class Damager
 				damage = 0;
 				flinch = 0;
 				forceFlinch = false;
-				character.playSound("ding");
+				maverick.playSound("ding");
 			}
 			// Flinch state.
 			if (damage > 0f || flinch > 0 && forceFlinch) {

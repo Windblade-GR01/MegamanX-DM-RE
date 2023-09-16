@@ -539,7 +539,7 @@ public class EnemyTracerProj : Projectile {
 			return;
 		}
 		if (damagable is Character chr) {
-			if (chr.isStealthy(damager.owner.alliance)) { return; }
+			//if (chr.isStealthy(damager.owner.alliance)) { return; }
 			scannedChar = chr;
 			targetChar = chr;
 		}

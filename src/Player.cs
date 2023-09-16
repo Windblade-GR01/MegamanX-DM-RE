@@ -579,6 +579,12 @@ public class Player
 
 	public List<Weapon> preSigmaReviveWeapons;
 
+	public float disguiseRevealTime = 0;
+
+	public bool useDisguiseId {
+		get => (isDisguisedAxl && disguiseRevealTime <= 0);
+	}
+
 	public bool isDefenderFavored
 	{
 		get
@@ -1706,10 +1712,9 @@ public class Player
 		return false;
 	}
 
-	public void update()
-	{
+	public void update() {
 		hyperMaverickCount = 0;
-
+		Helpers.decrementTime(ref disguiseRevealTime);
 		if (Global.level.isRaidBossMode() == true && !isRaidBoss) {
 			autoScrapTimer += 1;
 			if (autoScrapTimer > 240) {
@@ -1717,55 +1722,41 @@ public class Player
 				autoScrapTimer = 0;
 			}
 		}
-		if (character != null)
-		{
+		if (character != null) {
 			character.fgMotion = false;
 		}
-		for (int i = copyShotDamageEvents.Count - 1; i >= 0; i--)
-		{
-			if (Global.time - copyShotDamageEvents[i].time > 2f)
-			{
+		for (int i = copyShotDamageEvents.Count - 1; i >= 0; i--) {
+			if (Global.time - copyShotDamageEvents[i].time > 2f) {
 				copyShotDamageEvents.RemoveAt(i);
 			}
 		}
-		for (int j = grenades.Count - 1; j >= 0; j--)
-		{
-			if (grenades[j].destroyed || grenades[j] == null)
-			{
+		for (int j = grenades.Count - 1; j >= 0; j--) {
+			if (grenades[j].destroyed || grenades[j] == null) {
 				grenades.RemoveAt(j);
 			}
 		}
 		readyTime += Global.spf;
-		if (readyTime >= 1.75f)
-		{
+		if (readyTime >= 1.75f) {
 			readyTextOver = true;
 		}
-		if (Global.level.gameMode.isOver && aiTakeover)
-		{
+		if (Global.level.gameMode.isOver && aiTakeover) {
 			aiTakeover = false;
 			isAI = false;
-			if (character != null)
-			{
+			if (character != null) {
 				character.ai = null;
 			}
 		}
-		if (!Global.level.gameMode.isOver)
-		{
+		if (!Global.level.gameMode.isOver) {
 			respawnTime -= Global.spf;
 		}
-		if (ownedByLocalPlayer && Global.isOnFrame(30))
-		{
+		if (ownedByLocalPlayer && Global.isOnFrame(30)) {
 			RPC.updatePlayer.sendRpc(id, kills, deaths);
 			RPC.updateHdmPlayer.sendRpc(id, assists, isNonSpectatorOverride);
 		}
-		if (character == null && respawnTime <= 0f && eliminated())
-		{
-			if (Global.serverClient != null && isMainPlayer)
-			{
+		if (character == null && respawnTime <= 0f && eliminated()) {
+			if (Global.serverClient != null && isMainPlayer) {
 				RPC.makeSpectator.sendRpc(id, makeSpectator: true);
-			}
-			else
-			{
+			} else {
 				isSpectator = true;
 			}
 			return;
@@ -1773,39 +1764,28 @@ public class Player
 		vileFormToRespawnAs = 0;
 		hyperSigmaRespawn = false;
 		hyperXRespawn = false;
-		if (isVile)
-		{
+		if (isVile) {
 			int maxRAIndex = 4;
 			if (character?.isVileMK2 == true || character?.isVileMK5 == true) {
 				maxRAIndex = 4;
 			}
-			if (isSelectingRA())
-			{
-				if (input.isPressedMenu("menudown"))
-				{
+			if (isSelectingRA()) {
+				if (input.isPressedMenu("menudown")) {
 					selectedRAIndex--;
-					if (selectedRAIndex < 0)
-					{
+					if (selectedRAIndex < 0) {
 						selectedRAIndex = maxRAIndex;
 					}
-				}
-				else if (input.isPressedMenu("menuup"))
-				{
+				} else if (input.isPressedMenu("menuup")) {
 					selectedRAIndex++;
-					if (selectedRAIndex > maxRAIndex)
-					{
+					if (selectedRAIndex > maxRAIndex) {
 						selectedRAIndex = 0;
 					}
 				}
 			}
-			if (canReviveVile())
-			{
-				if (input.isPressed("special1", this) || Global.shouldAiAutoRevive)
-				{
+			if (canReviveVile()) {
+				if (input.isPressed("special1", this) || Global.shouldAiAutoRevive) {
 					reviveVile(toMK5: false);
-				}
-				else if (input.isPressed("shoot", this) && !lastDeathWasVileMK2)
-				{
+				} else if (input.isPressed("shoot", this) && !lastDeathWasVileMK2) {
 					reviveVile(toMK5: true);
 				}
 			}
@@ -1813,56 +1793,38 @@ public class Player
 				resistDeathVile();
 			}
 		}
-		if (isSigma)
-		{
-			if (isSelectingCommand())
-			{
-				if (maverickWeapon.selCommandIndexX == 1)
-				{
-					if (input.isPressedMenu("menudown"))
-					{
+		if (isSigma) {
+			if (isSelectingCommand()) {
+				if (maverickWeapon.selCommandIndexX == 1) {
+					if (input.isPressedMenu("menudown")) {
 						maverickWeapon.selCommandIndex--;
-						if (maverickWeapon.selCommandIndex < 1)
-						{
+						if (maverickWeapon.selCommandIndex < 1) {
 							maverickWeapon.selCommandIndex = 4;
 						}
-					}
-					else if (input.isPressedMenu("menuup"))
-					{
+					} else if (input.isPressedMenu("menuup")) {
 						maverickWeapon.selCommandIndex++;
-						if (maverickWeapon.selCommandIndex > 4)
-						{
+						if (maverickWeapon.selCommandIndex > 4) {
 							maverickWeapon.selCommandIndex = 1;
 						}
 					}
-				}
-				else if (input.isPressedMenu("left") && maverickWeapon.selCommandIndexX == 2)
-				{
+				} else if (input.isPressedMenu("left") && maverickWeapon.selCommandIndexX == 2) {
 					maverickWeapon.selCommandIndexX = 1;
-				}
-				else if (input.isPressedMenu("right") && maverickWeapon.selCommandIndexX == 0)
-				{
+				} else if (input.isPressedMenu("right") && maverickWeapon.selCommandIndexX == 0) {
 					maverickWeapon.selCommandIndexX = 1;
 				}
 			}
-			if (canReviveSigma(out var spawnPoint2) && (input.isPressed("special1", this) || Global.level.isHyper1v1() || Global.shouldAiAutoRevive))
-			{
+			if (canReviveSigma(out var spawnPoint2) && (input.isPressed("special1", this) || Global.level.isHyper1v1() || Global.shouldAiAutoRevive)) {
 				reviveSigma(spawnPoint2);
 			}
-		}
-		else if (isX && canReviveX() && (input.isPressed("special2", this) || Global.shouldAiAutoRevive))
-		{
+		} else if (isX && canReviveX() && (input.isPressed("special2", this) || Global.shouldAiAutoRevive)) {
 			reviveX();
 		}
-		if (character == null)
-		{
+		if (character == null) {
 			bool sendRpc = ownedByLocalPlayer;
 			ushort charNetId = getCharActorNetId();
-			if (shouldRespawn())
-			{
+			if (shouldRespawn()) {
 				SpawnPoint spawnPoint = Global.level.getSpawnPoint(this, !warpedInOnce);
-				if (spawnPoint == null)
-				{
+				if (spawnPoint == null) {
 					return;
 				}
 				int spawnPointIndex = Global.level.spawnPoints.IndexOf(spawnPoint);

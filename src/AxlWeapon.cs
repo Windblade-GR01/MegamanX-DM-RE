@@ -68,8 +68,7 @@ public class AxlWeapon : Weapon
 	{
 		darknessRecharge = false;
 		bool isWhiteAxlCopyShot = axlBulletType == AxlBulletType.WhiteAxlCopyShot2;
-		if (axlBulletType == AxlBulletType.WhiteAxlCopyShot2)
-		{
+		if (axlBulletType == AxlBulletType.WhiteAxlCopyShot2) {
 			axlBulletType = AxlBulletType.AltFire;
 		}
 		if (player.character == null) {
@@ -213,10 +212,39 @@ public class AxlWeapon : Weapon
 			chr.switchTime = shootTime * 1.5f;
 			chr.altSwitchTime = shootTime * 1.5f;
 		}
-		float aimBackwardsAmount = chr.getAimBackwardsAmount();
-		shootTime *= 1f + aimBackwardsAmount * 0.25f;
-		altShootTime *= 1f + aimBackwardsAmount * 0.25f;
 		isSecondShot = !isSecondShot;
+
+		bool aimBackwards = chr.isReverseShooting();
+		if (aimBackwards) {
+			shootTime *= 1.25f;
+			altShootTime *= 1.25f;
+		}
+		// Axl back aim debuff.
+		if (chr.isDashing) {
+			float targetReverseTime = 0.5f;
+			int targetDir = chr.xDir;
+			if (aimBackwards) {
+				targetDir *= -1;
+			}
+			if (shootTime > targetReverseTime) {
+				targetReverseTime = shootTime;
+			}
+			if (altShootTime > targetReverseTime) {
+				targetReverseTime = altShootTime;
+			}
+			// If facing rigth we debuff the left.
+			if (targetDir == 1) {
+				if (targetReverseTime > chr.axlReverseDebuffTime.left) {
+					chr.axlReverseDebuffTime.left = targetReverseTime;
+				}
+			}
+			// If facing left we debuff the rigth.
+			if (targetDir == -1) {
+				if (targetReverseTime > chr.axlReverseDebuffTime.rigth) {
+					chr.axlReverseDebuffTime.rigth = targetReverseTime;
+				}
+			}
+		}
 	}
 
 	public virtual void axlGetProjectile(Weapon weapon, Point bulletPos, int xDir, Player player, float angle, IDamagable target, Character headshotTarget, Point cursorPos, int chargeLevel, ushort netId)

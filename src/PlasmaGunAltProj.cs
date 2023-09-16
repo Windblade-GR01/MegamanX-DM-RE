@@ -65,8 +65,11 @@ public class PlasmaGunAltProj : Projectile
 		foreach (Player player in Global.level.players)
 		{
 			Character enemy = player.character;
-			if (enemy != null && enemy.canBeDamaged(base.owner.alliance, base.owner.id, projId) && !enemy.isStealthy(base.owner.alliance) && !(bulletPos.distanceTo(enemy.getCenterPos()) > 100f))
-			{
+			if (enemy != null &&
+				enemy.canBeDamaged(base.owner.alliance, base.owner.id, projId) &&
+				//!enemy.isStealthy(base.owner.alliance) &&
+				bulletPos.distanceTo(enemy.getCenterPos()) <= 100f
+			) {
 				Point dirToEnemy = bulletPos.directionToNorm(enemy.getCenterPos());
 				float ang = bulletDir.angleWith(dirToEnemy);
 				if (!(ang > 45f) && Global.level.noWallsInBetween(bulletPos, enemy.getCenterPos()) && ang < closestAngle)

@@ -49,7 +49,7 @@ public class ItemTracerProj : Projectile
 			return;
 		}
 		Character chr = damagable as Character;
-		if (scannedChar != null || chr == null || chr.isStealthy(damager.owner.alliance))
+		if (scannedChar != null || chr == null) //|| chr.isStealthy(damager.owner.alliance))
 		{
 			return;
 		}

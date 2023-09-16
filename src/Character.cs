@@ -594,6 +594,8 @@ public partial class Character : Actor, IDamagable
 
 	public Hunter[] maverickHunters;
 
+	public (float left, float rigth) axlReverseDebuffTime = (0, 0);
+
 	public int selectedHunter {
 		get;
 		private set;
@@ -2039,14 +2041,26 @@ public partial class Character : Actor, IDamagable
 		if (ctfFlag != null) {
 			return 1f;
 		}
-		if (isDashing) {
-			if (player.axlWeapon != null &&
-				(player.axlWeapon.shootTime > 0 || player.axlWeapon.altShootTime > 0) &&
-				player.axlWeapon is FlameBurner
-			) {
-				return 1.75f;
+		if (player.isAxl && charState is not DodgeRoll) {
+			if (!isDashing) {
+				return 1;
 			}
-			return 2f;
+			if (xDir == 1 && axlReverseDebuffTime.rigth > 0) {
+				if (charState is Dash || charState is AirDash) {
+					return 1.375f;
+				}
+				return 1;
+			}
+			if (xDir == -1 && axlReverseDebuffTime.left > 0) {
+				if (charState is Dash || charState is AirDash) {
+					return 1.375f;
+				}
+				return 1;
+			}
+			return 2;
+		}
+		if (isDashing) {
+			return 2;
 		}
 		return 1f;
 	}
@@ -2407,10 +2421,12 @@ public partial class Character : Actor, IDamagable
 			dropFlagProgress = 0f;
 			dropFlagUnlocked = false;
 		}
-		if (Global.level.gameMode.isTeamMode && !Global.level.isRaidBossMode())
-		{
+		if (Global.level.gameMode.isTeamMode && !Global.level.isRaidBossMode()) {
 			int alliance = player.alliance;
-			if (player.alliance != Global.level.mainPlayer.alliance && player.isDisguisedAxl) {
+			if (player.alliance != Global.level.mainPlayer.alliance && 
+				player.isDisguisedAxl &&
+				player.disguiseRevealTime <= 0
+			) {
 				alliance = Global.level.mainPlayer.alliance;
 			}
 			removeRenderEffect(RenderEffectType.BlueShadow);
@@ -2670,7 +2686,7 @@ public partial class Character : Actor, IDamagable
 		{
 			addRenderEffect(RenderEffectType.StockedSaber, 0.05f, 0.1f);
 		}
-		if (player.isZero && !player.isDisguisedAxl && !Global.level.is1v1() &&
+		if (player.isZero && (!player.isDisguisedAxl || player.useDisguiseId) && !Global.level.is1v1() &&
 			!Global.level.isHyperDM() &&
 			Global.level.gameMode is not RaidBoss
 		) {
@@ -3411,18 +3427,14 @@ public partial class Character : Actor, IDamagable
 		return xDir;
 	}
 
-	public bool isStealthy(int alliance)
-	{
-		if (player.alliance == alliance)
-		{
+	public bool isStealthy(int alliance) {
+		if (player.alliance == alliance) {
 			return false;
 		}
-		if (isInvisibleBS.getValue())
-		{
+		if (isInvisibleBS.getValue()) {
 			return true;
 		}
-		if (player.isDisguisedAxl)
-		{
+		if (player.isDisguisedAxl && player.useDisguiseId) {
 			return true;
 		}
 		return false;
@@ -4392,21 +4404,33 @@ public partial class Character : Actor, IDamagable
 			{
 				shouldDrawHealthBar = true;
 			}*/
-			else if (player.isMainPlayer && player.isDisguisedAxl && Global.level.gameMode.isTeamMode)
-			{
+			else if (player.isMainPlayer &&
+				player.isDisguisedAxl &&
+				Global.level.gameMode.isTeamMode &&
+				player.useDisguiseId
+			) {
 				overrideName = player.disguise.targetName;
 				overrideColor = ((player.alliance == 0) ? Helpers.DarkRed : Helpers.DarkBlue);
 				shouldDrawName = true;
 			}
-			else if (!player.isMainPlayer && player.isDisguisedAxl && Global.level.gameMode.isTeamMode && player.alliance != Global.level.mainPlayer.alliance)
-			{
+			else if (!player.isMainPlayer &&
+				player.isDisguisedAxl &&
+				Global.level.gameMode.isTeamMode &&
+				player.alliance != Global.level.mainPlayer.alliance &&
+				player.useDisguiseId
+			) {
 				overrideName = player.disguise.targetName;
 				overrideColor = ((player.alliance == 0) ? Helpers.DarkRed : Helpers.DarkBlue);
 				shouldDrawName = true;
 				shouldDrawHealthBar = true;
 			}
-			else if (!player.isMainPlayer && Global.level.mainPlayer.isDisguisedAxl && Global.level.gameMode.isTeamMode && player.alliance != Global.level.mainPlayer.alliance && !isStealthy(Global.level.mainPlayer.alliance))
-			{
+			else if (!player.isMainPlayer &&
+				Global.level.mainPlayer.isDisguisedAxl &&
+				Global.level.gameMode.isTeamMode &&
+				player.alliance != Global.level.mainPlayer.alliance &&
+				player.useDisguiseId &&
+				!isStealthy(Global.level.mainPlayer.alliance)
+			) {
 				shouldDrawName = true;
 				shouldDrawHealthBar = true;
 			}
@@ -6309,6 +6333,8 @@ public partial class Character : Actor, IDamagable
 		Helpers.decrementTime(ref revTime);
 		Helpers.decrementTime(ref voltTornadoTime);
 		Helpers.decrementTime(ref stealthRevealTime);
+		Helpers.decrementTime(ref axlReverseDebuffTime.left);
+		Helpers.decrementTime(ref axlReverseDebuffTime.rigth);
 
 		if (stingChargeTime > 0f && (player.isUsingSubTank() || ctfFlag != null)) {
 			stealthRevealTime = stealthRevealTimeMax;
@@ -7794,12 +7820,13 @@ public partial class Character : Actor, IDamagable
 		Point cursorPos = player.axlGenericCursorWorldPos;
 		float angle = gunArmOrigin.directionTo(cursorPos).angle;
 		decimal adjustedAngle = (decimal)gunArmOrigin.add(getMuzzleOffset(angle)).directionTo(cursorPos).angle;
-
+		/*
 		if (!ignoreRestrictions && isReverseShooting() && charState is Dash) {
 			adjustedAngle += 180;
 			adjustedAngle *= -1;
 			adjustedAngle = adjustedAngle % 360;
 		}
+		*/
 		if (axlXDir == -1 && !ignoreXDir) {
 			adjustedAngle += 180;
 		}

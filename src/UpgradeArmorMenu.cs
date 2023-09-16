@@ -124,199 +124,135 @@ public class UpgradeArmorMenu : IMainMenu
 			{
 				return;
 			}
-			if (Global.input.isPressedMenu("menuselectprimary"))
-			{
-				if (selectArrowPosY == 0)
-				{
-					if (mainPlayer.helmetArmorNum != xGame)
-					{
-						if (!mainPlayer.isHeadArmorPurchased(xGame))
-						{
-							if (mainPlayer.scrap >= helmetPrice())
-							{
+			if (Global.input.isPressedMenu("menuselectprimary")) {
+				if (selectArrowPosY == 0) {
+					if (mainPlayer.helmetArmorNum != xGame) {
+						if (!mainPlayer.isHeadArmorPurchased(xGame)) {
+							if (mainPlayer.scrap >= helmetPrice()) {
 								purchaseHelmetArmor(mainPlayer, xGame);
 								Global.playSound("ching");
-								if (mainPlayer.helmetArmorNum == 0)
-								{
+								if (mainPlayer.helmetArmorNum == 0) {
 									upgradeHelmetArmor(mainPlayer, xGame);
 								}
 							}
-						}
-						else
-						{
+						} else {
 							upgradeHelmetArmor(mainPlayer, 0);
 							upgradeHelmetArmor(mainPlayer, xGame);
 							Global.playSound("ching");
 						}
-					}
-					else if (mainPlayer.character != null) {
+					} else if (mainPlayer.character != null) {
 						EquipUpgrade(ArmorP.Helm);
 					}
 					extraArmorChecks(mainPlayer, xGame);
 				}
-				if (selectArrowPosY == 1)
-				{
-					if (mainPlayer.bodyArmorNum != xGame)
-					{
-						if (!mainPlayer.isBodyArmorPurchased(xGame))
-						{
-							if (mainPlayer.scrap >= armorPrice())
-							{
+				if (selectArrowPosY == 1) {
+					if (mainPlayer.bodyArmorNum != xGame) {
+						if (!mainPlayer.isBodyArmorPurchased(xGame)) {
+							if (mainPlayer.scrap >= armorPrice()) {
 								purchaseBodyArmor(mainPlayer, xGame);
 								Global.playSound("ching");
-								if (mainPlayer.bodyArmorNum == 0)
-								{
+								if (mainPlayer.bodyArmorNum == 0) {
 									upgradeBodyArmor(mainPlayer, xGame);
 								}
 							}
-						}
-						else
-						{
+						} else {
 							upgradeBodyArmor(mainPlayer, 0);
 							upgradeBodyArmor(mainPlayer, xGame);
 							Global.playSound("ching");
 						}
-					}
-					else if (mainPlayer.character != null) {
+					} else if (mainPlayer.character != null) {
 						EquipUpgrade(ArmorP.Body);
 					}
 					extraArmorChecks(mainPlayer, xGame);
 				}
-				if (selectArrowPosY == 2)
-				{
-					if (mainPlayer.armArmorNum != xGame)
-					{
-						if (!mainPlayer.isArmArmorPurchased(xGame))
-						{
-							if (mainPlayer.scrap >= armsPrice())
-							{
+				if (selectArrowPosY == 2) {
+					if (mainPlayer.armArmorNum != xGame) {
+						if (!mainPlayer.isArmArmorPurchased(xGame)) {
+							if (mainPlayer.scrap >= armsPrice()) {
 								purchaseArmArmor(mainPlayer, xGame);
 								Global.playSound("ching");
-								if (mainPlayer.armArmorNum == 0)
-								{
+								if (mainPlayer.armArmorNum == 0) {
 									upgradeArmArmor(mainPlayer, xGame);
 								}
 							}
-						}
-						else
-						{
+						} else {
 							upgradeArmArmor(mainPlayer, 0);
 							upgradeArmArmor(mainPlayer, xGame);
 							Global.playSound("ching");
 						}
-					}
-					else if (mainPlayer.character != null) {
+					} else if (mainPlayer.character != null) {
 						EquipUpgrade(ArmorP.Arm);
 					}
 					extraArmorChecks(mainPlayer, xGame);
 				}
-				if (selectArrowPosY != 3)
-				{
+				if (selectArrowPosY != 3) {
 					return;
 				}
-				if (mainPlayer.bootsArmorNum != xGame)
-				{
-					if (!mainPlayer.isBootsArmorPurchased(xGame))
-					{
-						if (mainPlayer.scrap >= bootsPrice())
-						{
+				if (mainPlayer.bootsArmorNum != xGame) {
+					if (!mainPlayer.isBootsArmorPurchased(xGame)) {
+						if (mainPlayer.scrap >= bootsPrice()) {
 							purchaseBootsArmor(mainPlayer, xGame);
 							Global.playSound("ching");
-							if (mainPlayer.bootsArmorNum == 0)
-							{
+							if (mainPlayer.bootsArmorNum == 0) {
 								upgradeBootsArmor(mainPlayer, xGame);
 							}
 						}
-					}
-					else
-					{
+					} else {
 						upgradeBootsArmor(mainPlayer, 0);
 						upgradeBootsArmor(mainPlayer, xGame);
 						Global.playSound("ching");
 					}
-				}
-				else if (mainPlayer.character != null) {
+				} else if (mainPlayer.character != null) {
 					EquipUpgrade(ArmorP.Boots);
 				}
 				extraArmorChecks(mainPlayer, xGame);
-			} else if (Global.input.isPressedMenu("special1"))
-			{
-				if (selectArrowPosY == 2)
-				{
-					if (mainPlayer.armArmorNum != xGame + 1 && xGame == 4)
-					{
-						if (!mainPlayer.isArmArmorPurchased(xGame + 1))
-						{
-							if (mainPlayer.scrap >= armsPrice())
-							{
+			} else if (Global.input.isPressedMenu("special1")) {
+				if (selectArrowPosY == 2) {
+					if (mainPlayer.armArmorNum != xGame + 1 && xGame == 4) {
+						if (!mainPlayer.isArmArmorPurchased(xGame + 1)) {
+							if (mainPlayer.scrap >= armsPrice()) {
 								purchaseArmArmor(mainPlayer, xGame + 1);
 								Global.playSound("ching");
-								if (mainPlayer.armArmorNum == 0)
-								{
+								if (mainPlayer.armArmorNum == 0) {
 									upgradeArmArmor(mainPlayer, xGame + 1);
 								}
 							}
-						}
-						else
-						{
+						} else {
 							upgradeArmArmor(mainPlayer, 0);
 							upgradeArmArmor(mainPlayer, xGame + 1);
 							Global.playSound("ching");
 						}
 					}
 				}
-			}
-			else
-			{
-				if (!Global.input.isPressedMenu("menuselectsecondary"))
-				{
+			} else {
+				if (!Global.input.isPressedMenu("menuselectsecondary")) {
 					return;
 				}
-				if (selectArrowPosY == 0 && mainPlayer.helmetArmorNum == xGame)
-				{
-					if (mainPlayer.hasAllX3Armor() && mainPlayer.hasChip(2))
-					{
+				if (selectArrowPosY == 0 && mainPlayer.helmetArmorNum == xGame) {
+					if (mainPlayer.hasAllX3Armor() && mainPlayer.hasChip(2)) {
 						mainPlayer.setChipNum(2, remove: true);
-					}
-					else
-					{
+					} else {
 						upgradeHelmetArmor(mainPlayer, 0);
 					}
 				}
-				if (selectArrowPosY == 1 && mainPlayer.bodyArmorNum == xGame)
-				{
-					if (mainPlayer.hasAllX3Armor() && mainPlayer.hasChip(1))
-					{
+				if (selectArrowPosY == 1 && mainPlayer.bodyArmorNum == xGame) {
+					if (mainPlayer.hasAllX3Armor() && mainPlayer.hasChip(1)) {
 						mainPlayer.setChipNum(1, remove: true);
-					}
-					else
-					{
+					} else {
 						upgradeBodyArmor(mainPlayer, 0);
 					}
 				}
-				if (selectArrowPosY == 2 && mainPlayer.armArmorNum == xGame)
-				{
-					if (mainPlayer.hasAllX3Armor() && mainPlayer.hasChip(3))
-					{
+				if (selectArrowPosY == 2 && mainPlayer.armArmorNum == xGame) {
+					if (mainPlayer.hasAllX3Armor() && mainPlayer.hasChip(3)) {
 						mainPlayer.setChipNum(3, remove: true);
-					}
-					else
-					{
+					} else {
 						upgradeArmArmor(mainPlayer, 0);
 					}
 				}
-				if (selectArrowPosY == 2 && mainPlayer.armArmorNum == xGame + 1 && xGame == 4)
-				{
-					upgradeArmArmor(mainPlayer, 0);
-				}
-				if (selectArrowPosY == 3 && mainPlayer.bootsArmorNum == xGame)
-				{
-					if (mainPlayer.hasAllX3Armor() && mainPlayer.hasChip(0))
-					{
+				if (selectArrowPosY == 3 && mainPlayer.bootsArmorNum == xGame) {
+					if (mainPlayer.hasAllX3Armor() && mainPlayer.hasChip(0)) {
 						mainPlayer.setChipNum(0, remove: true);
-					}
-					else
-					{
+					} else {
 						upgradeBootsArmor(mainPlayer, 0);
 					}
 				}

@@ -834,37 +834,28 @@ public class RideArmor : Actor, IDamagable
 			yPushVel = moveZone.moveVel.y;
 		}
 
-		if (isExploding || enterCooldown > 0f || !canBeEntered() || !(other.otherCollider.actor is Character chr) || !chr.canEnterRideArmor() || !(chr.charState is Fall fallState) || !(MathF.Abs(chr.pos.x - pos.x) < 10f))
-		{
+		if (isExploding || enterCooldown > 0f || !canBeEntered() ||
+			other.otherCollider.actor is not Character chr || !chr.canEnterRideArmor() ||
+			chr.charState is not Fall fallState || !(MathF.Abs(chr.pos.x - pos.x) < 10f)
+		) {
 			return;
 		}
-		if (Global.serverClient != null)
-		{
-			if (isNeutral)
-			{
-				if (claimed)
-				{
+		if (Global.serverClient != null) {
+			if (isNeutral) {
+				if (claimed) {
 					return;
 				}
-				if (!ownedByLocalPlayer && chr.ownedByLocalPlayer)
-				{
+				if (!ownedByLocalPlayer && chr.ownedByLocalPlayer) {
 					fallState.setLimboVehicleCheck(this);
 					return;
 				}
-				if (!ownedByLocalPlayer || !chr.ownedByLocalPlayer)
-				{
+				if (!ownedByLocalPlayer || !chr.ownedByLocalPlayer) {
 					return;
 				}
-			}
-			else if (chr?.vileStartRideArmor != this)
-			{
+			} else if (netOwner != chr?.player) {
 				return;
 			}
 		} else if (!isNeutral && netOwner != chr?.player) {
-			return;
-		}
-		else if (!isNeutral && chr.player != netOwner)
-		{
 			return;
 		}
 		if (checkMK1Platform(chr)) {
@@ -891,50 +882,37 @@ public class RideArmor : Actor, IDamagable
 			return proj;
 		}
 
-		if (sprite.name.Contains("attack"))
-		{
-			if (raNum == 0)
-			{
+		if (sprite.name.Contains("attack")) {
+			if (raNum == 0) {
 				proj = new GenericMeleeProj(
 					new MechPunchWeapon(player), centerPoint,
 					ProjIds.MechPunch, player, owningActor: this
 				);
-			}
-			else if (raNum == 1)
-			{
+			} else if (raNum == 1) {
 				proj = new GenericMeleeProj(
 					new MechKangarooPunchWeapon(player), centerPoint,
 					ProjIds.MechKangarooPunch, player, owningActor: this
 				);
-			}
-			else if (raNum == 4)
-			{
+			} else if (raNum == 4) {
 				proj = new GenericMeleeProj(
 					new MechGoliathPunchWeapon(player), centerPoint,
 					ProjIds.MechGoliathPunch, player, owningActor: this
 				);
-			}
-			else if (raNum == 5)
-			{
+			} else if (raNum == 5) {
 				proj = new GenericMeleeProj(
 					new MechDevilBearPunchWeapon(player), centerPoint,
 					ProjIds.MechDevilBearPunch, player, owningActor: this
 				);
 			}
-		}
-		else if (sprite.name.Contains("charge"))
-		{
+		} else if (sprite.name.Contains("charge")) {
 			proj = new GenericMeleeProj(
 				new MechChainChargeWeapon(player), centerPoint,
 				ProjIds.MechChain, player, owningActor: this
 			);
-		}
-		else if (hitbox.name == "stomp" && deltaPos.y > 150f * Global.spf && character != null && !character.isInvulnBS.getValue())
-		{
+		} else if (hitbox.name == "stomp" && deltaPos.y > 150f * Global.spf && character != null && !character.isInvulnBS.getValue()) {
 			bool canDamage = deltaPos.y > 150f * Global.spf;
 			float? overrideDamage = (sprite.name.EndsWith("groundpound") ? new float?(4f) : null);
-			if (!canDamage)
-			{
+			if (!canDamage) {
 				overrideDamage = 0f;
 			}
 			ProjIds overrideProjId = (sprite.name.EndsWith("groundpound") ? ProjIds.MechFrogGroundPound : ProjIds.MechStomp);
@@ -952,8 +930,7 @@ public class RideArmor : Actor, IDamagable
 				proj = new GenericMeleeProj(new MechHawkStompWeapon(player), centerPoint, ProjIds.MechStomp, player, (!canDamage) ? new float?(0f) : null);
 			}
 			*/
-			if (raNum == 3)
-			{
+			if (raNum == 3) {
 				proj = new GenericMeleeProj(
 					new MechFrogStompWeapon(player), centerPoint,
 					overrideProjId, player, overrideDamage,

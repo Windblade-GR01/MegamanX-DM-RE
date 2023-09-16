@@ -10,10 +10,10 @@ public class RollingShieldProjCharged : Projectile {
 
 	public float shieldCooldown;
 
-	public float shieldHP = 8;
+	public float shieldHP = 6;
 
 	public RollingShieldProjCharged(Weapon weapon, Point pos, int xDir, Player player, ushort netProjId)
-		: base(weapon, pos, xDir, 0f, 1f, player, "rolling_shield_charge_flash", 0, 0.75f, netProjId, player.ownedByLocalPlayer) {
+		: base(weapon, pos, xDir, 0f, 0, player, "rolling_shield_charge_flash", 0, 0.75f, netProjId, player.ownedByLocalPlayer) {
 		projId = 14;
 		fadeSprite = "rolling_shield_charge_break";
 		fadeSound = "hit";
