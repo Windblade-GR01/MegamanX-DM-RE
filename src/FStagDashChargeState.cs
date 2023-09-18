@@ -4,9 +4,7 @@ public class FStagDashChargeState : MaverickState
 {
 	private FStagDashChargeProj proj;
 
-	public FStagDashChargeState()
-		: base("angry", "")
-	{
+	public FStagDashChargeState() : base("angry", "") {
 		superArmor = true;
 	}
 

@@ -97,11 +97,6 @@ public class Hyouretsuzan : CharState
 	public override void onEnter(CharState oldState)
 	{
 		base.onEnter(oldState);
-		if (type == HyouretsuzanType.Rakukojin) {
-			character.deltaPos.y = 0;
-			character.prevPos.y = character.pos.y;
-			character.vel.y = 0f;
-		}
 		if (character.vel.y < 0f)
 		{
 			character.vel.y = 0f;

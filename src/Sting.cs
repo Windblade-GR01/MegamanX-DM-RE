@@ -37,7 +37,7 @@ public class Sting : Weapon {
 			player.input.isHeld(Control.Up, player) &&
 			!player.character.isInvisibleBS.getValue()
 		) {
-			addAmmo(-3, player);
+			useAmmo(3, player);
 			player.character.stingChargeTime = 3;
 			if (player.hasPlasma() && player.ownedByLocalPlayer) {
 				new BusterForcePlasmaHit(2, this, pos, xDir, player, player.getNextActorNetId(), rpc: true);

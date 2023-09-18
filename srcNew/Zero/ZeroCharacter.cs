@@ -111,7 +111,7 @@ public partial class Character : Actor, IDamagable {
 			return false;
 		}
 		turnToInput(player.input, player);
-		player.zeroGigaAttackWeapon.addAmmo(0f - player.zeroGigaAttackWeapon.getAmmoUsage(0), player);
+		player.zeroGigaAttackWeapon.useAmmo(player.zeroGigaAttackWeapon.getAmmoUsage(0), player);
 		if (player.zeroGigaAttackWeapon is RekkohaWeapon) {
 			changeState(new Rekkoha(player.zeroGigaAttackWeapon), forceChange: true);
 		} else {
@@ -124,7 +124,7 @@ public partial class Character : Actor, IDamagable {
 		turnToInput(player.input, player);
 		bool isHyperZero = (isBlackZero() || isAwakenedZero() || isNightmareZero);
 		if (isHyperZero && player.zeroGigaAttackWeapon.ammo >= player.zeroGigaAttackWeapon.getAmmoUsage(0)) {
-			player.zeroGigaAttackWeapon.addAmmo(0f - player.zeroGigaAttackWeapon.getAmmoUsage(0), player);
+			player.zeroGigaAttackWeapon.useAmmo(player.zeroGigaAttackWeapon.getAmmoUsage(0), player);
 			changeState(new Rakuhouha(player.zeroGigaAttackWeapon), forceChange: true);
 			return true;
 		}

@@ -94,6 +94,7 @@ public class AxlBullet : AxlWeapon {
 			//dont worry gacel, i changed the name of the files
 			break;
 		}
+		isSideArm = true;
 	}
 
 	public override float getAmmoUsage(int chargeLevel) {
@@ -261,7 +262,7 @@ public class AxlBullet : AxlWeapon {
 		if (isSecond) {
 			if (player.axlBulletAmmo[5] <= 0) { return; }
 			player.character.recoilTime = 0.2f;
-			addAmmo(-getAmmoUsage(0), player);
+			useAmmo(getAmmoUsage(0), player);
 			player.axlBulletAmmo[5]--;
 			if (player.axlBulletAmmo[5] < 0) { player.axlBulletAmmo[5] = 0; }
 			player.character.playSound("machineBullets");

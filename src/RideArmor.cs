@@ -1104,6 +1104,7 @@ public class RideArmor : Actor, IDamagable
 				}
 			}
 			killer.awardScrap();
+			killer.onKillEffects();
 		}
 		if (assister != null && assister != victim) {
 			assister.rideKills += 1;
@@ -1112,6 +1113,7 @@ public class RideArmor : Actor, IDamagable
 				assister.rideKills = 0;
 			}
 			assister.awardScrap();
+			assister.onKillEffects();
 		}
 		Global.level.gameMode.addKillFeedEntry(
 			new KillFeedEntry(killer, assister, victim, weaponIndex, specialVictim: 1)

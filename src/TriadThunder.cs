@@ -49,7 +49,7 @@ public class TriadThunder : Weapon {
 		}
 		else if (player.character.ownedByLocalPlayer) {
 			if (chargeLevel >= 3 && player.input.isHeld("down", player)) {
-				addAmmo(-2f, player);
+				useAmmo(2, player);
 				player.character.changeState(new TriadThunderChargedState(player.character.grounded), forceChange: true);
 			} else {
 				int type;

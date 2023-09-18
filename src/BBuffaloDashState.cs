@@ -6,9 +6,7 @@ public class BBuffaloDashState : MaverickState
 
 	private Actor victim;
 
-	public BBuffaloDashState()
-		: base("dash", "dash_start")
-	{
+	public BBuffaloDashState() : base("dash", "dash_start") {
 		superArmor = true;
 	}
 

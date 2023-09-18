@@ -20,6 +20,9 @@ public class AxlWeapon : Weapon
 
 	public bool darknessRecharge;
 
+	public bool isRealWeapon = true;
+	public bool isSideArm = false;
+
 	public AxlWeapon(int altFire)
 	{
 		this.altFire = altFire;
@@ -284,6 +287,6 @@ public class AxlWeapon : Weapon
 			return;
 		}
 		axlRechargeTime = 0f;
-		addAmmo(1f, player);
+		addAmmo(1);
 	}
 }

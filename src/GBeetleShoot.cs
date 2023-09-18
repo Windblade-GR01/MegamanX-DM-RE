@@ -6,9 +6,11 @@ public class GBeetleShoot : MaverickState
 
 	private bool isSecond;
 
-	public GBeetleShoot(bool isSecond)
-		: base(isSecond ? "attackproj2" : "attackproj", isSecond ? "attackproj2_start" : "attackproj_start")
-	{
+	public GBeetleShoot(
+		bool isSecond
+	) : base(
+		isSecond ? "attackproj2" : "attackproj", isSecond ? "attackproj2_start" : "attackproj_start"
+	) {
 		this.isSecond = isSecond;
 		exitOnAnimEnd = true;
 		superArmor = true;

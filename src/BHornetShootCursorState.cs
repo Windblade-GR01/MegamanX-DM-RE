@@ -5,7 +5,6 @@ public class BHornetShootCursorState : MaverickState
 	private bool shotOnce;
 
 	public BHornetShootCursorState(bool isGrounded) : base(isGrounded ? "attack" : "fly_attack", "") {
-		superArmor = true;
 		landSprite = "attack";
 		jumpSprite = "fly_attack";
 		landJumpFrameReset = false;

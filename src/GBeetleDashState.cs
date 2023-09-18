@@ -10,9 +10,7 @@ public class GBeetleDashState : MaverickState
 
 	private float ftdWaitTime;
 
-	public GBeetleDashState()
-		: base("dash", "dash_start")
-	{
+	public GBeetleDashState() : base("dash", "dash_start") {
 		superArmor = true;
 	}
 

@@ -5131,14 +5131,14 @@ public partial class Character : Actor, IDamagable
 		{
 			float gigaAmmoToAdd = damage * 2;
 			if (player.isZero && ownedByLocalPlayer) {
-				player.zeroGigaAttackWeapon.addAmmo(gigaAmmoToAdd, player);
+				player.zeroGigaAttackWeapon.addAmmo(gigaAmmoToAdd);
 			}
 			if (player.isX && ownedByLocalPlayer) {
-				player.weapons.FirstOrDefault((Weapon w) => w is GigaCrush)?.addAmmo(gigaAmmoToAdd, player);
-				player.weapons.FirstOrDefault((Weapon w) => w is MegaCrush)?.addAmmo(gigaAmmoToAdd, player);
-				player.weapons.FirstOrDefault((Weapon w) => w is HyperBuster)?.addAmmo(gigaAmmoToAdd, player);
-				player.weapons.FirstOrDefault((Weapon w) => w is NovaStrikeSeraph)?.addAmmo(gigaAmmoToAdd, player);
-				player.weapons.FirstOrDefault((Weapon w) => w is ForceNovaStrike)?.addAmmo(gigaAmmoToAdd, player);
+				player.weapons.FirstOrDefault((Weapon w) => w is GigaCrush)?.addAmmo(gigaAmmoToAdd);
+				player.weapons.FirstOrDefault((Weapon w) => w is MegaCrush)?.addAmmo(gigaAmmoToAdd);
+				player.weapons.FirstOrDefault((Weapon w) => w is HyperBuster)?.addAmmo(gigaAmmoToAdd);
+				player.weapons.FirstOrDefault((Weapon w) => w is NovaStrikeSeraph)?.addAmmo(gigaAmmoToAdd);
+				player.weapons.FirstOrDefault((Weapon w) => w is ForceNovaStrike)?.addAmmo(gigaAmmoToAdd);
 			}
 			if (player.isSigma && player.isSigma2() && !player.isViralSigma() && ownedByLocalPlayer) {
 				player.sigmaAmmo = Helpers.clampMax(player.sigmaAmmo + gigaAmmoToAdd, player.sigmaMaxAmmo);
@@ -6248,7 +6248,7 @@ public partial class Character : Actor, IDamagable
 							weapon.altShootTime = weapon.rateOfFire * 1.5f;
 							axlWp.darknessRecharge = true;
 						}
-						weapon.addAmmo(0.15f, player);
+						weapon.addAmmo((weapon.maxAmmo/32f) * 0.15f);
 					}
 				}
 			}
@@ -10082,7 +10082,7 @@ public partial class Character : Actor, IDamagable
 				if (player.weapon.shootTime <= 0f) {
 					player.weapon.shootTime = player.weapon.rateOfFire;
 					player.weapon.getProjectile(pos, xDir, player, 0, 0);
-					player.weapon.addAmmo(0f - player.weapon.getAmmoUsage(1), player);
+					player.weapon.useAmmo(player.weapon.getAmmoUsage(1), player);
 				}
 				player.weaponSlot = oldSlot;
 				player.changeWeaponSlot(oldSlot);
@@ -11843,14 +11843,14 @@ public partial class Character : Actor, IDamagable
 		}
 		else if (sprite.name.Contains("hyouretsuzan"))
 		{
-			proj = new GenericMeleeProj(new HyouretsuzanWeapon(player), centerPoint, ProjIds.Hyouretsuzan2, player, 2f, 26, 1.5f);
+			proj = new GenericMeleeProj(new HyouretsuzanWeapon(player), centerPoint, ProjIds.Hyouretsuzan2, player, 2, 13, 2.25f);
 		}
 		else if (sprite.name.Contains("rakukojin")) {
-			proj = new GenericMeleeProj(new RakukojinWeapon(player), centerPoint, ProjIds.Rakukojin, player, 4, 13, 2f);
+			proj = new GenericMeleeProj(new RakukojinWeapon(player), centerPoint, ProjIds.Rakukojin, player, 3, 26, 2.25f);
 		}
 		else if (sprite.name.Contains("quakeblazer"))
 		{
-			proj = new GenericMeleeProj(new QuakeBlazerWeapon(player), centerPoint, ProjIds.QuakeBlazer, player, 2f, 0, 1.75f);
+			proj = new GenericMeleeProj(new QuakeBlazerWeapon(player), centerPoint, ProjIds.QuakeBlazer, player, 2, 0, 1.75f);
 		}
 		else if (sprite.name.Contains("zero_projswing"))
 		{

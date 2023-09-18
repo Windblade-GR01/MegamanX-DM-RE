@@ -36,7 +36,8 @@ public class WolfSigmaBeam : Projectile
 			fadeSprite = "wsponge_thunder_fade";
 			startSound = "wspongeThunder";
 			fadeOnAutoDestroy = true;
-			damager.damage = 6f;
+			damager.damage = 2;
+			damager.flinch = 13;
 			damager.hitCooldown = 0.15f;
 		}
 		switch (type)

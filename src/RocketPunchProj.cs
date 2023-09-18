@@ -71,7 +71,7 @@ public class RocketPunchProj : Projectile {
 			damager.flinch = 0;
 			maxReverseTime = 0.1f;
 			projId = (int)ProjIds.SpoiledBrat;
-			pushSpeed = -200;
+			pushSpeed = 200;
 			damager.noFlinchPush = true;
 		} else if (weapon.type == 2) {
 			damager.hitCooldown = 0.5f;
@@ -83,9 +83,6 @@ public class RocketPunchProj : Projectile {
 			damager.noFlinchPush = true;
 		}
 		pushDir = xDir;
-		if (isGrappler) {
-			isGrappler = true;
-		}
 		// Send netcode RPC.
 		if (rpc) {
 			rpcCreate(pos, player, netProjId, xDir, new byte[] { isGrappler ? (byte)1 : (byte)0 });
@@ -168,7 +165,7 @@ public class RocketPunchProj : Projectile {
 		}
 		if (damagable is Character character && pushSpeed != 0) {
 			if (isGrappler) {
-				character.xFlinchPushVel += pushDir * pushSpeed;
+				character.xFlinchPushVel += -pushDir * pushSpeed;
 			} else {
 				character.xFlinchPushVel += pushDir * pushSpeed;
 			}

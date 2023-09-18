@@ -2,10 +2,7 @@ namespace MMXOnline;
 
 public class ArmoredARollEnterState : MaverickState
 {
-	public ArmoredARollEnterState()
-		: base("roll_enter", "")
-	{
-		//superArmor = true;
+	public ArmoredARollEnterState() : base("roll_enter", "") {
 		usesDefaultLand = true;
 	}
 

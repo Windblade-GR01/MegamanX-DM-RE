@@ -21,12 +21,10 @@ public class ArmoredARollState : MaverickState
 	public override void update()
 	{
 		base.update();
-		if (base.player == null)
-		{
+		if (player == null) {
 			return;
 		}
-		if (base.input.isPressed("dash", base.player))
-		{
+		if (input.isPressed("dash", base.player) || maverick.ctfFlag != null) {
 			maverick.changeState(new ArmoredARollExitState());
 			return;
 		}
@@ -38,7 +36,7 @@ public class ArmoredARollState : MaverickState
 		}
 		if (jumpHeldTime > 0f)
 		{
-			if (!base.input.isHeld("jump", base.player))
+			if (!input.isHeld("jump", base.player))
 			{
 				jumpHeldTime = 0f;
 			}
@@ -70,7 +68,7 @@ public class ArmoredARollState : MaverickState
 				{
 					maverick.xDir *= -1;
 					newRollDir = new Point(maverick.xDir, 0f).normalize();
-					if (base.input.isHeld("jump", base.player) && maverick.vel.y <= 0f)
+					if (input.isHeld("jump", base.player) && maverick.vel.y <= 0f)
 					{
 						jumpHeldTime = Global.spf;
 						maverick.vel.y = -250f;

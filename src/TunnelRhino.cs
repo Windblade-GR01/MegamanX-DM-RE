@@ -96,7 +96,7 @@ public class TunnelRhino : Maverick
 	}
 
 	public override Projectile getProjFromHitbox(Collider hitbox, Point centerPoint) {
-		if (sprite.name.EndsWith("_dash") && grounded) {
+		if (sprite.name.EndsWith("_dash")) {
 			return new GenericMeleeProj(weapon, centerPoint, ProjIds.TunnelRDash, player, 4f, 26, 0.5f, this);
 		}
 		return null;

@@ -125,6 +125,7 @@ public class DNACore : AxlWeapon
 			weaponSlotIndex = 65;
 		}
 		sprite = "axl_arm_pistol";
+		isRealWeapon = false;
 	}
 
 	public override void axlShoot(Player player, AxlBulletType axlBulletType = AxlBulletType.Normal, int? overrideChargeLevel = null)

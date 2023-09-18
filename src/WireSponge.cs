@@ -92,12 +92,11 @@ public class WireSponge : Maverick
 		}
 	}
 
-	public override List<ShaderWrapper> getShaders()
-	{
+	public override List<ShaderWrapper> getShaders() {
 		if (sprite.name.EndsWith("angry_start") && chargeShader != null)
 		{
 			chargeShader.SetUniform("chargeTexture", Global.textures["wspongeChargeRed"]);
-			float chargeFactor = Helpers.clamp01(1f - chargeTime / 4f);
+			float chargeFactor = Helpers.clamp01(1f - chargeTime / 0.5f);
 			chargeShader.SetUniform("chargeFactor", chargeFactor);
 			return new List<ShaderWrapper> { chargeShader };
 		}

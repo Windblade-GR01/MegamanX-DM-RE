@@ -57,6 +57,7 @@ public class HexaInvoluteState : CharState {
 	public override void onExit(CharState newState) {
 		character.shiningSparkStacks = 0;
 		player.vileAmmo = 0;
+		character.vileAmmoRechargeCooldown = 0.5f;
 		character.vileHoverTime = character.vileMaxHoverTime;
 		base.onExit(newState);
 		proj?.destroySelf();

@@ -1101,21 +1101,21 @@ public class Maverick : Actor, IDamagable
 	) {
 		if (killer != null && killer != ownPlayer) {
 			killer.maverickKills++;
-			killer.awardScrap();
 			if (killer.maverickKills >= 4) {
+				killer.awardScrap();
 				killer.addAssist();
 				killer.maverickKills = 0;
-			}
-			if ((Global.level.gameMode is TeamDeathMatch || Global.level.isRaidBossMode()) && Global.isHost) {
-				if (killer.alliance == 0) {
-					Global.level.gameMode.bluePoints++;
+				if ((Global.level.gameMode is TeamDeathMatch || Global.level.isRaidBossMode()) && Global.isHost) {
+					if (killer.alliance == 0) {
+						Global.level.gameMode.bluePoints++;
+					}
+					if (killer.alliance == 1) {
+						Global.level.gameMode.redPoints++;
+					}
+					Global.level.gameMode.syncTeamScores();
 				}
-				if (killer.alliance == 1) {
-					Global.level.gameMode.redPoints++;
-				}
-				Global.level.gameMode.syncTeamScores();
 			}
-			if (type == 0 && maverick != null) {
+			if (maverick != null) {
 				maverick.awardXWeapon(killer);
 			}
 			killer.onKillEffects();
@@ -1123,11 +1123,11 @@ public class Maverick : Actor, IDamagable
 		if (assister != null && assister != ownPlayer) {
 			assister.maverickKills++;
 			if (assister.maverickKills >= 4) {
+				assister.awardScrap();
 				assister.addAssist();
 				assister.maverickKills = 0;
 			}
-			assister.awardScrap();
-			if (type == 0 && maverick != null) {
+			if (maverick != null) {
 				maverick.awardXWeapon(assister);
 			}
 			assister.onKillEffects();

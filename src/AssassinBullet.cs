@@ -17,6 +17,7 @@ public class AssassinBullet : AxlWeapon
 		weaponBarIndex = 28;
 		weaponSlotIndex = 47;
 		killFeedIndex = 61;
+		isRealWeapon = false;
 	}
 
 	public override float getAmmoUsage(int chargeLevel)

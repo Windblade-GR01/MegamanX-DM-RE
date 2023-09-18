@@ -77,16 +77,14 @@ public class ArmoredArmadillo : Maverick
 		Helpers.decrementTime(ref aiRollCooldown);
 		Helpers.decrementTime(ref aiGuardCooldown);
 
-		if (state is ArmoredARollState)
-		{
+		if (Global.level.gameMode is not Race && state is ArmoredARollState) {
 			drainAmmo(10f);
-		}
-		else if (state is ArmoredAGuardState)
-		{
+		} else if (state is ArmoredAGuardState) {
 			drainAmmo(2f);
-		}
-		else if (!(state is ArmoredARollEnterState) && !(state is ArmoredARollExitState) && !(state is ArmoredAGuardState))
-		{
+		} else if (
+			state is not ArmoredARollEnterState &&
+			state is not ArmoredARollExitState
+		) {
 			rechargeAmmo(10f);
 		}
 		if (aiBehavior == MaverickAIBehavior.Control)

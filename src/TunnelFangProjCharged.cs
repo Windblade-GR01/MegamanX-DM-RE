@@ -33,7 +33,7 @@ public class TunnelFangProjCharged : Projectile
 			destroySelf();
 			return;
 		}
-		character.player.weapon.addAmmo((0f - Global.spf) * 5f, character.player);
+		character.player.weapon.useAmmo(Global.spf * 5f, character.player);
 		if (character.player.weapon.ammo <= 0f)
 		{
 			destroySelf();

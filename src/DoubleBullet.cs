@@ -19,6 +19,7 @@ public class DoubleBullet : AxlWeapon {
 		altFireCooldown = 0.5f;
 		displayName = "Double Bullets";
 		type = 4;
+		isSideArm = true;
 	}
 
 	public override float getAmmoUsage(int chargeLevel) {
@@ -79,7 +80,7 @@ public class DoubleBullet : AxlWeapon {
 			return;
 		}
 		axlRechargeTime = 0f;
-		addAmmo(1, player);
+		addAmmo(1);
 	}
 
 	public void shootBullet(
@@ -90,7 +91,7 @@ public class DoubleBullet : AxlWeapon {
 		}
 		if (isSecond) {
 			player.character.recoilTime = 0.2f;
-			addAmmo(-getAmmoUsage(0), player);
+			useAmmo(getAmmoUsage(0), player);
 			player.axlBulletAmmo[4]--;
 			if (player.axlBulletAmmo[4] < 0) { player.axlBulletAmmo[4] = 0; }
 		}
@@ -120,7 +121,7 @@ public class DoubleBullet : AxlWeapon {
 		if (player.axlBulletAmmo[4] <= 0) { return; }
 		if (isSecond) {
 			player.character.recoilTime = 0.2f;
-			addAmmo(-getAmmoUsage(chargeLevel), player);
+			useAmmo(getAmmoUsage(chargeLevel), player);
 			player.axlBulletAmmo[4]--;
 			if (player.axlBulletAmmo[4] < 0) { player.axlBulletAmmo[4] = 0; }
 			chargeLevel -= 1;

@@ -2,8 +2,10 @@ namespace MMXOnline;
 
 public class IssueGlobalCommand : CharState
 {
-	public IssueGlobalCommand(string transitionSprite = "")
-		: base("summon_maverick", "", "", transitionSprite)
+	public IssueGlobalCommand(string transitionSprite = ""
+
+	) : base(
+		"summon_maverick", "", "", transitionSprite)
 	{
 		superArmor = true;
 	}

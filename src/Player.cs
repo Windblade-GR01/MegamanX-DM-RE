@@ -2717,13 +2717,13 @@ public class Player
 					) {
 						continue;
 					}
-					weapon.addAmmo(25, this);
+					weapon.addPercentAmmo(25);
 				}
 			}
 			if (hasUltimateArmor() && character != null && health > 0) {
 				if (shieldHealth < maxHealth) { shieldHealth++; }
 				foreach (Weapon weapon in weapons) {
-					weapon.addAmmo(25, this);
+					weapon.addPercentAmmo(25);
 				}
 			}
 		}
@@ -2761,6 +2761,39 @@ public class Player
 					character.frozenCastlePending++;
 				}
 				character.frozenCastleCooldown = 1.5f;
+			}
+		}
+		if (isAxl && character != null) {
+			int weaponCount = 0;
+			// Calculate the ammount of Primary weapons.
+			// Does not count for sidearms/secondaries.
+			// Sidearms are Axl bullets sand CM weapons.
+			// In other ones, the ones with infinite ammo.
+			foreach (Weapon weapon in weapons) {
+				if (weapon is not AxlWeapon axlWeapon) {
+					continue;
+				}
+				// Check if it's sidearm and a real weapon.
+				// Things like DNA and Assasination are not considered real weapons.
+				if (!axlWeapon.isSideArm && axlWeapon.isRealWeapon) {
+					weaponCount++;
+				}
+			}
+			// Calculate the ammount of reload based on main weapon count.
+			float ammoReloadCount = 25f / weaponCount;
+
+			foreach (Weapon weapon in weapons) {
+				if (weapon is not AxlWeapon axlWeapon) {
+					continue;
+				}
+				if (axlWeapon.isSideArm) {
+					// Sidearm reload is a fixed number.
+					weapon.addPercentAmmo(12.5f);
+				}
+				else {
+					// Normal weapons reload.
+					weapon.addPercentAmmo(ammoReloadCount);
+				}
 			}
 		}
 	}

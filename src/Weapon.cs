@@ -385,10 +385,20 @@ public class Weapon
 	}
 
 	public void addAmmoHeal(float ammoAdd) {
-		if (ammo >= maxAmmo) {
+		if (ammoAdd < 0 || ammo >= maxAmmo) {
 			return;
 		}
 		weaponHealAmount += MathF.Ceiling(maxAmmo * ammoAdd * ammoGainMultiplier / 100f);
+	}
+
+	public void addPercentAmmo(float ammoAdd) {
+		if (ammoAdd < 0 || ammo >= maxAmmo) {
+			return;
+		}
+		ammo += MathF.Ceiling(maxAmmo * ammoAdd * ammoGainMultiplier / 100f);
+		if (ammo >= maxAmmo) {
+			ammo = maxAmmo;
+		}
 	}
 
 	public float getDamage(float currentDamage)
@@ -513,7 +523,7 @@ public class Weapon
 				ammoUsage = getAmmoUsage(chargeLevel);
 			}
 			if (ammoUsage != 0) {
-				addAmmo(0f - ammoUsage, player);
+				useAmmo(ammoUsage, player);
 			}
 		}
 	}
@@ -534,24 +544,37 @@ public class Weapon
 				ammoUsage = getAmmoUsage(chargeLevel);
 			}
 			if (ammoUsage != 0) {
-				addAmmo(0f - ammoUsage, player);
+				useAmmo(ammoUsage, player);
 			}
 		}
 	}
 
-	public void addAmmo(float amount, Player player)
-	{
-		if (player.isX && player.armArmorNum == 3 && amount < 0f)
-		{
-			if (player.weapon is not HyperBuster && hyperChargeWeapon is not Buster) amount *= 0.75f;
+	public void addAmmo(float amount) {
+		if (amount < 0 || ammo >= maxAmmo) {
+			return;
 		}
-
-		ammo += amount;
-		ammo = Helpers.clamp(ammo, 0f, maxAmmo);
+		ammo += amount * ammoGainMultiplier;
+		if (ammo >= maxAmmo) {
+			ammo = maxAmmo;
+		}
 	}
 
-	public virtual bool noAmmo()
-	{
+	public void useAmmo(float amount, Player player) {
+		if (amount < 0) {
+			return;
+		}
+		if (player.isX && player.armArmorNum == 3) {
+			if (player.weapon is not HyperBuster && hyperChargeWeapon is not Buster) {
+				amount *= 0.75f;
+			}
+		}
+		ammo -= amount;
+		if (ammo <= 0) {
+			ammo = 0;
+		}
+	}
+
+	public virtual bool noAmmo() {
 		return ammo <= 0f;
 	}
 

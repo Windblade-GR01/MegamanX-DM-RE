@@ -4,9 +4,9 @@ public class GravityWellChargedState : CharState
 {
 	private bool fired;
 
-	public GravityWellChargedState()
-		: base("point_up", "", "", "")
-	{
+	public GravityWellChargedState() : base(
+		"point_up", "", "", ""
+	) {
 		superArmor = true;
 	}
 

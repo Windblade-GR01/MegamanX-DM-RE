@@ -9,5 +9,6 @@ public class UndisguiseWeapon : AxlWeapon
 		index = 131;
 		weaponSlotIndex = 50;
 		sprite = "axl_arm_pistol";
+		isRealWeapon = false;
 	}
 }

@@ -1,68 +1,52 @@
 namespace MMXOnline;
 
-public class WSpongeChargeState : MaverickState
-{
+public class WSpongeChargeState : MaverickState {
 	private int state;
 
 	public const float maxChargeTime = 4f;
 
 	private SoundWrapper chargeSound;
 
-	public WSpongeChargeState()
-		: base("angry_start", "")
-	{
-		superArmor = true;
+	public WSpongeChargeState() : base("angry_start", "") {
 	}
 
-	public override void update()
-	{
+	public override void update() {
 		base.update();
 		airControl();
-		if (base.player == null)
-		{
+		if (base.player == null) {
 			return;
 		}
-		if (state == 0)
-		{
-			if (!base.isAI && !base.input.isHeld("dash", base.player))
-			{
+		if (state == 0) {
+			if (!base.isAI && !base.input.isHeld("dash", base.player)) {
 				maverick.changeToIdleOrFall();
 			}
 			(maverick as WireSponge).chargeTime = stateTime;
-			if (stateTime > 4f)
-			{
+			if (stateTime > 0.5f) {
 				state = 1;
 				stateTime = 0f;
 				maverick.changeSpriteFromName("angry_explode", resetFrame: true);
 			}
-		}
-		else if (state == 1)
-		{
-			if (!once && maverick.getFirstPOI().HasValue)
-			{
+		} else if (state == 1) {
+			if (!once && maverick.getFirstPOI().HasValue) {
 				once = true;
 				maverick.playSound("wspongePuff", forcePlay: false, sendRpc: true);
 				new Anim(maverick.getFirstPOIOrDefault(), "wsponge_angry_puff", maverick.xDir, base.player.getNextActorNetId(), destroyOnEnd: true, sendRpc: true);
 			}
-			if (maverick.isAnimOver())
-			{
+			if (maverick.isAnimOver()) {
 				maverick.changeState(new WSpongeLightningState());
 			}
 		}
 	}
 
-	public override void onEnter(MaverickState oldState)
-	{
+	public override void onEnter(MaverickState oldState) {
 		base.onEnter(oldState);
 		chargeSound = maverick.playSound("wspongeCharge", forcePlay: false, sendRpc: true);
 	}
 
-	public override void onExit(MaverickState newState)
-	{
+	public override void onExit(MaverickState newState) {
 		base.onExit(newState);
 		(maverick as WireSponge).chargeTime = 0f;
-		if (!chargeSound.deleted)
-		{
+		if (!chargeSound.deleted) {
 			chargeSound.sound.Stop();
 		}
 		RPC.stopSound.sendRpc("wspongeCharge", maverick.netId);

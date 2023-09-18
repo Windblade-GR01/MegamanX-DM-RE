@@ -887,12 +887,12 @@ public class Damager
 						victim?.playSound("hurt");
 					}
 					int hurtDir2 = -character.xDir;
-					if (damagingActor != null)
-					{
-						hurtDir2 = ((!(damagingActor.pos.x > character.pos.x)) ? 1 : (-1));
+					if (damagingActor != null) {
+						if (hitFromBehind(character, damagingActor, owner, projId)) {
+							hurtDir2 = character.xDir;
+						}
 					}
-					if (projId == 67)
-					{
+					if (projId == (int)ProjIds.GravityWellCharged) {
 						hurtDir2 = 0;
 					}
 					Point? spikeSpeed = null;
@@ -1216,6 +1216,10 @@ public class Damager
 		}
 		if (projId == (int)NewProjIds.SelfDmg ||
 			projId == (int)ProjIds.AcidBurst ||
+			projId == (int)ProjIds.AcidBurstCharged ||
+			projId == (int)ProjIds.AcidBurstSmall ||
+			projId == (int)ProjIds.TSeahorseAcid1 ||
+			projId == (int)ProjIds.TSeahorseAcid2 ||
 			projId == (int)ProjIds.SpiralMagnum ||
 			projId == (int)ProjIds.AssassinBullet ||
 			projId == (int)ProjIds.AssassinBulletQuick ||
