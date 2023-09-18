@@ -23,6 +23,10 @@ public class DodgeRoll : CharState
 			initialDashDir = 1;
 		}
 		character.specialState = (int)SpecialStateIds.AxlRoll;
+		if (character.burnEffectTime > 0) {
+			character.burnEffectTime -= 2;
+			if (character.burnEffectTime < 0) { character.burnEffectTime = 0; }
+		}
 	}
 
 	public override void onExit(CharState newState)

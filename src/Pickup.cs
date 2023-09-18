@@ -82,6 +82,25 @@ public class Pickup : Actor
 						return;
 					}
 				}
+				else if (chr.player.isAxl) {
+					if (chr.player.weapon == null) { return; }
+					bool hasEmptyAmmo = false;
+					foreach (Weapon weapon in chr.player.weapons) {
+						if (weapon is not AxlWeapon axlWeapon) {
+							continue;
+						}
+						if (!axlWeapon.isSideArm &&
+							axlWeapon.isRealWeapon &&
+							axlWeapon.ammo < axlWeapon.maxAmmo
+						) {
+							hasEmptyAmmo = true;
+							break;
+						}
+					}
+					if (hasEmptyAmmo == false) {
+						return;
+					}
+				}
 				else if (chr.player.weapon == null || chr.player.weapon.ammo >= chr.player.weapon.maxAmmo) {
 					return;
 				}

@@ -5312,15 +5312,19 @@ public partial class Character : Actor, IDamagable
 			player.zeroGigaAttackWeapon.addAmmoHeal(amount);
 			return;
 		}
-		if (player.weapon.ammo >= player.weapon.maxAmmo || player.weapon.reloadLast) {
+		if (player.weapon.ammo >= player.weapon.maxAmmo || player.weapon.cannotHealAmmo) {
 			Weapon targetWeapon = null;
-			int targetAmmo = Int32.MaxValue;
+			float targetAmmo = Int32.MaxValue;
 			foreach (Weapon weapon in player.weapons) {
-				if (weapon.reloadLast) {
+				if (weapon.cannotHealAmmo) {
 					continue;
 				}
-				if (weapon != player.weapon && weapon.ammo < weapon.maxAmmo && weapon.ammo < targetAmmo) {
+				if (weapon != player.weapon &&
+					weapon.ammo < weapon.maxAmmo &&
+					weapon.ammo < targetAmmo
+				) {
 					targetWeapon = weapon;
+					targetAmmo = targetWeapon.ammo;
 				}
 			}
 			if (targetWeapon != null) {
@@ -6978,14 +6982,17 @@ public partial class Character : Actor, IDamagable
 				aimDown = false;
 			}
 			if (aimDir.magnitude < 10f) {
-				if (aimLeft) {
+				if (aimLeft && aimRight) {
+					aimDir.x = xDir * 100f;
+				} else if (aimLeft) {
 					aimDir.x = -100f;
 				} else if (aimRight) {
 					aimDir.x = 100f;
 				}
 				if (aimUp) {
 					aimDir.y = -100f;
-				} else if (aimDown) {
+				}
+				if (aimDown) {
 					aimDir.y = 100f;
 				}
 			}
@@ -7079,6 +7086,27 @@ public partial class Character : Actor, IDamagable
 				Point angledir = new Point(Helpers.cosd(newAutoAimAngle), Helpers.sind(newAutoAimAngle));
 				aimDir = new Point(angledir.x * 100f, angledir.y * 100f);
 				axlCursorTarget = null;
+			}
+
+			if (aimDir.angle > 268 && aimDir.angle < 272) {
+				if (axlXDir == 1) {
+					aimDir = new Point(Helpers.cosd(272), Helpers.sind(272));
+					aimDir = new Point(aimDir.x * 100f, aimDir.y * 100f);
+				}
+				if (axlXDir == -1) {
+					aimDir = new Point(Helpers.cosd(268), Helpers.sind(268));
+					aimDir = new Point(aimDir.x * 100f, aimDir.y * 100f);
+				}
+			}
+			if (aimDir.angle > 88 &&  aimDir.angle < 92) {
+				if (axlXDir == 1) {
+					aimDir = new Point(Helpers.cosd(92), Helpers.sind(92));
+					aimDir = new Point(aimDir.x * 100f, aimDir.y * 100f);
+				}
+				if (axlXDir == -1) {
+					aimDir = new Point(Helpers.cosd(88), Helpers.sind(88));
+					aimDir = new Point(aimDir.x * 100f, aimDir.y * 100f);
+				}
 			}
 
 			// Aim smoothing.

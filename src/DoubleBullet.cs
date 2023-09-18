@@ -20,6 +20,7 @@ public class DoubleBullet : AxlWeapon {
 		displayName = "Double Bullets";
 		type = 4;
 		isSideArm = true;
+		cannotHealAmmo = true;
 	}
 
 	public override float getAmmoUsage(int chargeLevel) {

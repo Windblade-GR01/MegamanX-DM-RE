@@ -95,6 +95,7 @@ public class AxlBullet : AxlWeapon {
 			break;
 		}
 		isSideArm = true;
+		cannotHealAmmo = true;
 	}
 
 	public override float getAmmoUsage(int chargeLevel) {

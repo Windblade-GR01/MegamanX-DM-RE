@@ -81,7 +81,7 @@ public class Weapon
 
 	public float ammoGainMultiplier = 1;
 
-	public bool reloadLast = false;
+	public bool cannotHealAmmo = false;
 	public bool forceDefaultXShot = false;
 
 	Weapon hyperChargeWeapon;

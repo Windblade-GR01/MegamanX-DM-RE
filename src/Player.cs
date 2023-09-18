@@ -2388,6 +2388,8 @@ public class Player
 		health = Math.Min(health, maxHealth);
 		loadout = oldAxlLoadout;
 		weapons = oldWeapons;
+		oldWeapons = null;
+		oldAxlLoadout = null;
 		configureStaticWeapons();
 		weaponSlot = 0;
 		armorFlag = oldArmorFlag;
@@ -2780,7 +2782,7 @@ public class Player
 				}
 			}
 			// Calculate the ammount of reload based on main weapon count.
-			float ammoReloadCount = 25f / weaponCount;
+			float ammoReloadCount = 12.5f / weaponCount;
 
 			foreach (Weapon weapon in weapons) {
 				if (weapon is not AxlWeapon axlWeapon) {
@@ -2790,12 +2792,13 @@ public class Player
 					// Sidearm reload is a fixed number.
 					weapon.addPercentAmmo(12.5f);
 				}
-				else {
+				else if (ammoReloadCount > 0) {
 					// Normal weapons reload.
 					weapon.addPercentAmmo(ammoReloadCount);
 				}
 			}
 		}
+		
 	}
 
 	public int getStartScrap()
