@@ -9,7 +9,7 @@ public class FrostShieldProjChargedGround : Projectile
 	public FrostShieldProjChargedGround(Weapon weapon, Point pos, int xDir, Player player, ushort netProjId, bool rpc = false)
 		: base(weapon, pos, xDir, 0f, 2f, player, "frostshield_charged_ground", 13, 1f, netProjId, player.ownedByLocalPlayer)
 	{
-		maxTime = 4f;
+		maxTime = 2f;
 		projId = 71;
 		destroyOnHit = true;
 		shouldVortexSuck = false;

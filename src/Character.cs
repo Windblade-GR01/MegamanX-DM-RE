@@ -5826,9 +5826,9 @@ public partial class Character : Actor, IDamagable
 
 	public bool canAffordFgMove() {
 
-		if (player.scrap < 1) {
+		/*if (player.scrap < 1) {
 			return false;
-		}
+		}*/
 
 		return true;
 	}

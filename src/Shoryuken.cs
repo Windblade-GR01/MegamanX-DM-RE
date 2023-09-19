@@ -24,7 +24,6 @@ public class Shoryuken : CharState {
 			jumpedYet = true;
 			character.vel.y = (0f - character.getJumpPower()) * 1.55f;
 			character.playSound("shoryukenV", forcePlay: false, sendRpc: true);
-			player.scrap -= 1;
 			superArmor = false;
 		}
 		if (character.currentFrame.POIs.Count > 0) {

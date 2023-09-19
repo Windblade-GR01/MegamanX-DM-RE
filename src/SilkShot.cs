@@ -6,7 +6,7 @@ namespace MMXOnline;
 public class SilkShot : Weapon {
 	public SilkShot() {
 		shootSounds = new List<string> { "silkShot", "silkShot", "silkShot", "silkShotCharged" };
-		rateOfFire = 0.75f;
+		rateOfFire = 0.55f;
 		index = 11;
 		weaponBarBaseIndex = 11;
 		weaponBarIndex = weaponBarBaseIndex;

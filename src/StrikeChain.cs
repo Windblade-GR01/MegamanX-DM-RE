@@ -14,14 +14,14 @@ public class StrikeChain : Weapon {
 		killFeedIndex = 20 + (index - 9);
 		weaknessIndex = 13;
 		switchCooldown = 0f;
-		maxAmmo = 22;
+		maxAmmo = 20;
 		ammo = maxAmmo;
 		allowSmallBar = false;
 	}
 
 	public override float getAmmoUsage(int chargeLevel) {
 		if (chargeLevel >= 3) {
-			return 2;
+			return 4;
 		}
 		return 1;
 	}

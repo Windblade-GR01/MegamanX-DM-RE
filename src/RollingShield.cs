@@ -12,7 +12,7 @@ public class RollingShield : Weapon {
 		weaponSlotIndex = 3;
 		weaknessIndex = 6;
 		shootSounds = new List<string> { "rollingShield", "rollingShield", "rollingShield", "" };
-		rateOfFire = 0.75f;
+		rateOfFire = 1f;
 		maxAmmo = 22;
 		ammo = maxAmmo;
 		allowSmallBar = false;

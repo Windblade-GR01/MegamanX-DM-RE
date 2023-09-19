@@ -9,7 +9,7 @@ public class ParasiticBombProjCharged : Projectile, IDamagable
 	private const float maxSpeed = 150f;
 
 	public ParasiticBombProjCharged(Weapon weapon, Point pos, int xDir, Player player, ushort netProjId, Actor host, bool rpc = false)
-		: base(weapon, pos, xDir, 0f, 3f, player, "parasitebomb_bee", 26, 0.5f, netProjId, player.ownedByLocalPlayer)
+		: base(weapon, pos, xDir, 0f, 3f, player, "parasitebomb_bee", 13, 0.5f, netProjId, player.ownedByLocalPlayer)
 	{
 		base.weapon = weapon;
 		this.host = host;

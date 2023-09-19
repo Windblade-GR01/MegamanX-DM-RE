@@ -12,7 +12,6 @@ public class Hadouken : CharState {
 		character.hadoukenCooldownTime = character.maxHadoukenCooldownTime;
 		if (character.frameIndex >= 2 && !fired) {
 			fired = true;
-			player.scrap -= 1;
 			HadoukenWeapon weapon = new HadoukenWeapon(base.player);
 			float x = character.pos.x;
 			new HadoukenProj(

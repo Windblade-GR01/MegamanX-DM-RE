@@ -23,7 +23,7 @@ public class BubbleSplash : Weapon {
 		maxStreams = 3;
 		streamCooldown = 0.125f;
 		switchCooldown = 0.125f;
-		maxAmmo = 56;
+		maxAmmo = 60;
 		ammo = maxAmmo;
 		allowSmallBar = false;
 		ammoDisplayScale = 2;
@@ -32,7 +32,7 @@ public class BubbleSplash : Weapon {
 
 	public override float getAmmoUsage(int chargeLevel) {
 		if (chargeLevel >= 3) {
-			return 8;
+			return 10;
 		}
 		return 1;
 	}
