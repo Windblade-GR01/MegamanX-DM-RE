@@ -5447,8 +5447,7 @@ public partial class Character : Actor, IDamagable
 			flinchFrames = Damager.reduceFlinch(flinchFrames);
 			if (flinchFrames == 0) { return; }
 		}
-		if (!(charState is Die) && !(charState is InRideArmor) && !(charState is InRideChaser))
-		{
+		if (!(charState is Die) && !(charState is InRideArmor) && !(charState is InRideChaser)) {
 			changeState(new Hurt(dir, flinchFrames, miniFlinchTime, spiked, spikeSpeed), forceChange: true);
 		}
 	}

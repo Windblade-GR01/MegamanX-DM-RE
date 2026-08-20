@@ -3867,7 +3867,6 @@ public class Player
 
 	public float mashValue() {
 		int mashCount = input.mashCount;
-
 		if (mashCount > 0) {
 			if (mashCount >= 2) {
 				mashFrameWindow = 5;
@@ -3882,7 +3881,6 @@ public class Player
 		} else {
 			mashCount = 0;
 		}
-
 		if (isAI && character?.ai != null) {
 			if (character.ai.mashType == 1) {
 				mashCount = ((Helpers.randomRange(0, 6) == 0) ? 1 : 0);

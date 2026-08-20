@@ -7,7 +7,7 @@
 		<ImplicitUsings>false</ImplicitUsings>
 		<SelfContained>false</SelfContained>
 		<!--OutDir>./bin/hdm/custom</OutDir-->
-		<!--RunWorkingDirectory>./bin/hdm/win7-x64</RunWorkingDirectory-->
+		<RunWorkingDirectory>C:/Games/MMXOnline/HDM</RunWorkingDirectory>
 		<OutputPath>./bin/hdm</OutputPath>
 		<AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
 		<ApplicationIcon>app.ico</ApplicationIcon>

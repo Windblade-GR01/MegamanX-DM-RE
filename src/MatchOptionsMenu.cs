@@ -554,7 +554,7 @@ public class MatchOptionsMenu : IMainMenu
 
 	private bool canAddBot()
 	{
-		if (Global.isHost && Global.level.players.Count < Global.level.levelData.maxPlayers)
+		if (Global.isHost && Global.level.players.Count < Global.level.server.maxPlayers)
 		{
 			return !Global.level.isElimination();
 		}

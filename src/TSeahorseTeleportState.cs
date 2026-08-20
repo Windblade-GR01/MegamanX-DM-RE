@@ -1,32 +1,23 @@
 namespace MMXOnline;
 
-public class TSeahorseTeleportState : MaverickState
-{
+public class TSeahorseTeleportState : MaverickState {
 	private int state;
-
 	private float shootCooldown;
 
-	public TSeahorseTeleportState()
-		: base("teleport", "")
-	{
+	public TSeahorseTeleportState() : base("teleport", "") {
 		enterSound = "tseahorseTeleportOut";
 	}
 
-	public override void update()
-	{
+	public override void update() {
 		base.update();
-		if (state == 0)
-		{
-			if (maverick.frameIndex == maverick.sprite.frames.Count - 1)
-			{
+		if (state == 0) {
+			if (maverick.frameIndex == maverick.sprite.frames.Count - 1) {
 				state = 1;
 				stateTime = 0f;
 				maverick.frameIndex = maverick.sprite.frames.Count - 1;
 				maverick.frameSpeed = 0f;
 			}
-		}
-		else if (state == 1)
-		{
+		} else if (state == 1) {
 			bool isSummoner = (maverick.commandMode == (int)MaverickModeId.Summoner);
 			bool isStriker = (maverick.commandMode == (int)MaverickModeId.Striker);
 			bool isAiOnly = (isSummoner || isStriker);
@@ -36,7 +27,7 @@ public class TSeahorseTeleportState : MaverickState
 			maverick.frameSpeed = 0f;
 			Point dir = base.input.getInputDir(base.player);
 			maverick.turnToInput(base.input, base.player);
-			
+
 
 			if (isSummoner) {
 				if (maverick.target == null) {
@@ -75,15 +66,12 @@ public class TSeahorseTeleportState : MaverickState
 				maverick.changeSpriteFromName("teleport2", resetFrame: true);
 				maverick.playSound("tseahorseTeleportIn", forcePlay: false, sendRpc: true);
 			}
-		}
-		else if (state == 2 && maverick.isAnimOver())
-		{
+		} else if (state == 2 && maverick.isAnimOver()) {
 			maverick.changeToIdleOrFall();
 		}
 	}
 
-	public override void onExit(MaverickState newState)
-	{
+	public override void onExit(MaverickState newState) {
 		base.onExit(newState);
 		maverick.useGravity = true;
 		maverick.angle = 0f;

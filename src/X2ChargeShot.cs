@@ -2,13 +2,10 @@ namespace MMXOnline;
 
 public class X2ChargeShot : CharState {
 	private bool fired;
-
 	private int type;
-
 	private int dirMul = 1;
 
-	public X2ChargeShot(int type)
-		: base("x2_shot", "", "", "") {
+	public X2ChargeShot(int type) : base("x2_shot") {
 		this.type = type;
 	}
 
